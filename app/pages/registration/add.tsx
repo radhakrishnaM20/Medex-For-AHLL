@@ -287,7 +287,6 @@ export default function Example() {
           </button>
         </div>
       </div>
-
             </form>
 
           </div>
