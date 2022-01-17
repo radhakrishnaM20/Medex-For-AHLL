@@ -35,17 +35,6 @@ export default function Example() {
                       <input type="text" name="postal-code" id="postal-code" autoComplete="postal-code" className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" />
                     </div>
 
-
-                    <div className="col-span-6 sm:col-span-3 lg:col-span-3">
-                      <label htmlFor="first-name" className="block text-sm font-medium text-gray-700">First name</label>
-                      <input type="text" name="first-name" id="first-name" autoComplete="given-name" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" />
-                    </div>
-
-                    <div className="col-span-6 sm:col-span-3 lg:col-span-3">
-                      <label htmlFor="last-name" className="block text-sm font-medium text-gray-700">Last name</label>
-                      <input type="text" name="last-name" id="last-name" autoComplete="family-name" className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" />
-                    </div>
-
                     <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                       <label htmlFor="email-address" className="block text-sm font-medium text-gray-700">EmailID</label>
                       <input type="text" name="email-address" id="email-address" autoComplete="email" className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" />
