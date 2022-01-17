@@ -1,6 +1,7 @@
-import Router, { useRouter } from "next/router";
+import { useRouter } from "next/router";
 const people = [
   {
+    id: 1,
     name: "Jane Cooper",
     gender: "Male",
     mobile: "9866077260",
@@ -8,8 +9,8 @@ const people = [
     state: "Telangana",
   },
   {
+    id: 2,
     name: "Cody Fisher",
-
     gender: "Male",
     mobile: "9866077260",
     city: "Hyderabad",
@@ -38,9 +39,9 @@ function listpage() {
           <button
             type="button"
             onClick={addregistration}
-            className="ml-3 inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            className="bg-indigo-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 shadow-lg shadow-indigo-500/50"
           >
-            Add
+            Add Registration
           </button>
         </div>
       </div>
@@ -87,8 +88,11 @@ function listpage() {
                   >
                     State
                   </th>
-                  <th scope="col" className="relative px-6 py-3">
-                    <span className="sr-only">Edit</span>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Actions
                   </th>
                 </tr>
               </thead>
@@ -116,10 +120,10 @@ function listpage() {
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {person.state}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                       <a
-                        href="#"
-                        className="text-indigo-600 hover:text-indigo-900"
+                        className="mr-2 text-indigo-600 "
+                        href={`registration/editreg?Sno=${person.id}`}
                       >
                         Edit
                       </a>
