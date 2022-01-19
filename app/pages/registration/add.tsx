@@ -76,7 +76,7 @@ export default function Registration() {
                         name="fullname"
                         id="fullname"
                         autoComplete="address-level1" onChange={(e) => SetFname(e.target.value)}
-                        className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" required
+                        className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required
                       />
                     </div>
 
@@ -92,7 +92,7 @@ export default function Registration() {
                         name=" mobilenumber"
                         id="mobilenumber"
                         autoComplete="Mobile Number"  onChange={(e) => SetMnumber(e.target.value)}
-                        className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" required
+                        className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required
                       />
                     </div>
 
@@ -108,7 +108,7 @@ export default function Registration() {
                         name="alternatenumbers"
                         id="alternatenumbers"
                         autoComplete="Alternate Numbers" onChange={(e) => SetAltnumber(e.target.value)}
-                        className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" required
+                        className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required
                       />
                     </div>
 
@@ -124,7 +124,7 @@ export default function Registration() {
                         name="emailaddress"
                         id="emailaddress"
                         autoComplete="email-address"  onChange={(e) => SetEmailid(e.target.value)}
-                        className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" required
+                        className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required
                       />
                     </div>
 
@@ -136,11 +136,11 @@ export default function Registration() {
                         Dob
                       </label>
                       <input
-                        type="text"
+                        type="date"
                         name="dob"
                         id="dob"
                         autoComplete="Dob"  onChange={(e) => SetDob(e.target.value)}
-                        className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" required
+                        className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required
                       />
                     </div>
                     <div className="col-span-6 sm:col-span-3 lg:col-span-3">
@@ -155,7 +155,7 @@ export default function Registration() {
                         name="age"
                         id="age"
                         autoComplete="Age"  onChange={(e) => SetAge(e.target.value)}
-                        className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" required
+                        className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required
                       />
                     </div>
 
@@ -234,7 +234,7 @@ export default function Registration() {
                         name="religion"
                         id="religion"
                         autoComplete="Religion" onChange={(e) => SetReligion(e.target.value)}
-                        className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" required
+                        className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required
                       />
                     </div>
 
@@ -250,7 +250,7 @@ export default function Registration() {
                         name="Race"
                         id="Race"
                         autoComplete="Race"  onChange={(e) => SetRace(e.target.value)}
-                        className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" required
+                        className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required
                       />
                     </div>
                   </div>
@@ -293,7 +293,7 @@ export default function Registration() {
                         name="identificationnumber"
                         id="identificationnumber"
                         autoComplete="Identification Number"  onChange={(e) => SetIdentno(e.target.value)}
-                        className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" required
+                        className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required
                       />
                     </div>
 
@@ -309,7 +309,7 @@ export default function Registration() {
                         name="identificationdocument"
                         id="identificationdocument"
                         autoComplete="Identification Document"  onChange={(e) => SetIdentdoc(e.target.value)}
-                        className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" required
+                        className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required
                       />
                     </div>
                   </div>
@@ -335,7 +335,7 @@ export default function Registration() {
                         name="kinname"
                         id="kinname"
                         autoComplete="Next of Kin - Name"  onChange={(e) => SetKinname(e.target.value)}
-                        className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" required
+                        className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required
                       />
                     </div>
 
@@ -351,7 +351,7 @@ export default function Registration() {
                         name="kinrelation"
                         id="kinrelation"
                         autoComplete="Next of Kin - Relation"  onChange={(e) => SetKinrelation(e.target.value)}
-                        className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" required
+                        className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required
                       />
                     </div>
 
@@ -362,7 +362,7 @@ export default function Registration() {
                       >
                         Next of Kin - Address
                       </label>
-                      <textarea name="kinaddress" id="kinaddress" onChange={(e) => SetKinadd(e.target.value)} autoComplete="Next of Kin - Address" className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" required></textarea>
+                      <textarea name="kinaddress" id="kinaddress" onChange={(e) => SetKinadd(e.target.value)} autoComplete="Next of Kin - Address" className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required></textarea>
                     </div>
 
                     <div className="col-span-6 sm:col-span-3 lg:col-span-3">
@@ -377,7 +377,7 @@ export default function Registration() {
                         name="kinphonenumber"
                         id="kinphonenumber"
                         autoComplete="Next of Kin - Phone Number" onChange={(e) => SetKinpno(e.target.value)}
-                        className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" required
+                        className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required
                       />
                     </div>
                   </div>
@@ -398,7 +398,7 @@ export default function Registration() {
                       >
                         Address
                       </label>
-                      <textarea id="location" name="location" onChange={(e) => SetAddress(e.target.value)} autoComplete="Location" className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" required></textarea>
+                      <textarea id="location" name="location" onChange={(e) => SetAddress(e.target.value)} autoComplete="Location" className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required></textarea>
                     </div>
 
                     <div className="col-span-6 sm:col-span-3 lg:col-span-3">
@@ -408,7 +408,7 @@ export default function Registration() {
                       >
                         Area
                       </label>
-                      <textarea id="area" name="area" autoComplete="Area" onChange={(e) => SetArea(e.target.value)}  className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" required></textarea>
+                      <textarea id="area" name="area" autoComplete="Area" onChange={(e) => SetArea(e.target.value)}  className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required></textarea>
                     </div>
 
                     <div className="col-span-6 sm:col-span-3 lg:col-span-3">
@@ -472,7 +472,7 @@ export default function Registration() {
                         name="geocode"
                         id="geocode"
                         autoComplete="GeoCode"   onChange={(e) => SetGeocode(e.target.value)} 
-                        className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" required
+                        className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required
                       />
                     </div>
                     <div className="col-span-6 sm:col-span-3 lg:col-span-3">
@@ -487,7 +487,7 @@ export default function Registration() {
                         name="registrationfacility"
                         id="registrationfacility"
                         autoComplete="Registration Facility"  onChange={(e) => SetRfecility(e.target.value)} 
-                        className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" required
+                        className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required
                       />
                     </div>
                   </div>
@@ -533,7 +533,7 @@ export default function Registration() {
                         name="communication"
                         id="communication"   onChange={(e) => SetCommunication(e.target.value)} 
                         autoComplete=" Mode of Communication (SMS, EMAIL)"
-                        className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" required
+                        className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required
                       />
                     </div>
                   </div>
@@ -559,7 +559,7 @@ export default function Registration() {
                         name="empname"
                         id="empname"
                         autoComplete="Name of the Employer"  onChange={(e) => SetEmp(e.target.value)} 
-                        className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" required
+                        className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required
                       />
                     </div>
 
@@ -592,7 +592,7 @@ export default function Registration() {
                         name="empid"
                         id="empid"
                         autoComplete="Employee ID"  onChange={(e) => SetEmpid(e.target.value)} 
-                        className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" required
+                        className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required
                       />
                     </div>
                     <div className="col-span-6 sm:col-span-3 lg:col-span-3">
@@ -607,7 +607,7 @@ export default function Registration() {
                         name="docproof"
                         id="docproof"
                         autoComplete="Supporting document for Proof"   onChange={(e) => SetProof(e.target.value)} 
-                        className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" required
+                        className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required
                       />
                     </div>
                   </div>
@@ -633,7 +633,7 @@ export default function Registration() {
                         name="referedby"
                         id="referedby"
                         autoComplete="Reffered By"  onChange={(e) => SetReferedby(e.target.value)} 
-                        className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
+                        className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                       />
                     </div>
                   </div>
