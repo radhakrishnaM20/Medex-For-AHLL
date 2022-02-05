@@ -20,6 +20,7 @@ const people = [
 ];
 
 function listpage() {
+  // eslint-disable-next-line react-hooks/rules-of-hooks
   const router = useRouter();
 
   const addregistration = async () => {
