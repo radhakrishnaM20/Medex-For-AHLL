@@ -40,7 +40,7 @@ export default function Registration() {
   const cancelClick = async () => {
     router.push("/");
   };
-  //End
+  //End task
 
 
 
