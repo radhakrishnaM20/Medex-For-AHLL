@@ -20,7 +20,7 @@ const people = [
   // More people...
 ];
 
-function listpage() {
+function ListPage() {
   const router = useRouter();
 
   const addregistration = async () => {
@@ -139,4 +139,4 @@ function listpage() {
   );
 }
 
-export default listpage;
+export default ListPage;

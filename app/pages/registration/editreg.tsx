@@ -1,12 +1,15 @@
+import { NextPage } from "next";
 import { useRouter } from "next/router";
 
-export default function edit() {
+export default function Edit() {
+  
   const router = useRouter();
 
   //Cancel Button Function
   const cancelClick = async () => {
     router.push("./");
   };
+
   //End
   return (
     <>
