@@ -1,4 +1,5 @@
 import { useRouter } from "next/router";
+
 const people = [
   {
     id: 1,
@@ -27,6 +28,7 @@ function ListPage() {
     router.push("registration/add");
     +0;
   };
+
   return (
     <div className="flex flex-col">
       <div className="md:flex md:items-center md:justify-between">
@@ -140,3 +142,4 @@ function ListPage() {
 }
 
 export default ListPage;
+
