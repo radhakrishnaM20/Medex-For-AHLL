@@ -8,16 +8,16 @@ import Registration from "./registration";
 
 const Home: NextPage = () => {
     const router = useRouter();
-    const {user, error, isLoading} = useUser();
+    // const {user, error, isLoading} = useUser();
 
-    if (isLoading) return <div>Loading...</div>;
-    if (error) return <div>{error.message}</div>;
+    // if (isLoading) return <div>Loading...</div>;
+    // if (error) return <div>{error.message}</div>;
 
-    if (!user) {
-        NProgress.start();
-        router.push('/api/auth/login');
-        return <LoadingOverlay></LoadingOverlay>;
-    }
+    // if (!user) {
+    //     NProgress.start();
+    //     router.push('/api/auth/login');
+    //     return <LoadingOverlay></LoadingOverlay>;
+    // }
 
     return (
         <div>Home</div>

@@ -1,7 +1,7 @@
 import { NextPage } from "next";
 import { useRouter } from "next/router";
 
-export default function Edit() {
+export default function Edit({ customerInfo }: any) {
   
   const router = useRouter();
 
@@ -33,7 +33,7 @@ export default function Edit() {
                         htmlFor="city"
                         className="block text-sm font-medium text-gray-700"
                       >
-                        Full Name
+                        {customerInfo?.patientName}
                       </label>
                       <input
                         type="text"
@@ -608,3 +608,14 @@ export default function Edit() {
     </>
   );
 }
+
+// This gets called on every request
+export async function getServerSideProps(context: any) {
+  // Fetch data from external API
+  const res = await fetch(`http://localhost:3000/data/sample_patients.json`)
+  const customerInfo = await res.json()
+
+  // Pass data to the page via props
+  return { props: { customerInfo } }
+}
+

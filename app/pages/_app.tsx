@@ -18,11 +18,11 @@ Router.events.on('routeChangeError', () => NProgress.done())
 
 function MyApp({ Component, pageProps }: AppProps) {
   return (
-      <UserProvider>
+      // <UserProvider>
           <MedeXAppShell>
               <Component {...pageProps} />
           </MedeXAppShell>
-      </UserProvider>
+      // </UserProvider>
   );
 }
 
