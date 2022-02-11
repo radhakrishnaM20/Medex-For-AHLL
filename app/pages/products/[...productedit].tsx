@@ -3,10 +3,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useForm } from 'react-hook-form';
 import React, { useState, useRef, useEffect } from 'react';
-import { ProductsList } from '../data/products';
+import { ProductsList } from '../../data/products';
 import axios from 'axios';
-import { yupResolver } from '@hookform/resolvers/yup';
-import * as Yup from 'yup';
 export { ProductEdit };
 
 const ProductEdit: NextPage = ({ response, id }: any) => {

@@ -5,8 +5,7 @@ import NextCors from 'nextjs-cors';
 const formidable = require('formidable-serverless');
 import fs from "fs";
 var mv = require('mv');
-const slugify = require('slugify');
-const path = require('path');
+
 
 export const config = {
    api: {

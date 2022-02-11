@@ -1,6 +1,5 @@
 const formidable = require('formidable-serverless');
 import fs from "fs";
-import path from 'path'
 
 export const config = {
     api: {
