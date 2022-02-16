@@ -11,9 +11,9 @@ function ProductLists() {
         try {
             const objval = confirm('Are you sure want to delete this record ....?');
             if (objval) {
-                const response = await axios.delete(`${process.env.APIBase_URL}products/deleteProducts/${productId}`) //process.env.APIBase_URL + 'productlist?ProductId='
-                    .then(function (response) {
-                        alert('Record deleted successfully...!');
+                const response = await axios.delete(`${process.env.APIBase_URL}api/products/productwise?productId=${productId}`) //process.env.APIBase_URL + 'productlist?ProductId='
+                    .then(function (response:any) {
+                        alert('Record deleted successfully...!');                        
                         console.log(response.data);
                     })
             }
@@ -24,12 +24,13 @@ function ProductLists() {
     }
     const productsData = async () => {
         try {
-            const response1 = await axios.get(`${process.env.APIBase_URL}products/getProducts`)
-            .then(response1 => {
-                console.log(response1.data)
-                setallproducts(response1.data);               
+            const response1 = await axios.get(`${process.env.APIBase_URL}api/products/productwise`)
+            .then((response1:any) => {
+                console.log(JSON.parse(JSON.stringify(response1.data)));
+                const resData=JSON.parse(JSON.stringify(response1.data));
+                setallproducts(resData);               
               })
-                .catch(err => {
+                .catch((err:any) => {
                   alert(err);
                   console.log(err);
                 }); //process.env.APIBase_URL + 'productlist'
@@ -42,6 +43,8 @@ function ProductLists() {
     }
 
     useEffect(() => {
+        //setallproducts(productsRepo.getAll());
+        console.log('getall');
         productsData();
     }, []);
 
@@ -59,8 +62,7 @@ function ProductLists() {
         <>
             <div>
                 <h1 className="text-3xl  text-gray-500" >Product(s) List</h1>
-                <div >
-                    {/* className='border-b border-gray-200 shadow'                    */}
+                <div style={{"width":"100%", "overflow":"auto"}}>                  
                     <table className='w-full border;table-layout: auto;'>
                         <thead className='bg-gray-50'>
                             <tr>
@@ -124,61 +126,61 @@ function ProductLists() {
                                                 {contest?.productId}
                                             </td>
                                             <td className='px-6 py-4 text-sm text-gray-500'>
-                                                {contest?.ProductName}
+                                                {contest?.productName}
                                             </td>
                                             <td className='px-6 py-4 text-sm text-gray-500'>
-                                                {contest?.ProductCode}
+                                                {contest?.productCode}
                                             </td>
                                             <td className='px-6 py-4 text-sm text-gray-500'>
-                                                {contest?.Supplier}
+                                                {contest?.supplier}
                                             </td>
                                             <td className='px-6 py-4 text-sm text-gray-500'>
-                                                {contest?.SKU}
+                                                {contest?.sKU}
                                             </td>
                                             <td className='px-6 py-4 text-sm text-gray-500'>
-                                                {contest?.Category}
+                                                {contest?.category}
                                             </td>
                                             <td className='px-6 py-4 text-sm text-gray-500'>
-                                                {contest?.Quantity}
+                                                {contest?.quantity}
                                             </td>
                                             <td className='px-6 py-4 text-sm text-gray-500'>
-                                                {contest?.Unitprice}
+                                                {contest?.unitPrice}
                                             </td>
                                             <td className='px-6 py-4 text-sm text-gray-500'>
-                                                {contest?.MSRP}
+                                                {contest?.msrp}
                                             </td>
                                             <td className='px-6 py-4 text-sm text-gray-500'>
-                                                {contest?.AvailableSize}
+                                                {contest?.availableSize}
                                             </td>
                                             <td className='px-6 py-4 text-sm text-gray-500'>
-                                                {contest?.Discount}
+                                                {contest?.discount}
                                             </td>
                                             <td className='px-6 py-4 text-sm text-gray-500'>
-                                                {contest?.AvailableColors}
+                                                {contest?.availableColors}
                                             </td>
                                             <td className='px-6 py-4 text-sm text-gray-500'>
-                                                {contest?.UnitWeight}
+                                                {contest?.unitWeight}
                                             </td>
                                             <td className='px-6 py-4 text-sm text-gray-500'>
-                                                {contest?.UnitsinStock}
+                                                {contest?.unitsInStock}
                                             </td>
                                             <td className='px-6 py-4 text-sm text-gray-500'>
-                                                {contest?.UnitsInOrder}
+                                                {contest?.unitsinOrder}
                                             </td>
                                             <td className='px-6 py-4 text-sm text-gray-500'>
-                                                {contest?.ReOrderlevel}
+                                                {contest?.reOrderLevel}
                                             </td>
                                             <td className='px-6 py-4 text-sm text-gray-500'>
-                                                {contest?.ProductAvailable}
+                                                {contest?.productAvailable}
                                             </td>
                                             <td className='px-6 py-4 text-sm text-gray-500'>
-                                                {contest?.DiscountAvailable}
+                                                {contest?.discountAvailable}
                                             </td>
                                             <td className='px-6 py-4 text-sm text-gray-500'>
-                                                {contest?.Ranking}
+                                                {contest?.ranking}
                                             </td>
                                             <td className='px-6 py-4 text-sm text-gray-500'>
-                                                {contest?.Note}
+                                                {contest?.note}
                                             </td>
                                             <td className='px-6 py-4'>
                                                 <button className="bg-indigo-500 text-white active:bg-indigo-600 font-bold uppercase text-xs px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150" onClick={() => EditProd(contest?.productId)} >

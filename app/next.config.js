@@ -1,21 +1,16 @@
 /** @type {import('next').NextConfig} */
-module.exports = {
+module.exports = { 
   reactStrictMode: true,
   async rewrites() {
     return [
       {
         source: '/api/:path*',
-        destination: 'http://127.0.0.1:3001/:path*',
+        destination: 'http://127.0.0.1:3000/:path*',
       },
     ]
   },
-  env: {
-    'MYSQL_HOST': '183.82.1.143',
-    'MYSQL_PORT': '3334',
-    'MYSQL_DATABASE': 'Bharathi',
-    'MYSQL_USER': 'cls',
-    'MYSQL_PASSWORD': '123456',
-    'APIBase_URL': 'http://127.0.0.1:3001/'
+  env: {   
+    'APIBase_URL': 'http://127.0.0.1:3000/'
   },
   headers: {
     "headers": [
