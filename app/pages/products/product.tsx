@@ -144,8 +144,8 @@ const product: NextPage = () => {
               <div className="invalid-feedback text-red-500">{errors.unitPrice?.message}</div>
             </div>
             <div className="w-full md:w-1/2 px-3">
-              <input {...register('mSRP', { required: 'Please Enter mSRP', maxLength: 30, pattern: { value: /^[0-9.]*$/, message: "Please enter Numeric/decimal values" } })} className="appearance-none block w-full  text-gray-700 border border-gray-200 rounded py-3 px-4 mb-3 leading-tight focus:outline-none focus:bg-white focus:border-gray-500" id="grid-first-name" type="text" placeholder="MSRP"></input>
-              <div className="invalid-feedback text-red-500">{errors.mSRP?.message}</div>
+              <input {...register('msrp', { required: 'Please Enter msrp', maxLength: 30, pattern: { value: /^[0-9.]*$/, message: "Please enter Numeric/decimal values" } })} className="appearance-none block w-full  text-gray-700 border border-gray-200 rounded py-3 px-4 mb-3 leading-tight focus:outline-none focus:bg-white focus:border-gray-500" id="grid-first-name" type="text" placeholder="MSRP"></input>
+              <div className="invalid-feedback text-red-500">{errors.msrp?.message}</div>
             </div>
           </div>
           <div className="flex flex-wrap -mx-3 mb-6">
@@ -189,8 +189,8 @@ const product: NextPage = () => {
               <div className="invalid-feedback text-red-500">{errors.unitsInStock?.message}</div>
             </div>
             <div className="w-full md:w-1/2 px-3">
-              <input {...register('unitsInOrder', { required: 'Please Enter Units In Order', maxLength: 30, pattern: { value: /^[0-9]*$/, message: "Please enter Numeric values" } })} className="appearance-none block w-full  text-gray-700 border border-gray-200 rounded py-3 px-4 mb-3 leading-tight focus:outline-none focus:bg-white focus:border-gray-500" id="grid-first-name" type="text" placeholder="Units On order"></input>
-              <div className="invalid-feedback text-red-500">{errors.unitsInOrder?.message}</div>
+              <input {...register('unitsinOrder', { required: 'Please Enter Units In Order', maxLength: 30, pattern: { value: /^[0-9]*$/, message: "Please enter Numeric values" } })} className="appearance-none block w-full  text-gray-700 border border-gray-200 rounded py-3 px-4 mb-3 leading-tight focus:outline-none focus:bg-white focus:border-gray-500" id="grid-first-name" type="text" placeholder="Units On order"></input>
+              <div className="invalid-feedback text-red-500">{errors.unitsinOrder?.message}</div>
             </div>
           </div>
           <div className="flex flex-wrap -mx-3 mb-6">
