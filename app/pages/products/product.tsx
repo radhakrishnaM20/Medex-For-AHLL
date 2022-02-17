@@ -57,17 +57,17 @@ const product: NextPage = () => {
       objform.append('fileInput', multipleFilesList[j]);
     }
 
-    const resp = await axios.post(`${process.env.APIBase_URL}api/products/productwise`, data).then((resp:any) => {
+    const resp = await axios.post(`${process.env.APIBase_URL}api/products/productwise`, data).then((resp: any) => {
       console.log(`response:${resp}`);
       alert('data submitted.....!');
     })
-      .catch((err:any) => {
+      .catch((err: any) => {
         alert(err);
         console.log(err);
       });
     console.log(resp);
     reset();
-    
+
     //below code is required while checking with nest js API,Please don't delete it
 
     // try {
@@ -90,9 +90,14 @@ const product: NextPage = () => {
   }
   return (
     <>
-      <div>
-        <h1 className="text-3xl text-center bg-gray-200 text-gray-700 border border-gray-200">Product details</h1>
-        <br />
+      <div className="bg-white px-1 py-5 border-b border-gray-200 sm:px-1">
+        <div className="ml-4 -mt-2 flex items-center justify-between flex-wrap sm:flex-nowrap border-b border-gray-200">
+          <div className="ml-4 mt-2">
+            <h1 className="text-lg leading-6 font-medium text-gray-900">Product Details</h1>
+          </div>
+        </div>
+        {/* <h1 className="text-3xl text-center bg-gray-200 text-gray-700 border border-gray-200">Product details</h1> */}
+      
         <form className="w-full w-full lg:w-7/12 bg-white p-6 rounded-lg lg:rounded-l-none" onSubmit={handleSubmit(onSubmit)}>
           <div className="flex flex-wrap -mx-3 mb-6">
             <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
@@ -107,7 +112,7 @@ const product: NextPage = () => {
           <div className="flex flex-wrap -mx-3 mb-6">
             <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
               <select {...register('supplier', { required: 'Please Select Supplier' })} className="block appearance-none w-full bg-white border border-gray-400 hover:border-gray-500 px-4 py-2 pr-8 rounded shadow leading-tight focus:outline-none focus:shadow-outline" id="grid-last-name">
-                <option value="-- Supplier --">-- Supplier --</option>
+                <option value="">-- Supplier --</option>
                 <option value="Rk Enterprises">Rk Enterprises</option>
                 <option value="Sandy">Sandy</option>
                 <option value="Srini Traders">Srini Traders</option>
@@ -122,7 +127,7 @@ const product: NextPage = () => {
           <div className="flex flex-wrap -mx-3 mb-6">
             <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
               <select {...register('category', { required: 'Please Select category', maxLength: 30 })} className="block appearance-none w-full bg-white border border-gray-400 hover:border-gray-500 px-4 py-2 pr-8 rounded shadow leading-tight focus:outline-none focus:shadow-outline" id="grid-last-name">
-                <option value="-- Category --">-- Category --</option>
+                <option value="">-- Category --</option>
                 <option value="Sports">Sports</option>
                 <option value="Electronics">Electronics</option>
                 <option value="General">General</option>
@@ -131,7 +136,7 @@ const product: NextPage = () => {
             </div>
             <div className="w-full md:w-1/2 px-3">
               <select {...register('quantity', { required: 'Please Select quantity', maxLength: 30 })} className="block appearance-none w-full bg-white border border-gray-400 hover:border-gray-500 px-4 py-2 pr-8 rounded shadow leading-tight focus:outline-none focus:shadow-outline" id="grid-last-name">
-                <option value="-- Quantity Per Unit --">-- Quantity Per Unit --</option>
+                <option value="">-- Quantity Per Unit --</option>
                 <option value="1">1</option>
                 <option value="2">2</option>
               </select>
@@ -151,7 +156,7 @@ const product: NextPage = () => {
           <div className="flex flex-wrap -mx-3 mb-6">
             <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
               <select {...register('availableSize', { required: 'Please Select Available Size', maxLength: 30 })} className="block appearance-none w-full bg-white border border-gray-400 hover:border-gray-500 px-4 py-2 pr-8 rounded shadow leading-tight focus:outline-none focus:shadow-outline" id="grid-supplier">
-                <option value="-- Available Size --">-- Available Size --</option>
+                <option value="">-- Available Size --</option>
                 <option value="All">All</option>
                 <option value="S">S</option>
                 <option value="M">M</option>
@@ -169,7 +174,7 @@ const product: NextPage = () => {
           <div className="flex flex-wrap -mx-3 mb-6">
             <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
               <select {...register('availableColors', { required: 'Please Select Available colors', maxLength: 30 })} className="block appearance-none w-full bg-white border border-gray-400 hover:border-gray-500 px-4 py-2 pr-8 rounded shadow leading-tight focus:outline-none focus:shadow-outline" id="grid-last-name">
-                <option value="-- Available Colors --">-- Available Colors --</option>
+                <option value="">-- Available Colors --</option>
                 <option value="All">All</option>
                 <option value="White">White</option>
                 <option value="Green">Green</option>
@@ -200,7 +205,7 @@ const product: NextPage = () => {
             </div>
             <div className="w-full md:w-1/2 px-3">
               <select {...register('productAvailable', { required: 'Please Select product Available' })} className="block appearance-none w-full bg-white border border-gray-400 hover:border-gray-500 px-4 py-2 pr-8 rounded shadow leading-tight focus:outline-none focus:shadow-outline" id="grid-Product-Available">
-                <option value="-- Product Available --">-- Product Available --</option>
+                <option value="">-- Product Available --</option>
                 <option value="Yes">Yes</option>
                 <option value="No">No</option>
               </select>
@@ -210,7 +215,7 @@ const product: NextPage = () => {
           <div className="flex flex-wrap -mx-3 mb-6">
             <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
               <select {...register('discountAvailable', { required: 'Please Enter Discount Available' })} className="block appearance-none w-full bg-white border border-gray-400 hover:border-gray-500 px-4 py-2 pr-8 rounded shadow leading-tight focus:outline-none focus:shadow-outline" id="grid-Discount-Available">
-                <option value="-- Discount Available --">-- Discount Available --</option>
+                <option value="">-- Discount Available --</option>
                 <option value="Yes">Yes</option>
                 <option value="No">No</option>
               </select>
@@ -229,11 +234,7 @@ const product: NextPage = () => {
             <div className="w-full md:w-1/2 px-3">
               <input {...register('imageName')} type="file" id="fileInput1" name="fileinput" multiple onChange={handleFileChange()} />
               <div className="invalid-feedback text-red-500">{errors.imageName?.message}</div>
-            </div>
-            {/* <div className="w-full md:w-1/2 px-3">
-              <input {...register('ImageName')} type="file" id="fileInput2" name="fileinput2"  onChange={ev => handleSingleFileChange(ev)} />
-              <div className="invalid-feedback text-red-500">{errors.ImageName?.message}</div>
-            </div> */}
+            </div>           
           </div>
           <div className="flex flex-wrap -mx-3 mb-6">
             <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
