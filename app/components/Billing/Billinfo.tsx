@@ -1,4 +1,5 @@
 import style from "./Billing.module.css";
+
 const Billinfo = () => {
   return (
     <>
@@ -76,53 +77,6 @@ const Billinfo = () => {
 
             <br />
           </ul>
-
-          {/* <div className="p-4  ">
-            <label className="ml-7">Visit No. : </label>
-            <b>CKONOPV475337 (FOLLOWUP)</b>
-            <p className="ml-6">
-              Reg Date : <b>1-03-2022</b>
-            </p>
-            <p className="ml-6">
-              Rate Plan : <b>Kondapur_20052020</b>
-            </p>
-            <p className="ml-1">
-              Employee ID : <b>AHe12345</b>
-            </p>
-            <p className="ml-3">
-              Home Col... : <b>NO</b>
-            </p>
-          </div>
-
-
-          <div className="p-4 ">
-            <p className="ml-12">
-              Dept : <b>GENERAL PHYSICIAN</b>
-            </p>
-            <p className="ml-2">
-              Referred By : <b>SELF</b>
-            </p>
-            <p>
-              TPA/Sponsor : <b>GRANULES INDIA LIMITED</b>
-            </p>
-            <p className="ml-5">
-              Plan Type : <b>CASH</b>
-            </p>
-          </div>
-
-
-          <div className="p-4">
-            <p className="ml-11">
-              Doctor : <b>DR.DEVI PRASAD</b>
-            </p>
-            <br />
-            <p className="ml-0">
-              Insuarance Co : <b className="text-right ">CORPORATE COMPANY</b>
-            </p>
-            <p className="ml-5">
-              Plan Name : <b>GRANULES INDIA BONTHOPALLY UNIT</b>
-            </p>
-          </div> */}
         </div>
       </fieldset>
     </>
