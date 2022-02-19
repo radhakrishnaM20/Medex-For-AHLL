@@ -15,7 +15,6 @@ const ProductEdit: NextPage = ({ objresponse, id }: any) => {
           <>
             <ProductView response={objresponse} id={id} />
           </>)
-
       }
     </>
   )
