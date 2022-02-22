@@ -1,16 +1,17 @@
 import type { NextPage } from 'next'
 import Head from 'next/head'
 import Image from 'next/image'
+import BillingDetails from '../../components/billing/billingDetails'
 import styles from '../../styles/Home.module.css'
 
-const Billing: NextPage = () => {
+const Home: NextPage = () => {
     return (
         <div className={styles.container}>
-            <div className="flex">
-                Billing Page
-            </div>
+        
+                <BillingDetails />
+            
         </div>
     )
 }
 
-export default Billing
+export default Home
