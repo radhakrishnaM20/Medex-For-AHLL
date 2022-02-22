@@ -1,7 +1,7 @@
 import { useState,useEffect } from 'react';
-import reactDom from 'react-dom';
-import styled from 'styled-components';
-// import Document from 'next/document';
+import reactDom from "react-dom";
+import styled from "styled-components";
+
 
 const Modal = ({ show, onClose, children, title }:any) => {
     const [isBrowser, setIsBrowser] = useState(false);

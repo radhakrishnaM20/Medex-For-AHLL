@@ -9,11 +9,11 @@ const AddItems = () =>{
                       <h2>Add Item</h2>
                   </div>
                 <div className="grid grid-cols-12 gap-6 p-4">
-                    <div className="col-span-4 gap-6">
-                        <label htmlFor="email" className="text-gray-600">Priscribing Doctor</label>
+                    <div className="col-span-6 gap-6 text-left">
+                        <label htmlFor="email" className="text-gray-600 ">Priscribing Doctor</label>
                         <input type="email" name="email" id="email" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md" placeholder="Ex:Mishra" />
                     </div>
-                    <div className="col-span-4 gap-2">
+                    <div className="col-span-6 gap-2 text-left">
                         <label htmlFor="email" className="text-gray-600">Order Date</label>
                         <div className="flex items-center">
                             <input type="date" name="email" id="email" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block mr-3 sm:text-sm border-gray-300 rounded-md" placeholder="you@example.com" />
@@ -24,8 +24,8 @@ const AddItems = () =>{
                         </div>
                     </div>
                 </div>
-                <div className="grid grid-cols-12 gap-6 p-4">
-                    <div className="col-span-4 gap-6">
+                <div className="grid grid-cols-12 gap-6 p-4 ">
+                    <div className="col-span-6 gap-6 text-left">
                         <label htmlFor="email" className="text-gray-600">Service Group</label>
                         <select id="country" name="country" autoComplete="country-name" className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-80 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300">
                             <option>United States</option>
@@ -33,7 +33,7 @@ const AddItems = () =>{
                             <option>Mexico</option>
                         </select>
                     </div>
-                    <div className="col-span-4">
+                    <div className="col-span-6 text-left">
                     <label htmlFor="email" className="text-gray-600">Service Sub Group</label>
                         <select id="country" name="country" autoComplete="country-name" className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-80 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300">
                             <option>United States</option>
@@ -43,7 +43,7 @@ const AddItems = () =>{
                     </div>
                 </div>
                 <div className="grid grid-cols-12 gap-6 p-4 ">
-                    <div className="col-span-4 gap-6">
+                    <div className="col-span-6 gap-6 text-left">
                         <label htmlFor="email"className="text-gray-600">Item</label>
                         <div className="flex items-center">
                         <input type="email" name="email" id="email" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block mr-3 w-3/4 sm:text-sm border-gray-300 rounded-md" placeholder="Ex:Banded" />
@@ -52,15 +52,15 @@ const AddItems = () =>{
                             </svg>
                        </div>
                     </div>
-                    <div className="col-span-4 gap-6">
-                    <div className="col-span-6 gap-6">
+                    <div className="col-span-6 gap-6 text-left">
+                    <div className="col-span-6 gap-6 text-left">
                         <label htmlFor="email"className="text-gray-600">Conductiong Dotor</label>
                         <input type="email" name="email" id="email" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md"  />
                     </div>
                     </div>
                 </div>
                 <div className="grid grid-cols-12 gap-6 p-4">
-                    <div className="col-span-4">
+                    <div className="col-span-6 text-left">
                     <label htmlFor="start"className="text-gray-600">Start</label>
                         <div className="flex items-center">
                             <input type="date" name="start" id="start" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block sm:text-sm border-gray-300 rounded-md"/>
@@ -70,7 +70,7 @@ const AddItems = () =>{
                             <input type="number" name="email" id="email" className="shadow-sm focus:ring-indigo-500  focus:border-indigo-500 block w-20 sm:text-sm border-gray-300 rounded-md"/>
                         </div>
                     </div>
-                    <div className="col-span-4">
+                    <div className="col-span-6 text-left">
                         <label htmlFor="end"className="text-gray-600">End</label>
                         <div className="flex items-center">
                             <input type="date" name="end" id="end" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block sm:text-sm border-gray-300 rounded-md" />
@@ -84,7 +84,7 @@ const AddItems = () =>{
 
 
                 <div className="grid grid-cols-12 gap-6 p-4">
-                    <div className="col-span-4">
+                    <div className="col-span-6 text-left">
                         <label htmlFor="email"className="text-gray-600">Charge Type </label>
                             <select id="country" name="country" autoComplete="country-name" className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-80 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300">
                                 <option>United States</option>
@@ -92,8 +92,8 @@ const AddItems = () =>{
                                 <option>Mexico</option>
                             </select>
                     </div>
-                    <div className="col-span-4">
-                    <div className="col-span-4 gap-6">
+                    <div className="col-span-6 text-left">
+                    <div className="col-span-6 gap-6 text-left">
                         <label htmlFor="email"className="text-gray-600">Quantity</label>
                         <input type="email" name="email" id="email" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md" />
                     </div>
@@ -102,11 +102,11 @@ const AddItems = () =>{
 
 
                 <div className="grid grid-cols-12 gap-6 p-4">
-                <div className="col-span-4 gap-6">
+                <div className="col-span-6 gap-6 text-left">
                         <label htmlFor="email"className="text-gray-600">Remarks</label>
                         <input type="email" name="email" id="email" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md"  />
                     </div>
-                    <div className="col-span-4 flex items-center">
+                    <div className="col-span-6 text-left flex items-center">
                         <div className="flex items-center">
                         <label htmlFor="email"className="text-gray-600">Urgent</label>
                         <input id="comments" name="comments" type="checkbox" className="focus:ring-indigo-500 mx-2 h-4 w-4 text-indigo-600 border-gray-300 rounded" />
@@ -117,11 +117,11 @@ const AddItems = () =>{
 
 
                 <div className="grid grid-cols-12 gap-6 p-4">
-                <div className="col-span-4 gap-6">
+                <div className="col-span-6 gap-6 text-left">
                         <label htmlFor="email"className="text-gray-600">Prior Auth No</label>
                         <input type="email" name="email" id="email" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md"  />
                     </div>
-                    <div className="col-span-4">
+                    <div className="col-span-6 text-left">
                             <label htmlFor="email"className="text-gray-600">Prior Auth Mode</label>
                                     <select id="country" name="country" autoComplete="country-name" className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-80 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300">
                                         <option>United States</option>
@@ -130,7 +130,7 @@ const AddItems = () =>{
                                     </select>
                     </div>
                 </div>
-                <div className="flex items-center">
+                <div className="flex items-center ">
                         <button type="submit" className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Add</button>
                         <button type="submit" className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 m-1" viewBox="0 0 20 20" fill="currentColor">
