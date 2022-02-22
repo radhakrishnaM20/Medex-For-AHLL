@@ -10,6 +10,7 @@ import MedeXAppShell from "../components/medex_app_shell";
 import axios from 'axios';
 import { store } from '../redux/store'
 import { Provider } from 'react-redux'
+import configService from "../config";
 
 // @ts-ignore
 NProgress.configure({ showSpinner: process.env.SHOW_PROGRESS_BAR });
@@ -42,7 +43,7 @@ function MyApp({ Component, pageProps }: AppProps) {
         clientId={`${process.env.NEXT_PUBLIC_AUTH0_CLIENT_ID}`}
         redirectUri={`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}`}
         scope={"openid profile email"}
-        audience={"https://play.medeintegra.dev"}
+        audience={`${configService.getAudience()}`}
       >
         <MedeXAppShell>
           <Component {...pageProps} />

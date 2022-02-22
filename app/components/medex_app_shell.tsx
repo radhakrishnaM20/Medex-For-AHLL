@@ -38,7 +38,7 @@ export default function MedeXAppShell({ children }: any) {
     const router = useRouter();
     const dispatch = useAppDispatch();
     const loggedInUser = useAppSelector(state => state.loggedInUserInfo)
-    console.log({loggedInUser})
+    // console.log({loggedInUser})
     const [sidebarOpen, setSidebarOpen] = useState(false)
     
     // const resUser = useUser();
