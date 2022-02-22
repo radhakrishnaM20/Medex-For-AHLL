@@ -28,16 +28,21 @@ function classNames(...classes: any) {
     return classes.filter(Boolean).join(' ')
 }
 
+function localLogout(Auth0LogoutFn: any) {
+    localStorage.removeItem('exchangeToken');
+    // Logout from Auth0 and redirect back to application
+    Auth0LogoutFn();
+}
+
 export default function MedeXAppShell({ children }: any) {
     const router = useRouter();
     const dispatch = useAppDispatch();
     const loggedInUser = useAppSelector(state => state.loggedInUserInfo)
-    console.log({loggedInUser})
+    // console.log({loggedInUser})
     const [sidebarOpen, setSidebarOpen] = useState(false)
     
     // const resUser = useUser();
     const {
-        user,
         isAuthenticated,
         isLoading,
         getAccessTokenSilently,
@@ -51,8 +56,7 @@ export default function MedeXAppShell({ children }: any) {
             if(
                 window.location.pathname !== '/login' && !isLoading && !isAuthenticated
             ){
-                localStorage.removeItem('exchangeToken');
-                logout();
+                localLogout(logout);
             }
             // Get exchange token and store user state
             if(isAuthenticated){
@@ -70,8 +74,7 @@ export default function MedeXAppShell({ children }: any) {
                     localStorage.setItem('exchangeToken',`${response.data?.token}`);
                 }catch(err){
                     console.log('Error getting exchange token:',err)
-                    localStorage.removeItem('exchangeToken');
-                    logout();
+                    localLogout(logout);
                 }
             }
         })();
@@ -320,7 +323,7 @@ export default function MedeXAppShell({ children }: any) {
                                                     active ? 'bg-gray-100 text-gray-900' : 'text-gray-700',
                                                     'block px-4 py-2 text-sm'
                                                 )}
-                                                onClick={() => logout()}
+                                                onClick={() => localLogout(logout)}
                                             >
                                                 Logout
                                             </a>
@@ -546,7 +549,7 @@ export default function MedeXAppShell({ children }: any) {
                                                             active ? 'bg-gray-100 text-gray-900' : 'text-gray-700',
                                                             'block px-4 py-2 text-sm'
                                                         )}
-                                                        onClick={() => logout()}
+                                                        onClick={() => localLogout(logout)}
                                                     >
                                                         Logout
                                                     </a>
