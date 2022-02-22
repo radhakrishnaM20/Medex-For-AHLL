@@ -5,16 +5,20 @@ import styles from '../../styles/Home.module.css'
 import BillTotal from '../../components/Billing/BillTotal';
 import ItemsList from '../../components/Billing/ItemsList';
 import AddItems from '../../components/Billing/AddItems';
+import Billinfo from "../../components/Billing/Billinfo";
 
 
 const Billing: NextPage = () => {
     return (
         <div className={styles.container}>
+            <div>
+                <Billinfo />
+            </div>
             <div className='mb-4'>
-                <ItemsList/>
+                <ItemsList />
             </div>
             <div className="mb-4">
-                <BillTotal/>
+                <BillTotal />
             </div>
             {/* <div className="mb-4">
                 <AddItems/>
@@ -23,4 +27,13 @@ const Billing: NextPage = () => {
     )
 }
 
-export default Billing
+
+// const Billing: NextPage = () => {
+//   return (
+//     <div className={styles.container}>
+
+//     </div>
+//   );
+// };
+
+export default Billing;
