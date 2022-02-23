@@ -1,29 +1,38 @@
 import { Dialog, Transition } from "@headlessui/react";
 import axios from "axios";
-import { Link } from "heroicons-react";
+import { iteratorSymbol } from "immer/dist/internal";
+//import { Link } from "heroicons-react";
 import Router, { useRouter } from "next/router";
 import React, { Fragment, useRef, useState } from "react";
 import data from "../../public/data/sample_patients.json";
+import iamService from "../../services/iam.service";
 
 export default function SearchPatient() {
   const [open, setOpen] = useState(false);
   const cancelButtonRef = useRef(null);
   const [APIData, setAPIData] = useState(data);
-  const [filteredResults, setFilteredResults] = useState<any>([]);
+  const [filteredResults, setFilteredResults] = useState([]);
 
-  const searchItems = (e: any) => {
+  
+
+
+
+  const searchItems = async (e: any) => {
     e.preventDefault();
     if (e.target.value !== "" && e.target.value.length > 2) {
-      const filteredData = APIData.filter((item: { mobilenumber: string }) => {
-        return item.mobilenumber
-          .toLowerCase()
-          .match(e.target.value.toLowerCase());
-      });
-      setFilteredResults(filteredData);
+      // const searchResult = await iamService.searchUserByPhoneNumber("7337349648");  
+      const searchResult = await iamService.searchUserByPhoneNumber(e.target.value);
+
+      const result = JSON.parse(JSON.stringify(searchResult.data.users));
+      console.log(result);
+      setFilteredResults(result);
     } else {
       setFilteredResults([]);
     }
   };
+
+
+
   const addnewpatient = async () => {
     Router.push("/registration/OpRegistration");
   };
@@ -110,32 +119,34 @@ export default function SearchPatient() {
                   {filteredResults.map((item: any) => {
                     return (
                       <>
-                        <li
-                          key={item.id}
-                          className="col-span-1 bg-white rounded-lg shadow divide-y divide-gray-200"
-                        >
-                          <a href="/registration/PatientNewvisit">
-                            <div className="w-full flex items-center justify-between p-6 space-x-6">
-                              <div className="flex-1 truncate">
-                                <h3 className="text-gray-900 text-sm font-medium truncate">
-                                  {item.firstname}
-                                </h3>
+                      
+                          <li className="col-span-1 bg-white rounded-lg shadow divide-y divide-gray-200" key={item.appId}>
+                            <a href="/registration/PatientNewvisit">
+                              <div className="w-full flex items-center justify-between p-6 space-x-6">
+                                <div className="flex-1 truncate">
+                                  <h3 className="text-gray-900 text-sm font-medium truncate">
+                                    {item.appUserInfo.firstName +
+                                      " " +
+                                      item.appUserInfo.lastName}
+                                  </h3>
 
-                                <span className="flex-shrink-0 inline-block px-2 py-0.5 text-green-800 text-xs font-medium bg-green-100 rounded-full">
-                                  Age 16 / F
-                                </span>
-                                <p className="mt-1 text-gray-500 text-sm truncate">
-                                  Visited On 1-01-01
-                                </p>
+                                  <span className="flex-shrink-0 inline-block px-2 py-0.5 text-green-800 text-xs font-medium bg-green-100 rounded-full">
+                                    Age 16 / {item.appUserInfo.gender}
+                                  </span>
+                                  <p className="mt-1 text-gray-500 text-sm truncate">
+                                    Visited On 1-01-01
+                                  </p>
+                                </div>
+                                <img
+                                  className="w-10 h-10 bg-gray-300 rounded-full flex-shrink-0"
+                                  src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=4&w=256&h=256&q=60"
+                                  alt=""
+                                />
                               </div>
-                              <img
-                                className="w-10 h-10 bg-gray-300 rounded-full flex-shrink-0"
-                                src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=4&w=256&h=256&q=60"
-                                alt=""
-                              />
-                            </div>
-                          </a>
-                        </li>
+                            </a>
+                          </li>
+                       
+                        
                       </>
                     );
                   })}
@@ -1010,5 +1021,3 @@ export default function SearchPatient() {
     </>
   );
 }
-
-
