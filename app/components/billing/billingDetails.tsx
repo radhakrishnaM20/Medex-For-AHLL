@@ -20,7 +20,7 @@ const BillingDetails : NextPage = () => {
             bill detalis
           </label>
           <div className="flex inline">
-            <div className=" inline-block">
+            <div className=" inline">
               <div className="sm:grid sm:grid-cols-1  sm:items-start  sm:pt-4">
                 <p className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2">
                   Bill No(Type): <b>CKON-OCR-93421(Bill Now)</b>
@@ -117,9 +117,9 @@ const BillingDetails : NextPage = () => {
               </div>
             </div>
 
-            <div className="inline">
+            <div className="w-140">
               <br></br>
-              <div>
+              <div className="ml-6">
                 <div className="flex -space-x-px">
                   <label
                     htmlFor="country"
@@ -140,7 +140,7 @@ const BillingDetails : NextPage = () => {
                       type="text"
                       name="card-cvc"
                       id="card-cvc"
-                      className="max-w-sm p-1 block focus:ring-indigo-500 focus:border-indigo-500 w-10 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                      className="max-w-sm p-1.5 block focus:ring-indigo-500 focus:border-indigo-500 w-10 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                     ></input>
                   </div>
                 </div>
@@ -265,7 +265,7 @@ const BillingDetails : NextPage = () => {
                   </label>
                   <div className=" sm:mt-0 sm:col-span-1  sm:pr-5">
                   <DatePicker
-                    className="focus:ring-indigo-500 bg-stone-200 p-1 m-1 w-20 focus:border-indigo-500 shadow-sm border-gray-300 rounded-md"
+                    className="p-1 focus:ring-indigo-500 bg-stone-200 w-20 focus:border-indigo-500 shadow-sm border-gray-300 rounded-md"
                    
                     />
                     
@@ -275,7 +275,7 @@ const BillingDetails : NextPage = () => {
                       type="text"
                       name="card-cvc"
                       id="card-cvc"
-                      className="max-w-lg block bg-stone-200 p-1 m-1 focus:ring-indigo-500 w-10 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                      className="max-w-lg block bg-stone-200 p-1.5  focus:ring-indigo-500 w-10 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                     />
                   </div>
                 </div>
