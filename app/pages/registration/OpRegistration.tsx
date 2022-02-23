@@ -1,7 +1,7 @@
 import axios from "axios";
 import { useRouter } from "next/router";
 import React, { useState } from "react";
-
+import iamService from "../../services/iam.service";
 export default function OpRegistration() {
     const router = useRouter();
     const [FName, SetFname] = useState("");
@@ -86,48 +86,54 @@ export default function OpRegistration() {
     const saveRegistration = async () => {
         console.log("http://localhost:3000/api/inspatientregdata");
 
+let object={fullname: FName,
+    mobilenumber: Mnumber,
+    alternatenumber: Altnumber,
+    emailid: Emailid,
+    dob: Dob,
+    age: Age,
+    gender: Gender,
+    bloodgroup: Bloodgroup,
+    maritalstatus: Mstatus,
+    religion: Religion,
+    race: Race,
+    indentificationtype: Identtype,
+    identificationnumber: Identno,
+    identificationdocument: Identdoc,
+    kinname: Kinname,
+    kinrelation: Kinrelation,
+    kinaddress: Kinadd,
+    kinphonenumber: Kinpno,
+    address: Address,
+    area: Area,
+    city: City,
+    state: State,
+    country: Country,
+    geocode: Geocode,
+    registrationficility: Rfecility,
+    preferedlanguage: Lang,
+    modeofcomunication: Communication,
+    nameoftheemployer: Emp,
+    employeetype: Emptype,
+    employeeid: Empid,
+    supportdoc: Proof,
+    referedby: Referedby}
 
-        const response = await axios
-            .post("http://localhost:3000/api/inspatientregdata", {
+        // const response = await axios
+        //     .post("http://localhost:3000/api/inspatientregdata", {
 
-                fullname: FName,
-                mobilenumber: Mnumber,
-                alternatenumber: Altnumber,
-                emailid: Emailid,
-                dob: Dob,
-                age: Age,
-                gender: Gender,
-                bloodgroup: Bloodgroup,
-                maritalstatus: Mstatus,
-                religion: Religion,
-                race: Race,
-                indentificationtype: Identtype,
-                identificationnumber: Identno,
-                identificationdocument: Identdoc,
-                kinname: Kinname,
-                kinrelation: Kinrelation,
-                kinaddress: Kinadd,
-                kinphonenumber: Kinpno,
-                address: Address,
-                area: Area,
-                city: City,
-                state: State,
-                country: Country,
-                geocode: Geocode,
-                registrationficility: Rfecility,
-                preferedlanguage: Lang,
-                modeofcomunication: Communication,
-                nameoftheemployer: Emp,
-                employeetype: Emptype,
-                employeeid: Empid,
-                supportdoc: Proof,
-                referedby: Referedby
-            })
+                
+        //     })
 
-            .then((response) => {
-                //console.log("res:", response);
-                router.push("/registration");
-            });
+        //     .then((response) => {
+        //         //console.log("res:", response);
+        //         router.push("/registration");
+        //     });
+
+
+        const res= iamService.addUser(object);
+        console.log(res);
+
     };
     //End
     return (
