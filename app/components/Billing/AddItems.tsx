@@ -1,0 +1,153 @@
+import { Fragment } from "react";
+
+const AddItems = () =>{
+    return(
+        <Fragment>
+          <section className="popUp ">
+              <form action="£">
+                  <div className="flex px-4 font-bold">
+                      <h2>Add Item</h2>
+                  </div>
+                <div className="grid grid-cols-12 gap-6 p-4">
+                    <div className="col-span-6 gap-6 text-left">
+                        <label htmlFor="email" className="text-gray-600 ">Priscribing Doctor</label>
+                        <input type="email" name="email" id="email" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md" placeholder="Ex:Mishra" />
+                    </div>
+                    <div className="col-span-6 gap-2 text-left">
+                        <label htmlFor="email" className="text-gray-600">Order Date</label>
+                        <div className="flex items-center">
+                            <input type="date" name="email" id="email" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block mr-3 sm:text-sm border-gray-300 rounded-md" placeholder="you@example.com" />
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <input type="number" name="email" id="email" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-20 sm:text-sm border-gray-300 rounded-md"/>
+                        </div>
+                    </div>
+                </div>
+                <div className="grid grid-cols-12 gap-6 p-4 ">
+                    <div className="col-span-6 gap-6 text-left">
+                        <label htmlFor="email" className="text-gray-600">Service Group</label>
+                        <select id="country" name="country" autoComplete="country-name" className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-80 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300">
+                            <option>United States</option>
+                            <option>Canada</option>
+                            <option>Mexico</option>
+                        </select>
+                    </div>
+                    <div className="col-span-6 text-left">
+                    <label htmlFor="email" className="text-gray-600">Service Sub Group</label>
+                        <select id="country" name="country" autoComplete="country-name" className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-80 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300">
+                            <option>United States</option>
+                            <option>Canada</option>
+                            <option>Mexico</option>
+                        </select>
+                    </div>
+                </div>
+                <div className="grid grid-cols-12 gap-6 p-4 ">
+                    <div className="col-span-6 gap-6 text-left">
+                        <label htmlFor="email"className="text-gray-600">Item</label>
+                        <div className="flex items-center">
+                        <input type="email" name="email" id="email" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block mr-3 w-3/4 sm:text-sm border-gray-300 rounded-md" placeholder="Ex:Banded" />
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                       </div>
+                    </div>
+                    <div className="col-span-6 gap-6 text-left">
+                    <div className="col-span-6 gap-6 text-left">
+                        <label htmlFor="email"className="text-gray-600">Conductiong Dotor</label>
+                        <input type="email" name="email" id="email" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md"  />
+                    </div>
+                    </div>
+                </div>
+                <div className="grid grid-cols-12 gap-6 p-4">
+                    <div className="col-span-6 text-left">
+                    <label htmlFor="start"className="text-gray-600">Start</label>
+                        <div className="flex items-center">
+                            <input type="date" name="start" id="start" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block sm:text-sm border-gray-300 rounded-md"/>
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mx-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <input type="number" name="email" id="email" className="shadow-sm focus:ring-indigo-500  focus:border-indigo-500 block w-20 sm:text-sm border-gray-300 rounded-md"/>
+                        </div>
+                    </div>
+                    <div className="col-span-6 text-left">
+                        <label htmlFor="end"className="text-gray-600">End</label>
+                        <div className="flex items-center">
+                            <input type="date" name="end" id="end" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block sm:text-sm border-gray-300 rounded-md" />
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mx-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <input type="number" name="email" id="email" className="shadow-sm focus:ring-indigo-500  focus:border-indigo-500 block w-20 sm:text-sm border-gray-300 rounded-md"/>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div className="grid grid-cols-12 gap-6 p-4">
+                    <div className="col-span-6 text-left">
+                        <label htmlFor="email"className="text-gray-600">Charge Type </label>
+                            <select id="country" name="country" autoComplete="country-name" className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-80 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300">
+                                <option>United States</option>
+                                <option>Canada</option>
+                                <option>Mexico</option>
+                            </select>
+                    </div>
+                    <div className="col-span-6 text-left">
+                    <div className="col-span-6 gap-6 text-left">
+                        <label htmlFor="email"className="text-gray-600">Quantity</label>
+                        <input type="email" name="email" id="email" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md" />
+                    </div>
+                    </div>
+                </div>
+
+
+                <div className="grid grid-cols-12 gap-6 p-4">
+                <div className="col-span-6 gap-6 text-left">
+                        <label htmlFor="email"className="text-gray-600">Remarks</label>
+                        <input type="email" name="email" id="email" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md"  />
+                    </div>
+                    <div className="col-span-6 text-left flex items-center">
+                        <div className="flex items-center">
+                        <label htmlFor="email"className="text-gray-600">Urgent</label>
+                        <input id="comments" name="comments" type="checkbox" className="focus:ring-indigo-500 mx-2 h-4 w-4 text-indigo-600 border-gray-300 rounded" />
+                        </div>
+                            
+                    </div>
+                </div>
+
+
+                <div className="grid grid-cols-12 gap-6 p-4">
+                <div className="col-span-6 gap-6 text-left">
+                        <label htmlFor="email"className="text-gray-600">Prior Auth No</label>
+                        <input type="email" name="email" id="email" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md"  />
+                    </div>
+                    <div className="col-span-6 text-left">
+                            <label htmlFor="email"className="text-gray-600">Prior Auth Mode</label>
+                                    <select id="country" name="country" autoComplete="country-name" className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-80 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300">
+                                        <option>United States</option>
+                                        <option>Canada</option>
+                                        <option>Mexico</option>
+                                    </select>
+                    </div>
+                </div>
+                <div className="flex items-center ">
+                        <button type="submit" className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Add</button>
+                        <button type="submit" className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 m-1" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M15.707 15.707a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 010 1.414zm-6 0a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 011.414 1.414L5.414 10l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+                        </svg>
+                            Previous
+                        </button>
+                        <button type="submit" className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Next
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 m-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+                        </svg>
+                        </button>
+                        <button type="submit" className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Close</button>
+                </div>
+              </form>
+          </section>
+        </Fragment>
+    )
+}
+export default AddItems;

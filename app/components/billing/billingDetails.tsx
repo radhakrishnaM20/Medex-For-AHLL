@@ -1,18 +1,20 @@
 import type { NextPage } from "next";
 import React, {useState} from "react"
-import Head from "next/head";
-import Image from "next/image";
-import styles from "../../styles/Home.module.css";
-import DatePicker from "react-datepicker";
+// import styles from "../../styles/Home.module.css";
+// import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+// import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 
 const BillingDetails : NextPage = () => {
-    const [startDate, setStartDate] = useState(new Date());
+  const openDate=new Date();
+  const finaliseDate=new Date();
+
+    const [startDate, setStartDate] = useState(openDate);
+    const [finalDate, setFinalDate] = useState(finaliseDate);
   return (
-    <div className={styles.container}>
+    <div >
       <div className="flex">
-        <div className="relative top-5 border border-gray-300 rounded-md px-3 py-2 shadow-sm focus-within:ring-1 focus-within:ring-indigo-600 focus-within:border-indigo-600">
+        <div className="relative top-5 border border-gray-300 px-3 py-2 shadow-sm focus-within:ring-1 focus-within:ring-indigo-600 focus-within:border-indigo-600">
           <label
             htmlFor="name"
             className="absolute -top-2 left-2 -mt-px inline-block px-1 bg-white text-xs font-medium text-gray-900"
@@ -119,8 +121,8 @@ const BillingDetails : NextPage = () => {
 
             <div className="w-140">
               <br></br>
-              <div className="ml-6">
-                <div className="flex -space-x-px">
+              <div>
+                <div className="flex -space-x-px items-center">
                   <label
                     htmlFor="country"
                     className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
@@ -128,11 +130,7 @@ const BillingDetails : NextPage = () => {
                     open Date(by):
                   </label>
                   <div className=" sm:mt-0 sm:col-span-1 mr-2 sm:pr-2">
-                  <DatePicker
-                    className=" block p-1 m-1 focus:ring-indigo-500 w-20 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                    selected={startDate} 
-
-                    />
+                    <input type="date"  className=" block p-1 m-1 focus:ring-indigo-500 w-30 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md" />
                   </div>
 
                   <div className=" sm:mt-0 sm:col-span-1 sm:pr-2">
@@ -256,7 +254,7 @@ const BillingDetails : NextPage = () => {
                     ></input>
                   </div>
                 </div>
-                <div className="flex -space-x-px">
+                <div className="flex -space-x-px items-center">
                   <label
                     htmlFor="country"
                     className="block text-sm font-small text-right text-gray-700 mr-2 sm:mt-px sm:pt-2"
@@ -264,10 +262,12 @@ const BillingDetails : NextPage = () => {
                     Finalized Dates:
                   </label>
                   <div className=" sm:mt-0 sm:col-span-1  sm:pr-5">
-                  <DatePicker
-                    className="p-1 focus:ring-indigo-500 bg-stone-200 w-20 focus:border-indigo-500 shadow-sm border-gray-300 rounded-md"
+                  {/* <DatePicker
+                    className="focus:ring-indigo-500 bg-stone-200 p-1 m-1 w-20 focus:border-indigo-500 shadow-sm border-gray-300 rounded-md"
                    
-                    />
+                    /> */}
+                    <input type="date"  className=" block p-1 m-1 focus:ring-indigo-500 w-40 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md" />
+
                     
                   </div>
                   <div className=" sm:mt-0 sm:col-span-1 sm:pr-5">
