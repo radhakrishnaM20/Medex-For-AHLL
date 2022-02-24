@@ -4,14 +4,20 @@ import React, { useState } from "react";
 import iamService from "../../services/iam.service";
 export default function OpRegistration() {
     const router = useRouter();
+    const [PTitle, SetPTitle] = useState("");
+    const [Name, Setname] = useState("");
     const [FName, SetFname] = useState("");
+    const [MName, SetMname] = useState("");
+    const [LName, SetLname] = useState("");
     const [Mnumber, SetMnumber] = useState("");
     const [Altnumber, SetAltnumber] = useState("");
     const [Emailid, SetEmailid] = useState("");
     const [Dob, SetDob] = useState("");
     const [Age, SetAge] = useState("");
+    const [Months, SetMonths] = useState("");
     const [Gender, SetGender] = useState("");
     const [Bloodgroup, SetBloodgroup] = useState("");
+    const [Patientcategory, SetPatientcategory] = useState("");
     const [Mstatus, SetMstatus] = useState("");
     const [Religion, SetReligion] = useState("");
     const [Race, SetRace] = useState("");
@@ -28,7 +34,11 @@ export default function OpRegistration() {
     const [State, SetState] = useState("");
     const [Country, SetCountry] = useState("");
     const [Geocode, SetGeocode] = useState("");
+    const [Olduhid, SetOlduhid] = useState("");
+    const [Csms, SetCsms] = useState("");
+    const [Cemail, SetCemail] = useState("");
     const [Rfecility, SetRfecility] = useState("");
+    const [Membershiptype, SetMembershiptype] = useState("");
     const [Lang, SetLang] = useState("");
     const [Communication, SetCommunication] = useState("");
     const [Emp, SetEmp] = useState("");
@@ -43,97 +53,69 @@ export default function OpRegistration() {
     };
     //End task
 
-
-
-    const onImageChange = async (event: any) => {
-        if (event.target.files && event.target.files[0]) {
-            const i = event.target.files[0];
-            const body = new FormData();
-            body.append("myfile", i);
-            await fetch("http://localhost:3000/api/imagepost", {
-                method: "POST",
-                body
-            })
-                .then(r => r.json())
-                .then(data => {
-                    console.log(data.path)
-                    SetProof(data.path)
-                })
-        }
-    }
-
-
-    const onProof = async (event: any) => {
-        if (event.target.files && event.target.files[0]) {
-            const i = event.target.files[0];
-            const body = new FormData();
-            body.append("myfile", i);
-            await fetch("http://localhost:3000/api/proofapi", {
-                method: "POST",
-                body
-            })
-                .then(r => r.json())
-                .then(data => {
-                    console.log(data.path)
-                    SetIdentdoc(data.path)
-                })
-        }
-    }
-
-
-
     //saveRegistration Function
     const saveRegistration = async () => {
-        console.log("http://localhost:3000/api/inspatientregdata");
 
-let object={fullname: FName,
-    mobilenumber: Mnumber,
-    alternatenumber: Altnumber,
-    emailid: Emailid,
-    dob: Dob,
-    age: Age,
-    gender: Gender,
-    bloodgroup: Bloodgroup,
-    maritalstatus: Mstatus,
-    religion: Religion,
-    race: Race,
-    indentificationtype: Identtype,
-    identificationnumber: Identno,
-    identificationdocument: Identdoc,
-    kinname: Kinname,
-    kinrelation: Kinrelation,
-    kinaddress: Kinadd,
-    kinphonenumber: Kinpno,
-    address: Address,
-    area: Area,
-    city: City,
-    state: State,
-    country: Country,
-    geocode: Geocode,
-    registrationficility: Rfecility,
-    preferedlanguage: Lang,
-    modeofcomunication: Communication,
-    nameoftheemployer: Emp,
-    employeetype: Emptype,
-    employeeid: Empid,
-    supportdoc: Proof,
-    referedby: Referedby}
-
-        // const response = await axios
-        //     .post("http://localhost:3000/api/inspatientregdata", {
-
-                
-        //     })
-
-        //     .then((response) => {
-        //         //console.log("res:", response);
-        //         router.push("/registration");
-        //     });
-
-
-        const res= iamService.addUser(object);
+let object={
+    "appUserInfo": {
+        name: PTitle+"."+FName+' ' +MName+' '+LName,
+        firstName: FName,
+        middleName: MName,
+        lastName: LName,
+        email:Emailid,
+        mobileNumber: Mnumber,
+        alternativeMobileNumber: Altnumber,
+        age: Age,
+        zipcode: Geocode,
+        city: City,
+        title: PTitle,
+        dobInEpoch: 1234567890,
+        gender: Gender,
+        dp: "ii",
+        centerId: "10",
+        personalInfo: {
+            relationType: Kinrelation,
+            relativeName: Kinname,
+            mothersMaidenName: "N/A",
+            religion: Religion
+        },
+        identificationDetails: {
+            aadharNumber: Identdoc,
+            addressProof: Identtype
+        },
+        personalIdentificationMarks: "A mole in the left eye.",
+        incomeGroup: "B Group",
+        citizenship: "Indian",
+        permanentAddress: {
+            address: Address,
+            address1: Area,
+            pincode: Geocode,
+            nationality: "Indian",
+            country: Country
+        },
+        temporaryAddress: {
+            address: Address,
+            address1: Area,
+            pincode: Geocode,
+            nationality: "Indian",
+            country: Country
+        },
+        isCurrentAddressPermanent: false,
+        heightInCm: 'N/A',
+        weightInKg: 'N/A',
+        bmi: 0,
+        bloodGroup: Bloodgroup,
+        communication: null,
+        employment: true,
+        isPriorityCase: true,
+        capturePicture: "No"
+    }
+   }
+        const res= await iamService.addUser(object);
         console.log(res);
-
+        const result = JSON.parse(JSON.stringify(res.data));
+      //console.log(result.message);
+        alert(result.message);
     };
     //End
     return (
@@ -168,7 +150,7 @@ let object={fullname: FName,
                                                     name="title"
                                                     autoComplete="title"
                                                     //value={Gender}
-                                                    onChange={(e) => SetGender(e.target.value)}
+                                                    onChange={(e) => SetPTitle(e.target.value)}
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                     required
                                                 >
@@ -212,7 +194,7 @@ let object={fullname: FName,
                                                     id="mname"
                                                     // value={FName}
                                                     autoComplete="address-level2"
-                                                    onChange={(e) => SetFname(e.target.value)}
+                                                    onChange={(e) => SetMname(e.target.value)}
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                     required
                                                 />
@@ -232,7 +214,7 @@ let object={fullname: FName,
                                                     id="lname"
                                                     // value={FName}
                                                     autoComplete="address-level3"
-                                                    onChange={(e) => SetFname(e.target.value)}
+                                                    onChange={(e) => SetLname(e.target.value)}
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                     required
                                                 />
@@ -318,20 +300,21 @@ let object={fullname: FName,
 
                                                 <input
           type="text"
-          name="phone-number"
-          id="phone-number"
+          name="age"
+          id="age"
+          autoComplete="Age"
           className="block w-full border pl-3 border-gray-300 bg-white rounded-md shadow-sm py-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-          placeholder="Enter Age"
+          placeholder="Enter Age"  onChange={(e) => SetAge(e.target.value)}
         />
 
         <div className="absolute inset-y-0 right-0 flex items-center">
-          <label htmlFor="country" className="sr-only">
-            Age
+          <label htmlFor="months" className="sr-only">
+          Months
           </label>
           <select
-            id="country"
-            name="country"
-            autoComplete="country"
+            id="months"
+            name="months"
+            autoComplete="months" onChange={(e) => SetMonths(e.target.value)}
             className="focus:ring-indigo-500 focus:border-indigo-500 h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
           >
             <option>Years</option>
@@ -465,7 +448,7 @@ let object={fullname: FName,
                                         <div className="grid grid-cols-12 gap-6 mb-3">
                                             <div className="col-span-6 sm:col-span-3 lg:col-span-6">
                                                 <label
-                                                    htmlFor=" Blood Group"
+                                                    htmlFor="pcategory"
                                                     className="block text-sm font-medium text-gray-700"
                                                 >
                                                    Patient Category
@@ -474,8 +457,8 @@ let object={fullname: FName,
                                                     name="pcategory"
                                                     id="pcategory"
                                                     autoComplete="pcategory"
-                                                    //value={Bloodgroup}
-                                                    onChange={(e) => SetBloodgroup(e.target.value)}
+                                                  
+                                                    onChange={(e) => SetPatientcategory(e.target.value)}
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                     required
                                                 >
@@ -605,7 +588,7 @@ let object={fullname: FName,
                                         <div className="grid grid-cols-12 gap-6 mb-3">
                                             <div className="col-span-6 sm:col-span-3 lg:col-span-6">
                                                 <label
-                                                    htmlFor=" Blood Group"
+                                                    htmlFor="Blood Group"
                                                     className="block text-sm font-medium text-gray-700"
                                                 >
                                                     Blood Group
@@ -802,7 +785,7 @@ let object={fullname: FName,
                                                     name="identificationtype"
                                                     autoComplete="Identification Type"
                                                     //value={Identtype}
-                                                    onChange={(e) => SetIdenttype(e.target.value)}
+                                                    onChange={(e) => SetMembershiptype(e.target.value)}
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                     required
                                                 >
@@ -824,7 +807,7 @@ let object={fullname: FName,
                                                     id="identificationnumber"
                                                     autoComplete="Identification Number"
                                                     //value={Identno}
-                                                    onChange={(e) => SetIdentno(e.target.value)}
+                                                    onChange={(e) => SetOlduhid(e.target.value)}
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                     required
                                                 />
@@ -876,19 +859,19 @@ let object={fullname: FName,
               <div className="relative flex items-start mt-3">
         <div className="flex items-center h-5">
           <input
-            id="SMS"
-            aria-describedby="SMS"
-            name="SMS"
+            id="csms"
+            aria-describedby="csms"
+            name="csms"
             type="checkbox"
-            className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded"
+            className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded"  onChange={(e) => SetCsms(e.target.value)}
           />
         </div>
         <div className="ml-3 text-sm">
-          <label htmlFor="SMS" className="font-medium text-gray-700">
+          <label htmlFor="csms" className="font-medium text-gray-700">
           SMS
           </label>
-          <span id="SMS" className="text-gray-500">
-            <span className="sr-only">SMS</span>
+          <span id="csms" className="text-gray-500">
+            <span className="sr-only">csms</span>
           </span>
         </div>
       </div>     
@@ -899,19 +882,19 @@ let object={fullname: FName,
                <div className="relative flex items-start mt-3">
         <div className="flex items-center h-5">
           <input
-            id="Email"
-            aria-describedby="Email"
-            name="Email"
+            id="cmail"
+            aria-describedby="cmail"
+            name="cmail"
             type="checkbox"
-            className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded"
+            className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded"  onChange={(e) => SetCemail(e.target.value)}
           />
         </div>
         <div className="ml-3 text-sm">
-          <label htmlFor="Email" className="font-medium text-gray-700">
+          <label htmlFor="cmail" className="font-medium text-gray-700">
           Email
           </label>
-          <span id="Email" className="text-gray-500">
-            <span className="sr-only">Email</span>
+          <span id="cmail" className="text-gray-500">
+            <span className="sr-only">cmail</span>
           </span>
         </div>
       </div>      
@@ -1037,7 +1020,7 @@ let object={fullname: FName,
                                                     name=""
                                                     autoComplete="Source Of Awareness"
                                                     //value={Emptype}
-                                                    onChange={(e) => SetEmptype(e.target.value)}
+                                                   
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                     required
                                                 >
@@ -1084,7 +1067,7 @@ let object={fullname: FName,
                                                     name=""
                                                     autoComplete="Document Type"
                                                     //value={Emptype}
-                                                    onChange={(e) => SetEmptype(e.target.value)}
+                                                  
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                     required
                                                 >
@@ -1102,8 +1085,8 @@ let object={fullname: FName,
                                                     Nationality
                                                 </label>
                                                 <select
-                                                    id=""
-                                                    name=""
+                                                    id="nationality"
+                                                    name="nationality"
                                                     autoComplete="Nationality"
                                                     //value={Emptype}
                                                     onChange={(e) => SetEmptype(e.target.value)}
@@ -1111,6 +1094,7 @@ let object={fullname: FName,
                                                     required
                                                 >
                                                     <option value="">Select</option>
+                                                    <option value="India">India</option>
                                                    
                                                 </select>
                                             </div>
@@ -1128,7 +1112,7 @@ let object={fullname: FName,
                                                     name=""
                                                     autoComplete="Corporate Name"
                                                     //value={Emptype}
-                                                    onChange={(e) => SetEmptype(e.target.value)}
+                                                    
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                     required
                                                 >
@@ -1149,8 +1133,7 @@ let object={fullname: FName,
                                                     id=""
                                                     name=""
                                                     autoComplete="Pincode"
-                                                    //value={Emptype}
-                                                    onChange={(e) => SetEmptype(e.target.value)}
+                                                
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                     required
                                                 >
@@ -1192,18 +1175,18 @@ let object={fullname: FName,
 
                                             <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                                                 <label
-                                                    htmlFor="Reffered By"
+                                                    htmlFor="Auth Code"
                                                     className="block text-sm font-medium text-gray-700"
                                                 >
                                                    Emp Id /Auth Code / Tpa Code
                                                 </label>
                                                 <input
                                                     type="text"
-                                                    name="referedby"
-                                                    id="referedby"
-                                                    autoComplete="Reffered By"
+                                                    name=""
+                                                    id=""
+                                                    autoComplete="Auth Code"
                                                     //value={Referedby}
-                                                    onChange={(e) => SetReferedby(e.target.value)}
+                                                 
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                 />
                                             </div>
@@ -1211,18 +1194,17 @@ let object={fullname: FName,
 
                                             <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                                                 <label
-                                                    htmlFor="Reffered By"
+                                                    htmlFor="Other Corporate Name"
                                                     className="block text-sm font-medium text-gray-700"
                                                 >
                                                   Other Corporate Name
                                                 </label>
                                                 <input
                                                     type="text"
-                                                    name="referedby"
-                                                    id="referedby"
-                                                    autoComplete="Reffered By"
-                                                    //value={Referedby}
-                                                    onChange={(e) => SetReferedby(e.target.value)}
+                                                    name="ocn"
+                                                    id="ocn"
+                                                    autoComplete="Other Corporate Name"
+                                                 
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                 />
                                             </div>
@@ -1230,18 +1212,18 @@ let object={fullname: FName,
 
                                             <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                                                 <label
-                                                    htmlFor="Reffered By"
+                                                    htmlFor="Form 60 Number"
                                                     className="block text-sm font-medium text-gray-700"
                                                 >
                                                    Pan Card / Form 60 Number
                                                 </label>
                                                 <input
                                                     type="text"
-                                                    name="referedby"
-                                                    id="referedby"
-                                                    autoComplete="Reffered By"
+                                                    name="f60"
+                                                    id="f60"
+                                                    autoComplete="Form 60 Number"
                                                     //value={Referedby}
-                                                    onChange={(e) => SetReferedby(e.target.value)}
+                                                  
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                 />
                                             </div>
@@ -1250,18 +1232,18 @@ let object={fullname: FName,
 
                                             <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                                                 <label
-                                                    htmlFor="Reffered By"
+                                                    htmlFor="Expected Date Of Delivery"
                                                     className="block text-sm font-medium text-gray-700"
                                                 >
                                                   Expected Date Of Delivery
                                                 </label>
                                                 <input
                                                     type="date"
-                                                    name="referedby"
-                                                    id="referedby"
-                                                    autoComplete="Reffered By"
+                                                    name="edd"
+                                                    id="edd"
+                                                    autoComplete="Expected Date Of Delivery"
                                                     //value={Referedby}
-                                                    onChange={(e) => SetReferedby(e.target.value)}
+                                                   
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                 />
                                             </div>
@@ -1270,18 +1252,18 @@ let object={fullname: FName,
 
                                             <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                                                 <label
-                                                    htmlFor="Reffered By"
+                                                    htmlFor="Last Menstrual Period Date"
                                                     className="block text-sm font-medium text-gray-700"
                                                 >
                                                    Last Menstrual Period Date
                                                 </label>
                                                 <input
                                                     type="date"
-                                                    name="referedby"
-                                                    id="referedby"
-                                                    autoComplete="Reffered By"
+                                                    name="pd"
+                                                    id="pd"
+                                                    autoComplete="Last Menstrual Period Date"
                                                     //value={Referedby}
-                                                    onChange={(e) => SetReferedby(e.target.value)}
+                                                  
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                 />
                                             </div>
@@ -1299,17 +1281,17 @@ let object={fullname: FName,
                                         <div className="grid grid-cols-12 gap-6 mb-3">
                                             <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                                                 <label
-                                                    htmlFor="Preferred Language"
+                                                    htmlFor="Home Collection"
                                                     className="block text-sm font-medium text-gray-700"
                                                 >
                                                     Home Collection
                                                 </label>
                                                 <select
-                                                    id="planguage"
-                                                    name="planguage"
-                                                    autoComplete="Preferred Language"
+                                                    id=""
+                                                    name=""
+                                                    autoComplete="Home Collection"
                                                     // value={Lang}
-                                                    onChange={(e) => SetLang(e.target.value)}
+                                                   
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                     required
                                                 >
@@ -1322,7 +1304,7 @@ let object={fullname: FName,
 
                                             <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                                                 <label
-                                                    htmlFor="Preferred Language"
+                                                    htmlFor="Name Of Facilitator"
                                                     className="block text-sm font-medium text-gray-700"
                                                 >
                                                     Name Of Facilitator
@@ -1330,9 +1312,9 @@ let object={fullname: FName,
                                                 <select
                                                     id="planguage"
                                                     name="planguage"
-                                                    autoComplete="Preferred Language"
+                                                    autoComplete="Name Of Facilitator"
                                                     // value={Lang}
-                                                    onChange={(e) => SetLang(e.target.value)}
+                                                
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                     required
                                                 >
@@ -1345,36 +1327,36 @@ let object={fullname: FName,
 
                                             <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                                                 <label
-                                                    htmlFor="Reffered By"
+                                                    htmlFor=" Home Collection Receipt No"
                                                     className="block text-sm font-medium text-gray-700"
                                                 >
                                                    Home Collection Receipt No
                                                 </label>
                                                 <input
-                                                    type="text"
-                                                    name="referedby"
-                                                    id="referedby"
-                                                    autoComplete="Reffered By"
+                                                    type=""
+                                                    name=""
+                                                    id=""
+                                                    autoComplete=" Home Collection Receipt No"
                                                     //value={Referedby}
-                                                    onChange={(e) => SetReferedby(e.target.value)}
+                                               
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                 />
                                             </div>
 
                                             <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                                                 <label
-                                                    htmlFor="Reffered By"
+                                                    htmlFor=" Ref Bill No"
                                                     className="block text-sm font-medium text-gray-700"
                                                 >
                                                    Ref Bill No
                                                 </label>
                                                 <input
                                                     type="text"
-                                                    name="referedby"
-                                                    id="referedby"
-                                                    autoComplete="Reffered By"
+                                                    name=""
+                                                    id=""
+                                                    autoComplete=" Ref Bill No"
                                                     //value={Referedby}
-                                                    onChange={(e) => SetReferedby(e.target.value)}
+                                                  
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                 />
                                             </div>
@@ -1391,18 +1373,17 @@ let object={fullname: FName,
                                         <div className="grid grid-cols-12 gap-6 mb-3">
                                         <div className="col-span-6 sm:col-span-3 lg:col-span-6">
                                                 <label
-                                                    htmlFor="Reffered By"
+                                                    htmlFor=" Primary Sponsor"
                                                     className="block text-sm font-medium text-gray-700"
                                                 >
                                                    Primary Sponsor
                                                 </label>
                                                 <input
                                                     type="text"
-                                                    name="referedby"
-                                                    id="referedby"
-                                                    autoComplete="Reffered By"
-                                                    //value={Referedby}
-                                                    onChange={(e) => SetReferedby(e.target.value)}
+                                                    name=""
+                                                    id=""
+                                                    autoComplete=" Primary Sponsor"
+                                                   
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                 />
                                             </div>
@@ -1410,7 +1391,7 @@ let object={fullname: FName,
 
                                             <div className="col-span-6 sm:col-span-3 lg:col-span-6">
                                                 <label
-                                                    htmlFor="Preferred Language"
+                                                    htmlFor=" Insurance Company"
                                                     className="block text-sm font-medium text-gray-700"
                                                 >
                                                     Insurance Company
@@ -1418,9 +1399,8 @@ let object={fullname: FName,
                                                 <select
                                                     id="planguage"
                                                     name="planguage"
-                                                    autoComplete="Preferred Language"
-                                                    // value={Lang}
-                                                    onChange={(e) => SetLang(e.target.value)}
+                                                    autoComplete=" Insurance Company"
+                                                   
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                     required
                                                 >
@@ -1462,3 +1442,5 @@ let object={fullname: FName,
         </>
     );
 }
+
+

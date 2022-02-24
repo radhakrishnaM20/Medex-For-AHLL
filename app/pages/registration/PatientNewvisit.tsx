@@ -4,6 +4,7 @@ import Router, { useRouter } from "next/router";
 import React, { Fragment, useState } from "react";
 import Link from "next/link";
 import Webcam from "react-webcam";
+import { nanoid } from 'nanoid';
 
 const videoConstraints = {
   width: 300,
@@ -16,7 +17,7 @@ export default function PatientNewvisit({ color }: any) {
   const [open, setOpen] = useState(false);
   const [copen, csetOpen] = useState(false);
   const [picture, setPicture] = useState(false);
-
+  const [Identdoc, SetIdentdoc] = useState("");
   const webcamRef = React.useRef<any>(null);
   const [image, setImage] = useState(undefined);
   const capture = React.useCallback(() => {
@@ -26,8 +27,43 @@ export default function PatientNewvisit({ color }: any) {
   }, [webcamRef]);
 
   const addnewpatient = async () => {
-    Router.push("/registration/NewVisit");
+    Router.push("/registration/newvisit");
   };
+
+
+
+  const [selectedFile, setSelectedFile] = useState<any>();
+	const [isFilePicked, setIsSelected] = useState<any>("false");
+
+	const changeHandler = (event:any) => {
+		setSelectedFile(event.target.files[0]);
+		setIsSelected(true);
+	};
+
+	const handleSubmission = () => {
+		const formData = new FormData();
+		formData.append('file',selectedFile);
+    const photoid = nanoid();
+		fetch(
+			`https://blob.play.medeintegra.dev/blob/upload?id=${photoid}&thumbnailWidth=65&thumbnailHeight=65`,
+			{
+				method: 'POST',
+       headers: {
+          'Authorization': `Bearer ${localStorage.getItem('exchangeToken')}`, // notice the Bearer before your token
+      },
+				body: formData
+			}
+		)
+			.then((response) => response.json())
+			.then((result) => {      
+        const updata = JSON.parse(JSON.stringify(result));      
+        alert(updata.message);
+				console.log('Success:', result);
+			})
+			.catch((error) => {
+				console.error('Error:', error);
+			});
+	};
 
   return (
     <>
@@ -35,11 +71,7 @@ export default function PatientNewvisit({ color }: any) {
         <div className="mx-auto py-12 sm:px-6 lg:px-8 h-full">
           <div className="bg-white px-4 py-4 shadow rounded-lg mb-4">
             <div className="flex place-items-end">
-              <h3 className="mr-6 text-medium">Mr. D SATYANARAYANA</h3>
 
-              <h3 className="mr-6 text-medium">TWHI.0000006666</h3>
-              <h3 className="mr-6 text-medium">05-09-1998</h3>
-              <h3 className="mr-6 text-medium">+919948463807</h3>
               <a onClick={() => setOpen(true)} className="mr-6">
                 Edit Patient Details
               </a>
@@ -47,28 +79,56 @@ export default function PatientNewvisit({ color }: any) {
             </div>
           </div>
 
-          <div className="mx-auto h-full grid place-content-center">
-            <div className="bg-white px-4 py-4 shadow rounded-lg">
+          <div className="mb-3 rounded-lg bg-gray-200 overflow-hidden divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px">
+            <div className="rounded-tl-lg rounded-tr-lg sm:rounded-tr-none relative group bg-white p-6">
+              <h1 className="mt-2 text-lg font-medium text-gray-900">Patient Information</h1>
+              <div className="grid grid-cols-12 gap-6">
+
+                <div className="col-span-6 sm:col-span-9">   <h3 className="mr-6 text-medium">Name : {localStorage.getItem('pname')}</h3>
+
+                  <h3 className="mr-6 text-medium">Age : {localStorage.getItem('page')} Years</h3>
+                  <h3 className="mr-6 text-medium">Gender : {localStorage.getItem('pgender')}</h3>
+                  <h3 className="mr-6 text-medium">Mobile No : {localStorage.getItem('pmobileno')}</h3>
+                  <h3 className="mr-6 text-medium">Address : {localStorage.getItem('paddress')}</h3> 
+                  <h3 className="mr-6 text-medium">City : {localStorage.getItem('pcity')}</h3> 
+                  </div>
+                <div className="col-span-6 sm:col-span-3 text-center">
+
+                  <div className="mb-3">  <img
+                    className="w-10 h-10 bg-gray-300 rounded-full flex-shrink-0 m-auto"
+                    src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=4&w=256&h=256&q=60"
+                    alt=""
+                  /></div>
+
+                  <button
+                    type="button"
+                    onClick={() => setPicture(true)}
+                    className="mt-3 inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  >
+                    Take Picture
+                  </button>
+
+
+                </div>
+
+              </div>
+
+
+            </div>
+            <div className=" sm:rounded-tr-lg relative group bg-white p-6">
+              <h1 className="mt-2 text-lg font-medium text-gray-900">Previous Visit Information (Total Visits : 0)</h1>
+
               <div className="text-center">
-                <svg
-                  className="mx-auto h-12 w-12 text-gray-400"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  aria-hidden="true"
-                >
-                  <path
-                    vector-effect="non-scaling-stroke"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"
-                  ></path>
-                </svg>
-                <h3 className="mt-2 text-lg font-medium text-gray-900">
-                  Add New Visit For
-                </h3>
-                <p className="mt-1 text-sm text-gray-500">Mr.Anand</p>
+
+              <div className="col-span-6 sm:col-span-9">  
+               <h3 className="mr-6 text-medium">Visit ID : {localStorage.getItem('pname')}</h3>
+<h3 className="mr-6 text-medium">Visit Date : {localStorage.getItem('page')} Years</h3>
+<h3 className="mr-6 text-medium">Visit Time : {localStorage.getItem('page')} Years</h3>
+<h3 className="mr-6 text-medium">Department : {localStorage.getItem('pgender')}</h3>
+<h3 className="mr-6 text-medium">Complaint : {localStorage.getItem('pgender')}</h3>
+<h3 className="mr-6 text-medium">Doctor Name : {localStorage.getItem('pmobileno')}</h3>
+<h3 className="mr-6 text-medium">Centre : {localStorage.getItem('pcity')}</h3> </div>
+               
                 <div className="mt-6">
                   <button
                     type="button"
@@ -93,16 +153,19 @@ export default function PatientNewvisit({ color }: any) {
                   </button>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setPicture(true)}
-                  className="mt-3 inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                >
-                  Take Picture
-                </button>
+
               </div>
+
+
             </div>
+
+
           </div>
+
+
+
+
+
         </div>
       </div>
 
@@ -162,7 +225,7 @@ export default function PatientNewvisit({ color }: any) {
                     </label>
                     <input
                       type="text"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" value={localStorage.page}
                     />
                   </div>
                   <div className="col-span-9 sm:col-span-3">
@@ -199,7 +262,7 @@ export default function PatientNewvisit({ color }: any) {
                     <input
                       type="text"
                       className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    />
+                      value={localStorage.pname} />
                   </div>
                   <div className="col-span-9 sm:col-span-3">
                     <label
@@ -211,7 +274,7 @@ export default function PatientNewvisit({ color }: any) {
                     <input
                       type="text"
                       className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    />
+                      value={localStorage.pgender} />
                   </div>
                   <div className="col-span-9 sm:col-span-3">
                     <label
@@ -223,7 +286,7 @@ export default function PatientNewvisit({ color }: any) {
                     <input
                       type="date"
                       className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    />
+                      value={localStorage.pdob} />
                   </div>
                   <div className="col-span-9 sm:col-span-3">
                     <label
@@ -235,7 +298,7 @@ export default function PatientNewvisit({ color }: any) {
                     <input
                       type="text"
                       className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    />
+                      value={localStorage.pmobileno} />
                   </div>
                   <div className="col-span-9 sm:col-span-3">
                     <label
@@ -247,7 +310,7 @@ export default function PatientNewvisit({ color }: any) {
                     <input
                       type="text"
                       className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    />
+                      value={localStorage.pmobileno} />
                   </div>
                   <div className="col-span-9 sm:col-span-3">
                     <label
@@ -259,7 +322,7 @@ export default function PatientNewvisit({ color }: any) {
                     <input
                       type="text"
                       className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    />
+                      value={localStorage.pemailid} />
                   </div>
                   <div className="col-span-9 sm:col-span-3">
                     <label
@@ -774,7 +837,8 @@ export default function PatientNewvisit({ color }: any) {
                                   className={openTab === 2 ? "block" : "hidden"}
                                   id="link2"
                                 >
-                                  <input type="file" />
+                                  <input type="file"  onChange={changeHandler}  />
+                                  
                                 </div>
                               </div>
                             </div>
@@ -796,7 +860,7 @@ export default function PatientNewvisit({ color }: any) {
                   <button
                     type="button"
                     className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                  >
+                    onClick={handleSubmission} >
                     Save
                   </button>
                 </div>
