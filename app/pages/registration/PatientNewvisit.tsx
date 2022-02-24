@@ -19,11 +19,12 @@ export default function PatientNewvisit({ color }: any) {
   const [picture, setPicture] = useState(false);
   const [Identdoc, SetIdentdoc] = useState("");
   const webcamRef = React.useRef<any>(null);
-  const [image, setImage] = useState(undefined);
+  const [image, setImage] = useState<any>(undefined);
   const capture = React.useCallback(() => {
     const imageSrc = webcamRef.current.getScreenshot();
     setImage(imageSrc);
     console.log(imageSrc);
+
   }, [webcamRef]);
 
   const addnewpatient = async () => {
@@ -33,37 +34,74 @@ export default function PatientNewvisit({ color }: any) {
 
 
   const [selectedFile, setSelectedFile] = useState<any>();
-	const [isFilePicked, setIsSelected] = useState<any>("false");
+  const [isFilePicked, setIsSelected] = useState<any>("false");
 
-	const changeHandler = (event:any) => {
-		setSelectedFile(event.target.files[0]);
-		setIsSelected(true);
-	};
+  const changeHandler = (event: any) => {
+    setSelectedFile(event.target.files[0]);
+    setIsSelected(true);
+  };
 
-	const handleSubmission = () => {
-		const formData = new FormData();
-		formData.append('file',selectedFile);
+
+
+
+  const handlePicture = async () => {
+
+    let base64 = await fetch(image);
+    let blob = await base64.blob();
+    const formData = new FormData();
+    formData.append('file', blob);
     const photoid = nanoid();
-		fetch(
-			`https://blob.play.medeintegra.dev/blob/upload?id=${photoid}&thumbnailWidth=65&thumbnailHeight=65`,
-			{
-				method: 'POST',
-       headers: {
+    fetch(
+      `https://blob.play.medeintegra.dev/blob/upload?id=${photoid}&thumbnailWidth=65&thumbnailHeight=65`,
+      {
+        method: 'POST',
+        headers: {
           'Authorization': `Bearer ${localStorage.getItem('exchangeToken')}`, // notice the Bearer before your token
-      },
-				body: formData
-			}
-		)
-			.then((response) => response.json())
-			.then((result) => {      
-        const updata = JSON.parse(JSON.stringify(result));      
+        },
+        body: formData
+      }
+    )
+      .then((response) => response.json())
+      .then((result) => {
+        const updata = JSON.parse(JSON.stringify(result));
         alert(updata.message);
-				console.log('Success:', result);
-			})
-			.catch((error) => {
-				console.error('Error:', error);
-			});
-	};
+        console.log('Success:', result);
+      })
+      .catch((error) => {
+        console.error('Error:', error);
+      });
+  };
+
+
+
+
+
+
+
+  const handleSubmission = () => {
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+    const photoid = nanoid();
+    fetch(
+      `https://blob.play.medeintegra.dev/blob/upload?id=${photoid}&thumbnailWidth=65&thumbnailHeight=65`,
+      {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('exchangeToken')}`, // notice the Bearer before your token
+        },
+        body: formData
+      }
+    )
+      .then((response) => response.json())
+      .then((result) => {
+        const updata = JSON.parse(JSON.stringify(result));
+        alert(updata.message);
+        console.log('Success:', result);
+      })
+      .catch((error) => {
+        console.error('Error:', error);
+      });
+  };
 
   return (
     <>
@@ -89,9 +127,9 @@ export default function PatientNewvisit({ color }: any) {
                   <h3 className="mr-6 text-medium">Age : {localStorage.getItem('page')} Years</h3>
                   <h3 className="mr-6 text-medium">Gender : {localStorage.getItem('pgender')}</h3>
                   <h3 className="mr-6 text-medium">Mobile No : {localStorage.getItem('pmobileno')}</h3>
-                  <h3 className="mr-6 text-medium">Address : {localStorage.getItem('paddress')}</h3> 
-                  <h3 className="mr-6 text-medium">City : {localStorage.getItem('pcity')}</h3> 
-                  </div>
+                  <h3 className="mr-6 text-medium">Address : {localStorage.getItem('paddress')}</h3>
+                  <h3 className="mr-6 text-medium">City : {localStorage.getItem('pcity')}</h3>
+                </div>
                 <div className="col-span-6 sm:col-span-3 text-center">
 
                   <div className="mb-3">  <img
@@ -120,15 +158,15 @@ export default function PatientNewvisit({ color }: any) {
 
               <div className="text-center">
 
-              <div className="col-span-6 sm:col-span-9">  
-               <h3 className="mr-6 text-medium">Visit ID : {localStorage.getItem('pname')}</h3>
-<h3 className="mr-6 text-medium">Visit Date : {localStorage.getItem('page')} Years</h3>
-<h3 className="mr-6 text-medium">Visit Time : {localStorage.getItem('page')} Years</h3>
-<h3 className="mr-6 text-medium">Department : {localStorage.getItem('pgender')}</h3>
-<h3 className="mr-6 text-medium">Complaint : {localStorage.getItem('pgender')}</h3>
-<h3 className="mr-6 text-medium">Doctor Name : {localStorage.getItem('pmobileno')}</h3>
-<h3 className="mr-6 text-medium">Centre : {localStorage.getItem('pcity')}</h3> </div>
-               
+                <div className="col-span-6 sm:col-span-9">
+                  <h3 className="mr-6 text-medium">Visit ID : {localStorage.getItem('pname')}</h3>
+                  <h3 className="mr-6 text-medium">Visit Date : {localStorage.getItem('page')} Years</h3>
+                  <h3 className="mr-6 text-medium">Visit Time : {localStorage.getItem('page')} Years</h3>
+                  <h3 className="mr-6 text-medium">Department : {localStorage.getItem('pgender')}</h3>
+                  <h3 className="mr-6 text-medium">Complaint : {localStorage.getItem('pgender')}</h3>
+                  <h3 className="mr-6 text-medium">Doctor Name : {localStorage.getItem('pmobileno')}</h3>
+                  <h3 className="mr-6 text-medium">Centre : {localStorage.getItem('pcity')}</h3> </div>
+
                 <div className="mt-6">
                   <button
                     type="button"
@@ -837,8 +875,8 @@ export default function PatientNewvisit({ color }: any) {
                                   className={openTab === 2 ? "block" : "hidden"}
                                   id="link2"
                                 >
-                                  <input type="file"  onChange={changeHandler}  />
-                                  
+                                  <input type="file" onChange={changeHandler} />
+
                                 </div>
                               </div>
                             </div>
@@ -849,13 +887,13 @@ export default function PatientNewvisit({ color }: any) {
                   </div>
                 </div>
                 <div className="mt-5 sm:mt-6 flex">
-                  <button
+                  {/* <button
                     type="button"
                     className="mr-3 inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
                     onClick={() => setPicture(false)}
                   >
                     Close
-                  </button>
+                  </button> */}
 
                   <button
                     type="button"
@@ -863,6 +901,17 @@ export default function PatientNewvisit({ color }: any) {
                     onClick={handleSubmission} >
                     Save
                   </button>
+
+
+
+                  <button
+                    type="button"
+                    className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                    onClick={handlePicture} >
+                    Picture save
+                  </button>
+
+
                 </div>
               </div>
             </Transition.Child>
