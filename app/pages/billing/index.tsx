@@ -4,7 +4,7 @@ import styles from '../../styles/Home.module.css'
 import BillTotal from '../../components/Billing/BillTotal';
 import ItemsList from '../../components/Billing/ItemsList';
 import Billinfo from "../../components/Billing/Billinfo";
-
+// import OrdersList from '../../components/Billing/ordersList';
 
 const Home: NextPage = () => {
     return (
@@ -22,9 +22,6 @@ const Home: NextPage = () => {
             <div className="mb-4">
                 <BillTotal />
             </div>
-            {/* <div className="mb-4">
-                <AddItems/>
-            </div> */}
         </div>
     )
 }

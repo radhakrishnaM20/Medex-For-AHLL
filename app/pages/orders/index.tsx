@@ -5,7 +5,7 @@ import styles from '../../styles/Home.module.css'
 
 const Orders: NextPage = () => {
     return (
-        <div className={styles.container}>
+        <div className="w-100">
             <div className="flex">
                 Orders Page
             </div>
