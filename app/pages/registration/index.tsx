@@ -42,7 +42,7 @@ function ListPage() {
      
      
 
-    <div className="bg-gray-100 h-full">
+    {/* <div className="bg-gray-100 h-full">
     <div className="mx-auto py-12 sm:px-6 lg:px-8 h-full">
       <div className="mx-auto h-full">
       <h2 className="text-lg font-bold leading-7 text-gray-900 mb-3">
@@ -144,7 +144,7 @@ function ListPage() {
         </div>
         
         </div>
-
+ */}
 
 
 
