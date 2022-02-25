@@ -225,51 +225,12 @@ let object={
 
                                         </div>
 
-                                        <div className="grid grid-cols-12 gap-6 mb-3">
-
-                                            <div className="col-span-6 sm:col-span-3 lg:col-span-6">
-                                                <label
-                                                    htmlFor=" Mobile Number"
-                                                    className="block text-sm font-medium text-gray-700"
-                                                >
-                                                    Mobile Number
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    name=" mobilenumber"
-                                                    id="mobilenumber"
-                                                    autoComplete="Mobile Number"
-                                                    //value={Mnumber}
-                                                    onChange={(e) => SetMnumber(e.target.value)}
-                                                    className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                                                    required
-                                                />
-                                            </div>
-
-                                            <div className="col-span-6 sm:col-span-3 lg:col-span-6">
-                                                <label
-                                                    htmlFor="Alternate Numbers"
-                                                    className="block text-sm font-medium text-gray-700"
-                                                >
-                                                    Alternate Numbers
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    name="alternatenumbers"
-                                                    id="alternatenumbers"
-                                                    autoComplete="Alternate Numbers"
-                                                    //value={Altnumber}
-                                                    onChange={(e) => SetAltnumber(e.target.value)}
-                                                    className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                                                    required
-                                                />
-                                            </div>
-                                        </div>
+                                      
 
                                        
 
                                         <div className="grid grid-cols-12 gap-6 mb-3">
-                                            <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                                            <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                                                 <label
                                                     htmlFor="Dob"
                                                     className="block text-sm font-medium text-gray-700"
@@ -287,7 +248,7 @@ let object={
                                                     required
                                                 />
                                             </div>
-                                            <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                                            <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                                                 <label
                                                     htmlFor="Age"
                                                     className="block text-sm font-medium text-gray-700"
@@ -326,10 +287,8 @@ let object={
       </div>
 
                                             </div>
-                                        </div>
 
-                                        <div className="grid grid-cols-12 gap-6 mb-3">
-                                            <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                                            <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                                                 <label
                                                     htmlFor="Gender"
                                                     className="block text-sm font-medium text-gray-700"
@@ -350,7 +309,57 @@ let object={
                                                     <option value="Female">Female</option>
                                                 </select>
                                             </div>
+
+
+
+
                                         </div>
+
+                                     
+
+                                        <div className="grid grid-cols-12 gap-6 mb-3">
+
+<div className="col-span-6 sm:col-span-3 lg:col-span-6">
+    <label
+        htmlFor=" Mobile Number"
+        className="block text-sm font-medium text-gray-700"
+    >
+        Mobile Number
+    </label>
+    <input
+        type="text"
+        name=" mobilenumber"
+        id="mobilenumber"
+        autoComplete="Mobile Number"
+        //value={Mnumber}
+        onChange={(e) => SetMnumber(e.target.value)}
+        className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+        required
+    />
+</div>
+
+<div className="col-span-6 sm:col-span-3 lg:col-span-6">
+    <label
+        htmlFor="Alternate Numbers"
+        className="block text-sm font-medium text-gray-700"
+    >
+        Alternate Numbers
+    </label>
+    <input
+        type="text"
+        name="alternatenumbers"
+        id="alternatenumbers"
+        autoComplete="Alternate Numbers"
+        //value={Altnumber}
+        onChange={(e) => SetAltnumber(e.target.value)}
+        className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+        required
+    />
+</div>
+</div>
+
+
+
 
 
                                         <h5 className="leading-6 font-medium text-gray-900 mb-2 mt-5">
