@@ -117,14 +117,14 @@ let object={
       //console.log(result.message);
         alert(result.message);
     };
-    //End
+    //End max-w-5xl
     return (
         <>
             <div className="bg-gray-100">
                 <div className="mx-auto py-12 sm:px-6 lg:px-8">
                     <div className="mx-auto">
                         <form action="#" method="POST">
-                            <div className="max-w-5xl mx-auto">
+                            <div className="max-full mx-auto">
                                 <h3 className="text-lg leading-6 font-medium text-gray-900 mb-3">
                                     Pre Registration
                                 </h3>
@@ -363,7 +363,7 @@ let object={
 
 
                                         <h5 className="leading-6 font-medium text-gray-900 mb-2 mt-5">
-                                            Next of Kin
+                                            Next of Kin Information
                                         </h5>
 
 
@@ -374,7 +374,7 @@ let object={
                                                     htmlFor="Next of Kin - Name"
                                                     className="block text-sm font-medium text-gray-700"
                                                 >
-                                                    Next of Kin - Name
+                                                    Name
                                                 </label>
                                                 <input
                                                     type="text"
@@ -393,7 +393,7 @@ let object={
                                                     htmlFor="Next of Kin - Relation"
                                                     className="block text-sm font-medium text-gray-700"
                                                 >
-                                                    Next of Kin - Relation
+                                                    Relation
                                                 </label>
                                                 <input
                                                     type="text"
@@ -416,7 +416,7 @@ let object={
                                                     htmlFor="Next of Kin - Address"
                                                     className="block text-sm font-medium text-gray-700"
                                                 >
-                                                    Next of Kin - Address
+                                                   Address
                                                 </label>
                                                 <textarea
                                                     name="kinaddress"
@@ -436,7 +436,7 @@ let object={
                                                     htmlFor="Next of Kin - Phone Number"
                                                     className="block text-sm font-medium text-gray-700"
                                                 >
-                                                    Next of Kin - Phone Number
+                                                   Phone Number
                                                 </label>
                                                 <input
                                                     type="text"
@@ -449,12 +449,8 @@ let object={
                                                     required
                                                 />
                                             </div>
-                                        </div>
 
 
-
-
-                                        <div className="grid grid-cols-12 gap-6 mb-3">
                                             <div className="col-span-6 sm:col-span-3 lg:col-span-6">
                                                 <label
                                                     htmlFor="pcategory"
@@ -476,6 +472,7 @@ let object={
                                                 </select>
                                             </div>
                                         </div>
+
 
 
                                         <h5 className="leading-6 font-medium text-gray-900 mb-2 mt-5">
@@ -595,7 +592,7 @@ let object={
 
 
                                         <div className="grid grid-cols-12 gap-6 mb-3">
-                                            <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                                            <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                                                 <label
                                                     htmlFor="Blood Group"
                                                     className="block text-sm font-medium text-gray-700"
@@ -622,10 +619,7 @@ let object={
                                                     <option value="AB-">AB-</option>
                                                 </select>
                                             </div>
-                                        </div>
-
-                                        <div className="grid grid-cols-12 gap-6 mb-3">
-                                            <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                                            <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                                                 <label
                                                     htmlFor="Marital Status"
                                                     className="block text-sm font-medium text-gray-700"
@@ -646,10 +640,7 @@ let object={
                                                     <option value="Married">Married</option>
                                                 </select>
                                             </div>
-                                        </div>
-
-                                        <div className="grid grid-cols-12 gap-6 mb-3">
-                                            <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                                            <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                                                 <label
                                                     htmlFor="Religion"
                                                     className="block text-sm font-medium text-gray-700"
@@ -669,6 +660,7 @@ let object={
                                             </div>
                                         </div>
 
+                                    
 
                                         <div className="grid grid-cols-12 gap-6 mb-3">
                                             <div className="col-span-6 sm:col-span-3 lg:col-span-6">
