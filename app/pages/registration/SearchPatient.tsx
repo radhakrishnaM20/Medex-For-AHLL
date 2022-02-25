@@ -31,17 +31,10 @@ export default function SearchPatient() {
     }
   };
 
-  const setPatientJSONData=async (pdetails:any) => {
-   // alert(JSON.stringify(pdetails));
+  const setPatientJSONData=async (pdetails:any,userid:any) => {
+    alert(userid);
     localStorage.setItem('pdetails',JSON.stringify(pdetails));
-    // localStorage.setItem('page',page);
-    // localStorage.setItem('pgender',pgender);
-    // localStorage.setItem('paddress',paddress+paddress1);
-    // localStorage.setItem('pcity',pcity);
-    // localStorage.setItem('pmobileno',pmobileno);
-    // localStorage.setItem('pemailid',pemailid);
-    // localStorage.setItem('pdob',pdob);
-    // localStorage.setItem('puhid',puhid);
+    localStorage.setItem('appuserid',JSON.stringify(userid));
     Router.push("/registration/PatientNewvisit");
   }
   
@@ -132,13 +125,13 @@ export default function SearchPatient() {
                 >
                   { 
                   filteredResults.map((item: any,index) => {
-                    //console.log(filteredResults[index])
-                    console.log(item.appUserInfo);
+                    console.log(filteredResults[index])
+                   
                     return (
                       <>
                       
                           <li className="col-span-1 bg-white rounded-lg shadow divide-y divide-gray-200" key={item.appId}>
-                            <a href="#" onClick={(e) => setPatientJSONData(item.appUserInfo)}>
+                            <a href="#" onClick={(e) => setPatientJSONData(item.appUserInfo,item.appUserId)}>
                               <div className="w-full flex items-center justify-between p-6 space-x-6">
                                 <div className="flex-1 truncate">
                                   <h3 className="text-gray-900 text-sm font-medium truncate">

@@ -23,6 +23,7 @@ export default function PatientNewvisit({ color }: any) {
   const [image, setImage] = useState<any>(undefined);
   //const [userdata, setUserData] = useState(JSON.parse(localStorage.getItem("pdetails")));
   const userdata = JSON.parse(localStorage.getItem("pdetails"));
+  const appuserid = localStorage.getItem("appuserid");
   const capture = React.useCallback(() => {
     const imageSrc = webcamRef.current.getScreenshot();
     setImage(imageSrc);
@@ -76,11 +77,11 @@ const handlePicture = async () => {
 
 
 const bookAppointmentImmedt = async () => {
-  alert(userdata.name);
+  //alert(userdata.appuserid);
 
   var data = JSON.stringify({
     "patientInfo": {
-      "patientId": "rajani_123",
+      "patientId": appuserid,
       "firstName": userdata.firstName,
       "lastName": userdata.lastName,
       "dobInEpoch": userdata.dobInEpoch,
@@ -105,6 +106,7 @@ const bookAppointmentImmedt = async () => {
     .then((result) => {
       const updata = JSON.parse(JSON.stringify(result));
       alert(updata.message);
+      alert(updata.appointment.appointmentId);
       console.log('Success:', result);
     })
     .catch((error) => {
@@ -203,10 +205,7 @@ return (
             <div className="text-left">
 
               <div className="col-span-6 sm:col-span-9">
-                <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Name : </span> {
-                  //userdata?userdata.name:null
-                  userdata.name
-                }</h3>
+                <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Name : </span> {userdata.name}</h3>
                 <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Visit ID : </span>{localStorage.getItem('pname')}</h3>
                 <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Visit Date :</span> {localStorage.getItem('page')} Years</h3>
                 <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Visit Time :</span> {localStorage.getItem('page')} Years</h3>
