@@ -17,6 +17,7 @@ const navigation = [
     {name: 'Billing', href: '/billing', icon: ClockIcon, current: false},
     {name: 'Orders', href: '/orders', icon: ClockIcon, current: false},
 ]
+
 const teams = [
     {name: 'Engineering', href: '#', bgColorClass: 'bg-indigo-500'},
     {name: 'Human Resources', href: '#', bgColorClass: 'bg-green-500'},

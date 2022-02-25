@@ -4,7 +4,7 @@ import { Fragment, useEffect, useState } from "react";
 
 const OrdersList = () => {
     const [gettingData, setGettingData] = useState<any>([]);
-
+    const sNo = 1;
     const getData = async () => {
 
         try {
@@ -46,7 +46,7 @@ const OrdersList = () => {
                                         scope="col"
                                         className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                     >
-                                        VisitId
+                                        S.No
                                     </th>
 
                                     <th
@@ -89,26 +89,31 @@ const OrdersList = () => {
                                 </tr>
                             </thead>
                             <tbody className="bg-white divide-y divide-gray-200">
-                                {gettingData.map((data: any) => (
-                                    <tr key={data._id}>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{data?.visitId}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{data?.orderId}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{data?.orderDate}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{data?.orderPrice}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{data?.discountAmount}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{data?.status}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                            <a href="#" className="text-indigo-600 hover:text-indigo-900">
-                                                Edit
-                                            </a>
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                            <a href="#" className="text-indigo-600 hover:text-indigo-900">
-                                                View
-                                            </a>
-                                        </td>
-                                    </tr>
-                                ))}
+                                {
+                                    gettingData ? gettingData.map((contest: any, idx: any) => (
+                                        <tr key={idx}>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{idx + 1}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{contest?.orderId}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{contest?.orderDate}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{contest?.orderPrice}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{contest?.discountAmount}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{contest?.status}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                                <a href="#" className="text-indigo-600 hover:text-indigo-900">
+                                                    Edit
+                                                </a>
+                                            </td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                                <a href="#" className="text-indigo-600 hover:text-indigo-900">
+                                                    View
+                                                </a>
+                                            </td>
+                                        </tr>
+
+                                    )
+
+                                    ) : null
+                                }
                             </tbody>
 
                         </table>
