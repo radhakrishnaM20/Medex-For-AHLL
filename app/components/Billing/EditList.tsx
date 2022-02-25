@@ -89,23 +89,22 @@ const EditList = () => {
                                 </tr>
                             </thead>
                             <tbody className="bg-white divide-y divide-gray-200">
-                                {gettingData.map((data: any) => (
-                                    <tr key={data._id}>
+                                {gettingData.map((order: any) => (
+                                    <tr key={order.id}>
                                         
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{data?.visitId}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{data?.orderId}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{data?.orderDate}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><input type="number" className="rounded "  placeholder={data?.orderPrice}  /></td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{data?.discountAmount}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{data?.status}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{order?.visitId}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{order?.orderId}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{order?.orderDate}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><input type="number" className="rounded pr-2 w-20"  placeholder={order?.orderPrice}  /></td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"><input type="number" className="rounded pr-2 w-20"  placeholder={order?.discountAmount}  /></td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><select className="rounded pr-2 w-20"     >
+                                            <option>{order?.status}</option>
+                                            <option>closed</option>
+                                            </select></td>
+                                        
                                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                             <a href="#" className="text-indigo-600 hover:text-indigo-900">
-                                                Edit
-                                            </a>
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                            <a href="#" className="text-indigo-600 hover:text-indigo-900">
-                                                View
+                                                save
                                             </a>
                                         </td>
                                     </tr>

@@ -1,4 +1,5 @@
 import axios from "axios";
+import Link from "next/link";
 // import { env } from "process";
 import { Fragment, useEffect, useState } from "react";
 
@@ -98,9 +99,9 @@ const OrdersList = () => {
                                         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{data?.discountAmount}</td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{data?.status}</td>
                                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                            <a href="#" className="text-indigo-600 hover:text-indigo-900">
+                                            <Link href="/billing/editbilllist" className="text-indigo-600 hover:text-indigo-900">
                                                 Edit
-                                            </a>
+                                            </Link>
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                             <a href="#" className="text-indigo-600 hover:text-indigo-900">
