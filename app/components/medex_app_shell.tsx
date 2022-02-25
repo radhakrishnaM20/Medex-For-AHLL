@@ -1,9 +1,15 @@
-import {Fragment, useState} from 'react'
+import {Fragment, useEffect, useState} from 'react'
 import {Dialog, Menu, Transition} from '@headlessui/react'
 import {ClockIcon, HomeIcon, MenuAlt1Icon, ViewListIcon, XIcon} from '@heroicons/react/outline'
 import {ChevronRightIcon, DotsVerticalIcon, SearchIcon, SelectorIcon} from '@heroicons/react/solid'
 import {useRouter} from "next/router";
 import Image from 'next/image'
+import Link from 'next/link';
+import { useAuth0 } from '@auth0/auth0-react';
+import MedeXLoadingOverlay from './medex_loading_overlay';
+import {useAppDispatch, useAppSelector} from '../redux/hooks';
+import { storeLoggedInUserInfo } from '../redux/slices/loggedInUser';
+import iamService from '../services/iam.service';
 
 const navigation = [
     {name: 'Home', href: '/home', icon: HomeIcon, current: true},
@@ -22,11 +28,65 @@ function classNames(...classes: any) {
     return classes.filter(Boolean).join(' ')
 }
 
+function localLogout(Auth0LogoutFn: any) {
+    localStorage.removeItem('exchangeToken');
+    // Logout from Auth0 and redirect back to application
+    Auth0LogoutFn();
+}
+
 export default function MedeXAppShell({ children }: any) {
     const router = useRouter();
+    const dispatch = useAppDispatch();
+    const loggedInUser = useAppSelector(state => state.loggedInUserInfo)
+    // console.log({loggedInUser})
     const [sidebarOpen, setSidebarOpen] = useState(false)
+    
+    // const resUser = useUser();
+    const {
+        isAuthenticated,
+        isLoading,
+        getAccessTokenSilently,
+        getIdTokenClaims,
+        logout
+    } = useAuth0();
 
-    return (
+    useEffect(()=>{
+        (async ()=>{
+            // Redirect to login if not authenticated with Auth0
+            if(
+                window.location.pathname !== '/login' && !isLoading && !isAuthenticated
+            ){
+                localLogout(logout);
+            }
+            // Get exchange token and store user state
+            if(isAuthenticated){
+                const accessToken = await getAccessTokenSilently({
+                    audience: 'https://play.medeintegra.dev',
+                });
+                const idToken = await getIdTokenClaims({
+                    audience: 'https://play.medeintegra.dev',
+                })
+                console.log({accessToken,idToken})
+                try{
+                    const response = await iamService.getExchangeToken(`${idToken?.__raw}`)
+                    dispatch(storeLoggedInUserInfo(response.data?.medexResource))
+                    // console.log({dispatched})
+                    localStorage.setItem('exchangeToken',`${response.data?.token}`);
+                }catch(err){
+                    console.log('Error getting exchange token:',err)
+                    localLogout(logout);
+                }
+            }
+        })();
+    },[isAuthenticated, isLoading])
+
+    if (isLoading) return <MedeXLoadingOverlay/>;
+
+    if(window.location.pathname === '/login' && !isAuthenticated){
+        return children
+    }
+
+    return isAuthenticated && (
         <div className="min-h-full">
             <Transition.Root show={sidebarOpen} as={Fragment}>
                 <Dialog as="div" className="fixed inset-0 flex z-40 lg:hidden" onClose={setSidebarOpen}>
@@ -263,7 +323,7 @@ export default function MedeXAppShell({ children }: any) {
                                                     active ? 'bg-gray-100 text-gray-900' : 'text-gray-700',
                                                     'block px-4 py-2 text-sm'
                                                 )}
-                                                onClick={() => router.push('/api/auth/logout')}
+                                                onClick={() => localLogout(logout)}
                                             >
                                                 Logout
                                             </a>
@@ -298,24 +358,24 @@ export default function MedeXAppShell({ children }: any) {
                     <nav className="px-3 mt-6">
                         <div className="space-y-1">
                             {navigation.map((item) => (
-                                <a
-                                    key={item.name}
-                                    href={item.href}
-                                    className={classNames(
-                                        item.current ? 'bg-gray-200 text-gray-900' : 'text-gray-700 hover:text-gray-900 hover:bg-gray-50',
-                                        'group flex items-center px-2 py-2 text-sm font-medium rounded-md'
-                                    )}
-                                    aria-current={item.current ? 'page' : undefined}
-                                >
-                                    <item.icon
+                                <Link key={item.name} href={item.href}>
+                                    <a
                                         className={classNames(
-                                            item.current ? 'text-gray-500' : 'text-gray-400 group-hover:text-gray-500',
-                                            'mr-3 flex-shrink-0 h-6 w-6'
+                                            item.current ? 'bg-gray-200 text-gray-900' : 'text-gray-700 hover:text-gray-900 hover:bg-gray-50',
+                                            'group flex items-center px-2 py-2 text-sm font-medium rounded-md'
                                         )}
-                                        aria-hidden="true"
-                                    />
-                                    {item.name}
-                                </a>
+                                        aria-current={item.current ? 'page' : undefined}
+                                    >
+                                        <item.icon
+                                            className={classNames(
+                                                item.current ? 'text-gray-500' : 'text-gray-400 group-hover:text-gray-500',
+                                                'mr-3 flex-shrink-0 h-6 w-6'
+                                            )}
+                                            aria-hidden="true"
+                                        />
+                                        {item.name}
+                                    </a>
+                                </Link>
                             ))}
                         </div>
                         <div className="mt-8">
@@ -328,17 +388,17 @@ export default function MedeXAppShell({ children }: any) {
                             </h3>
                             <div className="mt-1 space-y-1" role="group" aria-labelledby="desktop-teams-headline">
                                 {teams.map((team) => (
-                                    <a
-                                        key={team.name}
-                                        href={team.href}
-                                        className="group flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:text-gray-900 hover:bg-gray-50"
-                                    >
-            <span
-                className={classNames(team.bgColorClass, 'w-2.5 h-2.5 mr-4 rounded-full')}
-                aria-hidden="true"
-            />
-                                        <span className="truncate">{team.name}</span>
-                                    </a>
+                                    <Link key={team.name} href={team.href}>
+                                        <a
+                                            className="group flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:text-gray-900 hover:bg-gray-50"
+                                        >
+                                            <span
+                                                className={classNames(team.bgColorClass, 'w-2.5 h-2.5 mr-4 rounded-full')}
+                                                aria-hidden="true"
+                                            />
+                                            <span className="truncate">{team.name}</span>
+                                        </a>
+                                    </Link>
                                 ))}
                             </div>
                         </div>
@@ -489,7 +549,7 @@ export default function MedeXAppShell({ children }: any) {
                                                             active ? 'bg-gray-100 text-gray-900' : 'text-gray-700',
                                                             'block px-4 py-2 text-sm'
                                                         )}
-                                                        onClick={() => router.push('/api/auth/logout')}
+                                                        onClick={() => localLogout(logout)}
                                                     >
                                                         Logout
                                                     </a>

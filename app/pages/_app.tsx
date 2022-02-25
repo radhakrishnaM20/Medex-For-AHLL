@@ -1,28 +1,55 @@
 import "../styles/globals.css";
 import "tailwindcss/tailwind.css";
 import type { AppProps } from "next/app";
-import {UserProvider} from "@auth0/nextjs-auth0";
-import NProgress from 'nprogress';
+// import {UserProvider} from "@auth0/nextjs-auth0";
+import { Auth0Provider } from "@auth0/auth0-react";
+import NProgress from "nprogress";
 import Router from "next/router";
 import Registration from "./registration";
 import MedeXAppShell from "../components/medex_app_shell";
+import axios from 'axios';
+import { store } from '../redux/store'
+import { Provider } from 'react-redux'
+import configService from "../config";
 
 // @ts-ignore
-NProgress.configure({showSpinner: process.env.SHOW_PROGRESS_BAR});
-Router.events.on('routeChangeStart', (url) => {
-    console.log(`Loading: ${url}`)
-    NProgress.start()
-})
-Router.events.on('routeChangeComplete', () => NProgress.done())
-Router.events.on('routeChangeError', () => NProgress.done())
+NProgress.configure({ showSpinner: process.env.SHOW_PROGRESS_BAR });
+Router.events.on("routeChangeStart", (url) => {
+  console.log(`Loading: ${url}`);
+  NProgress.start();
+});
+Router.events.on("routeChangeComplete", () => NProgress.done());
+Router.events.on("routeChangeError", () => NProgress.done());
+
+// Request interceptor. Do something before request is sent
+axios.interceptors.request.use(function (request) {
+  const headers = JSON.parse(JSON.stringify(request.headers));
+  const token = localStorage.getItem('exchangeToken');
+  // unable to update authorization header in request. Hence using below solution
+  if(!('Authorization' in headers)){
+    request.headers = {...request.headers, Authorization: `Bearer ${token}`}
+  }
+  return request;
+}, function (error) {
+  // Do something with request error
+  return Promise.reject(error);
+});
 
 function MyApp({ Component, pageProps }: AppProps) {
   return (
-      // <UserProvider>
-          <MedeXAppShell>
-              <Component {...pageProps} />
-          </MedeXAppShell>
-      // </UserProvider>
+    <Provider store={store}>
+      <Auth0Provider
+        domain={`${process.env.NEXT_PUBLIC_AUTH0_DOMAIN}`}
+        clientId={`${process.env.NEXT_PUBLIC_AUTH0_CLIENT_ID}`}
+        redirectUri={`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}`}
+        scope={"openid profile email"}
+        audience={`${configService.getAudience()}`}
+      >
+        <MedeXAppShell>
+          <Component {...pageProps} />
+        </MedeXAppShell>
+      </Auth0Provider>
+    </Provider>
   );
 }
 
