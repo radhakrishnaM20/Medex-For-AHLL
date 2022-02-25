@@ -119,22 +119,22 @@ export default function PatientNewvisit({ color }: any) {
 
           <div className="mb-3 rounded-lg bg-gray-200 overflow-hidden divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px">
             <div className="rounded-tl-lg rounded-tr-lg sm:rounded-tr-none relative group bg-white p-6">
-              <h1 className="mt-2 text-lg font-medium text-gray-900">Patient Information</h1>
+              <h1 className="mt-2 text-lg font-medium text-gray-900 mb-3">Patient Information</h1>
               <div className="grid grid-cols-12 gap-6">
 
-                <div className="col-span-6 sm:col-span-9">                 
-                    <h3 className="mr-6 text-medium">Name : {userdata.name} </h3>
-                    <h3 className="mr-6 text-medium">Date of Birth : {userdata.dobInEpoch}</h3>
-                    <h3 className="mr-6 text-medium">Age : {userdata.age} Years</h3>
-                    <h3 className="mr-6 text-medium">Gender : {userdata.gender}</h3>
-                    <h3 className="mr-6 text-medium">Mobile No : {userdata.mobileNumber}</h3>
-                    <h3 className="mr-6 text-medium">Address : {userdata.permanentAddress.address+','+userdata.permanentAddress.address1+','+userdata.permanentAddress.pincode+','+userdata.permanentAddress.country}</h3>                  
-                    <h3 className="mr-6 text-medium">Nationality : {userdata.permanentAddress.nationality}</h3>
+                <div className="col-span-6 sm:col-span-7">                 
+                    <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Name :</span> {userdata.name} </h3>
+                    <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Date of Birth :</span> {userdata.dobInEpoch}</h3>
+                    <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Age : </span>{userdata.age} Years</h3>
+                    <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Gender : </span>{userdata.gender}</h3>
+                    <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Mobile No :</span> {userdata.mobileNumber}</h3>
+                    <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Address :</span> {userdata.permanentAddress.address+','+userdata.permanentAddress.address1+','+userdata.permanentAddress.pincode+','+userdata.permanentAddress.country}</h3>                  
+                    <h3 className="mr-6 text-medium"><span className="text-cyan-600 text-md font-medium">Nationality : </span>{userdata.permanentAddress.nationality}</h3>
                 </div>
-                <div className="col-span-6 sm:col-span-3 text-center">
+                <div className="col-span-6 sm:col-span-5 text-center">
 
                   <div className="mb-3">  <img
-                    className="w-10 h-10 bg-gray-300 rounded-full flex-shrink-0 m-auto"
+                    className="w-40 h-40 bg-gray-300 rounded-full flex-shrink-0 m-auto"
                     src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=4&w=256&h=256&q=60"
                     alt=""
                   /></div>
@@ -155,22 +155,22 @@ export default function PatientNewvisit({ color }: any) {
 
             </div>
             <div className=" sm:rounded-tr-lg relative group bg-white p-6">
-              <h1 className="mt-2 text-lg font-medium text-gray-900">Previous Visit Information (Total Visits : 0)</h1>
+              <h1 className="mt-2 text-lg font-medium text-gray-900 mb-3">Previous Visit Information (Total Visits : 0)</h1>
 
-              <div className="text-center">
+              <div className="text-left">
              
                 <div className="col-span-6 sm:col-span-9">
-                <h3 className="mr-6 text-medium">Name : {
+                <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Name : </span> {
                 //userdata?userdata.name:null
                 userdata.name
               }</h3>
-                  <h3 className="mr-6 text-medium">Visit ID : {localStorage.getItem('pname')}</h3>
-                  <h3 className="mr-6 text-medium">Visit Date : {localStorage.getItem('page')} Years</h3>
-                  <h3 className="mr-6 text-medium">Visit Time : {localStorage.getItem('page')} Years</h3>
-                  <h3 className="mr-6 text-medium">Department : {localStorage.getItem('pgender')}</h3>
-                  <h3 className="mr-6 text-medium">Complaint : {localStorage.getItem('pgender')}</h3>
-                  <h3 className="mr-6 text-medium">Doctor Name : {localStorage.getItem('pmobileno')}</h3>
-                  <h3 className="mr-6 text-medium">Centre : {localStorage.getItem('pcity')}</h3> </div>
+                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Visit ID : </span>{localStorage.getItem('pname')}</h3>
+                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Visit Date :</span> {localStorage.getItem('page')} Years</h3>
+                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Visit Time :</span> {localStorage.getItem('page')} Years</h3>
+                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Department :</span> {localStorage.getItem('pgender')}</h3>
+                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Complaint :</span> {localStorage.getItem('pgender')}</h3>
+                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Doctor Name :</span> {localStorage.getItem('pmobileno')}</h3>
+                  <h3 className="mr-6 text-medium"><span className="text-cyan-600 text-md font-medium">Centre :</span> {localStorage.getItem('pcity')}</h3> </div>
 
                 <div className="mt-6">
                   <button
@@ -872,15 +872,64 @@ export default function PatientNewvisit({ color }: any) {
                                         !image ? capture() : setImage(undefined)
                                       }
                                     >
-                                      {!image ? "Capture photo" : "take photo"}
+                                      {!image ? "Capture photo" : "Take photo"}
                                     </button>
                                   </div>
+
+
+                                  <div className="mt-5 sm:mt-6 flex">
+                  <button
+                    type="button"
+                    className="mr-3 inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                    onClick={() => setPicture(false)}
+                  >
+                    Close
+                  </button>
+                  <button
+                    type="button"
+                    className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                    onClick={handlePicture} >
+                    Upload
+                  </button>
+
+
+                </div>
+
+
+
+
+
+
                                 </div>
+                                {/* tab1 */}
                                 <div
                                   className={openTab === 2 ? "block" : "hidden"}
                                   id="link2"
                                 >
                                   <input type="file" onChange={changeHandler} />
+
+
+                                  <div className="mt-5 sm:mt-6 flex">
+                  <button
+                    type="button"
+                    className="mr-3 inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                    onClick={() => setPicture(false)}
+                  >
+                    Close
+                  </button>
+
+                  <button
+                    type="button"
+                    className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                    onClick={handleSubmission} >
+                   Upload
+                  </button>
+
+
+
+                </div>
+
+
 
                                 </div>
                               </div>
@@ -891,33 +940,7 @@ export default function PatientNewvisit({ color }: any) {
                     </div>
                   </div>
                 </div>
-                <div className="mt-5 sm:mt-6 flex">
-                  {/* <button
-                    type="button"
-                    className="mr-3 inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                    onClick={() => setPicture(false)}
-                  >
-                    Close
-                  </button> */}
-
-                  <button
-                    type="button"
-                    className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                    onClick={handleSubmission} >
-                    Save
-                  </button>
-
-
-
-                  <button
-                    type="button"
-                    className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                    onClick={handlePicture} >
-                    Picture save
-                  </button>
-
-
-                </div>
+               
               </div>
             </Transition.Child>
           </div>
