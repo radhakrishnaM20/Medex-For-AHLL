@@ -20,12 +20,13 @@ const schema = yup.object().shape({
     priorAuthNumberInput: yup.number().required(),
     PriorAuthMode: yup.string().required()
 });
-const[additem,setadditem]=useState([]);
 
 const AddItems = () => {
+const[ableButton,setableButton]=useState(false);
 
-    const { register, handleSubmit, formState: { errors } } = useForm({
-        resolver: yupResolver(schema)
+    const { register, handleSubmit, formState: { errors , isDirty , isValid } } = useForm({
+        resolver: yupResolver(schema),
+        mode:"onChange"
     });
 
 
@@ -34,13 +35,13 @@ const AddItems = () => {
         console.log(formData);
     }
     return (
-//         {
-//         additem?additem.map((item,idx)=>{
-//             return(
-// <div>item?.abc</div>
-//             )
-//         })
-//     }
+        //         {
+        //         additem?additem.map((item,idx)=>{
+        //             return(
+        // <div>item?.abc</div>
+        //             )
+        //         })
+        //     }
         <Fragment>
             <section className="popUp ">
                 <form onSubmit={handleSubmit(onFormSubmit)}>
@@ -51,51 +52,62 @@ const AddItems = () => {
                         <div className="col-span-6 gap-6 text-left">
                             <label htmlFor="priscribingDoctorInput" className="text-gray-600 ">Priscribing Doctor</label>
                             <input type="text"  {...register('priscribingDoctorInput')} id="priscribingDoctorInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md" placeholder="Ex:Mishra" />
-                            <p>{errors.priscribingDoctorInput?.message && "please Describe The Doctor Name"}</p>
+                            <p className="text-red-500">{errors.priscribingDoctorInput?.message && "please Describe The Doctor Name"}</p>
                         </div>
                         <div className="col-span-6 gap-2 text-left">
                             <label htmlFor="orderDateInput" className="text-gray-600">Order Date</label>
                             <div className="flex items-center">
-                                <input type="date" name="orderDateInput" id="orderDateInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block mr-3 sm:text-sm border-gray-300 rounded-md" placeholder="you@example.com" />
+                                <input type="date" {...register('orderDateInput')} id="orderDateInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block mr-3 sm:text-sm border-gray-300 rounded-md" placeholder="you@example.com" />
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
                                 <input type="number" name="orderTime" id="orderTime" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-20 sm:text-sm border-gray-300 rounded-md" />
                             </div>
+                            <div className="text-red-500">{errors.orderDateInput?.message && "please Select Date"}</div>
                         </div>
                     </div>
                     <div className="grid grid-cols-12 gap-6 p-4 ">
                         <div className="col-span-6 gap-6 text-left">
                             <label htmlFor="serviceGroup" className="text-gray-600">Service Group</label>
-                            <select id="serviceGroup" name="serviceGroup" autoComplete="country-name" className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-80 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300">
+                            <select id="serviceGroup"  {...register('serviceGroup')} autoComplete="country-name" className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-80 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300">
+                                <option value="">Select Country</option>
                                 <option>United States</option>
                                 <option>Canada</option>
                                 <option>Mexico</option>
                             </select>
+                            <p className="text-red-500">{errors.serviceGroup?.message && "please Select Service"}</p>
+
                         </div>
                         <div className="col-span-6 text-left">
                             <label htmlFor="serviceSubGroup" className="text-gray-600">Service Sub Group</label>
-                            <select id="serviceSubGroup" name="serviceSubGroup" autoComplete="country-name" className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-80 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300">
+                            <select id="serviceSubGroup" {...register('serviceSubGroup')} autoComplete="country-name" className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-80 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300">
+                                <option value="">Select Country</option>
                                 <option>United States</option>
                                 <option>Canada</option>
                                 <option>Mexico</option>
                             </select>
+                            <p className="text-red-500">{errors.serviceSubGroup?.message && "please Select SubService"}</p>
+
                         </div>
                     </div>
                     <div className="grid grid-cols-12 gap-6 p-4 ">
                         <div className="col-span-6 gap-6 text-left">
                             <label htmlFor="Item" className="text-gray-600">Item</label>
                             <div className="flex items-center">
-                                <input type="text" name="itemInput" id="itemInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block mr-3 w-3/4 sm:text-sm border-gray-300 rounded-md" placeholder="Ex:Banded" />
+                                <input type="text"{...register('itemInput')} id="itemInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block mr-3 w-3/4 sm:text-sm border-gray-300 rounded-md" placeholder="Ex:Banded" />
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
                             </div>
+                            <p className="text-red-500">{errors.itemInput?.message && "please Enter Items"}</p>
+
                         </div>
                         <div className="col-span-6 gap-6 text-left">
                             <div className="col-span-6 gap-6 text-left">
                                 <label htmlFor="conductingDoctorInput" className="text-gray-600">Conducting Dotor</label>
-                                <input type="text" name="conductingDoctorInput" id="conductingDoctorInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md" />
+                                <input type="text" {...register('conductingDoctorInput')} id="conductingDoctorInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md" />
+                                <p className="text-red-500">{errors.conductingDoctorInput?.message && "please enter Doctor Name"}</p>
+
                             </div>
                         </div>
                     </div>
@@ -103,22 +115,24 @@ const AddItems = () => {
                         <div className="col-span-6 text-left">
                             <label htmlFor="startDateInput" className="text-gray-600">Start</label>
                             <div className="flex items-center">
-                                <input type="date" name="startDateInput" id="startDateInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block sm:text-sm border-gray-300 rounded-md" />
+                                <input type="date" {...register('startDateInput')} id="startDateInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block sm:text-sm border-gray-300 rounded-md" />
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mx-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
                                 <input type="number" name="startDateTime" id="email" className="shadow-sm focus:ring-indigo-500  focus:border-indigo-500 block w-20 sm:text-sm border-gray-300 rounded-md" />
                             </div>
+                            <p className="text-red-500">{errors.startDateInput?.message && "please select Date"}</p>
                         </div>
                         <div className="col-span-6 text-left">
                             <label htmlFor="endDateInput" className="text-gray-600">End</label>
                             <div className="flex items-center">
-                                <input type="date" name="endDateInput" id="endDateInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block sm:text-sm border-gray-300 rounded-md" />
+                                <input type="date" {...register('endDateInput')} id="endDateInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block sm:text-sm border-gray-300 rounded-md" />
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mx-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
                                 <input type="number" name="endDateTime" id="endDateTime" className="shadow-sm focus:ring-indigo-500  focus:border-indigo-500 block w-20 sm:text-sm border-gray-300 rounded-md" />
                             </div>
+                            <p className="text-red-500">{errors.startDateInput?.message && "please select Date"}</p>
                         </div>
                     </div>
 
@@ -126,16 +140,21 @@ const AddItems = () => {
                     <div className="grid grid-cols-12 gap-6 p-4">
                         <div className="col-span-6 text-left">
                             <label htmlFor="chargeTypeInput" className="text-gray-600">Charge Type </label>
-                            <select id="chargeTypeInput" name="chargeTypeInput" autoComplete="country-name" className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-80 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300">
+                            <select {...register('chargeTypeInput')} name="chargeTypeInput" autoComplete="country-name" className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-80 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300">
+                                <option value="">Select Country</option>
                                 <option>United States</option>
                                 <option>Canada</option>
                                 <option>Mexico</option>
                             </select>
+                            <p className="text-red-500">{errors.chargeTypeInput?.message && "please select Charge Type"}</p>
+
                         </div>
                         <div className="col-span-6 text-left">
                             <div className="col-span-6 gap-6 text-left">
                                 <label htmlFor="quantityInput" className="text-gray-600">Quantity</label>
-                                <input type="email" name="quantityInput" id="quantityInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md" />
+                                <input type="text" {...register('quantityInput')} id="quantityInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md" />
+                                <p className="text-red-500">{errors.quantityInput?.message && "please Enter Quantity"}</p>
+
                             </div>
                         </div>
                     </div>
@@ -144,34 +163,41 @@ const AddItems = () => {
                     <div className="grid grid-cols-12 gap-6 p-4">
                         <div className="col-span-6 gap-6 text-left">
                             <label htmlFor="remarksInput" className="text-gray-600">Remarks</label>
-                            <input type="remarksInput" name="remarksInput" id="email" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md" />
+                            <input type="remarksInput" {...register('remarksInput')} id="remarksInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md" />
+                            <p className="text-red-500">{errors.remarksInput?.message && "please Enter Remarks"}</p>
                         </div>
                         <div className="col-span-6 text-left flex items-center">
                             <div className="flex items-center">
                                 <label htmlFor="urgentInput" className="text-gray-600">Urgent</label>
-                                <input id="urgentInput" name="urgentInput" type="checkbox" className="focus:ring-indigo-500 mx-2 h-4 w-4 text-indigo-600 border-gray-300 rounded" />
+                                <input id="urgentInput"  {...register('urgentInput')} type="checkbox" className="focus:ring-indigo-500 mx-2 h-4 w-4 text-indigo-600 border-gray-300 rounded" />
                             </div>
 
                         </div>
                     </div>
 
-
                     <div className="grid grid-cols-12 gap-6 p-4">
                         <div className="col-span-6 gap-6 text-left">
                             <label htmlFor="priorAuthNumberInput" className="text-gray-600">Prior Auth No</label>
-                            <input type="number" name="priorAuthNumberInput" id="priorAuthNumberInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md" />
+                            <input type="number"{...register('priorAuthNumberInput')} id="priorAuthNumberInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md" />
+                            <p className="text-red-500">{errors.priorAuthNumberInput?.message && "please Enter Auth Number"}</p>
+
                         </div>
                         <div className="col-span-6 text-left">
                             <label htmlFor="PriorAuthMode" className="text-gray-600">Prior Auth Mode</label>
-                            <select id="PriorAuthMode" name="PriorAuthMode" autoComplete="country-name" className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-80 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300">
+                            <select id="PriorAuthMode"  {...register('PriorAuthMode')} autoComplete="country-name" className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-80 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300">
+
+                                <option value="">Select Country</option>
                                 <option>United States</option>
                                 <option>Canada</option>
                                 <option>Mexico</option>
                             </select>
+                            <p className="text-red-500">{errors.PriorAuthMode?.message && "please Enter Mode"}</p>
+
                         </div>
                     </div>
                     <div className="flex items-center ">
-                        <button type="submit" className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Add</button>
+                        
+                        <button type="submit" disabled={!isDirty || !isValid}  className=" inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Add</button>
                         <button type="submit" className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 m-1" viewBox="0 0 20 20" fill="currentColor">
                                 <path fill-rule="evenodd" d="M15.707 15.707a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 010 1.414zm-6 0a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 011.414 1.414L5.414 10l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
