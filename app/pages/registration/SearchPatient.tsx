@@ -31,17 +31,17 @@ export default function SearchPatient() {
     }
   };
 
-  const setPatientJSONData=async (pname:any,page:any,pgender:any,paddress:any,paddress1:any,pcity:any,pmobileno:any,pemailid:any,pdob:any,puhid:any) => {
-    alert(pdob);
-    localStorage.setItem('pname',pname);
-    localStorage.setItem('page',page);
-    localStorage.setItem('pgender',pgender);
-    localStorage.setItem('paddress',paddress+paddress1);
-    localStorage.setItem('pcity',pcity);
-    localStorage.setItem('pmobileno',pmobileno);
-    localStorage.setItem('pemailid',pemailid);
-    localStorage.setItem('pdob',pdob);
-    localStorage.setItem('puhid',puhid);
+  const setPatientJSONData=async (pdetails:any) => {
+   // alert(JSON.stringify(pdetails));
+    localStorage.setItem('pdetails',JSON.stringify(pdetails));
+    // localStorage.setItem('page',page);
+    // localStorage.setItem('pgender',pgender);
+    // localStorage.setItem('paddress',paddress+paddress1);
+    // localStorage.setItem('pcity',pcity);
+    // localStorage.setItem('pmobileno',pmobileno);
+    // localStorage.setItem('pemailid',pemailid);
+    // localStorage.setItem('pdob',pdob);
+    // localStorage.setItem('puhid',puhid);
     Router.push("/registration/PatientNewvisit");
   }
   
@@ -53,9 +53,11 @@ export default function SearchPatient() {
       <div className="bg-gray-100 h-full">
         <div className="mx-auto py-12 sm:px-6 lg:px-8 h-full">
           <div className="mx-auto h-full">
+          <h3>Search Patients</h3>
             <div className="bg-white px-4 py-4 shadow rounded-lg mb-4">
               <div className="flex place-items-end">
-                <div className="w-full max-w-xs">
+               
+                {/* <div className="w-full max-w-xs">
                   <label
                     htmlFor="currency"
                     className="block text-base font-medium text-gray-500"
@@ -67,7 +69,7 @@ export default function SearchPatient() {
                       <option>Today OP Patient's</option>
                     </select>
                   </div>
-                </div>
+                </div> */}
 
                 <div className="px-3">
                   <label htmlFor="search" className="sr-only">
@@ -99,7 +101,7 @@ export default function SearchPatient() {
                       name="search"
                       id="search"
                       className="block w-full py-2 px-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                      placeholder="Search"
+                      placeholder="Enter Mobile Number"
                     />
                   </div>
                 </div>
@@ -128,12 +130,15 @@ export default function SearchPatient() {
                   role="list"
                   className="mt-3 grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-3 lg:grid-cols-4"
                 >
-                  {filteredResults.map((item: any) => {
+                  { 
+                  filteredResults.map((item: any,index) => {
+                    //console.log(filteredResults[index])
+                    console.log(item.appUserInfo);
                     return (
                       <>
                       
                           <li className="col-span-1 bg-white rounded-lg shadow divide-y divide-gray-200" key={item.appId}>
-                            <a href="#" onClick={(e) => setPatientJSONData(item.appUserInfo.name,item.appUserInfo.age,item.appUserInfo.gender,item.appUserInfo.permanentAddress.address,item.appUserInfo.permanentAddress.address1,item.appUserInfo.city,item.appUserInfo.mobileNumber,item.appUserInfo.email,item.appUserInfo.dobInEpoch,item.appUserDisplayId)}>
+                            <a href="#" onClick={(e) => setPatientJSONData(item.appUserInfo)}>
                               <div className="w-full flex items-center justify-between p-6 space-x-6">
                                 <div className="flex-1 truncate">
                                   <h3 className="text-gray-900 text-sm font-medium truncate">
@@ -146,7 +151,13 @@ export default function SearchPatient() {
                                     item.appUserInfo.gender}
                                   </span>
                                   <p className="mt-1 text-gray-500 text-sm truncate">
+                                  {item.appUserInfo.dobInEpoch}
+                                  </p>
+                                  <p className="mt-1 text-gray-500 text-sm truncate">
                                   {item.appUserInfo.city}
+                                  </p>
+                                  <p className="mt-1 text-gray-500 text-sm truncate">
+                                  0 Visits
                                   </p>
                                 </div>
                                 <img

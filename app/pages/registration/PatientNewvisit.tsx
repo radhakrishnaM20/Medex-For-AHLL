@@ -20,12 +20,12 @@ export default function PatientNewvisit({ color }: any) {
   const [Identdoc, SetIdentdoc] = useState("");
   const webcamRef = React.useRef<any>(null);
   const [image, setImage] = useState<any>(undefined);
+  //const [userdata, setUserData] = useState(JSON.parse(localStorage.getItem("pdetails")));
+  const userdata = JSON.parse(localStorage.getItem("pdetails"));
   const capture = React.useCallback(() => {
     const imageSrc = webcamRef.current.getScreenshot();
     setImage(imageSrc);
-    console.log(imageSrc);
-
-  }, [webcamRef]);
+    }, [webcamRef]);
 
   const addnewpatient = async () => {
     Router.push("/registration/newvisit");
@@ -122,13 +122,14 @@ export default function PatientNewvisit({ color }: any) {
               <h1 className="mt-2 text-lg font-medium text-gray-900">Patient Information</h1>
               <div className="grid grid-cols-12 gap-6">
 
-                <div className="col-span-6 sm:col-span-9">   <h3 className="mr-6 text-medium">Name : {localStorage.getItem('pname')}</h3>
-
-                  <h3 className="mr-6 text-medium">Age : {localStorage.getItem('page')} Years</h3>
-                  <h3 className="mr-6 text-medium">Gender : {localStorage.getItem('pgender')}</h3>
-                  <h3 className="mr-6 text-medium">Mobile No : {localStorage.getItem('pmobileno')}</h3>
-                  <h3 className="mr-6 text-medium">Address : {localStorage.getItem('paddress')}</h3>
-                  <h3 className="mr-6 text-medium">City : {localStorage.getItem('pcity')}</h3>
+                <div className="col-span-6 sm:col-span-9">                 
+                    <h3 className="mr-6 text-medium">Name : {userdata.name} </h3>
+                    <h3 className="mr-6 text-medium">Date of Birth : {userdata.dobInEpoch}</h3>
+                    <h3 className="mr-6 text-medium">Age : {userdata.age} Years</h3>
+                    <h3 className="mr-6 text-medium">Gender : {userdata.gender}</h3>
+                    <h3 className="mr-6 text-medium">Mobile No : {userdata.mobileNumber}</h3>
+                    <h3 className="mr-6 text-medium">Address : {userdata.permanentAddress.address+','+userdata.permanentAddress.address1+','+userdata.permanentAddress.pincode+','+userdata.permanentAddress.country}</h3>                  
+                    <h3 className="mr-6 text-medium">Nationality : {userdata.permanentAddress.nationality}</h3>
                 </div>
                 <div className="col-span-6 sm:col-span-3 text-center">
 
@@ -157,8 +158,12 @@ export default function PatientNewvisit({ color }: any) {
               <h1 className="mt-2 text-lg font-medium text-gray-900">Previous Visit Information (Total Visits : 0)</h1>
 
               <div className="text-center">
-
+             
                 <div className="col-span-6 sm:col-span-9">
+                <h3 className="mr-6 text-medium">Name : {
+                //userdata?userdata.name:null
+                userdata.name
+              }</h3>
                   <h3 className="mr-6 text-medium">Visit ID : {localStorage.getItem('pname')}</h3>
                   <h3 className="mr-6 text-medium">Visit Date : {localStorage.getItem('page')} Years</h3>
                   <h3 className="mr-6 text-medium">Visit Time : {localStorage.getItem('page')} Years</h3>
