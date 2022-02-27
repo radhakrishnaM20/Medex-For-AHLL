@@ -1,189 +1,70 @@
+import React from "react";
+import style from "./Billing.module.css";
+import { Router, useRouter } from "next/router";
+import Link from "next/link";
 import axios from "axios";
-// import { env } from "process";
-import { Fragment, useEffect, useState } from "react";
+import { useState, useEffect } from "react";
+function EditList() {
+  const router = useRouter();
+  const { orderId } = router.query;
+  console.log(orderId, "order id details");
 
-const EditList = () => {
-    const [gettingData, setGettingData] = useState<any>([]);
+  const [gettingData, setGettingData] = useState<any>([]);
 
-    const getData = async () => {
+  const getData = async () => {
+    try {
+      const GettingAxios = await axios
+        .get(
+          `https://payments.play.medeintegra.dev/orders/ahll/getOrdersByOrderId?orderId=${orderId}`
+        )
+        .then((response) => {
+          const responseData = JSON.parse(JSON.stringify(response.data));
+          console.log(responseData?.ahllOrder, "response data");
 
-        try {
-            const GettingAxios = await axios.get('https://payments.play.medeintegra.dev/orders/ahll/getOrder')
-                .then((response) => {
-
-                    const responseData = JSON.parse(JSON.stringify(response.data));
-                    console.log(responseData);
-                    console.log(responseData.ahllOrder);
-                    // const ahllOrdersData = responseData.data.ahllOrder;
-                    setGettingData(responseData.ahllOrder);
-                })
-        } catch (error: any) {
-            console.log(error.message);
-        }
+          //   console.log(responseData.ahllOrder);
+          // const ahllOrdersData = responseData.data.ahllOrder;
+          setGettingData(responseData.ahllOrder);
+        });
+    } catch (error: any) {
+      console.log(error.message);
     }
-    useEffect(() => {
-        getData();
-    }, [setGettingData]);
+  };
+  useEffect(() => {
+    if (orderId) {
+      getData();
+    }
+  }, [orderId]);
 
-    return <>
-        {/* <ul>
-           {gettingData.map((contest,idx)=>{
-               return(
-                   <div>
-               {contest?.visitId}
-               </div>
-               )
-           })}
-        </ul> */}
-        <div className="flex flex-col min-w-full mt-4">
-            <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-                <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
-                    <div className="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
-                        <table className="min-w-full divide-y divide-gray-200">
-                            <thead className="bg-gray-50">
-                                <tr>
-                                    <th
-                                        scope="col"
-                                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                    >
-                                        VisitId
-                                    </th>
-
-                                    <th
-                                        scope="col"
-                                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                    >
-                                        OrderId
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                    >
-                                        OrderDate
-                                    </th>
-
-
-                                    <th
-                                        scope="col"
-                                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                    >
-                                        OrderPrice
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                    >
-                                        DiscountAmount
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                    >
-                                        Status
-                                    </th>
-
-
-                                    <th scope="col" className="relative px-6 py-3">
-                                        <span className="sr-only">Edit</span>
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody className="bg-white divide-y divide-gray-200">
-                                {gettingData.map((order: any) => (
-                                    <tr key={order.id}>
-                                        
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{order?.visitId}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{order?.orderId}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{order?.orderDate}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><input type="number" className="rounded pr-2 w-20"  placeholder={order?.orderPrice}  /></td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"><input type="number" className="rounded pr-2 w-20"  placeholder={order?.discountAmount}  /></td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><select className="rounded pr-2 w-20"     >
-                                            <option>{order?.status}</option>
-                                            <option>closed</option>
-                                            </select></td>
-                                        
-                                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                            <a href="#" className="text-indigo-600 hover:text-indigo-900">
-                                                save
-                                            </a>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-
-                        </table>
-                    </div>
-                </div>
-            </div>
+  return (
+    <>
+      <fieldset className="p-3 border-r-4  w-2/5 text-sm sm:flex m-5 shadow-lg  ">
+        <div className=" text-gray-700 sm:flex">
+          <ul className={style.container_ul}>
+            <li className={style.container_li}>
+              <p className={style.container_b}> Order ID. </p>:{" "}
+              <b> {gettingData?.orderId} </b>
+            </li>
+            <li className={style.container_li}>
+              <p className={style.container_b}>Order Date</p>:{" "}
+              <b> {gettingData.orderDate} </b>
+            </li>
+            <li className={style.container_li}>
+              <p className={style.container_b}>Order Price </p>:{" "}
+              <b> {gettingData.orderPrice} </b>
+            </li>
+            <li className={style.container_li}>
+              <p className={style.container_b}>Discount Amount</p>:{" "}
+              <b>{gettingData.discountAmount}</b>
+            </li>
+            <li className={style.container_li}>
+              <p className={style.container_b}>Status</p>:{" "}
+              <b>{gettingData.status}</b>
+            </li>
+          </ul>
         </div>
+      </fieldset>
     </>
-
+  );
 }
-/* This example requires Tailwind CSS v2.0+ */
-// const people = [
-//     { name: 'Jane Cooper', title: 'Regional Paradigm Technician', role: 'Admin', email: 'jane.cooper@example.com' },
-
-//   ]
-
-//   export default function Example() {
-//     return (
-//       <div className="flex flex-col">
-//         <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-//           <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
-//             <div className="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
-//               <table className="min-w-full divide-y divide-gray-200">
-//                 <thead className="bg-gray-50">
-//                   <tr>
-//                     <th
-//                       scope="col"
-//                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-//                     >
-//                       Name
-//                     </th>
-//                     <th
-//                       scope="col"
-//                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-//                     >
-//                       Title
-//                     </th>
-//                     <th
-//                       scope="col"
-//                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-//                     >
-//                       Email
-//                     </th>
-//                     <th
-//                       scope="col"
-//                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-//                     >
-//                       Role
-//                     </th>
-//                     <th scope="col" className="relative px-6 py-3">
-//                       <span className="sr-only">Edit</span>
-//                     </th>
-//                   </tr>
-//                 </thead>
-//                 <tbody className="bg-white divide-y divide-gray-200">
-//                   {people.map((person) => (
-//                     <tr key={person.email}>
-//                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{person.name}</td>
-//                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{person.title}</td>
-//                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{person.email}</td>
-//                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{person.role}</td>
-//                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-//                         <a href="#" className="text-indigo-600 hover:text-indigo-900">
-//                           Edit
-//                         </a>
-//                       </td>
-//                     </tr>
-//                   ))}
-//                 </tbody>
-//               </table>
-//             </div>
-//           </div>
-//         </div>
-//       </div>
-//     )
-//   }
 
 export default EditList;
