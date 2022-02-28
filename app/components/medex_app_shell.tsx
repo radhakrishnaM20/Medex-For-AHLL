@@ -43,7 +43,7 @@ const navigation = [
     icon: ClockIcon,
     current: false,
     children: [
-      { name: "Billing", href: "../../billing/pendingbilllist" },
+      { name: "Billing", href: "../../billing" },
       { name: "Pending Bill", href: "../../billing/pendingbilllist" },
       { name: "Open", href: "#" },
       { name: "Finalized", href: "#" },

@@ -162,7 +162,7 @@ const AddItems = () => {
                     <div className="grid grid-cols-12 gap-6 p-4">
                         <div className="col-span-6 gap-6 text-left">
                             <label htmlFor="remarksInput" className="text-gray-600">Remarks</label>
-                            <input type="remarksInput" {...register('remarksInput')} id="remarksInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md" />
+                            <input type="remarksInput" {...register('remarksInput')} id="remarksInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 py-2 sm:text-sm border border-gray-300 rounded-md" />
                             <p className="text-red-500">{errors.remarksInput?.message && "please Enter Remarks"}</p>
                         </div>
                         <div className="col-span-6 text-left flex items-center">
