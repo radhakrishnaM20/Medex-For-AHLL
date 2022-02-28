@@ -4,6 +4,7 @@ import Router from "next/router";
 import { Fragment, useEffect, useState } from "react";
 
 const OrdersList = () => {
+<<<<<<< HEAD
   const [gettingData, setGettingData] = useState<any>([]);
 
   const getData = async () => {
@@ -25,6 +26,31 @@ const OrdersList = () => {
     getData();
   }, [setGettingData]);
 
+=======
+    const [gettingData, setGettingData] = useState<any>([]);
+    const sNo = 1;
+    const getData = async () => {
+
+        try {
+            const GettingAxios = await axios.get('https://payments.play.medeintegra.dev/orders/ahll/getOrder')
+                .then((response) => {
+
+                    const responseData = JSON.parse(JSON.stringify(response.data));
+                    console.log(responseData);
+                    console.log(responseData.ahllOrder);
+                    // const ahllOrdersData = responseData.data.ahllOrder;
+                    setGettingData(responseData.ahllOrder);
+                })
+        } catch (error: any) {
+            console.log(error.message);
+        }
+    }
+  };
+  useEffect(() => {
+    getData();
+  }, [setGettingData]);
+
+>>>>>>> parent of e9aed34 (code merge changes)
   return (
     <>
       {/* <ul>
@@ -120,7 +146,11 @@ const OrdersList = () => {
                         className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
                         onClick={() => {
                           Router.push({
+<<<<<<< HEAD
                             pathname: "/billing/editlist",
+=======
+                            pathname: "/billing/viewBills",
+>>>>>>> parent of e9aed34 (code merge changes)
                             query: { orderId: data?.orderId },
                           });
                         }}
