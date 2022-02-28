@@ -1,8 +1,8 @@
 import { Fragment } from "react";
-import Billinfo from './Billinfo';
-import BillingDetails from './billingDetails';
-import ItemsList from './ItemsList';
-import BillTotal from './BillTotal';
+import Billinfo from "./Billinfo";
+import BillingDetails from "./billingDetails";
+import ItemsList from "./ItemsList";
+import BillTotal from "./BillTotal";
 
 const AllComponentView = () => {
     return <div className="overflow-x-hidden">
