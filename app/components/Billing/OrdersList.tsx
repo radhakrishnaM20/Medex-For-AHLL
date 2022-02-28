@@ -50,6 +50,9 @@ const OrdersList = () => {
     getData();
   }, [setGettingData]);
 
+<<<<<<< HEAD
+>>>>>>> parent of e9aed34 (code merge changes)
+=======
 >>>>>>> parent of e9aed34 (code merge changes)
   return (
     <>
@@ -147,7 +150,11 @@ const OrdersList = () => {
                         onClick={() => {
                           Router.push({
 <<<<<<< HEAD
+<<<<<<< HEAD
                             pathname: "/billing/editlist",
+=======
+                            pathname: "/billing/viewBills",
+>>>>>>> parent of e9aed34 (code merge changes)
 =======
                             pathname: "/billing/viewBills",
 >>>>>>> parent of e9aed34 (code merge changes)
