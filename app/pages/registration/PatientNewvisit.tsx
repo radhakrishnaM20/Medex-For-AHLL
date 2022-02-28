@@ -47,7 +47,7 @@ export default function PatientNewvisit({ color }: any) {
   
 
 const handlePicture = async () => {
-
+  let object={thumbnailWidth:"45",thumbnailHeight:"45"}
   let base64 = await fetch(image);
   let blob = await base64.blob();
   const formData = new FormData();

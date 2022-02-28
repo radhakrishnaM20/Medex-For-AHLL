@@ -39,6 +39,32 @@ class CONFIG {
         }
         return configObj;
     }
+
+
+    blob(){
+        const configObj = {
+            url: "https://blob.play.medeintegra.dev",
+            path: {
+              exchangeToken: "ahll/token/exchange",
+              upload: {
+                 uploadBlob: "upload/blob",
+               
+              }
+            }
+        }
+        switch(process.env.NEXT_PUBLIC_MEDE_ENV){
+            case 'play':
+                configObj.url = "https://blob.play.medeintegra.dev"; break;
+            case 'test':
+                configObj.url = "https://blob.test.medeintegra.dev"; break;
+            case 'demo':
+                configObj.url = "https://blob.demo.medeintegra.dev"; break;
+            case 'prod':
+                configObj.url = "https://blob.medeintegra.dev"; break;
+        }
+        return configObj;
+    }
+
 }
 
 const configService = new CONFIG();

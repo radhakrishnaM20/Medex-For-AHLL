@@ -20,7 +20,7 @@ export default function SearchPatient() {
     if (e.target.value !== "" && e.target.value.length > 2) {
       // const searchResult = await iamService.searchUserByPhoneNumber("7337349648");  
       const searchResult = await iamService.searchUserByPhoneNumber(e.target.value);
-
+      
       const result = JSON.parse(JSON.stringify(searchResult.data.users));
       console.log(result);
       setFilteredResults(result);
@@ -28,6 +28,7 @@ export default function SearchPatient() {
     //  alert(localStorage.getItem("facilityId"));
     } else {
       setFilteredResults([]);
+      
     }
   };
 
