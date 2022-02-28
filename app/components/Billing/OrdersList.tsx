@@ -1,4 +1,5 @@
 import axios from "axios";
+import Link from "next/link";
 // import { env } from "process";
 import Router from "next/router";
 import { Fragment, useEffect, useState } from "react";
@@ -82,10 +83,13 @@ const OrdersList = () => {
                                             Status
                                         </th>
 
-
-                                        <th scope="col" className="relative px-6 py-3">
-                                            <span className="sr-only">Edit</span>
+                                        <th
+                                            scope="col"
+                                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                        >
+                                            <Link href='../billing/AllComponentViewPage'><a className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"> Add Item </a></Link>
                                         </th>
+
                                     </tr>
                                 </thead>
                                 <tbody className="bg-white divide-y divide-gray-200">

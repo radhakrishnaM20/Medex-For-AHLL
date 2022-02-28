@@ -172,6 +172,18 @@ const AddItems = () => {
                             </div>
 
                         </div>
+                        <div className="col-span-6 text-left">
+                            <label htmlFor="PriorAuthMode" className="text-gray-600">Prior Auth Mode</label>
+                            <select id="PriorAuthMode"  {...register('PriorAuthMode')} autoComplete="country-name" className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-80 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300">
+
+                                <option value="">Select Country</option>
+                                <option>United States</option>
+                                <option>Canada</option>
+                                <option>Mexico</option>
+                            </select>
+                            <p className="text-red-500">{errors.PriorAuthMode?.message && "please Enter Mode"}</p>
+
+                        </div>
                     </div>
 
                     <div className="grid grid-cols-12 gap-6 p-4">
