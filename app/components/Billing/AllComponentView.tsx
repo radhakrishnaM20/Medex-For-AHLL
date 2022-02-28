@@ -1,24 +1,25 @@
 import { Fragment } from "react";
-import Billinfo from './Billinfo';
-import BillingDetails from './billingDetails';
-import ItemsList from './ItemsList';
-import BillTotal from './BillTotal';
+import Billinfo from "./Billinfo";
+import BillingDetails from "./billingDetails";
+import ItemsList from "./ItemsList";
+import BillTotal from "./BillTotal";
 
-const AllComponentView=()=>{
-    return<Fragment>
-        
-            <div>
-                <Billinfo />
-            </div>
-            <div>
-                <BillingDetails />
-            </div>
-            <div className='mb-4'>
-                <ItemsList />
-            </div>
-            <div className="mb-4">
-                <BillTotal />
-            </div>
-    </Fragment>
-}
+const AllComponentView = () => {
+  return (
+    <div>
+      <div>
+        <Billinfo />
+      </div>
+      <div>
+        <BillingDetails />
+      </div>
+      <div className="mb-4">
+        <ItemsList />
+      </div>
+      <div className="mb-4">
+        <BillTotal />
+      </div>
+    </div>
+  );
+};
 export default AllComponentView;
