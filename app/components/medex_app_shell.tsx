@@ -189,29 +189,28 @@ export default function MedeXAppShell({ children }: any) {
                   <nav className="px-2">
                     <div className="space-y-1">
                       {navigation.map((item) => (
-                        <Link href={item.href}>
-                          <a
-                            key={item.name}
+                        <a
+                          key={item.name}
+                          href={item.href}
+                          className={classNames(
+                            item.current
+                              ? "bg-gray-100 text-gray-900"
+                              : "text-gray-600 hover:text-gray-900 hover:bg-gray-50",
+                            "group flex items-center px-2 py-2 text-base leading-5 font-medium rounded-md"
+                          )}
+                          aria-current={item.current ? "page" : undefined}
+                        >
+                          <item.icon
                             className={classNames(
                               item.current
-                                ? "bg-gray-100 text-gray-900"
-                                : "text-gray-600 hover:text-gray-900 hover:bg-gray-50",
-                              "group flex items-center px-2 py-2 text-base leading-5 font-medium rounded-md"
+                                ? "text-gray-500"
+                                : "text-gray-400 group-hover:text-gray-500",
+                              "mr-3 flex-shrink-0 h-6 w-6"
                             )}
-                            aria-current={item.current ? "page" : undefined}
-                          >
-                            <item.icon
-                              className={classNames(
-                                item.current
-                                  ? "text-gray-500"
-                                  : "text-gray-400 group-hover:text-gray-500",
-                                "mr-3 flex-shrink-0 h-6 w-6"
-                              )}
-                              aria-hidden="true"
-                            />
-                            {item.name}
-                          </a>
-                        </Link>
+                            aria-hidden="true"
+                          />
+                          {item.name}
+                        </a>
                       ))}
                     </div>
                     <div className="mt-8">
@@ -304,110 +303,102 @@ export default function MedeXAppShell({ children }: any) {
                   <div className="py-1">
                     <Menu.Item>
                       {({ active }) => (
-                        <Link href="#">
-                          <a
-                            className={classNames(
-                              active
-                                ? "bg-gray-100 text-gray-900"
-                                : "text-gray-700",
-                              "block px-4 py-2 text-sm"
-                            )}
-                            onClick={() => router.push("/user/profile")}
-                          >
-                            View profile
-                          </a>
-                        </Link>
+                        <a
+                          href="#"
+                          className={classNames(
+                            active
+                              ? "bg-gray-100 text-gray-900"
+                              : "text-gray-700",
+                            "block px-4 py-2 text-sm"
+                          )}
+                          onClick={() => router.push("/user/profile")}
+                        >
+                          View profile
+                        </a>
                       )}
                     </Menu.Item>
                     <Menu.Item>
                       {({ active }) => (
-                        <Link href="#">
-                          <a
-                            className={classNames(
-                              active
-                                ? "bg-gray-100 text-gray-900"
-                                : "text-gray-700",
-                              "block px-4 py-2 text-sm"
-                            )}
-                            onClick={() => router.push("/user/settings")}
-                          >
-                            Settings
-                          </a>
-                        </Link>
+                        <a
+                          href="#"
+                          className={classNames(
+                            active
+                              ? "bg-gray-100 text-gray-900"
+                              : "text-gray-700",
+                            "block px-4 py-2 text-sm"
+                          )}
+                          onClick={() => router.push("/user/settings")}
+                        >
+                          Settings
+                        </a>
                       )}
                     </Menu.Item>
                     <Menu.Item>
                       {({ active }) => (
-                        <Link href="#">
-                          {" "}
-                          <a
-                            className={classNames(
-                              active
-                                ? "bg-gray-100 text-gray-900"
-                                : "text-gray-700",
-                              "block px-4 py-2 text-sm"
-                            )}
-                            onClick={() => router.push("/user/notifications")}
-                          >
-                            Notifications
-                          </a>
-                        </Link>
+                        <a
+                          href="#"
+                          className={classNames(
+                            active
+                              ? "bg-gray-100 text-gray-900"
+                              : "text-gray-700",
+                            "block px-4 py-2 text-sm"
+                          )}
+                          onClick={() => router.push("/user/notifications")}
+                        >
+                          Notifications
+                        </a>
                       )}
                     </Menu.Item>
                   </div>
                   <div className="py-1">
                     <Menu.Item>
                       {({ active }) => (
-                        <Link href="#">
-                          <a
-                            className={classNames(
-                              active
-                                ? "bg-gray-100 text-gray-900"
-                                : "text-gray-700",
-                              "block px-4 py-2 text-sm"
-                            )}
-                            onClick={() => router.push("/user/feedback")}
-                          >
-                            Feedback
-                          </a>
-                        </Link>
+                        <a
+                          href="#"
+                          className={classNames(
+                            active
+                              ? "bg-gray-100 text-gray-900"
+                              : "text-gray-700",
+                            "block px-4 py-2 text-sm"
+                          )}
+                          onClick={() => router.push("/user/feedback")}
+                        >
+                          Feedback
+                        </a>
                       )}
                     </Menu.Item>
                     <Menu.Item>
                       {({ active }) => (
-                        <Link href="#">
-                          {" "}
-                          <a
-                            className={classNames(
-                              active
-                                ? "bg-gray-100 text-gray-900"
-                                : "text-gray-700",
-                              "block px-4 py-2 text-sm"
-                            )}
-                            onClick={() => router.push("/user/support")}
-                          >
-                            Support
-                          </a>
-                        </Link>
+                        <a
+                          href="#"
+                          className={classNames(
+                            active
+                              ? "bg-gray-100 text-gray-900"
+                              : "text-gray-700",
+                            "block px-4 py-2 text-sm"
+                          )}
+                          onClick={() => router.push("/user/support")}
+                        >
+                          Support
+                        </a>
                       )}
                     </Menu.Item>
                   </div>
                   <div className="py-1">
                     <Menu.Item>
                       {({ active }) => (
-                        <Link href="#">
-                          <a
-                            className={classNames(
-                              active
-                                ? "bg-gray-100 text-gray-900"
-                                : "text-gray-700",
-                              "block px-4 py-2 text-sm"
-                            )}
-                            onClick={() => localLogout(logout)}
-                          >
-                            Logout
-                          </a>
-                        </Link>
+                        <a
+                          href="#"
+                          className={classNames(
+                            active
+                              ? "bg-gray-100 text-gray-900"
+                              : "text-gray-700",
+                            "block px-4 py-2 text-sm"
+                          )}
+                          onClick={() => localLogout(logout)}
+                        >
+                          Logout
+                        </a>
                       )}
                     </Menu.Item>
                   </div>
@@ -444,27 +435,26 @@ export default function MedeXAppShell({ children }: any) {
                 {navigation.map((item) =>
                   !item.children ? (
                     <div key={item.name}>
-                      <Link href="#">
-                        <a
+                      <a
+                        href="#"
+                        className={classNames(
+                          item.current
+                            ? "bg-gray-100 text-gray-900"
+                            : "bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900",
+                          "group w-full flex items-center pl-2 py-2 text-sm font-medium rounded-md"
+                        )}
+                      >
+                        <item.icon
                           className={classNames(
                             item.current
-                              ? "bg-gray-100 text-gray-900"
-                              : "bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900",
-                            "group w-full flex items-center pl-2 py-2 text-sm font-medium rounded-md"
+                              ? "text-gray-500"
+                              : "text-gray-400 group-hover:text-gray-500",
+                            "mr-3 flex-shrink-0 h-6 w-6"
                           )}
-                        >
-                          <item.icon
-                            className={classNames(
-                              item.current
-                                ? "text-gray-500"
-                                : "text-gray-400 group-hover:text-gray-500",
-                              "mr-3 flex-shrink-0 h-6 w-6"
-                            )}
-                            aria-hidden="true"
-                          />
-                          {item.name}
-                        </a>
-                      </Link>
+                          aria-hidden="true"
+                        />
+                        {item.name}
+                      </a>
                     </div>
                   ) : (
                     <Disclosure as="div" key={item.name} className="space-y-1">
@@ -531,18 +521,20 @@ export default function MedeXAppShell({ children }: any) {
                   aria-labelledby="desktop-teams-headline"
                 >
                   {teams.map((team) => (
-                    <Link key={team.name} href={team.href}>
-                      <a className="group flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:text-gray-900 hover:bg-gray-50">
-                        <span
-                          className={classNames(
-                            team.bgColorClass,
-                            "w-2.5 h-2.5 mr-4 rounded-full"
-                          )}
-                          aria-hidden="true"
-                        />
-                        <span className="truncate">{team.name}</span>
-                      </a>
-                    </Link>
+                    <a
+                      key={team.name}
+                      href={team.href}
+                      className="group flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:text-gray-900 hover:bg-gray-50"
+                    >
+                      <span
+                        className={classNames(
+                          team.bgColorClass,
+                          "w-2.5 h-2.5 mr-4 rounded-full"
+                        )}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">{team.name}</span>
+                    </a>
                   ))}
                 </div>
               </div>
@@ -609,110 +601,102 @@ export default function MedeXAppShell({ children }: any) {
                       <div className="py-1">
                         <Menu.Item>
                           {({ active }) => (
-                            <Link href="#">
-                              <a
-                                className={classNames(
-                                  active
-                                    ? "bg-gray-100 text-gray-900"
-                                    : "text-gray-700",
-                                  "block px-4 py-2 text-sm"
-                                )}
-                                onClick={() => router.push("/user/profile")}
-                              >
-                                View profile
-                              </a>
-                            </Link>
+                            <a
+                              href="#"
+                              className={classNames(
+                                active
+                                  ? "bg-gray-100 text-gray-900"
+                                  : "text-gray-700",
+                                "block px-4 py-2 text-sm"
+                              )}
+                              onClick={() => router.push("/user/profile")}
+                            >
+                              View profile
+                            </a>
                           )}
                         </Menu.Item>
                         <Menu.Item>
                           {({ active }) => (
-                            <Link href="#">
-                              <a
-                                className={classNames(
-                                  active
-                                    ? "bg-gray-100 text-gray-900"
-                                    : "text-gray-700",
-                                  "block px-4 py-2 text-sm"
-                                )}
-                                onClick={() => router.push("/user/settings")}
-                              >
-                                Settings
-                              </a>
-                            </Link>
+                            <a
+                              href="#"
+                              className={classNames(
+                                active
+                                  ? "bg-gray-100 text-gray-900"
+                                  : "text-gray-700",
+                                "block px-4 py-2 text-sm"
+                              )}
+                              onClick={() => router.push("/user/settings")}
+                            >
+                              Settings
+                            </a>
                           )}
                         </Menu.Item>
                         <Menu.Item>
                           {({ active }) => (
-                            <Link href="#">
-                              <a
-                                className={classNames(
-                                  active
-                                    ? "bg-gray-100 text-gray-900"
-                                    : "text-gray-700",
-                                  "block px-4 py-2 text-sm"
-                                )}
-                                onClick={() =>
-                                  router.push("/user/notifications")
-                                }
-                              >
-                                Notifications
-                              </a>
-                            </Link>
+                            <a
+                              href="#"
+                              className={classNames(
+                                active
+                                  ? "bg-gray-100 text-gray-900"
+                                  : "text-gray-700",
+                                "block px-4 py-2 text-sm"
+                              )}
+                              onClick={() => router.push("/user/notifications")}
+                            >
+                              Notifications
+                            </a>
                           )}
                         </Menu.Item>
                       </div>
                       <div className="py-1">
                         <Menu.Item>
                           {({ active }) => (
-                            <Link href="#">
-                              <a
-                                className={classNames(
-                                  active
-                                    ? "bg-gray-100 text-gray-900"
-                                    : "text-gray-700",
-                                  "block px-4 py-2 text-sm"
-                                )}
-                                onClick={() => router.push("/user/feedback")}
-                              >
-                                Feedback
-                              </a>
-                            </Link>
+                            <a
+                              href="#"
+                              className={classNames(
+                                active
+                                  ? "bg-gray-100 text-gray-900"
+                                  : "text-gray-700",
+                                "block px-4 py-2 text-sm"
+                              )}
+                              onClick={() => router.push("/user/feedback")}
+                            >
+                              Feedback
+                            </a>
                           )}
                         </Menu.Item>
                         <Menu.Item>
                           {({ active }) => (
-                            <Link href="#">
-                              <a
-                                className={classNames(
-                                  active
-                                    ? "bg-gray-100 text-gray-900"
-                                    : "text-gray-700",
-                                  "block px-4 py-2 text-sm"
-                                )}
-                                onClick={() => router.push("/user/support")}
-                              >
-                                Support
-                              </a>
-                            </Link>
+                            <a
+                              href="#"
+                              className={classNames(
+                                active
+                                  ? "bg-gray-100 text-gray-900"
+                                  : "text-gray-700",
+                                "block px-4 py-2 text-sm"
+                              )}
+                              onClick={() => router.push("/user/support")}
+                            >
+                              Support
+                            </a>
                           )}
                         </Menu.Item>
                       </div>
                       <div className="py-1">
                         <Menu.Item>
                           {({ active }) => (
-                            <Link href="#">
-                              <a
-                                className={classNames(
-                                  active
-                                    ? "bg-gray-100 text-gray-900"
-                                    : "text-gray-700",
-                                  "block px-4 py-2 text-sm"
-                                )}
-                                onClick={() => localLogout(logout)}
-                              >
-                                Logout
-                              </a>
-                            </Link>
+                            <a
+                              href="#"
+                              className={classNames(
+                                active
+                                  ? "bg-gray-100 text-gray-900"
+                                  : "text-gray-700",
+                                "block px-4 py-2 text-sm"
+                              )}
+                              onClick={() => localLogout(logout)}
+                            >
+                              Logout
+                            </a>
                           )}
                         </Menu.Item>
                       </div>
