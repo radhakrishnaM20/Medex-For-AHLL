@@ -18,12 +18,17 @@ class BLOB {
         });
     }
 
-    uploadBlob(data: any){
+    uploadBlob(reqData: any){
+        var data = new FormData();
+        data=reqData.file;
         return axios({
             method: HTTP_METHODS.POST,
-            url: `${this.blobConfig.url}/${this.blobConfig.path.upload.uploadBlob}`,
-            data          
-        });
+            url: `${this.blobConfig.url}/${this.blobConfig.path.upload.uploadBlob}?id=${reqData.photoid}&thumbnailWidth=${reqData.thumbnailWidth}&thumbnailHeight=${reqData.thumbnailHeight}`,
+            data : data     
+        }
+      
+        );
+        console.log(reqData);
     }
 
    
@@ -31,5 +36,5 @@ class BLOB {
 }
 
 
-const iamService = new BLOB();
-export default iamService;
+const blobService = new BLOB();
+export default blobService;

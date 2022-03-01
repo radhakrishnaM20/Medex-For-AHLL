@@ -47,7 +47,7 @@ class CONFIG {
             path: {
               exchangeToken: "ahll/token/exchange",
               upload: {
-                 uploadBlob: "upload/blob",
+                 uploadBlob: "blob/upload",
                
               }
             }
@@ -65,6 +65,34 @@ class CONFIG {
         return configObj;
     }
 
+
+
+
+    doctorapp(){
+        const configObj = {
+            url: "https://appointments.play.medeintegra.dev",
+            path: {
+              exchangeToken: "ahll/token/exchange",
+              appointments: {
+                 directappointment: "appointments/create",
+                 appointmentslist: "appointments/list"               
+              }
+            }
+        }
+        switch(process.env.NEXT_PUBLIC_MEDE_ENV){
+            case 'play':
+                configObj.url = "https://appointments.play.medeintegra.dev"; break;
+            case 'test':
+                configObj.url = "https://appointments.test.medeintegra.dev"; break;
+            case 'demo':
+                configObj.url = "https://appointments.demo.medeintegra.dev"; break;
+            case 'prod':
+                configObj.url = "https://appointments.medeintegra.dev"; break;
+        }
+        return configObj;
+    }
+
+   
 }
 
 const configService = new CONFIG();
