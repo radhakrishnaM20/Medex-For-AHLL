@@ -1,6 +1,5 @@
 import { Fragment, useEffect, useState } from "react";
 import { Dialog, Disclosure, Menu, Transition } from "@headlessui/react";
-
 import {
   ClockIcon,
   HomeIcon,
@@ -43,12 +42,10 @@ const navigation = [
     icon: ClockIcon,
     current: false,
     children: [
-      { name: "Billing", href: "../../billing" },
+      { name: "Billing", href: "../billing" },
       { name: "Pending Bill", href: "../../billing/pendingbilllist" },
-      { name: "Open", href: "../../billing/openBill" },
-      { name: "Finalized", href: "../../billing/finalisedBill" },
-      { name: "Close", href: "../../billing/closeBill" },
-      { name: "Cancelled", href: "../../billing/cancelledBill" },
+      { name: "Calendar", href: "#" },
+      { name: "Settings", href: "#" },
     ],
   },
   { name: "Orders", href: "/orders", icon: ClockIcon, current: false },
@@ -521,20 +518,18 @@ export default function MedeXAppShell({ children }: any) {
                   aria-labelledby="desktop-teams-headline"
                 >
                   {teams.map((team) => (
-                    <a
-                      key={team.name}
-                      href={team.href}
-                      className="group flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:text-gray-900 hover:bg-gray-50"
-                    >
-                      <span
-                        className={classNames(
-                          team.bgColorClass,
-                          "w-2.5 h-2.5 mr-4 rounded-full"
-                        )}
-                        aria-hidden="true"
-                      />
-                      <span className="truncate">{team.name}</span>
-                    </a>
+                    <Link key={team.name} href={team.href}>
+                      <a className="group flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:text-gray-900 hover:bg-gray-50">
+                        <span
+                          className={classNames(
+                            team.bgColorClass,
+                            "w-2.5 h-2.5 mr-4 rounded-full"
+                          )}
+                          aria-hidden="true"
+                        />
+                        <span className="truncate">{team.name}</span>
+                      </a>
+                    </Link>
                   ))}
                 </div>
               </div>

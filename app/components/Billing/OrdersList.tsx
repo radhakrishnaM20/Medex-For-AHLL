@@ -92,7 +92,15 @@ const OrdersList = () => {
                                                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{contest?.orderPrice}</td>
                                                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{contest?.discountAmount}</td>
                                                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{contest?.status}</td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                                <td
+                                                    className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                                                    onClick={() => {
+                                                        Router.push({
+                                                            pathname: "/billing/editBills",
+                                                            query: { orderId: contest?.orderId },
+                                                        });
+                                                    }}
+                                                >
                                                     <a href="#" className="text-indigo-600 hover:text-indigo-900">
                                                         Edit
                                                     </a>
