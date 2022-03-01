@@ -8,13 +8,11 @@ const OrdersList = () => {
     const [gettingData, setGettingData] = useState<any>([]);
     const getData = async () => {
         try {
-            const GettingAxios = await axios
-                .get("https://payments.play.medeintegra.dev/orders/ahll/getOrder")
+            const GettingAxios = await axios.get("https://payments.play.medeintegra.dev/orders/ahll/getOrder")
                 .then((response) => {
                     const responseData = JSON.parse(JSON.stringify(response.data));
                     console.log(responseData);
                     console.log(responseData.ahllOrder);
-                    // const ahllOrdersData = responseData.data.ahllOrder;
                     setGettingData(responseData.ahllOrder);
                 });
         } catch (error: any) {
@@ -27,15 +25,6 @@ const OrdersList = () => {
 
     return (
         <>
-            {/* <ul>
-           {gettingData.map((contest,idx)=>{
-               return(
-                   <div>
-               {contest?.visitId}
-               </div>
-               )
-           })}
-        </ul> */}
             <div className="flex flex-col min-w-full mt-4">
                 <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
                     <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -84,11 +73,12 @@ const OrdersList = () => {
                                         </th>
 
                                         <th
-                                            scope="col"
+                                            colSpan={2}
                                             className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                         >
-                                            <Link href='../billing/AllComponentViewPage'><a className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"> Add Item </a></Link>
+                                            <Link href='../billing/AllComponentViewPage'><a className="inline-flex justify-center py-1  px-3 border border-transparent shadow-sm text-sm font-small rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"> Add Item </a></Link>
                                         </th>
+                                        <th></th>
 
                                     </tr>
                                 </thead>
