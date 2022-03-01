@@ -1,7 +1,10 @@
 import axios from "axios";
 import { useRouter } from "next/router";
+import { exit } from "process";
 import React, { useState } from "react";
 import iamService from "../../services/iam.service";
+import OPOrdersInfo from "../../services/OPordersinfo.service";
+
 export default function OpRegistration() {
     const router = useRouter();
     const [PTitle, SetPTitle] = useState("");
@@ -46,7 +49,10 @@ export default function OpRegistration() {
     const [Empid, SetEmpid] = useState("");
     const [Proof, SetProof] = useState("");
     const [Referedby, SetReferedby] = useState("");
-
+    let orderdate = Math.round(new Date().getTime() / 1000).toString();
+  //  console.log(today);
+   
+    //console.log(Math.round(new Date().getTime() / 1000).toString());
     //Cancel Button Function 
     const cancelClick = async () => {
         router.push("/");
@@ -112,10 +118,47 @@ let object={
     }
    }
         const res= await iamService.addUser(object);
-        console.log(res);
+      //  console.log(res);
         const result = JSON.parse(JSON.stringify(res.data));
-      //console.log(result.message);
-        alert(result.message);
+    //  console.log(result);
+        //alert("Message : "+result.message);
+        //alert("Patient Id : "+result.user.appUserId);
+   let billingObject={
+   
+    patientId:result.user.appUserId,
+    itemList:{
+        itemType:"OP Registration Fee",
+        itemTotalPrice:"500",
+        isPaymentRequired:"true",
+        isRemoved:"false",
+        itemDetails:
+            {
+            itemId:"1",
+            itemName:"OP Registration",
+            visitId:"",
+            itemQty:"0",
+            itemPrice:"500",
+            others:""
+            }        
+    },
+orderPrice:"500",
+orderDate:orderdate,
+discountAmount:"0",
+couponDetails:"0",
+    patientDetails:
+    {
+    patientName: PTitle+"."+FName+' ' +MName+' '+LName,
+    mobileNo: Mnumber,
+    emailId: Emailid,
+    address:Address+", "+Area+", "+Geocode+", "+Country
+},
+    status:"Open" 
+}
+         //calling registration fee collection method 
+        const billingres= await OPOrdersInfo.OPRegistrationFee(billingObject);
+       // console.log(billingres);        
+        alert("AHLL Order Id : "+billingres.data.ahllOrderId);
+
     };
     //End max-w-5xl
     return (

@@ -1,0 +1,52 @@
+import axios from "axios";
+import configService from "../config";
+import { HTTP_METHODS } from "../constants";
+
+class OPOrdersInfo {
+    dcappConfig = configService.opordersapp();
+    constructor(){}
+
+    getExchangeToken(auth0IdToken: string){
+        return axios({
+            method: HTTP_METHODS.POST,
+            url: `${this.dcappConfig.url}/${this.dcappConfig.path.exchangeToken}`,
+            data: {
+                auth0IdToken
+            },
+            headers: {
+                'Authorization': `None`, 
+                'Content-Type': 'application/json'
+            }
+        });
+    }
+    //API method for saving the OP Registration Fee Details To Billing
+    OPRegistrationFee(reqData: any){    
+        console.log(reqData);   
+        return axios({
+            method: HTTP_METHODS.POST,
+            url: `${this.dcappConfig.url}/${this.dcappConfig.path.oporders.placeneworder}`,
+            data : reqData     
+        }
+      
+        );
+       
+    }
+     //API method for saving the OP Registration Fee Details To Billing
+     OPDoctorAppImmediateFee(reqData: any){    
+        console.log(reqData);   
+        return axios({
+            method: HTTP_METHODS.POST,
+            url: `${this.dcappConfig.url}/${this.dcappConfig.path.oporders.placeneworder}`,
+            data : reqData     
+        }
+      
+        );
+       
+    }
+   
+    
+}
+
+
+const OPOrdersInfoService = new OPOrdersInfo();
+export default OPOrdersInfoService;

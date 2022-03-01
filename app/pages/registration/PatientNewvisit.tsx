@@ -7,7 +7,7 @@ import Webcam from "react-webcam";
 import { nanoid } from 'nanoid';
 import blobService from "../../services/blob.service";
 import directAppointment from "../../services/doctorappointment.sevice"
-
+import OPOrdersInfo from "../../services/OPordersinfo.service";
 const videoConstraints = {
   width: 300,
   height: 200,
@@ -37,7 +37,7 @@ export default function PatientNewvisit({ color }: any) {
 
   const [selectedFile, setSelectedFile] = useState<any>();
   const [isFilePicked, setIsSelected] = useState<any>("false");
-
+  let orderdate = Math.round(new Date().getTime() / 1000).toString();
   const changeHandler = (event: any) => {
     setSelectedFile(event.target.files[0]);
     setIsSelected(true);
@@ -95,6 +95,44 @@ export default function PatientNewvisit({ color }: any) {
     const result = JSON.parse(JSON.stringify(appointmentResult));
    /// console.log(result);
     alert(result.data.message);
+
+    // console.log("userdata :"+userdata);
+    let billingObject={
+   
+      patientId:appuserid,
+      itemList:{
+          itemType:"OP Doctor Appointment Fee",
+          itemTotalPrice:"800",
+          isPaymentRequired:"true",
+          isRemoved:"false",
+          itemDetails:
+              {
+              itemId:"1",
+              itemName:"OP Doctor Appointment",
+              visitId:"",
+              itemQty:"0",
+              itemPrice:"800",
+              others:""
+              }        
+      },
+  orderPrice:"800",
+  orderDate:orderdate,
+  discountAmount:"0",
+  couponDetails:"0",
+      patientDetails:
+      {
+      patientName: userdata.firstName+"."+userdata.lastName,
+      mobileNo: userdata.mobileNumber,
+      emailId: userdata.email,
+      address:userdata.permanentAddress.address + ',' + userdata.permanentAddress.address1 + ',' + userdata.permanentAddress.pincode + ',' + userdata.permanentAddress.country
+  },
+      status:"Open" 
+  }
+           //calling registration fee collection method 
+          const billingres= await OPOrdersInfo.OPDoctorAppImmediateFee(billingObject);
+         // console.log(billingres);        
+         alert("AHLL Order Id : "+billingres.data.ahllOrderId);
+
     AppointmentsList();
   };
 //code for booking current appointment with available doctor (immediate appointment)
@@ -105,7 +143,7 @@ const AppointmentsList = async () => {
     };
   const appointmentListResult = await directAppointment.listAppointments(data);
   const result =appointmentListResult; //JSON.parse(JSON.stringify(appointmentListResult));
-  console.log(result.data.data);
+ //console.log(result.data.data);
   setApplist(result.data.data);
   //alert(setApplist);
 };
@@ -266,19 +304,19 @@ Doctor Name
                      
                     </td>
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item.bookingType}
+                    {item?.bookingType}
                     </td>
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item.patientInfo.firstName+' '+item.patientInfo.lastName}
+                    {item?.patientInfo?.firstName+' '+item?.patientInfo?.lastName}
                     </td>
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item.requestedSpeciality}
+                    {item?.requestedSpeciality}
                     </td>
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item.status}
+                    {item?.status}
                     </td>
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item.declineInfo.reason}
+                    {item?.declineInfo?.reason}
                     </td>
                    
                   </tr>
