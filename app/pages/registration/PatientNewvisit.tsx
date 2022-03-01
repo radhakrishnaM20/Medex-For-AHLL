@@ -136,43 +136,54 @@ const AppointmentsList = async () => {
             </div>
           </div>
 
-          <div className="col-span-6 sm:col-span-5 text-center">
-
-                  <div className="mb-3">  <img
-                    className="w-40 h-40 bg-gray-300 rounded-full flex-shrink-0 m-auto"
-                    src={changesrc}
-                    alt=""
-                  /></div>
-
-                  <button
-                    type="button"
-                    onClick={() => setPicture(true)}
-                    className="mt-3 inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                  >
-                    Take Picture
-                  </button>
-                  
-
-                </div>
+         
 
 
-
-                <div className="rounded-tl-lg rounded-tr-lg sm:rounded-tr-none relative group bg-white p-6">
-              <h1 className="mt-2 text-lg font-medium text-gray-900 mb-3">Patient Information</h1>
-              <div className="grid grid-cols-12 gap-6">
+          <h1 className="text-lg font-medium text-gray-900 mb-3">Patient Information</h1>
+                <div className="mb-4 rounded-lg bg-gray-200 overflow-hidden divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-3 sm:gap-px">
+                <div className="relative group bg-white p-6">
+             
+            
                 {console.log(localStorage.getItem("pdetails"))}
-                <div className="col-span-6 sm:col-span-7">
+              
                   <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Name :</span> {userdata.name} </h3>
                   <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Date of Birth :</span> {userdata.dobInEpoch}</h3>
                   <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Age : </span>{userdata.age} Years</h3>
                   <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Gender : </span>{userdata.gender}</h3>
+                  </div>
+
+                  <div className="relative group bg-white p-6">
+
+                 
                   <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Mobile No :</span> {userdata.mobileNumber}</h3>
                   <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Address :</span> {userdata.permanentAddress.address + ',' + userdata.permanentAddress.address1 + ',' + userdata.permanentAddress.pincode + ',' + userdata.permanentAddress.country}</h3>
                   <h3 className="mr-6 text-medium"><span className="text-cyan-600 text-md font-medium">Nationality : </span>{userdata.permanentAddress.nationality}</h3>
-                </div>
+               
                 
+                  </div>
+                  
+                  <div className="relative group bg-white p-6">
+                  <div className="text-center">
 
-              </div>
+<div className="mb-3">  <img
+  className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 m-auto"
+  src={changesrc}
+  alt=""
+/></div>
+
+<button
+  type="button"
+  onClick={() => setPicture(true)}
+  className="mt-3 inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+>
+  Take Picture
+</button>
+
+
+</div>
+
+
+                  </div>
 
 
             </div>
@@ -182,21 +193,9 @@ const AppointmentsList = async () => {
             <div className="relative group bg-white p-6">
              
                
-              <h1 className="text-lg font-medium text-gray-900 mb-3">Previous Visit Information (Total Visits : 0)</h1>
+              <h1 className="text-lg font-medium text-gray-900">Previous Visit Information (Total Visits : 0)</h1>
 
-            
-
-                <div className="col-span-6 sm:col-span-9">
-                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Name : </span> {userdata.name}</h3>
-                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Visit ID : </span>{localStorage.getItem('pname')}</h3>
-                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Visit Date :</span> {localStorage.getItem('page')} Years</h3>
-                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Visit Time :</span> {localStorage.getItem('page')} Years</h3>
-                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Department :</span> {localStorage.getItem('pgender')}</h3>
-                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Complaint :</span> {localStorage.getItem('pgender')}</h3>
-                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Doctor Name :</span> {localStorage.getItem('pmobileno')}</h3>
-                  <h3 className="mr-6 text-medium"><span className="text-cyan-600 text-md font-medium">Centre :</span> {localStorage.getItem('pcity')}</h3> </div>
-
-                <div className="mt-6">
+              <div className="my-3">
                   <button
                     type="button"
                     onClick={addnewpatient}
@@ -220,6 +219,89 @@ const AppointmentsList = async () => {
                   </button>
                 </div>
 
+                {/* <div className="col-span-6 sm:col-span-9">
+                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Name : </span> {userdata.name}</h3>
+                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Visit ID : </span>{localStorage.getItem('pname')}</h3>
+                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Visit Date :</span> {localStorage.getItem('page')} Years</h3>
+                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Visit Time :</span> {localStorage.getItem('page')} Years</h3>
+                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Department :</span> {localStorage.getItem('pgender')}</h3>
+                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Complaint :</span> {localStorage.getItem('pgender')}</h3>
+                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Doctor Name :</span> {localStorage.getItem('pmobileno')}</h3>
+                  <h3 className="mr-6 text-medium"><span className="text-cyan-600 text-md font-medium">Centre :</span> {localStorage.getItem('pcity')}</h3> </div> */}
+
+<div className="overflow-x-auto">    
+
+<table className="min-w-full divide-y divide-gray-200">
+<thead className="bg-gray-50">
+<tr>
+<th
+  scope="col"
+  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+>
+  Sno
+</th>
+<th
+  scope="col"
+  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+>
+Visit ID
+</th>
+<th
+  scope="col"
+  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+>
+Visit Date / Time
+</th>
+<th
+  scope="col"
+  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+>
+Department
+</th>
+<th
+  scope="col"
+  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+>
+Complaint
+</th>
+<th
+  scope="col"
+  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+>
+Doctor Name
+</th>
+</tr>
+</thead>
+<tbody>
+                {List.map((item: any,idx:any) => (
+                  <tr  key={idx}>
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                    {item.appointmentId}
+                     
+                    </td>
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                    {item.bookingType}
+                    </td>
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                    {item.firstName}
+                    </td>
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                    {item.requestedSpeciality}
+                    </td>
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                    {item.status}
+                    </td>
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                    {item.reason}
+                    </td>
+                   
+                  </tr>
+                ))}
+              </tbody>
+</table>
+
+</div>
+
 
 
             </div>
@@ -227,17 +309,16 @@ const AppointmentsList = async () => {
 
             
             <div className="relative group bg-white p-6">
-              <h1 className="text-lg font-medium text-gray-900 mb-3">Appointments Information (Total Appointments : 0)</h1>
+              <h1 className="text-lg font-medium text-gray-900">Appointments Information (Total Appointments : 0)</h1>
               <button
                     type="button"
                     onClick={() => AppointmentsList()}
-                    className="mt-3 inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    className="mt-3 mb-4 inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                   >
                     Book Appointment (Immediate)
                   </button>
 
-
-
+              <div className="overflow-x-auto">    
 
                   <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
@@ -283,23 +364,23 @@ const AppointmentsList = async () => {
               <tbody>
                 {List.map((item: any,idx:any) => (
                   <tr  key={idx}>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
                     {item.appointmentId}
                      
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
                     {item.bookingType}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
                     {item.firstName}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
                     {item.requestedSpeciality}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
                     {item.status}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
                     {item.reason}
                     </td>
                    
@@ -308,7 +389,7 @@ const AppointmentsList = async () => {
               </tbody>
             </table>
 
-
+           </div>
 
 
 
