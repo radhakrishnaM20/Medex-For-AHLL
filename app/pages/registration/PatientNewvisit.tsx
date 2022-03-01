@@ -1,7 +1,7 @@
 import { Dialog, Transition } from "@headlessui/react";
 import axios from "axios";
 import Router, { useRouter } from "next/router";
-import React, { Fragment, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import Webcam from "react-webcam";
 import { nanoid } from 'nanoid';
@@ -93,8 +93,9 @@ export default function PatientNewvisit({ color }: any) {
     };
     const appointmentResult = await directAppointment.newAppointment(data);
     const result = JSON.parse(JSON.stringify(appointmentResult));
-    //console.log(result);
+   /// console.log(result);
     alert(result.data.message);
+    AppointmentsList();
   };
 //code for booking current appointment with available doctor (immediate appointment)
 const AppointmentsList = async () => {
@@ -105,23 +106,13 @@ const AppointmentsList = async () => {
   const appointmentListResult = await directAppointment.listAppointments(data);
   const result =appointmentListResult; //JSON.parse(JSON.stringify(appointmentListResult));
   console.log(result.data.data);
-  // alert(result.data.data[0].appointmentId);
-  // alert(result.data.data[0].bookingType);
-  // alert(result.data.data[0].requestedSpeciality);
-  // alert(result.data.data[0].status);
-  // alert(result.data.data[0].bookingInfo.bookedAt);
-  // alert(result.data.data[0].bookingInfo.scheduledAt);
-  // alert(result.data.data[0].casesheetInfo.casesheetId);
-  // alert(result.data.data[0].declineInfo.declinedAt);
-  // alert(result.data.data[0].declineInfo.reason);
-  // alert(result.data.data[0].declineInfo.reason);
-
-  // alert(result.data.data[0].patientInfo.firstName);
-  // alert(result.data.data[0].patientInfo.lastName);
-  // alert(result.data.data[0].patientInfo.gender);
   setApplist(result.data.data);
   //alert(setApplist);
 };
+
+useEffect(() => {
+  AppointmentsList();
+},[]);
   return (
     <>
       <div className="bg-gray-100 h-full">
@@ -146,20 +137,15 @@ const AppointmentsList = async () => {
             
                 {console.log(localStorage.getItem("pdetails"))}
               
-                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Name :</span> {userdata.name} </h3>
+                  <h3 className="mr-6 text-small mb-2"><span className="text-cyan-600 text-md font-medium">Name :</span> {userdata.name} </h3>
                   <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Date of Birth :</span> {userdata.dobInEpoch}</h3>
                   <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Age : </span>{userdata.age} Years</h3>
                   <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Gender : </span>{userdata.gender}</h3>
                   </div>
-
                   <div className="relative group bg-white p-6">
-
-                 
                   <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Mobile No :</span> {userdata.mobileNumber}</h3>
                   <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Address :</span> {userdata.permanentAddress.address + ',' + userdata.permanentAddress.address1 + ',' + userdata.permanentAddress.pincode + ',' + userdata.permanentAddress.country}</h3>
                   <h3 className="mr-6 text-medium"><span className="text-cyan-600 text-md font-medium">Nationality : </span>{userdata.permanentAddress.nationality}</h3>
-               
-                
                   </div>
                   
                   <div className="relative group bg-white p-6">
@@ -193,7 +179,7 @@ const AppointmentsList = async () => {
             <div className="relative group bg-white p-6">
              
                
-              <h1 className="text-lg font-medium text-gray-900">Previous Visit Information (Total Visits : 0)</h1>
+              <h1 className="text-lg font-medium text-gray-900">Previous Visit Information (Total Visits : {List.length})</h1>
 
               <div className="my-3">
                   <button
@@ -276,14 +262,14 @@ Doctor Name
                 {List.map((item: any,idx:any) => (
                   <tr  key={idx}>
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item.appointmentId}
+                    {idx+1}
                      
                     </td>
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
                     {item.bookingType}
                     </td>
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item.firstName}
+                    {item.patientInfo.firstName+' '+item.patientInfo.lastName}
                     </td>
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
                     {item.requestedSpeciality}
@@ -292,7 +278,7 @@ Doctor Name
                     {item.status}
                     </td>
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item.reason}
+                    {item.declineInfo.reason}
                     </td>
                    
                   </tr>
@@ -309,10 +295,10 @@ Doctor Name
 
             
             <div className="relative group bg-white p-6">
-              <h1 className="text-lg font-medium text-gray-900">Appointments Information (Total Appointments : 0)</h1>
+              <h1 className="text-lg font-medium text-gray-900">Appointments Information (Total Appointments : {List.length})</h1>
               <button
                     type="button"
-                    onClick={() => AppointmentsList()}
+                    onClick={() => bookAppointmentImmedt()}
                     className="mt-3 mb-4 inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                   >
                     Book Appointment (Immediate)
@@ -365,23 +351,23 @@ Doctor Name
                 {List.map((item: any,idx:any) => (
                   <tr  key={idx}>
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item.appointmentId}
+                    {idx+1}
                      
                     </td>
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item.bookingType}
+                    {item?.bookingType}
                     </td>
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item.firstName}
+                    {item?.patientInfo?.firstName+' '+item?.patientInfo?.lastName}
                     </td>
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item.requestedSpeciality}
+                    {item?.requestedSpeciality}
                     </td>
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item.status}
+                    {item?.status}
                     </td>
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item.reason}
+                    {item?.declineInfo?.reason}
                     </td>
                    
                   </tr>
