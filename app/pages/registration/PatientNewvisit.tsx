@@ -8,6 +8,7 @@ import { nanoid } from 'nanoid';
 import blobService from "../../services/blob.service";
 import directAppointment from "../../services/doctorappointment.sevice"
 import OPOrdersInfo from "../../services/OPordersinfo.service";
+import iamService from "../../services/iam.service";
 const videoConstraints = {
   width: 300,
   height: 200,
@@ -26,6 +27,49 @@ export default function PatientNewvisit({ color }: any) {
   const [image, setImage] = useState<any>(undefined);
   const userdata = JSON.parse(localStorage.getItem("pdetails"));
   const appuserid = localStorage.getItem("appuserid");
+  const [PTitle, SetPTitle] = useState("");
+  const [Name, Setname] = useState("");
+  const [FName, SetFname] = useState("");
+  const [MName, SetMname] = useState("");
+  const [LName, SetLname] = useState("");
+  const [Mnumber, SetMnumber] = useState("");
+  const [Altnumber, SetAltnumber] = useState("");
+  const [Emailid, SetEmailid] = useState("");
+  const [Dob, SetDob] = useState("");
+  const [Age, SetAge] = useState("");
+  const [Months, SetMonths] = useState("");
+  const [Gender, SetGender] = useState("");
+  const [Bloodgroup, SetBloodgroup] = useState("");
+  const [Patientcategory, SetPatientcategory] = useState("");
+  const [Mstatus, SetMstatus] = useState("");
+  const [Religion, SetReligion] = useState("");
+  const [Race, SetRace] = useState("");
+  const [Identtype, SetIdenttype] = useState("");
+  const [Identno, SetIdentno] = useState("");
+  const [Kinname, SetKinname] = useState("");
+  const [Kinrelation, SetKinrelation] = useState("");
+  const [Kinadd, SetKinadd] = useState("");
+  const [Kinpno, SetKinpno] = useState("");
+  const [Address, SetAddress] = useState("");
+  const [Area, SetArea] = useState("");
+  const [City, SetCity] = useState("");
+  const [State, SetState] = useState("");
+  const [Country, SetCountry] = useState("");
+  const [Geocode, SetGeocode] = useState("");
+  const [Olduhid, SetOlduhid] = useState("");
+  const [Csms, SetCsms] = useState("");
+  const [Cemail, SetCemail] = useState("");
+  const [Rfecility, SetRfecility] = useState("");
+  const [Membershiptype, SetMembershiptype] = useState("");
+  const [Lang, SetLang] = useState("");
+  const [Communication, SetCommunication] = useState("");
+  const [Emp, SetEmp] = useState("");
+  const [Emptype, SetEmptype] = useState("");
+  const [Empid, SetEmpid] = useState("");
+  const [Proof, SetProof] = useState("");
+  const [Referedby, SetReferedby] = useState("");
+  
+  const AppUserId = localStorage.getItem("userId");
   const capture = React.useCallback(() => {
     const imageSrc = webcamRef.current.getScreenshot();
     setImage(imageSrc);
@@ -151,6 +195,70 @@ const AppointmentsList = async () => {
 useEffect(() => {
   AppointmentsList();
 },[]);
+ //Update Patient Information code
+ const updatePatientinfo = async () => {
+  let object = {
+    appUserInfo: {
+      appUserId: AppUserId,
+      name: PTitle + "." + FName + " " + MName + " " + LName,
+      firstName: FName,
+      middleName: MName,
+      lastName: LName,
+      email: Emailid,
+      mobileNumber: Mnumber,
+      alternativeMobileNumber: Altnumber,
+      age: Age,
+      zipcode: Geocode,
+      city: City,
+      title: PTitle,
+      dobInEpoch: 1234567890,
+      gender: Gender,
+      dp: "ii",
+      centerId: "10",
+      personalInfo: {
+        relationType: Kinrelation,
+        relativeName: Kinname,
+        mothersMaidenName: "N/A",
+        religion: Religion,
+      },
+      identificationDetails: {
+        aadharNumber: Identdoc,
+        addressProof: Identtype,
+      },
+      personalIdentificationMarks: "A mole in the left eye.",
+      incomeGroup: "B Group",
+      citizenship: "Indian",
+      permanentAddress: {
+        address: Address,
+        address1: Area,
+        pincode: Geocode,
+        nationality: "Indian",
+        country: Country,
+      },
+      temporaryAddress: {
+        address: Address,
+        address1: Area,
+        pincode: Geocode,
+        nationality: "Indian",
+        country: Country,
+      },
+      isCurrentAddressPermanent: false,
+      heightInCm: "N/A",
+      weightInKg: "N/A",
+      bmi: 0,
+      bloodGroup: Bloodgroup,
+      communication: null,
+      employment: true,
+      isPriorityCase: true,
+      capturePicture: "No",
+    },
+  };
+  const res = await iamService.updateUser(object);
+  console.log(res);
+  const result = JSON.parse(JSON.stringify(res.data));
+  //console.log(result.message);
+  alert(result.message);
+};
   return (
     <>
       <div className="bg-gray-100 h-full">
@@ -429,7 +537,6 @@ Doctor Name
 
         </div>
       </div>
-
       <Transition.Root show={open} as={Fragment}>
         <Dialog
           as="div"
@@ -472,324 +579,1196 @@ Doctor Name
                       as="h3"
                       className="text-lg leading-6 font-medium text-gray-900"
                     >
-                      Patient Details
+                      Edit Patient Details
                     </Dialog.Title>
                   </div>
                 </div>
-                <div className="grid grid-cols-9 gap-6">
-                  <div className="col-span-9 sm:col-span-3">
-                    <label
-                      htmlFor="first-name"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Age
-                    </label>
-                    <input
-                      type="text"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" value={localStorage.page}
-                    />
-                  </div>
-                  <div className="col-span-9 sm:col-span-3">
-                    <label
-                      htmlFor="first-name"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Expected Date Of Birth
-                    </label>
-                    <input
-                      type="date"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    />
-                  </div>
-                  <div className="col-span-9 sm:col-span-3">
-                    <label
-                      htmlFor="first-name"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      MR No
-                    </label>
-                    <input
-                      type="text"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    />
-                  </div>
-                  <div className="col-span-9 sm:col-span-3">
-                    <label
-                      htmlFor="first-name"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Name
-                    </label>
-                    <input
-                      type="text"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                      value={localStorage.pname} />
-                  </div>
-                  <div className="col-span-9 sm:col-span-3">
-                    <label
-                      htmlFor="first-name"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Gender
-                    </label>
-                    <input
-                      type="text"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                      value={localStorage.pgender} />
-                  </div>
-                  <div className="col-span-9 sm:col-span-3">
-                    <label
-                      htmlFor="first-name"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Date Of Birth
-                    </label>
-                    <input
-                      type="date"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                      value={localStorage.pdob} />
-                  </div>
-                  <div className="col-span-9 sm:col-span-3">
-                    <label
-                      htmlFor="first-name"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Mobile No
-                    </label>
-                    <input
-                      type="text"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                      value={localStorage.pmobileno} />
-                  </div>
-                  <div className="col-span-9 sm:col-span-3">
-                    <label
-                      htmlFor="first-name"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Additional Phone
-                    </label>
-                    <input
-                      type="text"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                      value={localStorage.pmobileno} />
-                  </div>
-                  <div className="col-span-9 sm:col-span-3">
-                    <label
-                      htmlFor="first-name"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Email Id
-                    </label>
-                    <input
-                      type="text"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                      value={localStorage.pemailid} />
-                  </div>
-                  <div className="col-span-9 sm:col-span-3">
-                    <label
-                      htmlFor="first-name"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Preferred Language
-                    </label>
-                    <input
-                      type="text"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    />
-                  </div>
-                  <div className="col-span-9 sm:col-span-3">
-                    <label
-                      htmlFor="first-name"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      PCC Referred By
-                    </label>
-                    <input
-                      type="text"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    />
-                  </div>
-                  <div className="col-span-9 sm:col-span-3">
-                    <label
-                      htmlFor="first-name"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Other Identification Doc Value Number
-                    </label>
-                    <input
-                      type="text"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    />
-                  </div>
-                  <div className="col-span-9 sm:col-span-3">
-                    <label
-                      htmlFor="first-name"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Other Identification Doc ID
-                    </label>
-                    <input
-                      type="text"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    />
-                  </div>
-                  <div className="col-span-9 sm:col-span-3">
-                    <label
-                      htmlFor="first-name"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Nationality
-                    </label>
-                    <input
-                      type="text"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    />
-                  </div>
-                  <div className="col-span-9 sm:col-span-3">
-                    <label
-                      htmlFor="first-name"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Mark as Duplicate of MR
-                    </label>
-                    <input
-                      type="text"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    />
-                  </div>
-                </div>
 
-                <Dialog.Title
-                  as="h3"
-                  className="text-lg leading-6 font-medium text-gray-900 my-4"
-                >
-                  Visit Details{" "}
-                  <span className="ml-3 text-rose-600 text-sm">
-                    {" "}
-                    No visit details are available
-                  </span>
-                </Dialog.Title>
+                <div className="bg-white shadow overflow-hidden sm:rounded-lg">
+                  <div className="px-4 py-5 sm:px-6">
+                    <h5 className="leading-6 font-medium text-gray-900 mb-3">
+                      Basic Information
+                    </h5>
 
-                <div className="grid grid-cols-9 gap-6">
-                  <div className="col-span-9 sm:col-span-3">
-                    <label
-                      htmlFor="first-name"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Dept Name
-                    </label>
-                    <input
-                      type="text"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    />
-                  </div>
-                  <div className="col-span-9 sm:col-span-3">
-                    <label
-                      htmlFor="first-name"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Reg Date
-                    </label>
-                    <input
-                      type="date"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    />
-                  </div>
-                  <div className="col-span-9 sm:col-span-3">
-                    <label
-                      htmlFor="first-name"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Reg Time
-                    </label>
-                    <input
-                      type="text"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    />
-                  </div>
-                  <div className="col-span-9 sm:col-span-3">
-                    <label
-                      htmlFor="first-name"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      National ID
-                    </label>
-                    <input
-                      type="text"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    />
-                  </div>
-                  <div className="col-span-9 sm:col-span-3">
-                    <label
-                      htmlFor="first-name"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Discharge Status
-                    </label>
-                    <input
-                      type="text"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    />
-                  </div>
-                  <div className="col-span-9 sm:col-span-3">
-                    <label
-                      htmlFor="first-name"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Doctor
-                    </label>
-                    <input
-                      type="text"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    />
-                  </div>
-                  <div className="col-span-9 sm:col-span-3">
-                    <label
-                      htmlFor="first-name"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Rate Plan
-                    </label>
-                    <input
-                      type="text"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    />
-                  </div>
-                  <div className="col-span-9 sm:col-span-3">
-                    <label
-                      htmlFor="first-name"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Home Collection
-                    </label>
-                    <input
-                      type="text"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    />
-                  </div>
-                  <div className="col-span-9 sm:col-span-3">
-                    <label
-                      htmlFor="first-name"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Home Collection Receipt No
-                    </label>
-                    <input
-                      type="text"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    />
-                  </div>
-                  <div className="col-span-9 sm:col-span-3">
-                    <label
-                      htmlFor="first-name"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Visit Custom Field 3
-                    </label>
-                    <input
-                      type="text"
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    />
+                    <div className="grid grid-cols-12 gap-6 mb-3">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-3">
+                        <label
+                          htmlFor="Gender"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Title
+                        </label>
+                        <select
+                          id="title"
+                          name="title"
+                          autoComplete="title"
+                          //{userdata.title}
+                          onChange={(e) => SetPTitle(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        >
+                          <option value="">Select</option>
+                          <option value="Mr">Mr</option>
+                          <option value="Mr's">Mr's</option>
+                        </select>
+                      </div>
+
+                      <div className="col-span-12 sm:col-span-6 lg:col-span-3">
+                        <label
+                          htmlFor="Full Name"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          First Name
+                        </label>
+                        <input
+                          type="text"
+                          name="fullname"
+                          id="fullname"
+                          defaultValue={userdata.firstName}
+                          autoComplete="address-level1"
+                          onChange={(e) => SetFname(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        />
+                      </div>
+
+                      <div className="col-span-12 sm:col-span-6 lg:col-span-3">
+                        <label
+                          htmlFor="Middle Name"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Middle Name
+                        </label>
+                        <input
+                          type="text"
+                          name="mname"
+                          id="mname"
+                          defaultValue={userdata.middleName}
+                          autoComplete="address-level2"
+                          onChange={(e) => SetMname(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        />
+                      </div>
+
+                      <div className="col-span-12 sm:col-span-6 lg:col-span-3">
+                        <label
+                          htmlFor="Last Name"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Last Name
+                        </label>
+                        <input
+                          type="text"
+                          name="lname"
+                          id="lname"
+                          defaultValue={userdata.lastName}
+                          autoComplete="address-level3"
+                          onChange={(e) => SetLname(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-12 gap-6 mb-3">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Dob"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Date Of Birth
+                        </label>
+                        <input
+                          type="date"
+                          name="dob"
+                          id="dob"
+                          autoComplete="Dob"
+                          onChange={(e) => SetDob(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        />
+                      </div>
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Age"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Age
+                        </label>
+
+                        <div className="mt-1 relative rounded-md shadow-sm">
+                          <input
+                            type="text"
+                            name="age"
+                            id="age"
+                            autoComplete="Age"
+                            defaultValue={userdata.age}
+                            className="block w-full border pl-3 border-gray-300 bg-white rounded-md shadow-sm py-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            placeholder="Enter Age"
+                            onChange={(e) => SetAge(e.target.value)}
+                          />
+
+                          <div className="absolute inset-y-0 right-0 flex items-center">
+                            <label htmlFor="months" className="sr-only">
+                              Months
+                            </label>
+                            <select
+                              id="months"
+                              name="months"
+                              autoComplete="months"
+                              onChange={(e) => SetMonths(e.target.value)}
+                              className="focus:ring-indigo-500 focus:border-indigo-500 h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            >
+                              <option>Years</option>
+                              <option>Months</option>
+                              <option>Day's</option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Gender"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Gender
+                        </label>
+                        <select
+                          id="gender"
+                          name="gender"
+                          autoComplete="Gender"
+                          defaultValue={userdata.gender}
+                          onChange={(e) => SetGender(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        >
+                          <option value="">Select</option>
+                          <option value="Male">Male</option>
+                          <option value="Female">Female</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-12 gap-6 mb-3">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                        <label
+                          htmlFor=" Mobile Number"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Mobile Number
+                        </label>
+                        <input
+                          type="text"
+                          name=" mobilenumber"
+                          id="mobilenumber"
+                          autoComplete="Mobile Number"
+                          defaultValue={userdata.mobileNumber}
+                          onChange={(e) => SetMnumber(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        />
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                        <label
+                          htmlFor="Alternate Numbers"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Alternate Numbers
+                        </label>
+                        <input
+                          type="text"
+                          name="alternatenumbers"
+                          id="alternatenumbers"
+                          autoComplete="Alternate Numbers"
+                          defaultValue={userdata.alternativeMobileNumber}
+                          onChange={(e) => SetAltnumber(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <h5 className="leading-6 font-medium text-gray-900 mb-2 mt-5">
+                      Next of Kin Information
+                    </h5>
+
+                    <div className="grid grid-cols-12 gap-6 mb-3">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                        <label
+                          htmlFor="Next of Kin - Name"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Name
+                        </label>
+                        <input
+                          type="text"
+                          name="kinname"
+                          id="kinname"
+                          autoComplete="Next of Kin - Name"
+                          //value={Kinname}
+                          onChange={(e) => SetKinname(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        />
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                        <label
+                          htmlFor="Next of Kin - Relation"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Relation
+                        </label>
+                        <input
+                          type="text"
+                          name="kinrelation"
+                          id="kinrelation"
+                          autoComplete="Next of Kin - Relation"
+                          // value={Kinrelation}
+                          onChange={(e) => SetKinrelation(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-12 gap-6 mb-3">
+                      <div className="col-span-12 sm:col-span-3 lg:col-span-12">
+                        <label
+                          htmlFor="Next of Kin - Address"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Address
+                        </label>
+                        <textarea
+                          name="kinaddress"
+                          id="kinaddress"
+                          onChange={(e) => SetKinadd(e.target.value)}
+                          autoComplete="Next of Kin - Address"
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        ></textarea>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-12 gap-6 mb-3">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                        <label
+                          htmlFor="Next of Kin - Phone Number"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Phone Number
+                        </label>
+                        <input
+                          type="text"
+                          name="kinphonenumber"
+                          id="kinphonenumber"
+                          autoComplete="Next of Kin - Phone Number"
+                          //value={Kinpno}
+                          onChange={(e) => SetKinpno(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        />
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                        <label
+                          htmlFor="pcategory"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Patient Category
+                        </label>
+                        <select
+                          name="pcategory"
+                          id="pcategory"
+                          autoComplete="pcategory"
+                          onChange={(e) => SetPatientcategory(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        >
+                          <option value="">Select</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <h5 className="leading-6 font-medium text-gray-900 mb-2 mt-5">
+                      Additional Patient Information
+                    </h5>
+
+                    <div className="grid grid-cols-12 gap-6 mb-3">
+                      <div className="col-span-12 sm:col-span-3 lg:col-span-12">
+                        <label
+                          htmlFor="Location"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Address
+                        </label>
+                        <textarea
+                          id="location"
+                          name="location"
+                          onChange={(e) => SetAddress(e.target.value)}
+                          autoComplete="Location"
+                          defaultValue={userdata.permanentAddress.address}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        ></textarea>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-12 gap-6 mb-3">
+                      <div className="col-span-12 sm:col-span-3 lg:col-span-12">
+                        <label
+                          htmlFor="Area"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Area
+                        </label>
+                        <textarea
+                          id="area"
+                          name="area"
+                          autoComplete="Area"
+                          defaultValue={userdata.address1}
+                          onChange={(e) => SetArea(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        ></textarea>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-12 gap-6 mb-3">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="City"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          City
+                        </label>
+                        <select
+                          id="city"
+                          name="city"
+                          autoComplete="City"
+                          //value={City}
+                          onChange={(e) => SetCity(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        >
+                          <option value="">Select</option>
+                          <option value="Hyderabad">Hyderabad</option>
+                          <option value="Vijayawada">Vijayawada</option>
+                        </select>
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="State"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          State
+                        </label>
+                        <select
+                          id="state"
+                          name="state"
+                          autoComplete="State"
+                          //value={State}
+                          onChange={(e) => SetState(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        >
+                          <option value="">Select</option>
+                          <option value="Telangana">Telangana</option>
+                          <option value="Andhrapadesh">Andhrapadesh</option>
+                        </select>
+                      </div>
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Country"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Country
+                        </label>
+                        <select
+                          id="country"
+                          name="country"
+                          autoComplete="Country"
+                          defaultValue={userdata.permanentAddress.country}
+                          onChange={(e) => SetCountry(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        >
+                          <option value="">Select</option>
+                          <option value="India">India</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-12 gap-6 mb-3">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Blood Group"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Blood Group
+                        </label>
+                        <select
+                          name="bloodgroup"
+                          id="bloodgroup"
+                          autoComplete="Blood Group"
+                          defaultValue={userdata.bloodGroup}
+                          onChange={(e) => SetBloodgroup(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        >
+                          <option value="">Select</option>
+                          <option value="A+">A+</option>
+                          <option value="O+">O+</option>
+                          <option value="B+">B+</option>
+                          <option value="AB+">AB+</option>
+                          <option value="A-">A-</option>
+                          <option value="O-">O-</option>
+                          <option value="B-">B-</option>
+                          <option value="AB-">AB-</option>
+                        </select>
+                      </div>
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Marital Status"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Marital Status
+                        </label>
+                        <select
+                          id="maritalstatus"
+                          name="maritalstatus"
+                          autoComplete="Marital Status"
+                          //value={Mstatus}
+                          onChange={(e) => SetMstatus(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        >
+                          <option value="">Select</option>
+                          <option value="Single">Single</option>
+                          <option value="Married">Married</option>
+                        </select>
+                      </div>
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Religion"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Religion
+                        </label>
+                        <input
+                          type="text"
+                          name="religion"
+                          id="religion"
+                          autoComplete="Religion"
+                          defaultValue={userdata.personalInfo.religion}
+                          onChange={(e) => SetReligion(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-12 gap-6 mb-3">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                        <label
+                          htmlFor="Race"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Race
+                        </label>
+                        <input
+                          type="text"
+                          name="Race"
+                          id="Race"
+                          autoComplete="Race"
+                          //value={Race}
+                          onChange={(e) => SetRace(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-12 gap-6 mb-3">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                        <label
+                          htmlFor="GeoCode"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          GeoCode
+                        </label>
+                        <input
+                          type="text"
+                          name="geocode"
+                          id="geocode"
+                          autoComplete="GeoCode"
+                          // value={Geocode}
+                          onChange={(e) => SetGeocode(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        />
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                        <label
+                          htmlFor="Registration Facility"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Registration Facility
+                        </label>
+                        <input
+                          type="text"
+                          name="registrationfacility"
+                          id="registrationfacility"
+                          autoComplete="Registration Facility"
+                          // value={Rfecility}
+                          onChange={(e) => SetRfecility(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <h5 className="leading-6 font-medium text-gray-900 mb-2 mt-5">
+                      Identification
+                    </h5>
+                    <div className="grid grid-cols-12 gap-6 mb-3">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                        <label
+                          htmlFor="Identification Type"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Identification Document Types
+                        </label>
+                        <select
+                          id="identificationtype"
+                          name="identificationtype"
+                          autoComplete="Identification Type"
+                          defaultValue={
+                            userdata.identificationDetails.addressProof
+                          }
+                          onChange={(e) => SetIdenttype(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        >
+                          <option value="">Select</option>
+                          <option value="Passport">Passport</option>
+                          <option value="Pancard">Pancard</option>
+                          <option value="Drivinglicense">Drivinglicense</option>
+                        </select>
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                        <label
+                          htmlFor="Identification Number"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Identifier Document Value
+                        </label>
+                        <input
+                          type="text"
+                          name="identificationnumber"
+                          id="identificationnumber"
+                          autoComplete="Identification Number"
+                          defaultValue={
+                            userdata.identificationDetails.aadharNumber
+                          }
+                          onChange={(e) => SetIdentno(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-12 gap-6 mb-3">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                        <label
+                          htmlFor="Identification Type"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Membership Type
+                        </label>
+                        <select
+                          id="identificationtype"
+                          name="identificationtype"
+                          autoComplete="Identification Type"
+                          //value={Identtype}
+                          onChange={(e) => SetMembershiptype(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        >
+                          <option value="">Select</option>
+                        </select>
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                        <label
+                          htmlFor="Identification Number"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Old UHID
+                        </label>
+                        <input
+                          type="text"
+                          name="identificationnumber"
+                          id="identificationnumber"
+                          autoComplete="Identification Number"
+                          //value={Identno}
+                          onChange={(e) => SetOlduhid(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <h5 className="leading-6 font-medium text-gray-900 mb-2 mt-5">
+                      Communication
+                    </h5>
+                    <div className="grid grid-cols-12 gap-6 mb-3">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Preferred Language"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Preferred Language
+                        </label>
+                        <select
+                          id="planguage"
+                          name="planguage"
+                          autoComplete="Preferred Language"
+                          // value={Lang}
+                          onChange={(e) => SetLang(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        >
+                          <option value="">Select</option>
+                          <option value="Telugu">Telugu</option>
+                          <option value="Hindi">Hindi</option>
+                          <option value="English">English</option>
+                        </select>
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor=" Mode of Communication (SMS, EMAIL)"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Mode of Communication (SMS, EMAIL)
+                        </label>
+
+                        <div className="grid grid-cols-12 gap-6">
+                          <div className="col-span-6 sm:col-span-6">
+                            <div className="relative flex items-start mt-3">
+                              <div className="flex items-center h-5">
+                                <input
+                                  id="csms"
+                                  aria-describedby="csms"
+                                  name="csms"
+                                  type="checkbox"
+                                  defaultValue={userdata.communication}
+                                  className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded"
+                                  onChange={(e) => SetCsms(e.target.value)}
+                                />
+                              </div>
+                              <div className="ml-3 text-sm">
+                                <label
+                                  htmlFor="csms"
+                                  className="font-medium text-gray-700"
+                                >
+                                  SMS
+                                </label>
+                                <span id="csms" className="text-gray-500">
+                                  <span className="sr-only">csms</span>
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="col-span-6 sm:col-span-6">
+                            <div className="relative flex items-start mt-3">
+                              <div className="flex items-center h-5">
+                                <input
+                                  id="cmail"
+                                  aria-describedby="cmail"
+                                  name="cmail"
+                                  type="checkbox"
+                                  className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded"
+                                  onChange={(e) => SetCemail(e.target.value)}
+                                />
+                              </div>
+                              <div className="ml-3 text-sm">
+                                <label
+                                  htmlFor="cmail"
+                                  className="font-medium text-gray-700"
+                                >
+                                  Email
+                                </label>
+                                <span id="cmail" className="text-gray-500">
+                                  <span className="sr-only">cmail</span>
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor=" Mode of Communication (SMS, EMAIL)"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Send Mobile Access Credentials
+                        </label>
+
+                        <div className="grid grid-cols-12 gap-6">
+                          <div className="col-span-6 sm:col-span-6">
+                            <div className="flex items-center mt-3">
+                              <input
+                                id="Yes"
+                                name="Yes"
+                                type="radio"
+                                className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300"
+                              />
+                              <label
+                                htmlFor="Yes"
+                                className="ml-3 block text-sm font-medium text-gray-700"
+                              >
+                                Yes
+                              </label>
+                            </div>
+                          </div>
+
+                          <div className="col-span-6 sm:col-span-6">
+                            <div className="flex items-center mt-3">
+                              <input
+                                id="No"
+                                name="Yes"
+                                type="radio"
+                                className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300"
+                              />
+                              <label
+                                htmlFor="No"
+                                className="ml-3 block text-sm font-medium text-gray-700"
+                              >
+                                No
+                              </label>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-12 gap-6 mb-3">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                        <label
+                          htmlFor="email-address"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          EmailID
+                        </label>
+                        <input
+                          type="text"
+                          name="emailaddress"
+                          id="emailaddress"
+                          autoComplete="email-address"
+                          defaultValue={userdata.email}
+                          onChange={(e) => SetEmailid(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-12 gap-6 mb-3">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                        <div className="relative flex items-start">
+                          <div className="flex items-center h-5">
+                            <input
+                              id="Vip"
+                              aria-describedby="Vip"
+                              name="Vip"
+                              type="checkbox"
+                              className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded"
+                            />
+                          </div>
+                          <div className="ml-3 text-sm">
+                            <label
+                              htmlFor="Vip"
+                              className="font-medium text-gray-700"
+                            >
+                              Vip Patient
+                            </label>
+                            <span id="Vip" className="text-gray-500">
+                              <span className="sr-only">Vip</span>
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <h5 className="leading-6 font-medium text-gray-900 mb-2 mt-5">
+                      Employer Info (For Coorporate Customers)
+                    </h5>
+                    <div className="grid grid-cols-12 gap-6 mb-3">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Source Of Awareness"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Source Of Awareness
+                        </label>
+                        <select
+                          id=""
+                          name=""
+                          autoComplete="Source Of Awareness"
+                          //value={Emptype}
+
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        >
+                          <option value="">Select</option>
+                        </select>
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Employer Type"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Patient Employer Type
+                        </label>
+                        <select
+                          id="emptype"
+                          name="emptype"
+                          autoComplete="Employer Type"
+                          //value={Emptype}
+                          onChange={(e) => SetEmptype(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        >
+                          <option value="">Select</option>
+                          <option value="Corporate">Corporate</option>
+                          <option value="Government">Government</option>
+                        </select>
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Document Type"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Document Type
+                        </label>
+                        <select
+                          id=""
+                          name=""
+                          autoComplete="Document Type"
+                          //value={Emptype}
+
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        >
+                          <option value="">Select</option>
+                        </select>
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Nationality"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Nationality
+                        </label>
+                        <select
+                          id="nationality"
+                          name="nationality"
+                          autoComplete="Nationality"
+                          //value={Emptype}
+                          onChange={(e) => SetEmptype(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        >
+                          <option value="">Select</option>
+                          <option value="India">India</option>
+                        </select>
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Corporate Name"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Corporate Name
+                        </label>
+                        <select
+                          id=""
+                          name=""
+                          autoComplete="Corporate Name"
+                          //value={Emptype}
+
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        >
+                          <option value="">Select</option>
+                        </select>
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Pincode"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Pincode
+                        </label>
+                        <select
+                          id=""
+                          name=""
+                          autoComplete="Pincode"
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        >
+                          <option value="">Select</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <h5 className="leading-6 font-medium text-gray-900 mt-5 mb-2">
+                      Others
+                    </h5>
+                    <div className="grid grid-cols-12 gap-6">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Reffered By"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Pcc Reffered By
+                        </label>
+                        <input
+                          type="text"
+                          name="referedby"
+                          id="referedby"
+                          autoComplete="Reffered By"
+                          //value={Referedby}
+                          onChange={(e) => SetReferedby(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                        />
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Auth Code"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Emp Id /Auth Code / Tpa Code
+                        </label>
+                        <input
+                          type="text"
+                          name=""
+                          id=""
+                          autoComplete="Auth Code"
+                          //value={Referedby}
+
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                        />
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Other Corporate Name"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Other Corporate Name
+                        </label>
+                        <input
+                          type="text"
+                          name="ocn"
+                          id="ocn"
+                          autoComplete="Other Corporate Name"
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                        />
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Form 60 Number"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Pan Card / Form 60 Number
+                        </label>
+                        <input
+                          type="text"
+                          name="f60"
+                          id="f60"
+                          autoComplete="Form 60 Number"
+                          //value={Referedby}
+
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                        />
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Expected Date Of Delivery"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Expected Date Of Delivery
+                        </label>
+                        <input
+                          type="date"
+                          name="edd"
+                          id="edd"
+                          autoComplete="Expected Date Of Delivery"
+                          //value={Referedby}
+
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                        />
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Last Menstrual Period Date"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Last Menstrual Period Date
+                        </label>
+                        <input
+                          type="date"
+                          name="pd"
+                          id="pd"
+                          autoComplete="Last Menstrual Period Date"
+                          //value={Referedby}
+
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                        />
+                      </div>
+                    </div>
+
+                    <h5 className="leading-6 font-medium text-gray-900 mt-5 mb-2">
+                      Custom Visit Information
+                    </h5>
+
+                    <div className="grid grid-cols-12 gap-6 mb-3">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-3">
+                        <label
+                          htmlFor="Home Collection"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Home Collection
+                        </label>
+                        <select
+                          id=""
+                          name=""
+                          autoComplete="Home Collection"
+                          // value={Lang}
+
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        >
+                          <option value="">Select</option>
+                        </select>
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-3">
+                        <label
+                          htmlFor="Name Of Facilitator"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Name Of Facilitator
+                        </label>
+                        <select
+                          id="planguage"
+                          name="planguage"
+                          autoComplete="Name Of Facilitator"
+                          // value={Lang}
+
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        >
+                          <option value="">Select</option>
+                        </select>
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-3">
+                        <label
+                          htmlFor=" Home Collection Receipt No"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Home Collection Receipt No
+                        </label>
+                        <input
+                          type=""
+                          name=""
+                          id=""
+                          autoComplete=" Home Collection Receipt No"
+                          //value={Referedby}
+
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                        />
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-3">
+                        <label
+                          htmlFor=" Ref Bill No"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Ref Bill No
+                        </label>
+                        <input
+                          type="text"
+                          name=""
+                          id=""
+                          autoComplete=" Ref Bill No"
+                          //value={Referedby}
+
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                        />
+                      </div>
+                    </div>
+
+                    <h5 className="leading-6 font-medium text-gray-900 mt-5 mb-2">
+                      Sponsor Information
+                    </h5>
+
+                    <div className="grid grid-cols-12 gap-6 mb-3">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                        <label
+                          htmlFor=" Primary Sponsor"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Primary Sponsor
+                        </label>
+                        <input
+                          type="text"
+                          name=""
+                          id=""
+                          autoComplete=" Primary Sponsor"
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                        />
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                        <label
+                          htmlFor=" Insurance Company"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Insurance Company
+                        </label>
+                        <select
+                          id="planguage"
+                          name="planguage"
+                          autoComplete=" Insurance Company"
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        >
+                          <option value="">Select</option>
+                        </select>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -804,6 +1783,7 @@ Doctor Name
 
                   <button
                     type="button"
+                    onClick={updatePatientinfo}
                     className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
                   >
                     Save
@@ -1167,3 +2147,5 @@ Doctor Name
     </>
   );
 }
+
+
