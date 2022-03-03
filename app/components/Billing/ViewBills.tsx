@@ -4,6 +4,7 @@ import { Router, useRouter } from "next/router";
 import Link from "next/link";
 import axios from "axios";
 import { useState, useEffect } from "react";
+import AllComponentView from "./AllComponentView";
 function ViewBills() {
   const router = useRouter();
   const { orderId } = router.query;
@@ -37,7 +38,7 @@ function ViewBills() {
 
   return (
     <>
-      <fieldset className="p-3 border-r-4  w-2/5 text-sm sm:flex m-5 shadow-lg  ">
+      {/* <fieldset className="p-3 border-r-4  w-2/5 text-sm sm:flex m-5 shadow-lg  ">
         <div className=" text-gray-700 sm:flex">
           <ul className={style.container_ul}>
             <li className={style.container_li}>
@@ -62,7 +63,8 @@ function ViewBills() {
             </li>
           </ul>
         </div>
-      </fieldset>
+      </fieldset> */}
+      <AllComponentView />
     </>
   );
 }
