@@ -5,7 +5,26 @@ import React, { useState } from "react";
 import iamService from "../../services/iam.service";
 import OPOrdersInfo from "../../services/OPordersinfo.service";
 
+
+const data = {
+    "patregMasterData": {  
+      "Titles": ["Baby","Master","Miss","Mr.","Mrs.","Dr.","M/s"],  
+      "BloodGroups": ["A+ve","A-ve","B+ve","B-ve","AB+ve","AB-ve","O+ve","O-ve"],
+      "Gender":["Male","Female","Transgender","Others"],
+      "Maritalstatus":["Single","Married","Unmarried","Unknown","Divorced","Widowed","Annuled","Legally Separated","Living Together","Interlocutory","Separated"],
+      "Religion":["Agnostic","Atheist","Baha'i","Buddhist","Chinese Folk Religionist","Christian","Confucian","Ethnic Religionist","Hindu","Islam","Jain","Jewish","Muslim","Other","Parsi","Shintoist","Sikh","Spiritist","Unknown"],
+      "Race":["American Indian or Alaska Native","Asian","Black or African American","Native Hawaiian or Other Pacific Islander","Other Race","White"],
+      "DocumentTypes":["Aadhaar","Passport","Pancard","Driving License","Voter Id","Others"],
+      "MembershipTypes":["Apollo Mitr","Privilege Card","Others"],
+      "PreferredLanguage":["Afar","Abkhazian","Avestan","Afrikaans","Akan","Amharic","Aragonese","Arabic / العربية","Assamese","Avaric","Aymara","Azerbaijani","Bashkir","Belarusian / беларускі","Bulgarian / български","Bihari","Bislama","Bambara","Bengali","Tibetan","Breton","Bosnian","Catalan / català","Chechen","English"],
+      "SourceOfAwareness":["Ask Apollo App","Camp","Campaign","Corporate Client","Coupons","Credihealth","Digital (Google+website+FB)","Doctor Referral","FM/Radio","Family And Friends","Flyers/Broadsheet/Print Ad","GP Case","HCF","HCF-Doctor Driven","Hoarding/Banner/Signage","Just Dial","On-Site Camp","Pharmacy Cover","Practo","SMS/Email","Stays Near Center","VC Case","Walk-in","Word Of Mouth"],
+      "PatientEmployerType":["Corporate - PSU","Corporate - Private","Home-Maker","Not Applicable"],
+      "Nationality":["Indian","Foreigner","Others"]   
+  }  
+  }
+
 export default function OpRegistration() {
+    console.log(data.patregMasterData.Titles);
     const router = useRouter();
     const [PTitle, SetPTitle] = useState("");
     const [Name, Setname] = useState("");
@@ -197,9 +216,12 @@ couponDetails:"0",
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                     required
                                                 >
-                                                    <option value="">Select</option>
-                                                    <option value="Mr">Mr</option>
-                                                    <option value="Mr's">Mr's</option>
+                                                  <option value="">Select</option>  
+                                                    {data.patregMasterData.Titles.map((item: any,idx:any) => (    
+                                                           <option value={item}>{item}</option>      
+                                                     ))}
+
+                                                 
                                                 </select>
                                             </div>
 
@@ -262,15 +284,8 @@ couponDetails:"0",
                                                     required
                                                 />
                                             </div>
-
-
-
-
                                         </div>
 
-                                      
-
-                                       
 
                                         <div className="grid grid-cols-12 gap-6 mb-3">
                                             <div className="col-span-6 sm:col-span-3 lg:col-span-4">
@@ -348,14 +363,11 @@ couponDetails:"0",
                                                     required
                                                 >
                                                     <option value="">Select</option>
-                                                    <option value="Male">Male</option>
-                                                    <option value="Female">Female</option>
+                                                    {data.patregMasterData.Gender.map((item: any,idx:any) => (    
+                                                           <option value={item}>{item}</option>      
+                                                     ))}
                                                 </select>
                                             </div>
-
-
-
-
                                         </div>
 
                                      
@@ -510,8 +522,7 @@ couponDetails:"0",
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                     required
                                                 >
-                                                    <option value="">Select</option>
-                                                  
+                                                    <option value="">Select</option>                                                  
                                                 </select>
                                             </div>
                                         </div>
@@ -652,14 +663,9 @@ couponDetails:"0",
                                                     required
                                                 >
                                                     <option value="">Select</option>
-                                                    <option value="A+">A+</option>
-                                                    <option value="O+">O+</option>
-                                                    <option value="B+">B+</option>
-                                                    <option value="AB+">AB+</option>
-                                                    <option value="A-">A-</option>
-                                                    <option value="O-">O-</option>
-                                                    <option value="B-">B-</option>
-                                                    <option value="AB-">AB-</option>
+                                                    {data.patregMasterData.BloodGroups.map((item: any,idx:any) => (    
+                                                           <option value={item}>{item}</option>      
+                                                     ))}
                                                 </select>
                                             </div>
                                             <div className="col-span-6 sm:col-span-3 lg:col-span-4">
@@ -679,8 +685,9 @@ couponDetails:"0",
                                                     required
                                                 >
                                                     <option value="">Select</option>
-                                                    <option value="Single">Single</option>
-                                                    <option value="Married">Married</option>
+                                                    {data.patregMasterData.Maritalstatus.map((item: any,idx:any) => (    
+                                                           <option value={item}>{item}</option>      
+                                                     ))}
                                                 </select>
                                             </div>
                                             <div className="col-span-6 sm:col-span-3 lg:col-span-4">
@@ -690,16 +697,20 @@ couponDetails:"0",
                                                 >
                                                     Religion
                                                 </label>
-                                                <input
-                                                    type="text"
-                                                    name="religion"
-                                                    id="religion"
-                                                    autoComplete="Religion"
-                                                    //value={Religion}
+                                               
+                                             <select
+                                                   name="religion"
+                                                   id="religion"
+                                                   autoComplete="Religion"
                                                     onChange={(e) => SetReligion(e.target.value)}
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                     required
-                                                />
+                                                >
+                                                    <option value="">Select</option>
+                                                    {data.patregMasterData.Religion.map((item: any,idx:any) => (    
+                                                           <option value={item}>{item}</option>      
+                                                     ))}
+                                                </select>
                                             </div>
                                         </div>
 
@@ -713,16 +724,20 @@ couponDetails:"0",
                                                 >
                                                     Race
                                                 </label>
-                                                <input
-                                                    type="text"
+                                                
+                                               <select
                                                     name="Race"
                                                     id="Race"
                                                     autoComplete="Race"
-                                                    //value={Race}
                                                     onChange={(e) => SetRace(e.target.value)}
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                     required
-                                                />
+                                                >
+                                                    <option value="">Select</option>
+                                                    {data.patregMasterData.Race.map((item: any,idx:any) => (    
+                                                           <option value={item}>{item}</option>      
+                                                     ))}
+                                                </select>
                                             </div>
                                         </div>
 
@@ -789,9 +804,9 @@ couponDetails:"0",
                                                     required
                                                 >
                                                     <option value="">Select</option>
-                                                    <option value="Passport">Passport</option>
-                                                    <option value="Pancard">Pancard</option>
-                                                    <option value="Drivinglicense">Drivinglicense</option>
+                                                    {data.patregMasterData.DocumentTypes.map((item: any,idx:any) => (    
+                                                           <option value={item}>{item}</option>      
+                                                     ))}
                                                 </select>
                                             </div>
 
@@ -834,7 +849,9 @@ couponDetails:"0",
                                                     required
                                                 >
                                                     <option value="">Select</option>
-                                                    
+                                                    {data.patregMasterData.MembershipTypes.map((item: any,idx:any) => (    
+                                                           <option value={item}>{item}</option>      
+                                                     ))}
                                                 </select>
                                             </div>
 
@@ -882,9 +899,9 @@ couponDetails:"0",
                                                     required
                                                 >
                                                     <option value="">Select</option>
-                                                    <option value="Telugu">Telugu</option>
-                                                    <option value="Hindi">Hindi</option>
-                                                    <option value="English">English</option>
+                                                    {data.patregMasterData.PreferredLanguage.map((item: any,idx:any) => (    
+                                                           <option value={item}>{item}</option>      
+                                                     ))}
                                                 </select>
                                             </div>
 
@@ -1069,12 +1086,12 @@ couponDetails:"0",
                                                     required
                                                 >
                                                     <option value="">Select</option>
-                                                   
+                                                    {data.patregMasterData.SourceOfAwareness.map((item: any,idx:any) => (    
+                                                           <option value={item}>{item}</option>      
+                                                     ))}
                                                 </select>
                                             </div>
-
-
-                                          
+                                        
 
                                             <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                                                 <label
@@ -1093,8 +1110,9 @@ couponDetails:"0",
                                                     required
                                                 >
                                                     <option value="">Select</option>
-                                                    <option value="Corporate">Corporate</option>
-                                                    <option value="Government">Government</option>
+                                                    {data.patregMasterData.PatientEmployerType.map((item: any,idx:any) => (    
+                                                           <option value={item}>{item}</option>      
+                                                     ))}
                                                 </select>
                                             </div>
 
@@ -1116,6 +1134,8 @@ couponDetails:"0",
                                                     required
                                                 >
                                                     <option value="">Select</option>
+                                                    <option value="Form 60">Form 60</option>
+                                                    <option value="Pan Card">Pan Card</option>
                                                    
                                                 </select>
                                             </div>
@@ -1138,7 +1158,9 @@ couponDetails:"0",
                                                     required
                                                 >
                                                     <option value="">Select</option>
-                                                    <option value="India">India</option>
+                                                    {data.patregMasterData.Nationality.map((item: any,idx:any) => (    
+                                                           <option value={item}>{item}</option>      
+                                                     ))}
                                                    
                                                 </select>
                                             </div>
