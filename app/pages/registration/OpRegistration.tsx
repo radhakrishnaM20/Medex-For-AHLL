@@ -8,7 +8,7 @@ import OPOrdersInfo from "../../services/OPordersinfo.service";
 
 const data = {
     "patregMasterData": {  
-      "Titles": ["Baby","Master","Miss","Mr.","Mrs.","Dr.","M/s"],  
+      "Titles": ["Baby","Master","Miss","Mr","Mrs","Dr","M/s"],  
       "BloodGroups": ["A+ve","A-ve","B+ve","B-ve","AB+ve","AB-ve","O+ve","O-ve"],
       "Gender":["Male","Female","Transgender","Others"],
       "Maritalstatus":["Single","Married","Unmarried","Unknown","Divorced","Widowed","Annuled","Legally Separated","Living Together","Interlocutory","Separated"],

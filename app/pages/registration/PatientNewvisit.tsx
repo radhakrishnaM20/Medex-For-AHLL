@@ -16,25 +16,35 @@ const videoConstraints = {
 };
 const Doctors = [
   {
-     "id":1,
-
-                "Doctorname":"Dr.Ramesh (MBBS)",
-
-                "Specialization":"General Physician",
-
-                "Consultationfee":500
+    "id":1,
+    "Doctorname":"Dr.Ramesh (MBBS)",
+    "Specialization":"General Physician",
+    "Consultationfee":500
   },
   {
-      "id":2,
-
-                "Doctorname":"Dr.Karthik Reddy (MBBS)",
-
-                "Specialization":"Orthopedic",
-
-                "Consultationfee":1500
+    "id":2,
+    "Doctorname":"Dr.Karthik Reddy (MBBS)",
+    "Specialization":"Orthopedic",
+    "Consultationfee":1500
+  },
+  {
+    "id":3,
+    "Doctorname":"Dr.Ajay Jain (MBBS)",
+    "Specialization":"General Physician",
+    "Consultationfee":1000
+  },
+  {
+    "id":4,
+    "Doctorname":"Dr.Radha Kumari (MBBS)",
+    "Specialization":"Gynecology",
+    "Consultationfee":1800
+  },
+  {
+    "id":5,
+    "Doctorname":"Dr.Rakesh Kumari (MBBS)",
+    "Specialization":"Gynecology",
+    "Consultationfee":800
   }
-
-
 ];
 export default function PatientNewvisit({ color }: any) {
   const [openTab, setOpenTab] = React.useState(1);
@@ -47,7 +57,6 @@ export default function PatientNewvisit({ color }: any) {
   const[List, setApplist] = useState<any>([]);
   const webcamRef = React.useRef<any>(null);
   const [image, setImage] = useState<any>(undefined);
-
   const [PTitle, SetPTitle] = useState("");
   const [Name, Setname] = useState("");
   const [FName, SetFname] = useState("");
@@ -88,11 +97,13 @@ export default function PatientNewvisit({ color }: any) {
   const [Emptype, SetEmptype] = useState("");
   const [Empid, SetEmpid] = useState("");
   const [Proof, SetProof] = useState("");
+  const [docid,SetDocId] = useState("");
+  const [docname,SetDocName] = useState<any>("");
+  const [docspec,SetDocSpec] = useState("");
+  const [docfee,SetDocFee] = useState("");
   const [Referedby, SetReferedby] = useState("");
   const userdata = JSON.parse(localStorage.getItem("pdetails"));
   const appuserid = localStorage.getItem("appuserid");
-  //console.log(`user Id:`+userdata.name);
-  
   const AppUserId = localStorage.getItem("appuserid");
   const capture = React.useCallback(() => {
     const imageSrc = webcamRef.current.getScreenshot();
@@ -156,7 +167,7 @@ export default function PatientNewvisit({ color }: any) {
         "gender": userdata.gender,
         "email": userdata.email
       },
-      "requestedSpeciality": "5b28abe3eaaa803219c16d4f",
+      "requestedSpeciality": docspec,
       "bookingType": "IMMEDIATE"
     };
     const appointmentResult = await directAppointment.newAppointment(data);
@@ -165,25 +176,24 @@ export default function PatientNewvisit({ color }: any) {
     alert(result.data.message);
 
     // console.log("userdata :"+userdata);
-    let billingObject={
-   
+    let billingObject={   
       patientId:appuserid,
       itemList:{
           itemType:"OP Doctor Appointment Fee",
-          itemTotalPrice:"800",
+          itemTotalPrice:docfee,
           isPaymentRequired:"true",
           isRemoved:"false",
           itemDetails:
               {
-              itemId:"1",
-              itemName:"OP Doctor Appointment",
+              itemId:docid,
+              itemName:docname,
               visitId:"",
-              itemQty:"0",
-              itemPrice:"800",
+              itemQty:"1",
+              itemPrice:docfee,
               others:""
               }        
       },
-  orderPrice:"800",
+  orderPrice:docfee,
   orderDate:orderdate,
   discountAmount:"0",
   couponDetails:"0",
@@ -202,6 +212,7 @@ export default function PatientNewvisit({ color }: any) {
          alert("AHLL Order Id : "+billingres.data.ahllOrderId);
 
     AppointmentsList();
+    setbaOpen(false);
   };
 //code for booking current appointment with available doctor (immediate appointment)
 const AppointmentsList = async () => {
@@ -214,8 +225,20 @@ const AppointmentsList = async () => {
  //console.log(result.data.data);
   setApplist(result.data.data);
   //alert(setApplist);
-};
 
+ 
+};
+const showDoctorDetails = async (doctordtls:any) => {
+  let docdtls=doctordtls.split(",")
+  // alert("id"+docdtls[0]);
+  // alert("name"+docdtls[1]);
+  // alert("spec"+docdtls[2]);
+  // alert("fee"+docdtls[3]);
+  SetDocId(docdtls[0]);
+  SetDocName(docdtls[1]);
+  SetDocSpec(docdtls[2]);
+  SetDocFee(docdtls[3]);
+};
 useEffect(() => {
   AppointmentsList();
 },[]);
@@ -296,14 +319,9 @@ useEffect(() => {
               <a onClick={() => csetOpen(true)}>Edit Communication Settings</a>
             </div>
           </div>
-
-         
-
-
           <h1 className="text-lg font-medium text-gray-900 mb-3">Patient Information</h1>
                 <div className="mb-4 rounded-lg bg-gray-200 overflow-hidden divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-3 sm:gap-px">
-                <div className="relative group bg-white p-6">
-                           
+                <div className="relative group bg-white p-6">                           
                   <h3 className="mr-6 text-small mb-2"><span className="text-cyan-600 text-md font-medium">Name :</span> {userdata?.name} </h3>
                   <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Date of Birth :</span> {userdata?.dobInEpoch}</h3>
                   <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Age : </span>{userdata?.age} Years</h3>
@@ -313,17 +331,14 @@ useEffect(() => {
                   <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Mobile No :</span> {userdata?.mobileNumber}</h3>
                   <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Address :</span> {userdata?.permanentAddress?.address + ',' + userdata?.permanentAddress?.address1 + ',' + userdata?.permanentAddress?.pincode + ',' + userdata?.permanentAddress?.country}</h3>
                   <h3 className="mr-6 text-medium"><span className="text-cyan-600 text-md font-medium">Nationality : </span>{userdata?.permanentAddress?.nationality}</h3>
-                  </div>
-                  
+                  </div>                  
                   <div className="relative group bg-white p-6">
                   <div className="text-center">
-
 <div className="mb-3">  <img
   className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 m-auto"
   src={changesrc}
   alt=""
 /></div>
-
 <button
   type="button"
   onClick={() => setPicture(true)}
@@ -331,7 +346,6 @@ useEffect(() => {
 >
   Take Picture
 </button>
-
 
 </div>
 
@@ -2203,15 +2217,21 @@ Doctor Name
 				  <label     
             className="block text-sm font-medium text-gray-700"
         >
-           Name : bnghmgjmjh
+           Name : {userdata?.name}
         </label>
 				</div>
-
         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
 				  <label     
             className="block text-sm font-medium text-gray-700"
         >
-           Mobile No : bnghmgjmjh
+           Gender : {userdata?.gender}
+        </label>
+				</div>
+        <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+				  <label     
+            className="block text-sm font-medium text-gray-700"
+        >
+           Mobile No : {userdata?.mobileNumber}
         </label>
 				</div>
 				
@@ -2238,13 +2258,14 @@ Doctor Name
             name="doctitle"
             autoComplete="doctitle"
             //value={Gender}
-            onChange={(e) => SetPTitle(e.target.value)}
+           
+            onChange={(e) => showDoctorDetails(e.target.value)}
             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
             required
         >
           <option value="">Select</option>  
           {Doctors.map((item: any,idx:any) => (    
-                                                           <option value={item?.id}>{item?.Doctorname}</option>      
+                                                           <option value={item?.id+","+item?.Doctorname+","+item?.Specialization+","+item?.Consultationfee}>{item?.Doctorname}</option>      
                                                      ))}
          
         </select>
@@ -2264,7 +2285,8 @@ Doctor Name
                                                     id="specialization"
                                                     // value={FName}
                                                     autoComplete="address-level1"
-                                                    onChange={(e) => SetFname(e.target.value)}
+                                                    value={docspec}
+                                                    onChange={(e) => SetDocSpec(e.target.value)}
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                     required
                                                 />
@@ -2281,9 +2303,9 @@ Doctor Name
                                                     type="text"
                                                     name="fee"
                                                     id="fee"
-                                                    // value={FName}
+                                                    value={docfee}
                                                     autoComplete="address-level1"
-                                                    onChange={(e) => SetFname(e.target.value)}
+                                                    onChange={(e) => SetDocFee(e.target.value)}
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                     required
                                                 />
