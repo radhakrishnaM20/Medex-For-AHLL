@@ -12,31 +12,32 @@ function ViewBills() {
 
   const [gettingData, setGettingData] = useState<any>([]);
   const [disablePost, setDisablePost] = useState(false);
-  const getData = async () => {
-    try {
-      const GettingAxios = await axios
-        .get(
-          `https://payments.play.medeintegra.dev/orders/ahll/getOrdersByOrderId?orderId=${orderId}`
-        )
-        .then((response) => {
-          const responseData = JSON.parse(JSON.stringify(response.data));
-          console.log(responseData?.ahllOrder, "response data");
+  // const getData = async () => {
+  //   try {
+  //     const GettingAxios = await axios
+  //       .get(
+  //         `https://payments.play.medeintegra.dev/orders/ahll/getOrdersByOrderId?orderId=${orderId}`
+  //       )
+  //       .then((response) => {
+  //         const responseData = JSON.parse(JSON.stringify(response.data));
+  //         console.log(responseData?.ahllOrder, "response data");
 
-          //   console.log(responseData.ahllOrder);
-          // const ahllOrdersData = responseData.data.ahllOrder;
-          setGettingData(responseData.ahllOrder);
-        });
-    } catch (error: any) {
-      console.log(error.message);
-    }
-  };
+  //         //   console.log(responseData.ahllOrder);
+  //         // const ahllOrdersData = responseData.data.ahllOrder;
+  //         setGettingData(responseData.ahllOrder);
+  //       });
+  //   } catch (error: any) {
+  //     console.log(error.message);
+  //   }
+  // };
   useEffect(() => {
     if (orderId) {
-      getData();
+      // getData();
       setDisablePost(true);
     }
   }, [orderId]);
-
+  // console.log(orderId, "order id gettin from props ");
+  // console.log(gettingData, "api data from set getting data");
   return (
     <>
       {/* <fieldset className="p-3 border-r-4  w-2/5 text-sm sm:flex m-5 shadow-lg  ">
@@ -65,7 +66,7 @@ function ViewBills() {
           </ul>
         </div>
       </fieldset> */}
-      <AllComponentView disablePost={disablePost} />
+      <AllComponentView disablePost={disablePost} orderId={orderId} />
     </>
   );
 }
