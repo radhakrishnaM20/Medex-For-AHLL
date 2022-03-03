@@ -14,7 +14,28 @@ const videoConstraints = {
   height: 200,
   facingMode: "user",
 };
+const Doctors = [
+  {
+     "id":1,
 
+                "Doctorname":"Dr.Ramesh (MBBS)",
+
+                "Specialization":"General Physician",
+
+                "Consultationfee":500
+  },
+  {
+      "id":2,
+
+                "Doctorname":"Dr.Karthik Reddy (MBBS)",
+
+                "Specialization":"Orthopedic",
+
+                "Consultationfee":1500
+  }
+
+
+];
 export default function PatientNewvisit({ color }: any) {
   const [openTab, setOpenTab] = React.useState(1);
   const [open, setOpen] = useState(false);
@@ -2222,7 +2243,9 @@ Doctor Name
             required
         >
           <option value="">Select</option>  
-            
+          {Doctors.map((item: any,idx:any) => (    
+                                                           <option value={item?.id}>{item?.Doctorname}</option>      
+                                                     ))}
          
         </select>
     </div>

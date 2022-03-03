@@ -22,7 +22,7 @@ const data = {
       "Nationality":["Indian","Foreigner","Others"]   
   }  
   }
-
+  
 export default function OpRegistration() {
     //console.log(data.patregMasterData.Titles);
     const router = useRouter();
