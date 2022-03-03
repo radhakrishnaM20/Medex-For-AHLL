@@ -4,21 +4,25 @@ import BillingDetails from "./billingDetails";
 import ItemsList from "./ItemsList";
 import BillTotal from "./BillTotal";
 
-const AllComponentView = () => {
-    return <div className="overflow-x-hidden">
-        <div>
-            <Billinfo />
-        </div>
-        <div>
-            <BillingDetails />
-        </div>
-        <div className='mb-4'>
-            <ItemsList />
-        </div>
-        <div className="mb-4">
-            <BillTotal />
-        </div>
-    </div>
-
+interface Props {
+  disablePost?: boolean;
 }
+const AllComponentView = ({ disablePost }: any) => {
+  return (
+    <div className="overflow-x-hidden">
+      <div>
+        <Billinfo />
+      </div>
+      <div>
+        <BillingDetails />
+      </div>
+      <div className="mb-4">
+        <ItemsList disablePost={disablePost} />
+      </div>
+      <div className="mb-4">
+        <BillTotal disablePost={disablePost} />
+      </div>
+    </div>
+  );
+};
 export default AllComponentView;
