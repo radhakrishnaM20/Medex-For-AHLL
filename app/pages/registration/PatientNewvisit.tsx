@@ -19,6 +19,7 @@ export default function PatientNewvisit({ color }: any) {
   const [openTab, setOpenTab] = React.useState(1);
   const [open, setOpen] = useState(false);
   const [copen, csetOpen] = useState(false);
+  const [baopen, setbaOpen] = useState(false);
   const [picture, setPicture] = useState(false);
   const [changesrc, setSrc] = useState("");
   const [Identdoc, SetIdentdoc] = useState("");
@@ -433,7 +434,7 @@ Doctor Name
               <h1 className="text-lg font-medium text-gray-900">Appointments Information (Total Appointments : {List.length})</h1>
               <button
                     type="button"
-                    onClick={() => bookAppointmentImmedt()}
+                    onClick={() => setbaOpen(true)}
                     className="mt-3 mb-4 inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                   >
                     Book Appointment (Immediate)
@@ -2133,6 +2134,171 @@ Doctor Name
           </div>
         </Dialog>
       </Transition.Root>
+
+
+      <Transition.Root show={baopen} as={Fragment}>
+      <Dialog as="div" className="fixed z-10 inset-0 overflow-y-auto"  onClose={setbaOpen}>
+        <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+          <Transition.Child
+            as={Fragment}
+            enter="ease-out duration-300"
+            enterFrom="opacity-0"
+            enterTo="opacity-100"
+            leave="ease-in duration-200"
+            leaveFrom="opacity-100"
+            leaveTo="opacity-0"
+          >
+            <Dialog.Overlay className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+          </Transition.Child>
+
+          {/* This element is to trick the browser into centering the modal contents. */}
+          <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">
+            &#8203;
+          </span>
+          <Transition.Child
+            as={Fragment}
+            enter="ease-out duration-300"
+            enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+            enterTo="opacity-100 translate-y-0 sm:scale-100"
+            leave="ease-in duration-200"
+            leaveFrom="opacity-100 translate-y-0 sm:scale-100"
+            leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+          >
+            <div className="relative inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle max-w-5xl sm:p-6">
+              <div>
+              
+                <div className="mt-3 sm:mt-5">
+                  <Dialog.Title as="h3" className="text-lg leading-6 font-medium text-gray-900">
+                   Appointment Booking
+                  </Dialog.Title>
+
+
+
+                  <div className="mt-2">
+                  <div className="grid grid-cols-12 gap-6 mb-3">
+
+
+                <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+				  <label     
+            className="block text-sm font-medium text-gray-700"
+        >
+           Name : bnghmgjmjh
+        </label>
+				</div>
+
+        <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+				  <label     
+            className="block text-sm font-medium text-gray-700"
+        >
+           Mobile No : bnghmgjmjh
+        </label>
+				</div>
+				
+				</div>
+				
+				</div>
+
+
+
+
+                  <div className="mt-2">
+                  <div className="grid grid-cols-12 gap-6 mb-3">
+
+
+<div className="col-span-6 sm:col-span-3 lg:col-span-4">
+        <label
+            htmlFor="Gender"
+            className="block text-sm font-medium text-gray-700"
+        >
+           Doctor Name
+        </label>
+        <select
+            id="doctitle"
+            name="doctitle"
+            autoComplete="doctitle"
+            //value={Gender}
+            onChange={(e) => SetPTitle(e.target.value)}
+            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+            required
+        >
+          <option value="">Select</option>  
+            
+         
+        </select>
+    </div>
+
+
+    <div className="col-span-12 sm:col-span-6 lg:col-span-4">
+                                                <label
+                                                    htmlFor="Full Name"
+                                                    className="block text-sm font-medium text-gray-700"
+                                                >
+                                                   Specialization
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    name="specialization"
+                                                    id="specialization"
+                                                    // value={FName}
+                                                    autoComplete="address-level1"
+                                                    onChange={(e) => SetFname(e.target.value)}
+                                                    className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                                                    required
+                                                />
+                                            </div>
+
+                                            <div className="col-span-12 sm:col-span-6 lg:col-span-4">
+                                                <label
+                                                    htmlFor="Full Name"
+                                                    className="block text-sm font-medium text-gray-700"
+                                                >
+                                                  Consultation fee
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    name="fee"
+                                                    id="fee"
+                                                    // value={FName}
+                                                    autoComplete="address-level1"
+                                                    onChange={(e) => SetFname(e.target.value)}
+                                                    className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                                                    required
+                                                />
+                                            </div>
+
+
+
+
+
+
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-5 sm:mt-6 sm:grid sm:grid-cols-2 sm:gap-3 sm:grid-flow-row-dense">
+			  
+			   <button
+                  type="button"
+                  className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:col-start-1 sm:text-sm"
+                  onClick={() => setbaOpen(false)}
+               
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:col-start-2 sm:text-sm"
+                  onClick={() => bookAppointmentImmedt()}
+                >
+                  Save
+                </button>
+               
+              </div>
+            </div>
+          </Transition.Child>
+        </div>
+      </Dialog>
+    </Transition.Root>
     </>
   );
 }
