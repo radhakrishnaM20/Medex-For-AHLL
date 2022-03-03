@@ -7,24 +7,23 @@ import Billinfo from "../../components/Billing/Billinfo";
 // import OrdersList from '../../components/Billing/ordersList';
 
 const Home: NextPage = () => {
-    return (
-        <div className={styles.container}>
-
-<div>
-                <Billinfo />
-            </div>
-            <div>
-            <BillingDetails />
-            </div>
-            <div className='mb-4'>
-                <ItemsList />
-            </div>
-            <div className="mb-4">
-                <BillTotal />
-            </div>
-        </div>
-    )
-}
+  return (
+    <div className={styles.container}>
+      <div>
+        <Billinfo />
+      </div>
+      <div>
+        <BillingDetails />
+      </div>
+      <div className="mb-4">
+        <ItemsList />
+      </div>
+      <div className="mb-4">
+        <BillTotal />
+      </div>
+    </div>
+  );
+};
 
 export default Home;
 
