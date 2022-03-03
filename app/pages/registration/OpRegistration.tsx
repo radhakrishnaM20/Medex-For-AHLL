@@ -68,6 +68,10 @@ export default function OpRegistration() {
     const [Empid, SetEmpid] = useState("");
     const [Proof, SetProof] = useState("");
     const [Referedby, SetReferedby] = useState("");
+    const [Nationality, SetNationality] = useState("");
+    const [Corporatename, SetCorporatename] = useState("");
+  const [Pincode, SetPincode] = useState("");
+  const [Auth, SetAuth] = useState("");
     let orderdate = Math.round(new Date().getTime() / 1000).toString();
   //  console.log(today);
    
@@ -1153,7 +1157,7 @@ couponDetails:"0",
                                                     name="nationality"
                                                     autoComplete="Nationality"
                                                     //value={Emptype}
-                                                    onChange={(e) => SetEmptype(e.target.value)}
+                                                    onChange={(e) => SetNationality(e.target.value)}
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                     required
                                                 >
@@ -1177,7 +1181,7 @@ couponDetails:"0",
                                                     id=""
                                                     name=""
                                                     autoComplete="Corporate Name"
-                                                    //value={Emptype}
+                                                    onChange={(e) => SetCorporatename(e.target.value)}
                                                     
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                     required
@@ -1199,7 +1203,7 @@ couponDetails:"0",
                                                     id=""
                                                     name=""
                                                     autoComplete="Pincode"
-                                                
+                                                    onChange={(e) => SetPincode(e.target.value)}
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                     required
                                                 >
@@ -1207,9 +1211,6 @@ couponDetails:"0",
                                                    
                                                 </select>
                                             </div>
-
-
-
                                         </div>
 
 
@@ -1251,8 +1252,7 @@ couponDetails:"0",
                                                     name=""
                                                     id=""
                                                     autoComplete="Auth Code"
-                                                    //value={Referedby}
-                                                 
+                                                    onChange={(e) => SetAuth(e.target.value)}
                                                     className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                                 />
                                             </div>
