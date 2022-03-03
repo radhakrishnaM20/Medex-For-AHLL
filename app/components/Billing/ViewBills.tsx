@@ -8,10 +8,10 @@ import AllComponentView from "./AllComponentView";
 function ViewBills() {
   const router = useRouter();
   const { orderId } = router.query;
-  console.log(orderId, "order id details");
+  console.log(orderId, "hello order id details");
 
   const [gettingData, setGettingData] = useState<any>([]);
-
+  const [disablePost, setDisablePost] = useState(false);
   const getData = async () => {
     try {
       const GettingAxios = await axios
@@ -33,6 +33,7 @@ function ViewBills() {
   useEffect(() => {
     if (orderId) {
       getData();
+      setDisablePost(true);
     }
   }, [orderId]);
 
@@ -64,7 +65,7 @@ function ViewBills() {
           </ul>
         </div>
       </fieldset> */}
-      <AllComponentView />
+      <AllComponentView disablePost={disablePost} />
     </>
   );
 }

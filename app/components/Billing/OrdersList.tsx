@@ -96,7 +96,7 @@ const OrdersList = () => {
                                                     className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
                                                     onClick={() => {
                                                         Router.push({
-                                                            pathname: "/billing/editBills",
+                                                            pathname: "/billing/editbills",
                                                             query: { orderId: contest?.orderId },
                                                         });
                                                     }}

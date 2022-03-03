@@ -4,22 +4,11 @@ import React, {useState} from "react"
 // import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 // import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import * as Yup from 'yup'
 
 const BillingDetails : NextPage = () => {
   const openDate=new Date();
   const finaliseDate=new Date();
-  const validationSchema = Yup.object().shape({
-    billStatus: Yup.string()
-            .required('Bill status is required'),
-    label: Yup.string()
-            .required('Bill status is required'),
-    openDate: Yup.string()
-            .required('Bill status is required'),
-    paymentStatus: Yup.string()
-            .required('Bill status is required'),
-    
-  })
+
     const [startDate, setStartDate] = useState(openDate);
     const [finalDate, setFinalDate] = useState(finaliseDate);
   return (
@@ -55,8 +44,6 @@ const BillingDetails : NextPage = () => {
                   >
                     <option>open</option>
                     <option>Closed</option>
-                    <option>finalized</option>
-                    <option>Cancelled</option>
                   </select>
                 </div>
               </div>
@@ -366,9 +353,6 @@ const BillingDetails : NextPage = () => {
             checked
           ></input>
         </div>
-        <div className="px-6 py-5"><button type="submit" className=" px-6 py-4 inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-          update
-          </button></div>
       </div>
     </div>
   );

@@ -22,11 +22,10 @@ const schema = yup.object().shape({
 });
 
 const AddItems = () => {
-const[ableButton,setableButton]=useState(false);
 
-    const { register, handleSubmit, formState: { errors , isDirty , isValid } } = useForm({
+    const { register, handleSubmit, formState: { errors, isDirty, isValid } } = useForm({
         resolver: yupResolver(schema),
-        mode:"onChange"
+        mode: "onChange"
     });
 
 
@@ -163,7 +162,7 @@ const[ableButton,setableButton]=useState(false);
                     <div className="grid grid-cols-12 gap-6 p-4">
                         <div className="col-span-6 gap-6 text-left">
                             <label htmlFor="remarksInput" className="text-gray-600">Remarks</label>
-                            <input type="remarksInput" {...register('remarksInput')} id="remarksInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md" />
+                            <input type="remarksInput" {...register('remarksInput')} id="remarksInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 py-2 sm:text-sm border border-gray-300 rounded-md" />
                             <p className="text-red-500">{errors.remarksInput?.message && "please Enter Remarks"}</p>
                         </div>
                         <div className="col-span-6 text-left flex items-center">
@@ -171,6 +170,18 @@ const[ableButton,setableButton]=useState(false);
                                 <label htmlFor="urgentInput" className="text-gray-600">Urgent</label>
                                 <input id="urgentInput"  {...register('urgentInput')} type="checkbox" className="focus:ring-indigo-500 mx-2 h-4 w-4 text-indigo-600 border-gray-300 rounded" />
                             </div>
+
+                        </div>
+                        <div className="col-span-6 text-left">
+                            <label htmlFor="PriorAuthMode" className="text-gray-600">Prior Auth Mode</label>
+                            <select id="PriorAuthMode"  {...register('PriorAuthMode')} autoComplete="country-name" className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-80 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300">
+
+                                <option value="">Select Country</option>
+                                <option>United States</option>
+                                <option>Canada</option>
+                                <option>Mexico</option>
+                            </select>
+                            <p className="text-red-500">{errors.PriorAuthMode?.message && "please Enter Mode"}</p>
 
                         </div>
                     </div>
@@ -196,8 +207,8 @@ const[ableButton,setableButton]=useState(false);
                         </div>
                     </div>
                     <div className="flex items-center ">
-                        
-                        <button type="submit" disabled={!isDirty || !isValid}  className=" inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Add</button>
+
+                        <button type="submit" disabled={!isDirty || !isValid} className=" inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Add</button>
                         <button type="submit" className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 m-1" viewBox="0 0 20 20" fill="currentColor">
                                 <path fill-rule="evenodd" d="M15.707 15.707a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 010 1.414zm-6 0a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 011.414 1.414L5.414 10l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
