@@ -24,7 +24,7 @@ const data = {
   }
 
 export default function OpRegistration() {
-    console.log(data.patregMasterData.Titles);
+    //console.log(data.patregMasterData.Titles);
     const router = useRouter();
     const [PTitle, SetPTitle] = useState("");
     const [Name, Setname] = useState("");
@@ -119,14 +119,14 @@ let object={
             address: Address,
             address1: Area,
             pincode: Geocode,
-            nationality: "Indian",
+            nationality: Nationality,
             country: Country
         },
         temporaryAddress: {
             address: Address,
             address1: Area,
             pincode: Geocode,
-            nationality: "Indian",
+            nationality: Nationality,
             country: Country
         },
         isCurrentAddressPermanent: false,
@@ -140,14 +140,10 @@ let object={
         capturePicture: "No"
     }
    }
-        const res= await iamService.addUser(object);
-      //  console.log(res);
+        const res= await iamService.addUser(object);     
         const result = JSON.parse(JSON.stringify(res.data));
-    //  console.log(result);
-        //alert("Message : "+result.message);
-        //alert("Patient Id : "+result.user.appUserId);
-   let billingObject={
-   
+        //now performing the collection of OP Registration Fee
+   let billingObject={   
     patientId:result.user.appUserId,
     itemList:{
         itemType:"OP Registration Fee",
@@ -181,7 +177,15 @@ couponDetails:"0",
         const billingres= await OPOrdersInfo.OPRegistrationFee(billingObject);
        // console.log(billingres);        
         alert("AHLL Order Id : "+billingres.data.ahllOrderId);
+        const searchResult = await iamService.searchUserByPhoneNumber(Mnumber);        
+        const pregdetails=JSON.parse(JSON.stringify(searchResult.data.users));
+        localStorage.setItem('pdetails',JSON.stringify(pregdetails[0].appUserInfo));
+        localStorage.setItem('appuserid',pregdetails[0].appUserId);
+       // console.log("pdetails : "+localStorage.getItem('pdetails'));
+       // console.log('appuserid : '+localStorage.getItem('appuserid'));
 
+       //now redirecting the new order(visit) page
+        router.push("/registration/PatientNewvisit");
     };
     //End max-w-5xl
     return (

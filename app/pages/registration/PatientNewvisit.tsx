@@ -25,8 +25,7 @@ export default function PatientNewvisit({ color }: any) {
   const[List, setApplist] = useState<any>([]);
   const webcamRef = React.useRef<any>(null);
   const [image, setImage] = useState<any>(undefined);
-  const userdata = JSON.parse(localStorage.getItem("pdetails"));
-  const appuserid = localStorage.getItem("appuserid");
+
   const [PTitle, SetPTitle] = useState("");
   const [Name, Setname] = useState("");
   const [FName, SetFname] = useState("");
@@ -68,8 +67,11 @@ export default function PatientNewvisit({ color }: any) {
   const [Empid, SetEmpid] = useState("");
   const [Proof, SetProof] = useState("");
   const [Referedby, SetReferedby] = useState("");
+  const userdata = JSON.parse(localStorage.getItem("pdetails"));
+  const appuserid = localStorage.getItem("appuserid");
+  //console.log(`user Id:`+userdata.name);
   
-  const AppUserId = localStorage.getItem("userId");
+  const AppUserId = localStorage.getItem("appuserid");
   const capture = React.useCallback(() => {
     const imageSrc = webcamRef.current.getScreenshot();
     setImage(imageSrc);
@@ -254,7 +256,7 @@ useEffect(() => {
     },
   };
   const res = await iamService.updateUser(object);
-  console.log(res);
+ // console.log(res);
   const result = JSON.parse(JSON.stringify(res.data));
   //console.log(result.message);
   alert(result.message);
@@ -279,19 +281,16 @@ useEffect(() => {
           <h1 className="text-lg font-medium text-gray-900 mb-3">Patient Information</h1>
                 <div className="mb-4 rounded-lg bg-gray-200 overflow-hidden divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-3 sm:gap-px">
                 <div className="relative group bg-white p-6">
-             
-            
-                {console.log(localStorage.getItem("pdetails"))}
-              
-                  <h3 className="mr-6 text-small mb-2"><span className="text-cyan-600 text-md font-medium">Name :</span> {userdata.name} </h3>
-                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Date of Birth :</span> {userdata.dobInEpoch}</h3>
-                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Age : </span>{userdata.age} Years</h3>
-                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Gender : </span>{userdata.gender}</h3>
+                           
+                  <h3 className="mr-6 text-small mb-2"><span className="text-cyan-600 text-md font-medium">Name :</span> {userdata?.name} </h3>
+                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Date of Birth :</span> {userdata?.dobInEpoch}</h3>
+                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Age : </span>{userdata?.age} Years</h3>
+                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Gender : </span>{userdata?.gender}</h3>
                   </div>
                   <div className="relative group bg-white p-6">
-                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Mobile No :</span> {userdata.mobileNumber}</h3>
-                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Address :</span> {userdata.permanentAddress.address + ',' + userdata.permanentAddress.address1 + ',' + userdata.permanentAddress.pincode + ',' + userdata.permanentAddress.country}</h3>
-                  <h3 className="mr-6 text-medium"><span className="text-cyan-600 text-md font-medium">Nationality : </span>{userdata.permanentAddress.nationality}</h3>
+                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Mobile No :</span> {userdata?.mobileNumber}</h3>
+                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Address :</span> {userdata?.permanentAddress?.address + ',' + userdata?.permanentAddress?.address1 + ',' + userdata?.permanentAddress?.pincode + ',' + userdata?.permanentAddress?.country}</h3>
+                  <h3 className="mr-6 text-medium"><span className="text-cyan-600 text-md font-medium">Nationality : </span>{userdata?.permanentAddress?.nationality}</h3>
                   </div>
                   
                   <div className="relative group bg-white p-6">
@@ -350,16 +349,6 @@ useEffect(() => {
                     Add New Visit
                   </button>
                 </div>
-
-                {/* <div className="col-span-6 sm:col-span-9">
-                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Name : </span> {userdata.name}</h3>
-                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Visit ID : </span>{localStorage.getItem('pname')}</h3>
-                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Visit Date :</span> {localStorage.getItem('page')} Years</h3>
-                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Visit Time :</span> {localStorage.getItem('page')} Years</h3>
-                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Department :</span> {localStorage.getItem('pgender')}</h3>
-                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Complaint :</span> {localStorage.getItem('pgender')}</h3>
-                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Doctor Name :</span> {localStorage.getItem('pmobileno')}</h3>
-                  <h3 className="mr-6 text-medium"><span className="text-cyan-600 text-md font-medium">Centre :</span> {localStorage.getItem('pcity')}</h3> </div> */}
 
 <div className="overflow-x-auto">    
 
@@ -911,7 +900,7 @@ Doctor Name
                           name="location"
                           onChange={(e) => SetAddress(e.target.value)}
                           autoComplete="Location"
-                          defaultValue={userdata.permanentAddress.address}
+                          defaultValue={userdata?.permanentAddress?.address}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
                         ></textarea>
@@ -993,7 +982,7 @@ Doctor Name
                           id="country"
                           name="country"
                           autoComplete="Country"
-                          defaultValue={userdata.permanentAddress.country}
+                          defaultValue={userdata?.permanentAddress?.country}
                           onChange={(e) => SetCountry(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -1016,7 +1005,7 @@ Doctor Name
                           name="bloodgroup"
                           id="bloodgroup"
                           autoComplete="Blood Group"
-                          defaultValue={userdata.bloodGroup}
+                          defaultValue={userdata?.bloodGroup}
                           onChange={(e) => SetBloodgroup(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -1065,7 +1054,7 @@ Doctor Name
                           name="religion"
                           id="religion"
                           autoComplete="Religion"
-                          defaultValue={userdata.personalInfo.religion}
+                          defaultValue={userdata?.personalInfo?.religion}
                           onChange={(e) => SetReligion(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -1150,7 +1139,7 @@ Doctor Name
                           name="identificationtype"
                           autoComplete="Identification Type"
                           defaultValue={
-                            userdata.identificationDetails.addressProof
+                            userdata?.identificationDetails?.addressProof
                           }
                           onChange={(e) => SetIdenttype(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
@@ -1176,7 +1165,7 @@ Doctor Name
                           id="identificationnumber"
                           autoComplete="Identification Number"
                           defaultValue={
-                            userdata.identificationDetails.aadharNumber
+                            userdata?.identificationDetails?.aadharNumber
                           }
                           onChange={(e) => SetIdentno(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
@@ -1270,7 +1259,7 @@ Doctor Name
                                   aria-describedby="csms"
                                   name="csms"
                                   type="checkbox"
-                                  defaultValue={userdata.communication}
+                                  defaultValue={userdata?.communication}
                                   className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded"
                                   onChange={(e) => SetCsms(e.target.value)}
                                 />
@@ -1376,7 +1365,7 @@ Doctor Name
                           name="emailaddress"
                           id="emailaddress"
                           autoComplete="email-address"
-                          defaultValue={userdata.email}
+                          defaultValue={userdata?.email}
                           onChange={(e) => SetEmailid(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
