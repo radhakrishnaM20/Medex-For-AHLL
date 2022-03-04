@@ -191,7 +191,7 @@ const ItemsList = ({ disablePost, itemList }: any) => {
                         // to="#"
                         style={{
                           // backgroundColor: disablePost ? "#6B7AA1" : "",
-                          pointerEvents: disablePost ? "none" : "",
+                          pointerEvents: disablePost ? "none" : "initial",
                         }}
                       >
                         <a href="#">
@@ -215,7 +215,7 @@ const ItemsList = ({ disablePost, itemList }: any) => {
                       <button
                         style={{
                           // backgroundColor: disablePost ? "#6B7AA1" : "",
-                          pointerEvents: disablePost ? "none" : "",
+                          pointerEvents: disablePost ? "none" : "initial",
                         }}
                       >
                         <a href="#">
@@ -287,7 +287,7 @@ const ItemsList = ({ disablePost, itemList }: any) => {
                       <button
                         style={{
                           // backgroundColor: disablePost ? "#6B7AA1" : "",
-                          pointerEvents: disablePost ? "none" : "",
+                          pointerEvents: disablePost ? "none" : "initial",
                         }}
                       >
                         <a href="#">
@@ -311,7 +311,7 @@ const ItemsList = ({ disablePost, itemList }: any) => {
                       <button
                         style={{
                           // backgroundColor: disablePost ? "#6B7AA1" : "",
-                          pointerEvents: disablePost ? "none" : "",
+                          pointerEvents: disablePost ? "none" : "initial",
                         }}
                       >
                         <a href="#">
