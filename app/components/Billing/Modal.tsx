@@ -4,6 +4,7 @@ import styled from "styled-components";
 import { Fragment } from 'react';
 import AddItems from '../Billing/AddItems';
 import { Dialog, Transition } from '@headlessui/react';
+import EditItems from './EditItems';
 
 const Modal = ({ show, onClose, children, title }: any) => {
   const [isBrowser, setIsBrowser] = useState(false);

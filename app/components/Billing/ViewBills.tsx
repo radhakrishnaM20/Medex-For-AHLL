@@ -12,6 +12,25 @@ function ViewBills() {
 
   const [gettingData, setGettingData] = useState<any>([]);
   const [disablePost, setDisablePost] = useState(false);
+  const getData = async () => {
+    try {
+      const GettingAxios = await axios
+        .get(
+          `https://payments.play.medeintegra.dev/orders/ahll/getOrdersByOrderId?orderId=${orderId}`
+        )
+        .then((response) => {
+          const responseData = JSON.parse(JSON.stringify(response.data));
+          console.log(responseData?.ahllOrder, "response data");
+
+          //   console.log(responseData.ahllOrder);
+          // const ahllOrdersData = responseData.data.ahllOrder;
+          setGettingData(responseData.ahllOrder);
+        });
+    } catch (error: any) {
+      console.log(error.message);
+    }
+  };
+  
   // const getData = async () => {
   //   try {
   //     const GettingAxios = await axios
