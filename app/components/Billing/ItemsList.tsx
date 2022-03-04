@@ -1,16 +1,24 @@
 import Modal from "../Billing/Modal";
-import { useState } from "react";
 import AddItems from "../Billing/AddItems";
-interface Porps {
-  disablePost?: boolean;
-}
-const ItemsList = ({ disablePost, itemList }: any) => {
-  const [showModal, setShowModal] = useState(false);
-  const [open, setOpen] = useState(false);
+import EditItems from "../Billing/EditItems";
 
+import { Router, useRouter } from "next/router";
+import Link from "next/link";
+import axios from "axios";
+import { useState, useEffect } from "react";
+import EditModal from "./EditModal";
+
+const ItemsList = ({ disablePost, ApiData }: any) => {
+  const [showModal, setShowModal] = useState(false);
+  const [editModal, setEditModal] = useState(false);
+  const [open, setOpen] = useState(false);
+  const editmodal = async () => {
+    setEditModal(true);
+  };
   const openmodal = async () => {
     setShowModal(true);
   };
+
   return (
     <>
       <div className="flex flex-col mt-5">
@@ -139,13 +147,13 @@ const ItemsList = ({ disablePost, itemList }: any) => {
                       <input type="checkbox" />
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                      16-02-2022
+                      {ApiData?.itemList?.itemDetails?.itemId}
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                       10580602
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                      OP Revisit Consultation
+                      {ApiData?.itemList?.itemDetails?.itemName}
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                       0
@@ -188,6 +196,9 @@ const ItemsList = ({ disablePost, itemList }: any) => {
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                       <button
+                        onClick={editmodal}
+                        // to="#"
+
                         // to="#"
                         style={{
                           // backgroundColor: disablePost ? "#6B7AA1" : "",
@@ -209,6 +220,11 @@ const ItemsList = ({ disablePost, itemList }: any) => {
                             />
                           </svg>
                         </a>
+                        <EditModal
+                          title="AddItem"
+                          onClose={() => setEditModal(false)}
+                          show={editModal}
+                        ></EditModal>
                       </button>
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
@@ -327,6 +343,7 @@ const ItemsList = ({ disablePost, itemList }: any) => {
                       </button>
                     </td>
                   </tr>
+
                   <tr></tr>
                 </tbody>
               </table>
@@ -420,6 +437,20 @@ const ItemsList = ({ disablePost, itemList }: any) => {
                 </div>
               </div>
               <div className="flex  items-center">
+                <a onClick={openmodal} className="mr-3">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-6 w-6 text-indigo-600"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                </a>
                 <button
                   onClick={openmodal}
                   className="mr-3"
@@ -445,9 +476,7 @@ const ItemsList = ({ disablePost, itemList }: any) => {
                   title="AddItem"
                   onClose={() => setShowModal(false)}
                   show={showModal}
-                >
-                  <AddItems />
-                </Modal>
+                ></Modal>
               </div>
             </div>
           </div>

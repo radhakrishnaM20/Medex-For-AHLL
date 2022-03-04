@@ -1,9 +1,6 @@
 import { Fragment } from "react";
 import styles from "../../styles/Home.module.css";
 
-interface Porps {
-  disablePost?: boolean;
-}
 const BillTotal = ({ disablePost, billingDataTotal }: any) => {
   console.log(disablePost, "boolean value");
   return (
@@ -145,33 +142,18 @@ const BillTotal = ({ disablePost, billingDataTotal }: any) => {
                     <option>Mexico</option>
                   </select>
                   <button
-                    disabled={disablePost}
                     type="submit"
                     className="inline-flex  justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                    style={{
-                      backgroundColor: disablePost ? "#6B7AA1" : "",
-                      color: disablePost ? "lightgrey" : "",
-                    }}
                   >
                     Print
                   </button>
                   <button
-                    disabled={disablePost}
-                    style={{
-                      backgroundColor: disablePost ? "#6B7AA1" : "",
-                      color: disablePost ? "lightgrey" : "",
-                    }}
                     type="submit"
                     className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                   >
                     Email
                   </button>
                   <button
-                    disabled={disablePost}
-                    style={{
-                      backgroundColor: disablePost ? "#6B7AA1" : "",
-                      color: disablePost ? "lightgrey" : "",
-                    }}
                     type="submit"
                     className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                   >
@@ -186,9 +168,9 @@ const BillTotal = ({ disablePost, billingDataTotal }: any) => {
                     fill="currentColor"
                   >
                     <path
-                      fill-rule="evenodd"
+                      fillRule="evenodd"
                       d="M3 6a3 3 0 013-3h10a1 1 0 01.8 1.6L14.25 8l2.55 3.4A1 1 0 0116 13H6a1 1 0 00-1 1v3a1 1 0 11-2 0V6z"
-                      clip-rule="evenodd"
+                      clipRule="evenodd"
                     />
                   </svg>
                   <button disabled={disablePost}>
