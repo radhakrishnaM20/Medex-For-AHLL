@@ -228,9 +228,6 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                           onClose={() => setEditModal(false)}
                           show={editModal}
                         >
-
-
-
                         </EditModal>
                       </button>
                     </td>
