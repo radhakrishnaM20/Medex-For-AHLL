@@ -35,13 +35,7 @@ const AddItems = () => {
         console.log(formData);
     }
     return (
-        //         {
-        //         additem?additem.map((item,idx)=>{
-        //             return(
-        // <div>item?.abc</div>
-        //             )
-        //         })
-        //     }
+        
         <Fragment>
             <section className="popUp ">
                 <form onSubmit={handleSubmit(onFormSubmit)}>
