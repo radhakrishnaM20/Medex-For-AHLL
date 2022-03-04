@@ -2,8 +2,9 @@ import { Fragment } from "react";
 import styles from "../../styles/Home.module.css";
 
 
-const BillTotal = () => {
-  
+
+const BillTotal = ({ disablePost, billingDataTotal }: any) => {
+  console.log(disablePost, "boolean value");
   return (
     <Fragment>
       <div className="billTotal-main mt-3 ">
@@ -122,6 +123,7 @@ const BillTotal = () => {
                 <div className="flex pt-4 items-center ">
                   <select
                     
+                    disabled={disablePost}
                     id="country"
                     name="country"
                     autoComplete="country-name"
@@ -133,6 +135,7 @@ const BillTotal = () => {
                   </select>
                   <select
                     
+                    disabled={disablePost}
                     id="country"
                     name="country"
                     autoComplete="country-name"

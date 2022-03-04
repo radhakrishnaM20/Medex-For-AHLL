@@ -1,6 +1,9 @@
 import style from "./Billing.module.css";
-
-const Billinfo = () => {
+interface Props {
+  ApiData?: Array<string>;
+}
+const Billinfo = ({ ApiData }: any) => {
+  console.log(ApiData?.patientDetails?.address, "api data in billinfo");
   return (
     <>
       <fieldset className="p-3  border text-sm sm:flex ">
@@ -43,18 +46,20 @@ const Billinfo = () => {
 
           <ul className={style.container_ul}>
             <li className={style.container_li}>
-              <p className={style.container_b}>Dept. </p>:{" "}
-              <b> GENERAL PHYSICIAN </b>
+              <p className={style.container_b}>Name </p>:
+              <b> {ApiData?.patientDetails?.patientName} </b>
             </li>
             <li className={style.container_li}>
-              <p className={style.container_b}> Referred By </p>: <b> SELF </b>
+              <p className={style.container_b}> Mobile No. </p>:{" "}
+              <b> {ApiData?.patientDetails?.mobileNo} </b>
             </li>
             <li className={style.container_li}>
-              <p className={style.container_b}>TPA/Sponsor</p>:{" "}
-              <b>GRANULES INDIA LIMITED </b>
+              <p className={style.container_b}>Email Id</p>:{" "}
+              <b> {ApiData?.patientDetails?.emailId}</b>
             </li>
             <li className={style.container_li}>
-              <p className={style.container_b}>Plan Type</p>: <b> CASH </b>
+              <p className={style.container_b}>Address</p>:{" "}
+              <b> {ApiData?.patientDetails?.address} </b>
             </li>
             <br />
           </ul>
