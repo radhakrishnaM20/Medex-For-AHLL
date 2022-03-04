@@ -201,7 +201,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                       <button
                         onClick={editmodal}
                         // to="#"
-                        
+
                         // to="#"
                         style={{
                           // backgroundColor: disablePost ? "#6B7AA1" : "",
@@ -224,19 +224,19 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                           </svg>
                         </a>
                         <EditModal
-                  title="AddItem"
-                  onClose={() => setEditModal(false)}
-                  show={editModal}
-                >
-                  
-                  
-                
-                </EditModal>
+                          title="AddItem"
+                          onClose={() => setEditModal(false)}
+                          show={editModal}
+                        >
+
+
+
+                        </EditModal>
                       </button>
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                       <button
-                        
+
                         style={{
                           // backgroundColor: disablePost ? "#6B7AA1" : "",
                           pointerEvents: disablePost ? "none" : "initial",
@@ -255,8 +255,8 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                       </button>
                     </td>
                   </tr>
-                  
-                  
+
+
                   <tr></tr>
                 </tbody>
               </table>
@@ -350,7 +350,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                 </div>
               </div>
               <div className="flex  items-center">
-                <a
+                {/* <a
                   
                   onClick={openmodal}
                   className="mr-3"
@@ -367,7 +367,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                       clipRule="evenodd"
                     />
                   </svg>
-                </a>
+                </a> */}
                 <button
                   onClick={openmodal}
                   className="mr-3"
@@ -394,13 +394,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                   onClose={() => setShowModal(false)}
                   show={showModal}
                 >
-                  
-                  
-                
                 </Modal>
-                
-                
-                
               </div>
             </div>
           </div>

@@ -84,7 +84,7 @@ function OpenBill() {
                     </th>
 
                     <th
-                      colspan="2"
+                      colSpan={2}
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
                       <Link href="../billing/AllComponentViewPage">
@@ -118,9 +118,16 @@ function OpenBill() {
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.status}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                          <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                           onClick={() => {
+                            Router.push({
+                              pathname: "/billing/editbills",
+                              query: { orderId: contest?.orderId },
+                            });
+                          }}
+                          >
                             <a
-                              href="#"
+                              
                               className="text-indigo-600 hover:text-indigo-900"
                             >
                               Edit

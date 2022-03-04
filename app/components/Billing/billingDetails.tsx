@@ -7,7 +7,7 @@ import "react-datepicker/dist/react-datepicker.css";
 interface Props {
   disablePost?: boolean;
 }
-const BillingDetails: NextPage = ({ disablePost, billingData }: any) => {
+const BillingDetails = ({ disablePost, billingData }: any) => {
   const openDate = new Date();
   const finaliseDate = new Date();
 
