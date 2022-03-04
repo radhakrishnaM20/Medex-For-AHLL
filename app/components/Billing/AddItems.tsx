@@ -1,6 +1,5 @@
 import { Fragment, useState } from "react";
 import { useForm } from 'react-hook-form';
-import { useRef } from "react";
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 
@@ -22,6 +21,8 @@ const schema = yup.object().shape({
 });
 
 const AddItems = () => {
+
+    const [recivedFormData , setRecivedFormData] = useState([]);
 
     const { register, handleSubmit, formState: { errors, isDirty, isValid } } = useForm({
         resolver: yupResolver(schema),
