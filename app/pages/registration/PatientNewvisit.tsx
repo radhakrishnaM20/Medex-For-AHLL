@@ -9,6 +9,7 @@ import blobService from "../../services/blob.service";
 import directAppointment from "../../services/doctorappointment.sevice"
 import OPOrdersInfo from "../../services/OPordersinfo.service";
 import iamService from "../../services/iam.service";
+
 const videoConstraints = {
   width: 300,
   height: 200,
@@ -55,6 +56,7 @@ export default function PatientNewvisit({ color }: any) {
   const [changesrc, setSrc] = useState("");
   const [Identdoc, SetIdentdoc] = useState("");
   const[List, setApplist] = useState<any>([]);
+  const [Orderslist , setOrderslist] = useState<any>([]);
   const webcamRef = React.useRef<any>(null);
   const [image, setImage] = useState<any>(undefined);
   const [PTitle, SetPTitle] = useState("");
@@ -224,10 +226,26 @@ const AppointmentsList = async () => {
   const result =appointmentListResult; //JSON.parse(JSON.stringify(appointmentListResult));
  //console.log(result.data.data);
   setApplist(result.data.data);
-  //alert(setApplist);
-
- 
+  //alert(setApplist); 
 };
+
+
+
+//code for getordersbypatient id
+const Ordersbyid = async () => {
+  let data = { 
+    "patientId": appuserid     
+  };
+  const ordersResult = await OPOrdersInfo.Getordersbyid(data);
+  const idresult =ordersResult; //JSON.parse(JSON.stringify(appointmentListResult));
+ console.log(idresult.data);
+ 
+  setOrderslist(idresult);
+  //alert(setApplist); 
+};
+
+
+
 const showDoctorDetails = async (doctordtls:any) => {
   let docdtls=doctordtls.split(",")
   // alert("id"+docdtls[0]);
@@ -241,6 +259,7 @@ const showDoctorDetails = async (doctordtls:any) => {
 };
 useEffect(() => {
   AppointmentsList();
+  Ordersbyid();
 },[]);
  //Update Patient Information code
  const updatePatientinfo = async () => {

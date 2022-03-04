@@ -43,6 +43,20 @@ class OPOrdersInfo {
         );
        
     }
+
+
+     //API method for getting the orders by patient id
+     Getordersbyid(reqData: any){    
+        console.log(reqData);   
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.dcappConfig.url}/${this.dcappConfig.path.oporders.getordersbypatient}?patientId=${reqData.patientId}`,
+            data : reqData     
+        }
+      
+        );
+       
+    }
    
     
 }

@@ -99,6 +99,7 @@ class CONFIG {
               exchangeToken: "ahll/token/exchange",
               oporders: {
                  placeneworder: "/orders/ahll/orders",
+                 getordersbypatient: "orders/ahll/getOrdersByPatientId"
               }
             }
         }
