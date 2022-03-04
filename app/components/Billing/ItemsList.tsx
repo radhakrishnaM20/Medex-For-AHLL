@@ -341,7 +341,11 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                 </div>
               </div>
               <div className="flex  items-center">
-                {/* <a onClick={openmodal} className="mr-3">
+                {/* <a
+                  
+                  onClick={openmodal}
+                  className="mr-3"
+                >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     className="h-6 w-6 text-indigo-600"
