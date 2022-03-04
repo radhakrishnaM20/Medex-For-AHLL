@@ -24,7 +24,8 @@ class CONFIG {
                  addUser: "users/add",
                  updateUser: "users/update",
                  searchUserByPhoneNumber: "users/search"
-              }
+              },
+              
             }
         }
         switch(process.env.NEXT_PUBLIC_MEDE_ENV){
