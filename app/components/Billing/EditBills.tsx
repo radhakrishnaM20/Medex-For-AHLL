@@ -13,16 +13,14 @@ import { Router, useRouter } from "next/router";
 
 // import OrdersList from '../../components/Billing/ordersList';
 
-const EditBills = ({ disablePost, orderId }: any) => {
+const EditBills = ({ disablePost }: any) => {
   const [apiData, setApiData] = useState<any>([]);
   const router = useRouter();
   const { orderId } = router.query;
   console.log(orderId, "order id details");
   const getData = async () => {
     try {
-      const GettingAxios = await axios
-        .get(
-          `https://payments.play.medeintegra.dev/orders/ahll/getOrdersByOrderId?orderId=${orderId}`
+      const GettingAxios = await axios.get(`https://payments.play.medeintegra.dev/orders/ahll/getOrdersByOrderId?orderId=${orderId}`
         )
         .then((response) => {
           const responseData = JSON.parse(JSON.stringify(response.data));

@@ -4,6 +4,7 @@ interface Props {
 }
 const Billinfo = ({ ApiData }: any) => {
   console.log(ApiData?.patientDetails?.address, "api data in billinfo");
+  console.log(" getting Data Editbill" + ApiData)
   
   return (
     <>
