@@ -10,7 +10,7 @@ import { useState, useEffect } from "react";
 import EditModal from "./EditModal";
 
 
-const ItemsList = ({ disablePost }: any) => {
+const ItemsList = ({ disablePost, ApiData }: any) => {
   const [showModal, setShowModal] = useState(false);
   const [editModal, setEditModal] = useState(false);
   const [open, setOpen] = useState(false);
@@ -20,36 +20,7 @@ const ItemsList = ({ disablePost }: any) => {
   const openmodal = async () => {
     setShowModal(true);
   };
-  const router = useRouter();
-  const { orderId } = router.query;
-  console.log(orderId, "order id details");
-  
 
-  const [apiData, setApiData] = useState<any>([]);
-
-  const getData = async () => {
-    try {
-      const GettingAxios = await axios
-        .get(
-          `https://payments.play.medeintegra.dev/orders/ahll/getOrdersByOrderId?orderId=${orderId}`
-        )
-        .then((response) => {
-          const responseData = JSON.parse(JSON.stringify(response.data));
-          console.log(responseData?.ahllOrder, "response data");
-
-          //   console.log(responseData.ahllOrder);
-          // const ahllOrdersData = responseData.data.ahllOrder;
-          setApiData(responseData.ahllOrder.itemList.itemDetails);
-        });
-    } catch (error: any) {
-      console.log(error.message);
-    }
-  };
-  useEffect(() => {
-    
-      getData()
-    
-  }, []);
 
   return (
     <>
@@ -179,13 +150,13 @@ const ItemsList = ({ disablePost }: any) => {
                       <input type="checkbox" />
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                      {apiData.itemId}
+                      {ApiData?.itemList?.itemDetails?.itemId}
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                       10580602
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                      {apiData.itemName}
+                      {ApiData?.itemList?.itemDetails?.itemName}
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                       0
@@ -234,7 +205,7 @@ const ItemsList = ({ disablePost }: any) => {
                         // to="#"
                         style={{
                           // backgroundColor: disablePost ? "#6B7AA1" : "",
-                          pointerEvents: disablePost ? "none" : "",
+                          pointerEvents: disablePost ? "none" : "initial",
                         }}
                       >
                         <a href="#">
@@ -268,7 +239,7 @@ const ItemsList = ({ disablePost }: any) => {
                         
                         style={{
                           // backgroundColor: disablePost ? "#6B7AA1" : "",
-                          pointerEvents: disablePost ? "none" : "",
+                          pointerEvents: disablePost ? "none" : "initial",
                         }}
                       >
                         <a href="#">
