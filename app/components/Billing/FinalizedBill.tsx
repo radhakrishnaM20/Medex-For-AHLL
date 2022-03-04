@@ -89,8 +89,7 @@ function FinalizedBill() {
                     >
                       <Link href="../billing/AllComponentViewPage">
                         <a className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                          {" "}
-                          Add Item{" "}
+                          Add Item
                         </a>
                       </Link>
                     </th>
