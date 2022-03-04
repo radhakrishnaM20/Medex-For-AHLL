@@ -238,10 +238,8 @@ const Ordersbyid = async () => {
   };
   const ordersResult = await OPOrdersInfo.Getordersbyid(data);
   const idresult =ordersResult; //JSON.parse(JSON.stringify(appointmentListResult));
- console.log(idresult.data);
- 
-  setOrderslist(idresult);
-  //alert(setApplist); 
+ //console.log(idresult.data.ahllOrder);
+  setOrderslist(idresult.data.ahllOrder);  
 };
 
 
@@ -379,7 +377,7 @@ useEffect(() => {
             <div className="relative group bg-white p-6">
              
                
-              <h1 className="text-lg font-medium text-gray-900 mb-4">Order's Information (Total Order's : {List.length})</h1>
+              <h1 className="text-lg font-medium text-gray-900 mb-4">Order's Information (Total Order's : {Orderslist.length})</h1>
 
              
 
@@ -398,56 +396,51 @@ useEffect(() => {
   scope="col"
   className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
 >
-Visit ID
+Order ID
 </th>
 <th
   scope="col"
   className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
 >
-Visit Date / Time
+Order Date / Time
 </th>
 <th
   scope="col"
   className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
 >
-Department
+Description
 </th>
 <th
   scope="col"
   className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
 >
-Complaint
-</th>
-<th
-  scope="col"
-  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
->
-Doctor Name
+Amount
 </th>
 </tr>
 </thead>
 <tbody>
-                {List.map((item: any,idx:any) => (
+                {Orderslist.map((item: any,idx:any) => (
                   <tr  key={idx}>
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
                     {idx+1}
                      
                     </td>
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item?.bookingType}
+                    {item?.orderId}
                     </td>
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item?.patientInfo?.firstName+' '+item?.patientInfo?.lastName}
+                    {item?.orderDate}
                     </td>
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item?.requestedSpeciality}
+                    {item?.itemList.itemDetails.itemName}
                     </td>
+                   
+                  
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item?.status}
+                    {item?.itemList.itemDetails.itemPrice}
                     </td>
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item?.declineInfo?.reason}
-                    </td>
+                   
+                   
                    
                   </tr>
                 ))}
