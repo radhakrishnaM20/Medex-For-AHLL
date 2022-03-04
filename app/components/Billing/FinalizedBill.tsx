@@ -117,10 +117,18 @@ function FinalizedBill() {
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.status}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                          <td
+                            onClick={() => {
+                              Router.push({
+                                pathname: "/billing/editbills",
+                                query: { orderId: contest?.orderId },
+                              });
+                            }}
+                            className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                          >
                             <a
-                              href="#"
                               className="text-indigo-600 hover:text-indigo-900"
+                              href=""
                             >
                               Edit
                             </a>
