@@ -4,13 +4,14 @@ import { Router, useRouter } from "next/router";
 import Link from "next/link";
 import axios from "axios";
 import { useState, useEffect } from "react";
+import AllComponentView from "./AllComponentView";
 function ViewBills() {
   const router = useRouter();
   const { orderId } = router.query;
-  console.log(orderId, "order id details");
+  console.log(orderId, "hello order id details");
 
   const [gettingData, setGettingData] = useState<any>([]);
-
+  const [disablePost, setDisablePost] = useState(false);
   const getData = async () => {
     try {
       const GettingAxios = await axios
@@ -29,15 +30,36 @@ function ViewBills() {
       console.log(error.message);
     }
   };
+  
+  // const getData = async () => {
+  //   try {
+  //     const GettingAxios = await axios
+  //       .get(
+  //         `https://payments.play.medeintegra.dev/orders/ahll/getOrdersByOrderId?orderId=${orderId}`
+  //       )
+  //       .then((response) => {
+  //         const responseData = JSON.parse(JSON.stringify(response.data));
+  //         console.log(responseData?.ahllOrder, "response data");
+
+  //         //   console.log(responseData.ahllOrder);
+  //         // const ahllOrdersData = responseData.data.ahllOrder;
+  //         setGettingData(responseData.ahllOrder);
+  //       });
+  //   } catch (error: any) {
+  //     console.log(error.message);
+  //   }
+  // };
   useEffect(() => {
     if (orderId) {
-      getData();
+      // getData();
+      setDisablePost(true);
     }
   }, [orderId]);
-
+  // console.log(orderId, "order id gettin from props ");
+  // console.log(gettingData, "api data from set getting data");
   return (
     <>
-      <fieldset className="p-3 border-r-4  w-2/5 text-sm sm:flex m-5 shadow-lg  ">
+      {/* <fieldset className="p-3 border-r-4  w-2/5 text-sm sm:flex m-5 shadow-lg  ">
         <div className=" text-gray-700 sm:flex">
           <ul className={style.container_ul}>
             <li className={style.container_li}>
@@ -62,7 +84,8 @@ function ViewBills() {
             </li>
           </ul>
         </div>
-      </fieldset>
+      </fieldset> */}
+      <AllComponentView disablePost={disablePost} orderId={orderId} />
     </>
   );
 }

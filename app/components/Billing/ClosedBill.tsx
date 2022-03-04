@@ -4,12 +4,12 @@ import Link from "next/link";
 // import { env } from "process";
 import Router from "next/router";
 import { Fragment, useEffect, useState } from "react";
-
+//import IAM from '../../services/iam.service'
 function ClosedBill() {
   const [gettingData, setGettingData] = useState<any>([]);
   const getData = async () => {
     try {
-      const GettingAxios = await axios
+      const GettingAxios = await axios //IAM.addUser(gettingData);
         .get("https://payments.play.medeintegra.dev/orders/ahll/getOrder")
         .then((response) => {
           const responseData = JSON.parse(JSON.stringify(response.data));
@@ -84,7 +84,7 @@ function ClosedBill() {
                     </th>
 
                     <th
-                      colspan="2"
+                      colSpan={2}
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
                       <Link href="../billing/AllComponentViewPage">
