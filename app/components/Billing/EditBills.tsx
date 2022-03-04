@@ -13,7 +13,7 @@ import { Router, useRouter } from "next/router";
 
 // import OrdersList from '../../components/Billing/ordersList';
 
-const EditBills = ({ disablePost, orderId }: any) => {
+const EditBills = ({ disablePost}: any) => {
   const [apiData, setApiData] = useState<any>([]);
   const router = useRouter();
   const { orderId } = router.query;
@@ -50,7 +50,7 @@ const EditBills = ({ disablePost, orderId }: any) => {
         <BillingDetails />
       </div>
       <div className="mb-4">
-        <ItemsList  />
+        <ItemsList  ApiData={apiData}/>
       </div>
       <div className="mb-4">
         <BillTotal />
