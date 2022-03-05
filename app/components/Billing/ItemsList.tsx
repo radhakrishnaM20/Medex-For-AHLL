@@ -11,9 +11,11 @@ import EditModal from "./EditModal";
 
 
 const ItemsList = ({ disablePost, ApiData }: any) => {
+
   const [showModal, setShowModal] = useState(false);
   const [editModal, setEditModal] = useState(false);
   const [open, setOpen] = useState(false);
+  const [nav ,setNav] = useState(false);
   const editmodal = async () => {
     setEditModal(true);
   };
@@ -21,7 +23,27 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
     setShowModal(true);
   };
 
-
+  function selectCheck(){
+    let check:any = document.getElementsByName('checkboxInput')
+    for(let i = 0 ; i < check.length ; i++){
+      if(check[i].type === "checkbox"){
+        check[i].checked = true;
+        setNav(true);
+      }
+    }
+  }
+  function deCheck(){
+    let check:any = document.getElementsByName('checkboxInput')
+    for(let i = 0 ; i < check.length ; i++){
+      if(check[i].type === "checkbox"){
+        check[i].checked = false;
+        setNav(false)
+      }
+    }
+  }
+  function toggleCheck(){
+    nav?deCheck():selectCheck() ;
+  }
   return (
     <>
       <div className="flex flex-col mt-5">
@@ -35,7 +57,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      <input type="checkbox" />
+                      <input type="checkbox" onChange={ toggleCheck}/>
                     </th>
                     <th
                       scope="col"
@@ -147,7 +169,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                 <tbody className="bg-white divide-y divide-gray-200">
                   <tr>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                      <input type="checkbox" />
+                      <input type="checkbox" name="checkboxInput"/>
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                       {ApiData?.itemList?.itemDetails?.itemId}

@@ -84,7 +84,7 @@ function ClosedBill() {
                     </th>
 
                     <th
-                      colspan="2"
+                      colSpan={2}
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
                       <Link href="../billing/AllComponentViewPage">

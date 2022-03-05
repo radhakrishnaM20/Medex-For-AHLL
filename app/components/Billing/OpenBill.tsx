@@ -127,7 +127,7 @@ function OpenBill() {
                           }}
                           >
                             <a
-                              
+                              href="#"
                               className="text-indigo-600 hover:text-indigo-900"
                             >
                               Edit
