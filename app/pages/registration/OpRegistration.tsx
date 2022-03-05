@@ -44,6 +44,7 @@ const [Area, SetArea] = useState("");
 const [City, SetCity] = useState("");
 const [State, SetState] = useState("");
 const [Country, SetCountry] = useState("");
+const [Pincode, SetPincode] = useState("");
 const [Bloodgroup, SetBloodgroup] = useState("");
 const [Mstatus, SetMstatus] = useState("");
 const [Religion, SetReligion] = useState("");   
@@ -94,14 +95,14 @@ citizenship: "Indian",
 permanentAddress: {
 address: Address,
 address1: Area,
-pincode: "123456",
+pincode: Pincode,
 nationality: "india",
 country: Country
 },
 temporaryAddress: {
 address: Address,
 address1: Area,
-pincode: "123",
+pincode: Pincode,
 nationality: "india",
 country: Country
 },
@@ -556,6 +557,29 @@ return (
                         </div>
                      </div>
                      <div className="grid grid-cols-12 gap-6 mb-3">
+
+
+                     <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                           <label
+                              htmlFor="Pincode"
+                              className="block text-sm font-medium text-gray-700"
+                              >
+                                Pincode
+                           </label>
+                           <input
+                           type="text"
+                           name="pincode"
+                           id="pincode"
+                           autoComplete="Pincode"
+                           //value={Emailid}
+                           onChange={(e) => SetPincode(e.target.value)}
+                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                           required
+                           />
+                        </div>
+
+
+
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                            <label
                               htmlFor="Blood Group"
