@@ -33,7 +33,9 @@ export default function SearchPatient() {
   };
 
   const setPatientJSONData=async (pdetails:any,userid:any) => {
-    alert(userid);
+   // alert(userid);
+   localStorage.removeItem("pdetails");
+   localStorage.removeItem("appuserid");
     localStorage.setItem('pdetails',JSON.stringify(pdetails));
     localStorage.setItem('appuserid',JSON.stringify(userid));
     Router.push("/registration/PatientNewvisit");
