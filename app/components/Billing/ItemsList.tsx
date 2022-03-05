@@ -2,13 +2,11 @@ import Modal from "../Billing/Modal";
 import AddItems from "../Billing/AddItems";
 import EditItems from "../Billing/EditItems";
 
-
 import { Router, useRouter } from "next/router";
 import Link from "next/link";
 import axios from "axios";
 import { useState, useEffect } from "react";
 import EditModal from "./EditModal";
-
 
 const ItemsList = ({ disablePost, ApiData }: any) => {
 
@@ -44,6 +42,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
   function toggleCheck(){
     nav?deCheck():selectCheck() ;
   }
+
   return (
     <>
       <div className="flex flex-col mt-5">
@@ -249,13 +248,11 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                           title="AddItem"
                           onClose={() => setEditModal(false)}
                           show={editModal}
-                        >
-                        </EditModal>
+                        ></EditModal>
                       </button>
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                       <button
-
                         style={{
                           // backgroundColor: disablePost ? "#6B7AA1" : "",
                           pointerEvents: disablePost ? "none" : "initial",
@@ -274,7 +271,6 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                       </button>
                     </td>
                   </tr>
-
 
                   <tr></tr>
                 </tbody>
@@ -412,8 +408,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                   title="AddItem"
                   onClose={() => setShowModal(false)}
                   show={showModal}
-                >
-                </Modal>
+                ></Modal>
               </div>
             </div>
           </div>

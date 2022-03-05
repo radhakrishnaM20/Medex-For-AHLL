@@ -39,7 +39,7 @@ const navigation = [
   },
   {
     name: "Billing",
-    href: "../../billing/openBill",
+    href: "/billing",
     icon: ClockIcon,
     current: false,
     children: [
