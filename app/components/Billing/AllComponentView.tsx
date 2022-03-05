@@ -6,12 +6,12 @@ import BillTotal from "./BillTotal";
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { Router, useRouter } from "next/router";
-import AHLLBilling from '../../services/ahllbilling.service';
+import AHLLBilling from "../../services/ahllbilling.service";
 
-interface Props {
-  disablePost?: boolean;
-  orderId?: string;
-}
+// interface Props {
+//   disablePost?: boolean;
+//   orderId?: string;
+// }
 const AllComponentView = ({ disablePost, orderId }: any) => {
   // const router = useRouter();
   // const { orderId } = router.query;

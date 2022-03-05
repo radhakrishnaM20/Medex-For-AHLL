@@ -4,8 +4,13 @@ import Link from "next/link";
 // import { env } from "process";
 import Router from "next/router";
 import { Fragment, useEffect, useState } from "react";
+import Pagination from "./Pagination";
+import { number } from "yup";
 
 function FinalizedBill() {
+  const [loading, setLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [postPerPage, setPostPerPage] = useState(10);
   const [gettingData, setGettingData] = useState<any>([]);
   const getData = async () => {
     try {
@@ -24,8 +29,13 @@ function FinalizedBill() {
   };
   useEffect(() => {
     getData();
+    setLoading(false);
   }, [setGettingData]);
 
+  const indexOfLastPost = currentPage * postPerPage;
+  const indexOfFirstPost = indexOfLastPost - postPerPage;
+  const currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
+  const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
   return (
     <>
       {/* <ul>
@@ -37,7 +47,7 @@ function FinalizedBill() {
                  )
              })}
           </ul> */}
-      <div className="flex flex-col min-w-full mt-4">
+      <div className="flex flex-col min-w-full mt-4 overflow-x-hidden">
         <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
@@ -96,8 +106,8 @@ function FinalizedBill() {
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {gettingData
-                    ? gettingData.map((contest: any, idx: any) => (
+                  {currentPost
+                    ? currentPost.map((contest: any, idx: any) => (
                         <tr key={idx}>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
@@ -128,7 +138,7 @@ function FinalizedBill() {
                           >
                             <a
                               className="text-indigo-600 hover:text-indigo-900"
-                              href=""
+                              href="#"
                             >
                               Edit
                             </a>
@@ -158,6 +168,11 @@ function FinalizedBill() {
           </div>
         </div>
       </div>
+      <Pagination
+        postPerPage={postPerPage}
+        totalPosts={gettingData.length}
+        paginate={paginate}
+      />
     </>
   );
 }
