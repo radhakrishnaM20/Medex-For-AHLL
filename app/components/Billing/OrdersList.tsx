@@ -2,6 +2,8 @@ import axios from "axios";
 import Link from "next/link";
 // import { env } from "process";
 import Router from "next/router";
+import { ArrowNarrowLeftIcon, ArrowNarrowRightIcon } from '@heroicons/react/solid'
+
 import { Fragment, useEffect, useState } from "react";
 
 const OrdersList = () => {
@@ -22,7 +24,7 @@ const OrdersList = () => {
     useEffect(() => {
         getData();
     }, [setGettingData]);
-
+    
     return (
         <>
             <div className="flex flex-col min-w-full mt-4">
@@ -127,7 +129,11 @@ const OrdersList = () => {
                                 </tbody>
 
                             </table>
+
+                            
+
                         </div>
+                        
                     </div>
                 </div>
             </div>

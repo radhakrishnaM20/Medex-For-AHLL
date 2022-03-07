@@ -1,13 +1,12 @@
-import type { NextPage } from "next";
 import React, { useState } from "react";
-// import styles from "../../styles/Home.module.css";
-// import DatePicker from "react-datepicker";
+
 import "react-datepicker/dist/react-datepicker.css";
-// import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+
+
 interface Props {
   disablePost?: boolean;
 }
-const BillingDetails: NextPage = ({ disablePost, billingData }: any) => {
+const BillingDetails = ({ disablePost, billingData }: any) => {
   const openDate = new Date();
   const finaliseDate = new Date();
 
@@ -238,7 +237,6 @@ const BillingDetails: NextPage = ({ disablePost, billingData }: any) => {
                     disabled={disablePost}
                     type="text"
                     id="country"
-                    name=""
                     className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   ></input>
                 </div>
@@ -267,7 +265,7 @@ const BillingDetails: NextPage = ({ disablePost, billingData }: any) => {
                       disabled={disablePost}
                       type="text"
                       id="country"
-                      value="0.00"
+                      
                       className="max-w-lg block bg-stone-200 focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                     ></input>
                   </div>
@@ -372,9 +370,9 @@ const BillingDetails: NextPage = ({ disablePost, billingData }: any) => {
             disabled={disablePost}
             className="form-check-input appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer"
             type="checkbox"
-            value=""
+            
             id="flexCheckChecked"
-            checked
+            
           ></input>
         </div>
       </div>

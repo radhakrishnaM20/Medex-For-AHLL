@@ -13,11 +13,10 @@ import { Router, useRouter } from "next/router";
 
 // import OrdersList from '../../components/Billing/ordersList';
 
-const EditBills = ({ disablePost}: any) => {
+const EditBills = () => {
   const [apiData, setApiData] = useState<any>([]);
   const router = useRouter();
   const { orderId } = router.query;
-  console.log(orderId, "order id details");
   const getData = async () => {
     try {
       const GettingAxios = await axios
@@ -40,7 +39,7 @@ const EditBills = ({ disablePost}: any) => {
     if (orderId) {
       getData();
     }
-  }, []);
+  }, [ orderId]);
   return (
     <div className={styles.container}>
       <div >
