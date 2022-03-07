@@ -4,9 +4,9 @@ import Router, { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import Webcam from "react-webcam";
-import { nanoid } from 'nanoid';
+import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
-import directAppointment from "../../services/doctorappointment.sevice"
+import directAppointment from "../../services/doctorappointment.sevice";
 import OPOrdersInfo from "../../services/OPordersinfo.service";
 import iamService from "../../services/iam.service";
 
@@ -175,34 +175,39 @@ const data = {
   },
 };
 export default function PatientNewvisit({ color }: any) {
+  const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");
+  const appuserid = localStorage.getItem("appuserid");
   const [openTab, setOpenTab] = React.useState(1);
   const [open, setOpen] = useState(false);
   const [copen, csetOpen] = useState(false);
   const [baopen, setbaOpen] = useState(false);
   const [picture, setPicture] = useState(false);
   const [changesrc, setSrc] = useState("");
-  const [Pincode, SetPincode] = useState("");
-  const[List, setApplist] = useState<any>([]);
-  const [Orderslist , setOrderslist] = useState<any>([]);
+  const [Pincode, SetPincode] = useState(userdata.permanentAddress.pincode);
+  const [List, setApplist] = useState<any>([]);
+  const [Orderslist, setOrderslist] = useState<any>([]);
   const webcamRef = React.useRef<any>(null);
   const [image, setImage] = useState<any>(undefined);
-  const [PTitle, SetPTitle] = useState("");
-  const [FName, SetFname] = useState("");
-  const [MName, SetMname] = useState("");
-  const [LName, SetLname] = useState("");
-  const [Mnumber, SetMnumber] = useState("");
-  const [Altnumber, SetAltnumber] = useState("");
-  const [Emailid, SetEmailid] = useState("");
+
+  const [PTitle, SetPTitle] = useState(userdata.title);
+  const [FName, SetFname] = useState(userdata.firstName);
+  const [MName, SetMname] = useState(userdata.middleName);
+  const [LName, SetLname] = useState(userdata.lastName);
+  const [Mnumber, SetMnumber] = useState(userdata.mobileNumber);
+  const [Altnumber, SetAltnumber] = useState(userdata.alternativeMobileNumber);
+  const [Emailid, SetEmailid] = useState(userdata.email);
   const [Dob, SetDob] = useState("");
-  const [Age, SetAge] = useState("");
-  const [Gender, SetGender] = useState("");
-  const [Bloodgroup, SetBloodgroup] = useState("");
-  const [Religion, SetReligion] = useState("");
-  const [Kinname, SetKinname] = useState("");
-  const [Kinrelation, SetKinrelation] = useState("");
-  const [Address, SetAddress] = useState("");
-  const [Area, SetArea] = useState("");
-  const [City, SetCity] = useState("");
+  const [Age, SetAge] = useState(userdata.age);
+  const [Gender, SetGender] = useState(userdata.gender);
+  const [Bloodgroup, SetBloodgroup] = useState(userdata.bloodGroup);
+  const [Religion, SetReligion] = useState(userdata.personalInfo.religion);
+  const [Kinname, SetKinname] = useState(userdata.personalInfo.relativeName);
+  const [Kinrelation, SetKinrelation] = useState(
+    userdata.personalInfo.relationType
+  );
+  const [Address, SetAddress] = useState(userdata.permanentAddress.address);
+  const [Area, SetArea] = useState(userdata.permanentAddress.address1);
+  const [City, SetCity] = useState(userdata.city);
   const [Months, SetMonths] = useState("");
   const [kinaddress, SetKinadd] = useState("");
   const [kinphno, SetKinpno] = useState("");
@@ -210,15 +215,13 @@ export default function PatientNewvisit({ color }: any) {
   const [State, SetState] = useState("");
   const [attcheddoc, SetDocattach] = useState("");
   const [membertype, SetMembershiptype] = useState("");
-  const [Country, SetCountry] = useState("");
-  const [Lang, SetLang] = useState("");
-  const [docid,SetDocId] = useState("");
-  const [docname,SetDocName] = useState<any>("");
-  const [docspec,SetDocSpec] = useState("");
-  const [docfee,SetDocFee] = useState("");
-  const userdata = JSON.parse(localStorage.getItem("pdetails") || '{}') ;
-  const appuserid = localStorage.getItem("appuserid");
-  
+  const [Country, SetCountry] = useState(userdata.permanentAddress.country);
+  const [Lang, SetLang] = useState(userdata.communication);
+  const [docid, SetDocId] = useState("");
+  const [docname, SetDocName] = useState<any>("");
+  const [docspec, SetDocSpec] = useState("");
+  const [docfee, SetDocFee] = useState("");
+
   const capture = React.useCallback(() => {
     const imageSrc = webcamRef.current.getScreenshot();
     setImage(imageSrc);
@@ -241,9 +244,14 @@ export default function PatientNewvisit({ color }: any) {
     let base64 = await fetch(image);
     let blob = await base64.blob();
     const formData = new FormData();
-    formData.append('file', blob);
+    formData.append("file", blob);
     const photoid = nanoid();
-    const data = { "photoid": photoid, "thumbnailWidth:": 100, "thumbnailHeight": 100, "file": formData };
+    const data = {
+      photoid: photoid,
+      "thumbnailWidth:": 100,
+      thumbnailHeight: 100,
+      file: formData,
+    };
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
     setSrc(result.data.data.blobUrl);
@@ -251,14 +259,18 @@ export default function PatientNewvisit({ color }: any) {
     //alert(result.data.data.blobUrl);
     //alert(result.data.data.thumbnailUrl);
     // console.log(result);
-
   };
   //Code for uploading the selected attachment image file to blob server
   const handleSubmission = async () => {
     const formData = new FormData();
-    formData.append('file', selectedFile);
+    formData.append("file", selectedFile);
     const photoid = nanoid();
-    const data = { "photoid": photoid, "thumbnailWidth:": 65, "thumbnailHeight": 65, "file": formData };
+    const data = {
+      photoid: photoid,
+      "thumbnailWidth:": 65,
+      thumbnailHeight: 65,
+      file: formData,
+    };
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
     //console.log(result);
@@ -267,407 +279,423 @@ export default function PatientNewvisit({ color }: any) {
     // alert(result.data.data.blobUrl);
     //alert(result.data.data.thumbnailUrl);
     // console.log(result);
-
   };
 
   //code for booking current appointment with available doctor (immediate appointment)
   const bookAppointmentImmedt = async () => {
     let data = {
-      "patientInfo": {
-        "patientId": appuserid,
-        "firstName": userdata.firstName,
-        "lastName": userdata.lastName,
-        "dobInEpoch": userdata.dobInEpoch,
-        "gender": userdata.gender,
-        "email": userdata.email
+      patientInfo: {
+        patientId: appuserid,
+        firstName: userdata.firstName,
+        lastName: userdata.lastName,
+        dobInEpoch: userdata.dobInEpoch,
+        gender: userdata.gender,
+        email: userdata.email,
       },
-      "requestedSpeciality": docspec,
-      "bookingType": "IMMEDIATE"
+      requestedSpeciality: docspec,
+      bookingType: "IMMEDIATE",
     };
     const appointmentResult = await directAppointment.newAppointment(data);
     const result = JSON.parse(JSON.stringify(appointmentResult));
-   /// console.log(result);
+    /// console.log(result);
     alert(result.data.message);
 
     // console.log("userdata :"+userdata);
-    let billingObject={   
-      patientId:appuserid,
-      itemList:{
-          itemType:"OP Doctor Appointment Fee",
-          itemTotalPrice:docfee,
-          isPaymentRequired:"true",
-          isRemoved:"false",
-          itemDetails:
-              {
-              itemId:docid,
-              itemName:docname,
-              visitId:"",
-              itemQty:"1",
-              itemPrice:docfee,
-              others:""
-              }        
+    let billingObject = {
+      patientId: appuserid,
+      itemList: {
+        itemType: "OP Doctor Appointment Fee",
+        itemTotalPrice: docfee,
+        isPaymentRequired: "true",
+        isRemoved: "false",
+        itemDetails: {
+          itemId: docid,
+          itemName: docname,
+          visitId: "",
+          itemQty: "1",
+          itemPrice: docfee,
+          others: "",
+        },
       },
-  orderPrice:docfee,
-  orderDate:orderdate,
-  discountAmount:"0",
-  couponDetails:"0",
-      patientDetails:
-      {
-      patientName: userdata.firstName+"."+userdata.lastName,
-      mobileNo: userdata.mobileNumber,
-      emailId: userdata.email,
-      address:userdata.permanentAddress.address + ',' + userdata.permanentAddress.address1 + ',' + userdata.permanentAddress.pincode + ',' + userdata.permanentAddress.country
-  },
-      status:"Open" 
-  }
-           //calling registration fee collection method 
-          const billingres= await OPOrdersInfo.OPDoctorAppImmediateFee(billingObject);
-         // console.log(billingres);        
-         alert("AHLL Order Id : "+billingres.data.ahllOrderId);
+      orderPrice: docfee,
+      orderDate: orderdate,
+      discountAmount: "0",
+      couponDetails: "0",
+      patientDetails: {
+        patientName: userdata.firstName + "." + userdata.lastName,
+        mobileNo: userdata.mobileNumber,
+        emailId: userdata.email,
+        address:
+          userdata.permanentAddress.address +
+          "," +
+          userdata.permanentAddress.address1 +
+          "," +
+          userdata.permanentAddress.pincode +
+          "," +
+          userdata.permanentAddress.country,
+      },
+      status: "Open",
+    };
+    //calling registration fee collection method
+    const billingres = await OPOrdersInfo.OPDoctorAppImmediateFee(
+      billingObject
+    );
+    // console.log(billingres);
+    alert("AHLL Order Id : " + billingres.data.ahllOrderId);
 
     AppointmentsList();
     setbaOpen(false);
   };
-//code for booking current appointment with available doctor (immediate appointment)
-const AppointmentsList = async () => {
-  let data = {
-      "startDate": 1646118912,
-      "patientId": appuserid     
+  //code for booking current appointment with available doctor (immediate appointment)
+  const AppointmentsList = async () => {
+    let data = {
+      startDate: 1646118912,
+      patientId: appuserid,
     };
-  const appointmentListResult = await directAppointment.listAppointments(data);
-  const result =appointmentListResult; //JSON.parse(JSON.stringify(appointmentListResult));
- //console.log(result.data.data);
-  setApplist(result.data.data);
-  //alert(setApplist); 
-};
-
-
-
-//code for getordersbypatient id
-const Ordersbyid = async () => {
-  let data = { 
-    "patientId": appuserid     
+    const appointmentListResult = await directAppointment.listAppointments(
+      data
+    );
+    const result = appointmentListResult; //JSON.parse(JSON.stringify(appointmentListResult));
+    //console.log(result.data.data);
+    setApplist(result.data.data);
+    //alert(setApplist);
   };
-  const ordersResult = await OPOrdersInfo.Getordersbyid(data);
-  const idresult =ordersResult; //JSON.parse(JSON.stringify(appointmentListResult));
- //console.log(idresult.data.ahllOrder);
-  setOrderslist(idresult.data.ahllOrder);  
-};
 
-
-
-const showDoctorDetails = async (doctordtls:any) => {
-  let docdtls=doctordtls.split(",")
-  // alert("id"+docdtls[0]);
-  // alert("name"+docdtls[1]);
-  // alert("spec"+docdtls[2]);
-  // alert("fee"+docdtls[3]);
-  SetDocId(docdtls[0]);
-  SetDocName(docdtls[1]);
-  SetDocSpec(docdtls[2]);
-  SetDocFee(docdtls[3]);
-};
-useEffect(() => {
-  AppointmentsList();
-  Ordersbyid();
-},[]);
- //Update Patient Information code
- const updatePatientinfo = async () => {
-  let object={
-    "appUserId": JSON.parse(appuserid),
-    "appUserInfo": {
-    "name": PTitle+"."+FName+' ' +MName+' '+LName,
-    "firstName": FName,
-    "middleName": MName,
-    "lastName": LName,
-    "email":Emailid,
-    "mobileNumber": Mnumber,
-    "alternativeMobileNumber": Altnumber,
-    "age": Age,
-    "zipcode": Pincode,
-    "city": City,
-    "title": PTitle,
-    "dobInEpoch": Dob,
-    "gender": Gender,
-    "dp": "ii",
-    "centerId": "10",
-    "personalInfo": {
-    "relationType": Kinrelation,
-    "relativeName": Kinname,
-    "mothersMaidenName": "N/A",
-    "religion": Religion
-    },
-    "identificationDetails": {
-    "aadharNumber": "N/A",
-    "addressProof": "N/A"
-    },
-    "personalIdentificationMarks": "N/A",
-    "incomeGroup": "N/A",
-    "citizenship": "N/A",
-    "permanentAddress": {
-    "address": Address,
-    "address1": Area,
-    "pincode": Pincode,
-    "nationality": "N/A",
-    "country": Country
-    },
-    "temporaryAddress": {
-    "address": Address,
-    "address1": Area,
-    "pincode": Pincode,
-    "nationality": "N/A",
-    "country": Country
-    },
-    "isCurrentAddressPermanent": false,
-    "heightInCm": 'N/A',
-    "weightInKg": 'N/A',
-    "bmi": 0,
-    "bloodGroup": Bloodgroup,
-    "communication": Lang,
-    "employment": true,
-    "isPriorityCase": true,
-    "capturePicture": "No"
-    }
+  //code for getordersbypatient id
+  const Ordersbyid = async () => {
+    let data = {
+      patientId: appuserid,
     };
-    
-  
-  console.log(object);
-   const res = await iamService.updateUser(object);
-  // console.log(res);
-  // const result = JSON.parse(JSON.stringify(res.data));
-  // //console.log(result.message);
-  // alert(result.message);
-  Router.push('/registration')
- 
-};
-//console.log(localStorage.getItem('pdetails'));
+    const ordersResult = await OPOrdersInfo.Getordersbyid(data);
+    const idresult = ordersResult; //JSON.parse(JSON.stringify(appointmentListResult));
+    //console.log(idresult.data.ahllOrder);
+    setOrderslist(idresult.data.ahllOrder);
+  };
+
+  const showDoctorDetails = async (doctordtls: any) => {
+    let docdtls = doctordtls.split(",");
+    // alert("id"+docdtls[0]);
+    // alert("name"+docdtls[1]);
+    // alert("spec"+docdtls[2]);
+    // alert("fee"+docdtls[3]);
+    SetDocId(docdtls[0]);
+    SetDocName(docdtls[1]);
+    SetDocSpec(docdtls[2]);
+    SetDocFee(docdtls[3]);
+  };
+  useEffect(() => {
+    AppointmentsList();
+    Ordersbyid();
+  }, []);
+  //Update Patient Information code
+  const updatePatientinfo = async () => {
+    let object = {
+      appUserId: JSON.parse(appuserid),
+      appUserInfo: {
+        name: PTitle + "." + FName + " " + MName + " " + LName,
+        firstName: FName,
+        middleName: MName,
+        lastName: LName,
+        email: Emailid,
+        mobileNumber: Mnumber,
+        alternativeMobileNumber: Altnumber,
+        age: Age,
+        zipcode: Pincode,
+        city: City,
+        title: PTitle,
+        dobInEpoch: Dob,
+        gender: Gender,
+        dp: "ii",
+        centerId: "10",
+        personalInfo: {
+          relationType: Kinrelation,
+          relativeName: Kinname,
+          mothersMaidenName: "N/A",
+          religion: Religion,
+        },
+        identificationDetails: {
+          aadharNumber: "N/A",
+          addressProof: "N/A",
+        },
+        personalIdentificationMarks: "N/A",
+        incomeGroup: "N/A",
+        citizenship: "N/A",
+        permanentAddress: {
+          address: Address,
+          address1: Area,
+          pincode: Pincode,
+          nationality: "N/A",
+          country: Country,
+        },
+        temporaryAddress: {
+          address: Address,
+          address1: Area,
+          pincode: Pincode,
+          nationality: "N/A",
+          country: Country,
+        },
+        isCurrentAddressPermanent: false,
+        heightInCm: "N/A",
+        weightInKg: "N/A",
+        bmi: 0,
+        bloodGroup: Bloodgroup,
+        communication: Lang,
+        employment: true,
+        isPriorityCase: true,
+        capturePicture: "No",
+      },
+    };
+
+    console.log(object);
+    const res = await iamService.updateUser(object);
+    // console.log(res);
+    const result = JSON.parse(JSON.stringify(res.data));
+    // //console.log(result.message);
+    alert(result.message);
+    Router.push("/registration");
+  };
+  //console.log(localStorage.getItem('pdetails'));
   return (
     <>
       <div className="bg-gray-100 h-full">
         <div className="mx-auto py-12 sm:px-6 lg:px-8 h-full">
           <div className="bg-white px-4 py-4 shadow rounded-lg mb-4">
             <div className="flex place-items-end">
-
               <a onClick={() => setOpen(true)} className="mr-6">
                 Edit Patient Details
               </a>
               <a onClick={() => csetOpen(true)}>Edit Communication Settings</a>
             </div>
           </div>
-          <h1 className="text-lg font-medium text-gray-900 mb-3">Patient Information</h1>
-                <div className="mb-4 rounded-lg bg-gray-200 overflow-hidden divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-3 sm:gap-px">
-                <div className="relative group bg-white p-6">                           
-                  <h3 className="mr-6 text-small mb-2"><span className="text-cyan-600 text-md font-medium">Name :</span> {userdata?.name} </h3>
-                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Date of Birth :</span> {userdata?.dobInEpoch}</h3>
-                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Age : </span>{userdata?.age} Years</h3>
-                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Gender : </span>{userdata?.gender}</h3>
-                  </div>
-                  <div className="relative group bg-white p-6">
-                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Mobile No :</span> {userdata?.mobileNumber}</h3>
-                  <h3 className="mr-6 text-medium mb-2"><span className="text-cyan-600 text-md font-medium">Address :</span> {userdata?.permanentAddress?.address + ',' + userdata?.permanentAddress?.address1 + ',' + userdata?.permanentAddress?.pincode + ',' + userdata?.permanentAddress?.country}</h3>
-                  <h3 className="mr-6 text-medium"><span className="text-cyan-600 text-md font-medium">Nationality : </span>{userdata?.permanentAddress?.nationality}</h3>
-                  </div>                  
-                  <div className="relative group bg-white p-6">
-                  <div className="text-center">
-<div className="mb-3">  <img
-  className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 m-auto"
-  src={changesrc}
-  alt=""
-/></div>
-<button
-  type="button"
-  onClick={() => setPicture(true)}
-  className="mt-3 inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
->
-  Take Picture
-</button>
-
-</div>
-
-
-                  </div>
-
-
-            </div>
-
-          <div className="mb-3 rounded-lg bg-gray-200 overflow-hidden divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px">
-            
+          <h1 className="text-lg font-medium text-gray-900 mb-3">
+            Patient Information
+          </h1>
+          <div className="mb-4 rounded-lg bg-gray-200 overflow-hidden divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-3 sm:gap-px">
             <div className="relative group bg-white p-6">
-             
-               
-              <h1 className="text-lg font-medium text-gray-900 mb-4">Order's Information (Total Order's : {Orderslist.length})</h1>
-
-             
-
-<div className="overflow-x-auto">    
-
-<table className="min-w-full divide-y divide-gray-200">
-<thead className="bg-gray-50">
-<tr>
-<th
-  scope="col"
-  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
->
-  Sno
-</th>
-<th
-  scope="col"
-  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
->
-Order ID
-</th>
-<th
-  scope="col"
-  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
->
-Order Date / Time
-</th>
-<th
-  scope="col"
-  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
->
-Description
-</th>
-<th
-  scope="col"
-  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
->
-Amount
-</th>
-</tr>
-</thead>
-<tbody>
-                {Orderslist.map((item: any,idx:any) => (
-                  <tr  key={idx}>
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {idx+1}
-                     
-                    </td>
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item?.orderId}
-                    </td>
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item?.orderDate}
-                    </td>
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item?.itemList.itemDetails.itemName}
-                    </td>
-                   
-                  
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item?.itemList.itemDetails.itemPrice}
-                    </td>
-                   
-                   
-                   
-                  </tr>
-                ))}
-              </tbody>
-</table>
-
-</div>
-
-
-
+              <h3 className="mr-6 text-small mb-2">
+                <span className="text-cyan-600 text-md font-medium">
+                  Name :
+                </span>{" "}
+                {userdata?.name}{" "}
+              </h3>
+              <h3 className="mr-6 text-medium mb-2">
+                <span className="text-cyan-600 text-md font-medium">
+                  Date of Birth :
+                </span>{" "}
+                {userdata?.dobInEpoch}
+              </h3>
+              <h3 className="mr-6 text-medium mb-2">
+                <span className="text-cyan-600 text-md font-medium">
+                  Age :{" "}
+                </span>
+                {userdata?.age} Years
+              </h3>
+              <h3 className="mr-6 text-medium mb-2">
+                <span className="text-cyan-600 text-md font-medium">
+                  Gender :{" "}
+                </span>
+                {userdata?.gender}
+              </h3>
             </div>
-
-
-            
             <div className="relative group bg-white p-6">
-              <h1 className="text-lg font-medium text-gray-900">Appointments Information (Total Appointments : {List.length})</h1>
-              <button
-                    type="button"
-                    onClick={() => setbaOpen(true)}
-                    className="mt-3 mb-4 inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                  >
-                    Book Appointment (Immediate)
-                  </button>
-
-              <div className="overflow-x-auto" style={{maxHeight: "300px"}}>    
-
-                  <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Sno
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Appointment Type
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Name
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Speciality
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Status
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Reason
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {List.map((item: any,idx:any) => (
-                  <tr  key={idx}>
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {idx+1}
-                     
-                    </td>
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item?.bookingType}
-                    </td>
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item?.patientInfo?.firstName+' '+item?.patientInfo?.lastName}
-                    </td>
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item?.requestedSpeciality}
-                    </td>
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item?.status}
-                    </td>
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {item?.declineInfo?.reason}
-                    </td>
-                   
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-
-           </div>
-
-
-
-
+              <h3 className="mr-6 text-medium mb-2">
+                <span className="text-cyan-600 text-md font-medium">
+                  Mobile No :
+                </span>{" "}
+                {userdata?.mobileNumber}
+              </h3>
+              <h3 className="mr-6 text-medium mb-2">
+                <span className="text-cyan-600 text-md font-medium">
+                  Address :
+                </span>{" "}
+                {userdata?.permanentAddress?.address +
+                  "," +
+                  userdata?.permanentAddress?.address1 +
+                  "," +
+                  userdata?.permanentAddress?.pincode +
+                  "," +
+                  userdata?.permanentAddress?.country}
+              </h3>
+              <h3 className="mr-6 text-medium">
+                <span className="text-cyan-600 text-md font-medium">
+                  Nationality :{" "}
+                </span>
+                {userdata?.permanentAddress?.nationality}
+              </h3>
+            </div>
+            <div className="relative group bg-white p-6">
+              <div className="text-center">
+                <div className="mb-3">
+                  {" "}
+                  <img
+                    className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 m-auto"
+                    src={changesrc}
+                    alt=""
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPicture(true)}
+                  className="mt-3 inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
+                  Take Picture
+                </button>
               </div>
-
-
+            </div>
           </div>
 
+          <div className="mb-3 rounded-lg bg-gray-200 overflow-hidden divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px">
+            <div className="relative group bg-white p-6">
+              <h1 className="text-lg font-medium text-gray-900 mb-4">
+                Order's Information (Total Order's : {Orderslist.length})
+              </h1>
 
+              <div className="overflow-x-auto">
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Sno
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Order ID
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Order Date / Time
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Description
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Amount
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {Orderslist.map((item: any, idx: any) => (
+                      <tr key={idx}>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {idx + 1}
+                        </td>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {item?.orderId}
+                        </td>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {item?.orderDate}
+                        </td>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {item?.itemList.itemDetails.itemName}
+                        </td>
 
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {item?.itemList.itemDetails.itemPrice}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
 
+            <div className="relative group bg-white p-6">
+              <h1 className="text-lg font-medium text-gray-900">
+                Appointments Information (Total Appointments : {List.length})
+              </h1>
+              <button
+                type="button"
+                onClick={() => setbaOpen(true)}
+                className="mt-3 mb-4 inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              >
+                Book Appointment (Immediate)
+              </button>
 
+              <div className="overflow-x-auto" style={{ maxHeight: "300px" }}>
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Sno
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Appointment Type
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Name
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Speciality
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Status
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Reason
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {List.map((item: any, idx: any) => (
+                      <tr key={idx}>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {idx + 1}
+                        </td>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {item?.bookingType}
+                        </td>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {item?.patientInfo?.firstName +
+                            " " +
+                            item?.patientInfo?.lastName}
+                        </td>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {item?.requestedSpeciality}
+                        </td>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {item?.status}
+                        </td>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {item?.declineInfo?.reason}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
       <Transition.Root show={open} as={Fragment}>
@@ -1302,7 +1330,7 @@ Amount
                   >
                     Cancel
                   </button>
-                    {/* edit process               */}
+                  {/* edit process               */}
                   <button
                     type="button"
                     onClick={updatePatientinfo}
@@ -1596,7 +1624,6 @@ Amount
                                     </button>
                                   </div>
 
-
                                   <div className="mt-5 sm:mt-6 flex">
                                     <button
                                       type="button"
@@ -1608,18 +1635,11 @@ Amount
                                     <button
                                       type="button"
                                       className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                                      onClick={handlePicture} >
+                                      onClick={handlePicture}
+                                    >
                                       Upload
                                     </button>
-
-
                                   </div>
-
-
-
-
-
-
                                 </div>
                                 {/* tab1 */}
                                 <div
@@ -1628,7 +1648,6 @@ Amount
                                 >
                                   <input type="file" onChange={changeHandler} />
 
-
                                   <div className="mt-5 sm:mt-6 flex">
                                     <button
                                       type="button"
@@ -1641,16 +1660,11 @@ Amount
                                     <button
                                       type="button"
                                       className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                                      onClick={handleSubmission} >
+                                      onClick={handleSubmission}
+                                    >
                                       Upload
                                     </button>
-
-
-
                                   </div>
-
-
-
                                 </div>
                               </div>
                             </div>
@@ -1660,189 +1674,178 @@ Amount
                     </div>
                   </div>
                 </div>
-
               </div>
             </Transition.Child>
           </div>
         </Dialog>
       </Transition.Root>
 
-
       <Transition.Root show={baopen} as={Fragment}>
-      <Dialog as="div" className="fixed z-10 inset-0 overflow-y-auto"  onClose={setbaOpen}>
-        <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-          <Transition.Child
-            as={Fragment}
-            enter="ease-out duration-300"
-            enterFrom="opacity-0"
-            enterTo="opacity-100"
-            leave="ease-in duration-200"
-            leaveFrom="opacity-100"
-            leaveTo="opacity-0"
-          >
-            <Dialog.Overlay className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
-          </Transition.Child>
-
-          {/* This element is to trick the browser into centering the modal contents. */}
-          <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">
-            &#8203;
-          </span>
-          <Transition.Child
-            as={Fragment}
-            enter="ease-out duration-300"
-            enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-            enterTo="opacity-100 translate-y-0 sm:scale-100"
-            leave="ease-in duration-200"
-            leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-            leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-          >
-            <div className="relative inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle max-w-5xl sm:p-6">
-              <div>
-              
-                <div className="mt-3 sm:mt-5">
-                  <Dialog.Title as="h3" className="text-lg leading-6 font-medium text-gray-900">
-                   Appointment Booking
-                  </Dialog.Title>
-
-
-
-                  <div className="mt-2">
-                  <div className="grid grid-cols-12 gap-6 mb-3">
-
-
-                <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-				  <label     
-            className="block text-sm font-medium text-gray-700"
+        <Dialog
+          as="div"
+          className="fixed z-10 inset-0 overflow-y-auto"
+          onClose={setbaOpen}
         >
-           Name : {userdata?.name}
-        </label>
-				</div>
-        <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-				  <label     
-            className="block text-sm font-medium text-gray-700"
-        >
-           Gender : {userdata?.gender}
-        </label>
-				</div>
-        <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-				  <label     
-            className="block text-sm font-medium text-gray-700"
-        >
-           Mobile No : {userdata?.mobileNumber}
-        </label>
-				</div>
-				
-				</div>
-				
-				</div>
+          <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <Transition.Child
+              as={Fragment}
+              enter="ease-out duration-300"
+              enterFrom="opacity-0"
+              enterTo="opacity-100"
+              leave="ease-in duration-200"
+              leaveFrom="opacity-100"
+              leaveTo="opacity-0"
+            >
+              <Dialog.Overlay className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+            </Transition.Child>
 
+            {/* This element is to trick the browser into centering the modal contents. */}
+            <span
+              className="hidden sm:inline-block sm:align-middle sm:h-screen"
+              aria-hidden="true"
+            >
+              &#8203;
+            </span>
+            <Transition.Child
+              as={Fragment}
+              enter="ease-out duration-300"
+              enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+              enterTo="opacity-100 translate-y-0 sm:scale-100"
+              leave="ease-in duration-200"
+              leaveFrom="opacity-100 translate-y-0 sm:scale-100"
+              leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+            >
+              <div className="relative inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle max-w-5xl sm:p-6">
+                <div>
+                  <div className="mt-3 sm:mt-5">
+                    <Dialog.Title
+                      as="h3"
+                      className="text-lg leading-6 font-medium text-gray-900"
+                    >
+                      Appointment Booking
+                    </Dialog.Title>
 
+                    <div className="mt-2">
+                      <div className="grid grid-cols-12 gap-6 mb-3">
+                        <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                          <label className="block text-sm font-medium text-gray-700">
+                            Name : {userdata?.name}
+                          </label>
+                        </div>
+                        <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                          <label className="block text-sm font-medium text-gray-700">
+                            Gender : {userdata?.gender}
+                          </label>
+                        </div>
+                        <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                          <label className="block text-sm font-medium text-gray-700">
+                            Mobile No : {userdata?.mobileNumber}
+                          </label>
+                        </div>
+                      </div>
+                    </div>
 
+                    <div className="mt-2">
+                      <div className="grid grid-cols-12 gap-6 mb-3">
+                        <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                          <label
+                            htmlFor="Gender"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Doctor Name
+                          </label>
+                          <select
+                            id="doctitle"
+                            name="doctitle"
+                            autoComplete="doctitle"
+                            //value={Gender}
 
-                  <div className="mt-2">
-                  <div className="grid grid-cols-12 gap-6 mb-3">
+                            onChange={(e) => showDoctorDetails(e.target.value)}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            required
+                          >
+                            <option value="">Select</option>
+                            {Doctors.map((item: any, idx: any) => (
+                              <option
+                                value={
+                                  item?.id +
+                                  "," +
+                                  item?.Doctorname +
+                                  "," +
+                                  item?.Specialization +
+                                  "," +
+                                  item?.Consultationfee
+                                }
+                              >
+                                {item?.Doctorname}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
 
+                        <div className="col-span-12 sm:col-span-6 lg:col-span-4">
+                          <label
+                            htmlFor="Full Name"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Specialization
+                          </label>
+                          <input
+                            type="text"
+                            name="specialization"
+                            id="specialization"
+                            // value={FName}
+                            autoComplete="address-level1"
+                            value={docspec}
+                            onChange={(e) => SetDocSpec(e.target.value)}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            required
+                          />
+                        </div>
 
-<div className="col-span-6 sm:col-span-3 lg:col-span-4">
-        <label
-            htmlFor="Gender"
-            className="block text-sm font-medium text-gray-700"
-        >
-           Doctor Name
-        </label>
-        <select
-            id="doctitle"
-            name="doctitle"
-            autoComplete="doctitle"
-            //value={Gender}
-           
-            onChange={(e) => showDoctorDetails(e.target.value)}
-            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-            required
-        >
-          <option value="">Select</option>  
-          {Doctors.map((item: any,idx:any) => (    
-                                                           <option value={item?.id+","+item?.Doctorname+","+item?.Specialization+","+item?.Consultationfee}>{item?.Doctorname}</option>      
-                                                     ))}
-         
-        </select>
-    </div>
-
-
-    <div className="col-span-12 sm:col-span-6 lg:col-span-4">
-                                                <label
-                                                    htmlFor="Full Name"
-                                                    className="block text-sm font-medium text-gray-700"
-                                                >
-                                                   Specialization
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    name="specialization"
-                                                    id="specialization"
-                                                    // value={FName}
-                                                    autoComplete="address-level1"
-                                                    value={docspec}
-                                                    onChange={(e) => SetDocSpec(e.target.value)}
-                                                    className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                                                    required
-                                                />
-                                            </div>
-
-                                            <div className="col-span-12 sm:col-span-6 lg:col-span-4">
-                                                <label
-                                                    htmlFor="Full Name"
-                                                    className="block text-sm font-medium text-gray-700"
-                                                >
-                                                  Consultation fee
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    name="fee"
-                                                    id="fee"
-                                                    value={docfee}
-                                                    autoComplete="address-level1"
-                                                    onChange={(e) => SetDocFee(e.target.value)}
-                                                    className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                                                    required
-                                                />
-                                            </div>
-
-
-
-
-
-
+                        <div className="col-span-12 sm:col-span-6 lg:col-span-4">
+                          <label
+                            htmlFor="Full Name"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Consultation fee
+                          </label>
+                          <input
+                            type="text"
+                            name="fee"
+                            id="fee"
+                            value={docfee}
+                            autoComplete="address-level1"
+                            onChange={(e) => SetDocFee(e.target.value)}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            required
+                          />
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
+                <div className="mt-5 sm:mt-6 sm:grid sm:grid-cols-2 sm:gap-3 sm:grid-flow-row-dense">
+                  <button
+                    type="button"
+                    className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:col-start-1 sm:text-sm"
+                    onClick={() => setbaOpen(false)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:col-start-2 sm:text-sm"
+                    onClick={() => bookAppointmentImmedt()}
+                  >
+                    Save
+                  </button>
+                </div>
               </div>
-              <div className="mt-5 sm:mt-6 sm:grid sm:grid-cols-2 sm:gap-3 sm:grid-flow-row-dense">
-			  
-			   <button
-                  type="button"
-                  className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:col-start-1 sm:text-sm"
-                  onClick={() => setbaOpen(false)}
-               
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:col-start-2 sm:text-sm"
-                  onClick={() => bookAppointmentImmedt()}
-                >
-                  Save
-                </button>
-               
-              </div>
-            </div>
-          </Transition.Child>
-        </div>
-      </Dialog>
-    </Transition.Root>
+            </Transition.Child>
+          </div>
+        </Dialog>
+      </Transition.Root>
     </>
   );
 }
-
-
