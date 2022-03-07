@@ -390,7 +390,7 @@ export default function PatientNewvisit({ color }: any) {
   //Update Patient Information code
   const updatePatientinfo = async () => {
     let object = {
-      appUserId: JSON.parse(appuserid),
+      appUserId: JSON.parse(appuserid || "{}"),
       appUserInfo: {
         name: PTitle + "." + FName + " " + MName + " " + LName,
         firstName: FName,
