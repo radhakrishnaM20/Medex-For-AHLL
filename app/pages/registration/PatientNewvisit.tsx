@@ -578,8 +578,6 @@ export default function PatientNewvisit({ color }: any) {
         </div>
 
 
-
-
           <div className="mb-3 rounded-lg bg-gray-200 overflow-hidden divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px">
             <div className="relative group bg-white p-6">
               <h1 className="text-lg font-medium text-gray-900 mb-4">
