@@ -6,7 +6,7 @@ import "react-datepicker/dist/react-datepicker.css";
 interface Props {
   disablePost?: boolean;
 }
-const BillingDetails = ({ disablePost, billingData }: any) => {
+const BillingDetails = ({ disablePost, billingData, ApiData }: any) => {
   const openDate = new Date();
   const finaliseDate = new Date();
 
@@ -44,7 +44,7 @@ const BillingDetails = ({ disablePost, billingData }: any) => {
                     autoComplete="country-name"
                     className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500  shadow-sm sm:max-w-sm sm:text-sm border-gray-300 rounded-md"
                   >
-                    <option>open</option>
+                    <option>{ApiData.status}</option>
                     <option>Closed</option>
                   </select>
                 </div>
