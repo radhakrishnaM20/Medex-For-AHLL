@@ -1,5 +1,6 @@
 import "../styles/globals.css";
 import "tailwindcss/tailwind.css";
+import "../styles/Regstration.css";
 import type { AppProps } from "next/app";
 // import {UserProvider} from "@auth0/nextjs-auth0";
 import { Auth0Provider } from "@auth0/auth0-react";
@@ -11,6 +12,7 @@ import axios from 'axios';
 import { store } from '../redux/store'
 import { Provider } from 'react-redux'
 import configService from "../config";
+
 
 // @ts-ignore
 NProgress.configure({ showSpinner: process.env.SHOW_PROGRESS_BAR });

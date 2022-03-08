@@ -22,7 +22,7 @@ class IAM {
         return axios({
             method: HTTP_METHODS.POST,
             url: `${this.iamConfig.url}/${this.iamConfig.path.users.addUser}`,
-            data
+            data          
         });
     }
 

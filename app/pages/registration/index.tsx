@@ -1,4 +1,5 @@
 import { useRouter } from "next/router";
+import SearchPatient from "./SearchPatient";
 
 const people = [
   {
@@ -25,33 +26,32 @@ function ListPage() {
   const router = useRouter();
 
   const addregistration = async () => {
-    router.push("registration/add");
-    +0;
+    router.push("/registration/SearchPatient");
   };
 
   return (
-    <div className="flex flex-col">
-      <div className="md:flex md:items-center md:justify-between">
-        <div className="flex-1 min-w-0">
-          <h2 className="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">
-            Customers
-          </h2>
-        </div>
-        <div className="mt-4 flex md:mt-0 md:ml-4">
-          <button
-            type="button"
-            onClick={addregistration}
-            className="bg-indigo-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 shadow-lg shadow-indigo-500/50"
-          >
-            Add Registration
-          </button>
-        </div>
-      </div>
 
-      <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-        <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
-          <div className="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
-            <table className="min-w-full divide-y divide-gray-200">
+<>
+
+
+       <div>
+
+       <SearchPatient />
+
+       </div>
+     
+     
+
+    {/* <div className="bg-gray-100 h-full">
+    <div className="mx-auto py-12 sm:px-6 lg:px-8 h-full">
+      <div className="mx-auto h-full">
+      <h2 className="text-lg font-bold leading-7 text-gray-900 mb-3">
+            Patients Details
+          </h2>
+        <div className="bg-white px-4 py-4 shadow rounded-lg mb-4">
+        
+       
+        <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
                   <th
@@ -134,12 +134,23 @@ function ListPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+
+
+        
         </div>
-      </div>
-    </div>
+        
+        </div>
+        
+        </div>
+        
+        </div>
+ */}
+
+
+
+  
+    </>
   );
 }
 
 export default ListPage;
-
