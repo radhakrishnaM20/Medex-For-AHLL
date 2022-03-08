@@ -468,10 +468,6 @@ export default function PatientNewvisit({ color }: any) {
             </div>
           </div>
 
-
-
-
-
           <h1 className="text-lg font-medium text-gray-900 mb-3">
             Patient Information
           </h1>
@@ -549,34 +545,43 @@ export default function PatientNewvisit({ color }: any) {
             </div>
           </div>
 
-
           <div className="mt-6 grid grid-cols-2 gap-0.5 md:grid-cols-5 mb-4">
-        
-          <div className="col-span-1 flex justify-center py-8 px-8 bg-indigo-200 bg-opacity-25">
-            <img className="max-h-12" src="https://tailwindui.com/img/logos/mirage-logo-gray-400.svg" alt="Mirage" />
+            <div className="col-span-1 flex justify-center py-8 px-8 bg-indigo-200 bg-opacity-25">
+              <img
+                className="max-h-12"
+                src="https://tailwindui.com/img/logos/mirage-logo-gray-400.svg"
+                alt="Mirage"
+              />
+            </div>
+            <div className="col-span-1 flex justify-center py-8 px-8 bg-indigo-200 bg-opacity-25">
+              <img
+                className="max-h-12"
+                src="https://tailwindui.com/img/logos/tuple-logo-gray-400.svg"
+                alt="Tuple"
+              />
+            </div>
+            <div className="col-span-1 flex justify-center py-8 px-8 bg-indigo-200 bg-opacity-25">
+              <img
+                className="max-h-12"
+                src="https://tailwindui.com/img/logos/laravel-logo-gray-400.svg"
+                alt="Laravel"
+              />
+            </div>
+            <div className="col-span-1 flex justify-center py-8 px-8 bg-indigo-200 bg-opacity-25">
+              <img
+                className="max-h-12"
+                src="https://tailwindui.com/img/logos/statickit-logo-gray-400.svg"
+                alt="StaticKit"
+              />
+            </div>
+            <div className="col-span-1 flex justify-center py-8 px-8 bg-indigo-200 bg-opacity-25">
+              <img
+                className="max-h-12"
+                src="https://tailwindui.com/img/logos/statamic-logo-gray-400.svg"
+                alt="Statamic"
+              />
+            </div>
           </div>
-          <div className="col-span-1 flex justify-center py-8 px-8 bg-indigo-200 bg-opacity-25">
-            <img className="max-h-12" src="https://tailwindui.com/img/logos/tuple-logo-gray-400.svg" alt="Tuple" />
-          </div>
-          <div className="col-span-1 flex justify-center py-8 px-8 bg-indigo-200 bg-opacity-25">
-            <img className="max-h-12" src="https://tailwindui.com/img/logos/laravel-logo-gray-400.svg" alt="Laravel" />
-          </div>
-          <div className="col-span-1 flex justify-center py-8 px-8 bg-indigo-200 bg-opacity-25">
-            <img
-              className="max-h-12"
-              src="https://tailwindui.com/img/logos/statickit-logo-gray-400.svg"
-              alt="StaticKit"
-            />
-          </div>
-          <div className="col-span-1 flex justify-center py-8 px-8 bg-indigo-200 bg-opacity-25">
-            <img
-              className="max-h-12"
-              src="https://tailwindui.com/img/logos/statamic-logo-gray-400.svg"
-              alt="Statamic"
-            />
-          </div>
-        </div>
-
 
           <div className="mb-3 rounded-lg bg-gray-200 overflow-hidden divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px">
             <div className="relative group bg-white p-6">
@@ -626,7 +631,15 @@ export default function PatientNewvisit({ color }: any) {
                         <td className="px-6 py-4 text-sm font-medium text-gray-900">
                           {idx + 1}
                         </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                        <td
+                          className="px-6 py-4 text-sm font-medium text-gray-900 cursor-pointer"
+                          onClick={() => {
+                            Router.push({
+                              pathname: "/billing/viewBills",
+                              query: { orderId: item?.orderId },
+                            });
+                          }}
+                        >
                           {item?.orderId}
                         </td>
                         <td className="px-6 py-4 text-sm font-medium text-gray-900">

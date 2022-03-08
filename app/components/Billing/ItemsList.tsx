@@ -188,7 +188,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                 <tbody className="bg-white divide-y divide-gray-200">
                   {data.map((item) => {
                     return (
-                      <tr>
+                      <tr key={item.orderId}>
                         <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                           <input
                             type="checkbox"

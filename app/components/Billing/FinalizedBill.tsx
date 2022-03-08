@@ -124,7 +124,7 @@ function FinalizedBill() {
                           <td
                             onClick={() => {
                               Router.push({
-                                pathname: "/billing/editbills",
+                                pathname: "/billing/viewBills",
                                 query: { orderId: contest?.orderId },
                               });
                             }}
