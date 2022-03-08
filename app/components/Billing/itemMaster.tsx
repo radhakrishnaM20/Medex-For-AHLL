@@ -56,7 +56,7 @@ const ItemMaster = () => {
                                 className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                                 {...register("serviceType")}
                             >
-                                <option value=''>select one</option>
+                                <option value=''>Select One</option>
                                 <option>United States</option>
                                 <option>Canada</option>
                                 <option>Mexico</option>
@@ -67,21 +67,23 @@ const ItemMaster = () => {
                             </p>
                         </div>
                         <div>
-                            <label htmlFor="price" className="block text-sm font-medium text-gray-700">
+                            <label htmlFor="serviceType" className="block text-sm font-medium text-gray-700">
                                 Item Details
                             </label>
-                            <div className="mt-1">
-                                <input
-                                    type="text"
-                                    {...register("itemDetails")}
-                                    id="itemDetails"
-                                    className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                                />
-                                <p className="text-red-500">
-                                    {errors.itemDetails?.message &&
-                                        "Enter Item Details "}
-                                </p>
-                            </div>
+                            <select
+                                id="serviceitemDetailsType"
+                                className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                                {...register("itemDetails")}
+                            >
+                                <option value=''>Select One</option>
+                                <option>United States</option>
+                                <option>Canada</option>
+                                <option>Mexico</option>
+                            </select>
+                            <p className="text-red-500">
+                                {errors.itemDetails?.message &&
+                                    "please slect Item Details "}
+                            </p>
                         </div>
                         <div>
                             <label htmlFor="price" className="block text-sm font-medium text-gray-700">

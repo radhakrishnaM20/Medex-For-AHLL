@@ -50,6 +50,16 @@ const navigation = [
     ],
   },
   { name: "Orders", href: "/orders", icon: ClockIcon, current: false },
+  {
+    name: "Item Master",
+    href: "/",
+    icon: ClockIcon,
+    current: false,
+    children: [
+      { name: "ItemMaster", href: "/itemmaster" },
+
+    ],
+  },
 ];
 const teams = [
   { name: "Engineering", href: "#", bgColorClass: "bg-indigo-500" },
