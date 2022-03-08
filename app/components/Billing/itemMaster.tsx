@@ -1,7 +1,31 @@
+import Link from "next/link";
 import { Fragment } from "react";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
 
+
+
+const schema = yup.object().shape({
+    serviceType: yup.string().required(),
+    itemDetails: yup.string().required(),
+    itemCode: yup.string().required(),
+    location: yup.string().required(),
+    price: yup.string().required()
+});
 
 const ItemMaster = () => {
+
+    const { register, handleSubmit, formState: { errors, isDirty, isValid } } = useForm({
+        resolver: yupResolver(schema),
+        mode: "onChange"
+    });
+
+    const onFormSubmit = (content: any) => {
+        content.preventDefault();
+        console.log("hello");
+    }
+
     return <Fragment>
         <div className="min-h-full flex flex-col justify-center py-12 sm:px-6 lg:px-8">
             <div className="sm:mx-auto sm:w-full sm:max-w-md">
@@ -21,35 +45,45 @@ const ItemMaster = () => {
 
             <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
                 <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
-                    <form className="space-y-6" action="#" method="POST">
-                   
+                    <form className="space-y-6" onSubmit={handleSubmit(onFormSubmit)}>
+
                         <div>
-                            <label htmlFor="location" className="block text-sm font-medium text-gray-700">
+                            <label htmlFor="serviceType" className="block text-sm font-medium text-gray-700">
                                 Service Type
                             </label>
                             <select
-                                id="location"
-                                name="location"
+                                id="serviceType"
                                 className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                                defaultValue="Canada"
+                                {...register("serviceType")}
                             >
+                                <option value=''>Select One</option>
                                 <option>United States</option>
                                 <option>Canada</option>
                                 <option>Mexico</option>
                             </select>
+                            <p className="text-red-500">
+                                {errors.serviceType?.message &&
+                                    "please Select service Type"}
+                            </p>
                         </div>
                         <div>
-                            <label htmlFor="price" className="block text-sm font-medium text-gray-700">
+                            <label htmlFor="serviceType" className="block text-sm font-medium text-gray-700">
                                 Item Details
                             </label>
-                            <div className="mt-1">
-                                <input
-                                    type="text"
-                                    name="itemDetails"
-                                    id="itemDetails"
-                                    className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                                />
-                            </div>
+                            <select
+                                id="serviceitemDetailsType"
+                                className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                                {...register("itemDetails")}
+                            >
+                                <option value=''>Select One</option>
+                                <option>United States</option>
+                                <option>Canada</option>
+                                <option>Mexico</option>
+                            </select>
+                            <p className="text-red-500">
+                                {errors.itemDetails?.message &&
+                                    "please slect Item Details "}
+                            </p>
                         </div>
                         <div>
                             <label htmlFor="price" className="block text-sm font-medium text-gray-700">
@@ -58,10 +92,14 @@ const ItemMaster = () => {
                             <div className="mt-1">
                                 <input
                                     type="text"
-                                    name="itemDetails"
-                                    id="itemDetails"
+                                    {...register("itemCode")}
+                                    id="itemCode"
                                     className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                                 />
+                                <p className="text-red-500">
+                                    {errors.itemDetails?.message &&
+                                        "Enter Item Code "}
+                                </p>
                             </div>
                         </div>
                         <div>
@@ -70,14 +108,19 @@ const ItemMaster = () => {
                             </label>
                             <select
                                 id="location"
-                                name="location"
+                                {...register("location")}
                                 className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                                defaultValue="Canada"
+                                
                             >
+                                <option value=''>Select One</option>
                                 <option>United States</option>
                                 <option>Canada</option>
                                 <option>Mexico</option>
                             </select>
+                            <p className="text-red-500">
+                                    {errors.location?.message &&
+                                        "Select Location"}
+                                </p>
                         </div>
 
                         <div>
@@ -87,10 +130,14 @@ const ItemMaster = () => {
                             <div className="mt-1">
                                 <input
                                     type="number"
-                                    name="price"
+                                    {...register("price")}
                                     id="price"
                                     className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                                 />
+                                <p className="text-red-500">
+                                    {errors.price?.message &&
+                                        "Enter Price"}
+                                </p>
                             </div>
                         </div>
 
@@ -106,20 +153,21 @@ const ItemMaster = () => {
                                     Active
                                 </label>
                             </div>
-
-                            {/* <div className="text-sm">
-                                <a href="#" className="font-medium text-indigo-600 hover:text-indigo-500">
-                                    Forgot your password?
-                                </a>
-                            </div> */}
                         </div>
 
                         <div>
+                            {/* <Link href={'/billing/AllComponentViewPage'}> 
+                            <a href=""  type="submit"
+                                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                            >
+                                                                Add Item
+                                </a>
+                            </Link> */}
                             <button
                                 type="submit"
                                 className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             >
-                                Sign in
+                                Add Item
                             </button>
                         </div>
                     </form>
