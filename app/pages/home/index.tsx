@@ -6,6 +6,11 @@ import { useAppSelector } from '../../redux/hooks';
 import styles from '../../styles/Home.module.css';
 import Carousel from "react-multi-carousel";
 import "react-multi-carousel/lib/styles.css";
+import Bookappointment from '../registration/Bookappointment';
+import Pharmacy from '../registration/Pharmacy';
+import Healthpackages from '../registration/Healthpackages';
+import Radiology from '../registration/Radiology';
+import Pathology from '../registration/Pathology';
 const Home: NextPage = () => {
 const userInHomeComponent = useAppSelector(state => state.loggedInUserInfo)
 
@@ -157,7 +162,7 @@ return (
    <Carousel responsive={responsive} autoPlay={false} className="shadow">
       <div className='flex justify-center py-8 bg-indigo-200 bg-opacity-25'>
         <a href="#" onClick={() => toggleVisibility('Menu1')}>
-         <div className="flex items-center text-sm font-medium text-teal-500">
+         <div className="flex items-center text-sm font-medium text-gray-500">
             <img src="images/appointment.png" className='w-9 h-9 mr-3' />
             <h4 className='text-xl'>Book Appointment</h4>
          </div>
@@ -165,7 +170,7 @@ return (
       </div>
       <div className='flex justify-center py-8 bg-indigo-200 bg-opacity-25'>
       <a href="#" onClick={() => toggleVisibility('Menu2')}>
-         <div className="flex items-center text-sm font-medium text-red-600">
+         <div className="flex items-center text-sm font-medium text-gray-500">
             <img src="images/pharmacy.png" className='w-9 h-9 mr-3' />
             <h4 className='text-xl'>Pharmacy</h4>
          </div>
@@ -173,7 +178,7 @@ return (
       </div>
       <div className='flex justify-center py-8 bg-indigo-200 bg-opacity-25'>
       <a href="#" onClick={() => toggleVisibility('Menu3')}>
-         <div className="flex items-center text-sm font-medium text-orange-500">
+         <div className="flex items-center text-sm font-medium text-gray-500">
             <img src="images/pathology.png" className='w-9 h-9 mr-3' />
             <h4 className='text-xl'>Pathology</h4>
          </div>
@@ -181,7 +186,7 @@ return (
       </div>
       <div className='flex justify-center py-8 bg-indigo-200 bg-opacity-25'>
       <a href="#" onClick={() => toggleVisibility('Menu4')}>
-         <div className="flex items-center text-sm font-medium text-cyan-400">
+         <div className="flex items-center text-sm font-medium text-gray-500">
             <img src="images/ct-scan.png" className='w-9 h-9 mr-3' />
             <h4 className='text-xl'> Radiology</h4>
          </div>
@@ -189,7 +194,7 @@ return (
       </div>
       <div className='flex justify-center py-8 bg-indigo-200 bg-opacity-25'>
       <a href="#" onClick={() => toggleVisibility('Menu5')}>
-         <div className="flex items-center text-sm font-medium text-blue-900">
+         <div className="flex items-center text-sm font-medium text-gray-500">
             <img src="images/packages.png" className='w-9 h-9 mr-3' />
             <h4 className='text-xl'> Packages</h4>
          </div>
@@ -198,11 +203,11 @@ return (
    </Carousel>
 </div>
 
-<div id="Menu1">I'm container one</div>
-  <div id="Menu2">I'm container two</div>
-  <div id="Menu3">I'm container three</div>
-  <div id="Menu4">I'm container four</div>
-  <div id="Menu5">I'm container 5</div>
+  <div id="Menu1"><Bookappointment/></div>
+  <div id="Menu2"><Pharmacy/></div>
+  <div id="Menu3"><Pathology/></div>
+  <div id="Menu4"><Radiology/></div> 
+  <div id="Menu5"><Healthpackages/></div>
 
 </div>
 )
