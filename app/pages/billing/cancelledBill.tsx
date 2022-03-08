@@ -1,6 +1,5 @@
 import React from "react";
-import CancelledBill from "../../components/Billing/cancelledBill";
-
+import CancelledBill from "../../components/Billing/CancelledBill";
 function cancelledBill() {
   return (
     <div>

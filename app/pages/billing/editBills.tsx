@@ -1,6 +1,6 @@
 import React from "react";
 import EditBills from "../../components/Billing/EditBills";
-function editBills() {
+function editbills() {
   return (
     <div>
       <EditBills />
@@ -16,4 +16,4 @@ function editBills() {
 //   //   };
 // }
 
-export default editBills;
+export default editbills;

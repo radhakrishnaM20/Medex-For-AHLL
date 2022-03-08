@@ -2,13 +2,11 @@ import Modal from "../Billing/Modal";
 import AddItems from "../Billing/AddItems";
 import EditItems from "../Billing/EditItems";
 
-
 import { Router, useRouter } from "next/router";
 import Link from "next/link";
 import axios from "axios";
 import { useState, useEffect } from "react";
 import EditModal from "./EditModal";
-
 
 const ItemsList = ({ disablePost, ApiData }: any) => {
   const [showModal, setShowModal] = useState(false);
@@ -20,8 +18,6 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
   const openmodal = async () => {
     setShowModal(true);
   };
-  
-  
 
   return (
     <>
@@ -148,10 +144,10 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                 <tbody className="bg-white divide-y divide-gray-200">
                   <tr>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                      <input type="checkbox" name="chk"/>
+                      <input type="checkbox" />
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                      {ApiData?.itemList?.itemDetails?.itemId}
+                      {ApiData?.orderDate}
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                       10580602
@@ -175,7 +171,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                     {ApiData?.itemList?.itemDetails?.itemQty}
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                      0.00
+                    {ApiData.discountAmount}
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                     {ApiData?.itemList?.itemDetails?.itemPrice}
@@ -202,7 +198,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                       <button
                         onClick={editmodal}
                         // to="#"
-                        
+
                         // to="#"
                         style={{
                           // backgroundColor: disablePost ? "#6B7AA1" : "",
@@ -225,19 +221,14 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                           </svg>
                         </a>
                         <EditModal
-                  title="AddItem"
-                  onClose={() => setEditModal(false)}
-                  show={editModal}
-                >
-                  
-                  
-                
-                </EditModal>
+                          title="AddItem"
+                          onClose={() => setEditModal(false)}
+                          show={editModal}
+                        ></EditModal>
                       </button>
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                       <button
-                        
                         style={{
                           // backgroundColor: disablePost ? "#6B7AA1" : "",
                           pointerEvents: disablePost ? "none" : "initial",
@@ -256,8 +247,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                       </button>
                     </td>
                   </tr>
-                  
-                  
+
                   <tr></tr>
                 </tbody>
               </table>
@@ -351,7 +341,24 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                 </div>
               </div>
               <div className="flex  items-center">
-                
+                {/* <a
+                  
+                  onClick={openmodal}
+                  className="mr-3"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-6 w-6 text-indigo-600"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                </a> */}
                 <button
                   onClick={openmodal}
                   className="mr-3"
@@ -377,14 +384,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                   title="AddItem"
                   onClose={() => setShowModal(false)}
                   show={showModal}
-                >
-                  
-                  
-                
-                </Modal>
-                
-                
-                
+                ></Modal>
               </div>
             </div>
           </div>

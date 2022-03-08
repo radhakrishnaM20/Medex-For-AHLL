@@ -1,8 +1,6 @@
 import { Fragment } from "react";
 import styles from "../../styles/Home.module.css";
 
-
-
 const BillTotal = ({ disablePost, billingDataTotal }: any) => {
   console.log(disablePost, "boolean value");
   return (
@@ -122,7 +120,6 @@ const BillTotal = ({ disablePost, billingDataTotal }: any) => {
               <form action="/action_page.php">
                 <div className="flex pt-4 items-center ">
                   <select
-                    
                     disabled={disablePost}
                     id="country"
                     name="country"
@@ -134,7 +131,6 @@ const BillTotal = ({ disablePost, billingDataTotal }: any) => {
                     <option>Mexico</option>
                   </select>
                   <select
-                    
                     disabled={disablePost}
                     id="country"
                     name="country"
@@ -146,24 +142,36 @@ const BillTotal = ({ disablePost, billingDataTotal }: any) => {
                     <option>Mexico</option>
                   </select>
                   <button
-                    
+                    disabled={disablePost}
+                    style={{
+                      backgroundColor: disablePost ? "#6B7AA1" : "",
+                      pointerEvents: disablePost ? "none" : "initial",
+                      color: disablePost ? "lightgrey" : "",
+                    }}
                     type="submit"
                     className="inline-flex  justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                    
-                    
                   >
                     Print
                   </button>
                   <button
-                    
-                    
+                    disabled={disablePost}
+                    style={{
+                      backgroundColor: disablePost ? "#6B7AA1" : "",
+                      pointerEvents: disablePost ? "none" : "initial",
+                      color: disablePost ? "lightgrey" : "",
+                    }}
                     type="submit"
                     className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                   >
                     Email
                   </button>
                   <button
-                    
+                    disabled={disablePost}
+                    style={{
+                      backgroundColor: disablePost ? "#6B7AA1" : "",
+                      pointerEvents: disablePost ? "none" : "initial",
+                      color: disablePost ? "lightgrey" : "",
+                    }}
                     type="submit"
                     className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                   >
@@ -183,14 +191,19 @@ const BillTotal = ({ disablePost, billingDataTotal }: any) => {
                       clipRule="evenodd"
                     />
                   </svg>
-                  <a
-                    href=""
-                    
-                  >
-                    <h3 className="text-sm font-semibold underline hover:text-indigo-600 ">
-                      Cancelled
-                    </h3>
-                  </a>
+                  <button disabled={disablePost}>
+                    <a
+                      href=""
+                      style={{
+                        pointerEvents: disablePost ? "none" : "initial",
+                        color: disablePost ? "lightgrey" : "",
+                      }}
+                    >
+                      <h3 className="text-sm font-semibold underline hover:text-indigo-600 ">
+                        Cancelled
+                      </h3>
+                    </a>
+                  </button>
                 </div>
               </form>
             </div>

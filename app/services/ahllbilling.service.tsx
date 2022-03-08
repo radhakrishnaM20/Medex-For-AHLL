@@ -44,7 +44,7 @@ class AHLLBilling {
     getOrdersByOrderId(orderId:string){
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.ahllOrders.createOrder}?orderId=${orderId}`,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.ahllOrders.getOrderByorderId}?orderId=${orderId}`,
             
         });
     }

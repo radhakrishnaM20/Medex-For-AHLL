@@ -4,8 +4,12 @@ import Link from "next/link";
 // import { env } from "process";
 import Router from "next/router";
 import { Fragment, useEffect, useState } from "react";
+import Pagination from "./Pagination";
 
 function ClosedBill() {
+  const [loading, setLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [postPerPage, setPostPerPage] = useState(10);
   const [gettingData, setGettingData] = useState<any>([]);
   const getData = async () => {
     try {
@@ -25,6 +29,10 @@ function ClosedBill() {
   useEffect(() => {
     getData();
   }, [setGettingData]);
+  const indexOfLastPost = currentPage * postPerPage;
+  const indexOfFirstPost = indexOfLastPost - postPerPage;
+  const currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
+  const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
 
   return (
     <>
@@ -84,7 +92,7 @@ function ClosedBill() {
                     </th>
 
                     <th
-                      col-span="2"
+                      colSpan={2}
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
                       <Link href="../billing/AllComponentViewPage">
@@ -97,8 +105,8 @@ function ClosedBill() {
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {gettingData
-                    ? gettingData.map((contest: any, idx: any) => (
+                  {currentPost
+                    ? currentPost.map((contest: any, idx: any) => (
                         <tr key={idx}>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
@@ -118,14 +126,15 @@ function ClosedBill() {
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.status}
                           </td>
-                          <td 
-                          onClick={() => {
-                            Router.push({
-                              pathname: "/billing/editbills",
-                              query: { orderId: contest?.orderId },
-                            });
-                          }}
-                          className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                          <td
+                            onClick={() => {
+                              Router.push({
+                                pathname: "/billing/viewBills",
+                                query: { orderId: contest?.orderId },
+                              });
+                            }}
+                            className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                          >
                             <a
                               href="#"
                               className="text-indigo-600 hover:text-indigo-900"
@@ -158,6 +167,11 @@ function ClosedBill() {
           </div>
         </div>
       </div>
+      <Pagination
+        postPerPage={postPerPage}
+        totalPosts={gettingData.length}
+        paginate={paginate}
+      />
     </>
   );
 }
