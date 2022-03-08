@@ -29,9 +29,9 @@ function OpenBill() {
   useEffect(() => {
     getData();
   }, [setGettingData]);
-  const indexOfLastPost = currentPage * postPerPage;
-  const indexOfFirstPost = indexOfLastPost - postPerPage;
-  const currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
+  let indexOfLastPost = currentPage * postPerPage;
+  let indexOfFirstPost = indexOfLastPost - postPerPage;
+  let currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
 
   return (
@@ -108,7 +108,7 @@ function OpenBill() {
                     ? currentPost.map((contest: any, idx: any) => (
                         <tr key={idx}>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {idx + 1}
+                            {(currentPage - 1) * postPerPage + (idx + 1)}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.orderId}
