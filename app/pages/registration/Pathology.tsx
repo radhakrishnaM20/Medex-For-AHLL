@@ -48,7 +48,7 @@ return(
     <div className="bg-white overflow-hidden sm:rounded-lg mt-5">
     <div className="px-4 py-5 sm:px-6">
 
-       <h3 className="text-lg leading-6 font-medium text-gray-900"> Radiology Booking </h3>    
+       <h3 className="text-lg leading-6 font-medium text-gray-900"> Pathology Booking </h3>    
                     <div className="mt-2">
                       <div className="grid grid-cols-12 gap-6 mb-3">
                         <div className="col-span-6 sm:col-span-3 lg:col-span-3">
