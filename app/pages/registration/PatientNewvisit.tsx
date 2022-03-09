@@ -238,7 +238,6 @@ const appuserid = localStorage.getItem("appuserid");
 const [openTab, setOpenTab] = React.useState(1);
 const [open, setOpen] = useState(false);
 const [copen, csetOpen] = useState(false);
-const [baopen, setbaOpen] = useState(false);
 const [picture, setPicture] = useState(false);
 const [changesrc, setSrc] = useState("");
 const [Pincode, SetPincode] = useState(userdata.permanentAddress.pincode);
@@ -283,11 +282,11 @@ const [membertype, SetMembershiptype] = useState("");
 const [Country, SetCountry] = useState(userdata.permanentAddress.country);
 const [Lang, SetLang] = useState(userdata.communication);
 const [docid, SetDocId] = useState("");
-const [docname, SetDocName] = useState
-<any>
-("");
+const [docname, SetDocName] = useState<any>("");
 const [docspec, SetDocSpec] = useState("");
 const [docfee, SetDocFee] = useState("");
+
+//  camera code
 const capture = React.useCallback(() => {
 const imageSrc = webcamRef.current.getScreenshot();
 setImage(imageSrc);
@@ -295,12 +294,8 @@ setImage(imageSrc);
 const addnewpatient = async () => {
 Router.push("/registration/newvisit");
 };
-const [selectedFile, setSelectedFile] = useState
-<any>
-();
-const [isFilePicked, setIsSelected] = useState
-<any>
-("false");
+const [selectedFile, setSelectedFile] = useState<any>();
+const [isFilePicked, setIsSelected] = useState<any>("false");
 let orderdate = Math.round(new Date().getTime() / 1000).toString();
 const changeHandler = (event: any) => {
 setSelectedFile(event.target.files[0]);
@@ -347,69 +342,7 @@ setPicture(false);
 //alert(result.data.data.thumbnailUrl);
 // console.log(result);
 };
-//code for booking current appointment with available doctor (immediate appointment)
-const bookAppointmentImmedt = async () => {
-let data = {
-patientInfo: {
-patientId: appuserid,
-firstName: userdata.firstName,
-lastName: userdata.lastName,
-dobInEpoch: userdata.dobInEpoch,
-gender: userdata.gender,
-email: userdata.email,
-},
-requestedSpeciality: docspec,
-bookingType: "IMMEDIATE",
-};
-const appointmentResult = await directAppointment.newAppointment(data);
-const result = JSON.parse(JSON.stringify(appointmentResult));
-/// console.log(result);
-alert(result.data.message);
-// console.log("userdata :"+userdata);
-let billingObject = {
-patientId: appuserid,
-itemList: {
-itemType: "OP Doctor Appointment Fee",
-itemTotalPrice: docfee,
-isPaymentRequired: "true",
-isRemoved: "false",
-itemDetails: {
-itemId: docid,
-itemName: docname,
-visitId: "",
-itemQty: "1",
-itemPrice: docfee,
-others: "",
-},
-},
-orderPrice: docfee,
-orderDate: orderdate,
-discountAmount: "0",
-couponDetails: "0",
-patientDetails: {
-patientName: userdata.firstName + "." + userdata.lastName,
-mobileNo: userdata.mobileNumber,
-emailId: userdata.email,
-address:
-userdata.permanentAddress.address +
-"," +
-userdata.permanentAddress.address1 +
-"," +
-userdata.permanentAddress.pincode +
-"," +
-userdata.permanentAddress.country,
-},
-status: "Open",
-};
-//calling registration fee collection method
-const billingres = await OPOrdersInfo.OPDoctorAppImmediateFee(
-billingObject
-);
-// console.log(billingres);
-alert("AHLL Order Id : " + billingres.data.ahllOrderId);
-AppointmentsList();
-setbaOpen(false);
-};
+
 //code for booking current appointment with available doctor (immediate appointment)
 const AppointmentsList = async () => {
 let data = {
@@ -671,7 +604,7 @@ return (
             <h1 className="text-lg font-medium text-gray-900 mb-4">
                Order's Information (Total Order's : {Orderslist.length})
             </h1>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" style={{ maxHeight: "400px" }}>
                <table className="min-w-full divide-y divide-gray-200">
                   <thead className="bg-gray-50">
                      <tr>
@@ -732,17 +665,11 @@ return (
             </div>
          </div>
          <div className="relative group bg-white p-6">
-            <h1 className="text-lg font-medium text-gray-900">
+            <h1 className="text-lg font-medium text-gray-900 mb-4">
                Appointments Information (Total Appointments : {List.length})
             </h1>
-            <button
-               type="button"
-               onClick={() => setbaOpen(true)}
-            className="mt-3 mb-4 inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-cyan-600 hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500"
-            >
-            Book Appointment (Immediate)
-            </button>
-            <div className="overflow-x-auto" style={{ maxHeight: "300px" }}>
+           
+            <div className="overflow-x-auto" style={{ maxHeight: "400px" }}>
             <table className="min-w-full divide-y divide-gray-200">
                <thead className="bg-gray-50">
                   <tr>
@@ -1789,166 +1716,7 @@ return (
       </div>
    </Dialog>
 </Transition.Root>
-<Transition.Root show={baopen} as={Fragment}>
-   <Dialog
-      as="div"
-      className="fixed z-10 inset-0 overflow-y-auto"
-      onClose={setbaOpen}
-      >
-      <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-         <Transition.Child
-            as={Fragment}
-            enter="ease-out duration-300"
-            enterFrom="opacity-0"
-            enterTo="opacity-100"
-            leave="ease-in duration-200"
-            leaveFrom="opacity-100"
-            leaveTo="opacity-0"
-            >
-            <Dialog.Overlay className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
-         </Transition.Child>
-         {/* This element is to trick the browser into centering the modal contents. */}
-         <span
-            className="hidden sm:inline-block sm:align-middle sm:h-screen"
-            aria-hidden="true"
-            >
-         &#8203;
-         </span>
-         <Transition.Child
-            as={Fragment}
-            enter="ease-out duration-300"
-            enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-            enterTo="opacity-100 translate-y-0 sm:scale-100"
-            leave="ease-in duration-200"
-            leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-            leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-            >
-            <div className="relative inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle max-w-5xl sm:p-6">
-               <div>
-                  <div className="mt-3 sm:mt-5">
-                     <Dialog.Title
-                        as="h3"
-                        className="text-lg leading-6 font-medium text-gray-900"
-                        >
-                        Appointment Booking
-                     </Dialog.Title>
-                     <div className="mt-2">
-                        <div className="grid grid-cols-12 gap-6 mb-3">
-                           <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                              <label className="block text-sm font-medium text-gray-700">
-                              Name : {userdata?.name}
-                              </label>
-                           </div>
-                           <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                              <label className="block text-sm font-medium text-gray-700">
-                              Gender : {userdata?.gender}
-                              </label>
-                           </div>
-                           <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                              <label className="block text-sm font-medium text-gray-700">
-                              Mobile No : {userdata?.mobileNumber}
-                              </label>
-                           </div>
-                        </div>
-                     </div>
-                     <div className="mt-2">
-                        <div className="grid grid-cols-12 gap-6 mb-3">
-                           <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                              <label
-                                 htmlFor="Gender"
-                                 className="block text-sm font-medium text-gray-700"
-                                 >
-                              Doctor Name
-                              </label>
-                              <select
-                              id="doctitle"
-                              name="doctitle"
-                              autoComplete="doctitle"
-                              //value={Gender}
-                              onChange={(e) => showDoctorDetails(e.target.value)}
-                              className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                              required
-                              >
-                              <option value="">Select</option>
-                              {Doctors.map((item: any, idx: any) => (
-                              <option
-                              value={
-                              item?.id +
-                              "," +
-                              item?.Doctorname +
-                              "," +
-                              item?.Specialization +
-                              "," +
-                              item?.Consultationfee
-                              }
-                              >
-                              {item?.Doctorname}
-                              </option>
-                              ))}
-                              </select>
-                           </div>
-                           <div className="col-span-12 sm:col-span-6 lg:col-span-4">
-                              <label
-                                 htmlFor="Full Name"
-                                 className="block text-sm font-medium text-gray-700"
-                                 >
-                              Specialization
-                              </label>
-                              <input
-                              type="text"
-                              name="specialization"
-                              id="specialization"
-                              // value={FName}
-                              autoComplete="address-level1"
-                              value={docspec}
-                              onChange={(e) => SetDocSpec(e.target.value)}
-                              className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                              required
-                              />
-                           </div>
-                           <div className="col-span-12 sm:col-span-6 lg:col-span-4">
-                              <label
-                                 htmlFor="Full Name"
-                                 className="block text-sm font-medium text-gray-700"
-                                 >
-                              Consultation fee
-                              </label>
-                              <input
-                                 type="text"
-                                 name="fee"
-                                 id="fee"
-                                 value={docfee}
-                                 autoComplete="address-level1"
-                                 onChange={(e) => SetDocFee(e.target.value)}
-                              className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                              required
-                              />
-                           </div>
-                        </div>
-                     </div>
-                  </div>
-               </div>
-               <div className="mt-5 sm:mt-6 sm:grid sm:grid-cols-2 sm:gap-3 sm:grid-flow-row-dense">
-                  <button
-                     type="button"
-                     className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:col-start-1 sm:text-sm"
-                     onClick={() => setbaOpen(false)}
-                  >
-                  Cancel
-                  </button>
-                  <button
-                     type="button"
-                     className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:col-start-2 sm:text-sm"
-                     onClick={() => bookAppointmentImmedt()}
-                  >
-                  Save
-                  </button>
-               </div>
-            </div>
-         </Transition.Child>
-      </div>
-   </Dialog>
-</Transition.Root>
+
 </>
 );
 }
