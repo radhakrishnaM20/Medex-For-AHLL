@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { Fragment } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
+import axios from "axios";
 
 
 
@@ -16,17 +17,40 @@ const schema = yup.object().shape({
 
 const ItemMaster = () => {
 
+    const [formFileds ,setFormFields] = useState([]);
+
     const { register, handleSubmit, formState: { errors, isDirty, isValid } } = useForm({
         resolver: yupResolver(schema),
         mode: "onChange"
     });
 
-    const onFormSubmit = (content: any) => {
-        content.preventDefault();
-        console.log("hello");
+    const onFormSubmit = async (event: any) => {
+
+        const { serviceType ,itemDetails ,itemCode ,location ,price} = event;
+        const formData:any = {
+            serviceType ,itemDetails ,itemCode,location,price
+        }
+        await axios.post('https://jsonplaceholder.typicode.com/posts' ,{formData}).then(()=>{
+        //    console.log(formData);
+           setFormFields(formData);
+        })
     }
 
+    // useEffect(()=>{
+    //     setFormFields(formFileds);
+    // },[])
     return <Fragment>
+        {/* { formFileds?.map((data:any)=>{
+            return<>
+                <ul key={data.itemCode}>
+                    <li>{data.serviceType}</li>
+                    <li>{data.itemDetails}</li>
+                    <li>{data.itemCode}</li>
+                    <li>{data.location}</li>
+                    <li>{data.price}</li>
+                </ul>
+            </>
+        })} */}
         <div className="min-h-full flex flex-col justify-center py-12 sm:px-6 lg:px-8">
             <div className="sm:mx-auto sm:w-full sm:max-w-md">
                 <img
@@ -35,12 +59,6 @@ const ItemMaster = () => {
                     alt="Workflow"
                 />
                 <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">ITEM MASTER</h2>
-                {/* <p className="mt-2 text-center text-sm text-gray-600">
-            Or{' '}
-            <a href="#" className="font-medium text-indigo-600 hover:text-indigo-500">
-              start your 14-day free trial
-            </a>
-          </p> */}
             </div>
 
             <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
