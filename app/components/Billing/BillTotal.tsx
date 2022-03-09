@@ -164,18 +164,24 @@ const BillTotal = ({ disablePost, ApiData }: any) => {
                       clipRule="evenodd"
                     />
                   </svg>
-                  <button disabled={disablePost}>
-                    <a
+                  <button
+                    disabled={disablePost}
+                    style={{
+                      pointerEvents: disablePost ? "none" : "initial",
+                      color: disablePost ? "lightgrey" : "",
+                    }}
+                  >
+                    {/* <a
                       href=""
                       style={{
                         pointerEvents: disablePost ? "none" : "initial",
                         color: disablePost ? "lightgrey" : "",
                       }}
-                    >
-                      <h3 className="text-sm font-semibold underline hover:text-indigo-600 ">
-                        Cancelled
-                      </h3>
-                    </a>
+                    > */}
+                    <h3 className="text-sm font-semibold underline hover:text-indigo-600 ">
+                      Cancelled
+                    </h3>
+                    {/* </a> */}
                   </button>
                 </div>
               </form>

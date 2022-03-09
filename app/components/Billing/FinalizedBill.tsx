@@ -8,12 +8,13 @@ import Pagination from "./Pagination";
 import { number } from "yup";
 
 function FinalizedBill() {
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState(10);
   const [gettingData, setGettingData] = useState<any>([]);
   const getData = async () => {
     try {
+      setLoading(true);
       const GettingAxios = await axios
         .get("https://payments.play.medeintegra.dev/orders/ahll/getOrder")
         .then((response) => {
@@ -23,13 +24,14 @@ function FinalizedBill() {
           // const ahllOrdersData = responseData.data.ahllOrder;
           setGettingData(responseData.ahllOrder);
         });
+      setLoading(false);
     } catch (error: any) {
+      setLoading(false);
       console.log(error.message);
     }
   };
   useEffect(() => {
     getData();
-    setLoading(false);
   }, [setGettingData]);
 
   const indexOfLastPost = currentPage * postPerPage;
@@ -38,15 +40,7 @@ function FinalizedBill() {
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
   return (
     <>
-      {/* <ul>
-             {gettingData.map((contest,idx)=>{
-                 return(
-                     <div>
-                 {contest?.visitId}
-                 </div>
-                 )
-             })}
-          </ul> */}
+      {loading && <p className="mt-22 bold h-8">Loading</p>}
       <div className="flex flex-col min-w-full mt-4 overflow-x-hidden">
         <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -130,7 +124,7 @@ function FinalizedBill() {
                           <td
                             onClick={() => {
                               Router.push({
-                                pathname: "/billing/editbills",
+                                pathname: "/billing/viewBills",
                                 query: { orderId: contest?.orderId },
                               });
                             }}

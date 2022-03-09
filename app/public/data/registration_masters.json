@@ -1,0 +1,131 @@
+
+{
+    "patregMasterData": {
+      "Titles": ["Baby", "Master", "Miss", "Mr", "Mrs", "Dr", "M/s"],
+      "BloodGroups": [
+        "A+ve",
+        "A-ve",
+        "B+ve",
+        "B-ve",
+        "AB+ve",
+        "AB-ve",
+        "O+ve",
+        "O-ve"
+      ],
+      "Gender": ["Male", "Female", "Transgender", "Others"],
+      "Maritalstatus": [
+        "Single",
+        "Married",
+        "Unmarried",
+        "Unknown",
+        "Divorced",
+        "Widowed",
+        "Annuled",
+        "Legally Separated",
+        "Living Together",
+        "Interlocutory",
+        "Separated"
+      ],
+      "Religion": [
+        "Agnostic",
+        "Atheist",
+        "Baha'i",
+        "Buddhist",
+        "Chinese Folk Religionist",
+        "Christian",
+        "Confucian",
+        "Ethnic Religionist",
+        "Hindu",
+        "Islam",
+        "Jain",
+        "Jewish",
+        "Muslim",
+        "Other",
+        "Parsi",
+        "Shintoist",
+        "Sikh",
+        "Spiritist",
+        "Unknown"
+      ],
+      "Race": [
+        "American Indian or Alaska Native",
+        "Asian",
+        "Black or African American",
+        "Native Hawaiian or Other Pacific Islander",
+        "Other Race",
+        "White"
+      ],
+      "DocumentTypes": [
+        "Aadhaar",
+        "Passport",
+        "Pancard",
+        "Driving License",
+        "Voter Id",
+        "Others"
+      ],
+      "MembershipTypes": ["Apollo Mitr", "Privilege Card", "Others"],
+     "PreferredLanguage": [
+        "Afar",
+        "Abkhazian",
+        "Avestan",
+        "Afrikaans",
+        "Akan",
+        "Amharic",
+        "Aragonese",
+        "Arabic / العربية",
+        "Assamese",
+        "Avaric",
+        "Aymara",
+        "Azerbaijani",
+        "Bashkir",
+        "Belarusian / беларускі",
+        "Bulgarian / български",
+        "Bihari",
+        "Bislama",
+        "Bambara",
+        "Bengali",
+        "Tibetan",
+        "Breton",
+        "Bosnian",
+        "Catalan / català",
+        "Chechen",
+        "English"
+      ],
+      "SourceOfAwareness": [
+        "Ask Apollo App",
+        "Camp",
+        "Campaign",
+        "Corporate Client",
+        "Coupons",
+        "Credihealth",
+        "Digital (Google+website+FB)",
+        "Doctor Referral",
+        "FM/Radio",
+        "Family And Friends",
+        "Flyers/Broadsheet/Print Ad",
+        "GP Case",
+        "HCF",
+        "HCF-Doctor Driven",
+        "Hoarding/Banner/Signage",
+        "Just Dial",
+        "On-Site Camp",
+        "Pharmacy Cover",
+        "Practo",
+        "SMS/Email",
+        "Stays Near Center",
+        "VC Case",
+        "Walk-in",
+        "Word Of Mouth"
+      ],
+      "PatientEmployerType": [
+        "Corporate - PSU",
+        "Corporate - Private",
+        "Home-Maker",
+        "Not Applicable"
+      ],
+      "Nationality": ["Indian", "Foreigner", "Others"]
+    }
+  }
+
+    
+      

@@ -18,7 +18,10 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
   const getData = async () => {
     try {
       const GettingAxios = await AHLLBilling.getOrdersByOrderId(orderId);
-      console.log(GettingAxios.data, "response data in api page");
+      console.log(
+        GettingAxios.data,
+        "response data in api page of gettinaxios"
+      );
       setApiData(GettingAxios.data.ahllOrder);
 
       // await axios
