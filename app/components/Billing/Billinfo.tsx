@@ -4,8 +4,9 @@ interface Props {
 }
 const Billinfo = ({ ApiData }: any) => {
   console.log(ApiData?.patientDetails?.address, "api data in billinfo");
-  console.log(" getting Data Editbill" + ApiData)
-  
+  console.log(" getting Data Editbill" + ApiData);
+  console.log(ApiData?.orderDate, "order date in billinfo");
+
   return (
     <>
       <fieldset className="p-3  border text-sm sm:flex ">
@@ -31,15 +32,14 @@ const Billinfo = ({ ApiData }: any) => {
             </li>
             <li className={style.container_li}>
               <p className={style.container_b}> Reg Date </p>:
-              <b> 1-03-2022 </b>
+              <b> {ApiData?.orderDate} </b>
             </li>
             <li className={style.container_li}>
               <p className={style.container_b}>Rate Plan</p>:
               <b> Kondapur_20052020 </b>
             </li>
             <li className={style.container_li}>
-              <p className={style.container_b}>Employee ID</p>:
-              <b> AHe12345 </b>
+              <p className={style.container_b}>Employee ID</p>:<b> AHe12345 </b>
             </li>
             <li className={style.container_li}>
               <p className={style.container_b}>Home Col...</p>: <b>NO</b>
