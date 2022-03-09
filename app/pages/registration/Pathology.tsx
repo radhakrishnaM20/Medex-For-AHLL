@@ -2,19 +2,19 @@ import { NextPage } from "next";
 import { useState } from "react";
 import pathologydata from "../../public/data/pathology.json"
 const Pathology :NextPage =()=>{
-const [pathlogytestid, Setpathlogytestid] = useState ("");
-const [pathlogyCategoryTitle, SetpathlogyCategoryTitle] = useState("");
-const [pathlogytestname, Setpathlogytestname] = useState("");
-const [pathlogyspecimentype, Setpathlogyspecimentype] = useState("");
-const [pathlogytestcost, Setpathlogytestcost] = useState("");
+const [testid, Setradtestid] = useState ("");
+const [CategoryTitle, SetradCategoryTitle] = useState("");
+const [testname, Setradtestname] = useState("");
+const [specimentype, Setradspecimentype] = useState("");
+const [testcost, Setradtestcost] = useState("");
 
 const showCategorydetails =async (testcd:any) => {
 let testdt = testcd.split("|");
-Setpathlogytestid(testdt[0]);
-SetpathlogyCategoryTitle(testdt[1]);
-Setpathlogytestname(testdt[2]);
-Setpathlogyspecimentype(testdt[3]);
-Setpathlogytestcost(testdt[4]);  
+Setradtestid(testdt[0]);
+SetradCategoryTitle(testdt[1]);
+Setradtestname(testdt[2]);
+Setradspecimentype(testdt[3]);
+Setradtestcost(testdt[4]);  
 }
 
 // add more functionality
@@ -29,15 +29,17 @@ const [testArr, setTestArr] = useState([]);
   };
  
   const addRow = async (e:any) => {  
-    let obj1 = {
+    let pathobj = {
       id: 1,
-      pathlogyCategoryTitle:pathlogyCategoryTitle,
-      pathlogytestname: pathlogytestname,
-      pathlogyspecimentype: pathlogyspecimentype,
-      pathlogytestcost:pathlogytestcost
+      pathcategorytitle:CategoryTitle,
+      pathtestname: testname,
+      pathspecimentype: specimentype,
+      pathtestcost:testcost
     };
+
     let data = testArr;
-    data.push(obj1);
+    data.push(pathobj);
+
     setTestArr([...data]);
   };
 
@@ -101,7 +103,7 @@ return(
                             id="textc"
                          
                             autoComplete="Test Category"
-                             value={pathlogyCategoryTitle}
+                             value={CategoryTitle}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             required
                           />
@@ -118,7 +120,7 @@ return(
                             type="text"
                             name="fee"
                             id="fee"
-                            value={pathlogyspecimentype}
+                            value={specimentype}
                             autoComplete="Specimen Type"
                            
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
@@ -139,7 +141,7 @@ return(
                             id="fee"
                          
                             autoComplete="Cost"
-                            value={pathlogytestcost}
+                            value={testcost}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             required
                           />
@@ -186,16 +188,16 @@ return(
               {testArr.map((item:any, index:any) => (
         <tr key={item.id}x-description="Odd row">
           <td className="px-3 py-1 text-sm text-gray-500">           
-              {item.radtestname}
+              {item.pathtestname}
               </td>
               <td className="px-3 py-1 text-sm text-gray-500">           
-                {item.radCategoryTitle}
+                {item.pathcategorytitle}
              </td>
              <td className="px-3 py-1 text-sm text-gray-500">           
-                {item.radspecimentype}
+                {item.pathspecimentype}
              </td>
              <td className="px-3 py-1 text-sm text-gray-500">           
-                {item.radtestcost}
+                {item.pathtestcost}
              </td>
               <td className="px-3 py-1 text-sm text-gray-500">
                   
