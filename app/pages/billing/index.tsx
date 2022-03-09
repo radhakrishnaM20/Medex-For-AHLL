@@ -5,12 +5,15 @@ import BillTotal from "../../components/Billing/BillTotal";
 import ItemsList from "../../components/Billing/ItemsList";
 import Billinfo from "../../components/Billing/Billinfo";
 import OrderList from "./pendingbilllist";
+
 // import OrdersList from '../../components/Billing/ordersList';
 
 const Home: NextPage = () => {
     return (
         <div className={styles.container}>
+            
             <OrderList/>    
+            
         </div>
     )
 }

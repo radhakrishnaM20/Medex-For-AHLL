@@ -201,7 +201,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                           />
                         </td>
                         <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                          {ApiData?.itemList?.itemDetails?.itemId}
+                          {ApiData?.orderDate}
                         </td>
                         <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                           10580602
@@ -222,13 +222,13 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                           0.00
                         </td>
                         <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                          2
+                          {ApiData?.itemList?.itemDetails?.itemQty}
                         </td>
                         <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                          0.00
+                          {ApiData.discountAmount}
                         </td>
                         <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                          0.00
+                          {ApiData?.itemList?.itemDetails?.itemPrice}
                         </td>
                         <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                           0.00
