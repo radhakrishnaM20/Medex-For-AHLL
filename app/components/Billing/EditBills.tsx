@@ -52,7 +52,7 @@ const EditBills = () => {
         <ItemsList  ApiData={apiData}/>
       </div>
       <div className="mb-4">
-        <BillTotal />
+        <BillTotal ApiData={apiData}/>
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import styles from "../../styles/Home.module.css";
 
-const BillTotal = ({ disablePost, billingDataTotal }: any) => {
+const BillTotal = ({ disablePost, ApiData }: any) => {
   console.log(disablePost, "boolean value");
   return (
     <Fragment>
@@ -12,12 +12,12 @@ const BillTotal = ({ disablePost, billingDataTotal }: any) => {
             <div className="col-span-3 sm:col-span-6 lg:col-span-2"></div>
             <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
               <p className="text-md text-gray-600 text-md font-normal text-sm">
-                Billed Amount : 440.00
+                Billed Amount : {ApiData.orderPrice}
               </p>
             </div>
             <div className="col-span-3 sm:col-span-6 lg:col-span-2">
               <p className="text-md text-gray-600 text-md font-normal text-sm">
-                Discount : 0.00
+                Discount : {ApiData.discountAmount}
               </p>
             </div>
             <div className="col-span-3 sm:col-span-6 lg:col-span-2">
@@ -84,34 +84,7 @@ const BillTotal = ({ disablePost, billingDataTotal }: any) => {
               </p>
             </div>
           </div>
-          <div className="grid grid-cols-12 gap-6">
-            <div className="col-span-3 sm:col-span-6 lg:col-span-2"></div>
-            <div className="col-span-3 sm:col-span-6 lg:col-span-2">
-              <p className="text-md text-gray-600 text-md font-normal text-sm">
-                Billed Amount : 440.00
-              </p>
-            </div>
-            <div className="col-span-3 sm:col-span-6 lg:col-span-2">
-              <p className="text-md text-gray-600 text-md font-normal text-sm">
-                Billed Amount : 440.00
-              </p>
-            </div>
-            <div className="col-span-3 sm:col-span-6 lg:col-span-2">
-              <p className="text-md text-gray-600 text-md font-normal text-sm">
-                Billed Amount : 440.00
-              </p>
-            </div>
-            <div className="col-span-3 sm:col-span-6 lg:col-span-2">
-              <p className="text-md text-gray-600 text-md font-normal text-sm">
-                Billed Amount : 440.00
-              </p>
-            </div>
-            <div className="col-span-3 sm:col-span-6 lg:col-span-2">
-              <p className="text-md text-gray-600 text-md font-normal text-sm">
-                Billed Amount : 440.00
-              </p>
-            </div>
-          </div>
+          
         </div>
         <div className="flex justify-end">
           <div className="grid grid-cols-12 gap-6">

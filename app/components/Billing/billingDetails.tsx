@@ -6,7 +6,7 @@ import "react-datepicker/dist/react-datepicker.css";
 interface Props {
   disablePost?: boolean;
 }
-const BillingDetails = ({ disablePost, billingData, ApiData }: any) => {
+const BillingDetails = ({ disablePost, ApiData }: any) => {
   const openDate = new Date();
   const finaliseDate = new Date();
 
@@ -139,6 +139,7 @@ const BillingDetails = ({ disablePost, billingData, ApiData }: any) => {
                     <input
                       disabled={disablePost}
                       type="date"
+                      value={ApiData?.orderDate}
                       className=" block p-1 m-1 focus:ring-indigo-500 w-30 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                     />
                   </div>

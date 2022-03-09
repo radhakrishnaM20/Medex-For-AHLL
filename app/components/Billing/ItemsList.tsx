@@ -159,13 +159,13 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                       0
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                      Dr.DEVI PRASAD
+                    {ApiData?.itemList?.itemType}
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                       NON
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                      0.00
+                    {ApiData?.itemList?.itemDetails?.itemPrice}
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                     {ApiData?.itemList?.itemDetails?.itemQty}
@@ -198,7 +198,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                       <button
                         onClick={editmodal}
                         // to="#"
-
+                        
                         // to="#"
                         style={{
                           // backgroundColor: disablePost ? "#6B7AA1" : "",
@@ -224,6 +224,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                           title="AddItem"
                           onClose={() => setEditModal(false)}
                           show={editModal}
+                          ApiData={ApiData}
                         ></EditModal>
                       </button>
                     </td>
