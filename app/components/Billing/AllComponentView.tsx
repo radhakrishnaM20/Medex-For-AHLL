@@ -49,7 +49,7 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
         <Billinfo ApiData={apiData} />
       </div>
       <div>
-        <BillingDetails disablePost={disablePost} billingData={apiData} />
+        <BillingDetails disablePost={disablePost} ApiData={apiData} />
       </div>
       <div className="mb-4">
         <ItemsList disablePost={disablePost} ApiData={apiData} />
