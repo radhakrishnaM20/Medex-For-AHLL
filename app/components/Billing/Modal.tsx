@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import reactDom from "react-dom";
 import styled from "styled-components";
 import { Fragment } from 'react';
 import AddItems from '../Billing/AddItems';
