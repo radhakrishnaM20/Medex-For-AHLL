@@ -47,9 +47,9 @@ export default function SearchPatient() {
   return (
     <>
       <div className="bg-gray-100 h-full">
-        <div className="mx-auto py-12 sm:px-6 lg:px-8 h-full">
+        <div className="mx-auto py-6 sm:px-6 lg:px-8 h-full">
           <div className="mx-auto h-full">
-          <h3>Search Patients</h3>
+          <h3 className="text-lg leading-6 font-medium text-gray-900 mb-3">Search Patients</h3>
             <div className="bg-white px-4 py-4 shadow rounded-lg mb-4">
               <div className="flex place-items-end">
                
@@ -105,7 +105,7 @@ export default function SearchPatient() {
                 <button
                   type="button"
                   onClick={() => setOpen(true)}
-                  className="ml-4 flex-shrink-0 px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  className="ml-4 flex-shrink-0 px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-cyan-600 hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500"
                 >
                   Advanced Search
                 </button>
@@ -113,7 +113,7 @@ export default function SearchPatient() {
                 <button
                   onClick={addnewpatient}
                   type="submit"
-                  className="ml-4 flex-shrink-0 px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  className="ml-4 flex-shrink-0 px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-cyan-600 hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500"
                 >
                   Add New patient
                 </button>

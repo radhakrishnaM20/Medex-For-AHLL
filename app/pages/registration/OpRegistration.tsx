@@ -154,7 +154,7 @@ export default function OpRegistration() {
   return (
     <>
       <div className="bg-gray-100">
-        <div className="mx-auto py-12 sm:px-6 lg:px-8">
+        <div className="mx-auto py-6 sm:px-6 lg:px-8">
           <div className="mx-auto">
             <form action="#" method="POST">
               <div className="max-full mx-auto">
@@ -740,14 +740,14 @@ export default function OpRegistration() {
                     <button
                       type="button"
                       onClick={cancelClick}
-                      className="bg-indigo-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 mr-2 shadow-lg shadow-indigo-500/50"
+                      className="inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:col-start-1 sm:text-sm mr-2"
                     >
                       Cancel
                     </button>
                     <button
                       onClick={saveRegistration}
                       type="button"
-                      className="bg-indigo-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500  shadow-lg shadow-indigo-500/50"
+                      className="bg-cyan-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500  shadow-lg shadow-cyan-500/50"
                     >
                       Save
                     </button>

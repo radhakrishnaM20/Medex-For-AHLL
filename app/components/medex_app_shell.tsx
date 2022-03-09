@@ -196,7 +196,7 @@ export default function MedeXAppShell({ children }: any) {
 
             {/* Static sidebar for desktop */}
             <div
-                className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:border-r lg:border-gray-200 lg:pt-5 lg:pb-4 lg:bg-gray-100">
+                className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:border-r lg:border-gray-200 lg:pt-5 lg:pb-4 lg:bg-cyan-600">
                 <div className="flex items-center flex-shrink-0 px-6">
                     <div className="text-2xl">AHLL One Grid</div>
                     {/*<img className="h-12 w-auto" src="/hng_logo.png" alt="AHLL"/>*/}
@@ -246,7 +246,7 @@ export default function MedeXAppShell({ children }: any) {
                                             <a
                                                 href="#"
                                                 className={classNames(
-                                                    active ? 'bg-gray-100 text-gray-900' : 'text-gray-700',
+                                                    active ? 'bg-gray-100 text-gray-700' : 'text-gray-700',
                                                     'block px-4 py-2 text-sm'
                                                 )}
                                                 onClick={() => router.push('/user/profile')}
@@ -334,7 +334,7 @@ export default function MedeXAppShell({ children }: any) {
                         </Transition>
                     </Menu>
                     {/* Sidebar Search */}
-                    <div className="px-3 mt-5">
+                    {/* <div className="px-3 mt-5">
                         <label htmlFor="search" className="sr-only">
                             Search
                         </label>
@@ -353,7 +353,7 @@ export default function MedeXAppShell({ children }: any) {
                                 placeholder="Search"
                             />
                         </div>
-                    </div>
+                    </div> */}
                     {/* Navigation */}
                     <nav className="px-3 mt-6">
                         <div className="space-y-1">
@@ -361,14 +361,14 @@ export default function MedeXAppShell({ children }: any) {
                                 <Link key={item.name} href={item.href}>
                                     <a
                                         className={classNames(
-                                            item.current ? 'bg-gray-200 text-gray-900' : 'text-gray-700 hover:text-gray-900 hover:bg-gray-50',
+                                            item.current ? 'bg-cyan-900 text-white' : 'text-cyan-100 hover:text-cyan-900 hover:bg-gray-50',
                                             'group flex items-center px-2 py-2 text-sm font-medium rounded-md'
                                         )}
                                         aria-current={item.current ? 'page' : undefined}
                                     >
                                         <item.icon
                                             className={classNames(
-                                                item.current ? 'text-gray-500' : 'text-gray-400 group-hover:text-gray-500',
+                                                item.current ? 'text-cyan-100' : 'text-cyan-200 group-hover:text-cyan-100',
                                                 'mr-3 flex-shrink-0 h-6 w-6'
                                             )}
                                             aria-hidden="true"
@@ -409,35 +409,11 @@ export default function MedeXAppShell({ children }: any) {
             <div className="lg:pl-64 flex flex-col">
                 {/* Search header */}
                 <div
-                    className="sticky top-0 z-10 flex-shrink-0 flex h-16 bg-white border-b border-gray-200 lg:hidden">
-                    <button
-                        type="button"
-                        className="px-4 border-r border-gray-200 text-gray-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-purple-500 lg:hidden"
-                        onClick={() => setSidebarOpen(true)}
-                    >
-                        <span className="sr-only">Open sidebar</span>
-                        <MenuAlt1Icon className="h-6 w-6" aria-hidden="true"/>
-                    </button>
+                    className="sticky top-0 z-10 flex-shrink-0 flex h-16 bg-white border-b border-gray-200">
+                   
                     <div className="flex-1 flex justify-between px-4 sm:px-6 lg:px-8">
                         <div className="flex-1 flex">
-                            <form className="w-full flex md:ml-0" action="#" method="GET">
-                                <label htmlFor="search-field" className="sr-only">
-                                    Search
-                                </label>
-                                <div className="relative w-full text-gray-400 focus-within:text-gray-600">
-                                    <div
-                                        className="absolute inset-y-0 left-0 flex items-center pointer-events-none">
-                                        <SearchIcon className="h-5 w-5" aria-hidden="true"/>
-                                    </div>
-                                    <input
-                                        id="search-field"
-                                        name="search-field"
-                                        className="block w-full h-full pl-8 pr-3 py-2 border-transparent text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-0 focus:border-transparent focus:placeholder-gray-400 sm:text-sm"
-                                        placeholder="Search"
-                                        type="search"
-                                    />
-                                </div>
-                            </form>
+                         
                         </div>
                         <div className="flex items-center">
                             {/* Profile dropdown */}

@@ -13,3 +13,12 @@ div#__next{height:100%;}
 .react-multi-carousel-item {  
     border-right: 2px solid #f7f5f5;
 }
+
+.react-multiple-carousel__arrow::before {
+    font-size: 14px !important;    
+}
+.react-multiple-carousel__arrow {    
+    min-width: 25px !important;
+    min-height: 25px !important;
+   
+}
