@@ -9,102 +9,149 @@ return(
     <div className="bg-white overflow-hidden sm:rounded-lg mt-5">
     <div className="px-4 py-5 sm:px-6">
 
-       <h3 className="text-lg leading-6 font-medium text-gray-900"> Pathology Booking </h3>
-       
-    <div className="mt-2">
-                      <div className="grid grid-cols-12 gap-6 mb-3">
-                        <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                          <label className="block text-sm font-medium text-gray-700">
-                            Name : 
-                          </label>
-                        </div>
-                        <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                          <label className="block text-sm font-medium text-gray-700">
-                            Gender : 
-                          </label>
-                        </div>
-                        <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                          <label className="block text-sm font-medium text-gray-700">
-                            Mobile No : 
-                          </label>
-                        </div>
-                      </div>
-                    </div>
-
+       <h3 className="text-lg leading-6 font-medium text-gray-900"> Pathology Booking </h3>    
                     <div className="mt-2">
                       <div className="grid grid-cols-12 gap-6 mb-3">
-                        <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <div className="col-span-6 sm:col-span-3 lg:col-span-2">
                           <label
-                            htmlFor="Gender"
+                            htmlFor="Test Category"
                             className="block text-sm font-medium text-gray-700"
                           >
-                            Doctor Name
+                            Test Category
                           </label>
                           <select
-                            id="doctitle"
-                            name="doctitle"
-                            autoComplete="doctitle"
-                            //value={Gender}
-
-                           
+                            id=""
+                            name=""
+                            autoComplete="Test Category"                            
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             required
                           >
-                            <option value="">Select</option>
-                           
+                            <option value="">Select</option>                           
                           </select>
                         </div>
 
-                        <div className="col-span-12 sm:col-span-6 lg:col-span-4">
+                        <div className="col-span-12 sm:col-span-6 lg:col-span-2">
                           <label
-                            htmlFor="Full Name"
+                            htmlFor="Test Name"
                             className="block text-sm font-medium text-gray-700"
                           >
-                            Specialization
+                           Test Name
                           </label>
-                          <input
-                            type="text"
-                            name="specialization"
-                            id="specialization"
-                            // value={FName}
-                            autoComplete="address-level1"
-                          
+                          <select
+                            id=""
+                            name=""
+                            autoComplete="Test Name"                            
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             required
-                          />
+                          >
+                            <option value="">Select</option>                           
+                          </select>
                         </div>
 
-                        <div className="col-span-12 sm:col-span-6 lg:col-span-4">
+                        <div className="col-span-12 sm:col-span-6 lg:col-span-2">
                           <label
-                            htmlFor="Full Name"
+                            htmlFor="Specimen Type"
                             className="block text-sm font-medium text-gray-700"
                           >
-                            Consultation fee
+                            Specimen Type
                           </label>
                           <input
                             type="text"
                             name="fee"
                             id="fee"
                          
-                            autoComplete="address-level1"
+                            autoComplete="Specimen Type"
                            
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             required
                           />
                         </div>
+
+                        <div className="col-span-12 sm:col-span-6 lg:col-span-2">
+                          <label
+                            htmlFor="Cost"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Cost
+                          </label>
+                          <input
+                            type="text"
+                            name="fee"
+                            id="fee"
+                         
+                            autoComplete="Cost"
+                           
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            required
+                          />
+                        </div>
+
+
+
+                        <div className="col-span-12 sm:col-span-6 lg:col-span-2">
+                         
+                        <button
+                    type="button"
+                    className="mt-6 bg-yellow-500 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500"
+                  
+                  >
+                    Add More
+                  </button>
+                        </div>
+
+
                       </div>
                     </div>
+
+
+
+                    <div className="mt-3 overflow-x-auto">
+        <div className="inline-block min-w-full py-2 align-middle md:px-1 lg:px-1">
+          <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+            <table className="min-w-full divide-y divide-gray-300">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Test Category</th>
+                  <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Test Name</th>
+                  <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Specimen Type</th>
+                  <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Cost</th>
+                  <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                   Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="bg-white">
+                
+                  <tr x-description="Odd row">
+                    <td className="py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">Lindsay Walton</td>
+                    <td className="px-3 py-4 text-sm text-gray-500">Front-end Developer</td>
+                    <td className="px-3 py-4 text-sm text-gray-500">lindsay.walton@example.com</td>
+                    <td className="px-3 py-4 text-sm text-gray-500">Member</td>
+                    <td className="px-3 py-4 text-sm font-medium">
+                      <a href="#" className="text-indigo-600 hover:text-indigo-900">Delete</a>
+                    </td>
+                  </tr> 
+                
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+
+
+
                     <div className="mt-5 flex justify-end">
                   <button
                     type="button"
-                    className="mt-3 mr-2 inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:col-start-1 sm:text-sm"
+                    className="mt-3 mr-2 inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 sm:mt-0 sm:col-start-1 sm:text-sm"
                    
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
-                    className="bg-indigo-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 shadow-lg shadow-indigo-500/50"
+                    className="bg-cyan-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500"
                   
                   >
                     Save
