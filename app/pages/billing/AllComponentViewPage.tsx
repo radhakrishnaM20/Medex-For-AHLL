@@ -1,11 +1,14 @@
 import { Fragment } from "react";
 import AllComponentView from "../../components/Billing/AllComponentView";
+import { useRouter } from "next/router";
 
-
-const AllComponentViewPage=()=>{
-
-    return<Fragment>
-        <AllComponentView />
+const AllComponentViewPage = () => {
+  const router = useRouter();
+  const { orderId } = router.query;
+  return (
+    <Fragment>
+      <AllComponentView orderId={orderId} />
     </Fragment>
-}
-export default  AllComponentViewPage;
+  );
+};
+export default AllComponentViewPage;
