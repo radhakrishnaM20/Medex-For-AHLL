@@ -84,7 +84,7 @@ const BillTotal = ({ disablePost, billingDataTotal }: any) => {
               </p>
             </div>
           </div>
-          <div className="grid grid-cols-12 gap-6">
+          {/* <div className="grid grid-cols-12 gap-6">
             <div className="col-span-3 sm:col-span-6 lg:col-span-2"></div>
             <div className="col-span-3 sm:col-span-6 lg:col-span-2">
               <p className="text-md text-gray-600 text-md font-normal text-sm">
@@ -111,7 +111,7 @@ const BillTotal = ({ disablePost, billingDataTotal }: any) => {
                 Billed Amount : 440.00
               </p>
             </div>
-          </div>
+          </div> */}
         </div>
         <div className="flex justify-end">
           <div className="grid grid-cols-12 gap-6">
