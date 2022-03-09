@@ -12,7 +12,7 @@ return(
        <h3 className="text-lg leading-6 font-medium text-gray-900"> Pathology Booking </h3>    
                     <div className="mt-2">
                       <div className="grid grid-cols-12 gap-6 mb-3">
-                        <div className="col-span-6 sm:col-span-3 lg:col-span-2">
+                        <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                           <label
                             htmlFor="Test Category"
                             className="block text-sm font-medium text-gray-700"
@@ -30,7 +30,7 @@ return(
                           </select>
                         </div>
 
-                        <div className="col-span-12 sm:col-span-6 lg:col-span-2">
+                        <div className="col-span-12 sm:col-span-6 lg:col-span-3">
                           <label
                             htmlFor="Test Name"
                             className="block text-sm font-medium text-gray-700"
@@ -48,7 +48,7 @@ return(
                           </select>
                         </div>
 
-                        <div className="col-span-12 sm:col-span-6 lg:col-span-2">
+                        <div className="col-span-12 sm:col-span-6 lg:col-span-3">
                           <label
                             htmlFor="Specimen Type"
                             className="block text-sm font-medium text-gray-700"
@@ -88,14 +88,16 @@ return(
 
 
 
-                        <div className="col-span-12 sm:col-span-6 lg:col-span-2">
+                        <div className="col-span-12 sm:col-span-6 lg:col-span-1">
                          
                         <button
                     type="button"
                     className="mt-6 bg-yellow-500 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500"
                   
                   >
-                    Add More
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+  <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+</svg>
                   </button>
                         </div>
 
@@ -128,7 +130,9 @@ return(
                     <td className="px-3 py-4 text-sm text-gray-500">lindsay.walton@example.com</td>
                     <td className="px-3 py-4 text-sm text-gray-500">Member</td>
                     <td className="px-3 py-4 text-sm font-medium">
-                      <a href="#" className="text-indigo-600 hover:text-indigo-900">Delete</a>
+                      <a href="#" className="text-red-600 hover:text-red-900"> <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+  <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+</svg></a>
                     </td>
                   </tr> 
                 
