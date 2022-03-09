@@ -7,6 +7,7 @@ const [radCategoryTitle, SetradCategoryTitle] = useState("");
 const [radtestname, Setradtestname] = useState("");
 const [radspecimentype, Setradspecimentype] = useState("");
 const [radtestcost, Setradtestcost] = useState("");
+const [radTotalAmount, SetRadTotalAmount] = useState("0");
 
 const showCategorydetails =async (testcd:any) => {
 let testdt = testcd.split("|");
@@ -19,14 +20,24 @@ Setradtestcost(testdt[4]);
 
 // add more functionality
 
-const [testArr, setTestArr] = useState([]);
+const [testArr, setTestArr] = useState<any>([]);
 
-  const deleteRow = async (index:any, e:any) => {
-    let data = testArr;
-    data.splice(index, 1);
+const deleteRow = async (index:any, e:any) => {
+  let data = testArr;
+  //const pathltestprice = Object.entries(testArr[index]);
+  //alert(objectArray[4][1]);
+  // objectArray.forEach(([key, value]) => {
+  //   console.log(key); // 'one'
+  //   console.log(value); // 1
+  // });
 
-    setTestArr([...data]);
-  };
+  let tprice=Object.entries(testArr[index])[4][1];
+  data.splice(index, 1);
+  setTestArr([...data]);
+//    const result=Number(pathTotalAmount)-Number(tprice) as any;
+SetRadTotalAmount(Number(radTotalAmount)-Number(tprice) as any);
+  
+};
  
   const addRow = async (e:any) => {  
     let obj = {
@@ -36,11 +47,26 @@ const [testArr, setTestArr] = useState([]);
       radspecimentype: radspecimentype,
       radtestcost:radtestcost
     };
-
+    let textexists="false";
     let data = testArr;
+     let objectArray = Object.entries(data);
+ 
+     objectArray.forEach(([key, value]) => {
+     // console.log(key); // 'one'
+      //console.log(value); // 1
+    //  alert("Test Name : "+Object.entries(value)[2][1]);
+      if(Object.entries(value)[2][1]==radtestname)
+      {
+        alert("Already added test details. Try another one...");
+        textexists="true";
+      }     
+    }); 
+    if(textexists=="false")
+    {
     data.push(obj);
-
     setTestArr([...data]);
+    SetRadTotalAmount(Number(radTotalAmount)+Number(radtestcost) as any);
+    }
   };
 
 
@@ -219,7 +245,9 @@ return(
         
         </tr>
       ))}
-
+ <tr>
+          <td>Total Amount(in Rs.):{radTotalAmount}</td>
+        </tr>
 
 
                

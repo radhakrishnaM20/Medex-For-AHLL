@@ -7,6 +7,7 @@ const [CategoryTitle, SetradCategoryTitle] = useState("");
 const [testname, Setradtestname] = useState("");
 const [specimentype, Setradspecimentype] = useState("");
 const [testcost, Setradtestcost] = useState("");
+const [pathTotalAmount, SetPathTotalAmount] = useState("0");
 
 const showCategorydetails =async (testcd:any) => {
 let testdt = testcd.split("|");
@@ -17,15 +18,26 @@ Setradspecimentype(testdt[3]);
 Setradtestcost(testdt[4]);  
 }
 
+
 // add more functionality
 
-const [testArr, setTestArr] = useState([]);
+const [testArr, setTestArr] = useState<any>([]);
 
   const deleteRow = async (index:any, e:any) => {
     let data = testArr;
-    data.splice(index, 1);
+    //const pathltestprice = Object.entries(testArr[index]);
+    //alert(objectArray[4][1]);
+    // objectArray.forEach(([key, value]) => {
+    //   console.log(key); // 'one'
+    //   console.log(value); // 1
+    // });
 
+    let tprice=Object.entries(testArr[index])[4][1];
+    data.splice(index, 1);
     setTestArr([...data]);
+//    const result=Number(pathTotalAmount)-Number(tprice) as any;
+    SetPathTotalAmount(Number(pathTotalAmount)-Number(tprice) as any);
+    
   };
  
   const addRow = async (e:any) => {  
@@ -36,11 +48,26 @@ const [testArr, setTestArr] = useState([]);
       pathspecimentype: specimentype,
       pathtestcost:testcost
     };
-
+    let textexists="false";
     let data = testArr;
+     let objectArray = Object.entries(data);
+ 
+     objectArray.forEach(([key, value]) => {
+     // console.log(key); // 'one'
+      //console.log(value); // 1
+    //  alert("Test Name : "+Object.entries(value)[2][1]);
+      if(Object.entries(value)[2][1]==testname)
+      {
+        alert("Already added test details. Try another one...");
+        textexists="true";
+      }     
+    }); 
+    if(textexists=="false")
+    {
     data.push(pathobj);
-
-    setTestArr([...data]);
+    setTestArr([...data]);    
+    SetPathTotalAmount(Number(pathTotalAmount)+Number(testcost) as any);
+    }
   };
 
 
@@ -219,7 +246,9 @@ return(
         
         </tr>
       ))}
-
+        <tr>
+          <td>Total Amount(in Rs.):{pathTotalAmount}</td>
+        </tr>
 
 
                
@@ -259,3 +288,4 @@ return(
 
 }
 export default Pathology
+
