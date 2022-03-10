@@ -55,8 +55,9 @@ const [testArr, setTestArr] = useState<any>([]);
      objectArray.forEach(([key, value]) => {
      // console.log(key); // 'one'
       //console.log(value); // 1
-    //  alert("Test Name : "+Object.entries(value)[2][1]);
-      if(Object.entries(value)[2][1]==testname)
+      let testnametmp=Object.entries(value as any)[2][1] ;
+      //alert("Test Name : "+testnametmp);
+      if(testnametmp==testname)
       {
         alert("Already added test details. Try another one...");
         textexists="true";
@@ -125,7 +126,7 @@ return(
                             htmlFor="Test Category"
                             className="block text-sm font-medium text-gray-700"
                           >
-                           Test Category
+                           Category
                           </label>
                           <input
                             type="text"
@@ -205,7 +206,7 @@ return(
               <thead className="bg-gray-50">
                 <tr>
                 <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Test Name</th>
-                  <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Test Category</th>                
+                  <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Category</th>                
                   <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Specimen Type</th>
                   <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Cost</th>
                   <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
