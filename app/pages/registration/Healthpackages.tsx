@@ -6,31 +6,11 @@ return(
 
     <>
  
-    
-    <div className="bg-white overflow-hidden sm:rounded-lg mt-5">
+ <div className="p-3 bg-indigo-200 bg-opacity-25">
+ <div className="bg-white overflow-hidden sm:rounded-lg">
     <div className="px-4 py-5 sm:px-6">
 
-       <h3 className="text-lg leading-6 font-medium text-gray-900"> Health Packages </h3>
-       
-    <div className="mt-2">
-                      <div className="grid grid-cols-12 gap-6 mb-3">
-                        <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                          <label className="block text-sm font-medium text-gray-700">
-                            Name : 
-                          </label>
-                        </div>
-                        <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                          <label className="block text-sm font-medium text-gray-700">
-                            Gender : 
-                          </label>
-                        </div>
-                        <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                          <label className="block text-sm font-medium text-gray-700">
-                            Mobile No : 
-                          </label>
-                        </div>
-                      </div>
-                    </div>
+       <h3 className="text-lg leading-6 font-medium text-gray-900"> Health Packages </h3>    
 
                     <div className="mt-2">
                       <div className="grid grid-cols-12 gap-6 mb-3">
@@ -95,25 +75,11 @@ return(
                         </div>
                       </div>
                     </div>
-                    <div className="mt-5 flex justify-end">
-                  <button
-                    type="button"
-                    className="mt-3 mr-2 inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:col-start-1 sm:text-sm"
-                   
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    className="bg-indigo-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 shadow-lg shadow-indigo-500/50"
-                  
-                  >
-                    Save
-                  </button>
-                </div>
-
+                
     </div>
     </div>
+  </div>
+  
     
     </>
 )

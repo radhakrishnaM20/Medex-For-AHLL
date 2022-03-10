@@ -122,31 +122,11 @@ SetDocFee(docdtls[3]);
 return(
 
     <>
-    
-    <div className="bg-white overflow-hidden sm:rounded-lg mt-5">
+      <div className="p-3 bg-indigo-200 bg-opacity-25">
+      <div className="bg-white overflow-hidden sm:rounded-lg">
     <div className="px-4 py-5 sm:px-6">
-
-       <h3 className="text-lg leading-6 font-medium text-gray-900"> Appointment Booking </h3>
-       
-       <div className="mt-2">
-                        <div className="grid grid-cols-12 gap-6 mb-3">
-                           <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                              <label className="block text-sm font-medium text-gray-700">
-                              Name : {userdata?.name}
-                              </label>
-                           </div>
-                           <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                              <label className="block text-sm font-medium text-gray-700">
-                              Gender : {userdata?.gender}
-                              </label>
-                           </div>
-                           <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                              <label className="block text-sm font-medium text-gray-700">
-                              Mobile No : {userdata?.mobileNumber}
-                              </label>
-                           </div>
-                        </div>
-                     </div>
+          <h3 className="text-lg leading-6 font-medium text-gray-900"> Appointment Booking </h3>
+      
                      <div className="mt-2">
                         <div className="grid grid-cols-12 gap-6 mb-3">
                            <div className="col-span-6 sm:col-span-3 lg:col-span-4">
@@ -222,32 +202,11 @@ return(
                            </div>
                         </div>
                      </div>
-
-
-                     <div className="mt-5 sm:mt-6 sm:grid sm:grid-cols-2 sm:gap-3 sm:grid-flow-row-dense">
-                  <button
-                     type="button"
-                     className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:col-start-1 sm:text-sm"
-                    
-                  >
-                  Cancel
-                  </button>
-                  <button
-                     type="button"
-                     className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:col-start-2 sm:text-sm"
-                     onClick={() => bookAppointmentImmedt()}
-                  >
-                  Save
-                  </button>
-               </div>
-
-
                   </div>
 
-
-               
-
-               </div>
+    </div>
+       </div>
+   
               
 
     

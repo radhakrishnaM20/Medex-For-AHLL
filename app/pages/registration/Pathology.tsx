@@ -74,7 +74,10 @@ const [testArr, setTestArr] = useState<any>([]);
 return(
 
     <>
-    <div className="bg-white overflow-hidden sm:rounded-lg mt-5">
+
+<div className="p-3 bg-indigo-200 bg-opacity-25"> 
+
+<div className="bg-white overflow-hidden sm:rounded-lg">
     <div className="px-4 py-5 sm:px-6">
 
        <h3 className="text-lg leading-6 font-medium text-gray-900"> Pathology Booking </h3>    
@@ -210,7 +213,7 @@ return(
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-white">
+              <tbody className="divide-y divide-gray-200 bg-white">
                 
               {testArr.map((item:any, index:any) => (
         <tr key={item.id}x-description="Odd row">
@@ -226,8 +229,7 @@ return(
              <td className="px-3 py-1 text-sm text-gray-500">           
                 {item.pathtestcost}
              </td>
-              <td className="px-3 py-1 text-sm text-gray-500">
-                  
+              <td className="px-3 py-1 text-sm text-gray-500">                 
 
                  <button
                     type="button"
@@ -241,13 +243,14 @@ return(
                   </button>
 
 
-              </td>
-          
+              </td>         
         
         </tr>
       ))}
         <tr>
-          <td>Total Amount(in Rs.):{pathTotalAmount}</td>
+        <td className="px-3 py-1 text-sm" colSpan={2}>&nbsp;</td>
+          <td className="px-3 py-1 text-sm text-red-500 text-lg font-medium">Total Amount(in Rs.):</td>
+          <td className="px-3 py-1 text-sm text-red-500 text-lg font-medium" colSpan={2}>{pathTotalAmount}</td>
         </tr>
 
 
@@ -258,29 +261,12 @@ return(
           </div>
         </div>
       </div>
-
-
-
-
-                    <div className="mt-5 flex justify-end">
-                  <button
-                    type="button"
-                    className="mt-3 mr-2 inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 sm:mt-0 sm:col-start-1 sm:text-sm"
-                   
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    className="bg-cyan-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500"
-                  
-                  >
-                    Save
-                  </button>
-                </div>
+      
 
     </div>
     </div>
+</div>
+   
     
     
     </>

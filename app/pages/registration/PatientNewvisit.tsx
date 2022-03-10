@@ -16,6 +16,7 @@ import Pharmacy from "./Pharmacy";
 import Pathology from "./Pathology";
 import Healthpackages from "./Healthpackages";
 import Radiology from "./Radiology";
+import moment from "moment";
 const videoConstraints = {
 width: 300,
 height: 200,
@@ -228,31 +229,21 @@ export default function PatientNewvisit({ color }: any) {
   }
   };
 
-
-
-
-
-
 const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");
 const appuserid = localStorage.getItem("appuserid");
+//dobInEpoch convert into Date
+const myDate = new Date(userdata.dobInEpoch * 1000);
+const pedate = moment(myDate).utc(true).format("YYYY-MM-DD");
 const [openTab, setOpenTab] = React.useState(1);
 const [open, setOpen] = useState(false);
 const [copen, csetOpen] = useState(false);
 const [picture, setPicture] = useState(false);
 const [changesrc, setSrc] = useState("");
 const [Pincode, SetPincode] = useState(userdata.permanentAddress.pincode);
-const [List, setApplist] = useState
-<any>
-([]);
-const [Orderslist, setOrderslist] = useState
-<any>
-([]);
-const webcamRef = React.useRef
-<any>
-(null);
-const [image, setImage] = useState
-<any>
-(undefined);
+const [List, setApplist] = useState<any>([]);
+const [Orderslist, setOrderslist] = useState<any>([]);
+const webcamRef = React.useRef<any>(null);
+const [image, setImage] = useState<any>(undefined);
 const [PTitle, SetPTitle] = useState(userdata.title);
 const [FName, SetFname] = useState(userdata.firstName);
 const [MName, SetMname] = useState(userdata.middleName);
@@ -266,9 +257,7 @@ const [Gender, SetGender] = useState(userdata.gender);
 const [Bloodgroup, SetBloodgroup] = useState(userdata.bloodGroup);
 const [Religion, SetReligion] = useState(userdata.personalInfo.religion);
 const [Kinname, SetKinname] = useState(userdata.personalInfo.relativeName);
-const [Kinrelation, SetKinrelation] = useState(
-userdata.personalInfo.relationType
-);
+const [Kinrelation, SetKinrelation] = useState(userdata.personalInfo.relationType);
 const [Address, SetAddress] = useState(userdata.permanentAddress.address);
 const [Area, SetArea] = useState(userdata.permanentAddress.address1);
 const [City, SetCity] = useState(userdata.city);
@@ -285,6 +274,8 @@ const [docid, SetDocId] = useState("");
 const [docname, SetDocName] = useState<any>("");
 const [docspec, SetDocSpec] = useState("");
 const [docfee, SetDocFee] = useState("");
+ //Convert Date into epoch
+ const pedob = new Date(Dob).valueOf() / 1000;
 
 //  camera code
 const capture = React.useCallback(() => {
@@ -398,7 +389,7 @@ age: Age,
 zipcode: Pincode,
 city: City,
 title: PTitle,
-dobInEpoch: Dob,
+dobInEpoch: pedob,
 gender: Gender,
 dp: "ii",
 centerId: "10",
@@ -483,7 +474,7 @@ return (
                <span className="text-cyan-600 text-md font-medium">
                Date of Birth :
                </span>{" "}
-               {userdata?.dobInEpoch}
+               {pedate}
             </h3>
             <h3 className="mr-6 text-medium mb-2">
                <span className="text-cyan-600 text-md font-medium">
@@ -597,6 +588,27 @@ return (
   <div id="Menu3"><Pathology/></div>
   <div id="Menu4"><Radiology/></div> 
   <div id="Menu5"><Healthpackages/></div>
+
+  <div className="bg-indigo-200 bg-opacity-25 p-3 ">
+  <div className="flex justify-end">
+                  <button
+                     type="button"
+                     className="mr-2 inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500 sm:mt-0 sm:col-start-1 sm:text-sm"
+                    
+                  >
+                  Cancel
+                  </button>
+                  <button
+                     type="button"
+                     className="bg-cyan-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500"
+                     // onClick={() => bookAppointmentImmedt()}
+                  >
+                  Save
+                  </button>
+               </div>
+     
+  </div>
+
 
       </div>
       <div className="mb-3 rounded-lg bg-gray-200 overflow-hidden divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px">
@@ -887,7 +899,7 @@ return (
                               name="dob"
                               id="dob"
                               autoComplete="Dob"
-                              defaultValue={userdata.dobInEpoch}
+                              defaultValue={pedate}
                               onChange={(e) => SetDob(e.target.value)}
                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                            required

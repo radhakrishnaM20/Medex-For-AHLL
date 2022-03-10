@@ -45,7 +45,12 @@ export default function OpRegistration() {
   const cancelClick = async () => {
     router.push("/");
   };
+
   //End task
+   //Convert Date into epoch
+   const pdob = new Date(Dob).valueOf() / 1000;
+   console.log("dob:" + pdob);
+   console.log("dob1:" + Dob);
   //saveRegistration Function
   const saveRegistration = async () => {
     let object = {
@@ -61,7 +66,7 @@ export default function OpRegistration() {
         zipcode: Pincode,
         city: City,
         title: PTitle,
-        dobInEpoch: Dob,
+        dobInEpoch: pdob,
         gender: Gender,
         dp: "ii",
         centerId: "10",

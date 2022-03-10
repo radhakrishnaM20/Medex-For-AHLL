@@ -7,6 +7,7 @@ import React, { Fragment, useRef, useState } from "react";
 import data from "../../public/data/sample_patients.json";
 import iamService from "../../services/iam.service";
 import Advancedsearch from "./AdvancedSearch";
+import moment from "moment";
 
 export default function SearchPatient() {
 
@@ -128,6 +129,9 @@ export default function SearchPatient() {
                 >
                   { 
                   filteredResults.map((item: any,index) => {
+                    //dobInEpoch convert into Date
+                    const myDate = new Date(item.appUserInfo.dobInEpoch * 1000);
+                    const pdate = moment(myDate).utc(true).format("YYYY-MM-DD");
                     console.log(filteredResults[index])
                    
                     return (
@@ -147,7 +151,7 @@ export default function SearchPatient() {
                                     item.appUserInfo.gender}
                                   </span>
                                   <p className="mt-1 text-gray-500 text-sm truncate">
-                                  {item.appUserInfo.dobInEpoch}
+                                  {pdate}
                                   </p>
                                   <p className="mt-1 text-gray-500 text-sm truncate">
                                   {item.appUserInfo.city}

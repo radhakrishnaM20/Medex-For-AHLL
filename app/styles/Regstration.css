@@ -8,7 +8,7 @@ div#__next{height:100%;}
 .react-multiple-carousel__arrow--right {
     right: calc(1% + 1px) !important;
 }
-#Menu2,#Menu3,#Menu4,#Menu5,#Menu1{display:none}
+#Menu2,#Menu3,#Menu4,#Menu5{display:none}
 
 .react-multi-carousel-item {  
     border-right: 2px solid #f7f5f5;
