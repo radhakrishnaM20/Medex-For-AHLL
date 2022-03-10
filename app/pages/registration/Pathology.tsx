@@ -94,7 +94,7 @@ const Pathology: NextPage = () => {
           className="user-input mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
           type="text"
           onChange={onChange}
-          value={inputValue.split("|")[0]}
+          value={inputValue.split("|")[0] || (testname)}
           placeholder="Enter test name"
         />
         <SuggestionsList
