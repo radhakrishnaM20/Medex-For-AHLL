@@ -22,7 +22,7 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
           >
             bill detalis
           </label>
-          <div className="flex inline">
+          <div className="flex ">
             <div className=" inline-block">
               <div className="sm:grid sm:grid-cols-1  sm:items-start  sm:pt-4">
                 <p className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2">
@@ -50,7 +50,7 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
                 </div>
               </div>
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
-                <label
+                {/* <label
                   htmlFor="country"
                   className="block text-right text-sm font-small text-gray-700 sm:mt-px "
                 >
@@ -66,8 +66,8 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
                   >
                     <option>open</option>
                     <option>Closed</option>
-                  </select>
-                </div>
+                  </select> */}
+                {/* </div>
               </div>
               <div className="sm:grid sm:grid-cols-3 sm:gap-4 sm:items-start  sm:pt-5">
                 <label
@@ -75,8 +75,8 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
                   className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
                 >
                   Label
-                </label>
-                <div className=" sm:mt-0 sm:col-span-2 sm:pr-5">
+                </label> */}
+                {/* <div className=" sm:mt-0 sm:col-span-2 sm:pr-5">
                   <select
                     disabled={disablePost}
                     id="country"
@@ -87,7 +87,7 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
                     <option>open</option>
                     <option>Closed</option>
                   </select>
-                </div>
+                </div> */}
               </div>
               <div className="sm:grid sm:grid-cols-3 sm:gap-4 sm:items-start  sm:pt-5">
                 <label
@@ -106,7 +106,7 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
                   ></input>
                 </div>
               </div>
-              <div className="sm:grid sm:grid-cols-3 sm:gap-4 sm:items-start  sm:pt-5">
+              {/* <div className="sm:grid sm:grid-cols-3 sm:gap-4 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="country"
                   className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
@@ -122,7 +122,7 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
                     className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   ></input>
                 </div>
-              </div>
+              </div> */}
             </div>
 
             <div className="inline">
@@ -133,7 +133,7 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
                     htmlFor="country"
                     className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
                   >
-                    open Date(by):
+                    Order Date(by):
                   </label>
                   <div className=" sm:mt-0 sm:col-span-1 mr-2 sm:pr-2">
                     <input
@@ -144,7 +144,7 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
                     />
                   </div>
 
-                  <div className=" sm:mt-0 sm:col-span-1 sm:pr-2">
+                  {/* <div className=" sm:mt-0 sm:col-span-1 sm:pr-2">
                     <input
                       disabled={disablePost}
                       type="text"
@@ -152,7 +152,7 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
                       id="card-cvc"
                       className="max-w-sm p-1 block focus:ring-indigo-500 focus:border-indigo-500 w-10 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                     ></input>
-                  </div>
+                  </div> */}
                 </div>
               </div>
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
@@ -175,7 +175,7 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
                   </select>
                 </div>
               </div>
-              <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+              {/* <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="country"
                   className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
@@ -191,8 +191,8 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
                     className="max-w-lg block bg-stone-200 focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   ></input>
                 </div>
-              </div>
-              <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+              </div> */}
+              {/* <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="country"
                   className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
@@ -208,7 +208,7 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
                     className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   ></input>
                 </div>
-              </div>
+              </div> */}
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="country"
@@ -226,7 +226,7 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
                   ></input>
                 </div>
               </div>
-              <div className="sm:grid sm:grid-cols-3 sm:gap-0 sm:items-start  sm:pt-5">
+              {/* <div className="sm:grid sm:grid-cols-3 sm:gap-0 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="country"
                   className="block text-sm text-right font-small text-gray-700 sm:mt-px sm:pt-2"
@@ -241,20 +241,20 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
                     className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   ></input>
                 </div>
-              </div>
+              </div> */}
             </div>
             <div className=" inline">
-              <div className="sm:grid sm:grid-cols-1 sm:gap-3 sm:items-start  sm:pt-5">
+              {/* <div className="sm:grid sm:grid-cols-1 sm:gap-3 sm:items-start  sm:pt-5">
                 <label className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2">
                   Billing bed type:<b>General</b>
                 </label>
-              </div>
+              </div> */}
+              {/* <br></br>
               <br></br>
-              <br></br>
-              <br></br>
+              <br></br> */}
 
               <div>
-                <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start mb-5 sm:pt-5">
+                {/* <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start mb-5 sm:pt-5">
                   <label
                     htmlFor="country"
                     className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
@@ -270,7 +270,7 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
                       className="max-w-lg block bg-stone-200 focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                     ></input>
                   </div>
-                </div>
+                </div> */}
                 <div className="flex -space-x-px items-center">
                   <label
                     htmlFor="country"
@@ -289,7 +289,7 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
                       className=" block p-1 m-1 focus:ring-indigo-500 w-40 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                     />
                   </div>
-                  <div className=" sm:mt-0 sm:col-span-1 sm:pr-5">
+                  {/* <div className=" sm:mt-0 sm:col-span-1 sm:pr-5">
                     <input
                       disabled={disablePost}
                       type="text"
@@ -297,26 +297,26 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
                       id="card-cvc"
                       className="max-w-lg block bg-stone-200 p-1 m-1 focus:ring-indigo-500 w-10 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                     />
-                  </div>
+                  </div> */}
                 </div>
               </div>
 
-              <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+              {/* <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="country"
                   className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
                 >
                   Discounts Auth
                 </label>
-              </div>
-              <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+              </div> */}
+              {/* <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="country"
                   className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-1"
                 >
                   Discount plan
                 </label>
-              </div>
+              </div> */}
             </div>
           </div>
         </div>

@@ -9,6 +9,23 @@ import { useState, useEffect } from "react";
 import EditModal from "./EditModal";
 
 const ItemsList = ({ disablePost, ApiData }: any) => {
+  // const tableData = [
+  //   {
+  //     date: "10/02/2021",
+  //     orderId: "52541",
+  //     head: "superBowl",
+  //     // checked: true,
+  //   },
+  //   {
+  //     date: "10/02/2021",
+  //     orderId: "52542",
+  //     head: "superBowl",
+  //     // checked: false,
+  //   },
+  // ];
+  const [selectedList, setSelectedList] = useState([]);
+  const [masterChecked, setMasterChecked] = useState(false);
+  // const [data, setData] = useState(tableData);
   const [showModal, setShowModal] = useState(false);
   const [editModal, setEditModal] = useState(false);
   const [open, setOpen] = useState(false);
@@ -18,8 +35,29 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
   const openmodal = async () => {
     setShowModal(true);
   };
-
-  
+  // const onMasterChecked = (e: any) => {
+  //   let tempList = data;
+  //   tempList.map((item) => (item.checked = e.target.checked));
+  //   setMasterChecked(e.target.checked);
+  //   setData(tempList);
+  //   const tempSelectedList = data.filter((e) => e.checked);
+  //   setSelectedList(tempSelectedList);
+  // };
+  // const onItemChecked = (e, item) => {
+  //   let tempList = data;
+  //   tempList.map((order) => {
+  //     if (order.orderId === item.orderId) {
+  //       order.checked = e.target.checked;
+  //     }
+  //     return order;
+  //   });
+  //   const totalItems = data.length;
+  //   const totalCheckedItems = tempList.filter((e) => e.checked).length;
+  //   setMasterChecked(totalItems === totalCheckedItems);
+  //   setData(tempList);
+  //   setSelectedList(data.filter((e) => e.checked));
+  //   console.log(item, "data of item from itemChecked");
+  // };
 
   return (
     <>
@@ -34,7 +72,11 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      <input type="checkbox" />
+                      {/* <input
+                        type="checkbox"
+                        onChange={(e) => onMasterChecked(e)}
+                        checked={masterChecked}
+                      /> */}
                     </th>
                     <th
                       scope="col"
@@ -54,12 +96,12 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                     >
                       Head
                     </th>
-                    <th
+                    {/* <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
                       Code
-                    </th>
+                    </th> */}
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
@@ -72,31 +114,31 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                     >
                       Details
                     </th>
-                    <th
+                    {/* <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
                       Rate
-                    </th>
+                    </th> */}
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
                       Qty
                     </th>
-                    <th
+                    {/* <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
                       Disc
-                    </th>
+                    </th> */}
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
                       Amt
                     </th>
-                    <th
+                    {/* <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
@@ -131,22 +173,30 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
                       Prior Auth No
-                    </th>
+                    </th> */}
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
                       Actions
                     </th>
-                    <th scope="col" className="relative px-6 py-3">
+                    {/* <th scope="col" className="relative px-6 py-3">
                       <span className="sr-only">Edit</span>
-                    </th>
+                    </th> */}
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
                   <tr>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                      <input type="checkbox" />
+                      {/* <input
+                            type="checkbox"
+                            name="childCheckBox"
+                            checked={item.checked}
+                            onChange={(e) => {
+                              Boolean(item.checked);
+                              onItemChecked(e, item);
+                            }}
+                          /> */}
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                       {ApiData?.orderDate}
@@ -157,50 +207,50 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                       {ApiData?.itemList?.itemDetails?.itemName}
                     </td>
+                    {/* <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
+                          0
+                        </td> */}
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                      0
-                    </td>
-                    <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                    {ApiData?.itemList?.itemType}
-                    </td>
-                    <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                      NON
-                    </td>
-                    <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                    {ApiData?.itemList?.itemDetails?.itemPrice}
-                    </td>
-                    <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                    {ApiData?.itemList?.itemDetails?.itemQty}
-                    </td>
-                    <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                    {ApiData.discountAmount}
-                    </td>
-                    <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                    {ApiData?.itemList?.itemDetails?.itemPrice}
-                    </td>
-                    <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                      0.00
-                    </td>
-                    <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                      45.00
-                    </td>
-                    <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                      0.00
-                    </td>
-                    <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                      0.00
-                    </td>
-                    <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                      0.00
+                      Dr.DEVI PRASAD
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                       NON
                     </td>
+                    {/* <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
+                          0.00
+                        </td> */}
+                    <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
+                      {ApiData?.itemList?.itemDetails?.itemQty}
+                    </td>
+                    {/* <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
+                          {ApiData.discountAmount}
+                        </td> */}
+                    {/* <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
+                          {ApiData?.itemList?.itemDetails?.itemPrice}
+                        </td>
+                        <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
+                          0.00
+                        </td>
+                        <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
+                          45.00
+                        </td>
+                        <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
+                          0.00
+                        </td>
+                        <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
+                          0.00
+                        </td>
+                        <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
+                          0.00
+                        </td>
+                        <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
+                          NON
+                        </td> */}
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                       <button
                         onClick={editmodal}
                         // to="#"
-                        
+
                         // to="#"
                         style={{
                           // backgroundColor: disablePost ? "#6B7AA1" : "",
@@ -226,11 +276,10 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                           title="AddItem"
                           onClose={() => setEditModal(false)}
                           show={editModal}
-                          ApiData={ApiData}
                         ></EditModal>
                       </button>
                     </td>
-                    <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
+                    <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600 ">
                       <button
                         style={{
                           // backgroundColor: disablePost ? "#6B7AA1" : "",
@@ -240,18 +289,20 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                         <a href="#">
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
-                            className="h-6 w-6 text-indigo-500"
+                            className="h-6 w-6"
                             viewBox="0 0 20 20"
-                            fill="currentColor"
+                            fill="#E83A14"
                           >
-                            <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z" />
+                            <path
+                              fill-rule="evenodd"
+                              d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                              clip-rule="evenodd"
+                            />
                           </svg>
                         </a>
                       </button>
                     </td>
                   </tr>
-
-                  <tr></tr>
                 </tbody>
               </table>
             </div>
