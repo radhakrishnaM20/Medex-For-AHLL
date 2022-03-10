@@ -27,27 +27,6 @@ const Billinfo = ({ ApiData }: any) => {
         <div className=" text-gray-700 sm:flex">
           <ul className={style.container_ul}>
             <li className={style.container_li}>
-              <p className={style.container_b}>Visit No. </p>:
-              <b> CKONOPV475337 (FOLLOWUP) </b>
-            </li>
-            <li className={style.container_li}>
-              <p className={style.container_b}> Reg Date </p>:
-              <b> {ApiData?.orderDate} </b>
-            </li>
-            <li className={style.container_li}>
-              <p className={style.container_b}>Rate Plan</p>:
-              <b> Kondapur_20052020 </b>
-            </li>
-            <li className={style.container_li}>
-              <p className={style.container_b}>Employee ID</p>:<b> AHe12345 </b>
-            </li>
-            <li className={style.container_li}>
-              <p className={style.container_b}>Home Col...</p>: <b>NO</b>
-            </li>
-          </ul>
-
-          <ul className={style.container_ul}>
-            <li className={style.container_li}>
               <p className={style.container_b}>Name </p>:
               <b> {ApiData?.patientDetails?.patientName} </b>
             </li>
@@ -68,6 +47,31 @@ const Billinfo = ({ ApiData }: any) => {
 
           <ul className={style.container_ul}>
             <li className={style.container_li}>
+              <p className={style.container_b}>Visit No. </p>:
+              <b> CKONOPV475337 (FOLLOWUP) </b>
+            </li>
+            <li className={style.container_li}>
+              <p className={style.container_b}> Reg Date </p>:
+              <b> {ApiData?.orderDate} </b>
+            </li>
+            <li className={style.container_li}>
+              <p className={style.container_b}>Doctor </p>:
+              <b> DR. DEVI PRASAD</b>
+            </li>
+            {/* <li className={style.container_li}>
+              <p className={style.container_b}>Rate Plan</p>:
+              <b> Kondapur_20052020 </b>
+            </li> */}
+            {/* <li className={style.container_li}>
+              <p className={style.container_b}>Employee ID</p>:<b> AHe12345 </b>
+            </li> */}
+            {/* <li className={style.container_li}>
+              <p className={style.container_b}>Home Col...</p>: <b>NO</b>
+            </li> */}
+          </ul>
+
+          {/* <ul className={style.container_ul}>
+            <li className={style.container_li}>
               <p className={style.container_b}>Doctor </p>:
               <b> DR. DEVI PRASAD</b>
             </li>
@@ -83,7 +87,7 @@ const Billinfo = ({ ApiData }: any) => {
             </li>
 
             <br />
-          </ul>
+          </ul> */}
         </div>
       </fieldset>
     </>
