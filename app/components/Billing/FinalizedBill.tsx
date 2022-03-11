@@ -40,7 +40,7 @@ function FinalizedBill() {
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
   return (
     <>
-      {loading && <p className="mt-22 bold h-8">Loading</p>}
+      {loading && <p className="mt-4  bold h-8">Loading</p>}
       <div className="flex flex-col min-w-full mt-4 overflow-x-hidden">
         <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -99,6 +99,7 @@ function FinalizedBill() {
                     </th>
                   </tr>
                 </thead>
+
                 <tbody className="bg-white divide-y divide-gray-200">
                   {currentPost
                     ? currentPost.map((contest: any, idx: any) => (
@@ -124,7 +125,7 @@ function FinalizedBill() {
                           <td
                             onClick={() => {
                               Router.push({
-                                pathname: "/billing/viewBills",
+                                pathname: "/billing/AllComponentViewPage",
                                 query: { orderId: contest?.orderId },
                               });
                             }}

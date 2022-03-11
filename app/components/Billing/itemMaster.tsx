@@ -5,193 +5,203 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import axios from "axios";
 
-
-
 const schema = yup.object().shape({
-    serviceType: yup.string().required(),
-    itemDetails: yup.string().required(),
-    itemCode: yup.string().required(),
-    location: yup.string().required(),
-    price: yup.string().required()
+  serviceType: yup.string().required(),
+  itemDetails: yup.string().required(),
+  itemCode: yup.string().required(),
+  location: yup.string().required(),
+  price: yup.string().required(),
 });
 
-const ItemMaster = () => {
+const ItemMaster = ({ status }: any) => {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isDirty, isValid },
+  } = useForm({
+    resolver: yupResolver(schema),
+    mode: "onChange",
+  });
 
-    const [formFileds ,setFormFields] = useState([]);
+  const onFormSubmit = (content: any) => {
+    content.preventDefault();
+    console.log("hello");
+  };
+  console.log(status, "status ");
+  return (
+    <Fragment>
+      <div className="min-h-full flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+        <div className="sm:mx-auto sm:w-full sm:max-w-md">
+          <img
+            className="mx-auto h-12 w-auto"
+            src="https://tailwindui.com/img/logos/workflow-mark-indigo-600.svg"
+            alt="Workflow"
+          />
+          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
+            ITEM MASTER
+          </h2>
+          {/* <p className="mt-2 text-center text-sm text-gray-600">
+            Or{' '}
+            <a href="#" className="font-medium text-indigo-600 hover:text-indigo-500">
+              start your 14-day free trial
+            </a>
+          </p> */}
+        </div>
 
-    const { register, handleSubmit, formState: { errors, isDirty, isValid } } = useForm({
-        resolver: yupResolver(schema),
-        mode: "onChange"
-    });
+        <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+          <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
+            <form className="space-y-6" onSubmit={handleSubmit(onFormSubmit)}>
+              <div>
+                <label
+                  htmlFor="serviceType"
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  Service Type
+                </label>
+                <select
+                  disabled={status}
+                  id="serviceType"
+                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                  {...register("serviceType")}
+                >
+                  <option value="">Select One</option>
+                  <option>United States</option>
+                  <option>Canada</option>
+                  <option>Mexico</option>
+                </select>
+                <p className="text-red-500">
+                  {errors.serviceType?.message && "please Select service Type"}
+                </p>
+              </div>
+              <div>
+                <label
+                  htmlFor="serviceType"
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  Item Details
+                </label>
+                <select
+                  disabled={status}
+                  id="serviceitemDetailsType"
+                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                  {...register("itemDetails")}
+                >
+                  <option value="">Select One</option>
+                  <option>United States</option>
+                  <option>Canada</option>
+                  <option>Mexico</option>
+                </select>
+                <p className="text-red-500">
+                  {errors.itemDetails?.message && "please slect Item Details "}
+                </p>
+              </div>
+              <div>
+                <label
+                  htmlFor="price"
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  Item Code
+                </label>
+                <div className="mt-1">
+                  <input
+                    disabled={status}
+                    type="text"
+                    {...register("itemCode")}
+                    id="itemCode"
+                    className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                  />
+                  <p className="text-red-500">
+                    {errors.itemDetails?.message && "Enter Item Code "}
+                  </p>
+                </div>
+              </div>
+              <div>
+                <label
+                  htmlFor="location"
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  Location
+                </label>
+                <select
+                  disabled={status}
+                  id="location"
+                  {...register("location")}
+                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                >
+                  <option value="">Select One</option>
+                  <option>United States</option>
+                  <option>Canada</option>
+                  <option>Mexico</option>
+                </select>
+                <p className="text-red-500">
+                  {errors.location?.message && "Select Location"}
+                </p>
+              </div>
 
-    const onFormSubmit = async (event: any) => {
+              <div>
+                <label
+                  htmlFor="price"
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  Price
+                </label>
+                <div className="mt-1">
+                  <input
+                    disabled={status}
+                    type="number"
+                    {...register("price")}
+                    id="price"
+                    className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                  />
+                  <p className="text-red-500">
+                    {errors.price?.message && "Enter Price"}
+                  </p>
+                </div>
+              </div>
 
-        const { serviceType ,itemDetails ,itemCode ,location ,price} = event;
-        const formData:any = {
-            serviceType ,itemDetails ,itemCode,location,price
-        }
-        await axios.post('https://jsonplaceholder.typicode.com/posts' ,{formData}).then(()=>{
-        //    console.log(formData);
-           setFormFields(formData);
-        })
-    }
+              <div className="flex items-center justify-between">
+                <div className="flex items-center">
+                  <input
+                    disabled={status}
+                    id="remember-me"
+                    name="remember-me"
+                    type="checkbox"
+                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                  />
+                  <label
+                    htmlFor="remember-me"
+                    className="ml-2 block text-sm text-gray-900"
+                  >
+                    Active
+                  </label>
+                </div>
+              </div>
 
-    // useEffect(()=>{
-    //     setFormFields(formFileds);
-    // },[])
-    return <Fragment>
-        {/* { formFileds?.map((data:any)=>{
-            return<>
-                <ul key={data.itemCode}>
-                    <li>{data.serviceType}</li>
-                    <li>{data.itemDetails}</li>
-                    <li>{data.itemCode}</li>
-                    <li>{data.location}</li>
-                    <li>{data.price}</li>
-                </ul>
-            </>
-        })} */}
-        <div className="min-h-full flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-            <div className="sm:mx-auto sm:w-full sm:max-w-md">
-                <img
-                    className="mx-auto h-12 w-auto"
-                    src="https://tailwindui.com/img/logos/workflow-mark-indigo-600.svg"
-                    alt="Workflow"
-                />
-                <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">ITEM MASTER</h2>
-            </div>
-
-            <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-                <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
-                    <form className="space-y-6" onSubmit={handleSubmit(onFormSubmit)}>
-
-                        <div>
-                            <label htmlFor="serviceType" className="block text-sm font-medium text-gray-700">
-                                Service Type
-                            </label>
-                            <select
-                                id="serviceType"
-                                className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                                {...register("serviceType")}
-                            >
-                                <option value=''>Select One</option>
-                                <option>United States</option>
-                                <option>Canada</option>
-                                <option>Mexico</option>
-                            </select>
-                            <p className="text-red-500">
-                                {errors.serviceType?.message &&
-                                    "please Select service Type"}
-                            </p>
-                        </div>
-                        <div>
-                            <label htmlFor="serviceType" className="block text-sm font-medium text-gray-700">
-                                Item Details
-                            </label>
-                            <select
-                                id="serviceitemDetailsType"
-                                className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                                {...register("itemDetails")}
-                            >
-                                <option value=''>Select One</option>
-                                <option>United States</option>
-                                <option>Canada</option>
-                                <option>Mexico</option>
-                            </select>
-                            <p className="text-red-500">
-                                {errors.itemDetails?.message &&
-                                    "please slect Item Details "}
-                            </p>
-                        </div>
-                        <div>
-                            <label htmlFor="price" className="block text-sm font-medium text-gray-700">
-                                Item Code
-                            </label>
-                            <div className="mt-1">
-                                <input
-                                    type="text"
-                                    {...register("itemCode")}
-                                    id="itemCode"
-                                    className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                                />
-                                <p className="text-red-500">
-                                    {errors.itemDetails?.message &&
-                                        "Enter Item Code "}
-                                </p>
-                            </div>
-                        </div>
-                        <div>
-                            <label htmlFor="location" className="block text-sm font-medium text-gray-700">
-                                Location
-                            </label>
-                            <select
-                                id="location"
-                                {...register("location")}
-                                className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                                
-                            >
-                                <option value=''>Select One</option>
-                                <option>United States</option>
-                                <option>Canada</option>
-                                <option>Mexico</option>
-                            </select>
-                            <p className="text-red-500">
-                                    {errors.location?.message &&
-                                        "Select Location"}
-                                </p>
-                        </div>
-
-                        <div>
-                            <label htmlFor="price" className="block text-sm font-medium text-gray-700">
-                                Price
-                            </label>
-                            <div className="mt-1">
-                                <input
-                                    type="number"
-                                    {...register("price")}
-                                    id="price"
-                                    className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                                />
-                                <p className="text-red-500">
-                                    {errors.price?.message &&
-                                        "Enter Price"}
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center">
-                                <input
-                                    id="remember-me"
-                                    name="remember-me"
-                                    type="checkbox"
-                                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
-                                />
-                                <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-900">
-                                    Active
-                                </label>
-                            </div>
-                        </div>
-
-                        <div>
-                            {/* <Link href={'/billing/AllComponentViewPage'}> 
+              <div>
+                {/* <Link href={'/billing/AllComponentViewPage'}> 
                             <a href=""  type="submit"
                                 className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             >
                                                                 Add Item
                                 </a>
                             </Link> */}
-                            <button
-                                type="submit"
-                                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                            >
-                                Add Item
-                            </button>
-                        </div>
-                    </form>
+                <button
+                  disabled={status}
+                  style={{
+                    backgroundColor: status ? "#6B7AA1" : "",
+                    pointerEvents: status ? "none" : "initial",
+                    color: status ? "lightgray" : "",
+                  }}
+                  type="submit"
+                  className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
+                  Add Item
+                </button>
+              </div>
+            </form>
 
-                    <div className="mt-6">
-                        {/* <div className="relative">
+            <div className="mt-6">
+              {/* <div className="relative">
                 <div className="absolute inset-0 flex items-center">
                   <div className="w-full border-t border-gray-300" />
                 </div>
@@ -200,8 +210,8 @@ const ItemMaster = () => {
                 </div>
               </div> */}
 
-                        <div className="mt-6 grid grid-cols-3 gap-3">
-                            {/* <div>
+              <div className="mt-6 grid grid-cols-3 gap-3">
+                {/* <div>
                   <a
                     href="#"
                     className="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"
@@ -217,7 +227,7 @@ const ItemMaster = () => {
                   </a>
                 </div> */}
 
-                            {/* <div>
+                {/* <div>
                   <a
                     href="#"
                     className="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"
@@ -228,7 +238,7 @@ const ItemMaster = () => {
                     </svg>
                   </a>
                 </div> */}
-                            {/* 
+                {/* 
                 <div>
                   <a
                     href="#"
@@ -244,11 +254,12 @@ const ItemMaster = () => {
                     </svg>
                   </a>
                 </div> */}
-                        </div>
-                    </div>
-                </div>
+              </div>
             </div>
+          </div>
         </div>
+      </div>
     </Fragment>
-}
+  );
+};
 export default ItemMaster;
