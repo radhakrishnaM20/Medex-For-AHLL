@@ -12,6 +12,7 @@ function ViewBills() {
 
   const [gettingData, setGettingData] = useState<any>([]);
   const [disablePost, setDisablePost] = useState(false);
+
   const getData = async () => {
     try {
       const GettingAxios = await axios
