@@ -17,7 +17,7 @@ const BillTotal = ({ disablePost, billingDataTotal, ApiData }: any) => {
             </div>
             {/* <div className="col-span-3 sm:col-span-6 lg:col-span-2">
               <p className="text-md text-gray-600 text-md font-normal text-sm">
-                Discount : 0.00
+                Discount : {ApiData.discountAmount}
               </p>
             </div>
             <div className="col-span-3 sm:col-span-6 lg:col-span-2">
