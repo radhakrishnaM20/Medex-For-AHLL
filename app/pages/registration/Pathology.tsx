@@ -140,13 +140,18 @@ const Pathology: NextPage = () => {
       setTestArr([...data]);
       SetPathTotalAmount(Number(pathTotalAmount) + Number(testcost) as any);
     }
+    SetPathlTestName("");
+    SetPathlCategoryTitle("");
+    SetPathlSpecimenType("");
+    SetPathlTestCost("");
+
   };
   return (
     <>
       <div className="p-3 bg-indigo-200 bg-opacity-25">
         <div className="bg-white overflow-hidden sm:rounded-lg">
           <div className="px-4 py-5 sm:px-6">
-            <h3 className="text-lg leading-6 font-medium text-gray-900"> Pathology Booking <Autocomplete /></h3>
+            <h3 className="text-lg leading-6 font-medium text-gray-900"> Pathology Booking </h3>
             <div className="mt-4">
               <div className="grid grid-cols-12 gap-6 mb-3">
                 <div className="col-span-6 sm:col-span-3 lg:col-span-3">
@@ -156,7 +161,7 @@ const Pathology: NextPage = () => {
                   >
                     Test Name
                   </label>
-                  <h6 className="text-sm text-red-500 text-lg font-medium">  {testname}</h6>
+                  <Autocomplete />
                 </div>
                 <div className="col-span-12 sm:col-span-6 lg:col-span-3">
                   <label
@@ -165,8 +170,8 @@ const Pathology: NextPage = () => {
                   >
                     Test Category
                   </label>
-                  <h6 className="text-sm text-red-500 text-lg font-medium">{CategoryTitle}</h6>
-                  {/* <input
+               
+                  <input
                             type="text"
                             name="textc"
                             id="textc"
@@ -175,7 +180,7 @@ const Pathology: NextPage = () => {
                              value={CategoryTitle}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             required
-                          /> */}
+                          />
                 </div>
                 <div className="col-span-12 sm:col-span-6 lg:col-span-3">
                   <label
@@ -183,9 +188,8 @@ const Pathology: NextPage = () => {
                     className="block text-sm font-medium text-gray-700"
                   >
                     Specimen Type
-                  </label>
-                  <h6 className="text-sm text-red-500 text-lg font-medium">{specimentype}</h6>
-                  {/* <input
+                  </label>               
+                  <input
                             type="text"
                             name="fee"
                             id="fee"
@@ -194,7 +198,7 @@ const Pathology: NextPage = () => {
                            
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             required
-                          /> */}
+                          /> 
                 </div>
                 <div className="col-span-12 sm:col-span-6 lg:col-span-2">
                   <label
@@ -202,9 +206,8 @@ const Pathology: NextPage = () => {
                     className="block text-sm font-medium text-gray-700"
                   >
                     Cost (in Rs.)
-                  </label>
-                  <h6 className="text-sm text-red-500 text-lg font-medium">  {testcost}</h6>
-                  {/* <input
+                  </label>                
+                  <input
                             type="text"
                             name="fee"
                             id="fee"
@@ -213,7 +216,7 @@ const Pathology: NextPage = () => {
                             value={testcost}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             required
-                          /> */}
+                          /> 
                 </div>
                 <div className="col-span-12 sm:col-span-6 lg:col-span-1">
                   <button
@@ -228,60 +231,7 @@ const Pathology: NextPage = () => {
                 </div>
               </div>
             </div>
-            <div className="mt-3 overflow-x-auto">
-              <div className="inline-block min-w-full py-2 align-middle md:px-1 lg:px-1">
-                <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
-                  <table className="min-w-full divide-y divide-gray-300">
-                    <thead className="bg-gray-50">
-                      <tr>
-                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Test Name</th>
-                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Test Category</th>
-                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Specimen Type</th>
-                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Cost</th>
-                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                          Actions
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-200 bg-white">
-                      {testArr.map((item: any, index: any) => (
-                        <tr key={item.id} x-description="Odd row">
-                          <td className="px-3 py-1 text-sm text-gray-500">
-                            {item.pathtestname}
-                          </td>
-                          <td className="px-3 py-1 text-sm text-gray-500">
-                            {item.pathcategorytitle}
-                          </td>
-                          <td className="px-3 py-1 text-sm text-gray-500">
-                            {item.pathspecimentype}
-                          </td>
-                          <td className="px-3 py-1 text-sm text-gray-500">
-                            {item.pathtestcost}
-                          </td>
-                          <td className="px-3 py-1 text-sm text-gray-500">
-                            <button
-                              type="button"
-                              onClick={e => deleteRow(index, e)}
-                              className="inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-1 py-1 bg-white text-base font-medium text-red-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 sm:mt-0 sm:col-start-1 sm:text-sm"
-
-                            >
-                              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                              </svg>
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                      <tr>
-                        <td className="px-3 py-1 text-sm" colSpan={2}>&nbsp;</td>
-                        <td className="px-3 py-1 text-sm text-red-500 text-lg font-medium">Total Amount(in Rs.):</td>
-                        <td className="px-3 py-1 text-sm text-red-500 text-lg font-medium" colSpan={2}>{pathTotalAmount}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
+            
           </div>
         </div>
       </div>

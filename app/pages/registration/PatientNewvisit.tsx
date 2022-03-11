@@ -309,9 +309,6 @@ const uploadResult = await blobService.uploadBlob(data);
 const result = JSON.parse(JSON.stringify(uploadResult));
 setSrc(result.data.data.blobUrl);
 setPicture(false);
-//alert(result.data.data.blobUrl);
-//alert(result.data.data.thumbnailUrl);
-// console.log(result);
 };
 //Code for uploading the selected attachment image file to blob server
 const handleSubmission = async () => {
@@ -334,30 +331,6 @@ setPicture(false);
 // console.log(result);
 };
 
-//code for booking current appointment with available doctor (immediate appointment)
-const AppointmentsList = async () => {
-let data = {
-startDate: 1646118912,
-patientId: appuserid,
-};
-const appointmentListResult = await directAppointment.listAppointments(
-data
-);
-const result = appointmentListResult; //JSON.parse(JSON.stringify(appointmentListResult));
-//console.log(result.data.data);
-setApplist(result.data.data);
-//alert(setApplist);
-};
-//code for getordersbypatient id
-const Ordersbyid = async () => {
-let data = {
-patientId: appuserid,
-};
-const ordersResult = await OPOrdersInfo.Getordersbyid(data);
-const idresult = ordersResult; //JSON.parse(JSON.stringify(appointmentListResult));
-//console.log(idresult.data.ahllOrder);
-setOrderslist(idresult.data.ahllOrder);
-};
 const showDoctorDetails = async (doctordtls: any) => {
 let docdtls = doctordtls.split(",");
 // alert("id"+docdtls[0]);
@@ -369,10 +342,7 @@ SetDocName(docdtls[1]);
 SetDocSpec(docdtls[2]);
 SetDocFee(docdtls[3]);
 };
-useEffect(() => {
-AppointmentsList();
-Ordersbyid();
-}, []);
+
 //Update Patient Information code
 const updatePatientinfo = async () => {
 let object = {
@@ -590,6 +560,67 @@ return (
   <div id="Menu5"><Healthpackages/></div>
 
   <div className="bg-indigo-200 bg-opacity-25 p-3 ">
+
+
+  <div className="mt-3 overflow-x-auto">
+              <div className="inline-block min-w-full py-2 align-middle md:px-1 lg:px-1">
+                <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                  <table className="min-w-full divide-y divide-gray-300">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Test Name</th>
+                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Test Category</th>
+                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Specimen Type</th>
+                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Cost</th>
+                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200 bg-white">
+                      {testArr.map((item: any, index: any) => (
+                        <tr key={item.id} x-description="Odd row">
+                          <td className="px-3 py-1 text-sm text-gray-500">
+                            {item.pathtestname}
+                          </td>
+                          <td className="px-3 py-1 text-sm text-gray-500">
+                            {item.pathcategorytitle}
+                          </td>
+                          <td className="px-3 py-1 text-sm text-gray-500">
+                            {item.pathspecimentype}
+                          </td>
+                          <td className="px-3 py-1 text-sm text-gray-500">
+                            {item.pathtestcost}
+                          </td>
+                          <td className="px-3 py-1 text-sm text-gray-500">
+                            <button
+                              type="button"
+                              onClick={e => deleteRow(index, e)}
+                              className="inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-1 py-1 bg-white text-base font-medium text-red-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 sm:mt-0 sm:col-start-1 sm:text-sm"
+
+                            >
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                              </svg>
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                      <tr>
+                        <td className="px-3 py-1 text-sm" colSpan={2}>&nbsp;</td>
+                        <td className="px-3 py-1 text-sm text-red-500 text-lg font-medium">Total Amount(in Rs.):</td>
+                        <td className="px-3 py-1 text-sm text-red-500 text-lg font-medium" colSpan={2}>{pathTotalAmount}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+
+
+
+
   <div className="flex justify-end">
                   <button
                      type="button"
@@ -611,148 +642,7 @@ return (
 
 
       </div>
-      <div className="mb-3 rounded-lg bg-gray-200 overflow-hidden divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px">
-         <div className="relative group bg-white p-6">
-            <h1 className="text-lg font-medium text-gray-900 mb-4">
-               Order's Information (Total Order's : {Orderslist.length})
-            </h1>
-            <div className="overflow-x-auto" style={{ maxHeight: "400px" }}>
-               <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
-                     <tr>
-                        <th
-                           scope="col"
-                           className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                           >
-                           Sno
-                        </th>
-                        <th
-                           scope="col"
-                           className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                           >
-                           Order ID
-                        </th>
-                        <th
-                           scope="col"
-                           className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                           >
-                           Order Date / Time
-                        </th>
-                        <th
-                           scope="col"
-                           className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                           >
-                           Description
-                        </th>
-                        <th
-                           scope="col"
-                           className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                           >
-                           Amount
-                        </th>
-                     </tr>
-                  </thead>
-                  <tbody>
-                     {Orderslist.map((item: any, idx: any) => (
-                     <tr key={idx}>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                           {idx + 1}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                           {item?.orderId}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                           {item?.orderDate}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                           {item?.itemList.itemDetails.itemName}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                           {item?.itemList.itemDetails.itemPrice}
-                        </td>
-                     </tr>
-                     ))}
-                  </tbody>
-               </table>
-            </div>
-         </div>
-         <div className="relative group bg-white p-6">
-            <h1 className="text-lg font-medium text-gray-900 mb-4">
-               Appointments Information (Total Appointments : {List.length})
-            </h1>
-           
-            <div className="overflow-x-auto" style={{ maxHeight: "400px" }}>
-            <table className="min-w-full divide-y divide-gray-200">
-               <thead className="bg-gray-50">
-                  <tr>
-                     <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        >
-                        Sno
-                     </th>
-                     <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        >
-                        Appointment Type
-                     </th>
-                     <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        >
-                        Name
-                     </th>
-                     <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        >
-                        Speciality
-                     </th>
-                     <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        >
-                        Status
-                     </th>
-                     <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        >
-                        Reason
-                     </th>
-                  </tr>
-               </thead>
-               <tbody>
-                  {List.map((item: any, idx: any) => (
-                  <tr key={idx}>
-                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                        {idx + 1}
-                     </td>
-                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                        {item?.bookingType}
-                     </td>
-                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                        {item?.patientInfo?.firstName +
-                        " " +
-                        item?.patientInfo?.lastName}
-                     </td>
-                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                        {item?.requestedSpeciality}
-                     </td>
-                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                        {item?.status}
-                     </td>
-                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                        {item?.declineInfo?.reason}
-                     </td>
-                  </tr>
-                  ))}
-               </tbody>
-            </table>
-         </div>
-      </div>
-   </div>
+    
 </div>
 </div>
 <Transition.Root show={open} as={Fragment}>
