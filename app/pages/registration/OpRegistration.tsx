@@ -15,8 +15,8 @@ export default function OpRegistration() {
   const [LName, SetLname] = useState("");
   const [Mnumber, SetMnumber] = useState("");
   const [Altnumber, SetAltnumber] = useState("");
-  const [Dob, SetDob] = useState("");
-  const [Age, SetAge] = useState("");
+  const [Dob, SetDob] = useState(0);
+  const [Age, SetAge] = useState<any>("");
   const [Months, SetMonths] = useState("");
   const [Gender, SetGender] = useState("");
   // kin states
@@ -41,16 +41,30 @@ export default function OpRegistration() {
   let orderdate = Math.round(new Date().getTime() / 1000).toString();
   //  console.log(today);
   //console.log(Math.round(new Date().getTime() / 1000).toString());
+
+  //calculating  Age
+
+  const calculateAge = async (dob: any) => {
+    //alert(dob);
+    var today = new Date();
+    var birthDate = new Date(dob); // create a date object directly from `dob1` argument
+    var age_now = today.getFullYear() - birthDate.getFullYear();
+    SetAge(age_now);
+    console.log(age_now);
+    //alert(age_now);
+    //return age_now;
+  };
+
   //Cancel Button Function
   const cancelClick = async () => {
     router.push("/");
   };
 
   //End task
-   //Convert Date into epoch
-   const pdob = new Date(Dob).valueOf() / 1000;
-   console.log("dob:" + pdob);
-   console.log("dob1:" + Dob);
+  //Convert Date into epoch
+  const pdob = new Date(Dob).valueOf() / 1000;
+  console.log("dob:" + pdob);
+  console.log("dob1:" + Dob);
   //saveRegistration Function
   const saveRegistration = async () => {
     let object = {
@@ -265,7 +279,7 @@ export default function OpRegistration() {
                           id="dob"
                           autoComplete="Dob"
                           //value={Dob}
-                          onChange={(e) => SetDob(e.target.value)}
+                          onChange={(e) => calculateAge(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
                         />
@@ -283,6 +297,7 @@ export default function OpRegistration() {
                             name="age"
                             id="age"
                             autoComplete="Age"
+                            defaultValue={Age}
                             className="block w-full border pl-3 border-gray-300 bg-white rounded-md shadow-sm py-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             placeholder="Enter Age"
                             onChange={(e) => SetAge(e.target.value)}
