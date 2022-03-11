@@ -21,8 +21,8 @@ const schema = yup.object().shape({
     PriorAuthMode: yup.string().required()
 });
 
-const EditItems = () => {
-
+const EditItems = ({ApiData}: any) => {
+  
     const { register, handleSubmit, formState: { errors, isDirty, isValid } } = useForm({
         resolver: yupResolver(schema),
         mode: "onChange"
@@ -49,14 +49,14 @@ const EditItems = () => {
                     </div>
                     <div className="grid grid-cols-12 gap-6 p-4">
                         <div className="col-span-6 gap-6 text-left">
-                            <label htmlFor="priscribingDoctorInput" className="text-gray-600 ">Priscribing Doctor</label>
-                            <input type="text"  {...register('priscribingDoctorInput')} id="priscribingDoctorInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md" placeholder="Ex:Mishra" />
+                            <label htmlFor="priscribingDoctorInput" className="text-gray-600 ">Priscribing Doctor:</label>
+                            <input type="text"  {...register('priscribingDoctorInput')} id="priscribingDoctorInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md" value={ApiData?.itemList?.itemType} ></input>
                             <p className="text-red-500">{errors.priscribingDoctorInput?.message && "please Describe The Doctor Name"}</p>
                         </div>
                         <div className="col-span-6 gap-2 text-left">
                             <label htmlFor="orderDateInput" className="text-gray-600">Order Date</label>
                             <div className="flex items-center">
-                                <input type="date" {...register('orderDateInput')} id="orderDateInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block mr-3 sm:text-sm border-gray-300 rounded-md" placeholder="you@example.com" />
+                                <input type="date" {...register('orderDateInput')} id="orderDateInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block mr-3 sm:text-sm border-gray-300 rounded-md" value={ApiData?.orderDate} />
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
@@ -93,7 +93,7 @@ const EditItems = () => {
                         <div className="col-span-6 gap-6 text-left">
                             <label htmlFor="Item" className="text-gray-600">Item</label>
                             <div className="flex items-center">
-                                <input type="text"{...register('itemInput')} id="itemInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block mr-3 w-3/4 sm:text-sm border-gray-300 rounded-md" placeholder="Ex:Banded" />
+                                <input type="text"{...register('itemInput')} id="itemInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block mr-3 w-3/4 sm:text-sm border-gray-300 rounded-md" placeholder={ApiData?.itemList?.itemDetails?.itemName} value={ApiData?.itemList?.itemDetails?.itemName} />
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
@@ -151,7 +151,7 @@ const EditItems = () => {
                         <div className="col-span-6 text-left">
                             <div className="col-span-6 gap-6 text-left">
                                 <label htmlFor="quantityInput" className="text-gray-600">Quantity</label>
-                                <input type="text" {...register('quantityInput')} id="quantityInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md" />
+                                <input type="text" {...register('quantityInput')} id="quantityInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md" value={ApiData?.itemList?.itemDetails?.itemQty}/>
                                 <p className="text-red-500">{errors.quantityInput?.message && "please Enter Quantity"}</p>
 
                             </div>

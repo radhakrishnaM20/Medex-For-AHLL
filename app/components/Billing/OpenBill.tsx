@@ -14,7 +14,9 @@ function OpenBill() {
   const getData = async () => {
     try {
       const GettingAxios = await axios
-        .get("https://payments.play.medeintegra.dev/orders/ahll/getOrder")
+        .get(
+          "https://payments.play.medeintegra.dev/orders/ahll/getOrdersByStatus?status=Open"
+        )
         .then((response) => {
           const responseData = JSON.parse(JSON.stringify(response.data));
           console.log(responseData);
@@ -82,7 +84,7 @@ function OpenBill() {
                       scope="col"
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
-                      DiscountAmount
+                      Description
                     </th>
                     <th
                       scope="col"

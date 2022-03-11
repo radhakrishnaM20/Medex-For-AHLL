@@ -4,7 +4,7 @@ import { Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import EditItems from './EditItems';
 
-const EditModal = ({ show, onClose, children, title }: any) => {
+const EditModal = ({ show, onClose, children, title,ApiData }: any) => {
   const [isBrowser, setIsBrowser] = useState(false);
 
   // useEffect(() => {
@@ -73,7 +73,7 @@ const EditModal = ({ show, onClose, children, title }: any) => {
                   <div className="mt-3 text-center sm:mt-5">
 
                     <div className="mt-2">
-                      <EditItems />
+                      <EditItems ApiData={ApiData} />
                     </div>
                   </div>
                 </div>

@@ -14,7 +14,7 @@ function CancelledBill() {
     try {
       const GettingAxios = await axios
         .get(
-          "https://payments.play.medeintegra.dev/orders/ahll/getOrdersByStatus?status=Open"
+          "https://payments.play.medeintegra.dev/orders/ahll/getOrdersByStatus?status=Cancelled"
         )
         .then((response) => {
           const responseData = JSON.parse(JSON.stringify(response.data));
@@ -27,7 +27,6 @@ function CancelledBill() {
       console.log(error.message);
     }
   };
-  // https://payments.play.medeintegra.dev/orders/ahll/getOrdersByStatus?status=open
   useEffect(() => {
     getData();
   }, [setGettingData]);
