@@ -7,21 +7,46 @@ interface Props {
   disablePost?: boolean;
 }
 const BillingDetails = ({ disablePost, ApiData }: any) => {
+  const current = new Date();
+
+
+
+  var currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
+  const currentDate = `${current.getFullYear()}-${currentMonth}-${current.getDate()}`;
+
   const BillStatus = ApiData.status;
   const [cancelReason, setCancelReason] = useState("");
   const [reOpenReason, setReOpenReason] = useState("");
   const [status, setStatus] = useState(BillStatus);
   console.log(BillStatus, "bill status from api");
-  console.log(status, "bill status after change");
   // console.log(cancelReason, "reason for cancel");
   // console.log(reOpenReason, "reason for reOpen");
-  console.log();
   const [startDate, setStartDate] = useState();
   const [finalDate, setFinalDate] = useState();
-  let today = new Date();
-  let dd = String(today.getDate()).padStart(2, "0");
-  let mm = String(today.getMonth() + 1).padStart(2, "0"); //January is 0!
-  let yyyy = today.getFullYear();
+  
+
+ 
+  
+
+  
+  
+var ts = ApiData?.orderDate;
+
+var ts_ms = ts * 1000;
+
+var date_ob = new Date(ts_ms);
+
+var year = date_ob.getFullYear();
+
+var month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
+
+var date = ("0" + date_ob.getDate()).slice(-2);
+
+
+var dateg = ( year + "-"+ month + "-" + date)
+
+
+
 
   // today = mm + "/" + dd + "/" + yyyy;
   const passOrderData = { BillStatus };
@@ -100,7 +125,7 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
                   <input
                     disabled={disablePost}
                     type="date"
-                    value={ApiData?.orderDate}
+                    value={dateg}
                     className="max-w-sm focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   />
                 </div>
@@ -168,6 +193,7 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
                     // value={}
                     disabled={disablePost}
                     type="date"
+                    value={currentDate}
                     className="max-w-sm focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   />
                 </div>

@@ -29,6 +29,20 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
   const [showModal, setShowModal] = useState(false);
   const [editModal, setEditModal] = useState(false);
   const [open, setOpen] = useState(false);
+  var ts = ApiData?.orderDate;
+
+var ts_ms = ts * 1000;
+
+var date_ob = new Date(ts_ms);
+
+var year = date_ob.getFullYear();
+
+var month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
+
+var date = ("0" + date_ob.getDate()).slice(-2);
+
+
+var datei = ( date + "-"+ month + "-" +year )
   const editmodal = async () => {
     setEditModal(true);
   };
@@ -200,7 +214,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                           /> */}
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                      {ApiData?.orderDate}
+                      {datei}
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                       {ApiData?.orderId}
