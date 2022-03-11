@@ -118,6 +118,7 @@ const Pathology: NextPage = () => {
     SetPathTotalAmount(Number(pathTotalAmount) - Number(tprice) as any);
   };
   const addRow = async (e: any) => {
+    alert(testname);
     let pathobj = {
       id: 1,
       pathcategorytitle: CategoryTitle,

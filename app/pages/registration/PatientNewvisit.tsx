@@ -17,43 +17,15 @@ import Pathology from "./Pathology";
 import Healthpackages from "./Healthpackages";
 import Radiology from "./Radiology";
 import moment from "moment";
+import doctorsdata from "../../public/data/doctors.json";
+import pathologydata from "../../public/data/pathology.json";
+import radiologydata from "../../public/data/radiology.json";
 const videoConstraints = {
 width: 300,
 height: 200,
 facingMode: "user",
 };
-const Doctors = [
-{
-id: 1,
-Doctorname: "Dr.Ramesh (MBBS)",
-Specialization: "General Physician",
-Consultationfee: 500,
-},
-{
-id: 2,
-Doctorname: "Dr.Karthik Reddy (MBBS)",
-Specialization: "Orthopedic",
-Consultationfee: 1500,
-},
-{
-id: 3,
-Doctorname: "Dr.Ajay Jain (MBBS)",
-Specialization: "General Physician",
-Consultationfee: 1000,
-},
-{
-id: 4,
-Doctorname: "Dr.Radha Kumari (MBBS)",
-Specialization: "Gynecology",
-Consultationfee: 1800,
-},
-{
-id: 5,
-Doctorname: "Dr.Rakesh Kumari (MBBS)",
-Specialization: "Gynecology",
-Consultationfee: 800,
-},
-];
+
 const data = {
 patregMasterData: {
 Titles: ["Baby", "Master", "Miss", "Mr", "Mrs", "Dr", "M/s"],
@@ -182,8 +154,173 @@ Nationality: ["Indian", "Foreigner", "Others"],
 },
 };
 export default function PatientNewvisit({ color }: any) {
-
-
+   //pathology service data
+   const [CategoryTitle, SetPathlCategoryTitle] = useState("");
+   const [testname, SetPathlTestName] = useState("");
+   const [specimentype, SetPathlSpecimenType] = useState("");
+   const [testcost, SetPathlTestCost] = useState("");
+   const [pathTotalAmount, SetPathTotalAmount] = useState("0");
+   const [tabName, SetTabName] = useState("0");
+   const [serviceName, SetServiceName] = useState("");
+   let  selserviceName="";
+   const SuggestionsList = (props: { suggestions: any; inputValue: any; onSelectSuggestion: any; displaySuggestions: any; selectedSuggestion: any; }) => {
+      const {
+        suggestions,
+        inputValue,
+        onSelectSuggestion,
+        displaySuggestions,
+        selectedSuggestion
+      } = props;
+  
+      if (inputValue && displaySuggestions) {
+        if (suggestions.length > 0) {
+          return (
+            <ul className="suggestions-list">
+              {suggestions.map((suggestion: any, index: any) => {
+                const isSelected = selectedSuggestion === index;
+                const classname = `suggestion ${isSelected ? "selected" : ""}`;
+                return (
+                  <li
+                    key={index}
+                    className={classname}
+                    onClick={() => onSelectSuggestion(index)}
+                  >
+                    {suggestion.split("|")[0]}
+                  </li>
+                );
+              })}
+            </ul>
+          );
+        } else {
+          return <div>No suggestions available...</div>;
+        }
+      }
+      return <></>;
+    };
+    const Autocomplete = () => {
+      const [inputValue, setInputValue] = React.useState<any>("");
+      const [filteredSuggestions, setFilteredSuggestions] = React.useState<any>([]);
+      const [selectedSuggestion, setSelectedSuggestion] = React.useState<any>(0);
+      const [selectedCategory, setSelectedCategory] = React.useState<any>(0);
+      const [displaySuggestions, setDisplaySuggestions] = React.useState<any>(false);
+  
+      const pathtestnames: any[] = [];
+      {
+       // alert(tabName);
+       if(tabName=="Menu1" || tabName=="0")  //Doctors JSON data
+       {
+         doctorsdata.DoctorsInfo.map((item: any, idx: any) => (
+        pathtestnames.push(item.Doctorname + "|" + item.Specialization + "|" +docapp_create+ "|"+ item.Consultationfee)          
+      ))             
+    }
+         if(tabName=="Menu3") //Pathology JSON data
+         {
+            pathologydata.PathologyTestsInfo.map((item: any, idx: any) => (
+          pathtestnames.push(item.testname + "|" + item.CategoryTitle + "|" + item.specimentype + "|" + item.testcost)          
+        ))             
+      }
+        if(tabName=="Menu4") //Radiology JSON data
+        {
+         radiologydata.RadiologyTestsInfo.map((item: any, idx: any) => (
+         pathtestnames.push(item.testname + "|" + item.CategoryTitle + "|" + item.specimentype + "|" + item.testcost)
+       ))       
+      }
+      }
+      const onChange = (event: { target: { value: any; }; }) => {
+        const value = event.target.value;
+        setInputValue(value);
+        const filteredSuggestions = pathtestnames.filter(suggestion =>
+          suggestion.toLowerCase().includes(value.toLowerCase())
+        );
+  
+        setFilteredSuggestions(filteredSuggestions);
+        setDisplaySuggestions(true);
+      };
+  
+      const onSelectSuggestion = (index: string | number) => {
+        setSelectedSuggestion(index);
+        SetPathlTestName(filteredSuggestions[index].split("|")[0]);
+        SetPathlCategoryTitle(filteredSuggestions[index].split("|")[1]);
+        SetPathlSpecimenType(filteredSuggestions[index].split("|")[2]);
+        SetPathlTestCost(filteredSuggestions[index].split("|")[3]);
+        setInputValue(filteredSuggestions[index]);
+        setFilteredSuggestions([]);
+        setDisplaySuggestions(false);
+      };
+  
+      return (
+        <>
+  
+          <input
+            className="user-input mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+            type="text"
+            onChange={onChange}
+            value={inputValue.split("|")[0] || (testname)}
+            placeholder="Enter test name"
+          />
+          <SuggestionsList
+            inputValue={inputValue}
+            selectedSuggestion={selectedSuggestion}
+            onSelectSuggestion={onSelectSuggestion}
+            displaySuggestions={displaySuggestions}
+            suggestions={filteredSuggestions}
+          />
+        </>
+      );
+    };
+  
+    // add more functionality
+    const [testArr, setTestArr] = useState<any>([]);
+    const deleteRow = async (index: any, e: any) => {
+      let data = testArr;
+      let tprice = Object.entries(testArr[index])[4][1];
+      data.splice(index, 1);
+      setTestArr([...data]);
+      SetPathTotalAmount(Number(pathTotalAmount) - Number(tprice) as any);
+    };
+    const addRow = async (e: any) => {
+    //  alert(tabName)
+    if(tabName=="Menu1" || tabName=="0")
+    {      
+       selserviceName="Doctor Appointment";
+    }  
+    if(tabName=="Menu3")
+    {      
+       selserviceName="Pathology";
+    }   
+   if(tabName=="Menu4")
+   {
+     selserviceName="Radiology";
+   }
+  // alert(selserviceName);
+      let pathobj = {
+         selserviceName: selserviceName,
+        pathcategorytitle: CategoryTitle,
+        pathtestname: testname,
+        pathspecimentype: specimentype,
+        pathtestcost: testcost
+      };
+      let textexists = "false";
+      let data = testArr;
+      let objectArray = Object.entries(data);
+      objectArray.forEach(([key, value]) => {
+        let testnametmp = Object.entries(value as any)[2][1];
+        if (testnametmp == testname) {
+          alert("Already added test details. Try another one...");
+          textexists = "true";
+        }
+      });
+      if (textexists == "false") {
+       data.push(pathobj);
+        setTestArr([...data]);
+      SetPathTotalAmount(Number(pathTotalAmount) + Number(testcost) as any);
+      }
+      SetPathlTestName("");
+      SetPathlCategoryTitle("");
+      SetPathlSpecimenType("");
+      SetPathlTestCost("");
+  
+    };
   var divs = ["Menu1", "Menu2", "Menu3", "Menu4", "Menu5"];
   var visibleDivId: string | null = null;
   function toggleVisibility(divId: string | null) {
@@ -191,6 +328,7 @@ export default function PatientNewvisit({ color }: any) {
       //visibleDivId = null;
     } else {
       visibleDivId = divId;
+      SetTabName(visibleDivId as any);
     }
     hideNonVisibleDivs();
   }
@@ -234,6 +372,8 @@ const appuserid = localStorage.getItem("appuserid");
 //dobInEpoch convert into Date
 const myDate = new Date(userdata.dobInEpoch * 1000);
 const pedate = moment(myDate).utc(true).format("YYYY-MM-DD");
+const docapp_create= moment().format("DD-MM-YYYY hh:mm")
+
 const [openTab, setOpenTab] = React.useState(1);
 const [open, setOpen] = useState(false);
 const [copen, csetOpen] = useState(false);
@@ -553,14 +693,279 @@ return (
    </Carousel>
 </div>
 
-  <div id="Menu1"><Bookappointment/></div>
+  <div id="Menu1">
+     
+  <div className="p-3 bg-indigo-200 bg-opacity-25">
+        <div className="bg-white overflow-hidden sm:rounded-lg">
+          <div className="px-4 py-5 sm:px-6">
+            <h3 className="text-lg leading-6 font-medium text-gray-900"> Doctor Appointment Booking </h3>
+            <div className="mt-4">
+              <div className="grid grid-cols-12 gap-6 mb-3">
+                <div className="col-span-6 sm:col-span-3 lg:col-span-3">
+                  <label
+                    htmlFor="Test Name"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    Doctor Name
+                  </label>
+                  <Autocomplete />
+                </div>
+                <div className="col-span-12 sm:col-span-6 lg:col-span-3">
+                  <label
+                    htmlFor="Test Category"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    Speciality
+                  </label>
+               
+                  <input
+                            type="text"
+                            name="textc"
+                            id="textc"                         
+                            autoComplete="Test Category"
+                             value={CategoryTitle}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            required
+                          />
+                </div>
+                <div className="col-span-12 sm:col-span-6 lg:col-span-3">
+                  <label
+                    htmlFor="Specimen Type"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    Appointment Date/Time
+                  </label>               
+                  <input
+                            type="text"
+                            name="fee"
+                            id="fee"
+                            value={docapp_create}
+                            autoComplete="Specimen Type"
+                           
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            required
+                          /> 
+                </div>
+                <div className="col-span-12 sm:col-span-6 lg:col-span-2">
+                  <label
+                    htmlFor="Cost"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    Cost (in Rs.)
+                  </label>                
+                  <input
+                            type="text"
+                            name="fee"
+                            id="fee"
+                         
+                            autoComplete="Cost"
+                            value={testcost}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            required
+                          /> 
+                </div>
+                <div className="col-span-12 sm:col-span-6 lg:col-span-1">
+                  <button
+                    type="button" onClick={(e) => addRow(e)}
+                    className="mt-6 bg-yellow-500 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500"
+
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+      </div>
+  
+  </div>
   <div id="Menu2"><Pharmacy/></div>
-  <div id="Menu3"><Pathology/></div>
-  <div id="Menu4"><Radiology/></div> 
+  <div id="Menu3"><div className="p-3 bg-indigo-200 bg-opacity-25">
+        <div className="bg-white overflow-hidden sm:rounded-lg">
+          <div className="px-4 py-5 sm:px-6">
+            <h3 className="text-lg leading-6 font-medium text-gray-900"> Pathology Service Booking </h3>
+            <div className="mt-4">
+              <div className="grid grid-cols-12 gap-6 mb-3">
+                <div className="col-span-6 sm:col-span-3 lg:col-span-3">
+                  <label
+                    htmlFor="Test Name"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    Test Name
+                  </label>
+                  <Autocomplete />
+                </div>
+                <div className="col-span-12 sm:col-span-6 lg:col-span-3">
+                  <label
+                    htmlFor="Test Category"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    Test Category
+                  </label>
+               
+                  <input
+                            type="text"
+                            name="textc"
+                            id="textc"
+                         
+                            autoComplete="Test Category"
+                             value={CategoryTitle}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            required
+                          />
+                </div>
+                <div className="col-span-12 sm:col-span-6 lg:col-span-3">
+                  <label
+                    htmlFor="Specimen Type"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    Specimen Type
+                  </label>               
+                  <input
+                            type="text"
+                            name="fee"
+                            id="fee"
+                            value={specimentype}
+                            autoComplete="Specimen Type"
+                           
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            required
+                          /> 
+                </div>
+                <div className="col-span-12 sm:col-span-6 lg:col-span-2">
+                  <label
+                    htmlFor="Cost"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    Cost (in Rs.)
+                  </label>                
+                  <input
+                            type="text"
+                            name="fee"
+                            id="fee"
+                         
+                            autoComplete="Cost"
+                            value={testcost}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            required
+                          /> 
+                </div>
+                <div className="col-span-12 sm:col-span-6 lg:col-span-1">
+                  <button
+                    type="button" onClick={(e) => addRow(e)}
+                    className="mt-6 bg-yellow-500 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500"
+
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+      </div></div>
+  <div id="Menu4">
+  <div className="p-3 bg-indigo-200 bg-opacity-25">
+        <div className="bg-white overflow-hidden sm:rounded-lg">
+          <div className="px-4 py-5 sm:px-6">
+            <h3 className="text-lg leading-6 font-medium text-gray-900"> Radiology Service Booking </h3>
+            <div className="mt-4">
+              <div className="grid grid-cols-12 gap-6 mb-3">
+                <div className="col-span-6 sm:col-span-3 lg:col-span-3">
+                  <label
+                    htmlFor="Test Name"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    Test Name
+                  </label>
+                  <Autocomplete />
+                </div>
+                <div className="col-span-12 sm:col-span-6 lg:col-span-3">
+                  <label
+                    htmlFor="Test Category"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    Test Category
+                  </label>
+               
+                  <input
+                            type="text"
+                            name="textc"
+                            id="textc"
+                         
+                            autoComplete="Test Category"
+                             value={CategoryTitle}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            required
+                          />
+                </div>
+                <div className="col-span-12 sm:col-span-6 lg:col-span-3">
+                  <label
+                    htmlFor="Specimen Type"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    Specimen Type
+                  </label>               
+                  <input
+                            type="text"
+                            name="fee"
+                            id="fee"
+                            value={specimentype}
+                            autoComplete="Specimen Type"
+                           
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            required
+                          /> 
+                </div>
+                <div className="col-span-12 sm:col-span-6 lg:col-span-2">
+                  <label
+                    htmlFor="Cost"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    Cost (in Rs.)
+                  </label>                
+                  <input
+                            type="text"
+                            name="fee"
+                            id="fee"
+                         
+                            autoComplete="Cost"
+                            value={testcost}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            required
+                          /> 
+                </div>
+                <div className="col-span-12 sm:col-span-6 lg:col-span-1">
+                  <button
+                    type="button" onClick={(e) => addRow(e)}
+                    className="mt-6 bg-yellow-500 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500"
+
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+      </div>
+     
+     
+     </div> 
   <div id="Menu5"><Healthpackages/></div>
 
   <div className="bg-indigo-200 bg-opacity-25 p-3 ">
-
+<h2>Orders</h2>
 
   <div className="mt-3 overflow-x-auto">
               <div className="inline-block min-w-full py-2 align-middle md:px-1 lg:px-1">
@@ -568,30 +973,34 @@ return (
                   <table className="min-w-full divide-y divide-gray-300">
                     <thead className="bg-gray-50">
                       <tr>
-                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Test Name</th>
-                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Test Category</th>
-                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Specimen Type</th>
-                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Cost</th>
+                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Type</th>
+                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Item, Prescribed By, Date Time, Details, Remarks</th>                        
+                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Amount (is Rs.)</th>
+                        {/* <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">PAT Amount (is Rs.)</th>
+                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">PRIOR AUTHORITY</th> */}
                         <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                           Actions
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200 bg-white">
-                      {testArr.map((item: any, index: any) => (
+                    <tbody className="divide-y divide-gray-200 bg-white">   
+                     {testArr.map((item: any, index: any) => (
                         <tr key={item.id} x-description="Odd row">
                           <td className="px-3 py-1 text-sm text-gray-500">
-                            {item.pathtestname}
+                            {item.selserviceName}
                           </td>
                           <td className="px-3 py-1 text-sm text-gray-500">
-                            {item.pathcategorytitle}
+                          {item.pathtestname},{item.pathcategorytitle},{item.pathspecimentype}
                           </td>
                           <td className="px-3 py-1 text-sm text-gray-500">
-                            {item.pathspecimentype}
+                          {item.pathtestcost}
                           </td>
-                          <td className="px-3 py-1 text-sm text-gray-500">
+                          {/* <td className="px-3 py-1 text-sm text-gray-500">
                             {item.pathtestcost}
                           </td>
+                          <td className="px-3 py-1 text-sm text-gray-500">
+                          N/A
+                          </td> */}
                           <td className="px-3 py-1 text-sm text-gray-500">
                             <button
                               type="button"
@@ -609,8 +1018,8 @@ return (
                       <tr>
                         <td className="px-3 py-1 text-sm" colSpan={2}>&nbsp;</td>
                         <td className="px-3 py-1 text-sm text-red-500 text-lg font-medium">Total Amount(in Rs.):</td>
-                        <td className="px-3 py-1 text-sm text-red-500 text-lg font-medium" colSpan={2}>{pathTotalAmount}</td>
-                      </tr>
+                        <td className="px-3 py-1 text-sm text-red-500 text-lg font-medium" colSpan={3}>{pathTotalAmount}</td>
+                      </tr>                  
                     </tbody>
                   </table>
                 </div>
