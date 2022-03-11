@@ -175,7 +175,7 @@ export default function PatientNewvisit({ color }: any) {
       if (inputValue && displaySuggestions) {
         if (suggestions.length > 0) {
           return (
-            <ul className="suggestions-list">
+            <ul className="suggestions-list shadow">
               {suggestions.map((suggestion: any, index: any) => {
                 const isSelected = selectedSuggestion === index;
                 const classname = `suggestion ${isSelected ? "selected" : ""}`;
@@ -696,12 +696,12 @@ return (
   <div id="Menu1">
      
   <div className="p-3 bg-indigo-200 bg-opacity-25">
-        <div className="bg-white overflow-hidden sm:rounded-lg">
+        <div className="bg-white sm:rounded-lg">
           <div className="px-4 py-5 sm:px-6">
             <h3 className="text-lg leading-6 font-medium text-gray-900"> Doctor Appointment Booking </h3>
             <div className="mt-4">
               <div className="grid grid-cols-12 gap-6 mb-3">
-                <div className="col-span-6 sm:col-span-3 lg:col-span-3">
+                <div className="col-span-6 sm:col-span-3 lg:col-span-3 relative">
                   <label
                     htmlFor="Test Name"
                     className="block text-sm font-medium text-gray-700"
@@ -785,12 +785,12 @@ return (
   </div>
   <div id="Menu2"><Pharmacy/></div>
   <div id="Menu3"><div className="p-3 bg-indigo-200 bg-opacity-25">
-        <div className="bg-white overflow-hidden sm:rounded-lg">
+        <div className="bg-white sm:rounded-lg">
           <div className="px-4 py-5 sm:px-6">
             <h3 className="text-lg leading-6 font-medium text-gray-900"> Pathology Service Booking </h3>
             <div className="mt-4">
               <div className="grid grid-cols-12 gap-6 mb-3">
-                <div className="col-span-6 sm:col-span-3 lg:col-span-3">
+                <div className="col-span-6 sm:col-span-3 lg:col-span-3 relative">
                   <label
                     htmlFor="Test Name"
                     className="block text-sm font-medium text-gray-700"
@@ -873,12 +873,12 @@ return (
       </div></div>
   <div id="Menu4">
   <div className="p-3 bg-indigo-200 bg-opacity-25">
-        <div className="bg-white overflow-hidden sm:rounded-lg">
+        <div className="bg-white sm:rounded-lg">
           <div className="px-4 py-5 sm:px-6">
             <h3 className="text-lg leading-6 font-medium text-gray-900"> Radiology Service Booking </h3>
             <div className="mt-4">
               <div className="grid grid-cols-12 gap-6 mb-3">
-                <div className="col-span-6 sm:col-span-3 lg:col-span-3">
+                <div className="col-span-6 sm:col-span-3 lg:col-span-3 relative">
                   <label
                     htmlFor="Test Name"
                     className="block text-sm font-medium text-gray-700"
@@ -964,10 +964,10 @@ return (
      </div> 
   <div id="Menu5"><Healthpackages/></div>
 
-  <div className="bg-indigo-200 bg-opacity-25 p-3 ">
-<h2>Orders</h2>
+  <div className="bg-indigo-200 bg-opacity-25 p-3">
+     <h2 className="text-lg font-medium text-gray-900 mb-3 mt-2">Orders</h2>
 
-  <div className="mt-3 overflow-x-auto">
+  <div className="overflow-x-auto">
               <div className="inline-block min-w-full py-2 align-middle md:px-1 lg:px-1">
                 <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
                   <table className="min-w-full divide-y divide-gray-300">

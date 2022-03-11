@@ -22,3 +22,15 @@ div#__next{height:100%;}
     min-height: 25px !important;
    
 }
+
+
+ul.suggestions-list {
+    position: absolute;    
+    max-height: 150px;
+    overflow: auto;
+    background: #fff;
+    padding: 10px;
+    width: 100%;
+}
+ul.suggestions-list li{cursor: pointer;padding:5px;font-size: 14px;}
+ul.suggestions-list li:hover{background: rgb(107 173 185 / 50%);}
