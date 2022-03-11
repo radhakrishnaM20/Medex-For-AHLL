@@ -175,6 +175,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                       Prior Auth No
                     </th> */}
                     <th
+                      colSpan={3}
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
@@ -202,7 +203,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                       {ApiData?.orderDate}
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                      10580602
+                      {ApiData?.orderId}
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                       {ApiData?.itemList?.itemDetails?.itemName}
@@ -225,9 +226,10 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                     {/* <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                           {ApiData.discountAmount}
                         </td> */}
-                    {/* <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                          {ApiData?.itemList?.itemDetails?.itemPrice}
-                        </td>
+                    <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
+                      {ApiData?.itemList?.itemDetails?.itemPrice}
+                    </td>
+                    {/*
                         <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                           0.00
                         </td>
@@ -275,6 +277,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                         <EditModal
                           title="AddItem"
                           onClose={() => setEditModal(false)}
+                          ApiData={ApiData}
                           show={editModal}
                         ></EditModal>
                       </button>
@@ -294,9 +297,31 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                             fill="#E83A14"
                           >
                             <path
-                              fill-rule="evenodd"
+                              fillRule="evenodd"
                               d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                              clip-rule="evenodd"
+                              clipRule="evenodd"
+                            />
+                          </svg>
+                        </a>
+                      </button>
+                    </td>
+                    <td>
+                      <button
+                        onClick={openmodal}
+                        className="mr-3"
+                        disabled={disablePost}
+                      >
+                        <a>
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-6 w-6 text-indigo-600"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"
+                              clipRule="evenodd"
                             />
                           </svg>
                         </a>
@@ -306,7 +331,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                 </tbody>
               </table>
             </div>
-            <div className="flex justify-between items-center">
+            {/* <div className="flex justify-between items-center">
               <div className="grid grid-cols-12">
                 <div className="col-span-3 sm:col-span-6 lg:col-span-12">
                   <form action="">
@@ -395,11 +420,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                 </div>
               </div>
               <div className="flex  items-center">
-                {/* <a
-                  
-                  onClick={openmodal}
-                  className="mr-3"
-                >
+                <a onClick={openmodal} className="mr-3">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     className="h-6 w-6 text-indigo-600"
@@ -412,35 +433,16 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                       clipRule="evenodd"
                     />
                   </svg>
-                </a> */}
-                <button
-                  onClick={openmodal}
-                  className="mr-3"
-                  disabled={disablePost}
-                >
-                  <a>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-6 w-6 text-indigo-600"
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                  </a>
-                </button>
+                </a>
 
-                <Modal
-                  title="AddItem"
-                  onClose={() => setShowModal(false)}
-                  show={showModal}
-                ></Modal>
+              
               </div>
-            </div>
+            </div> */}
+            <Modal
+              title="AddItem"
+              onClose={() => setShowModal(false)}
+              show={showModal}
+            ></Modal>
           </div>
         </div>
       </div>

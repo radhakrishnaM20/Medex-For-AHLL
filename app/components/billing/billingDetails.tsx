@@ -1,13 +1,77 @@
+import axios from "axios";
 import React, { useState } from "react";
 
 import "react-datepicker/dist/react-datepicker.css";
 
-const BillingDetails = ({ disablePost, billingData, ApiData }: any) => {
-  const openDate = new Date();
-  const finaliseDate = new Date();
+interface Props {
+  disablePost?: boolean;
+}
+const BillingDetails = ({ disablePost, ApiData }: any) => {
+  const BillStatus = ApiData.status;
+  const [cancelReason, setCancelReason] = useState("");
+  const [reOpenReason, setReOpenReason] = useState("");
+  const [status, setStatus] = useState(BillStatus);
+  console.log(BillStatus, "bill status from api");
+  console.log(status, "bill status after change");
+  // console.log(cancelReason, "reason for cancel");
+  // console.log(reOpenReason, "reason for reOpen");
+  console.log();
+  const [startDate, setStartDate] = useState();
+  const [finalDate, setFinalDate] = useState();
+  let today = new Date();
+  let dd = String(today.getDate()).padStart(2, "0");
+  let mm = String(today.getMonth() + 1).padStart(2, "0"); //January is 0!
+  let yyyy = today.getFullYear();
 
-  const [startDate, setStartDate] = useState(openDate);
-  const [finalDate, setFinalDate] = useState(finaliseDate);
+  // today = mm + "/" + dd + "/" + yyyy;
+  const passOrderData = { BillStatus };
+  const schema = {
+    patientId: "1c7a83ad-e032-42c2-8231-bd3c611f5fd8",
+    itemList: [
+      {
+        itemType: "Registration",
+        itemTotalPrice: "1000",
+        isPaymentRequired: "true",
+        isRemoved: "false",
+        itemDetails: [
+          {
+            itemId: "1",
+            itemName: "Lethargy",
+            visitId: "",
+            itemQty: "0",
+            itemPrice: "1000",
+            others: "",
+          },
+        ],
+      },
+    ],
+    orderPrice: ApiData.orderPrice,
+    orderDate: ApiData.orderDate,
+    discountAmount: ApiData.discountAmount,
+    couponDetails: "0",
+    patientDetails: [
+      {
+        patientName: ApiData?.patientDetails?.patientName,
+        mobileNo: ApiData?.patientDetails?.mobileNo,
+        emailId: ApiData?.patientDetails?.emailId,
+        address: ApiData?.patientDetails?.address,
+      },
+    ],
+    status: status,
+    orderId: ApiData.orderId,
+    paymentMode: "",
+    cancelReason: cancelReason,
+    reopenReason: reOpenReason,
+    finalizedDate: "",
+    paymentstatus: "",
+  };
+  const updateHandler = () => {
+    axios
+      .post(`https://payments.play.medeintegra.dev/orders/ahll/orders`, schema)
+      .then((res) => {
+        console.log(res, "Response from post");
+      });
+  };
   return (
     <div>
       <div className="flex">
@@ -18,136 +82,27 @@ const BillingDetails = ({ disablePost, billingData, ApiData }: any) => {
           >
             bill detalis
           </label>
-          <div className="flex ">
+          <div className="flex inline">
             <div className=" inline-block">
               <div className="sm:grid sm:grid-cols-1  sm:items-start  sm:pt-4">
                 <p className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2">
-                  Bill No(Type): <b>CKON-OCR-93421(Bill Now)</b>
+                  Bill No: <b>CKON-OCR-93421(Bill Now)</b>
                 </p>
               </div>
-              <div className="sm:grid sm:grid-cols-3  sm:pt-5">
-                <label
-                  htmlFor="country"
-                  className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
-                >
-                  Bill Status
-                </label>
-                <div className="sm:mt-0 sm:col-span-2">
-                  <select
-                    disabled={disablePost}
-                    id="country"
-                    name="country"
-                    autoComplete="country-name"
-                    className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500  shadow-sm sm:max-w-sm sm:text-sm border-gray-300 rounded-md"
-                  >
-                    <option>{ApiData.status}</option>
-                    <option>Closed</option>
-                  </select>
-                </div>
-              </div>
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
-                {/* <label
-                  htmlFor="country"
-                  className="block text-right text-sm font-small text-gray-700 sm:mt-px "
-                >
-                  pri. claim status:
-                </label>
-                <div className="sm:mt-0 sm:col-span-2 sm:pr-5">
-                  <select
-                    disabled={disablePost}
-                    id="country"
-                    name="country"
-                    autoComplete="country-name"
-                    className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  >
-                    <option>open</option>
-                    <option>Closed</option>
-                  </select> */}
-                {/* </div>
-              </div>
-              <div className="sm:grid sm:grid-cols-3 sm:gap-4 sm:items-start  sm:pt-5">
                 <label
-                  htmlFor="country"
+                  htmlFor="orderDate"
                   className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
                 >
-                  Label
-                </label> */}
-                {/* <div className=" sm:mt-0 sm:col-span-2 sm:pr-5">
-                  <select
-                    disabled={disablePost}
-                    id="country"
-                    name="country"
-                    autoComplete="country-name"
-                    className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  >
-                    <option>open</option>
-                    <option>Closed</option>
-                  </select>
-                </div> */}
-              </div>
-              <div className="sm:grid sm:grid-cols-3 sm:gap-4 sm:items-start  sm:pt-5">
-                <label
-                  htmlFor="country"
-                  className="block text-right text-sm font-small text-gray-700 sm:pt-2"
-                >
-                  Cancel Reason
+                  Order Date:
                 </label>
-                <div className="sm:mt-1 sm:col-span-2 sm:pr-5">
+                <div className=" sm:mt-0 sm:col-span-1 mr-2 sm:pr-2">
                   <input
                     disabled={disablePost}
-                    type="text"
-                    id="country"
-                    name=""
-                    className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  ></input>
-                </div>
-              </div>
-              {/* <div className="sm:grid sm:grid-cols-3 sm:gap-4 sm:items-start  sm:pt-5">
-                <label
-                  htmlFor="country"
-                  className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
-                >
-                  Patient writeoff Remarks
-                </label>
-                <div className=" sm:mt-0 sm:col-span-2 sm:pr-5">
-                  <input
-                    disabled={disablePost}
-                    type="text"
-                    id="country"
-                    name=""
-                    className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  ></input>
-                </div>
-              </div> */}
-            </div>
-
-            <div className="inline">
-              <br></br>
-              <div>
-                <div className="flex -space-x-px items-center">
-                  <label
-                    htmlFor="country"
-                    className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
-                  >
-                    Order Date(by):
-                  </label>
-                  <div className=" sm:mt-0 sm:col-span-1 mr-2 sm:pr-2">
-                    <input
-                      disabled={disablePost}
-                      type="date"
-                      className=" block p-1 m-1 focus:ring-indigo-500 w-30 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                    />
-                  </div>
-
-                  {/* <div className=" sm:mt-0 sm:col-span-1 sm:pr-2">
-                    <input
-                      disabled={disablePost}
-                      type="text"
-                      name="card-cvc"
-                      id="card-cvc"
-                      className="max-w-sm p-1 block focus:ring-indigo-500 focus:border-indigo-500 w-10 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                    ></input>
-                  </div> */}
+                    type="date"
+                    value={ApiData?.orderDate}
+                    className="max-w-sm focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  />
                 </div>
               </div>
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
@@ -163,39 +118,71 @@ const BillingDetails = ({ disablePost, billingData, ApiData }: any) => {
                     id="payment"
                     name="payment"
                     autoComplete="payment-status"
-                    className="max-w-sm focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
                     <option>unpaid</option>
                     <option>paid</option>
                   </select>
                 </div>
               </div>
-              {/* <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+              <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
-                  htmlFor="country"
-                  className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
+                  htmlFor="Bill status"
+                  className="text-sm text-right font-small text-gray-700 sm:mt-px "
                 >
-                  pre. approval amount :
+                  Bill status:
                 </label>
-                <div className=" sm:mt-0 sm:col-span-1 sm:pr-5">
-                  <input
+                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                  <select
+                    onChange={(e) => setStatus(e.target.value)}
                     disabled={disablePost}
-                    type="text"
-                    id="country"
-                    name=""
-                    className="max-w-lg block bg-stone-200 focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  ></input>
+                    id="billStatus"
+                    name="billStatus"
+                    autoComplete="billStatus"
+                    // value={ApiData.status}
+                    placeholder={ApiData.status}
+                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  >
+                    <option>Open</option>
+                    <option>Close</option>
+                    <option>Finalized</option>
+                    <option>Cancelled</option>
+                  </select>
                 </div>
-              </div> */}
-              {/* <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+              </div>
+            </div>
+
+            <div className="inline">
+              <br></br>
+              <br></br>
+              <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="country"
                   className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
                 >
-                  Remarks :
+                  Finalized Date:
+                </label>
+                <div className=" sm:mt-0 sm:col-span-1 mr-2 sm:pr-2">
+                  <input
+                    id="dateRequired"
+                    // value={}
+                    disabled={disablePost}
+                    type="date"
+                    className="max-w-sm focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  />
+                </div>
+              </div>
+
+              <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+                <label
+                  htmlFor="country"
+                  className="block text-sm text-right font-small text-gray-700 sm:mt-px sm:pt-2"
+                >
+                  Cancel Reason :
                 </label>
                 <div className=" sm:mt-0 sm:col-span-1 sm:pr-5">
                   <input
+                    onChange={(e) => setCancelReason(e.target.value)}
                     disabled={disablePost}
                     type="text"
                     id="country"
@@ -203,7 +190,8 @@ const BillingDetails = ({ disablePost, billingData, ApiData }: any) => {
                     className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   ></input>
                 </div>
-              </div> */}
+              </div>
+
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="country"
@@ -213,6 +201,7 @@ const BillingDetails = ({ disablePost, billingData, ApiData }: any) => {
                 </label>
                 <div className=" sm:mt-0 sm:col-span-1 sm:pr-5">
                   <input
+                    onChange={(e) => setReOpenReason(e.target.value)}
                     disabled={disablePost}
                     type="text"
                     id="country"
@@ -221,101 +210,24 @@ const BillingDetails = ({ disablePost, billingData, ApiData }: any) => {
                   ></input>
                 </div>
               </div>
-              {/* <div className="sm:grid sm:grid-cols-3 sm:gap-0 sm:items-start  sm:pt-5">
-                <label
-                  htmlFor="country"
-                  className="block text-sm text-right font-small text-gray-700 sm:mt-px sm:pt-2"
-                >
-                  sponsor writeoff Remarks :
-                </label>
-                <div className=" sm:mt-0 sm:col-span-1 sm:pr-5">
-                  <input
-                    disabled={disablePost}
-                    type="text"
-                    id="country"
-                    className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  ></input>
-                </div>
-              </div> */}
-            </div>
-            <div className=" inline">
-              {/* <div className="sm:grid sm:grid-cols-1 sm:gap-3 sm:items-start  sm:pt-5">
-                <label className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2">
-                  Billing bed type:<b>General</b>
-                </label>
-              </div> */}
-              {/* <br></br>
-              <br></br>
-              <br></br> */}
-
-              <div>
-                {/* <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start mb-5 sm:pt-5">
-                  <label
-                    htmlFor="country"
-                    className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
-                  >
-                    pri. sponsor amount(without tax):
-                  </label>
-                  <div className=" sm:mt-0 sm:col-span-1 sm:pr-5">
-                    <input
-                      disabled={disablePost}
-                      type="text"
-                      id="country"
-                      className="max-w-lg block bg-stone-200 focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                    ></input>
-                  </div>
-                </div> */}
-                <div className="flex -space-x-px items-center">
-                  <label
-                    htmlFor="country"
-                    className="block text-sm font-small text-right text-gray-700 mr-2 sm:mt-px sm:pt-2"
-                  >
-                    Finalized Dates:
-                  </label>
-                  <div className=" sm:mt-0 sm:col-span-1  sm:pr-5">
-                    {/* <DatePicker
-                    className="focus:ring-indigo-500 bg-stone-200 p-1 m-1 w-20 focus:border-indigo-500 shadow-sm border-gray-300 rounded-md"
-                   
-                    /> */}
-                    <input
-                      disabled={disablePost}
-                      type="date"
-                      className=" block p-1 m-1 focus:ring-indigo-500 w-40 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                    />
-                  </div>
-                  {/* <div className=" sm:mt-0 sm:col-span-1 sm:pr-5">
-                    <input
-                      disabled={disablePost}
-                      type="text"
-                      name="card-cvc"
-                      id="card-cvc"
-                      className="max-w-lg block bg-stone-200 p-1 m-1 focus:ring-indigo-500 w-10 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                    />
-                  </div> */}
-                </div>
-              </div>
-
-              {/* <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
-                <label
-                  htmlFor="country"
-                  className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
-                >
-                  Discounts Auth
-                </label>
-              </div> */}
-              {/* <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
-                <label
-                  htmlFor="country"
-                  className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-1"
-                >
-                  Discount plan
-                </label>
-              </div> */}
             </div>
           </div>
+          <button
+            onClick={updateHandler}
+            disabled={disablePost}
+            style={{
+              backgroundColor: disablePost ? "#6B7AA1" : "",
+              pointerEvents: disablePost ? "none" : "initial",
+              color: disablePost ? "lightgrey" : "",
+            }}
+            type="submit"
+            className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+          >
+            Update
+          </button>
         </div>
       </div>
-      <div className="flex mt-5">
+      {/* <div className="flex mt-5">
         <div className="sm:grid sm:grid-cols-3  sm:pt-5">
           <label
             htmlFor="country"
@@ -365,10 +277,12 @@ const BillingDetails = ({ disablePost, billingData, ApiData }: any) => {
             disabled={disablePost}
             className="form-check-input appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer"
             type="checkbox"
+            
             id="flexCheckChecked"
+            
           ></input>
         </div>
-      </div>
+      </div> */}
     </div>
   );
 };
