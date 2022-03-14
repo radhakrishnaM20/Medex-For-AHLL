@@ -5,6 +5,7 @@ import { useRouter } from "next/router";
 const AllComponentViewPage = () => {
   const router = useRouter();
   const { orderId } = router.query;
+
   return (
     <Fragment>
       <AllComponentView orderId={orderId} />
