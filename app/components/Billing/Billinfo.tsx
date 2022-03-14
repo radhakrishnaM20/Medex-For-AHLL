@@ -6,6 +6,7 @@ const Billinfo = ({ ApiData }: any) => {
   console.log(ApiData?.patientDetails?.address, "api data in billinfo");
   console.log(" getting Data Editbill" + ApiData);
   console.log(ApiData?.orderDate, "order date in billinfo");
+  console.log(ApiData, "api data in billinfp");
 
   return (
     <>

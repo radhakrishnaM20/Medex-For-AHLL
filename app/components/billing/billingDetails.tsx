@@ -6,7 +6,8 @@ import "react-datepicker/dist/react-datepicker.css";
 interface Props {
   disablePost?: boolean;
 }
-const BillingDetails = ({ disablePost, ApiData }: any) => {
+
+const BillingDetails = ({ disablePost, ApiData, setGetStatus }: any) => {
   const BillStatus = ApiData.status;
   const [cancelReason, setCancelReason] = useState("");
   const [reOpenReason, setReOpenReason] = useState("");
@@ -16,62 +17,75 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
   // console.log(cancelReason, "reason for cancel");
   // console.log(reOpenReason, "reason for reOpen");
   console.log();
-  const [startDate, setStartDate] = useState();
-  const [finalDate, setFinalDate] = useState();
-  let today = new Date();
-  let dd = String(today.getDate()).padStart(2, "0");
-  let mm = String(today.getMonth() + 1).padStart(2, "0"); //January is 0!
-  let yyyy = today.getFullYear();
+  let ts = ApiData?.orderDate;
+
+  let ts_ms = ts * 1000;
+
+  let date_ob = new Date(ts_ms);
+
+  let year = date_ob.getFullYear();
+
+  let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
+
+  let date = ("0" + date_ob.getDate()).slice(-2);
+
+  let dateg = year + "-" + month + "-" + date;
+
+  const current = new Date();
+
+  let currentDate1 = ("0" + current.getDate()).slice(-2);
+  let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
+  const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
 
   // today = mm + "/" + dd + "/" + yyyy;
-  const passOrderData = { BillStatus };
-  const schema = {
-    patientId: "1c7a83ad-e032-42c2-8231-bd3c611f5fd8",
-    itemList: [
-      {
-        itemType: "Registration",
-        itemTotalPrice: "1000",
-        isPaymentRequired: "true",
-        isRemoved: "false",
-        itemDetails: [
-          {
-            itemId: "1",
-            itemName: "Lethargy",
-            visitId: "",
-            itemQty: "0",
-            itemPrice: "1000",
-            others: "",
-          },
-        ],
-      },
-    ],
-    orderPrice: ApiData.orderPrice,
-    orderDate: ApiData.orderDate,
-    discountAmount: ApiData.discountAmount,
-    couponDetails: "0",
-    patientDetails: [
-      {
-        patientName: ApiData?.patientDetails?.patientName,
-        mobileNo: ApiData?.patientDetails?.mobileNo,
-        emailId: ApiData?.patientDetails?.emailId,
-        address: ApiData?.patientDetails?.address,
-      },
-    ],
-    status: status,
-    orderId: ApiData.orderId,
-    paymentMode: "",
-    cancelReason: cancelReason,
-    reopenReason: reOpenReason,
-    finalizedDate: "",
-    paymentstatus: "",
-  };
-  const updateHandler = () => {
-    axios
-      .post(`https://payments.play.medeintegra.dev/orders/ahll/orders`, schema)
-      .then((res) => {
-        console.log(res, "Response from post");
-      });
-  };
+  // const passOrderData = { BillStatus };
+  // const schema = {
+  //   patientId: "1c7a83ad-e032-42c2-8231-bd3c611f5fd8",
+  //   itemList: [
+  //     {
+  //       itemType: "Registration",
+  //       itemTotalPrice: "1000",
+  //       isPaymentRequired: "true",
+  //       isRemoved: "false",
+  //       itemDetails: [
+  //         {
+  //           itemId: "1",
+  //           itemName: "Lethargy",
+  //           visitId: "",
+  //           itemQty: "0",
+  //           itemPrice: "1000",
+  //           others: "",
+  //         },
+  //       ],
+  //     },
+  //   ],
+  //   orderPrice: ApiData.orderPrice,
+  //   orderDate: ApiData.orderDate,
+  //   discountAmount: ApiData.discountAmount,
+  //   couponDetails: "0",
+  //   patientDetails: {
+  //     patientName: ApiData?.patientDetails?.patientName,
+  //     mobileNo: ApiData?.patientDetails?.mobileNo,
+  //     emailId: ApiData?.patientDetails?.emailId,
+  //     address: ApiData?.patientDetails?.address,
+  //   },
+
+  //   status: status,
+  //   orderId: ApiData.orderId,
+  //   paymentMode: "",
+  //   cancelReason: cancelReason,
+  //   reopenReason: reOpenReason,
+  //   finalizedDate: "",
+  //   paymentstatus: "",
+  // };
+  // const updateHandler = () => {
+  //   axios
+  //     .post(`https://payments.play.medeintegra.dev/orders/ahll/orders`, schema)
+  //     .then((res) => {
+  //       console.log(res, "Response from post");
+  //     });
+  // };
+  console.log(ApiData.status, "api status from cancelled ");
   return (
     <div>
       <div className="flex">
@@ -100,7 +114,7 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
                   <input
                     disabled={disablePost}
                     type="date"
-                    value={ApiData?.orderDate}
+                    value={dateg}
                     className="max-w-sm focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   />
                 </div>
@@ -134,15 +148,19 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
                 </label>
                 <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
                   <select
-                    onChange={(e) => setStatus(e.target.value)}
+                    onChange={(e) => {
+                      setStatus(e.target.value);
+                      setGetStatus(e.target.value);
+                    }}
                     disabled={disablePost}
                     id="billStatus"
                     name="billStatus"
                     autoComplete="billStatus"
                     // value={ApiData.status}
-                    placeholder={ApiData.status}
+                    // placeholder={ApiData.status}
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
+                    <option>{ApiData.status}</option>
                     <option>Open</option>
                     <option>Close</option>
                     <option>Finalized</option>
@@ -165,7 +183,7 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
                 <div className=" sm:mt-0 sm:col-span-1 mr-2 sm:pr-2">
                   <input
                     id="dateRequired"
-                    // value={}
+                    value={currentDate}
                     disabled={disablePost}
                     type="date"
                     className="max-w-sm focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
@@ -173,24 +191,28 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
                 </div>
               </div>
 
-              <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
-                <label
-                  htmlFor="country"
-                  className="block text-sm text-right font-small text-gray-700 sm:mt-px sm:pt-2"
-                >
-                  Cancel Reason :
-                </label>
-                <div className=" sm:mt-0 sm:col-span-1 sm:pr-5">
-                  <input
-                    onChange={(e) => setCancelReason(e.target.value)}
-                    disabled={disablePost}
-                    type="text"
-                    id="country"
-                    name=""
-                    className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  ></input>
+              {status === "Cancelled" ? (
+                <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+                  <label
+                    htmlFor="country"
+                    className="block text-sm text-right font-small text-gray-700 sm:mt-px sm:pt-2"
+                  >
+                    Cancel Reason :
+                  </label>
+                  <div className=" sm:mt-0 sm:col-span-1 sm:pr-5">
+                    <input
+                      onChange={(e) => setCancelReason(e.target.value)}
+                      disabled={disablePost}
+                      type="text"
+                      id="country"
+                      name=""
+                      className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                    ></input>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                ""
+              )}
 
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
@@ -212,7 +234,7 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
               </div>
             </div>
           </div>
-          <button
+          {/* <button
             onClick={updateHandler}
             disabled={disablePost}
             style={{
@@ -224,7 +246,7 @@ const BillingDetails = ({ disablePost, ApiData }: any) => {
             className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
           >
             Update
-          </button>
+          </button> */}
         </div>
       </div>
       {/* <div className="flex mt-5">
