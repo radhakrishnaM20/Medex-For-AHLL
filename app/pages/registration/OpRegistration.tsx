@@ -5,6 +5,9 @@ import React, { useState } from "react";
 import iamService from "../../services/iam.service";
 import OPOrdersInfo from "../../services/OPordersinfo.service";
 import regdata from "../../public/data/registration_masters.json";
+import { uuid } from "uuidv4";
+import blobservice from "../../services/blob.service";
+import { nanoid } from "nanoid";
 
 export default function OpRegistration() {
   //console.log(data.patregMasterData.Titles);
@@ -34,13 +37,13 @@ export default function OpRegistration() {
   const [Bloodgroup, SetBloodgroup] = useState("");
   const [Mstatus, SetMstatus] = useState("");
   const [Religion, SetReligion] = useState("");
-  const [Docattach, SetDocattach] = useState("");
+  const [fileList, setFileList] = useState<any>("");
   const [Membershiptype, SetMembershiptype] = useState("");
   const [Lang, SetLang] = useState("");
   const [Emailid, SetEmailid] = useState("");
+  const [changesrc, setSrc] = useState("");
+  const [isFilePicked, setIsSelected] = useState<any>("false");
   let orderdate = Math.round(new Date().getTime() / 1000).toString();
-  //  console.log(today);
-  //console.log(Math.round(new Date().getTime() / 1000).toString());
 
   //calculating  Age
 
@@ -61,10 +64,25 @@ export default function OpRegistration() {
   };
 
   //End task
+
   //Convert Date into epoch
   const pdob = new Date(Dob).valueOf() / 1000;
   console.log("dob:" + pdob);
   console.log("dob1:" + Dob);
+
+  // const handleChangeFiles = ({ fileList, file }: any) => {
+
+  //   console.log("ON_CHANGE_FILES:", file);
+  //   setFileList([...fileList]);
+  // };
+  const handleChangeFiles = (event: any) => {
+    setFileList(event.target.files);
+    alert(event.target.files[0].name);
+    alert(event.target.files[1].name);
+
+    setIsSelected(true);
+  };
+
   //saveRegistration Function
   const saveRegistration = async () => {
     let object = {
@@ -122,6 +140,29 @@ export default function OpRegistration() {
         capturePicture: "No",
       },
     };
+    // upload file
+
+    //formData.append("uuid", uuid());
+    alert(fileList.length);
+
+    for (let i = 0; i < fileList.length; i++) {
+      var formData = new FormData();
+      formData.append("file", fileList[i]);
+      const photoid = nanoid();
+      const data = {
+        photoid: photoid,
+        thumbnailWidth: 65,
+        thumbnailHeight: 65,
+        file: formData,
+      };
+      // alert(JSON.stringify(data));
+      const imguploadresult = await blobservice.uploadBlob(data);
+      const result1 = JSON.parse(JSON.stringify(imguploadresult));
+      //console.log("imgresult:" + result1);
+      setSrc(result1.data.data.blobUrl);
+      alert(result1.data.data.blobUrl + i);
+      //alert(result1.data.data.thumbnailUrl + i);
+    }
     const res = await iamService.addUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
     //now performing the collection of OP Registration Fee
@@ -153,6 +194,7 @@ export default function OpRegistration() {
       },
       status: "Open",
     };
+
     //calling registration fee collection method
     const billingres = await OPOrdersInfo.OPRegistrationFee(billingObject);
     // console.log(billingres);
@@ -674,10 +716,11 @@ export default function OpRegistration() {
                         <input
                           type="file"
                           name="docattach"
+                          multiple
                           id="docattach"
                           autoComplete="docattach"
                           // value={Rfecility}
-                          onChange={(e) => SetDocattach(e.target.value)}
+                          onChange={handleChangeFiles}
                           className="mt-1"
                         />
                       </div>
