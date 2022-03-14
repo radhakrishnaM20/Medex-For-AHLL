@@ -646,11 +646,11 @@ export default function PatientNewvisit({ color }: any) {
                           {item?.orderDate}
                         </td>
                         <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.itemList.itemDetails.itemName}
+                          {item?.itemList?.itemDetails?.itemName}
                         </td>
 
                         <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.itemList.itemDetails.itemPrice}
+                          {item?.itemList?.itemDetails?.itemPrice}
                         </td>
                       </tr>
                     ))}

@@ -210,7 +210,7 @@ const BillTotal = ({ disablePost, billingDataTotal, ApiData }: any) => {
                     </h3>
                     </a>
                   </button> */}
-                  <button
+                  {/* <button
                     disabled={disablePost}
                     style={{
                       backgroundColor: disablePost ? "#6B7AA1" : "",
@@ -221,7 +221,7 @@ const BillTotal = ({ disablePost, billingDataTotal, ApiData }: any) => {
                     className="inline-flex mr-4 mt-2 justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                   >
                     Save
-                  </button>
+                  </button> */}
                 </div>
               </form>
             </div>
