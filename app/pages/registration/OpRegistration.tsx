@@ -163,6 +163,7 @@ export default function OpRegistration() {
       alert(result1.data.data.blobUrl + i);
       //alert(result1.data.data.thumbnailUrl + i);
     }
+
     const res = await iamService.addUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
     //now performing the collection of OP Registration Fee
