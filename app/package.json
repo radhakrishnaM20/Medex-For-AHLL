@@ -5,7 +5,9 @@
     "dev": "next dev -p 3000",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "version:patch": "npm version patch",
+    "publish:ghcr": "docker build -t MedeX-For-AHLL:$npm_package_version .; docker tag MedeX-For-AHLL:$npm_package_version ghcr.io/health-net-global/MedeX-For-AHLL:$npm_package_version; docker push ghcr.io/health-net-global/MedeX-For-AHLL:$npm_package_version"
   },
   "dependencies": {
     "@auth0/auth0-react": "^1.9.0",
