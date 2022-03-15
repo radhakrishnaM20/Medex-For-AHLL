@@ -115,6 +115,34 @@ class CONFIG {
         }
         return configObj;
     }
+
+
+
+
+    searchbydoctor(){
+        const configObj = {
+            url: "https://8d9f-183-82-1-143.ngrok.io",
+            path: {
+              exchangeToken: "ahll/token/exchange",
+              searchdoc: {
+                 searchdocName: "Item/ahll/itemSearch"                           
+              }
+            }
+        }
+        switch(process.env.NEXT_PUBLIC_MEDE_ENV){
+            case 'play':
+                configObj.url = "https://8d9f-183-82-1-143.ngrok.io"; break;
+            case 'test':
+                configObj.url = "https://8d9f-183-82-1-143.ngrok.io"; break;
+            case 'demo':
+                configObj.url = "https://8d9f-183-82-1-143.ngrok.io"; break;
+            case 'prod':
+                configObj.url = "https://8d9f-183-82-1-143.ngrok.io"; break;
+        }
+        return configObj;
+    }
+
+
    
 }
 

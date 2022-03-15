@@ -1,0 +1,39 @@
+import axios from "axios";
+import configService from "../config";
+import { HTTP_METHODS } from "../constants";
+class DOCTOR {
+    doctorConfig = configService.searchbydoctor();
+    constructor(){}
+
+    getExchangeToken(auth0IdToken: string){
+        return axios({
+            method: HTTP_METHODS.POST,
+            url: `${this.doctorConfig.url}/${this.doctorConfig.path.exchangeToken}`,
+            data: {
+                auth0IdToken
+            },
+            headers: {
+                'Authorization': `None`, 
+            }
+        });
+    }
+
+    searchdocName(data: any){
+    
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.doctorConfig.url}/${this.doctorConfig.path.searchdoc.searchdocName}`,
+            data : data     
+        }
+      
+        );
+      
+    }
+
+   
+    
+}
+
+
+const doctorService = new DOCTOR();
+export default doctorService;

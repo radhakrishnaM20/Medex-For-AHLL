@@ -20,6 +20,7 @@ import moment from "moment";
 import doctorsdata from "../../public/data/doctors.json";
 import pathologydata from "../../public/data/pathology.json";
 import radiologydata from "../../public/data/radiology.json";
+import doctorsearch from "../../services/doctorserach.service"
 const videoConstraints = {
 width: 300,
 height: 200,
@@ -203,9 +204,28 @@ export default function PatientNewvisit({ color }: any) {
       const [selectedSuggestion, setSelectedSuggestion] = React.useState<any>(0);
       const [selectedCategory, setSelectedCategory] = React.useState<any>(0);
       const [displaySuggestions, setDisplaySuggestions] = React.useState<any>(false);
-  
+      const [Searchdoctors, setSearchdoctors] = React.useState<any>([]);
       const pathtestnames: any[] = [];
-      {
+
+     //  doctor searchby api
+     const Doctorservice = async () => {
+      let docobj= {
+         "serviceId":"1",
+         "LocationId":"12",
+         "itemDetailsName":"MRK"
+         };
+      const searchResult = await doctorsearch.searchdocName(docobj);  
+      console.log(searchResult) ;                 
+       const docresult = JSON.parse(JSON.stringify(searchResult.data.ahllProduct));
+       console.log(docresult);
+      // //alert(docresult);
+       setSearchdoctors(docresult);
+ //  doctor searchby api
+    }
+    useEffect(() => {     
+      Doctorservice();
+      }, []);
+     // {
        // alert(tabName);
        if(tabName=="Menu1" || tabName=="0")  //Doctors JSON data
        {
@@ -225,8 +245,21 @@ export default function PatientNewvisit({ color }: any) {
          pathtestnames.push(item.testname + "|" + item.CategoryTitle + "|" + item.specimentype + "|" + item.testcost)
        ))       
       }
-      }
-      const onChange = (event: { target: { value: any; }; }) => {
+     // }
+
+    
+          
+     
+
+
+
+
+
+
+
+      const onChange = async (event: { target: { value: any; }; }) => {
+
+        
         const value = event.target.value;
         setInputValue(value);
         const filteredSuggestions = pathtestnames.filter(suggestion =>
@@ -345,8 +378,7 @@ export default function PatientNewvisit({ color }: any) {
       }
     }
   }
-  
-  
+ 
   const responsive = {
   superLargeDesktop: {
   // the naming can be any, depends on you.
@@ -550,6 +582,10 @@ alert(result.message);
 Router.push("/registration");
 };
 //console.log(localStorage.getItem('pdetails'));
+
+  
+   
+
 return (
 <>
 <div className="bg-gray-100 h-full">
