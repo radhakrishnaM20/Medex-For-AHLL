@@ -362,10 +362,7 @@ export default function PatientNewvisit({ color }: any) {
   };
   const showDoctorDetails = async (doctordtls: any) => {
     let docdtls = doctordtls.split(",");
-    // alert("id"+docdtls[0]);
-    // alert("name"+docdtls[1]);
-    // alert("spec"+docdtls[2]);
-    // alert("fee"+docdtls[3]);
+  
     SetDocId(docdtls[0]);
     SetDocName(docdtls[1]);
     SetDocSpec(docdtls[2]);
