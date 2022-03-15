@@ -1,6 +1,12 @@
-html, body{width:100%;height:100%; background: #f3f4f6;}
-
+html, body{width:100%;height:100%; background: #fafafa;}
 div#__next{height:100%;}
+.bg-webclinic{background: #009efb;}
+.bg-fa{background: #fafafa;}
+.text-webclinic{color:#009efb}
+.btn-web, .btn-web:hover, .bg-cyan-600, .bg-cyan-600:hover {
+    border-color: transparent;
+    background-color: #009efb;
+}
 
 .react-multiple-carousel__arrow--left {
     left: calc(1% + 1px) !important;

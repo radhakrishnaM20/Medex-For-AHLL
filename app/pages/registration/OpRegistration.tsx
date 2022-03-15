@@ -158,7 +158,7 @@ export default function OpRegistration() {
   //End max-w-5xl
   return (
     <>
-      <div className="bg-gray-100">
+      <div className="bg-fa">
         <div className="mx-auto py-6 sm:px-6 lg:px-8">
           <div className="mx-auto">
             <form action="#" method="POST">

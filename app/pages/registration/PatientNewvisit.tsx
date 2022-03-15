@@ -588,7 +588,7 @@ Router.push("/registration");
 
 return (
 <>
-<div className="bg-gray-100 h-full">
+<div className="bg-fa h-full">
    <div className="mx-auto py-6 sm:px-6 lg:px-8 h-full">
       <h1 className="text-lg font-medium text-gray-900 mb-3">
          Patient Information
