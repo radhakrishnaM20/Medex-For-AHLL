@@ -84,4 +84,4 @@ jobs:
         with:
           app-name: 'medex-play-ahll-app'
           slot-name: 'production'
-          images: 'ghcr.io/health-net-global/MedeX-For-AHLL:${{ github.event.inputs.version }}'
+          images: 'ghcr.io/health-net-global/medex-for-ahll:${{ github.event.inputs.version }}'
