@@ -55,12 +55,13 @@ export default function OpRegistration() {
       alert(age_now);
       var yearsdiff = age_now / (60 * 60 * 24);
       var years = Math.abs(Math.round(yearsdiff / 365));
+
+      SetDob(birthDate);
+      SetAge(years);
+      //console.log(age_now);
+      alert(years);
+      //return age_now;
     }
-    SetDob(birthDate);
-    SetAge(years);
-    //console.log(age_now);
-    alert(years);
-    //return age_now;
   };
 
   //Cancel Button Function
