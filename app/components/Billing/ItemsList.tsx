@@ -23,9 +23,10 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
   //     // checked: false,
   //   },
   // ];
-  const [selectedList, setSelectedList] = useState([]);
-  const [masterChecked, setMasterChecked] = useState(false);
+  // const [selectedList, setSelectedList] = useState([]);
+  // const [masterChecked, setMasterChecked] = useState(false);
   // const [data, setData] = useState(tableData);
+  const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [editModal, setEditModal] = useState(false);
   const [itemData, setItemData] = useState([]);
@@ -40,6 +41,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
 
   const getItemListData = async () => {
     try {
+      setLoading(true);
       const itemListMasterData = await axios
         .get("https://8d9f-183-82-1-143.ngrok.io/Item/ahll/getItem")
         .then((res) => {
@@ -47,6 +49,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
           console.log(responseData.ahllProduct, "response in itemList");
           setItemData(responseData.ahllProduct);
         });
+      setLoading(false);
     } catch {
       // console.log(error.message);
     }
@@ -81,6 +84,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
 
   return (
     <>
+      {loading && <p className="mt-4  bold h-8">Loading...</p>}
       <div className="flex flex-col mt-5">
         <div className="my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
