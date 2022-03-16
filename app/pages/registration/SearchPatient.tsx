@@ -10,38 +10,38 @@ import Advancedsearch from "./AdvancedSearch";
 import moment from "moment";
 
 export default function SearchPatient() {
-
   const [open, setOpen] = useState(false);
   const cancelButtonRef = useRef(null);
   const [APIData, setAPIData] = useState(data);
   const [filteredResults, setFilteredResults] = useState([]);
-  
+
   const searchItems = async (e: any) => {
     e.preventDefault();
     if (e.target.value !== "" && e.target.value.length > 2) {
-      // const searchResult = await iamService.searchUserByPhoneNumber("7337349648");  
-      const searchResult = await iamService.searchUserByPhoneNumber(e.target.value);
-      
+      // const searchResult = await iamService.searchUserByPhoneNumber("7337349648");
+      const searchResult = await iamService.searchUserByPhoneNumber(
+        e.target.value
+      );
+
       const result = JSON.parse(JSON.stringify(searchResult.data.users));
       console.log(result);
       setFilteredResults(result);
-      
-    //  alert(localStorage.getItem("facilityId"));
+
+      //  alert(localStorage.getItem("facilityId"));
     } else {
       setFilteredResults([]);
-      
     }
   };
 
-  const setPatientJSONData=async (pdetails:any,userid:any) => {
-   // alert(userid);
-   localStorage.removeItem("pdetails");
-   localStorage.removeItem("appuserid");
-    localStorage.setItem('pdetails',JSON.stringify(pdetails));
-    localStorage.setItem('appuserid',JSON.stringify(userid));
+  const setPatientJSONData = async (pdetails: any, userid: any) => {
+    // alert(userid);
+    localStorage.removeItem("pdetails");
+    localStorage.removeItem("appuserid");
+    localStorage.setItem("pdetails", JSON.stringify(pdetails));
+    localStorage.setItem("appuserid", JSON.stringify(userid));
     Router.push("/registration/PatientNewvisit");
-  }
-  
+  };
+
   const addnewpatient = async () => {
     Router.push("/registration/OpRegistration");
   };
@@ -50,10 +50,11 @@ export default function SearchPatient() {
       <div className="bg-gray-100 h-full">
         <div className="mx-auto py-6 sm:px-6 lg:px-8 h-full">
           <div className="mx-auto h-full">
-          <h3 className="text-lg leading-6 font-medium text-gray-900 mb-3">Search Patients</h3>
+            <h3 className="text-lg leading-6 font-medium text-gray-900 mb-3">
+              Search Patients
+            </h3>
             <div className="bg-white px-4 py-4 shadow rounded-lg mb-4">
               <div className="flex place-items-end">
-               
                 {/* <div className="w-full max-w-xs">
                   <label
                     htmlFor="currency"
@@ -127,49 +128,56 @@ export default function SearchPatient() {
                   role="list"
                   className="mt-3 grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-3 lg:grid-cols-4"
                 >
-                  { 
-                  filteredResults.map((item: any,index) => {
+                  {filteredResults.map((item: any, index) => {
                     //dobInEpoch convert into Date
                     const myDate = new Date(item.appUserInfo.dobInEpoch * 1000);
                     const pdate = moment(myDate).utc(true).format("YYYY-MM-DD");
-                    console.log(filteredResults[index])
-                   
+                    console.log(filteredResults[index]);
+
                     return (
                       <>
-                      
-                          <li className="col-span-1 bg-white rounded-lg shadow divide-y divide-gray-200" key={item.appId}>
-                            <a href="#" onClick={(e) => setPatientJSONData(item.appUserInfo,item.appUserId)}>
-                              <div className="w-full flex items-center justify-between p-6 space-x-6">
-                                <div className="flex-1 truncate">
-                                  <h3 className="text-gray-900 text-sm font-medium truncate">
+                        <li
+                          className="col-span-1 bg-white rounded-lg shadow divide-y divide-gray-200"
+                          key={item.appId}
+                        >
+                          <a
+                            href="#"
+                            onClick={(e) =>
+                              setPatientJSONData(
+                                item.appUserInfo,
+                                item.appUserId
+                              )
+                            }
+                          >
+                            <div className="w-full flex items-center justify-between p-6 space-x-6">
+                              <div className="flex-1 truncate">
+                                <h3 className="text-gray-900 text-sm font-medium truncate">
                                   {item.appUserInfo.name}
-                                  </h3>
+                                </h3>
 
-                                  <span className="flex-shrink-0 inline-block px-2 py-0.5 text-green-800 text-xs font-medium bg-green-100 rounded-full">
+                                <span className="flex-shrink-0 inline-block px-2 py-0.5 text-green-800 text-xs font-medium bg-green-100 rounded-full">
                                   {item.appUserInfo.age +
                                     " Years / " +
                                     item.appUserInfo.gender}
-                                  </span>
-                                  <p className="mt-1 text-gray-500 text-sm truncate">
+                                </span>
+                                <p className="mt-1 text-gray-500 text-sm truncate">
                                   {pdate}
-                                  </p>
-                                  <p className="mt-1 text-gray-500 text-sm truncate">
+                                </p>
+                                <p className="mt-1 text-gray-500 text-sm truncate">
                                   {item.appUserInfo.city}
-                                  </p>
-                                  <p className="mt-1 text-gray-500 text-sm truncate">
+                                </p>
+                                <p className="mt-1 text-gray-500 text-sm truncate">
                                   0 Visits
-                                  </p>
-                                </div>
-                                <img
-                                  className="w-10 h-10 bg-gray-300 rounded-full flex-shrink-0"
-                                  src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=4&w=256&h=256&q=60"
-                                  alt=""
-                                />
+                                </p>
                               </div>
-                            </a>
-                          </li>
-                       
-                        
+                              <img
+                                className="w-10 h-10 bg-gray-300 rounded-full flex-shrink-0"
+                                src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=4&w=256&h=256&q=60"
+                                alt=""
+                              />
+                            </div>
+                          </a>
+                        </li>
                       </>
                     );
                   })}
@@ -221,8 +229,7 @@ export default function SearchPatient() {
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
               <div className="inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle max-w-5xl sm:w-full sm:p-6">
-               
-               <Advancedsearch/>
+                <Advancedsearch />
               </div>
             </Transition.Child>
           </div>

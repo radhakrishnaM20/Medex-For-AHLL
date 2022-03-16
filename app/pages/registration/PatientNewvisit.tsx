@@ -227,6 +227,9 @@ export default function PatientNewvisit({ color }: any) {
 
   const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");
   const appuserid = localStorage.getItem("appuserid");
+  const page = userdata.age.split(" ");
+  console.log("new:" + page[0]);
+  console.log("mst:" + JSON.stringify(userdata));
   //dobInEpoch convert into Date
   const myDate = new Date(userdata.dobInEpoch * 1000);
   const pedate = moment(myDate).utc(true).format("YYYY-MM-DD");
@@ -248,8 +251,8 @@ export default function PatientNewvisit({ color }: any) {
   const [Mnumber, SetMnumber] = useState(userdata.mobileNumber);
   const [Altnumber, SetAltnumber] = useState(userdata.alternativeMobileNumber);
   const [Emailid, SetEmailid] = useState(userdata.email);
-  const [Dob, SetDob] = useState(pedate);
-  const [Age, SetAge] = useState(userdata.age);
+  const [Dob, SetDob] = useState<any>(pedate);
+  const [Age, SetAge] = useState(page[0]);
   const [Gender, SetGender] = useState(userdata.gender);
   const [Bloodgroup, SetBloodgroup] = useState(userdata.bloodGroup);
   const [Religion, SetReligion] = useState(userdata.personalInfo.religion);
@@ -273,11 +276,7 @@ export default function PatientNewvisit({ color }: any) {
   const [docname, SetDocName] = useState<any>("");
   const [docspec, SetDocSpec] = useState("");
   const [docfee, SetDocFee] = useState("");
-
-  //Convert Date into epoch
-  const pedob = new Date(Dob).valueOf() / 1000;
-  //console.log("dob:" + pedob);
-  //console.log("dob1:" + Dob);
+  const myText = "It is a long established fact that a reader will";
 
   //  camera code
   const capture = React.useCallback(() => {
@@ -322,7 +321,7 @@ export default function PatientNewvisit({ color }: any) {
     const photoid = nanoid();
     const data = {
       photoid: photoid,
-      "thumbnailWidth:": 65,
+      thumbnailWidth: 65,
       thumbnailHeight: 65,
       file: formData,
     };
@@ -362,7 +361,7 @@ export default function PatientNewvisit({ color }: any) {
   };
   const showDoctorDetails = async (doctordtls: any) => {
     let docdtls = doctordtls.split(",");
-  
+
     SetDocId(docdtls[0]);
     SetDocName(docdtls[1]);
     SetDocSpec(docdtls[2]);
@@ -372,6 +371,28 @@ export default function PatientNewvisit({ color }: any) {
     AppointmentsList();
     Ordersbyid();
   }, []);
+  //Calculating Patient Age
+
+  const editPatientdob = async (dob: any) => {
+    alert("ok");
+
+    var today = new Date();
+    var birthDate = new Date(dob); // create a date object directly from `dob1` argument
+    var age_now = today.getFullYear() - birthDate.getFullYear();
+    SetDob(birthDate);
+    SetAge(age_now);
+
+    console.log(age_now);
+
+    alert(age_now);
+    //return age_now;
+  };
+
+  //Convert Date into epoch
+  const pedob = new Date(Dob).valueOf() / 1000;
+  //console.log("dob:" + pedob);
+  //console.log("dob1:" + Dob);
+
   //Update Patient Information code
   const updatePatientinfo = async () => {
     let object = {
@@ -384,7 +405,7 @@ export default function PatientNewvisit({ color }: any) {
         email: Emailid,
         mobileNumber: Mnumber,
         alternativeMobileNumber: Altnumber,
-        age: Age,
+        age: Age + " " + "Years",
         zipcode: Pincode,
         city: City,
         title: PTitle,
@@ -511,7 +532,7 @@ export default function PatientNewvisit({ color }: any) {
                 <span className="text-cyan-600 text-md font-medium">
                   Age :{" "}
                 </span>
-                {userdata?.age} Years
+                {userdata?.age}
               </h3>
               <h3 className="mr-6 text-medium mb-2">
                 <span className="text-cyan-600 text-md font-medium">
@@ -645,148 +666,6 @@ export default function PatientNewvisit({ color }: any) {
             </div>
             <div id="Menu5">
               <Healthpackages />
-            </div>
-          </div>
-          <div className="mb-3 rounded-lg bg-gray-200 overflow-hidden divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px">
-            <div className="relative group bg-white p-6">
-              <h1 className="text-lg font-medium text-gray-900 mb-4">
-                Order's Information (Total Order's : {Orderslist.length})
-              </h1>
-              <div className="overflow-x-auto" style={{ maxHeight: "400px" }}>
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Sno
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Order ID
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Order Date / Time
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Description
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Amount
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {Orderslist.map((item: any, idx: any) => (
-                      <tr key={idx}>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {idx + 1}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.orderId}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.orderDate}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.itemList.itemDetails.itemName}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.itemList.itemDetails.itemPrice}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            <div className="relative group bg-white p-6">
-              <h1 className="text-lg font-medium text-gray-900 mb-4">
-                Appointments Information (Total Appointments : {List.length})
-              </h1>
-
-              <div className="overflow-x-auto" style={{ maxHeight: "400px" }}>
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Sno
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Appointment Type
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Name
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Speciality
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Status
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Reason
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {List.map((item: any, idx: any) => (
-                      <tr key={idx}>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {idx + 1}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.bookingType}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.patientInfo?.firstName +
-                            " " +
-                            item?.patientInfo?.lastName}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.requestedSpeciality}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.status}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.declineInfo?.reason}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
             </div>
           </div>
         </div>
@@ -935,7 +814,8 @@ export default function PatientNewvisit({ color }: any) {
                           id="dob"
                           autoComplete="Dob"
                           defaultValue={pedate}
-                          onChange={(e) => SetDob(e.target.value)}
+                          //onChange={(e) => SetDob(e.target.value)}
+                          onChange={(e) => editPatientdob(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
                         />
@@ -955,7 +835,8 @@ export default function PatientNewvisit({ color }: any) {
                             autoComplete="Age"
                             className="block w-full border pl-3 border-gray-300 bg-white rounded-md shadow-sm py-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             placeholder="Enter Age"
-                            defaultValue={userdata.age}
+                            defaultValue={page[0]}
+                            value={Age}
                             onChange={(e) => SetAge(e.target.value)}
                           />
                           <div className="absolute inset-y-0 right-0 flex items-center">
@@ -1192,7 +1073,7 @@ export default function PatientNewvisit({ color }: any) {
                           id="state"
                           name="state"
                           autoComplete="State"
-                          defaultValue={userdata.state}
+                          defaultValue={userdata.permanentAddress.state}
                           onChange={(e) => SetState(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -1260,6 +1141,7 @@ export default function PatientNewvisit({ color }: any) {
                           name="maritalstatus"
                           autoComplete="Marital Status"
                           //value={Mstatus}
+                          defaultValue={userdata.personalInfo.maritalStatus}
                           onChange={(e) => SetMstatus(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required

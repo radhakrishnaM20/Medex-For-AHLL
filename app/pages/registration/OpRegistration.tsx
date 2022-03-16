@@ -18,7 +18,7 @@ export default function OpRegistration() {
   const [LName, SetLname] = useState("");
   const [Mnumber, SetMnumber] = useState("");
   const [Altnumber, SetAltnumber] = useState("");
-  const [Dob, SetDob] = useState(0);
+  const [Dob, SetDob] = useState<any>("");
   const [Age, SetAge] = useState<any>("");
   const [Months, SetMonths] = useState("");
   const [Gender, SetGender] = useState("");
@@ -46,12 +46,11 @@ export default function OpRegistration() {
   let orderdate = Math.round(new Date().getTime() / 1000).toString();
 
   //calculating  Age
-
   const calculateAge = async (dob: any) => {
-    //alert(dob);
     var today = new Date();
     var birthDate = new Date(dob); // create a date object directly from `dob1` argument
     var age_now = today.getFullYear() - birthDate.getFullYear();
+    SetDob(birthDate);
     SetAge(age_now);
     console.log(age_now);
     //alert(age_now);
@@ -70,11 +69,6 @@ export default function OpRegistration() {
   console.log("dob:" + pdob);
   console.log("dob1:" + Dob);
 
-  // const handleChangeFiles = ({ fileList, file }: any) => {
-
-  //   console.log("ON_CHANGE_FILES:", file);
-  //   setFileList([...fileList]);
-  // };
   const handleChangeFiles = (event: any) => {
     setFileList(event.target.files);
     alert(event.target.files[0].name);
@@ -94,7 +88,7 @@ export default function OpRegistration() {
         email: Emailid,
         mobileNumber: Mnumber,
         alternativeMobileNumber: Altnumber,
-        age: Age,
+        age: Age + " " + "Years",
         zipcode: Pincode,
         city: City,
         title: PTitle,
@@ -107,6 +101,7 @@ export default function OpRegistration() {
           relativeName: Kinname,
           mothersMaidenName: "N/A",
           religion: Religion,
+          maritalStatus: Mstatus,
         },
         identificationDetails: {
           aadharNumber: "N/A",
@@ -118,6 +113,7 @@ export default function OpRegistration() {
         permanentAddress: {
           address: Address,
           address1: Area,
+          state: State,
           pincode: Pincode,
           nationality: "N/A",
           country: Country,
@@ -125,6 +121,7 @@ export default function OpRegistration() {
         temporaryAddress: {
           address: Address,
           address1: Area,
+          state: State,
           pincode: Pincode,
           nationality: "N/A",
           country: Country,
@@ -140,6 +137,7 @@ export default function OpRegistration() {
         capturePicture: "No",
       },
     };
+
     // upload file
 
     //formData.append("uuid", uuid());
@@ -169,30 +167,41 @@ export default function OpRegistration() {
     //now performing the collection of OP Registration Fee
     let billingObject = {
       patientId: result.user.appUserId,
-      itemList: {
-        itemType: "OP Registration Fee",
-        itemTotalPrice: "500",
-        isPaymentRequired: "true",
-        isRemoved: "false",
-        itemDetails: {
-          itemId: "1",
-          itemName: "OP Registration",
-          visitId: "",
-          itemQty: "0",
-          itemPrice: "500",
+      itemList: [
+        {
+          itemId: "29671ec7-fbc3-4124-82c3-baf8c90dfd18",
+          serviceType: {
+            serviceTypeId: "1",
+            serviceTypeName: "consultation",
+          },
+          itemDetails: {
+            itemDetailsId: 100,
+            itemDetailsName: "OP Registration",
+            itemDetailsSpecification: "General Physician",
+          },
+          location: {
+            locationId: "12",
+            locationName: "KpHb Colony",
+          },
+          price: 650,
+          quantity: 0,
+          isPaymentRequired: "true",
+          isRemoved: "false",
           others: "",
         },
-      },
-      orderPrice: "500",
+      ],
+      orderTotalPrice: "650",
       orderDate: orderdate,
       discountAmount: "0",
       couponDetails: "0",
-      patientDetails: {
-        patientName: PTitle + "." + FName + " " + MName + " " + LName,
-        mobileNo: Mnumber,
-        emailId: Emailid,
-        address: Address + ", " + Area + ", " + Country,
-      },
+      patientDetails: [
+        {
+          patientName: "RK",
+          mobileNo: Mnumber,
+          emailId: Emailid,
+          address: Address + ", " + Area + ", " + Country,
+        },
+      ],
       status: "Open",
     };
 
@@ -346,9 +355,6 @@ export default function OpRegistration() {
                             onChange={(e) => SetAge(e.target.value)}
                           />
                           <div className="absolute inset-y-0 right-0 flex items-center">
-                            <label htmlFor="months" className="sr-only">
-                              Months
-                            </label>
                             <select
                               id="months"
                               name="months"
@@ -356,9 +362,9 @@ export default function OpRegistration() {
                               onChange={(e) => SetMonths(e.target.value)}
                               className="focus:ring-indigo-500 focus:border-indigo-500 h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             >
-                              <option>Years</option>
-                              <option>Months</option>
-                              <option>Day's</option>
+                              <option value="Years">Years</option>
+                              {/* <option value="Months">Months</option> */}
+                              {/* <option value="Day's">Day's</option> */}
                             </select>
                           </div>
                         </div>
