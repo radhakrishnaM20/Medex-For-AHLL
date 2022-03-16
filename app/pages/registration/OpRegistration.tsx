@@ -49,11 +49,17 @@ export default function OpRegistration() {
   const calculateAge = async (dob: any) => {
     var today = new Date();
     var birthDate = new Date(dob); // create a date object directly from `dob1` argument
-    var age_now = today.getFullYear() - birthDate.getFullYear();
+    var datediff = today.getTime() - birthDate.getTime();
+    if (datediff > 0) {
+      var age_now = (today.getTime() - birthDate.getTime()) / 1000;
+      alert(age_now);
+      var yearsdiff = age_now / (60 * 60 * 24);
+      var years = Math.abs(Math.round(yearsdiff / 365));
+    }
     SetDob(birthDate);
-    SetAge(age_now);
-    console.log(age_now);
-    //alert(age_now);
+    SetAge(years);
+    //console.log(age_now);
+    alert(years);
     //return age_now;
   };
 
@@ -363,8 +369,8 @@ export default function OpRegistration() {
                               className="focus:ring-indigo-500 focus:border-indigo-500 h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             >
                               <option value="Years">Years</option>
-                              {/* <option value="Months">Months</option> */}
-                              {/* <option value="Day's">Day's</option> */}
+                              <option value="Months">Months</option>
+                              <option value="Day's">Day's</option>
                             </select>
                           </div>
                         </div>
