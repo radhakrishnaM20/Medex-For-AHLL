@@ -24,6 +24,9 @@ class CONFIG {
                  addUser: "users/add",
                  updateUser: "users/update",
                  searchUserByPhoneNumber: "users/search"
+              },
+              facilities: {
+                  getFacilities: "facilities"
               }
             }
         }
