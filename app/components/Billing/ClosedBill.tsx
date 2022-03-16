@@ -15,7 +15,7 @@ function ClosedBill() {
     try {
       const GettingAxios = await axios
         .get(
-          "https://payments.play.medeintegra.dev/orders/ahll/getOrdersByStatus?status=Close"
+          "https://payments.play.medeintegra.dev/orders/ahll/getOrdersByStatus?status=close"
         )
         .then((response) => {
           const responseData = JSON.parse(JSON.stringify(response.data));

@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useState } from "react";
 import axios from "axios";
 import Router from "next/router";
 

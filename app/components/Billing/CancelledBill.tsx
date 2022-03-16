@@ -14,7 +14,7 @@ function CancelledBill() {
     try {
       const GettingAxios = await axios
         .get(
-          "https://payments.play.medeintegra.dev/orders/ahll/getOrdersByStatus?status=Cancelled"
+          "https://payments.play.medeintegra.dev/orders/ahll/getOrdersByStatus?status=cancelled"
         )
         .then((response) => {
           const responseData = JSON.parse(JSON.stringify(response.data));

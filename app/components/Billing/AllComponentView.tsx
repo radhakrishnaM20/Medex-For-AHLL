@@ -25,7 +25,7 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
         "response data in api page of gettinaxios"
       );
       setApiData(GettingAxios.data.ahllOrder);
-      console.log(GettingAxios);
+      console.log(apiData,"setAPi Data ");
 
       // await axios
       //   .get(
@@ -49,6 +49,7 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
     }
   }, [orderId]);
   console.log(getStatus, "status on on change in parent ////////");
+  console.log(apiData ,"Api data All view Component===");
 
   const schema = {
     patientId: "1c7a83ad-e032-42c2-8231-bd3c611f5fd8",

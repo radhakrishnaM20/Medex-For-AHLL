@@ -8,7 +8,7 @@ import axios from "axios";
 import { useState, useEffect } from "react";
 import EditModal from "./EditModal";
 
-const ItemsList = ({ disablePost, ApiData }: any) => {
+const ItemsList = ({ disablePost, ApiData}: any) => {
   // const tableData = [
   //   {
   //     date: "10/02/2021",
@@ -23,6 +23,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
   //     // checked: false,
   //   },
   // ];
+  console.log("getting order id ItemList",ApiData);
   const [selectedList, setSelectedList] = useState([]);
   const [masterChecked, setMasterChecked] = useState(false);
   // const [data, setData] = useState(tableData);
@@ -208,28 +209,37 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {itemData.map((item: any, idx: any) => (
+                  {ApiData.itemList.map((item: any, idx: any) => (
                     <tr key={idx}>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {idx + 1}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.serviceType?.serviceTypeName}
+                        {/* {item?.serviceType?.serviceTypeName} */}
+                        {item?.itemDetails?.itemDetailsName}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item?.itemDetails?.itemDetailsName}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.itemId}
+                        {/* {item?.itemId} */}
+                        {item?.itemDetails?.itemDetailsName}
+
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.location?.locationName}
+                        {/* {item?.location?.locationName} */}
+                        {item?.itemDetails?.itemDetailsName}
+
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item.price}
+                        {/* {item.price} */}
+                        {item?.itemDetails?.itemDetailsName}
+
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item.Status}
+                        {/* {item.Status} */}
+                        {item?.itemDetails?.itemDetailsName}
+
                       </td>
                       <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                         <button

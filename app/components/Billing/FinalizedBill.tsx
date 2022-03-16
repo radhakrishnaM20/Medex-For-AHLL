@@ -17,7 +17,7 @@ function FinalizedBill() {
       setLoading(true);
       const GettingAxios = await axios
         .get(
-          "https://payments.play.medeintegra.dev/orders/ahll/getOrdersByStatus?status=Finalized"
+          "https://payments.play.medeintegra.dev/orders/ahll/getOrdersByStatus?status=finalized"
         )
 
         .then((response) => {
