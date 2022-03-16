@@ -13,6 +13,7 @@ function OpenBill() {
   const [gettingData, setGettingData] = useState<any>([]);
   const getData = async () => {
     try {
+      setLoading(true);
       const GettingAxios = await axios
         .get(
           "https://payments.play.medeintegra.dev/orders/ahll/getOrdersByStatus?status=open"
@@ -24,6 +25,7 @@ function OpenBill() {
           // const ahllOrdersData = responseData.data.ahllOrder;
           setGettingData(responseData.ahllOrder);
         });
+      setLoading(false);
     } catch (error: any) {
       console.log(error.message);
     }
@@ -47,6 +49,7 @@ function OpenBill() {
                )
            })}
         </ul> */}
+      {loading && <p className="mt-4  bold h-8">Loading...</p>}
       <div className="flex flex-col min-w-full mt-4">
         <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">

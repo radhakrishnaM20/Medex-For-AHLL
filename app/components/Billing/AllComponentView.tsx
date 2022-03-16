@@ -17,15 +17,36 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
   console.log(orderId, " order ID");
   const [apiData, setApiData] = useState<any>([]);
   const [getStatus, setGetStatus] = useState();
+  const [itemPrice, setItemPrice] = useState(-1);
   const getData = async () => {
     try {
+      console.log(`orderId:${orderId}`);
       const GettingAxios = await AHLLBilling.getOrdersByOrderId(orderId);
       console.log(
         GettingAxios.data,
         "response data in api page of gettinaxios"
       );
       setApiData(GettingAxios.data.ahllOrder);
-      console.log(apiData,"setAPi Data ");
+      console.log(`GettingAxios:${GettingAxios.data.ahllOrder}`);
+
+      let apiDataItemList = GettingAxios.data.ahllOrder.itemList;
+      console.log(`apiDataItemList:${apiDataItemList}`);
+
+      apiDataItemList.map((contest: any, idx: any) => {
+        console.log(
+          `${contest.serviceType.serviceTypeId}-${contest.serviceType.serviceTypeName}`
+        );
+      });
+      setItemPrice(
+        apiDataItemList.reduce(function (accumulator: any, item: any) {
+          return accumulator + item.price;
+        }, 0)
+      );
+      console.log(`itemPrice:${itemPrice}`);
+      // const itemPrice = apiDataItemList.map((item: any) => {
+      //   console.log(`item:${item.price}`);
+      //   //return item.price;
+      // });
 
       // await axios
       //   .get(
@@ -44,12 +65,9 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
     }
   };
   useEffect(() => {
-    if (orderId) {
-      getData();
-    }
-  }, [orderId]);
+    getData();
+  }, []);
   console.log(getStatus, "status on on change in parent ////////");
-  console.log(apiData ,"Api data All view Component===");
 
   const schema = {
     patientId: "1c7a83ad-e032-42c2-8231-bd3c611f5fd8",
@@ -97,6 +115,8 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
         console.log(res, "Response from post");
       });
   };
+
+  // console.log(itemPrice, "item list data");
   return (
     <div className="overflow-x-hidden">
       <div>
@@ -113,7 +133,11 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
         <ItemsList disablePost={disablePost} ApiData={apiData} />
       </div>
       <div className="mb-4">
-        <BillTotal disablePost={disablePost} ApiData={apiData} />
+        <BillTotal
+          disablePost={disablePost}
+          ApiData={apiData}
+          itemPrice={itemPrice}
+        />
       </div>
       <button
         onClick={updateHandler}

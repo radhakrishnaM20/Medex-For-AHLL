@@ -1,8 +1,30 @@
-import { Fragment } from "react";
+import react, { Fragment, useEffect, useState } from "react";
 import styles from "../../styles/Home.module.css";
 
-const BillTotal = ({ disablePost, billingDataTotal, ApiData }: any) => {
+const BillTotal = ({
+  disablePost,
+  billingDataTotal,
+  ApiData,
+  itemPrice,
+}: any) => {
   console.log(disablePost, "boolean value");
+  // console.log(`APIData:${JSON.stringify(ApiData)}`);
+  // console.log(ApiData, "<======");
+  // const [billAMount, setBillAmount] = useState(0);
+  // const [billApiData, setBillApiData] = useState([JSON.stringify(ApiData)]);
+  // console.log(`billApiData:${billApiData}`);
+
+  // const getBillAmount = () => {
+  //   let previousval = 0;
+  //   console.log(`billApiData:${billApiData}`);
+  //   billApiData?.map((items: any) => {
+  //     console.log(`itemprice:${items?.itemList?.price}`);
+  //     return (previousval = previousval + items?.itemList?.price);
+  //   });
+  //   setBillAmount(previousval);
+  // };
+
+  console.log(itemPrice, "<===== itemPRice in billTotal");
   return (
     <Fragment>
       <div className="billTotal-main mt-3 ">
@@ -12,7 +34,12 @@ const BillTotal = ({ disablePost, billingDataTotal, ApiData }: any) => {
             <div className="col-span-3 sm:col-span-6 lg:col-span-2"></div>
             <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
               <p className="text-md text-gray-600 text-md font-normal text-sm">
-                Bill Amount : {ApiData?.itemList?.itemDetails?.itemPrice}
+                Bill Amount : {itemPrice}
+                {/* {ApiData
+                  ? ApiData.reduce(function (accumulator: any, item: any) {
+                      return accumulator + itemPrice;
+                    }, 0)
+                  : null} */}
               </p>
             </div>
             {/* <div className="col-span-3 sm:col-span-6 lg:col-span-2">
@@ -27,7 +54,7 @@ const BillTotal = ({ disablePost, billingDataTotal, ApiData }: any) => {
             </div> */}
             <div className="col-span-3 sm:col-span-6 lg:col-span-2">
               <p className="text-md text-gray-600 text-md font-normal text-sm">
-                Net Amount : {ApiData?.itemList?.itemDetails?.itemPrice}
+                Net Amount : {itemPrice}
               </p>
             </div>
           </div>

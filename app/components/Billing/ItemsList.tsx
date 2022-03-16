@@ -8,7 +8,7 @@ import axios from "axios";
 import { useState, useEffect } from "react";
 import EditModal from "./EditModal";
 
-const ItemsList = ({ disablePost, ApiData}: any) => {
+const ItemsList = ({ disablePost, ApiData }: any) => {
   // const tableData = [
   //   {
   //     date: "10/02/2021",
@@ -23,10 +23,10 @@ const ItemsList = ({ disablePost, ApiData}: any) => {
   //     // checked: false,
   //   },
   // ];
-  console.log("getting order id ItemList",ApiData);
-  const [selectedList, setSelectedList] = useState([]);
-  const [masterChecked, setMasterChecked] = useState(false);
+  // const [selectedList, setSelectedList] = useState([]);
+  // const [masterChecked, setMasterChecked] = useState(false);
   // const [data, setData] = useState(tableData);
+  const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [editModal, setEditModal] = useState(false);
   const [itemData, setItemData] = useState([]);
@@ -41,6 +41,7 @@ const ItemsList = ({ disablePost, ApiData}: any) => {
 
   const getItemListData = async () => {
     try {
+      setLoading(true);
       const itemListMasterData = await axios
         .get("https://8d9f-183-82-1-143.ngrok.io/Item/ahll/getItem")
         .then((res) => {
@@ -48,6 +49,7 @@ const ItemsList = ({ disablePost, ApiData}: any) => {
           console.log(responseData.ahllProduct, "response in itemList");
           setItemData(responseData.ahllProduct);
         });
+      setLoading(false);
     } catch {
       // console.log(error.message);
     }
@@ -82,6 +84,7 @@ const ItemsList = ({ disablePost, ApiData}: any) => {
 
   return (
     <>
+      {loading && <p className="mt-4  bold h-8">Loading...</p>}
       <div className="flex flex-col mt-5">
         <div className="my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -209,37 +212,28 @@ const ItemsList = ({ disablePost, ApiData}: any) => {
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {ApiData.itemList.map((item: any, idx: any) => (
+                  {itemData.map((item: any, idx: any) => (
                     <tr key={idx}>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {idx + 1}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {/* {item?.serviceType?.serviceTypeName} */}
-                        {item?.itemDetails?.itemDetailsName}
+                        {item?.serviceType?.serviceTypeName}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item?.itemDetails?.itemDetailsName}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {/* {item?.itemId} */}
-                        {item?.itemDetails?.itemDetailsName}
-
+                        {item?.itemId}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {/* {item?.location?.locationName} */}
-                        {item?.itemDetails?.itemDetailsName}
-
+                        {item?.location?.locationName}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {/* {item.price} */}
-                        {item?.itemDetails?.itemDetailsName}
-
+                        {item.price}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {/* {item.Status} */}
-                        {item?.itemDetails?.itemDetailsName}
-
+                        {item.Status}
                       </td>
                       <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                         <button
