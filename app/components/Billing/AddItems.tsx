@@ -2,6 +2,8 @@ import { Fragment, useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
+import Filter from "./Filter";
+import ItemMaster from "./itemMaster";
 
 const schema = yup.object().shape({
   priscribingDoctorInput: yup.string().required(),
@@ -38,7 +40,9 @@ const AddItems = () => {
 
   return (
     <Fragment>
-      <section className="popUp ">
+      < Filter />
+      <ItemMaster />
+      {/* <section className="popUp ">
         <form onSubmit={handleSubmit(onFormSubmit)}>
           <div className="flex px-4 font-bold">
             <h2>Add Item</h2>
@@ -409,7 +413,7 @@ const AddItems = () => {
             </button>
           </div>
         </form>
-      </section>
+      </section> */}
     </Fragment>
   );
 };

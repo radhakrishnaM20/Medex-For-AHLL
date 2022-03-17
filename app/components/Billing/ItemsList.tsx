@@ -8,80 +8,31 @@ import axios from "axios";
 import { useState, useEffect } from "react";
 import EditModal from "./EditModal";
 
-const ItemsList = ({ disablePost, ApiData }: any) => {
-  // const tableData = [
-  //   {
-  //     date: "10/02/2021",
-  //     orderId: "52541",
-  //     head: "superBowl",
-  //     // checked: true,
-  //   },
-  //   {
-  //     date: "10/02/2021",
-  //     orderId: "52542",
-  //     head: "superBowl",
-  //     // checked: false,
-  //   },
-  // ];
-  // const [selectedList, setSelectedList] = useState([]);
-  // const [masterChecked, setMasterChecked] = useState(false);
-  // const [data, setData] = useState(tableData);
+const ItemsList = ({ disablePost, ApiData  }: any) => {
+ 
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [editModal, setEditModal] = useState(false);
-  const [itemData, setItemData] = useState([]);
+  const [ id , setId] = useState([]);
+
 
   const [open, setOpen] = useState(false);
+
+  
   const editmodal = async () => {
+    console.log("getting App Data " , ApiData);
+    for(let i = 0 ; i<= ApiData.length-1 ; i++){
+      if(ApiData[i].itemId){
+        const id = ApiData[i].itemId;
+        console.log(id ,"getting loop Id ");
+        setId(ApiData[i]);
+      }
+    }
     setEditModal(true);
   };
   const openmodal = async () => {
     setShowModal(true);
   };
-
-  const getItemListData = async () => {
-    try {
-      setLoading(true);
-      const itemListMasterData = await axios
-        .get("https://8d9f-183-82-1-143.ngrok.io/Item/ahll/getItem")
-        .then((res) => {
-          const responseData = JSON.parse(JSON.stringify(res.data));
-          console.log(responseData.ahllProduct, "response in itemList");
-          setItemData(responseData.ahllProduct);
-        });
-      setLoading(false);
-    } catch {
-      // console.log(error.message);
-    }
-  };
-  useEffect(() => {
-    getItemListData();
-  }, []);
-
-  // const onMasterChecked = (e: any) => {
-  //   let tempList = data;
-  //   tempList.map((item) => (item.checked = e.target.checked));
-  //   setMasterChecked(e.target.checked);
-  //   setData(tempList);
-  //   const tempSelectedList = data.filter((e) => e.checked);
-  //   setSelectedList(tempSelectedList);
-  // };
-  // const onItemChecked = (e, item) => {
-  //   let tempList = data;
-  //   tempList.map((order) => {
-  //     if (order.orderId === item.orderId) {
-  //       order.checked = e.target.checked;
-  //     }
-  //     return order;
-  //   });
-  //   const totalItems = data.length;
-  //   const totalCheckedItems = tempList.filter((e) => e.checked).length;
-  //   setMasterChecked(totalItems === totalCheckedItems);
-  //   setData(tempList);
-  //   setSelectedList(data.filter((e) => e.checked));
-  //   console.log(item, "data of item from itemChecked");
-  // };
-
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
@@ -96,11 +47,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      {/* <input
-                        type="checkbox"
-                        onChange={(e) => onMasterChecked(e)}
-                        checked={masterChecked}
-                      /> */}
+                      
                       SL. NO
                     </th>
                     <th
@@ -151,54 +98,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                     >
                       STATUS
                     </th>
-                    {/* <th
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      Disc
-                    </th> */}
-                    {/* <th
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      Amt
-                    </th> */}
-                    {/* <th
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      Tax
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      Sponsor
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      Sponsor Tax
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      Patient
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      Patient Tax
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      Prior Auth No
-                    </th> */}
+                   
                     <th
                       colSpan={3}
                       scope="col"
@@ -206,13 +106,12 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                     >
                       Actions
                     </th>
-                    {/* <th scope="col" className="relative px-6 py-3">
-                      <span className="sr-only">Edit</span>
-                    </th> */}
+                  
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {itemData.map((item: any, idx: any) => (
+                  {ApiData?
+                  ApiData.map((item: any, idx: any) => (
                     <tr key={idx}>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {idx + 1}
@@ -266,6 +165,7 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                             onClose={() => setEditModal(false)}
                             ApiData={ApiData}
                             show={editModal}
+                            id = {id}
                           ></EditModal>
                         </button>
                       </td>
@@ -315,117 +215,11 @@ const ItemsList = ({ disablePost, ApiData }: any) => {
                         </button>
                       </td>
                     </tr>
-                  ))}
+                  )):null}
                 </tbody>
               </table>
             </div>
-            {/* <div className="flex justify-between items-center">
-              <div className="grid grid-cols-12">
-                <div className="col-span-3 sm:col-span-6 lg:col-span-12">
-                  <form action="">
-                    <div className="flex my-3">
-                      <div className="flex items-center gap-2">
-                        <label htmlFor="email">Service Sub Group : </label>
-                        <select
-                          disabled={disablePost}
-                          id="country"
-                          name="country"
-                          autoComplete="country-name"
-                          className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-50 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300"
-                        >
-                          <option>United States</option>
-                          <option>Canada</option>
-                          <option>Mexico</option>
-                        </select>
-                      </div>
-                      <div className="flex items-center gap-2 ">
-                        <label htmlFor="email" className="ml-2">
-                          Disc. on selected items :{" "}
-                        </label>
-                        <select
-                          disabled={disablePost}
-                          id="country"
-                          name="country"
-                          autoComplete="country-name"
-                          className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-50 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300"
-                        >
-                          <option>United States</option>
-                          <option>Canada</option>
-                          <option>Mexico</option>
-                        </select>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <label htmlFor="email" className="ml-2">
-                          Disc Auth :{" "}
-                        </label>
-                        <select
-                          disabled={disablePost}
-                          id="country"
-                          name="country"
-                          autoComplete="country-name"
-                          className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-50 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300"
-                        >
-                          <option>United States</option>
-                          <option>Canada</option>
-                          <option>Mexico</option>
-                        </select>
-                      </div>
-                      <div className="flex items-center">
-                        <button
-                          disabled={disablePost}
-                          style={{
-                            backgroundColor: disablePost ? "#6B7AA1" : "",
-                            color: disablePost ? "lightgrey" : "",
-                          }}
-                          type="submit"
-                          className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                        >
-                          Apply
-                        </button>
-                        <button
-                          disabled={disablePost}
-                          style={{
-                            backgroundColor: disablePost ? "#6B7AA1" : "",
-                            color: disablePost ? "lightgrey" : "",
-                          }}
-                          type="submit"
-                          className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                        >
-                          Add
-                        </button>
-                        <label htmlFor="" className="mx-3 text-gray-600" />
-                        Round Off :{" "}
-                        <input
-                          disabled={disablePost}
-                          id="comments"
-                          name="comments"
-                          type="checkbox"
-                          className="focus:ring-indigo-500 mx-2 h-4 w-4 text-indigo-600 border-gray-300 rounded"
-                        />
-                      </div>
-                    </div>
-                  </form>
-                </div>
-              </div>
-              <div className="flex  items-center">
-                <a onClick={openmodal} className="mr-3">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-6 w-6 text-indigo-600"
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                </a>
-
-              
-              </div>
-            </div> */}
+           
             <Modal
               title="AddItem"
               onClose={() => setShowModal(false)}

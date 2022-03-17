@@ -20,8 +20,8 @@ function OpenBill() {
         )
         .then((response) => {
           const responseData = JSON.parse(JSON.stringify(response.data));
-          console.log(responseData);
-          console.log(responseData.ahllOrder);
+          console.log(responseData ,"Response Data in OpenBill");
+          console.log(responseData.ahllOrder ,"Ahllorder data in OpenBill");
           // const ahllOrdersData = responseData.data.ahllOrder;
           setGettingData(responseData.ahllOrder);
         });

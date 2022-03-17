@@ -4,38 +4,15 @@ import { Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import EditItems from './EditItems';
 
-const EditModal = ({ show, onClose, children, title,ApiData }: any) => {
+const EditModal = ({ show, onClose, children, title,ApiData  }: any) => {
   const [isBrowser, setIsBrowser] = useState(false);
 
-  // useEffect(() => {
-  //   setIsBrowser(true);
-  // }, []);
 
   const handleCloseClick = (e: any) => {
     e.preventDefault();
     onClose();
   };
-  //const portalElement =document.getElementById("modal-root");
 
-  // const modalContent = show ? (
-  //   <StyledModalOverlay>
-  //   <StyledModal>
-  //     <StyledModalHeader>
-  //       <a href="#" onClick={handleCloseClick}>
-  //         x
-  //       </a>
-  //     </StyledModalHeader>
-  //     {title && <div>{title}</div>}
-  //     <StyledModalBody>{children}</StyledModalBody>
-  //   </StyledModal>
-  // </StyledModalOverlay>
-  // ) : null;
-
-  // if (isBrowser) {
-  //   return reactDom.createPortal(modalContent,document.getElementById("modal-root"));
-  // } else {
-  //   return null;
-  // }
   return (
     <>
 
@@ -73,7 +50,7 @@ const EditModal = ({ show, onClose, children, title,ApiData }: any) => {
                   <div className="mt-3 text-center sm:mt-5">
 
                     <div className="mt-2">
-                      <EditItems ApiData={ApiData} />
+                      <EditItems ApiData={ApiData}  />
                     </div>
                   </div>
                 </div>
