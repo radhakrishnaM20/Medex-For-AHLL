@@ -126,8 +126,8 @@ function ItemListMaster() {
                         className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
                         onClick={() => {
                           Router.push({
-                            pathname: "/itemmaster",
-                            query: { ItemCode: item?.ItemCode },
+                            pathname: "/edititems",
+                            query: { ItemId: item?.itemId },
                           });
                         }}
                       >
@@ -143,7 +143,7 @@ function ItemListMaster() {
                         onClick={() => {
                           Router.push({
                             pathname: "/viewItem",
-                            query: { ItemCode: item?.ItemCode },
+                            query: { ItemId:item?.itemId },
                           });
                         }}
                       >

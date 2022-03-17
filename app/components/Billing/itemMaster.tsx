@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Fragment, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
+import {useState} from "react"
 import * as yup from "yup";
 import axios from "axios";
 
@@ -13,7 +14,10 @@ const schema = yup.object().shape({
   price: yup.string().required(),
 });
 
-const ItemMaster = ({ status }: any) => {
+const ItemMaster = ({ status, itemsArray, ItemId}: any) => {
+  
+  console.log(ItemId, "hqqq")
+  const [ mapItem, setMapItem] = useState();
   const {
     register,
     handleSubmit,
@@ -23,13 +27,19 @@ const ItemMaster = ({ status }: any) => {
     mode: "onChange",
   });
 
+  console.log(status, 'status')
+
+  console.log(itemsArray, "array in itemmaste   r");
   const onFormSubmit = (content: any) => {
     content.preventDefault();
-    console.log("hello");
   };
-  console.log(status, "status ");
+
   return (
+
+
     <Fragment>
+
+
       <div className="min-h-full flex flex-col justify-center py-12 sm:px-6 lg:px-8">
         <div className="sm:mx-auto sm:w-full sm:max-w-md">
           <img
@@ -50,7 +60,9 @@ const ItemMaster = ({ status }: any) => {
 
         <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
           <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
+
             <form className="space-y-6" onSubmit={handleSubmit(onFormSubmit)}>
+
               <div>
                 <label
                   htmlFor="serviceType"
@@ -64,7 +76,8 @@ const ItemMaster = ({ status }: any) => {
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                   {...register("serviceType")}
                 >
-                  <option value="">Select One</option>
+                  
+                <option>{itemsArray?.serviceType?.serviceTypeName}</option> <option>Select One</option>
                   <option>United States</option>
                   <option>Canada</option>
                   <option>Mexico</option>
@@ -86,7 +99,9 @@ const ItemMaster = ({ status }: any) => {
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                   {...register("itemDetails")}
                 >
-                  <option value="">Select One</option>
+                  
+                  <option>{itemsArray?.itemDetails?.itemDetailsName}</option><option>Select One</option>
+                  
                   <option>United States</option>
                   <option>Canada</option>
                   <option>Mexico</option>
@@ -128,7 +143,9 @@ const ItemMaster = ({ status }: any) => {
                   {...register("location")}
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
-                  <option value="">Select One</option>
+                  
+                  <option>{itemsArray?.location?.locationName}</option> <option>Select One</option>
+                  
                   <option>United States</option>
                   <option>Canada</option>
                   <option>Mexico</option>
@@ -151,6 +168,7 @@ const ItemMaster = ({ status }: any) => {
                     type="number"
                     {...register("price")}
                     id="price"
+                    placeholder={itemsArray?.price}
                     className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                   />
                   <p className="text-red-500">
@@ -158,7 +176,7 @@ const ItemMaster = ({ status }: any) => {
                   </p>
                 </div>
               </div>
-
+              
               <div className="flex items-center justify-between">
                 <div className="flex items-center">
                   <input
@@ -166,6 +184,7 @@ const ItemMaster = ({ status }: any) => {
                     id="remember-me"
                     name="remember-me"
                     type="checkbox"
+                    checked={itemsArray?.active}
                     className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
                   />
                   <label
