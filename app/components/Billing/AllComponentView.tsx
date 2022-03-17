@@ -7,13 +7,19 @@ import axios from "axios";
 import { Router, useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
 
+// interface Props {
+//   disablePost?: boolean;
+//   orderId?: string;
+// }
 const AllComponentView = ({ disablePost, orderId }: any) => {
-
+  // const router = useRouter();
+  // const { orderId } = router.query;
   console.log(orderId, " order ID");
   const [apiData, setApiData] = useState<any>([]);
   const [getStatus, setGetStatus] = useState();
+  const [cancelReason, setCancelReason] = useState("");
+  const [patientDetails, setPatientDetails] = useState();
   const [itemPrice, setItemPrice] = useState(-1);
-  const [itemList, setItemList] = useState<any>([]);
   const getData = async () => {
     try {
       console.log(`orderId:${orderId}`);
@@ -27,25 +33,44 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
 
       let apiDataItemList = GettingAxios.data.ahllOrder.itemList;
       console.log(`apiDataItemList:${apiDataItemList}`);
-
+      let apiDataPtientDetais = GettingAxios.data.ahllOrder.patientDetails;
+      console.log(`apiDataPtientDetais:${apiDataPtientDetais}`);
       apiDataItemList.map((contest: any, idx: any) => {
         console.log(
-          `${contest.serviceType.serviceTypeId}-${contest.serviceType.serviceTypeName}`
+          `${contest.serviceType.serviceTypeId}-${
+            (contest.serviceType.serviceTypeName, "<======>")
+          }`
         );
       });
+      apiDataPtientDetais.map((patientDetails: any, idx: any) => {
+        console.log(`${patientDetails.patientName}`);
+        console.log(`${patientDetails.mobileNo}`);
+        setPatientDetails(patientDetails);
+      });
+
       setItemPrice(
         apiDataItemList.reduce(function (accumulator: any, item: any) {
           return accumulator + item.price;
         }, 0)
       );
-      const itemarray:any=[];
-      setItemList(
-        apiDataItemList.reduce(function (accumulator: any, item: any) {
-          itemarray.push(item);
-          return itemarray;
-        }, 0)
-      );
       console.log(`itemPrice:${itemPrice}`);
+      // const itemPrice = apiDataItemList.map((item: any) => {
+      //   console.log(`item:${item.price}`);
+      //   //return item.price;
+      // });
+
+      // await axios
+      //   .get(
+      //     `https://payments.play.medeintegra.dev/orders/ahll/getOrdersByOrderId?orderId=${orderId}`
+      //   )
+      //   .then((response) => {
+      //     const responseData = JSON.parse(JSON.stringify(response.data));
+      //     console.log(responseData?.ahllOrder, "response data in api page");
+
+      //     //   console.log(responseData.ahllOrder);
+      //     // const ahllOrdersData = responseData.data.ahllOrder;
+      //     setApiData(responseData.ahllOrder);
+      //   });
     } catch (error: any) {
       console.log(error.message);
     }
@@ -55,50 +80,105 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
   }, []);
   console.log(getStatus, "status on on change in parent ////////");
 
-  const schema = {
+  // const schema = {
+  //   patientId: "1c7a83ad-e032-42c2-8231-bd3c611f5fd8",
+  //   itemList: [
+  //     {
+  //       itemType: "Registration",
+  //       itemTotalPrice: "1000",
+  //       isPaymentRequired: "true",
+  //       isRemoved: "false",
+  //       itemDetails: [
+  //         {
+  //           itemId: "1",
+  //           itemName: "Lethargy",
+  //           visitId: "",
+  //           itemQty: "0",
+  //           itemPrice: "1000",
+  //           others: "",
+  //         },
+  //       ],
+  //     },
+  //   ],
+  //   orderPrice: apiData.orderPrice,
+  //   orderDate: apiData.orderDate,
+  //   discountAmount: apiData.discountAmount,
+  //   couponDetails: "0",
+  //   patientDetails: {
+  //     patientName: apiData?.patientDetails?.patientName,
+  //     mobileNo: apiData?.patientDetails?.mobileNo,
+  //     emailId: apiData?.patientDetails?.emailId,
+  //     address: apiData?.patientDetails?.address,
+  //   },
+
+  //   status: getStatus,
+  //   orderId: apiData.orderId,
+  //   paymentMode: "",
+  //   cancelReason: "cancelReason",
+  //   reopenReason: "reOpenReason",
+  //   finalizedDate: "",
+  //   paymentstatus: "",
+  // };
+  const apiSchema = {
     patientId: "1c7a83ad-e032-42c2-8231-bd3c611f5fd8",
     itemList: [
       {
-        itemType: "Registration",
-        itemTotalPrice: "1000",
+        itemId: "29671ec7-fbc3-4124-82c3-baf8c90dfd18",
+        serviceType: {
+          serviceTypeId: "1",
+          serviceTypeName: "consultation",
+        },
+        itemDetails: {
+          itemDetailsId: 100,
+          itemDetailsName: "Dr.MRK",
+          itemDetailsSpecification: "General Physician",
+        },
+        location: {
+          locationId: "12",
+          locationName: "KpHb Colony",
+        },
+        price: 650,
+        quantity: 1,
         isPaymentRequired: "true",
         isRemoved: "false",
-        itemDetails: [
-          {
-            itemId: "1",
-            itemName: "Lethargy",
-            visitId: "",
-            itemQty: "0",
-            itemPrice: "1000",
-            others: "",
-          },
-        ],
+        others: "",
       },
     ],
-    orderPrice: apiData.orderPrice,
+    orderTotalPrice: apiData.orderPrice,
     orderDate: apiData.orderDate,
     discountAmount: apiData.discountAmount,
     couponDetails: "0",
-    patientDetails: {
-      patientName: apiData?.patientDetails?.patientName,
-      mobileNo: apiData?.patientDetails?.mobileNo,
-      emailId: apiData?.patientDetails?.emailId,
-      address: apiData?.patientDetails?.address,
-    },
-
+    patientDetails: [
+      {
+        patientName: apiData?.patientDetails?.patientName,
+        mobileNo: apiData?.patientDetails?.mobileNo,
+        emailId: apiData?.patientDetails?.emailId,
+        address: apiData?.patientDetails?.address,
+      },
+    ],
     status: getStatus,
     orderId: apiData.orderId,
     paymentMode: "",
-    cancelReason: "cancelReason",
-    reopenReason: "reOpenReason",
+    cancelReason: cancelReason,
+    reopenReason: "",
     finalizedDate: "",
     paymentstatus: "",
   };
   const updateHandler = () => {
+    if (getStatus == "cancelled" && cancelReason == "") {
+      alert("Please say the reason for cancel");
+      return;
+    }
     axios
-      .post(`https://payments.play.medeintegra.dev/orders/ahll/orders`, schema)
+      .post(
+        `https://payments.play.medeintegra.dev/orders/ahll/orders`,
+        apiSchema
+      )
       .then((res) => {
-        console.log(res, "Response from post");
+        console.log(res, "<=======Response from post");
+        if (res?.data?.statusText == "created") {
+          alert("Updated successfully");
+        }
       });
   };
 
@@ -106,17 +186,18 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
   return (
     <div className="overflow-x-hidden">
       <div>
-        <Billinfo ApiData={apiData} />
+        <Billinfo ApiData={apiData} patientDetails={patientDetails} />
       </div>
       <div>
         <BillingDetails
           disablePost={disablePost}
           ApiData={apiData}
           setGetStatus={setGetStatus}
+          cancelReason={setCancelReason}
         />
       </div>
       <div className="mb-4">
-        <ItemsList disablePost={disablePost} ApiData={itemList} orderId = {orderId} />
+        <ItemsList disablePost={disablePost} ApiData={apiData} />
       </div>
       <div className="mb-4">
         <BillTotal
@@ -126,21 +207,20 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
         />
       </div>
       <div className="flex justify-end">
-      <button
-        onClick={updateHandler}
-        disabled={disablePost}
-        style={{
-          backgroundColor: disablePost ? "#6B7AA1" : "",
-          pointerEvents: disablePost ? "none" : "initial",
-          color: disablePost ? "lightgrey" : "",
-        }}
-        type="submit"
-        className="inline-flex justify-center items-center  w-100 mb-4 h-8 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-      >
-        Update
-      </button>
+        <button
+          onClick={updateHandler}
+          disabled={disablePost}
+          style={{
+            backgroundColor: disablePost ? "#6B7AA1" : "",
+            pointerEvents: disablePost ? "none" : "initial",
+            color: disablePost ? "lightgrey" : "",
+          }}
+          type="submit"
+          className="bg-blue-500  hover:bg-blue-700 mr-4 mb-4 text-white font-bold py-2 px-4 rounded"
+        >
+          Update
+        </button>
       </div>
-     
     </div>
   );
 };

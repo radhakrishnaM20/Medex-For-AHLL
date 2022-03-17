@@ -7,9 +7,13 @@ interface Props {
   disablePost?: boolean;
 }
 
-const BillingDetails = ({ disablePost, ApiData, setGetStatus }: any) => {
+const BillingDetails = ({
+  disablePost,
+  ApiData,
+  setGetStatus,
+  cancelReason,
+}: any) => {
   const BillStatus = ApiData.status;
-  const [cancelReason, setCancelReason] = useState("");
   const [reOpenReason, setReOpenReason] = useState("");
   const [status, setStatus] = useState(BillStatus);
   console.log(BillStatus, "bill status from api");
@@ -161,10 +165,10 @@ const BillingDetails = ({ disablePost, ApiData, setGetStatus }: any) => {
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
                     <option>{ApiData.status}</option>
-                    <option>Open</option>
-                    <option>Close</option>
-                    <option>Finalized</option>
-                    <option>Cancelled</option>
+                    <option>open</option>
+                    <option>closed</option>
+                    <option>finalized</option>
+                    <option>cancelled</option>
                   </select>
                 </div>
               </div>
@@ -191,7 +195,7 @@ const BillingDetails = ({ disablePost, ApiData, setGetStatus }: any) => {
                 </div>
               </div>
 
-              {status === "Cancelled" ? (
+              {status === "cancelled" ? (
                 <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                   <label
                     htmlFor="country"
@@ -201,7 +205,7 @@ const BillingDetails = ({ disablePost, ApiData, setGetStatus }: any) => {
                   </label>
                   <div className=" sm:mt-0 sm:col-span-1 sm:pr-5">
                     <input
-                      onChange={(e) => setCancelReason(e.target.value)}
+                      onChange={(e) => cancelReason(e.target.value)}
                       disabled={disablePost}
                       type="text"
                       id="country"
