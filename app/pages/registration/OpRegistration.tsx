@@ -49,18 +49,29 @@ export default function OpRegistration() {
   const calculateAge = async (dob: any) => {
     var today = new Date();
     var birthDate = new Date(dob); // create a date object directly from `dob1` argument
-    var datediff = today.getTime() - birthDate.getTime();
-    if (datediff > 0) {
-      var age_now = (today.getTime() - birthDate.getTime()) / 1000;
-      alert(age_now);
-      var yearsdiff = age_now / (60 * 60 * 24);
-      var years = Math.abs(Math.round(yearsdiff / 365));
+    var age_now = today.getFullYear() - birthDate.getFullYear();
+    SetDob(birthDate);
+    SetAge(age_now);
+    //console.log(age_now);
+    //alert(today);
+    //alert(birthDate);
+    //console.log(birthDate);
+    //return age_now;
 
-      SetDob(birthDate);
-      SetAge(years);
-      //console.log(age_now);
-      alert(years);
-      //return age_now;
+    var tdays = today.getDate();
+    var tmnth = today.getMonth();
+    var tyear = today.getFullYear();
+    //alert(tdate + "-" + tmnth + "-" + tyear);
+
+    var bdays = birthDate.getDate();
+    var bmnth = birthDate.getMonth();
+    var byear = birthDate.getFullYear();
+
+    if (tdays > bdays) {
+      tdays = tdays + 30;
+      tmnth = tmnth - 1;
+      var fdays = tdays - bdays;
+      alert(fdays);
     }
   };
 
