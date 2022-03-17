@@ -95,11 +95,7 @@ const UserProfile: NextPage = () => {
                 showModal={showFacilityModal}
                 setShowModal={setShowFacilityModal}
                 modalTitle="Change Facility"
-                dropdownOptionsList={loggedInUser?.facilities.length > 0 ? [...loggedInUser?.facilities,{
-                  "facilityId": "medex_facility|c1963db5-d48a-4206-9b0c-3b584198edc3",
-                  "facilityName": "Play2 AHLL",
-                  "facilityType": "ahll"
-                }] : []}
+                dropdownOptionsList={loggedInUser?.facilities ?? []}
                 defaultSelectedOption={loggedInUser?.decodedTokenInfo?.facility}
                 type="facility"
             />
@@ -109,8 +105,8 @@ const UserProfile: NextPage = () => {
               showModal={showRoleModal}
               setShowModal={setShowRoleModal}
               modalTitle="Change Role"
-              dropdownOptionsList={["role1","role2"]}
-              defaultSelectedOption={loggedInUser?.decodedTokenInfo?.role ?? 'role1'}
+              dropdownOptionsList={loggedInUser?.roles ?? []}
+              defaultSelectedOption={loggedInUser?.decodedTokenInfo?.role}
               type="role"
             />
           }
