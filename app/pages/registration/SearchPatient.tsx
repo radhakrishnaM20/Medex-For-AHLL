@@ -125,7 +125,7 @@ export default function SearchPatient() {
               <>
                 <ul
                   role="list"
-                  className="mt-3 grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-3 lg:grid-cols-4"
+                  className="mt-3 grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-6 lg:grid-cols-6"
                 >
                   { 
                   filteredResults.map((item: any,index) => {
@@ -139,7 +139,15 @@ export default function SearchPatient() {
                       
                           <li className="col-span-1 bg-white rounded-lg shadow divide-y divide-gray-200" key={item.appId}>
                             <a href="#" onClick={(e) => setPatientJSONData(item.appUserInfo,item.appUserId)}>
-                              <div className="w-full flex items-center justify-between p-6 space-x-6">
+                              <div className="w-full text-center  p-3 space-x-3">
+
+                              <div className="text-center mb-2"> <img
+                                  className="w-14 h-14 bg-gray-300 rounded-full flex-shrink-0 m-auto"
+                                  src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=4&w=256&h=256&q=60"
+                                  alt=""
+                                /></div>
+
+
                                 <div className="flex-1 truncate">
                                   <h3 className="text-gray-900 text-sm font-medium truncate">
                                   {item.appUserInfo.name}
@@ -160,11 +168,8 @@ export default function SearchPatient() {
                                   0 Visits
                                   </p>
                                 </div>
-                                <img
-                                  className="w-10 h-10 bg-gray-300 rounded-full flex-shrink-0"
-                                  src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=4&w=256&h=256&q=60"
-                                  alt=""
-                                />
+                               
+                               
                               </div>
                             </a>
                           </li>

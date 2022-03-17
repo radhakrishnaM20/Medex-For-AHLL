@@ -2,6 +2,38 @@ import {UsersIcon } from '@heroicons/react/outline';
 import type { NextPage } from 'next';
 import { useAppSelector } from '../../redux/hooks';
 import styles from '../../styles/Home.module.css';
+import Bubblecht from "../Graphs/donutchart"
+import Barcht from "../Graphs/barchart"
+const people = [
+   {
+     name: 'Walton',
+     title: 'Front-end Developer',
+     department: 'Optimization',
+     email: 'lindsay.walton@example.com',
+     role: 'Member',
+     image:
+       'https://images.unsplash.com/photo-1517841905240-472988babdf9?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
+   },
+   {
+      name: 'Lindsay Walton',
+      title: 'Principal Designer',
+      department: 'Optimization',
+      email: 'lindsay.walton@example.com',
+      role: 'Member',
+      image:
+        'https://images.unsplash.com/photo-1517365830460-955ce3ccd263?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
+    },
+    {
+      name: 'say Wa',
+      title: 'Courtney Henry',
+      department: 'Program',
+      email: 'walton@example.com',
+      role: 'Member',
+      image:
+        'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
+    },
+   // More people...
+ ]
 
 const Home: NextPage = () => {
 const userInHomeComponent = useAppSelector(state => state.loggedInUserInfo)
@@ -10,7 +42,7 @@ return (
    <h1 className="text-lg font-medium text-gray-900 mb-5 mt-6">
       Dashboard
    </h1>
-   <dl className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-10">
+   <dl className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
       <div
          className="relative bg-white pt-5 px-4 pb-12 sm:pt-6 sm:px-6 shadow rounded-lg overflow-hidden"
          >
@@ -131,6 +163,131 @@ return (
          </dd>
       </div>
    </dl>
+
+
+
+   <div className='grid grid-cols-12 gap-6 mt-4'>
+         <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
+            <div className='bg-white shadow p-4 rounded-md'> 
+            <h1 className="text-xl font-semibold text-gray-900">Patient Total</h1>
+              <Barcht/>
+            </div>
+         </div>
+         <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
+         
+         <div className='bg-white shadow p-4 rounded-md'>
+         <h1 className="text-xl font-semibold text-gray-900">Patient In</h1>
+            <Bubblecht/></div>
+         </div>
+   </div>
+
+
+
+   <div className='grid grid-cols-12 gap-6 mt-4'>
+
+  <div className='col-span-12 sm:col-span-7 lg:col-span-7'>
+     <div className='bg-white shadow rounded-md'>
+     <div className="p-4">
+      <div className="sm:flex sm:items-center">
+        <div className="sm:flex-auto">
+          <h1 className="text-xl font-semibold text-gray-900">Upcoming Appointments</h1>
+         
+        </div>
+        <div className="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
+          <button
+            type="button"
+            className="inline-flex items-center justify-center rounded-md border border-transparent btn-web px-4 py-2 text-sm font-medium text-white shadow-sm  focus:outline-none focus:ring-2 focus:ring-offset-2 sm:w-auto"
+          >
+            View All
+          </button>
+        </div>
+      </div>
+      <div className="mt-8 flex flex-col">
+        <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
+          <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+            <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+              <table className="min-w-full divide-y divide-gray-300">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
+                      Name
+                    </th>
+                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                    Appointment With
+                    </th>
+                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                      Time
+                    </th>
+                   
+                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200 bg-white">
+                  {people.map((person) => (
+                    <tr key={person.email}>
+                      <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm sm:pl-6">
+                        <div className="flex items-center">
+                          <div className="h-10 w-10 flex-shrink-0">
+                            <img className="h-10 w-10 rounded-full" src={person.image} alt="" />
+                          </div>
+                          <div className="ml-4">
+                            <div className="font-medium text-gray-900">{person.name}</div>
+                            <div className="text-gray-500">{person.email}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                        <div className="text-gray-900">{person.title}</div>
+                        <div className="text-gray-500">{person.department}</div>
+                      </td>
+                     
+                      <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{person.role}</td>
+                      <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
+                        <a href="#" className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                          Take Up
+                        </a>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+     </div>
+  
+  </div>
+  <div className='col-span-12 sm:col-span-5 lg:col-span-5'>
+
+  <div className='bg-white  shadow rounded-md'>
+  <div className="p-4">
+      <div className="sm:flex sm:items-center">
+        <div className="sm:flex-auto">
+          <h1 className="text-xl font-semibold text-gray-900">Doctors</h1>
+         
+        </div>       
+      </div>
+      <ul role="list" className="divide-y divide-gray-200">
+      {people.map((person) => (
+        <li key={person.email} className="py-4 flex">
+          <img className="h-10 w-10 rounded-full" src={person.image} alt="" />
+          <div className="ml-3">
+            <p className="text-sm font-medium text-gray-900">{person.name}</p>
+            <p className="text-sm text-gray-500">{person.email}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+    </div>
+     
+     </div>
+  </div>
+
+   </div>
 
 </div>
 )

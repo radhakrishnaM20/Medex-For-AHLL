@@ -18,8 +18,8 @@ class DOCTOR {
         });
     }
 
-    searchdocName(data: any){
-    
+    searchdocName(data: any){   
+        console.log(`Data:${JSON.stringify(data)}`) ;
         return axios({
             method: HTTP_METHODS.GET,
             url: `${this.doctorConfig.url}/${this.doctorConfig.path.searchdoc.searchdocName}`,

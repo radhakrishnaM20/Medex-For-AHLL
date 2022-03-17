@@ -4,8 +4,12 @@ import { Dialog, Disclosure, Menu, Transition } from "@headlessui/react";
 import {
     ChevronDownIcon,
   ClockIcon,
+  CogIcon,
+  CollectionIcon,
+  CreditCardIcon,
   HomeIcon,
   MenuAlt1Icon,
+  ViewGridAddIcon,
   ViewListIcon,
   XIcon,
 } from "@heroicons/react/outline";
@@ -26,11 +30,11 @@ import iamService from "../services/iam.service";
 
 const navigation = [
   { name: "Home", href: "/home", icon: HomeIcon, current: true },
-  {name: 'Registration', href: '/registration', icon: ViewListIcon, current: false},
+  {name: 'Registration', href: '/registration', icon: ViewGridAddIcon, current: false},
   {
     name: "Billing",
     href: "../../billing/openBill",
-    icon: ClockIcon,
+    icon: CreditCardIcon,
     current: false,
     children: [
       { name: "Open Bills", href: "../../billing/openBill" },
@@ -39,7 +43,7 @@ const navigation = [
       { name: "Cancelled Bills", href: "../../billing/cancelledBill" },
     ],
   },
-  { name: "Orders", href: "/orders", icon: ClockIcon, current: false },
+  { name: "Orders", href: "/orders", icon: CollectionIcon, current: false },
 ];
 const teams = [
   { name: "Engineering", href: "#", bgColorClass: "bg-indigo-500" },
@@ -243,7 +247,7 @@ export default function MedeXAppShell({ children }: any) {
 
         {/* Static sidebar for desktop */}
         <div className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white">
-          <div className="flex items-center flex-shrink-0 px-6 h-16 bg-webclinic">
+          <div className="flex items-center flex-shrink-0 px-6 h-14 bg-webclinic">
             <div className="text-2xl text-white">AHLL One Grid</div>
             {/*<img className="h-12 w-auto" src="/hng_logo.png" alt="AHLL"/>*/}
           </div>
@@ -414,7 +418,7 @@ export default function MedeXAppShell({ children }: any) {
               </div>
             </div> */}
             {/* Navigation */}
-            <nav className="px-3">
+            <nav className="px-0">
               <div className="space-y-1">
                 {navigation.map((item) =>
                   !item.children ? (
@@ -425,7 +429,7 @@ export default function MedeXAppShell({ children }: any) {
                           item.current
                             ? "bg-gray-100 text-webclinic"
                             : "bg-white text-gray-600 hover:bg-gray-50 hover:text-webclinic",
-                          "group w-full flex items-center pl-2 py-2 text-sm font-medium"
+                          "group w-full flex items-center pl-4 py-2 text-sm font-medium"
                         )}
                       >
                         <item.icon
@@ -449,7 +453,7 @@ export default function MedeXAppShell({ children }: any) {
                               item.current
                                 ? "bg-gray-100 text-gray-900"
                                 : "bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900",
-                              "group w-full flex items-center pl-2 pr-1 py-2 text-left text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                              "group w-full flex items-center pl-4 pr-1 py-2 text-left text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
                             )}
                           >
                             <item.icon
@@ -528,7 +532,7 @@ export default function MedeXAppShell({ children }: any) {
         {/* Main column */}
         <div className="lg:pl-64 flex flex-col">
           {/* Search header */}
-          <div className="sticky top-0 z-10 flex-shrink-0 flex h-16  bg-webclinic">
+          <div className="sticky top-0 z-10 flex-shrink-0 flex h-14  bg-webclinic">
             <button
               type="button"
               className="px-4 border-r border-gray-200 text-gray-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-purple-500 lg:hidden"

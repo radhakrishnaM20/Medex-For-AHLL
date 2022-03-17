@@ -208,7 +208,7 @@ export default function PatientNewvisit({ color }: any) {
       const pathtestnames: any[] = [];
 
      //  doctor searchby api
-     const Doctorservice = async () => {
+     const Doctorservice = async (e:any) => {
       let docobj= {
          "serviceId":"1",
          "LocationId":"12",
@@ -223,7 +223,7 @@ export default function PatientNewvisit({ color }: any) {
  //  doctor searchby api
     }
     useEffect(() => {     
-      Doctorservice();
+      Doctorservice("");
       }, []);
      // {
        // alert(tabName);
@@ -248,28 +248,16 @@ export default function PatientNewvisit({ color }: any) {
      // }
 
     
-          
-     
 
-
-
-
-
-
-
-      const onChange = async (event: { target: { value: any; }; }) => {
-
-        
+      const onChange = async (event: { target: { value: any; }; }) => {        
         const value = event.target.value;
         setInputValue(value);
         const filteredSuggestions = pathtestnames.filter(suggestion =>
           suggestion.toLowerCase().includes(value.toLowerCase())
-        );
-  
+        );  
         setFilteredSuggestions(filteredSuggestions);
         setDisplaySuggestions(true);
-      };
-  
+      };  
       const onSelectSuggestion = (index: string | number) => {
         setSelectedSuggestion(index);
         SetPathlTestName(filteredSuggestions[index].split("|")[0]);
@@ -288,7 +276,7 @@ export default function PatientNewvisit({ color }: any) {
             className="user-input mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
             type="text"
             onChange={onChange}
-            value={inputValue.split("|")[0] || (testname)}
+            defaultValue={inputValue.split("|")[0] || (testname)}
             placeholder="Enter test name"
           />
           <SuggestionsList
