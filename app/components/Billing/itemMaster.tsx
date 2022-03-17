@@ -96,7 +96,7 @@ const ItemMaster = ({ status }: any) => {
               <div>
                 <label
                   htmlFor="serviceType"
-                  className="block text-sm font-medium text-gray-700"
+                  className="block text-sm font-medium text-gray-700 flex"
                 >
                   Service Type
                 </label>
@@ -123,7 +123,7 @@ const ItemMaster = ({ status }: any) => {
                 <select
                   disabled={status}
                   id="serviceitemDetailsType"
-                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                  className="mt-1 flex block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                   onChange={(e) => onItemDetailsHandler(e)}
                 >
                   <option value="">Select One</option>
@@ -163,7 +163,7 @@ const ItemMaster = ({ status }: any) => {
                   id="location"
                   onChange={(e) => locationHandler(e)}
                   // {...register("location")}
-                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                  className="mt-1 flex block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
                   <option value="">Select One</option>
                   <option value="FacilityId1">Facility1</option>
@@ -176,7 +176,7 @@ const ItemMaster = ({ status }: any) => {
               <div>
                 <label
                   htmlFor="price"
-                  className="block text-sm font-medium text-gray-700"
+                  className="block text-sm font-medium text-gray-700 flex"
                 >
                   Price
                 </label>

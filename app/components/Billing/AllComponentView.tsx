@@ -7,17 +7,13 @@ import axios from "axios";
 import { Router, useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
 
-// interface Props {
-//   disablePost?: boolean;
-//   orderId?: string;
-// }
 const AllComponentView = ({ disablePost, orderId }: any) => {
-  // const router = useRouter();
-  // const { orderId } = router.query;
+
   console.log(orderId, " order ID");
   const [apiData, setApiData] = useState<any>([]);
   const [getStatus, setGetStatus] = useState();
   const [itemPrice, setItemPrice] = useState(-1);
+  const [itemList, setItemList] = useState<any>([]);
   const getData = async () => {
     try {
       console.log(`orderId:${orderId}`);
@@ -42,24 +38,14 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
           return accumulator + item.price;
         }, 0)
       );
+      const itemarray:any=[];
+      setItemList(
+        apiDataItemList.reduce(function (accumulator: any, item: any) {
+          itemarray.push(item);
+          return itemarray;
+        }, 0)
+      );
       console.log(`itemPrice:${itemPrice}`);
-      // const itemPrice = apiDataItemList.map((item: any) => {
-      //   console.log(`item:${item.price}`);
-      //   //return item.price;
-      // });
-
-      // await axios
-      //   .get(
-      //     `https://payments.play.medeintegra.dev/orders/ahll/getOrdersByOrderId?orderId=${orderId}`
-      //   )
-      //   .then((response) => {
-      //     const responseData = JSON.parse(JSON.stringify(response.data));
-      //     console.log(responseData?.ahllOrder, "response data in api page");
-
-      //     //   console.log(responseData.ahllOrder);
-      //     // const ahllOrdersData = responseData.data.ahllOrder;
-      //     setApiData(responseData.ahllOrder);
-      //   });
     } catch (error: any) {
       console.log(error.message);
     }
@@ -130,7 +116,7 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
         />
       </div>
       <div className="mb-4">
-        <ItemsList disablePost={disablePost} ApiData={apiData} />
+        <ItemsList disablePost={disablePost} ApiData={itemList} orderId = {orderId} />
       </div>
       <div className="mb-4">
         <BillTotal
@@ -139,6 +125,7 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
           itemPrice={itemPrice}
         />
       </div>
+      <div className="flex justify-end">
       <button
         onClick={updateHandler}
         disabled={disablePost}
@@ -148,10 +135,12 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
           color: disablePost ? "lightgrey" : "",
         }}
         type="submit"
-        className="inline-flex  justify-center py-1 w-full mb-4 h-8 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+        className="inline-flex justify-center items-center  w-100 mb-4 h-8 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
       >
         Update
       </button>
+      </div>
+     
     </div>
   );
 };
