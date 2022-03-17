@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import Filter from "./Filter";
-import ItemMaster from "./ItemMaster";
+import ItemMaster from "./itemMaster";
 
 const schema = yup.object().shape({
   priscribingDoctorInput: yup.string().required(),

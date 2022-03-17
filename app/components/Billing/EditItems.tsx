@@ -24,13 +24,13 @@ const schema = yup.object().shape({
 
 const EditItems = ({ ApiData }: any) => {
 
-    const [data, setData] = useState([]);
+    // const [data, setData] = useState([]);
 
-    const[serviceType , setServiceType ] = useState('');
-    const[itemDetails , setItemDetails ] = useState('');
-    const[itemCode , setItemCode ] = useState('');
-    const[location , setLocation ] = useState('');
-    const[itemPrice , setItemPrice ] = useState('');
+    // const[serviceType , setServiceType ] = useState('');
+    // const[itemDetails , setItemDetails ] = useState('');
+    // const[itemCode , setItemCode ] = useState('');
+    // const[location , setLocation ] = useState('');
+    // const[itemPrice , setItemPrice ] = useState('');
 
     const { register, handleSubmit, formState: { errors, isDirty, isValid } } = useForm({
         resolver: yupResolver(schema),
@@ -43,13 +43,19 @@ const EditItems = ({ ApiData }: any) => {
     //     const loop = ApiData[i];
     //     setData(loop);
     // }
-
+    const [location, setLocation] = useState('');
+    const [locationId, setLocationId] = useState('');
+    const [pirce, setPrice] = useState('');
+    const [serviceId, setServiceId] = useState('');
+    const [serviceName, setServiceName] = useState('');
+    const [itemDetails, setItemDetails] = useState('');
+    const [itemDetailsId, setItemDetailsId] = useState('');
     useEffect(()=>{
-        setServiceType(ApiData[0]?.serviceType?.serviceTypeName);
+        setServiceName(ApiData[0]?.serviceType?.serviceTypeName);
         setItemDetails(ApiData[0]?.itemDetails?.itemDetailsName);
-        setItemCode(ApiData[0]?.itemId);
+        setItemDetailsId(ApiData[0]?.itemId);
         setLocation(ApiData[0]?.location?.locationName);
-        setItemPrice(ApiData[0]?.price);
+        setPrice(ApiData[0]?.price);
         console.log(ApiData[0]?.itemDetails?.itemDetailsName);
         console.log(ApiData[0]?.itemId);
         console.log(ApiData[0]?.serviceType?.serviceTypeName);
@@ -57,14 +63,110 @@ const EditItems = ({ ApiData }: any) => {
         console.log(ApiData[0]?.itemPrice);
     });
 
-    let updateSchema = {
-        serviceType,
-        itemDetails,
-        itemCode,
-        location,
-        itemPrice
-    }
+  
+    // const apiSchema = {
+    //     itemList: [
+    //       {
+    //         serviceType: {
+    //           serviceTypeId: "1",
+    //           serviceTypeName: "consultation",
+    //         },
+    //         itemDetails: {
+    //           itemDetailsId: 100,
+    //           itemDetailsName: "Dr.MRK",
+    //           itemDetailsSpecification: "General Physician",
+    //         },
+    //         location: {
+    //           locationId: "12",
+    //           locationName: "KpHb Colony",
+    //         },
+    //         price: 650,
+    //         quantity: 1,
+    //         isPaymentRequired: "true",
+    //         isRemoved: "false",
+    //         others: "",
+    //       },
+    //     ],
+    //   };
 
+    // const [itemCode, setItemCode] = useState('');
+  
+    // const [isActive, setIsActive] = useState(false);
+    // const [itemStatus , setItemStatus] = useState(false);
+    const apiSchema = {
+        patientId: "1c7a83ad-e032-42c2-8231-bd3c611f5fd8",
+        itemList: [
+          {
+            itemId: "29671ec7-fbc3-4124-82c3-baf8c90dfd18",
+            serviceType: {
+              serviceTypeId: serviceId,
+              serviceTypeName: serviceName,
+            },
+            itemDetails: {
+              itemDetailsId: itemDetailsId,
+              itemDetailsName: itemDetails,
+              itemDetailsSpecification: "General Physician",
+            },
+            location: {
+              locationId: locationId,
+              locationName: location,
+            },
+            price: pirce,
+            quantity: 1,
+            isPaymentRequired: "true",
+            isRemoved: "false",
+            others: "",
+          },
+        ],
+        orderTotalPrice: ApiData.orderPrice,
+        orderDate: ApiData.orderDate,
+        discountAmount: ApiData.discountAmount,
+        couponDetails: "0",
+        patientDetails: [
+          {
+            patientName: ApiData?.patientDetails?.patientName,
+            mobileNo: ApiData?.patientDetails?.mobileNo,
+            emailId: ApiData?.patientDetails?.emailId,
+            address: ApiData?.patientDetails?.address,
+          },
+        ],
+        status: "",
+        orderId: ApiData.orderId,
+        paymentMode: "",
+        cancelReason: "",
+        reopenReason: "",
+        finalizedDate: "",
+        paymentstatus: "",
+      };
+ 
+  
+    const OnServiceType = async (e: any) => {
+      let val = e.target.options[e.target.options.selectedIndex].text;
+      let serviceTypeVal = e.target.value;
+      setServiceId(serviceTypeVal);
+      setServiceName(val);
+    }
+    const onItemDetailsHandler = async (e: any) => {
+      let val = e.target.options[e.target.options.selectedIndex].text;
+      let itemTypeVal = e.target.value;
+      setItemDetails(val);
+      setItemDetailsId(itemTypeVal);
+    }
+    const locationHandler = async (e: any) => {
+      let val = e.target.options[e.target.options.selectedIndex].text;
+      let itemTypeVal = e.target.value;
+      setLocation(val);
+      setLocationId(itemTypeVal);
+    }
+  
+    const updateHandler = () => {
+        axios.post(`https://payments.play.medeintegra.dev/orders/ahll/orders`, apiSchema)
+          .then((res) => {
+            console.log(res, "Response from  Edit Items List Component");
+          });
+        alert("hello")
+      };
+    
 
     const onFormSubmit = (formData: any) => {
 
@@ -97,12 +199,12 @@ const EditItems = ({ ApiData }: any) => {
                                             Service Type
                                         </label>
                                         <select
-                                            onChange={(e) => setServiceType(e.target.value)}
+                                            onChange={(e) => OnServiceType(e)}
                                             //   disabled={status}
                                             id="serviceType"
                                             className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                                         >
-                                            <option value="100">{serviceType}</option>
+                                            <option value="100">{serviceName}</option>
                                             {/* <option value="100">Consultation</option> */}
                                             <option value="101">Test </option>
                                             <option value="102">Package</option>
@@ -120,7 +222,7 @@ const EditItems = ({ ApiData }: any) => {
                                             //   disabled={status}
                                             id="serviceitemDetailsType"
                                             className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                                          onChange={(e) => setItemDetails(e.target.value)}
+                                            onChange={(e) => onItemDetailsHandler(e)}
                                         >
 
                                              <option value="Doctor1">{itemDetails}</option>
@@ -141,8 +243,8 @@ const EditItems = ({ ApiData }: any) => {
 
                                                 // disabled={status}
                                                 type="text"
-                                                value={itemCode}
-                                                onChange={(e) => setItemCode(e.target.value)}
+                                                value={itemDetailsId}
+                                                onChange={(e) => setItemDetailsId(e.target.value)}
                                                 id="itemCode"
                                                 className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                                             />
@@ -159,7 +261,7 @@ const EditItems = ({ ApiData }: any) => {
                                         <select
                                             //   disabled={status}
                                             id="location"
-                                              onChange={(e) => setLocation(e.target.value)}
+                                            onChange={(e) => locationHandler(e)}
                                             // {...register("location")}
                                             className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                                         >
@@ -182,15 +284,16 @@ const EditItems = ({ ApiData }: any) => {
                                             <input
                                                 // disabled={status}
                                                 type="number"
-                                                value={itemPrice}
-                                                onChange={(e) => setItemPrice(e.target.value)}
+                                                // value={pirce}
+                                                placeholder={pirce}
+                                                onChange={(e) => setPrice(e.target.value)}
                                                 id="price"
                                                 className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                                             />
                                         </div>
                                     </div>
 
-                                    <div className="flex items-center justify-between">
+                                    {/* <div className="flex items-center justify-between">
                                         <div className="flex items-center">
                                             <input
                                                 // disabled={status}
@@ -206,7 +309,7 @@ const EditItems = ({ ApiData }: any) => {
                                                 Active
                                             </label>
                                         </div>
-                                    </div>
+                                    </div> */}
 
                                     <div>
                                         <button
@@ -217,7 +320,7 @@ const EditItems = ({ ApiData }: any) => {
                                                 color: status ? "lightgray" : "",
                                             }}
                                             type="submit"
-                                            onClick={onFormSubmit}
+                                            onClick={updateHandler}
 
                                             className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                                         >
