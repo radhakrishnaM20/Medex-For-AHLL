@@ -127,7 +127,7 @@ function ItemListMaster() {
                         onClick={() => {
                           Router.push({
                             pathname: "/itemmaster",
-                            query: { ItemCode: item?.ItemCode },
+                            query: { ItemCode: item?.itemId },
                           });
                         }}
                       >
@@ -143,7 +143,7 @@ function ItemListMaster() {
                         onClick={() => {
                           Router.push({
                             pathname: "/viewItem",
-                            query: { ItemCode: item?.ItemCode },
+                            query: { ItemCode: item?.itemId },
                           });
                         }}
                       >

@@ -117,7 +117,7 @@ function FinalizedBill() {
                             {contest?.orderDate}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderPrice}
+                            {contest?.orderTotalPrice}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                             {contest?.discountAmount}

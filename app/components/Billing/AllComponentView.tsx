@@ -144,7 +144,7 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
         others: "",
       },
     ],
-    orderTotalPrice: apiData.orderPrice,
+    orderTotalPrice: apiData.orderTotalPrice,
     orderDate: apiData.orderDate,
     discountAmount: apiData.discountAmount,
     couponDetails: "0",
@@ -216,7 +216,7 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
             color: disablePost ? "lightgrey" : "",
           }}
           type="submit"
-          className="bg-blue-500  hover:bg-blue-700 mr-4 mb-4 text-white font-bold py-2 px-4 rounded"
+          className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
         >
           Update
         </button>
