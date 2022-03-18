@@ -5,7 +5,7 @@ import {useState} from 'react';
 
 export const getServerSideProps = async (context: any) => {
     const OrderId = context?.query?.id;
-    const res = await fetch(`http://localhost:4001/orders/get/${OrderId}`)
+    const res = await fetch(`${process.env.NEXT_PUBLIC_MEDEX_APOLLO}/orders/get/${OrderId}`)
     console.log("res", res)
     const data = await res.json()
     console.log("orderlist", data)
@@ -71,10 +71,10 @@ const Track = (data: any) => {
             {(() => {
                 // console.log("return track",orderTrack)
             })()}
-            <div className="h-full ml-20 mt-20">
+            <div className="h-full ml-20 mt-24">
                 <nav aria-label="Progress">
                     <ol role="list" className="overflow-hidden align-items: center mb-20">
-                        <li className='relative pb-10'>
+                        <li className='relative pb-12'>
                             <>
                                 <div
                                     className={create ? "-ml-px absolute mt-0.5 top-4 left-4 w-0.5 h-full bg-indigo-600" : "-ml-px absolute mt-0.5 top-4 left-4 w-0.5 h-full bg-gray-300"}
@@ -94,7 +94,7 @@ const Track = (data: any) => {
                                 </a>
                             </>
                         </li>
-                        <li className='relative pb-10'>
+                        <li className='relative pb-12'>
                             <>
                                 <div
                                     className={place ? "-ml-px absolute mt-0.5 top-4 left-4 w-0.5 h-full bg-indigo-600" : "-ml-px absolute mt-0.5 top-4 left-4 w-0.5 h-full bg-gray-300"}
@@ -114,7 +114,7 @@ const Track = (data: any) => {
                                 </a>
                             </>
                         </li>
-                        <li className='relative pb-10'>
+                        <li className='relative pb-12'>
                             <>
                                 <div
                                     className={pack ? "-ml-px absolute mt-0.5 top-4 left-4 w-0.5 h-full bg-indigo-600" : "-ml-px absolute mt-0.5 top-4 left-4 w-0.5 h-full bg-gray-300"}
@@ -134,7 +134,7 @@ const Track = (data: any) => {
                                 </a>
                             </>
                         </li>
-                        <li className='relative pb-10'>
+                        <li className='relative pb-12'>
                             <>
                                 <div
                                     className={ship ? "-ml-px absolute mt-0.5 top-4 left-4 w-0.5 h-full bg-indigo-600" : "-ml-px absolute mt-0.5 top-4 left-4 w-0.5 h-full bg-gray-300"}
@@ -154,7 +154,7 @@ const Track = (data: any) => {
                                 </a>
                             </>
                         </li>
-                        <li className='relative pb-10'>
+                        <li className='relative pb-12'>
                             <>
                                 <div
                                     className={deliver ? "-ml-px absolute mt-0.5 top-4 left-4 w-0.5 h-full bg-indigo-600" : "-ml-px absolute mt-0.5 top-4 left-4 w-0.5 h-full bg-gray-300"}

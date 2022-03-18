@@ -55,15 +55,15 @@ const Diagnostics = () => {
         )
     }
     return (
-        <div className="overflow-y-scroll">
-            <form>
+        <div>
+            <form className="m-10">
                 <div>
                     <div
-                        className="-ml-40 flex justify-center items-center py-6 font-bold font-sans text-2xl">Diagnostics
+                        className="mb-3 font-bold font-sans text-2xl">Diagnostics
                     </div>
-                    <div className="ml-44 font-sans font-semibold mb-4 text-xl">patient Information</div>
-                    <div className="ml-44 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-4 mr-44">
-                        <div className="sm:col-span-0 w-20">
+                    <div className="font-sans font-semibold mb-4 text-xl">patient Information</div>
+                    <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-4">
+                        <div className="sm:col-span-0 lg:w-24">
                             <label htmlFor="title" className="block text-sm font-medium text-gray-700">
                                 title
                             </label>
@@ -81,7 +81,7 @@ const Diagnostics = () => {
                                 </select>
                             </div>
                         </div>
-                        <div className="col-span-1 -ml-28">
+                        <div className="col-span-1 lg:-ml-36">
                             <label htmlFor="firstname" className="block text-sm font-medium text-gray-700">
                                 First name
                             </label>
@@ -174,8 +174,8 @@ const Diagnostics = () => {
                             </div>
                         </div>
                     </div>
-                    <div className="ml-44 mt-4 font-sans font-semibold mb-4 text-xl">Address</div>
-                    <div className="ml-44 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-4 mr-44">
+                    <div className=" mt-4 font-sans font-semibold mb-4 text-xl">Address</div>
+                    <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-4">
                         <div className="sm:col-span-2">
                             <label htmlFor="location" className="block text-sm font-medium text-gray-700">
                                 location
@@ -289,8 +289,8 @@ const Diagnostics = () => {
                             </div>
                         </div>
                     </div>
-                    <div className="ml-44 mt-4 font-sans font-semibold mb-6 text-xl">Diagnostics Tests</div>
-                    <div className="ml-44 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-4 mr-44">
+                    <div className="mt-4 font-sans font-semibold mb-6 text-xl">Diagnostics Tests</div>
+                    <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-4">
                         <div className="sm:col-span-4">
                             <label htmlFor="test" className="block text-sm font-medium text-gray-700">
                                 Test-name
@@ -350,7 +350,7 @@ const Diagnostics = () => {
                             </div>
                         </div>
                     </div>
-                    <div className="ml-44 flex items-center justify-between">
+                    <div className="flex items-center justify-between">
                         <button type="submit"
                                 className="mb-4 w-2/8 mt-5  bg-indigo-600 text-white py-2 px-6 rounded-md font-semibold tracking-tight"
                                 onClick={FormSumit}>Submit

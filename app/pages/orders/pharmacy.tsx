@@ -95,12 +95,12 @@ const Pharmacy = () => {
         )
     }
     return (
-        <div className="overflow-y-scroll">
-            <form>
-                <div className="-ml-40 flex justify-center items-center py-6 font-bold font-sans text-2xl">Pharmacy</div>
-                <div className="ml-44 font-sans font-semibold mb-4 text-xl">patient Information</div>
-                <div className="ml-44 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-4 mr-44">
-                    <div className="sm:col-span-0 w-20">
+        <div>
+            <form className="m-10">
+                <div className="w-full mb-3 font-bold font-sans text-2xl">Pharmacy</div>
+                <div className="font-sans font-semibold mb-4 text-xl">patient Information</div>
+                <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-4">
+                    <div className="sm:col-span-0 lg:w-24">
                         <label htmlFor="title" className="block text-sm font-medium text-gray-700">
                             Title
                         </label>
@@ -117,7 +117,7 @@ const Pharmacy = () => {
                             </select>
                         </div>
                     </div>
-                    <div className="col-span-1 -ml-28">
+                    <div className="col-span-1 lg:-ml-36">
                         <label htmlFor="firstname" className="block text-sm font-medium text-gray-700">
                             First Name
                         </label>
@@ -206,8 +206,8 @@ const Pharmacy = () => {
                         </div>
                     </div>
                 </div>
-                <div className="ml-44 mt-4 font-sans font-semibold mb-4 text-xl">Address</div>
-                <div className="ml-44 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-4 mr-44">
+                <div className="mt-4 font-sans font-semibold mb-4 text-xl">Address</div>
+                <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-4">
                     <div className="sm:col-span-2">
                         <label htmlFor="location" className="block text-sm font-medium text-gray-700">
                             Location
@@ -321,9 +321,9 @@ const Pharmacy = () => {
                         </div>
                     </div>
                 </div>
-                <div className="ml-44 mt-4 font-sans font-semibold mb-4 text-xl">Pharmacy</div>
+                <div className="mt-4 font-sans font-semibold mb-4 text-xl">Pharmacy</div>
                 {/* <div className="font-semibold ml-44 mr-10 font-lg font-sans mb-2">{medicine?.map((item: any) => (item.medicinename))}</div> */}
-                <div className="flex flex-row w-1/2 ml-44">
+                <div className="flex flex-row w-1/2 ">
                     {medicine?.map((item: any, index:number) => (
                         <div className="flex ml-2 mb-2 justify-between bg-green-100 hover:bg-green-200 border border-green-500 text-green-600 font-normal px-2 rounded-full">
                             <div key={index} className="w-24 pt-1">{item.medicinename}</div>
@@ -337,7 +337,7 @@ const Pharmacy = () => {
                         </div>
                     ))}
                 </div>
-                <div className="ml-44 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-4 mr-44">
+                <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-4">
                     <div className="sm:col-span-2 overflow-y-scroll">
                         <label htmlFor="medicine" className="block text-sm font-medium text-gray-700">
                             Medicine
@@ -403,7 +403,7 @@ const Pharmacy = () => {
                     </div>
                     <button className="w-2/8 mt-1 bg-green-400 text-white py-1 px-2 rounded-md font-semibold tracking-tight" onClick={medcineSubmit.bind('')}>Add Medicine</button>
                 </div>
-                <div className="ml-44 mb-4 flex items-center justify-between">
+                <div className="mb-4 flex items-center justify-between">
                     <button className="w-2/8 mt-5  bg-indigo-600 text-white py-2 px-6 rounded-md font-semibold tracking-tight" onClick={FormSumit} >Submit</button>
                 </div>
             </form>

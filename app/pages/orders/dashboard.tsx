@@ -17,7 +17,7 @@ import "/node_modules/@syncfusion/ej2-react-calendars/styles/material.css";
 
 
 export const getServerSideProps = async () => {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_MEDEX_APOLLO}/orders/list?to=1647508150&from=1646649323`)
+  const res = await fetch(`${process.env.NEXT_PUBLIC_MEDEX_APOLLO}/orders/list?to=1647528360&from=1646649323`)
   console.log("res", res)
   const data = await res.json()
   let created = 0, placed = 0, packed = 0, shipped = 0, delivered = 0, completed = 0;
@@ -89,7 +89,7 @@ const Mainbody = (data: any) => {
   const TrackOrder = (data: any) => {
     // Router.push(`/collapse/`)
     Router.push({
-      pathname: '/collapse',
+      pathname: './collapse',
       query: { id: data?.medexOrderId }
     })
   }
@@ -104,7 +104,7 @@ const Mainbody = (data: any) => {
     console.log("ordered data", orderedData)
   }
   return (
-      <div className="overflow-y-scroll">
+      <div>
         <div className="">
           <div className="mt-6 flex flex-row m-4 sm:w-full">
             <div className="w-1/5 rounded-xl bg-white overflow-hidden shadow-md">
@@ -192,7 +192,7 @@ const Mainbody = (data: any) => {
         <>
           <dl className="space-y-6">
             {orderedData.reverse().map((item: any, index: number) => (
-                <Disclosure as="div" key={index} className="pt-6 bg-white border shadow-md rounded-md space-y-6 mt-8 m-4">
+                <Disclosure as="div" key={index} className="w-full pt-6 bg-white border shadow-md rounded-md space-y-6 mt-8 m-4">
                   {({ open }) => (
                       <>
                         <dt className="text-lg">
@@ -278,12 +278,12 @@ const Mainbody = (data: any) => {
                                   <div key={index} className="mt-1 text-sm text-gray-500">{item?.patientInfo?.address?.district}, {item?.patientInfo?.address?.state}, {item?.patientInfo?.address?.country}, {item?.patientInfo?.address?.zipcode}</div>
                                 </div>
                               </div>
-                              <div className="sm:px-2 lg:px-10 pb-1">
-                                {/* <div className="font-sans text-xl pt-1">Order Status</div> */}
+                              {/* <div className="sm:px-2 lg:px-10 pb-1">
+                                <div className="font-sans text-xl pt-1">Order Status</div>
                                 {item?.statusLog?.map((status:any, index:number) => (
                                     <div key={index} className="mt-1 text-md text-gray-500"><span className="font-sans text-gray-700 text-lg pt-1">Order Status: </span>{status?.status}</div>
                                 ))}
-                              </div>
+                              </div> */}
                               <div className="ml-8 mt-2 pb-4">
                                 <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
                                   <div className="inline-block w-full py-2 align-middle md:px-6 lg:px-8">
