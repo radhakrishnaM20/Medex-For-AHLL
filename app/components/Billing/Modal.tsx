@@ -74,7 +74,10 @@ const Modal = ({ show, onClose, children, title }: any) => {
                   <div className="mt-3 text-center sm:mt-5">
 
                     <div className="mt-2">
-                      <AddItems />
+                    {/* <AddItems /> */}
+                    {
+                      children
+                    }
                     </div>
                   </div>
                 </div>

@@ -13,12 +13,8 @@ function ItemListMaster() {
         .get("https://8d9f-183-82-1-143.ngrok.io/Item/ahll/getItem")
         .then((response) => {
           const responseData = JSON.parse(JSON.stringify(response.data));
-          // console.log(responseData);
-          // console.log(responseData.ahllOrder);
-          // const ahllOrdersData = responseData.data.ahllOrder;
           console.log(responseData.ahllProduct);
           setItemData(responseData.ahllProduct);
-          // setItemData(responseData);
         });
     } catch (error: any) {
       console.log(error.message);
@@ -125,6 +121,7 @@ function ItemListMaster() {
                       <td
                         className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
                         onClick={() => {
+                          console.log("Data Query",item?.itemCode);
                           Router.push({
                             pathname: "/itemmaster",
                             query: { ItemCode: item?.itemId },
