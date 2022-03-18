@@ -107,9 +107,9 @@ const ItemMaster = ({ status }: any) => {
                 >
                   <option value="">Select One</option>
 
-                  <option value="100">Consultation Booking</option>
-                  <option value="101">Test Booking</option>
-                  <option value="102">Package Booking</option>
+                  <option value="consultation">consultation</option>
+                  <option value="testbooking">testbooking</option>
+                  <option value="packagebooking">packagebooking</option>
                 </select>
 
               </div>

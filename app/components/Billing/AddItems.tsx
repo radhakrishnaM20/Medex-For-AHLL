@@ -41,7 +41,7 @@ const AddItems = () => {
   return (
     <Fragment>
       < Filter />
-      <ItemMaster />
+      {/* <ItemMaster /> */}
       {/* <section className="popUp ">
         <form onSubmit={handleSubmit(onFormSubmit)}>
           <div className="flex px-4 font-bold">

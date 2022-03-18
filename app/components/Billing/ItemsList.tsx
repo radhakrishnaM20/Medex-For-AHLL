@@ -5,19 +5,48 @@ import EditItems from "../Billing/EditItems";
 import { Router, useRouter } from "next/router";
 import Link from "next/link";
 import axios from "axios";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import EditModal from "./EditModal";
+import  Filter  from "./Filter";
 
-const ItemsList = ({ disablePost, ApiData  }: any) => {
- 
+const ItemsList = ({ disablePost, ApiData, setTableItemData ,tableItemData }: any) => {
+
+
+
+ const [itemList, setItemList] = useState(ApiData?.itemList && ApiData?.itemList?.length && ApiData?.itemList||[])
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [editModal, setEditModal] = useState(false);
   const [ id , setId] = useState([]);
 
+  
 
   const [open, setOpen] = useState(false);
+  // const fetchItemList= useCallback(()=>{
 
+    
+  // },[setItemList])
+
+  useEffect(() => {
+   // fetchItemList();
+   let tempList:any = [];
+    if(ApiData?.itemList && ApiData?.itemList.length && ApiData?.itemList){
+      tempList = [...itemList]
+ 
+      if(tableItemData && tableItemData){
+  
+        tempList.push(tableItemData)
+      }
+    }
+     
+     setItemList(tempList)
+     // let tempData:any=  tableItemData ? [tableItemData] : []
+     // let tempApiData:any=ApiData?.itemList ? ApiData?.itemList : []
+   console.log(ApiData?.itemList, "apiData", itemList, "ttest Item llist", tempList, "tempList");
+
+    
+  }, [(tableItemData && tableItemData), (ApiData?.itemList && ApiData?.itemList.length && ApiData?.itemList)])
+  
   
   const editmodal = async () => {
     console.log("getting App Data " , ApiData);
@@ -33,6 +62,7 @@ const ItemsList = ({ disablePost, ApiData  }: any) => {
   const openmodal = async () => {
     setShowModal(true);
   };
+
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
@@ -110,8 +140,8 @@ const ItemsList = ({ disablePost, ApiData  }: any) => {
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {ApiData?
-                  ApiData.map((item: any, idx: any) => (
+                  {
+                  (((itemList && itemList?.length && itemList) ||  (ApiData?.itemList && ApiData?.itemList.length && ApiData?.itemList)) || []).map((item: any, idx: any) => (
                     <tr key={idx}>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {idx + 1}
@@ -129,10 +159,10 @@ const ItemsList = ({ disablePost, ApiData  }: any) => {
                         {item?.location?.locationName}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item.price}
+                        {item?.price}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item.Status}
+                        {item?.Status}
                       </td>
                       <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                         <button
@@ -215,7 +245,7 @@ const ItemsList = ({ disablePost, ApiData  }: any) => {
                         </button>
                       </td>
                     </tr>
-                  )):null}
+                  ))}
                 </tbody>
               </table>
             </div>
@@ -224,7 +254,9 @@ const ItemsList = ({ disablePost, ApiData  }: any) => {
               title="AddItem"
               onClose={() => setShowModal(false)}
               show={showModal}
-            ></Modal>
+            >
+              <Filter setTableItemData={setTableItemData}/>
+            </Modal>
           </div>
         </div>
       </div>

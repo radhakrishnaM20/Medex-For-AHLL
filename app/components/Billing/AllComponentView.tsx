@@ -16,10 +16,12 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
   // const { orderId } = router.query;
   console.log(orderId, " order ID");
   const [apiData, setApiData] = useState<any>([]);
+  const [tableItemData, setTableItemData]= useState(null)
   const [getStatus, setGetStatus] = useState();
   const [cancelReason, setCancelReason] = useState("");
   const [patientDetails, setPatientDetails] = useState();
   const [itemPrice, setItemPrice] = useState(-1);
+  console.log(tableItemData,"item data from filter")
   const getData = async () => {
     try {
       console.log(`orderId:${orderId}`);
@@ -169,6 +171,7 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
       alert("Please say the reason for cancel");
       return;
     }
+  
     axios
       .post(
         `https://payments.play.medeintegra.dev/orders/ahll/orders`,
@@ -197,7 +200,7 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
         />
       </div>
       <div className="mb-4">
-        <ItemsList disablePost={disablePost} ApiData={apiData} />
+        <ItemsList disablePost={disablePost} ApiData={apiData} setTableItemData={setTableItemData} tableItemData={tableItemData}/>
       </div>
       <div className="mb-4">
         <BillTotal
