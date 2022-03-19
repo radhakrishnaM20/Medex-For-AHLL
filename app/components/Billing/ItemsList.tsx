@@ -1,32 +1,17 @@
 import Modal from "../Billing/Modal";
-import AddItems from "../Billing/AddItems";
-import EditItems from "../Billing/EditItems";
-
-import { Router, useRouter } from "next/router";
-import Link from "next/link";
-import axios from "axios";
 import { useState, useEffect, useCallback } from "react";
 import EditModal from "./EditModal";
 import  Filter  from "./Filter";
 
 const ItemsList = ({ disablePost, ApiData, setTableItemData ,tableItemData }: any) => {
 
-
-
  const [itemList, setItemList] = useState(ApiData?.itemList && ApiData?.itemList?.length && ApiData?.itemList||[])
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [editModal, setEditModal] = useState(false);
   const [ id , setId] = useState([]);
-
-  
-
   const [open, setOpen] = useState(false);
-  // const fetchItemList= useCallback(()=>{
-
-    
-  // },[setItemList])
-
+   console.log(ApiData,"Api Data Fteching from API ==");
   useEffect(() => {
    // fetchItemList();
    let tempList:any = [];
@@ -40,8 +25,6 @@ const ItemsList = ({ disablePost, ApiData, setTableItemData ,tableItemData }: an
     }
      
      setItemList(tempList)
-     // let tempData:any=  tableItemData ? [tableItemData] : []
-     // let tempApiData:any=ApiData?.itemList ? ApiData?.itemList : []
    console.log(ApiData?.itemList, "apiData", itemList, "ttest Item llist", tempList, "tempList");
 
     
@@ -98,12 +81,7 @@ const ItemsList = ({ disablePost, ApiData, setTableItemData ,tableItemData }: an
                     >
                       ITEM CODE
                     </th>
-                    {/* <th
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      Code
-                    </th> */}
+                 
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
@@ -116,12 +94,7 @@ const ItemsList = ({ disablePost, ApiData, setTableItemData ,tableItemData }: an
                     >
                       PRICE
                     </th>
-                    {/* <th
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      Rate
-                    </th> */}
+                    
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
@@ -167,11 +140,7 @@ const ItemsList = ({ disablePost, ApiData, setTableItemData ,tableItemData }: an
                       <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                         <button
                           onClick={editmodal}
-                          // to="#"
-
-                          // to="#"
                           style={{
-                            // backgroundColor: disablePost ? "#6B7AA1" : "",
                             pointerEvents: disablePost ? "none" : "initial",
                           }}
                         >
