@@ -1,0 +1,285 @@
+{
+
+    "PathologyTestsInfo":
+
+                    [
+
+                                    {
+
+                                    "testid":"1.1",
+
+                                    "CategoryTitle":"Haematology",
+
+                                    "testname":"Haemoglobin",
+
+                                    "specimentype":"Capillary blood/EDTA Whole blood",
+
+                                    "testcost":"150"
+
+                                    },
+
+                                    {
+
+                                    "testid":"1.2",
+
+                                    "CategoryTitle":"Haematology",
+
+                                    "testname":"RBC count",
+
+                                    "specimentype":"EDTA Whole blood",
+
+                                    "testcost":"350"
+
+                                    },
+
+                                    {
+
+                                    "testid":"1.3",
+
+                                    "CategoryTitle":"Haematology",
+
+                                    "testname":"Platelet count",
+
+                                    "specimentype":"EDTA Whole blood",
+
+                                    "testcost":"650"
+
+                                    },
+
+                                    {
+
+                                    "testid":"1.4",
+
+                                    "CategoryTitle":"Haematology",
+
+                                    "testname":"ESR",
+
+                                    "specimentype":"EDTA Whole blood",
+
+                                    "testcost":"250"
+
+                                    },
+
+                                    {
+
+                                    "testid":"1.5",
+
+                                    "CategoryTitle":"Haematology",
+
+                                    "testname":"Clotting time",
+
+                                    "specimentype":"Whole blood",
+
+                                    "testcost":"300"
+
+                                    },{
+
+                                    "testid":"2.1",
+
+                                    "CategoryTitle":"Clinical Pathology",
+
+                                    "testname":"Urine albumin and sugar ",
+
+                                    "specimentype":"Urine",
+
+                                    "testcost":"150"
+
+                                    },
+
+                                    {
+
+                                    "testid":"2.2",
+
+                                    "CategoryTitle":"Clinical Pathology",
+
+                                    "testname":"Urine microscopy",
+
+                                    "specimentype":"Urine",
+
+                                    "testcost":"250"
+
+                                    },
+
+                                    {
+
+                                    "testid":"2.3",
+
+                                    "CategoryTitle":"Clinical Pathology",
+
+                                    "testname":"bile salts",
+
+                                    "specimentype":"Urine",
+
+                                    "testcost":"650"
+
+                                    },
+
+                                    {
+
+                                    "testid":"2.4",
+
+                                    "CategoryTitle":"Clinical Pathology",
+
+                                    "testname":"Vaginal smear",
+
+                                    "specimentype":"Vaginal smear",
+
+                                    "testcost":"750"
+
+                                    },
+
+                                    {
+
+                                    "testid":"2.5",
+
+                                    "CategoryTitle":"Clinical Pathology",
+
+                                    "testname":"Pap smear",
+
+                                    "specimentype":"Cervical smear",
+
+                                    "testcost":"1500"
+
+                                    },{
+
+                                    "testid":"3.1",
+
+                                                    "CategoryTitle":"Biochemistry",
+
+                                    "testname":"Blood Sugar ",
+
+                                    "specimentype":"Capillary blood",
+
+                                    "testcost":"50"
+
+                                    },
+
+                                    {
+
+                                    "testid":"3.2",
+
+                                                    "CategoryTitle":"Biochemistry",
+
+                                    "testname":"Glucose tolerance test (GTT)",
+
+                                    "specimentype":"Plasma",
+
+                                    "testcost":"250"
+
+                                    },
+
+                                    {
+
+                                    "testid":"3.3",
+
+                                                    "CategoryTitle":"Biochemistry",
+
+                                    "testname":"SGPT",
+
+                                    "specimentype":"Serum",
+
+                                    "testcost":"550"
+
+                                    },
+
+                                    {
+
+                                    "testid":"3.4",
+
+                                                    "CategoryTitle":"Biochemistry",
+
+                                    "testname":"Alkaline phosphatase",
+
+                                    "specimentype":"Serum",
+
+                                    "testcost":"750"
+
+                                    },
+
+                                    {
+
+                                    "testid":"3.5",
+
+                                                    "CategoryTitle":"Biochemistry",
+
+                                    "testname":"S. Total Cholesterol",
+
+                                    "specimentype":"Serum",
+
+                                    "testcost":"500"
+
+                                    },
+
+                                    {
+
+                                    "testid":"4.1",
+
+                                    "CategoryTitle":"Microbiology",
+
+                                    "testname":"Smear for RTI/STDs",
+
+                                    "specimentype":"Representative sample",
+
+                                    "testcost":"150"
+
+                                    },
+
+                                    {
+
+                                    "testid":"4.2",
+
+                                    "CategoryTitle":"Microbiology",
+
+                                    "testname":"Urine M/E for pus cells ",
+
+                                    "specimentype":"Urine",
+
+                                    "testcost":"250"
+
+                                    },
+
+                                    {
+
+                                    "testid":"4.3",
+
+                                    "CategoryTitle":"Microbiology",
+
+                                    "testname":"Smear examination for Leprosy",
+
+                                    "specimentype":"Slit skin smear",
+
+                                    "testcost":"550"
+
+                                    },
+
+                                    {
+
+                                    "testid":"4.4",
+
+                                    "CategoryTitle":"Microbiology",
+
+                                    "testname":"Stool for occult blood",
+
+                                    "specimentype":"Stool",
+
+                                    "testcost":"750"
+
+                                    },
+
+                                    {
+
+                                    "testid":"4.5",
+
+                                    "CategoryTitle":"Microbiology",
+
+                                    "testname":"RPR Card test for syphilis",
+
+                                    "specimentype":"Serum",
+
+                                    "testcost":"500"
+
+                                    }
+
+                    ]
+
+    }         

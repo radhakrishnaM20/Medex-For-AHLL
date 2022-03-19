@@ -9,3 +9,16 @@ div#__next{height:100%;}
     right: calc(1% + 1px) !important;
 }
 #Menu2,#Menu3,#Menu4,#Menu5{display:none}
+
+.react-multi-carousel-item {  
+    border-right: 2px solid #f7f5f5;
+}
+
+.react-multiple-carousel__arrow::before {
+    font-size: 14px !important;    
+}
+.react-multiple-carousel__arrow {    
+    min-width: 25px !important;
+    min-height: 25px !important;
+   
+}

@@ -1,0 +1,95 @@
+
+
+{
+
+    "RadiologyTestsInfo":
+
+                    [
+
+                                    {
+
+                                    "testid":"1.1",
+
+                                    "CategoryTitle":"Radiology",
+
+                                    "testname":"Chest X-ray",
+
+                                    "specimentype":"Chest",
+
+                                    "testcost":"550"
+
+                                    },
+
+                                    {
+
+                                    "testid":"1.2",
+
+                                    "CategoryTitle":"Radiology",
+
+                                    "testname":"Skull X-ray",
+
+                                    "specimentype":"Skull",
+
+                                    "testcost":"2350"
+
+                                    },
+
+                                    {
+
+                                    "testid":"1.3",
+
+                                    "CategoryTitle":"Radiology",
+
+                                    "testname":"C –Arm",
+
+                                    "specimentype":"Representative sample",
+
+                                    "testcost":"1650"
+
+                                    },
+
+                                    {
+
+                                    "testid":"1.4",
+
+                                    "CategoryTitle":"Radiology",
+
+                                    "testname":"TML Tomograms digital OPG",
+
+                                    "specimentype":"Representative sample",
+
+                                    "testcost":"1250"
+
+                                    },
+
+                                    {
+
+                                    "testid":"1.5",
+
+                                    "CategoryTitle":"Radiology",
+
+                                    "testname":"CT scan",
+
+                                    "specimentype":"Representative sample",
+
+                                    "testcost":"8000"
+
+                                    },
+
+                                    {
+
+                                    "testid":"1.5",
+
+                                    "CategoryTitle":"Radiology",
+
+                                    "testname":"Endoscopy",
+
+                                    "specimentype":"Representative sample",
+
+                                    "testcost":"3000"
+
+                                    }
+
+                    ]
+
+    }
