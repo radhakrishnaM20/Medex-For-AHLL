@@ -1,7 +1,7 @@
 import { useRouter } from "next/router";
 import React from "react";
 import { useState, useEffect } from "react";
-import ItemMaster from "./itemMaster";
+import EditItemMaster from "./EditItemMaster";
 import axios from "axios";
 
 
@@ -56,7 +56,7 @@ console.log(itemsArray, "hemArray")
 
   return (
     <div>
-      <ItemMaster  ItemId={ItemId} itemsArray={itemsArray}/>
+      <EditItemMaster  ItemId={ItemId} itemsArray={itemsArray}/>
     </div>
   );
 }

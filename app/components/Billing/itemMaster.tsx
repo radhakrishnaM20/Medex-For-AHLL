@@ -1,23 +1,8 @@
-import Link from "next/link";
-import { Fragment, useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
+import { Fragment, useState } from "react";
 import axios from "axios";
 import Router from "next/router";
 
 
-
-const ItemMaster = ({ status, itemsArray, ItemId}: any) => {
-  
-  const [ mapItem, setMapItem] = useState();
-  
-  console.log(status, 'status')
-
-  console.log(itemsArray, "array in itemmaste   r");
-  const onFormSubmit = (content: any) => {
-    content.preventDefault();
-  };
 
 const ItemMaster = ({ status }: any) => {
 
@@ -91,11 +76,7 @@ const ItemMaster = ({ status }: any) => {
     setIsActive(isChecked);
   }
   return (
-
-
     <Fragment>
-
-
       <div className="min-h-full flex flex-col justify-center py-12 sm:px-6 lg:px-8">
         <div className="sm:mx-auto sm:w-full sm:max-w-md">
           <img
@@ -124,14 +105,11 @@ const ItemMaster = ({ status }: any) => {
                   id="serviceType"
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
-                  
-                <option>{itemsArray?.serviceType?.serviceTypeName}</option> <option>Select One</option>
-                  
-                  
+                  <option value="">Select One</option>
 
-                  <option value="100">Consultation Booking</option>
-                  <option value="101">Test Booking</option>
-                  <option value="102">Package Booking</option>
+                  <option value="consultation">consultation</option>
+                  <option value="testbooking">testbooking</option>
+                  <option value="packagebooking">packagebooking</option>
                 </select>
 
               </div>
@@ -148,13 +126,10 @@ const ItemMaster = ({ status }: any) => {
                   className="mt-1 flex block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                   onChange={(e) => onItemDetailsHandler(e)}
                 >
-                  
-                  <option>{itemsArray?.itemDetails?.itemDetailsName}</option><option>Select One</option>
-                  
-                  <option>United States</option>
-                  <option>Canada</option>
-                  <option>Mexico</option>
-                  
+                  <option value="">Select One</option>
+                  <option value="Doctor1">Dr.Play Doctor1</option>
+                  <option value="Doctor2">Dr.Play Doctor2</option>
+                  <option value="Doctor3">Dr.Play Doctor2</option>
                 </select>
               </div>
               <div>
@@ -190,10 +165,7 @@ const ItemMaster = ({ status }: any) => {
                   // {...register("location")}
                   className="mt-1 flex block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
-                  
-                  <option>{itemsArray?.location?.locationName}</option> <option>Select One</option>
-                  
-                 
+                  <option value="">Select One</option>
                   <option value="FacilityId1">Facility1</option>
                   <option value="FacilityId2">Facility2</option>
                   <option value="FacilityId3">Facility3</option>
@@ -214,19 +186,17 @@ const ItemMaster = ({ status }: any) => {
                     type="number"
                     onChange={(e) => setPrice(e.target.value)}
                     id="price"
-                    placeholder={itemsArray?.price}
                     className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                   />
                 </div>
               </div>
-              
+
               <div className="flex items-center justify-between">
                 <div className="flex items-center">
                   <input
                     disabled={status}
                     id="remember-me"
                     type="checkbox"
-                    checked={itemsArray?.active}
                     onChange={(e) => activehandler(e)}
                     className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
                   />
@@ -262,5 +232,4 @@ const ItemMaster = ({ status }: any) => {
     </Fragment>
   );
 };
-}
 export default ItemMaster;
