@@ -32,33 +32,6 @@ const Filter = ({ tableItemData }: any) => {
         if (val === "packagebooking") {
             setPackageBooking(true);
         }
-
-
-        // console.log(val , itemResults);
-        // data.map((res:any)=>{
-        //     let dataType = res.serviceType;
-        //     if(val === dataType.serviceTypeName){
-        //         console.log(res,"testing Data ");
-        //         const keys = Object.keys(res);
-        //         console.log(keys,"keyssss");
-        //         keys.forEach((key,index)=>{
-        //             console.log(`${key} : ${res[key]} ===> All Values `);
-        //         })
-
-        //         // res.find((da:any)=>{
-        //         //     if(itemResults === da.itemDetails.itemDetailsName){
-        //         //         console.log(da,"daaa====")
-        //         //     }
-        //         // })
-        //     }
-        // })
-
-        // for (let i = 0; i <= data.length - 1; i++) {
-        //     let newData = data[i].serviceType;
-        //     if (val === newData.serviceTypeName) {
-        //         newAr.push(data[i]);
-        //     }
-        // }
     }
     // console.log(filterData ,"main Data")
     // console.log(filterData ,"ada");
@@ -135,7 +108,6 @@ const Filter = ({ tableItemData }: any) => {
                                             </div>
                                         </div>
                                     </li>
-
                                 )
                             }
                         }

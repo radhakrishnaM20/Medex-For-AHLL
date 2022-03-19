@@ -11,6 +11,7 @@ const ItemsList = ({ disablePost, tableItemData }: any) => {
   const [editModal, setEditModal] = useState(false);
   const [id, setId] = useState([]);
   const [open, setOpen] = useState(false);
+ 
   //console.log(ApiData,"Api Data Fteching from API ==");ApiData, setTableItemData ,
   console.log(`tableItemData:${tableItemData}`);
   // useEffect(() => {
@@ -47,6 +48,17 @@ const ItemsList = ({ disablePost, tableItemData }: any) => {
     setShowModal(true);
   };
 
+  const deleteItems = async (index:any) => {
+    const delconfirm=confirm('Are you sure want to delete...!');   
+    if(delconfirm){
+      
+        delete tableItemData[index];
+        
+      console.log(`deleting:${tableItemData}`);
+      alert('record deleted successfully...!');
+      return {...tableItemData,tableItemData};
+    } 
+  };
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
@@ -171,7 +183,7 @@ const ItemsList = ({ disablePost, tableItemData }: any) => {
                             </button>
                           </td>
                           <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600 ">
-                            <button
+                            <button onClick={()=>deleteItems(idx)}
                               style={{
                                 // backgroundColor: disablePost ? "#6B7AA1" : "",
                                 pointerEvents: disablePost ? "none" : "initial",

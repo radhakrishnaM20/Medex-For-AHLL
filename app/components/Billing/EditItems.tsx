@@ -233,6 +233,26 @@ const EditItems = ({ ApiData }: any) => {
                                         </div>
                                     </div>
 
+                                    <div>
+                                        <label
+                                            htmlFor="price"
+                                            className="block text-sm font-medium text-gray-700"
+                                        >
+                                            Quantity
+                                        </label>
+                                        <div className="mt-1">
+                                            <input defaultValue={ allProduct?.quantity} value={ allProduct?.quantity}
+                                                // disabled={status}
+                                                type="number"
+                                                // value={pirce}
+                                                // placeholder={res?.price}
+                                                onChange={(e) => setPrice(e.target.value)}
+                                                id="quantity"
+                                                className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                                            />
+                                        </div>
+                                    </div>
+
                                  <div className="flex items-center justify-between">
                                         <div className="flex items-center">
                                             <input
