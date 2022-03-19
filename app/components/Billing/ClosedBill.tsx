@@ -31,6 +31,23 @@ function ClosedBill() {
       console.log(error.message);
     }
   };
+  const mapOrderDate = (orderDate: any) => {
+    console.log(`orderDate:${orderDate}`);
+    let ts: any = orderDate;
+
+    let ts_ms = ts * 1000;
+
+    let date_ob = new Date(ts_ms);
+
+    let year = date_ob.getFullYear();
+
+    let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
+
+    let date = ("0" + date_ob.getDate()).slice(-2);
+
+    let dateg = year + "-" + month + "-" + date;
+    return dateg;
+  };
   useEffect(() => {
     getData();
   }, [setGettingData]);
@@ -69,6 +86,18 @@ function ClosedBill() {
                       OrderDate
                     </th>
 
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Patient Name
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Mobile No.
+                    </th>
                     <th
                       scope="col"
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -112,7 +141,14 @@ function ClosedBill() {
                             {contest?.orderId}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderDate}
+                            {mapOrderDate(contest?.orderDate)}
+                          </td>
+
+                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                            {contest?.patientDetails?.patientName}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                            {contest?.patientDetails?.mobileNo}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.orderTotalPrice}

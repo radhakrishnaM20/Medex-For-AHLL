@@ -124,7 +124,7 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
   //   paymentstatus: "",
   // };
   const apiSchema = {
-    patientId: "1c7a83ad-e032-42c2-8231-bd3c611f5fd8",
+    patientId: apiData?.patientId,
     itemList: itemList,
     //   {
     //     itemId: "29671ec7-fbc3-4124-82c3-baf8c90dfd18",

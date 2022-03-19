@@ -62,24 +62,24 @@ function ItemListMaster() {
                       Item Code
                     </th>
 
-                    <th
+                    {/* <th
                       scope="col"
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
                       Location
-                    </th>
+                    </th> */}
                     <th
                       scope="col"
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
                       Price
                     </th>
-                    <th
+                    {/* <th
                       scope="col"
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
                       Status
-                    </th>
+                    </th> */}
 
                     <th
                       colSpan={2}
@@ -109,19 +109,19 @@ function ItemListMaster() {
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item?.itemId}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {/* <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item?.location?.locationName}
-                      </td>
+                      </td> */}
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item.price}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {/* <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item.Status}
-                      </td>
+                      </td> */}
                       <td
                         className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
                         onClick={() => {
-                          console.log("Data Query",item?.itemCode);
+                          console.log("Data Query", item?.itemCode);
                           Router.push({
                             pathname: "/itemmaster",
                             query: { ItemCode: item?.itemId },
