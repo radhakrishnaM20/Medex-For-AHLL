@@ -51,28 +51,51 @@ export default function OpRegistration() {
     var birthDate = new Date(dob); // create a date object directly from `dob1` argument
     var age_now = today.getFullYear() - birthDate.getFullYear();
     SetDob(birthDate);
-    SetAge(age_now);
+    //SetAge(age_now);
     //console.log(age_now);
     //alert(today);
     //alert(birthDate);
     //console.log(birthDate);
     //return age_now;
 
-    var tdays = today.getDate();
-    var tmnth = today.getMonth();
-    var tyear = today.getFullYear();
-    //alert(tdate + "-" + tmnth + "-" + tyear);
+    //New Code
+    var Y = "Years";
+    var M = "Months";
+    var D = "Day's";
+    var diff = Math.floor(today.getTime() - birthDate.getTime());
+    alert(diff);
+    var day = 1000 * 60 * 60 * 24;
+    alert(day);
 
-    var bdays = birthDate.getDate();
-    var bmnth = birthDate.getMonth();
-    var byear = birthDate.getFullYear();
-
-    if (tdays > bdays) {
-      tdays = tdays + 30;
-      tmnth = tmnth - 1;
-      var fdays = tdays - bdays;
-      alert(fdays);
+    var days = Math.floor(diff / day);
+    var months = Math.floor(days / 31);
+    var years = Math.floor(months / 12);
+    alert("years:" + years);
+    alert("months:" + months);
+    alert("days:" + days);
+    if (years > 0) {
+      alert("ok1");
+      SetAge(years);
+      SetMonths(Y);
+    } else if (months > 0 && months < 12) {
+      alert("ok2");
+      SetAge(months);
+      SetMonths(M);
+    } else {
+      alert("ok3");
+      SetAge(days);
+      SetMonths(D);
     }
+
+    var message = birthDate.toDateString();
+    message += " was ";
+    message += days + " days ";
+    message += months + " months ";
+    message += years + " years ago \n";
+
+    //alert(message);
+
+    return message;
   };
 
   //Cancel Button Function
@@ -377,6 +400,8 @@ export default function OpRegistration() {
                               id="months"
                               name="months"
                               autoComplete="months"
+                              //defaultValue={Months}
+                              value={Months}
                               onChange={(e) => SetMonths(e.target.value)}
                               className="focus:ring-indigo-500 focus:border-indigo-500 h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             >
