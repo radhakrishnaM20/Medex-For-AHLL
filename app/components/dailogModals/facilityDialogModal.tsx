@@ -1,8 +1,7 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment, useRef, useState } from 'react'
 import { Listbox, Transition, Dialog } from '@headlessui/react'
 import { CheckIcon, SelectorIcon } from '@heroicons/react/solid'
 import withAuthHoc from '../hoc/authHoc';
-import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { toast } from 'react-toastify';
 
 
@@ -10,29 +9,10 @@ function FacilityDialogModalComponent({
   showModal, setShowModal, modalTitle, dropdownOptionsList, defaultSelectedOption, localLogin, type
   }: any) {
 
-  // const [optionsList, setOptionsList] = useState<any[]>(dropdownOptionsList?.length > 0 ? dropdownOptionsList : []);
-  // const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
-  // const facilities: any = useAppSelector((state) => state.facilities);
-
   const optionsList: any[] = dropdownOptionsList?.length > 0 ? dropdownOptionsList : [];
   const [selected, setSelected] = useState(defaultSelectedOption);
   const cancelButtonRef = useRef(null);
-  // const dispatch = useAppDispatch();
 
-  // useEffect(() => {
-  //   console.log('in facility use effect',loggedInUser?.resourceId,facilities.length);
-  //   if(!loggedInUser?.resourceId) return;
-  //   console.log('gett facilitlies')
-  //   // Get all facilities associated with the client
-  //   iamService.getAllFacilities().then((response)=>{
-  //     console.log({facilityResponse : response})
-  //     dispatch(storeFacilities(response?.data?.facilities ?? []));
-  //   }).catch((err)=>{
-  //     console.log(err);
-  //   });
-  // },[loggedInUser?.resourceId])
-  // console.log({defaultSelectedOption,modalTitle,dropdownOptionsList})
-  // console.log({facilitiesAll: facilities})
   const onClose = () => {
     console.log("dialog modal closed");
   }
@@ -82,9 +62,9 @@ function FacilityDialogModalComponent({
 
 
   const saveChanges = async() => {
-    console.log(defaultSelectedOption,selected);
+    // console.log(defaultSelectedOption,selected);
     if(!isChanged()) return toast.info("No change detected");
-    console.log('getting new exchange token')
+    // console.log('getting new exchange token')
     // Update exchange token with selected facility/role
     try{
       switch(type){

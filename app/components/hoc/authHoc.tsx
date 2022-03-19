@@ -1,7 +1,6 @@
 import { useAuth0 } from "@auth0/auth0-react";
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback } from "react";
 import jwt_decode from "jwt-decode";
-import { toast } from 'react-toastify';
 import iamService from "../../services/iam.service";
 import { useAppDispatch } from "../../redux/hooks";
 import {
@@ -13,11 +12,8 @@ import MedeXLoadingOverlay from "../medex_loading_overlay";
 import LoginPage from '../../pages/login';
 
 export default function withAuthHoc(WrappedComponent: any) {
-    console.log("Auth hoc rendered")
-  // return function () {
-  //   const [data, setData] = React.useState();
-  //   return <Component />;
-  // };
+  console.log("Auth hoc rendered")
+  
   return (props: any) => {
     const {
       isAuthenticated,
@@ -30,13 +26,14 @@ export default function withAuthHoc(WrappedComponent: any) {
 
     const localLogin = useCallback(
       async ({facilityId = undefined, role = undefined}) => {
+        /*
         const accessToken = await getAccessTokenSilently({
           audience: configService.getAudience(),
-        });
+        });*/
         const idToken = await getIdTokenClaims({
           audience: configService.getAudience(),
         });
-        console.log({ accessToken, idToken });
+        console.log({ idToken });
         const response = await iamService.getExchangeToken(
           `${idToken?.__raw}`,
           facilityId,
@@ -45,7 +42,6 @@ export default function withAuthHoc(WrappedComponent: any) {
         const decodedTokenInfo = jwt_decode(response.data?.token);
         dispatch(storeLoggedInUserInfo(response.data?.medexResource));
         dispatch(storeDecodedTokenInfo(decodedTokenInfo));
-        // console.log({dispatched})
         localStorage.setItem("exchangeToken", `${response.data?.token}`);
       },
       []

@@ -1,5 +1,6 @@
 import "../styles/globals.css";
 import "tailwindcss/tailwind.css";
+import "../styles/Regstration.css";
 import type { AppProps } from "next/app";
 // import {UserProvider} from "@auth0/nextjs-auth0";
 import { Auth0Provider } from "@auth0/auth0-react";
@@ -13,6 +14,7 @@ import { Provider } from 'react-redux'
 import configService from "../config";
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+
 
 // @ts-ignore
 NProgress.configure({ showSpinner: process.env.SHOW_PROGRESS_BAR });

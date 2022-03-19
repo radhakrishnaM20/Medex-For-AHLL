@@ -1,7 +1,9 @@
 .container {
   padding: 0 2rem;
 }
-
+.div{
+  width: 100%;
+}
 .main {
   min-height: 100vh;
   padding: 4rem 0;
@@ -106,6 +108,9 @@
 .logo {
   height: 1em;
   margin-left: 0.5rem;
+}
+.width-25{
+  width:10px;
 }
 
 @media (max-width: 600px) {

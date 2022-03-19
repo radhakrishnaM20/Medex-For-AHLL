@@ -3,7 +3,7 @@ import configService from "../config";
 import { HTTP_METHODS } from "../constants";
 class IAM {
     iamConfig = configService.iam();
-    constructor(){}
+    constructor() { }
 
     getExchangeToken(auth0IdToken: string, facilityId?: any, role?: string){
         return axios({
@@ -15,20 +15,20 @@ class IAM {
                 role
             },
             headers: {
-                'Authorization': `None`, 
+                'Authorization': `None`,
             }
         });
     }
 
-    addUser(data: any){
+    addUser(data: any) {
         return axios({
             method: HTTP_METHODS.POST,
             url: `${this.iamConfig.url}/${this.iamConfig.path.users.addUser}`,
-            data
+            data          
         });
     }
 
-    updateUser(data: any){
+    updateUser(data: any) {
         return axios({
             method: HTTP_METHODS.POST,
             url: `${this.iamConfig.url}/${this.iamConfig.path.users.updateUser}`,
@@ -36,7 +36,7 @@ class IAM {
         });
     }
 
-    searchUserByPhoneNumber(phoneNumber: string){
+    searchUserByPhoneNumber(phoneNumber: string) {
         return axios({
             method: HTTP_METHODS.GET,
             url: `${this.iamConfig.url}/${this.iamConfig.path.users.searchUserByPhoneNumber}?phoneNumber=${phoneNumber}`

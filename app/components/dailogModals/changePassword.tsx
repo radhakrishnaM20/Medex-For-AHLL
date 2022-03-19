@@ -14,10 +14,9 @@ function ChangePasswordDialogModalComponent({
   const cancelButtonRef = useRef(null);
   const [isEmailSent,setIsEmailSent] = useState(false);
 
-  const onCenterChange = () => {
-    console.log("center changed");
+  const onClose = () => {
+    console.log("dialog modal closed");
   }
-  console.log({showModal})
 
   const sendPasswordResetLink = async(event: any) => {
     event.preventDefault();
@@ -57,7 +56,7 @@ function ChangePasswordDialogModalComponent({
       className=""
       style={{width: '200px'}}
       initialFocus={cancelButtonRef}
-      onClose={onCenterChange}
+      onClose={onClose}
     >
         {/* "flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0" */}
       <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
