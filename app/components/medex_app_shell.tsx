@@ -50,8 +50,8 @@ const navigation = [
     ],
   },
   { name: "Orders", href: "/orders", icon: ClockIcon, current: false, children: [
-      { name: "Orders", href: "/orders/dashboard" },
-      { name: "Create Order", href: "/orders/create-order" },
+      { name: "Dashboard", href: "/orders/maindashboard" },
+      { name: "New Order", href: "/orders/create-order" },
       { name: "Subscription", href: "/orders/subscription" },
     ]
   },

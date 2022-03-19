@@ -3,11 +3,11 @@ import Router from 'next/router'
 
 const CreateOrder = () => {
     const [selectedValue, setSelectedValue] = useState<any>();
-    // console.log('selectedValue',selectedValue)
+    console.log('selectedValue',selectedValue)
     if (selectedValue == 1) {
-        Router.push('./pharmacy')
+        Router.push(`/orders/pharmacy`)
     } else if (selectedValue == 2) {
-        Router.push('./diagnostics')
+        Router.push(`/orders/diagnostics`)
     } else if (selectedValue == 3) {
         Router.push('./radiology')
     } else if (selectedValue == 4) {
