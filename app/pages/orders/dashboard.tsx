@@ -17,8 +17,9 @@ import "/node_modules/@syncfusion/ej2-react-calendars/styles/material.css";
 
 
 export const getServerSideProps = async () => {
-  const apiHost = "http://localhost:4001"
-  const res = await fetch(`${apiHost}/orders/list?to=1647508150&from=1646649323`)
+  // const apiHost = "http://localhost:4001"
+  // const res = await fetch(`${apiHost}/orders/list?to=1647508150&from=1646649323`)
+  const res = await fetch(`${process.env.NEXT_PUBLIC_MEDEX_APOLLO}/orders/list?to=1647508150&from=1646649323`)
   console.log("res", res)
   const data = await res.json()
   let created = 0, placed = 0, packed = 0, shipped = 0, delivered = 0, completed = 0;

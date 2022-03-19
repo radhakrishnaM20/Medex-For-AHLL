@@ -5,9 +5,9 @@ const CreateOrder = () => {
     const [selectedValue, setSelectedValue] = useState<any>();
     console.log('selectedValue',selectedValue)
     if (selectedValue == 1) {
-        Router.push(`/orders/pharmacy`)
+        Router.push(`./pharmacy`)
     } else if (selectedValue == 2) {
-        Router.push(`/orders/diagnostics`)
+        Router.push(`./diagnostics`)
     } else if (selectedValue == 3) {
         Router.push('./radiology')
     } else if (selectedValue == 4) {
