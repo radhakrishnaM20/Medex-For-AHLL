@@ -16,12 +16,13 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
   // const { orderId } = router.query;
   console.log(orderId, " order ID");
   const [apiData, setApiData] = useState<any>([]);
-  const [tableItemData, setTableItemData]= useState(null)
+  const [tableItemData, setTableItemData] = useState(null);
   const [getStatus, setGetStatus] = useState();
   const [cancelReason, setCancelReason] = useState("");
   const [patientDetails, setPatientDetails] = useState();
   const [itemPrice, setItemPrice] = useState(-1);
-  console.log(tableItemData,"item data from filter")
+  const [itemList, setItemList] = useState([]);
+  console.log(tableItemData, "item data from filter");
   const getData = async () => {
     try {
       console.log(`orderId:${orderId}`);
@@ -37,6 +38,7 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
       console.log(`apiDataItemList:${apiDataItemList}`);
       let apiDataPtientDetais = GettingAxios.data.ahllOrder.patientDetails;
       console.log(`apiDataPtientDetais:${apiDataPtientDetais}`);
+      setItemList(apiDataItemList);
       apiDataItemList.map((contest: any, idx: any) => {
         console.log(
           `${contest.serviceType.serviceTypeId}-${
@@ -123,29 +125,29 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
   // };
   const apiSchema = {
     patientId: "1c7a83ad-e032-42c2-8231-bd3c611f5fd8",
-    itemList: [
-      {
-        itemId: "29671ec7-fbc3-4124-82c3-baf8c90dfd18",
-        serviceType: {
-          serviceTypeId: "1",
-          serviceTypeName: "consultation",
-        },
-        itemDetails: {
-          itemDetailsId: 100,
-          itemDetailsName: "Dr.MRK",
-          itemDetailsSpecification: "General Physician",
-        },
-        location: {
-          locationId: "12",
-          locationName: "KpHb Colony",
-        },
-        price: 650,
-        quantity: 1,
-        isPaymentRequired: "true",
-        isRemoved: "false",
-        others: "",
-      },
-    ],
+    itemList: itemList,
+    //   {
+    //     itemId: "29671ec7-fbc3-4124-82c3-baf8c90dfd18",
+    //     serviceType: {
+    //       serviceTypeId: "1",
+    //       serviceTypeName: "consultation",
+    //     },
+    //     itemDetails: {
+    //       itemDetailsId: 100,
+    //       itemDetailsName: "Dr.MRK",
+    //       itemDetailsSpecification: "General Physician",
+    //     },
+    //     location: {
+    //       locationId: "12",
+    //       locationName: "KpHb Colony",
+    //     },
+    //     price: 650,
+    //     quantity: 1,
+    //     isPaymentRequired: "true",
+    //     isRemoved: "false",
+    //     others: "",
+    //   },
+    // ],
     orderTotalPrice: apiData.orderTotalPrice,
     orderDate: apiData.orderDate,
     discountAmount: apiData.discountAmount,
@@ -171,7 +173,7 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
       alert("Please say the reason for cancel");
       return;
     }
-  
+
     axios
       .post(
         `https://payments.play.medeintegra.dev/orders/ahll/orders`,
@@ -200,7 +202,14 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
         />
       </div>
       <div className="mb-4">
-        <ItemsList disablePost={disablePost} ApiData={apiData} setTableItemData={setTableItemData} tableItemData={tableItemData}/>
+        <ItemsList
+          disablePost={disablePost}
+          ApiData={apiData}
+          setTableItemData={setTableItemData}
+          tableItemData={tableItemData}
+          setItemList={setItemList}
+          itemList={itemList}
+        />
       </div>
       <div className="mb-4">
         <BillTotal
@@ -219,7 +228,7 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
             color: disablePost ? "lightgrey" : "",
           }}
           type="submit"
-          className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+          className="inline-flex justify-center py-1 mr-8 mb-8 w-24 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
         >
           Update
         </button>

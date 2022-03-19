@@ -7,53 +7,59 @@ import Link from "next/link";
 import axios from "axios";
 import { useState, useEffect, useCallback } from "react";
 import EditModal from "./EditModal";
-import  Filter  from "./Filter";
+import Filter from "./Filter";
 
-const ItemsList = ({ disablePost, ApiData, setTableItemData ,tableItemData }: any) => {
-
-
-
- const [itemList, setItemList] = useState(ApiData?.itemList && ApiData?.itemList?.length && ApiData?.itemList||[])
+const ItemsList = ({
+  disablePost,
+  ApiData,
+  setTableItemData,
+  tableItemData,
+  setItemList,
+  itemList,
+}: any) => {
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [editModal, setEditModal] = useState(false);
-  const [ id , setId] = useState([]);
-
-  
+  const [id, setId] = useState([]);
 
   const [open, setOpen] = useState(false);
   // const fetchItemList= useCallback(()=>{
 
-    
   // },[setItemList])
 
   useEffect(() => {
-   // fetchItemList();
-   let tempList:any = [];
-    if(ApiData?.itemList && ApiData?.itemList.length && ApiData?.itemList){
-      tempList = [...itemList]
- 
-      if(tableItemData && tableItemData){
-  
-        tempList.push(tableItemData)
+    // fetchItemList();
+    let tempList: any = [];
+    if (ApiData?.itemList && ApiData?.itemList.length && ApiData?.itemList) {
+      tempList = [...itemList];
+
+      if (tableItemData && tableItemData) {
+        tempList.push(tableItemData);
       }
     }
-     
-     setItemList(tempList)
-     // let tempData:any=  tableItemData ? [tableItemData] : []
-     // let tempApiData:any=ApiData?.itemList ? ApiData?.itemList : []
-   console.log(ApiData?.itemList, "apiData", itemList, "ttest Item llist", tempList, "tempList");
 
-    
-  }, [(tableItemData && tableItemData), (ApiData?.itemList && ApiData?.itemList.length && ApiData?.itemList)])
-  
-  
+    setItemList(tempList);
+    // let tempData:any=  tableItemData ? [tableItemData] : []
+    // let tempApiData:any=ApiData?.itemList ? ApiData?.itemList : []
+    console.log(
+      ApiData?.itemList,
+      "apiData",
+      itemList,
+      "ttest Item llist",
+      tempList,
+      "tempList"
+    );
+  }, [
+    tableItemData && tableItemData,
+    ApiData?.itemList && ApiData?.itemList.length && ApiData?.itemList,
+  ]);
+
   const editmodal = async () => {
-    console.log("getting App Data " , ApiData);
-    for(let i = 0 ; i<= ApiData.length-1 ; i++){
-      if(ApiData[i].itemId){
+    console.log("getting App Data ", ApiData);
+    for (let i = 0; i <= ApiData.length - 1; i++) {
+      if (ApiData[i].itemId) {
         const id = ApiData[i].itemId;
-        console.log(id ,"getting loop Id ");
+        console.log(id, "getting loop Id ");
         setId(ApiData[i]);
       }
     }
@@ -77,7 +83,6 @@ const ItemsList = ({ disablePost, ApiData, setTableItemData ,tableItemData }: an
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      
                       SL. NO
                     </th>
                     <th
@@ -128,7 +133,7 @@ const ItemsList = ({ disablePost, ApiData, setTableItemData ,tableItemData }: an
                     >
                       STATUS
                     </th>
-                   
+
                     <th
                       colSpan={3}
                       scope="col"
@@ -136,12 +141,16 @@ const ItemsList = ({ disablePost, ApiData, setTableItemData ,tableItemData }: an
                     >
                       Actions
                     </th>
-                  
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {
-                  (((itemList && itemList?.length && itemList) ||  (ApiData?.itemList && ApiData?.itemList.length && ApiData?.itemList)) || []).map((item: any, idx: any) => (
+                  {(
+                    (itemList && itemList?.length && itemList) ||
+                    (ApiData?.itemList &&
+                      ApiData?.itemList.length &&
+                      ApiData?.itemList) ||
+                    []
+                  ).map((item: any, idx: any) => (
                     <tr key={idx}>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {idx + 1}
@@ -195,7 +204,7 @@ const ItemsList = ({ disablePost, ApiData, setTableItemData ,tableItemData }: an
                             onClose={() => setEditModal(false)}
                             ApiData={ApiData}
                             show={editModal}
-                            id = {id}
+                            id={id}
                           ></EditModal>
                         </button>
                       </td>
@@ -249,13 +258,13 @@ const ItemsList = ({ disablePost, ApiData, setTableItemData ,tableItemData }: an
                 </tbody>
               </table>
             </div>
-           
+
             <Modal
               title="AddItem"
               onClose={() => setShowModal(false)}
               show={showModal}
             >
-              <Filter setTableItemData={setTableItemData}/>
+              <Filter setTableItemData={setTableItemData} />
             </Modal>
           </div>
         </div>
