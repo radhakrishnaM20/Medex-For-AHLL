@@ -227,9 +227,9 @@ export default function PatientNewvisit({ color }: any) {
 
   const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");
   const appuserid = localStorage.getItem("appuserid");
-  const page = userdata.age.split(" ");
-  console.log("new:" + page[0]);
-  console.log("mst:" + JSON.stringify(userdata));
+  const page = userdata?.age?.split(" ");
+  // console.log("new:" + page[0]);
+  // console.log("mst:" + JSON.stringify(userdata));
   //dobInEpoch convert into Date
   const myDate = new Date(userdata.dobInEpoch * 1000);
   const pedate = moment(myDate).utc(true).format("YYYY-MM-DD");
@@ -239,7 +239,7 @@ export default function PatientNewvisit({ color }: any) {
   const [copen, csetOpen] = useState(false);
   const [picture, setPicture] = useState(false);
   const [changesrc, setSrc] = useState("");
-  const [Pincode, SetPincode] = useState(userdata.permanentAddress.pincode);
+  const [Pincode, SetPincode] = useState(userdata?.permanentAddress?.pincode);
   const [List, setApplist] = useState<any>([]);
   const [Orderslist, setOrderslist] = useState<any>([]);
   const webcamRef = React.useRef<any>(null);
@@ -252,17 +252,17 @@ export default function PatientNewvisit({ color }: any) {
   const [Altnumber, SetAltnumber] = useState(userdata.alternativeMobileNumber);
   const [Emailid, SetEmailid] = useState(userdata.email);
   const [Dob, SetDob] = useState<any>(pedate);
-  const [Age, SetAge] = useState(page[0]);
+  const [Age, SetAge] = useState(page);
   const [Gender, SetGender] = useState(userdata.gender);
   const [Bloodgroup, SetBloodgroup] = useState(userdata.bloodGroup);
-  const [Religion, SetReligion] = useState(userdata.personalInfo.religion);
-  const [Kinname, SetKinname] = useState(userdata.personalInfo.relativeName);
+  const [Religion, SetReligion] = useState(userdata.personalInfo?.religion);
+  const [Kinname, SetKinname] = useState(userdata.personalInfo?.relativeName);
   const [Kinrelation, SetKinrelation] = useState(
-    userdata.personalInfo.relationType
+    userdata.personalInfo?.relationType
   );
-  const [Address, SetAddress] = useState(userdata.permanentAddress.address);
-  const [Area, SetArea] = useState(userdata.permanentAddress.address1);
-  const [City, SetCity] = useState(userdata.city);
+  const [Address, SetAddress] = useState(userdata.permanentAddress?.address);
+  const [Area, SetArea] = useState(userdata.permanentAddress?.address1);
+  const [City, SetCity] = useState(userdata?.city);
   const [Months, SetMonths] = useState("");
   const [kinaddress, SetKinadd] = useState("");
   const [kinphno, SetKinpno] = useState("");
@@ -270,8 +270,8 @@ export default function PatientNewvisit({ color }: any) {
   const [State, SetState] = useState("");
   const [attcheddoc, SetDocattach] = useState("");
   const [membertype, SetMembershiptype] = useState("");
-  const [Country, SetCountry] = useState(userdata.permanentAddress.country);
-  const [Lang, SetLang] = useState(userdata.communication);
+  const [Country, SetCountry] = useState(userdata.permanentAddress?.country);
+  const [Lang, SetLang] = useState(userdata?.communication);
   const [docid, SetDocId] = useState("");
   const [docname, SetDocName] = useState<any>("");
   const [docspec, SetDocSpec] = useState("");
@@ -835,7 +835,7 @@ export default function PatientNewvisit({ color }: any) {
                             autoComplete="Age"
                             className="block w-full border pl-3 border-gray-300 bg-white rounded-md shadow-sm py-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             placeholder="Enter Age"
-                            defaultValue={page[0]}
+                            defaultValue={page}
                             value={Age}
                             onChange={(e) => SetAge(e.target.value)}
                           />
@@ -936,7 +936,7 @@ export default function PatientNewvisit({ color }: any) {
                           name="kinname"
                           id="kinname"
                           autoComplete="Next of Kin - Name"
-                          defaultValue={userdata.personalInfo.relativeName}
+                          defaultValue={userdata.personalInfo?.relativeName}
                           onChange={(e) => SetKinname(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -954,7 +954,7 @@ export default function PatientNewvisit({ color }: any) {
                           name="kinrelation"
                           id="kinrelation"
                           autoComplete="Next of Kin - Relation"
-                          defaultValue={userdata.personalInfo.relationType}
+                          defaultValue={userdata.personalInfo?.relationType}
                           onChange={(e) => SetKinrelation(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -1015,7 +1015,7 @@ export default function PatientNewvisit({ color }: any) {
                           name="location"
                           onChange={(e) => SetAddress(e.target.value)}
                           autoComplete="Location"
-                          defaultValue={userdata.permanentAddress.address}
+                          defaultValue={userdata.permanentAddress?.address}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
                         ></textarea>
@@ -1033,7 +1033,7 @@ export default function PatientNewvisit({ color }: any) {
                           id="area"
                           name="area"
                           autoComplete="Area"
-                          defaultValue={userdata.permanentAddress.address1}
+                          defaultValue={userdata.permanentAddress?.address1}
                           onChange={(e) => SetArea(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -1052,7 +1052,7 @@ export default function PatientNewvisit({ color }: any) {
                           id="city"
                           name="city"
                           autoComplete="City"
-                          defaultValue={userdata.city}
+                          defaultValue={userdata?.city}
                           onChange={(e) => SetCity(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -1073,7 +1073,7 @@ export default function PatientNewvisit({ color }: any) {
                           id="state"
                           name="state"
                           autoComplete="State"
-                          defaultValue={userdata.permanentAddress.state}
+                          defaultValue={userdata.permanentAddress?.state}
                           onChange={(e) => SetState(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -1094,7 +1094,7 @@ export default function PatientNewvisit({ color }: any) {
                           id="country"
                           name="country"
                           autoComplete="Country"
-                          defaultValue={userdata.permanentAddress.country}
+                          defaultValue={userdata.permanentAddress?.country}
                           onChange={(e) => SetCountry(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -1116,13 +1116,13 @@ export default function PatientNewvisit({ color }: any) {
                           name="bloodgroup"
                           id="bloodgroup"
                           autoComplete="Blood Group"
-                          defaultValue={userdata.bloodGroup}
+                          defaultValue={userdata?.bloodGroup}
                           onChange={(e) => SetBloodgroup(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
                         >
                           <option value="">Select</option>
-                          {data.patregMasterData.BloodGroups.map(
+                          {data.patregMasterData?.BloodGroups.map(
                             (item: any, idx: any) => (
                               <option value={item}>{item}</option>
                             )
@@ -1141,13 +1141,13 @@ export default function PatientNewvisit({ color }: any) {
                           name="maritalstatus"
                           autoComplete="Marital Status"
                           //value={Mstatus}
-                          defaultValue={userdata.personalInfo.maritalStatus}
+                          defaultValue={userdata.personalInfo?.maritalStatus}
                           onChange={(e) => SetMstatus(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
                         >
                           <option value="">Select</option>
-                          {data.patregMasterData.Maritalstatus.map(
+                          {data.patregMasterData?.Maritalstatus.map(
                             (item: any, idx: any) => (
                               <option value={item}>{item}</option>
                             )
@@ -1166,7 +1166,7 @@ export default function PatientNewvisit({ color }: any) {
                           id="religion"
                           autoComplete="Religion"
                           onChange={(e) => SetReligion(e.target.value)}
-                          defaultValue={userdata.personalInfo.religion}
+                          defaultValue={userdata.personalInfo?.religion}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
                         >
@@ -1191,7 +1191,7 @@ export default function PatientNewvisit({ color }: any) {
                             name="kinphonenumber"
                             id="kinphonenumber"
                             autoComplete="Next of Kin - Phone Number"
-                            defaultValue={userdata.zipcode}
+                            defaultValue={userdata?.zipcode}
                             onChange={(e) => SetPincode(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             required
@@ -1260,7 +1260,7 @@ export default function PatientNewvisit({ color }: any) {
                           id="planguage"
                           name="planguage"
                           autoComplete="Preferred Language"
-                          defaultValue={userdata.communication}
+                          defaultValue={userdata?.communication}
                           onChange={(e) => SetLang(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -1285,7 +1285,7 @@ export default function PatientNewvisit({ color }: any) {
                           name="emailaddress"
                           id="emailaddress"
                           autoComplete="email-address"
-                          defaultValue={userdata.email}
+                          defaultValue={userdata?.email}
                           onChange={(e) => SetEmailid(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
