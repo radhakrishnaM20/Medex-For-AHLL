@@ -16,11 +16,14 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
   // const { orderId } = router.query;
   console.log(orderId, " order ID");
   const [apiData, setApiData] = useState<any>([]);
-  const [tableItemData, setTableItemData]= useState(null)
+  const [tableItemData, setTableItemData]= useState([])
   const [getStatus, setGetStatus] = useState();
   const [cancelReason, setCancelReason] = useState("");
   const [patientDetails, setPatientDetails] = useState();
   const [itemPrice, setItemPrice] = useState(-1);
+  
+  const itemsDataList:any=[];
+
   console.log(tableItemData,"item data from filter")
   const getData = async () => {
     try {
@@ -34,7 +37,13 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
       console.log(`GettingAxios:${GettingAxios.data.ahllOrder}`);
 
       let apiDataItemList = GettingAxios.data.ahllOrder.itemList;
-      console.log(`apiDataItemList:${apiDataItemList}`);
+      setTableItemData(apiDataItemList);
+      for(var i=0;i<tableItemData.length;i++){
+        itemsDataList.push(tableItemData[i]);
+    }
+      console.log(apiDataItemList,"Original API Parent Component==");
+      console.log(tableItemData,"Setting apiData in TableItemData==");
+      console.log(`apiDataItemList:${JSON.stringify(apiDataItemList)}`);
       let apiDataPtientDetais = GettingAxios.data.ahllOrder.patientDetails;
       console.log(`apiDataPtientDetais:${apiDataPtientDetais}`);
       apiDataItemList.map((contest: any, idx: any) => {
@@ -200,7 +209,8 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
         />
       </div>
       <div className="mb-4">
-        <ItemsList disablePost={disablePost} ApiData={apiData} setTableItemData={setTableItemData} tableItemData={tableItemData}/>
+        <ItemsList disablePost={disablePost}  tableItemData={tableItemData}/>
+        {/* ApiData={apiData} setTableItemData={setTableItemData} */}
       </div>
       <div className="mb-4">
         <BillTotal

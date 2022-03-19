@@ -1,48 +1,22 @@
 import { Fragment, useEffect, useState } from "react";
 import { useForm } from 'react-hook-form';
-import { useRef } from "react";
-import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
+// import { useRef } from "react";
+// import { yupResolver } from '@hookform/resolvers/yup';
+// import * as yup from 'yup';
 import axios from "axios";
-
-const schema = yup.object().shape({
-    priscribingDoctorInput: yup.string().required(),
-    orderDateInput: yup.date().required(),
-    serviceGroup: yup.string().required(),
-    serviceSubGroup: yup.string().required(),
-    itemInput: yup.string().required(),
-    conductingDoctorInput: yup.string().required(),
-    startDateInput: yup.date().required(),
-    endDateInput: yup.date().required(),
-    chargeTypeInput: yup.string().required(),
-    quantityInput: yup.number().min(1).max(3).required(),
-    remarksInput: yup.string().required(),
-    urgentInput: yup.boolean().required(),
-    priorAuthNumberInput: yup.number().required(),
-    PriorAuthMode: yup.string().required()
-});
 
 const EditItems = ({ ApiData }: any) => {
 
-    // const [data, setData] = useState([]);
-
-    // const[serviceType , setServiceType ] = useState('');
-    // const[itemDetails , setItemDetails ] = useState('');
-    // const[itemCode , setItemCode ] = useState('');
-    // const[location , setLocation ] = useState('');
-    // const[itemPrice , setItemPrice ] = useState('');
-
     const { register, handleSubmit, formState: { errors, isDirty, isValid } } = useForm({
-        resolver: yupResolver(schema),
-        mode: "onChange"
+        defaultValues : ApiData
     });
-    console.log(ApiData, "Apidata in Edit Items ===");
 
-    // for(let i = 0 ; i < ApiData.length-1 ; i++){
-    //     // console.log(ApiData[i] ,"Loop API");
-    //     const loop = ApiData[i];
-    //     setData(loop);
-    // }
+    //=============Main Console Data ==============//
+    console.log(`Edit Items Form main Data ===` , ApiData);
+    //=============Main Console Data ==============//
+
+
+
     const [location, setLocation] = useState('');
     const [locationId, setLocationId] = useState('');
     const [pirce, setPrice] = useState('');
@@ -50,49 +24,16 @@ const EditItems = ({ ApiData }: any) => {
     const [serviceName, setServiceName] = useState('');
     const [itemDetails, setItemDetails] = useState('');
     const [itemDetailsId, setItemDetailsId] = useState('');
+    const [allProduct , setAllProduct] = useState(ApiData);
+
+   
     useEffect(()=>{
-        setServiceName(ApiData[0]?.serviceType?.serviceTypeName);
-        setItemDetails(ApiData[0]?.itemDetails?.itemDetailsName);
-        setItemDetailsId(ApiData[0]?.itemId);
-        setLocation(ApiData[0]?.location?.locationName);
-        setPrice(ApiData[0]?.price);
-        console.log(ApiData[0]?.itemDetails?.itemDetailsName);
-        console.log(ApiData[0]?.itemId);
-        console.log(ApiData[0]?.serviceType?.serviceTypeName);
-        console.log(ApiData[0]?.location?.locationName);
-        console.log(ApiData[0]?.itemPrice);
+        setServiceName(ApiData?.serviceType?.serviceTypeName);
+        setItemDetails(ApiData?.itemDetails?.itemDetailsName);
+        setItemDetailsId(ApiData?.itemId);
+        setLocation(ApiData?.location?.locationName);
+        setPrice(ApiData?.price);
     });
-
-  
-    // const apiSchema = {
-    //     itemList: [
-    //       {
-    //         serviceType: {
-    //           serviceTypeId: "1",
-    //           serviceTypeName: "consultation",
-    //         },
-    //         itemDetails: {
-    //           itemDetailsId: 100,
-    //           itemDetailsName: "Dr.MRK",
-    //           itemDetailsSpecification: "General Physician",
-    //         },
-    //         location: {
-    //           locationId: "12",
-    //           locationName: "KpHb Colony",
-    //         },
-    //         price: 650,
-    //         quantity: 1,
-    //         isPaymentRequired: "true",
-    //         isRemoved: "false",
-    //         others: "",
-    //       },
-    //     ],
-    //   };
-
-    // const [itemCode, setItemCode] = useState('');
-  
-    // const [isActive, setIsActive] = useState(false);
-    // const [itemStatus , setItemStatus] = useState(false);
     const apiSchema = {
         patientId: "1c7a83ad-e032-42c2-8231-bd3c611f5fd8",
         itemList: [
@@ -118,9 +59,9 @@ const EditItems = ({ ApiData }: any) => {
             others: "",
           },
         ],
-        orderTotalPrice: ApiData.orderPrice,
-        orderDate: ApiData.orderDate,
-        discountAmount: ApiData.discountAmount,
+        orderTotalPrice: ApiData?.orderTotalPrice,
+        orderDate: ApiData?.orderDate,
+        discountAmount: ApiData?.discountAmount,
         couponDetails: "0",
         patientDetails: [
           {
@@ -131,7 +72,7 @@ const EditItems = ({ ApiData }: any) => {
           },
         ],
         status: "",
-        orderId: ApiData.orderId,
+        orderId: ApiData?.orderId,
         paymentMode: "",
         cancelReason: "",
         reopenReason: "",
@@ -167,28 +108,23 @@ const EditItems = ({ ApiData }: any) => {
         alert("hello")
       };
     
-
+      console.log(`EditItemsData:${JSON.stringify(allProduct)}`) ;
     const onFormSubmit = (formData: any) => {
 
         console.log(formData);
     }
     return (
-        <Fragment>
+        <form>
             <div className="min-h-full flex flex-col justify-center py-12 sm:px-6 lg:px-8">
                 <div className="sm:mx-auto sm:w-full sm:max-w-md">
-                    <img
-                        className="mx-auto h-12 w-auto"
-                        src="https://tailwindui.com/img/logos/workflow-mark-indigo-600.svg"
-                        alt="Workflow"
-                    />
+                   
                     <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
                         Add/Edit ITEM 
                     </h2>
                 </div>
 
                 <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-                    {ApiData?.itemList?.map((res: any) => {
-                        return (
+                   
                             <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
                                 <form className="space-y-6">
                                     <div>
@@ -199,15 +135,15 @@ const EditItems = ({ ApiData }: any) => {
                                             Service Type
                                         </label>
                                         <select
-                                            onChange={(e) => OnServiceType(e)}
-                                            //   disabled={status}
+                                            value={allProduct?.serviceType?.serviceTypeName }
+                                            defaultValue={allProduct?.serviceType?.serviceTypeName} {...register('serviceType.serviceTypeName' ,{required : "Please Select Service Type"})}
                                             id="serviceType"
                                             className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                                         >
-                                            <option value="100">{serviceName}</option>
-                                            {/* <option value="100">Consultation</option> */}
-                                            <option value="101">Test </option>
-                                            <option value="102">Package</option>
+                                            <option value="" >-- Service Type --</option>
+                                            <option value="consultation">consultation</option>
+                                            <option value="test">test </option>
+                                            <option value="package">package</option>
                                         </select>
 
                                     </div>
@@ -220,12 +156,14 @@ const EditItems = ({ ApiData }: any) => {
                                         </label>
                                         <select
                                             //   disabled={status}
+                                            value={allProduct?.itemDetails?.itemDetailsName  }
+                                            defaultValue={ allProduct ? allProduct?.itemDetails?.itemDetailsName : ''} {...register('itemDetails.itemDetailsName' ,{required : "Please Select Item Type"})}
                                             id="serviceitemDetailsType"
                                             className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                                             onChange={(e) => onItemDetailsHandler(e)}
                                         >
 
-                                             <option value="Doctor1">{itemDetails}</option>
+                                            <option value="OP Registration">OP Registration</option>                                           
                                              <option value="Doctor1">Dr.Play Doctor1</option>
                                             <option value="Doctor2">Dr.Play Doctor2</option>
                                             <option value="Doctor3">Dr.Play Doctor2</option>
@@ -243,7 +181,7 @@ const EditItems = ({ ApiData }: any) => {
 
                                                 // disabled={status}
                                                 type="text"
-                                                value={itemDetailsId}
+                                                // value={itemDetailsId}
                                                 onChange={(e) => setItemDetailsId(e.target.value)}
                                                 id="itemCode"
                                                 className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
@@ -261,11 +199,13 @@ const EditItems = ({ ApiData }: any) => {
                                         <select
                                             //   disabled={status}
                                             id="location"
-                                            onChange={(e) => locationHandler(e)}
+                                            // onChange={(e) => locationHandler(e)}
                                             // {...register("location")}
+                                            value={allProduct?.serviceType?.serviceTypeName}
+                                            defaultValue={ allProduct ? allProduct?.serviceType?.serviceTypeName : ''} {...register('serviceType' ,{required : "Please Select Service Type"})}
                                             className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                                         >
-                                            <option value="FacilityId1">{location}</option>
+                                            {/* <option value="FacilityId1">{res?.location?.locationName}</option> */}
                                             <option value="FacilityId1">Facility1</option>
                                             <option value="FacilityId2">Facility2</option>
                                             <option value="FacilityId3">Facility3</option>
@@ -281,11 +221,11 @@ const EditItems = ({ ApiData }: any) => {
                                             Price
                                         </label>
                                         <div className="mt-1">
-                                            <input
+                                            <input defaultValue={ allProduct?.price} value={ allProduct?.price}
                                                 // disabled={status}
                                                 type="number"
                                                 // value={pirce}
-                                                placeholder={pirce}
+                                                // placeholder={res?.price}
                                                 onChange={(e) => setPrice(e.target.value)}
                                                 id="price"
                                                 className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
@@ -293,7 +233,7 @@ const EditItems = ({ ApiData }: any) => {
                                         </div>
                                     </div>
 
-                                    {/* <div className="flex items-center justify-between">
+                                 <div className="flex items-center justify-between">
                                         <div className="flex items-center">
                                             <input
                                                 // disabled={status}
@@ -309,7 +249,7 @@ const EditItems = ({ ApiData }: any) => {
                                                 Active
                                             </label>
                                         </div>
-                                    </div> */}
+                                    </div>
 
                                     <div>
                                         <button
@@ -327,14 +267,12 @@ const EditItems = ({ ApiData }: any) => {
                                             Update
                                         </button>
                                     </div>
-                                </form>
+                                 </form>
                             </div>
-                        )
-                    })}
-
+                        
                 </div>
-            </div>
-        </Fragment>
+            </div> 
+        </form>
     );
 }
 export default EditItems;

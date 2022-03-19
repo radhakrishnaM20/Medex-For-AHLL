@@ -2,16 +2,20 @@
 import axios from "axios";
 import { Fragment, useEffect, useState } from "react";
 
-const Filter = ({setTableItemData}:any) => {
+const Filter = ({ tableItemData }: any) => {
 
+    const itemsDataList: any = [];
     const [itemResults, setItemResults] = useState("");
     const [data, setData] = useState([]);
     const [booking, setBooking] = useState('');
     const [filterData, setFilterData] = useState("");
-    const [packageBooking , setPackageBooking ] = useState(false);
-
+    const [packageBooking, setPackageBooking] = useState(false);
+    // const [tableItemDatas, setItableItemData] = useState(tableItemData);
+    // for(var i=0;i<tableItemData.length;i++){
+    //     itemsDataList.push(tableItemData[i]);
+    // }
     let bookingArray: any = ["consultation", "tests", "package"];
-
+    console.log(`filtertableItemDatas:${JSON.stringify(tableItemData)}`);
     const searchItems = async () => {
 
         const searchResult: any = await axios.get(`https://8d9f-183-82-1-143.ngrok.io/Item/ahll/getItem`);
@@ -20,16 +24,16 @@ const Filter = ({setTableItemData}:any) => {
 
     }
 
-   
+
     const getData = (e: any) => {
         const val = e.target.value;
 
         console.log(data, "Api data ===");
-        if(val === "packagebooking"){
+        if (val === "packagebooking") {
             setPackageBooking(true);
         }
-        
-       
+
+
         // console.log(val , itemResults);
         // data.map((res:any)=>{
         //     let dataType = res.serviceType;
@@ -62,10 +66,29 @@ const Filter = ({setTableItemData}:any) => {
     useEffect(() => {
         searchItems();
     }, [])
+
+    const addFilteredItems = async (items: any) => {
+       
+        let newItem =
+        {
+            "itemId": items?.itemId,
+            "serviceType": { "serviceTypeId": items?.serviceType?.serviceTypeId, "serviceTypeName": items?.serviceType?.serviceTypeName },
+            "itemDetails": {
+                "itemDetailsId": items?.itemDetails?.itemDetailsId,
+                "itemDetailsName": items?.itemDetails?.itemDetailsName, "itemDetailsSpecification": items?.itemDetails?.itemDetailsSpecification
+            },
+            "location": { "locationId": items?.location?.locationId, "locationName": items?.location?.locationName }, "price": items?.price, "quantity": 1,
+            "isPaymentRequired": "true", "isRemoved": "false", "others": ""
+        }
+
+        tableItemData.push(newItem);
+        console.log(`updated:${JSON.stringify(tableItemData)}`)
+        return tableItemData;
+    }
     return (
         <div>
             <form>
-                <select onChange={(e)=> setFilterData(e.target.value)}
+                <select onChange={(e) => setFilterData(e.target.value)}
                     id="serviceType"
                     className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
@@ -91,32 +114,32 @@ const Filter = ({setTableItemData}:any) => {
         ml-2
         focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none" onChange={(e) => setItemResults(e.target.value)} />
             </form>
-          
+
             <ul role="list" className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" >
                 {
-
-                        data ?
-                        data.filter((rs) => rs.itemDetails?.itemDetailsName?.toLowerCase().includes(itemResults.toLowerCase())).map((items: any) =>{
-                              let dataType = items.serviceType;
-            if(filterData==dataType.serviceTypeName){
-                return(
-                    <li key={items.itemId} onClick={()=>{ setTableItemData(items)}} className="col-span-1 bg-white rounded-lg cursor-pointer shadow divide-y divide-gray-200">
-                                <div className="w-full flex items-center justify-between p-6 space-x-6">
-                                    <div className="flex-1 truncate">
-                                        <div className="flex items-center space-x-3">
-                                            <h2 className="text-gray-900 text-sm font-medium truncate">{items?.itemDetails?.itemDetailsId}</h2>
-                                            <h3 className="text-gray-900 text-sm font-medium truncate">{items?.itemDetails?.itemDetailsName}</h3>
-                                            <p className="flex-shrink-0 inline-block px-2 py-0.5 text-green-800 text-xs font-medium bg-green-100 rounded-full">
-                                                {items?.itemDetails?.itemDetailsSpecification}
-                                            </p>
+                    data ?
+                        data.filter((rs) => rs.itemDetails?.itemDetailsName?.toLowerCase().includes(itemResults.toLowerCase())).map((eachitems: any) => {
+                            let dataType = eachitems.serviceType;
+                            if (filterData == dataType.serviceTypeName) {
+                                return (
+                                    <li key={eachitems.itemId} onClick={() => { addFilteredItems(eachitems) }} className="col-span-1 bg-white rounded-lg cursor-pointer shadow divide-y divide-gray-200">
+                                        <div className="w-full flex items-center justify-between p-6 space-x-6">
+                                            <div className="flex-1 truncate">
+                                                <div className="flex items-center space-x-3">
+                                                    <h2 className="text-gray-900 text-sm font-medium truncate">{eachitems?.itemDetails?.itemDetailsId}</h2>
+                                                    <h3 className="text-gray-900 text-sm font-medium truncate">{eachitems?.itemDetails?.itemDetailsName}</h3>
+                                                    <p className="flex-shrink-0 inline-block px-2 py-0.5 text-green-800 text-xs font-medium bg-green-100 rounded-full">
+                                                        {eachitems?.itemDetails?.itemDetailsSpecification}
+                                                    </p>
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                </div>
-                            </li>
+                                    </li>
 
-                )
-            }}
-                            
+                                )
+                            }
+                        }
+
                         ) : null}
             </ul>
         </div>
