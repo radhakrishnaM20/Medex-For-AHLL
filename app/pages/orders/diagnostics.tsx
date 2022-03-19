@@ -61,11 +61,11 @@ const Diagnostics = () => {
                     <div
                         className="-ml-40 flex justify-center items-center py-6 font-bold font-sans text-2xl">Diagnostics
                     </div>
-                    <div className="ml-44 font-sans font-semibold mb-4 text-xl">patient Information</div>
+                    <div className="ml-44 font-sans font-semibold mb-4 text-xl">Patient Information</div>
                     <div className="ml-44 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-4 mr-44">
                         <div className="sm:col-span-0 w-20">
                             <label htmlFor="title" className="block text-sm font-medium text-gray-700">
-                                title
+                                Title
                             </label>
                             <div className="mt-1">
                                 <select
@@ -76,14 +76,13 @@ const Diagnostics = () => {
                                 >
                                     <option>Mr</option>
                                     <option>Ms</option>
-                                    <option>miss</option>
                                     <option>Mrs</option>
                                 </select>
                             </div>
                         </div>
                         <div className="col-span-1 -ml-28">
                             <label htmlFor="firstname" className="block text-sm font-medium text-gray-700">
-                                First name
+                                First Name
                             </label>
                             <div className="mt-1">
                                 <input
@@ -99,7 +98,7 @@ const Diagnostics = () => {
                         </div>
                         <div className="col-span-2">
                             <label htmlFor="last-name" className="block text-sm font-medium text-gray-700">
-                                Last name
+                                Last Name
                             </label>
                             <div className="mt-1">
                                 <input
@@ -114,7 +113,7 @@ const Diagnostics = () => {
                         </div>
                         <div className="col-span-2">
                             <label htmlFor="mobile" className="block text-sm font-medium text-gray-700">
-                                Mobile Number
+                                Phone
                             </label>
                             <div className="mt-1">
                                 <input
@@ -146,7 +145,7 @@ const Diagnostics = () => {
                         </div>
                         <div className="col-span-4">
                             <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                                Email address
+                                Email
                             </label>
                             <div className="mt-1">
                                 <input
@@ -160,7 +159,7 @@ const Diagnostics = () => {
                         </div>
                         <div className="sm:col-span-4">
                             <label htmlFor="dob" className="block text-sm font-medium text-gray-700">
-                                Date-Of-Birth
+                                Date Of Birth (DOB)
                             </label>
                             <div className="mt-1">
                                 <input
@@ -178,7 +177,7 @@ const Diagnostics = () => {
                     <div className="ml-44 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-4 mr-44">
                         <div className="sm:col-span-2">
                             <label htmlFor="location" className="block text-sm font-medium text-gray-700">
-                                location
+                                Location
                             </label>
                             <div className="mt-1">
                                 <input
@@ -206,7 +205,7 @@ const Diagnostics = () => {
                         </div>
                         <div className="sm:col-span-2">
                             <label htmlFor="street" className="block text-sm font-medium text-gray-700">
-                                street
+                                Street
                             </label>
                             <div className="mt-1">
                                 <input
@@ -220,7 +219,7 @@ const Diagnostics = () => {
                         </div>
                         <div className="sm:col-span-2">
                             <label htmlFor="municipality" className="block text-sm font-medium text-gray-700">
-                                municipality
+                                Municipality
                             </label>
                             <div className="mt-1">
                                 <input
@@ -289,7 +288,7 @@ const Diagnostics = () => {
                             </div>
                         </div>
                     </div>
-                    <div className="ml-44 mt-4 font-sans font-semibold mb-6 text-xl">Diagnostics Tests</div>
+                    <div className="ml-44 mt-4 font-sans font-semibold mb-6 text-xl">Diagnostic Tests</div>
                     <div className="ml-44 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-4 mr-44">
                         <div className="sm:col-span-4">
                             <label htmlFor="test" className="block text-sm font-medium text-gray-700">

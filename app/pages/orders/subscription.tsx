@@ -59,7 +59,7 @@ const Subscription = () => {
               </div>
               <div>
                 <label htmlFor="uniqueId" className="block text-sm font-medium text-gray-700">
-                  uniqueId
+                  Registered ID
                 </label>
                 <div className="mt-1">
                   <input
@@ -73,7 +73,7 @@ const Subscription = () => {
               </div>
               <div className="sm:col-span-2">
                 <label htmlFor="company" className="block text-sm font-medium text-gray-700">
-                  webhookUrl
+                  Webhook Url
                 </label>
                 <div className="mt-1">
                   <input

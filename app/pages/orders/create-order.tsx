@@ -3,11 +3,11 @@ import Router from 'next/router'
 
 const CreateOrder = () => {
     const [selectedValue, setSelectedValue] = useState<any>();
-    // console.log('selectedValue',selectedValue)
+    console.log('selectedValue',selectedValue)
     if (selectedValue == 1) {
-        Router.push(`/dashboard/pharmacy`)
+        Router.push(`/orders/pharmacy`)
     } else if (selectedValue == 2) {
-        Router.push(`/dashboard/diagnostic`)
+        Router.push(`/orders/diagnostics`)
     } else if (selectedValue == 3) {
         Router.push(`/dashboard`)
     } else if (selectedValue == 4) {
@@ -21,7 +21,7 @@ const CreateOrder = () => {
         <div>
             <div className="flex justify-center">
                 <div className="mb-3 xl:w-96">
-                    <h1 className="font-sarif font-medium">choose Order</h1>
+                    <h1 className="font-sarif font-medium">Select Order Category</h1>
                     <select
                         // value={selectedValue}
                         onChange={e => setSelectedValue(e.target.value)}
@@ -42,7 +42,7 @@ const CreateOrder = () => {
       m-0
       focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
                         aria-label="Default select example">
-                        <option selected>choose order</option>
+                        <option selected>select</option>
                         <option value="1"> Pharmacy</option>
                         <option value="2"> Diagnostic</option>
                         <option value="3">Radiology</option>
