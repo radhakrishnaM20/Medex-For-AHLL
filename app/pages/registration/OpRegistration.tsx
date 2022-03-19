@@ -8,9 +8,12 @@ import regdata from "../../public/data/registration_masters.json";
 import { uuid } from "uuidv4";
 import blobservice from "../../services/blob.service";
 import { nanoid } from "nanoid";
+import moment from "moment";
+require("moment-precise-range-plugin");
 
 export default function OpRegistration() {
   //console.log(data.patregMasterData.Titles);
+
   const router = useRouter();
   const [PTitle, SetPTitle] = useState("");
   const [FName, SetFname] = useState("");
@@ -45,57 +48,43 @@ export default function OpRegistration() {
   const [isFilePicked, setIsSelected] = useState<any>("false");
   let orderdate = Math.round(new Date().getTime() / 1000).toString();
 
-  //calculating  Age
+  //calculating  Age Based on selected Date
   const calculateAge = async (dob: any) => {
     var today = new Date();
-    var birthDate = new Date(dob); // create a date object directly from `dob1` argument
-    var age_now = today.getFullYear() - birthDate.getFullYear();
-    SetDob(birthDate);
-    //SetAge(age_now);
-    //console.log(age_now);
-    //alert(today);
-    //alert(birthDate);
-    //console.log(birthDate);
-    //return age_now;
+    var birthDate = new Date(dob);
+    //alert("today:" + today);
+    //alert("gtime:" + today.getTime());
+    //alert("gmattime:" + Math.floor(today.getTime()));
 
-    //New Code
+    SetDob(birthDate);
     var Y = "Years";
     var M = "Months";
     var D = "Day's";
+    var ddiff = Math.floor(today.getFullYear() - birthDate.getFullYear());
     var diff = Math.floor(today.getTime() - birthDate.getTime());
-    alert(diff);
+    //alert(diff);
     var day = 1000 * 60 * 60 * 24;
-    alert(day);
+    //alert(day);
 
     var days = Math.floor(diff / day);
     var months = Math.floor(days / 31);
     var years = Math.floor(months / 12);
-    alert("years:" + years);
-    alert("months:" + months);
-    alert("days:" + days);
+    //alert("years:" + years);
+    //alert("months:" + months);
+    //alert("days:" + days);
     if (years > 0) {
-      alert("ok1");
-      SetAge(years);
+      //alert("ok1");
+      SetAge(ddiff);
       SetMonths(Y);
     } else if (months > 0 && months < 12) {
-      alert("ok2");
+      //alert("ok2");
       SetAge(months);
       SetMonths(M);
     } else {
-      alert("ok3");
+      //alert("ok3");
       SetAge(days);
       SetMonths(D);
     }
-
-    var message = birthDate.toDateString();
-    message += " was ";
-    message += days + " days ";
-    message += months + " months ";
-    message += years + " years ago \n";
-
-    //alert(message);
-
-    return message;
   };
 
   //Cancel Button Function
@@ -103,13 +92,12 @@ export default function OpRegistration() {
     router.push("/");
   };
 
-  //End task
-
   //Convert Date into epoch
   const pdob = new Date(Dob).valueOf() / 1000;
   console.log("dob:" + pdob);
   console.log("dob1:" + Dob);
 
+  //Document Upload Handle Change Function
   const handleChangeFiles = (event: any) => {
     setFileList(event.target.files);
     alert(event.target.files[0].name);
@@ -179,7 +167,7 @@ export default function OpRegistration() {
       },
     };
 
-    // upload file
+    // upload multiple Documents
 
     //formData.append("uuid", uuid());
     alert(fileList.length);
@@ -202,9 +190,11 @@ export default function OpRegistration() {
       alert(result1.data.data.blobUrl + i);
       //alert(result1.data.data.thumbnailUrl + i);
     }
+    // upload multiple  Documents End
 
     const res = await iamService.addUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
+
     //now performing the collection of OP Registration Fee
     let billingObject = {
       patientId: result.user.appUserId,
@@ -262,7 +252,8 @@ export default function OpRegistration() {
     //now redirecting the new order(visit) page
     router.push("/registration/PatientNewvisit");
   };
-  //End max-w-5xl
+  // Save Registartion Function End
+
   return (
     <>
       <div className="bg-gray-100">
@@ -290,7 +281,6 @@ export default function OpRegistration() {
                           id="title"
                           name="title"
                           autoComplete="title"
-                          //value={Gender}
                           onChange={(e) => SetPTitle(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -314,7 +304,6 @@ export default function OpRegistration() {
                           type="text"
                           name="fullname"
                           id="fullname"
-                          // value={FName}
                           autoComplete="address-level1"
                           onChange={(e) => SetFname(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
@@ -332,7 +321,6 @@ export default function OpRegistration() {
                           type="text"
                           name="mname"
                           id="mname"
-                          // value={FName}
                           autoComplete="address-level2"
                           onChange={(e) => SetMname(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
@@ -350,7 +338,6 @@ export default function OpRegistration() {
                           type="text"
                           name="lname"
                           id="lname"
-                          // value={FName}
                           autoComplete="address-level3"
                           onChange={(e) => SetLname(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
@@ -371,7 +358,6 @@ export default function OpRegistration() {
                           name="dob"
                           id="dob"
                           autoComplete="Dob"
-                          //value={Dob}
                           onChange={(e) => calculateAge(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -400,7 +386,6 @@ export default function OpRegistration() {
                               id="months"
                               name="months"
                               autoComplete="months"
-                              //defaultValue={Months}
                               value={Months}
                               onChange={(e) => SetMonths(e.target.value)}
                               className="focus:ring-indigo-500 focus:border-indigo-500 h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
@@ -423,7 +408,6 @@ export default function OpRegistration() {
                           id="gender"
                           name="gender"
                           autoComplete="Gender"
-                          //value={Gender}
                           onChange={(e) => SetGender(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -450,7 +434,6 @@ export default function OpRegistration() {
                           name=" mobilenumber"
                           id="mobilenumber"
                           autoComplete="Mobile Number"
-                          //value={Mnumber}
                           onChange={(e) => SetMnumber(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -468,7 +451,6 @@ export default function OpRegistration() {
                           name="alternatenumber"
                           id="alternatenumber"
                           autoComplete="Alternate Number"
-                          //value={Altnumber}
                           onChange={(e) => SetAltnumber(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -491,7 +473,6 @@ export default function OpRegistration() {
                           name="kinname"
                           id="kinname"
                           autoComplete="Next of Kin - Name"
-                          //value={Kinname}
                           onChange={(e) => SetKinname(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -509,7 +490,6 @@ export default function OpRegistration() {
                           name="kinrelation"
                           id="kinrelation"
                           autoComplete="Next of Kin - Relation"
-                          // value={Kinrelation}
                           onChange={(e) => SetKinrelation(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -529,7 +509,6 @@ export default function OpRegistration() {
                           id="kinaddress"
                           onChange={(e) => SetKinadd(e.target.value)}
                           autoComplete="Next of Kin - Address"
-                          //value={Kinadd}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
                         ></textarea>
@@ -548,7 +527,6 @@ export default function OpRegistration() {
                           name="kinphonenumber"
                           id="kinphonenumber"
                           autoComplete="Next of Kin - Phone Number"
-                          //value={Kinpno}
                           onChange={(e) => SetKinpno(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -571,7 +549,6 @@ export default function OpRegistration() {
                           name="location"
                           onChange={(e) => SetAddress(e.target.value)}
                           autoComplete="Location"
-                          //value={Address}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
                         ></textarea>
@@ -589,7 +566,6 @@ export default function OpRegistration() {
                           id="area"
                           name="area"
                           autoComplete="Area"
-                          /// value={Area}
                           onChange={(e) => SetArea(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -608,7 +584,6 @@ export default function OpRegistration() {
                           id="city"
                           name="city"
                           autoComplete="City"
-                          //value={City}
                           onChange={(e) => SetCity(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -629,7 +604,6 @@ export default function OpRegistration() {
                           id="state"
                           name="state"
                           autoComplete="State"
-                          //value={State}
                           onChange={(e) => SetState(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -650,7 +624,6 @@ export default function OpRegistration() {
                           id="country"
                           name="country"
                           autoComplete="Country"
-                          //value={Country}
                           onChange={(e) => SetCountry(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -673,7 +646,6 @@ export default function OpRegistration() {
                           name="pincode"
                           id="pincode"
                           autoComplete="Pincode"
-                          //value={Emailid}
                           onChange={(e) => SetPincode(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -691,7 +663,6 @@ export default function OpRegistration() {
                           name="bloodgroup"
                           id="bloodgroup"
                           autoComplete="Blood Group"
-                          //value={Bloodgroup}
                           onChange={(e) => SetBloodgroup(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -715,7 +686,6 @@ export default function OpRegistration() {
                           id="maritalstatus"
                           name="maritalstatus"
                           autoComplete="Marital Status"
-                          //value={Mstatus}
                           onChange={(e) => SetMstatus(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -769,7 +739,6 @@ export default function OpRegistration() {
                           multiple
                           id="docattach"
                           autoComplete="docattach"
-                          // value={Rfecility}
                           onChange={handleChangeFiles}
                           className="mt-1"
                         />
@@ -785,7 +754,6 @@ export default function OpRegistration() {
                           id="identificationtype"
                           name="identificationtype"
                           autoComplete="Identification Type"
-                          //value={Identtype}
                           onChange={(e) => SetMembershiptype(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -814,7 +782,6 @@ export default function OpRegistration() {
                           id="planguage"
                           name="planguage"
                           autoComplete="Preferred Language"
-                          // value={Lang}
                           onChange={(e) => SetLang(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -839,7 +806,6 @@ export default function OpRegistration() {
                           name="emailaddress"
                           id="emailaddress"
                           autoComplete="email-address"
-                          //value={Emailid}
                           onChange={(e) => SetEmailid(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
