@@ -36,7 +36,7 @@ function OpenBill() {
   // let orderDateFromApi = null;
 
   const mapOrderDate = (orderDate: any) => {
-    console.log(`orderDate:${orderDate}`);
+    // console.log(`orderDate:${orderDate}`);
     let ts: any = orderDate;
 
     let ts_ms = ts * 1000;
@@ -62,7 +62,7 @@ function OpenBill() {
   // setTimeout(function () {
   //   mapOrderDate();
   // }, 1000);
-  console.log(orderDateFromApi, "orderDateFromApi");
+  // console.log(orderDateFromApi, "orderDateFromApi");
   useEffect(() => {
     getData();
   }, [setGettingData]);
@@ -168,10 +168,10 @@ function OpenBill() {
                           </td>
 
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
-                            {contest?.patientDetails?.patientName}
+                            {contest?.patientDetails[0]?.patientName}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
-                            {contest?.patientDetails?.mobileNo}
+                            {contest?.patientDetails[0]?.mobileNo}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
                             {contest?.orderTotalPrice}

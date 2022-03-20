@@ -14,7 +14,7 @@ import AHLLBilling from "../../services/ahllbilling.service";
 const AllComponentView = ({ disablePost, orderId }: any) => {
   // const router = useRouter();
   // const { orderId } = router.query;
-  console.log(orderId, " order ID");
+  // console.log(orderId, " order ID");
   const [apiData, setApiData] = useState<any>([]);
   const [tableItemData, setTableItemData] = useState(null);
   const [getStatus, setGetStatus] = useState();
@@ -22,7 +22,7 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
   const [patientDetails, setPatientDetails] = useState();
   const [itemPrice, setItemPrice] = useState(-1);
   const [itemList, setItemList] = useState([]);
-  console.log(tableItemData, "item data from filter");
+  // console.log(tableItemData, "item data from filter");
   const getData = async () => {
     try {
       console.log(`orderId:${orderId}`);
@@ -168,6 +168,17 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
     finalizedDate: "",
     paymentstatus: "",
   };
+  // console.log(
+  //   apiData?.patientDetails[0]?.patientName,
+  //   "patient name in schem "
+  // );
+  console.log(
+    apiData?.patientDetails &&
+      apiData?.patientDeatils?.length &&
+      apiData?.patientDetails[0]?.mobileNo,
+    apiData?.patientDetails[0],
+    "patient name in schema"
+  );
   const updateHandler = () => {
     if (getStatus == "cancelled" && cancelReason == "") {
       alert("Please say the reason for cancel");

@@ -55,7 +55,7 @@ function ClosedBill() {
   const indexOfFirstPost = indexOfLastPost - postPerPage;
   const currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
-
+  console.log(currentPost, "api data in closed");
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
@@ -145,10 +145,10 @@ function ClosedBill() {
                           </td>
 
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
-                            {contest?.patientDetails?.patientName}
+                            {contest?.patientDetails[0]?.patientName}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
-                            {contest?.patientDetails?.mobileNo}
+                            {contest?.patientDetails[0]?.mobileNo}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.orderTotalPrice}
