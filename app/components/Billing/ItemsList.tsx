@@ -3,17 +3,22 @@ import { useState, useEffect, useCallback } from "react";
 import EditModal from "./EditModal";
 import Filter from "./Filter";
 
-const ItemsList = ({ disablePost, tableItemData }: any) => {
-
-  const [itemList, setItemList] = useState(tableItemData)
+const ItemsList = ({
+  disablePost,
+  tableItemData,
+  setTableItemData,
+  setItemPrice,
+}: any) => {
+  const [itemList, setItemList] = useState(tableItemData);
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [editModal, setEditModal] = useState(false);
   const [id, setId] = useState([]);
   const [open, setOpen] = useState(false);
- 
+
   //console.log(ApiData,"Api Data Fteching from API ==");ApiData, setTableItemData ,
   console.log(`tableItemData:${tableItemData}`);
+
   // useEffect(() => {
   //  // fetchItemList();
   //  let tempList:any = [];
@@ -29,9 +34,7 @@ const ItemsList = ({ disablePost, tableItemData }: any) => {
   //    setItemList(tempList)
   //  console.log(ApiData?.itemList, "apiData", itemList, "ttest Item llist", tempList, "tempList");
 
-
   // }, [(tableItemData && tableItemData), (ApiData?.itemList && ApiData?.itemList.length && ApiData?.itemList)])
-
 
   const editmodal = async () => {
     // console.log("getting App Data " , ApiData);
@@ -48,16 +51,24 @@ const ItemsList = ({ disablePost, tableItemData }: any) => {
     setShowModal(true);
   };
 
-  const deleteItems = async (index:any) => {
-    const delconfirm=confirm('Are you sure want to delete...!');   
-    if(delconfirm){
-      
-        delete tableItemData[index];
-        
+  const deleteItems = async (index: any) => {
+    const delconfirm = confirm("Are you sure want to delete...!");
+    if (delconfirm) {
+      // let newTableItemData = [...tableItemData];
+      // delete newTableItemData[index];
+      let newTableItemData = tableItemData.filter(
+        (value: any) => value.itemId !== index
+      );
+
       console.log(`deleting:${tableItemData}`);
-      alert('record deleted successfully...!');
-      return {...tableItemData,tableItemData};
-    } 
+      alert("record deleted successfully...!");
+      setTableItemData(newTableItemData);
+      setItemPrice(
+        newTableItemData.reduce(function (accumulator: any, item: any) {
+          return Number(accumulator) + Number(item?.price);
+        }, 0)
+      );
+    }
   };
   return (
     <>
@@ -73,7 +84,6 @@ const ItemsList = ({ disablePost, tableItemData }: any) => {
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-
                       SL. NO
                     </th>
                     <th
@@ -122,115 +132,119 @@ const ItemsList = ({ disablePost, tableItemData }: any) => {
                     >
                       Actions
                     </th>
-
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {
-                    tableItemData ? tableItemData.map((contest:any, idx:any) => {
-                      return (
-                        <tr key={idx}>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {idx + 1}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.serviceType?.serviceTypeName}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.itemDetails?.itemDetailsName}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.itemId}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.location?.locationName}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.price}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.Status}
-                          </td>
-                          <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                            <button
-                              onClick={editmodal}
-                              style={{
-                                pointerEvents: disablePost ? "none" : "initial",
-                              }}
-                            >
-                              <a href="#">
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  className="h-6 w-6 text-green-500"
-                                  viewBox="0 0 20 20"
-                                  fill="currentColor"
-                                >
-                                  <path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172V13h2.828l7.586-7.586a2 2 0 000-2.828z" />
-                                  <path
-                                    fillRule="evenodd"
-                                    d="M2 6a2 2 0 012-2h4a1 1 0 010 2H4v10h10v-4a1 1 0 112 0v4a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"
-                                    clipRule="evenodd"
-                                  />
-                                </svg>
-                              </a>
-                              <EditModal
-                                title="AddItem"
-                                onClose={() => setEditModal(false)}
-                                ApiData={contest}
-                                show={editModal}
-                                id={id}
-                              ></EditModal>
-                            </button>
-                          </td>
-                          <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600 ">
-                            <button onClick={()=>deleteItems(idx)}
-                              style={{
-                                // backgroundColor: disablePost ? "#6B7AA1" : "",
-                                pointerEvents: disablePost ? "none" : "initial",
-                              }}
-                            >
-                              <a href="#">
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  className="h-6 w-6"
-                                  viewBox="0 0 20 20"
-                                  fill="#E83A14"
-                                >
-                                  <path
-                                    fillRule="evenodd"
-                                    d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                    clipRule="evenodd"
-                                  />
-                                </svg>
-                              </a>
-                            </button>
-                          </td>
-                          <td>
-                            <button
-                              onClick={openmodal}
-                              className="mr-3"
-                              disabled={disablePost}
-                            >
-                              <a>
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  className="h-6 w-6 text-indigo-600"
-                                  viewBox="0 0 20 20"
-                                  fill="currentColor"
-                                >
-                                  <path
-                                    fillRule="evenodd"
-                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"
-                                    clipRule="evenodd"
-                                  />
-                                </svg>
-                              </a>
-                            </button>
-                          </td>
-                        </tr>
-                      )
-                    }):null
-                    }
+                  {tableItemData && tableItemData?.length
+                    ? tableItemData.map((contest: any, idx: any) => {
+                        return (
+                          <tr key={idx}>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {idx + 1}
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {contest?.serviceType?.serviceTypeName}
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {contest?.itemDetails?.itemDetailsName}
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {contest?.itemId}
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {contest?.location?.locationName}
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {contest?.price}
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {contest?.Status}
+                            </td>
+                            <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
+                              <button
+                                onClick={editmodal}
+                                style={{
+                                  pointerEvents: disablePost
+                                    ? "none"
+                                    : "initial",
+                                }}
+                              >
+                                <a href="#">
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-6 w-6 text-green-500"
+                                    viewBox="0 0 20 20"
+                                    fill="currentColor"
+                                  >
+                                    <path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172V13h2.828l7.586-7.586a2 2 0 000-2.828z" />
+                                    <path
+                                      fillRule="evenodd"
+                                      d="M2 6a2 2 0 012-2h4a1 1 0 010 2H4v10h10v-4a1 1 0 112 0v4a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"
+                                      clipRule="evenodd"
+                                    />
+                                  </svg>
+                                </a>
+                                <EditModal
+                                  title="AddItem"
+                                  onClose={() => setEditModal(false)}
+                                  ApiData={contest}
+                                  show={editModal}
+                                  id={id}
+                                ></EditModal>
+                              </button>
+                            </td>
+                            <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600 ">
+                              <button
+                                onClick={() => deleteItems(contest?.itemId)}
+                                style={{
+                                  // backgroundColor: disablePost ? "#6B7AA1" : "",
+                                  pointerEvents: disablePost
+                                    ? "none"
+                                    : "initial",
+                                }}
+                              >
+                                <a href="#">
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-6 w-6"
+                                    viewBox="0 0 20 20"
+                                    fill="#E83A14"
+                                  >
+                                    <path
+                                      fillRule="evenodd"
+                                      d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                      clipRule="evenodd"
+                                    />
+                                  </svg>
+                                </a>
+                              </button>
+                            </td>
+                            <td>
+                              <button
+                                onClick={openmodal}
+                                className="mr-3"
+                                disabled={disablePost}
+                              >
+                                <a>
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-6 w-6 text-indigo-600"
+                                    viewBox="0 0 20 20"
+                                    fill="currentColor"
+                                  >
+                                    <path
+                                      fillRule="evenodd"
+                                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"
+                                      clipRule="evenodd"
+                                    />
+                                  </svg>
+                                </a>
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    : null}
                 </tbody>
               </table>
             </div>
@@ -240,7 +254,11 @@ const ItemsList = ({ disablePost, tableItemData }: any) => {
               onClose={() => setShowModal(false)}
               show={showModal}
             >
-              <Filter tableItemData={tableItemData} />
+              <Filter
+                setItemPrice={setItemPrice}
+                tableItemData={tableItemData}
+                setTableItemData={setTableItemData}
+              />
             </Modal>
           </div>
         </div>
