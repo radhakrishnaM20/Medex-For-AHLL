@@ -47,8 +47,8 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
         );
       });
       apiDataPtientDetais.map((patientDetails: any, idx: any) => {
-        console.log(`${patientDetails.patientName}`);
-        console.log(`${patientDetails.mobileNo}`);
+        // console.log(`${patientDetails.patientName}`);
+        // console.log(`${patientDetails.mobileNo}`);
         setPatientDetails(patientDetails);
       });
 
@@ -57,7 +57,7 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
           return accumulator + item.price;
         }, 0)
       );
-      console.log(`itemPrice:${itemPrice}`);
+      // console.log(`itemPrice:${itemPrice}`);
       // const itemPrice = apiDataItemList.map((item: any) => {
       //   console.log(`item:${item.price}`);
       //   //return item.price;
@@ -154,10 +154,10 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
     couponDetails: "0",
     patientDetails: [
       {
-        patientName: apiData?.patientDetails?.patientName,
-        mobileNo: apiData?.patientDetails?.mobileNo,
-        emailId: apiData?.patientDetails?.emailId,
-        address: apiData?.patientDetails?.address,
+        patientName: patientDetails?.patientName,
+        mobileNo: patientDetails?.mobileNo,
+        emailId: patientDetails?.emailId,
+        address: patientDetails?.address,
       },
     ],
     status: getStatus,
@@ -173,10 +173,11 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
   //   "patient name in schem "
   // );
   console.log(
-    apiData?.patientDetails &&
-      apiData?.patientDeatils?.length &&
-      apiData?.patientDetails[0]?.mobileNo,
-    apiData?.patientDetails[0],
+    // apiData?.patientDetails &&
+    //   apiData?.patientDeatils?.length &&
+    //   apiData?.patientDetails[0]?.mobileNo,
+    // apiData?.patientDetails[0],
+    patientDetails?.patientName,
     "patient name in schema"
   );
   const updateHandler = () => {

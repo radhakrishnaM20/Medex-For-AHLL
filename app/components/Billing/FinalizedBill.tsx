@@ -22,8 +22,8 @@ function FinalizedBill() {
 
         .then((response) => {
           const responseData = JSON.parse(JSON.stringify(response.data));
-          console.log(responseData);
-          console.log(responseData.ahllOrder);
+          // console.log(responseData, "res data in finalized");
+          console.log(responseData.ahllOrder, "data in finalized");
           // const ahllOrdersData = responseData.data.ahllOrder;
           setGettingData(responseData.ahllOrder);
         });
@@ -147,7 +147,7 @@ function FinalizedBill() {
                           </td>
 
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
-                            {contest?.patientDetails?.patientName}
+                            {contest?.patientDetails[0]?.patientName}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
                             {contest?.patientDetails[0]?.mobileNo}
