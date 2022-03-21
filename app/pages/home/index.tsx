@@ -1,63 +1,10 @@
-import { CursorClickIcon, UsersIcon } from '@heroicons/react/outline';
-import type { NextPage } from 'next'
-import Head from 'next/head'
-import Image from 'next/image'
+import {UsersIcon } from '@heroicons/react/outline';
+import type { NextPage } from 'next';
 import { useAppSelector } from '../../redux/hooks';
 import styles from '../../styles/Home.module.css';
-import Carousel from "react-multi-carousel";
-import "react-multi-carousel/lib/styles.css";
-import Bookappointment from '../registration/Bookappointment';
-import Pharmacy from '../registration/Pharmacy';
-import Healthpackages from '../registration/Healthpackages';
-import Radiology from '../registration/Radiology';
-import Pathology from '../registration/Pathology';
+
 const Home: NextPage = () => {
 const userInHomeComponent = useAppSelector(state => state.loggedInUserInfo)
-
-var divs = ["Menu1", "Menu2", "Menu3", "Menu4", "Menu5"];
-var visibleDivId: string | null = null;
-function toggleVisibility(divId: string | null) {
-  if(visibleDivId === divId) {
-    //visibleDivId = null;
-  } else {
-    visibleDivId = divId;
-  }
-  hideNonVisibleDivs();
-}
-function hideNonVisibleDivs() {
-  let i, divId, div:any;
-  for(i = 0; i < divs.length; i++) {
-    divId = divs[i];
-    div = document.getElementById(divId);
-    if(visibleDivId === divId) {
-      div.style.display = "block";
-    } else {
-      div.style.display = "none";  
-     
-    }
-  }
-}
-
-
-const responsive = {
-superLargeDesktop: {
-// the naming can be any, depends on you.
-breakpoint: { max: 4000, min: 3000 },
-items: 5
-},
-desktop: {
-breakpoint: { max: 3000, min: 1024 },
-items: 4
-},
-tablet: {
-breakpoint: { max: 1024, min: 464 },
-items: 2
-},
-mobile: {
-breakpoint: { max: 464, min: 0 },
-items: 1
-}
-};
 return (
 <div className={styles.container}>
    <h1 className="text-lg font-medium text-gray-900 mb-5 mt-6">
@@ -154,60 +101,6 @@ return (
          </dd>
       </div>
    </dl>
-
-
-
-
-   <div style={{ position: "relative" }}>
-   <Carousel responsive={responsive} autoPlay={false} className="shadow">
-      <div className='flex justify-center py-8 bg-indigo-200 bg-opacity-25'>
-        <a href="#" onClick={() => toggleVisibility('Menu1')}>
-         <div className="flex items-center text-sm font-medium text-gray-500">
-            <img src="images/appointment.png" className='w-9 h-9 mr-3' />
-            <h4 className='text-xl'>Book Appointment</h4>
-         </div>
-         </a>
-      </div>
-      <div className='flex justify-center py-8 bg-indigo-200 bg-opacity-25'>
-      <a href="#" onClick={() => toggleVisibility('Menu2')}>
-         <div className="flex items-center text-sm font-medium text-gray-500">
-            <img src="images/pharmacy.png" className='w-9 h-9 mr-3' />
-            <h4 className='text-xl'>Pharmacy</h4>
-         </div>
-         </a>
-      </div>
-      <div className='flex justify-center py-8 bg-indigo-200 bg-opacity-25'>
-      <a href="#" onClick={() => toggleVisibility('Menu3')}>
-         <div className="flex items-center text-sm font-medium text-gray-500">
-            <img src="images/pathology.png" className='w-9 h-9 mr-3' />
-            <h4 className='text-xl'>Pathology</h4>
-         </div>
-         </a>
-      </div>
-      <div className='flex justify-center py-8 bg-indigo-200 bg-opacity-25'>
-      <a href="#" onClick={() => toggleVisibility('Menu4')}>
-         <div className="flex items-center text-sm font-medium text-gray-500">
-            <img src="images/ct-scan.png" className='w-9 h-9 mr-3' />
-            <h4 className='text-xl'> Radiology</h4>
-         </div>
-         </a>
-      </div>
-      <div className='flex justify-center py-8 bg-indigo-200 bg-opacity-25'>
-      <a href="#" onClick={() => toggleVisibility('Menu5')}>
-         <div className="flex items-center text-sm font-medium text-gray-500">
-            <img src="images/packages.png" className='w-9 h-9 mr-3' />
-            <h4 className='text-xl'> Packages</h4>
-         </div>
-         </a>
-      </div>
-   </Carousel>
-</div>
-
-  <div id="Menu1"><Bookappointment/></div>
-  <div id="Menu2"><Pharmacy/></div>
-  <div id="Menu3"><Pathology/></div>
-  <div id="Menu4"><Radiology/></div> 
-  <div id="Menu5"><Healthpackages/></div>
 
 </div>
 )

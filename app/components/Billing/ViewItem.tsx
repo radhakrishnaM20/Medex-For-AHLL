@@ -1,7 +1,7 @@
 import { useRouter } from "next/router";
 import React from "react";
 import { useState, useEffect } from "react";
-import ItemMaster from "./ItemMaster";
+import ItemMaster from "./itemMaster";
 function ViewItem() {
   const [disableStatus, setDisableStatus] = useState(false);
   const router = useRouter();

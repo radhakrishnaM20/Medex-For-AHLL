@@ -5,9 +5,15 @@ import React, { useState } from "react";
 import iamService from "../../services/iam.service";
 import OPOrdersInfo from "../../services/OPordersinfo.service";
 import regdata from "../../public/data/registration_masters.json";
+import { uuid } from "uuidv4";
+import blobservice from "../../services/blob.service";
+import { nanoid } from "nanoid";
+import moment from "moment";
+require("moment-precise-range-plugin");
 
 export default function OpRegistration() {
   //console.log(data.patregMasterData.Titles);
+
   const router = useRouter();
   const [PTitle, SetPTitle] = useState("");
   const [FName, SetFname] = useState("");
@@ -15,8 +21,8 @@ export default function OpRegistration() {
   const [LName, SetLname] = useState("");
   const [Mnumber, SetMnumber] = useState("");
   const [Altnumber, SetAltnumber] = useState("");
-  const [Dob, SetDob] = useState("");
-  const [Age, SetAge] = useState("");
+  const [Dob, SetDob] = useState<any>("");
+  const [Age, SetAge] = useState<any>("");
   const [Months, SetMonths] = useState("");
   const [Gender, SetGender] = useState("");
   // kin states
@@ -34,18 +40,72 @@ export default function OpRegistration() {
   const [Bloodgroup, SetBloodgroup] = useState("");
   const [Mstatus, SetMstatus] = useState("");
   const [Religion, SetReligion] = useState("");
-  const [Docattach, SetDocattach] = useState("");
+  const [fileList, setFileList] = useState<any>("");
   const [Membershiptype, SetMembershiptype] = useState("");
   const [Lang, SetLang] = useState("");
   const [Emailid, SetEmailid] = useState("");
+  const [changesrc, setSrc] = useState("");
+  const [isFilePicked, setIsSelected] = useState<any>("false");
   let orderdate = Math.round(new Date().getTime() / 1000).toString();
-  //  console.log(today);
-  //console.log(Math.round(new Date().getTime() / 1000).toString());
+
+  //calculating  Age Based on selected Date
+  const calculateAge = async (dob: any) => {
+    var today = new Date();
+    var birthDate = new Date(dob);
+    //alert("today:" + today);
+    //alert("gtime:" + today.getTime());
+    //alert("gmattime:" + Math.floor(today.getTime()));
+
+    SetDob(birthDate);
+    var Y = "Years";
+    var M = "Months";
+    var D = "Day's";
+    var ddiff = Math.floor(today.getFullYear() - birthDate.getFullYear());
+    var diff = Math.floor(today.getTime() - birthDate.getTime());
+    //alert(diff);
+    var day = 1000 * 60 * 60 * 24;
+    //alert(day);
+
+    var days = Math.floor(diff / day);
+    var months = Math.floor(days / 31);
+    var years = Math.floor(months / 12);
+    //alert("years:" + years);
+    //alert("months:" + months);
+    //alert("days:" + days);
+    if (years > 0) {
+      //alert("ok1");
+      SetAge(ddiff);
+      SetMonths(Y);
+    } else if (months > 0 && months < 12) {
+      //alert("ok2");
+      SetAge(months);
+      SetMonths(M);
+    } else {
+      //alert("ok3");
+      SetAge(days);
+      SetMonths(D);
+    }
+  };
+
   //Cancel Button Function
   const cancelClick = async () => {
     router.push("/");
   };
-  //End task
+
+  //Convert Date into epoch
+  const pdob = new Date(Dob).valueOf() / 1000;
+  console.log("dob:" + pdob);
+  console.log("dob1:" + Dob);
+
+  //Document Upload Handle Change Function
+  const handleChangeFiles = (event: any) => {
+    setFileList(event.target.files);
+    alert(event.target.files[0].name);
+    alert(event.target.files[1].name);
+
+    setIsSelected(true);
+  };
+
   //saveRegistration Function
   const saveRegistration = async () => {
     let object = {
@@ -57,11 +117,11 @@ export default function OpRegistration() {
         email: Emailid,
         mobileNumber: Mnumber,
         alternativeMobileNumber: Altnumber,
-        age: Age,
+        age: Age + " " + "Years",
         zipcode: Pincode,
         city: City,
         title: PTitle,
-        dobInEpoch: Dob,
+        dobInEpoch: pdob,
         gender: Gender,
         dp: "ii",
         centerId: "10",
@@ -70,6 +130,7 @@ export default function OpRegistration() {
           relativeName: Kinname,
           mothersMaidenName: "N/A",
           religion: Religion,
+          maritalStatus: Mstatus,
         },
         identificationDetails: {
           aadharNumber: "N/A",
@@ -81,6 +142,7 @@ export default function OpRegistration() {
         permanentAddress: {
           address: Address,
           address1: Area,
+          state: State,
           pincode: Pincode,
           nationality: "N/A",
           country: Country,
@@ -88,6 +150,7 @@ export default function OpRegistration() {
         temporaryAddress: {
           address: Address,
           address1: Area,
+          state: State,
           pincode: Pincode,
           nationality: "N/A",
           country: Country,
@@ -103,37 +166,76 @@ export default function OpRegistration() {
         capturePicture: "No",
       },
     };
+
+    // upload multiple Documents
+
+    //formData.append("uuid", uuid());
+    alert(fileList.length);
+
+    for (let i = 0; i < fileList.length; i++) {
+      var formData = new FormData();
+      formData.append("file", fileList[i]);
+      const photoid = nanoid();
+      const data = {
+        photoid: photoid,
+        thumbnailWidth: 65,
+        thumbnailHeight: 65,
+        file: formData,
+      };
+      // alert(JSON.stringify(data));
+      const imguploadresult = await blobservice.uploadBlob(data);
+      const result1 = JSON.parse(JSON.stringify(imguploadresult));
+      //console.log("imgresult:" + result1);
+      setSrc(result1.data.data.blobUrl);
+      alert(result1.data.data.blobUrl + i);
+      //alert(result1.data.data.thumbnailUrl + i);
+    }
+    // upload multiple  Documents End
+
     const res = await iamService.addUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
+
     //now performing the collection of OP Registration Fee
     let billingObject = {
       patientId: result.user.appUserId,
-      itemList: {
-        itemType: "OP Registration Fee",
-        itemTotalPrice: "500",
-        isPaymentRequired: "true",
-        isRemoved: "false",
-        itemDetails: {
-          itemId: "1",
-          itemName: "OP Registration",
-          visitId: "",
-          itemQty: "0",
-          itemPrice: "500",
+      itemList: [
+        {
+          itemId: "29671ec7-fbc3-4124-82c3-baf8c90dfd18",
+          serviceType: {
+            serviceTypeId: "1",
+            serviceTypeName: "consultation",
+          },
+          itemDetails: {
+            itemDetailsId: 100,
+            itemDetailsName: "OP Registration",
+            itemDetailsSpecification: "General Physician",
+          },
+          location: {
+            locationId: "12",
+            locationName: "KpHb Colony",
+          },
+          price: 650,
+          quantity: 0,
+          isPaymentRequired: "true",
+          isRemoved: "false",
           others: "",
         },
-      },
-      orderPrice: "500",
+      ],
+      orderTotalPrice: "650",
       orderDate: orderdate,
       discountAmount: "0",
       couponDetails: "0",
-      patientDetails: {
-        patientName: PTitle + "." + FName + " " + MName + " " + LName,
-        mobileNo: Mnumber,
-        emailId: Emailid,
-        address: Address + ", " + Area + ", " + Country,
-      },
+      patientDetails: [
+        {
+          patientName: "RK",
+          mobileNo: Mnumber,
+          emailId: Emailid,
+          address: Address + ", " + Area + ", " + Country,
+        },
+      ],
       status: "Open",
     };
+
     //calling registration fee collection method
     const billingres = await OPOrdersInfo.OPRegistrationFee(billingObject);
     // console.log(billingres);
@@ -150,11 +252,12 @@ export default function OpRegistration() {
     //now redirecting the new order(visit) page
     router.push("/registration/PatientNewvisit");
   };
-  //End max-w-5xl
+  // Save Registartion Function End
+
   return (
     <>
       <div className="bg-gray-100">
-        <div className="mx-auto py-12 sm:px-6 lg:px-8">
+        <div className="mx-auto py-6 sm:px-6 lg:px-8">
           <div className="mx-auto">
             <form action="#" method="POST">
               <div className="max-full mx-auto">
@@ -178,7 +281,6 @@ export default function OpRegistration() {
                           id="title"
                           name="title"
                           autoComplete="title"
-                          //value={Gender}
                           onChange={(e) => SetPTitle(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -202,7 +304,6 @@ export default function OpRegistration() {
                           type="text"
                           name="fullname"
                           id="fullname"
-                          // value={FName}
                           autoComplete="address-level1"
                           onChange={(e) => SetFname(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
@@ -220,7 +321,6 @@ export default function OpRegistration() {
                           type="text"
                           name="mname"
                           id="mname"
-                          // value={FName}
                           autoComplete="address-level2"
                           onChange={(e) => SetMname(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
@@ -238,7 +338,6 @@ export default function OpRegistration() {
                           type="text"
                           name="lname"
                           id="lname"
-                          // value={FName}
                           autoComplete="address-level3"
                           onChange={(e) => SetLname(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
@@ -259,8 +358,7 @@ export default function OpRegistration() {
                           name="dob"
                           id="dob"
                           autoComplete="Dob"
-                          //value={Dob}
-                          onChange={(e) => SetDob(e.target.value)}
+                          onChange={(e) => calculateAge(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
                         />
@@ -278,24 +376,23 @@ export default function OpRegistration() {
                             name="age"
                             id="age"
                             autoComplete="Age"
+                            defaultValue={Age}
                             className="block w-full border pl-3 border-gray-300 bg-white rounded-md shadow-sm py-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             placeholder="Enter Age"
                             onChange={(e) => SetAge(e.target.value)}
                           />
                           <div className="absolute inset-y-0 right-0 flex items-center">
-                            <label htmlFor="months" className="sr-only">
-                              Months
-                            </label>
                             <select
                               id="months"
                               name="months"
                               autoComplete="months"
+                              value={Months}
                               onChange={(e) => SetMonths(e.target.value)}
                               className="focus:ring-indigo-500 focus:border-indigo-500 h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             >
-                              <option>Years</option>
-                              <option>Months</option>
-                              <option>Day's</option>
+                              <option value="Years">Years</option>
+                              <option value="Months">Months</option>
+                              <option value="Day's">Day's</option>
                             </select>
                           </div>
                         </div>
@@ -311,7 +408,6 @@ export default function OpRegistration() {
                           id="gender"
                           name="gender"
                           autoComplete="Gender"
-                          //value={Gender}
                           onChange={(e) => SetGender(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -338,7 +434,6 @@ export default function OpRegistration() {
                           name=" mobilenumber"
                           id="mobilenumber"
                           autoComplete="Mobile Number"
-                          //value={Mnumber}
                           onChange={(e) => SetMnumber(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -356,7 +451,6 @@ export default function OpRegistration() {
                           name="alternatenumber"
                           id="alternatenumber"
                           autoComplete="Alternate Number"
-                          //value={Altnumber}
                           onChange={(e) => SetAltnumber(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -379,7 +473,6 @@ export default function OpRegistration() {
                           name="kinname"
                           id="kinname"
                           autoComplete="Next of Kin - Name"
-                          //value={Kinname}
                           onChange={(e) => SetKinname(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -397,7 +490,6 @@ export default function OpRegistration() {
                           name="kinrelation"
                           id="kinrelation"
                           autoComplete="Next of Kin - Relation"
-                          // value={Kinrelation}
                           onChange={(e) => SetKinrelation(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -417,7 +509,6 @@ export default function OpRegistration() {
                           id="kinaddress"
                           onChange={(e) => SetKinadd(e.target.value)}
                           autoComplete="Next of Kin - Address"
-                          //value={Kinadd}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
                         ></textarea>
@@ -436,7 +527,6 @@ export default function OpRegistration() {
                           name="kinphonenumber"
                           id="kinphonenumber"
                           autoComplete="Next of Kin - Phone Number"
-                          //value={Kinpno}
                           onChange={(e) => SetKinpno(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -459,7 +549,6 @@ export default function OpRegistration() {
                           name="location"
                           onChange={(e) => SetAddress(e.target.value)}
                           autoComplete="Location"
-                          //value={Address}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
                         ></textarea>
@@ -477,7 +566,6 @@ export default function OpRegistration() {
                           id="area"
                           name="area"
                           autoComplete="Area"
-                          /// value={Area}
                           onChange={(e) => SetArea(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -496,7 +584,6 @@ export default function OpRegistration() {
                           id="city"
                           name="city"
                           autoComplete="City"
-                          //value={City}
                           onChange={(e) => SetCity(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -517,7 +604,6 @@ export default function OpRegistration() {
                           id="state"
                           name="state"
                           autoComplete="State"
-                          //value={State}
                           onChange={(e) => SetState(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -538,7 +624,6 @@ export default function OpRegistration() {
                           id="country"
                           name="country"
                           autoComplete="Country"
-                          //value={Country}
                           onChange={(e) => SetCountry(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -561,7 +646,6 @@ export default function OpRegistration() {
                           name="pincode"
                           id="pincode"
                           autoComplete="Pincode"
-                          //value={Emailid}
                           onChange={(e) => SetPincode(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -579,7 +663,6 @@ export default function OpRegistration() {
                           name="bloodgroup"
                           id="bloodgroup"
                           autoComplete="Blood Group"
-                          //value={Bloodgroup}
                           onChange={(e) => SetBloodgroup(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -603,7 +686,6 @@ export default function OpRegistration() {
                           id="maritalstatus"
                           name="maritalstatus"
                           autoComplete="Marital Status"
-                          //value={Mstatus}
                           onChange={(e) => SetMstatus(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -654,10 +736,10 @@ export default function OpRegistration() {
                         <input
                           type="file"
                           name="docattach"
+                          multiple
                           id="docattach"
                           autoComplete="docattach"
-                          // value={Rfecility}
-                          onChange={(e) => SetDocattach(e.target.value)}
+                          onChange={handleChangeFiles}
                           className="mt-1"
                         />
                       </div>
@@ -672,7 +754,6 @@ export default function OpRegistration() {
                           id="identificationtype"
                           name="identificationtype"
                           autoComplete="Identification Type"
-                          //value={Identtype}
                           onChange={(e) => SetMembershiptype(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -701,7 +782,6 @@ export default function OpRegistration() {
                           id="planguage"
                           name="planguage"
                           autoComplete="Preferred Language"
-                          // value={Lang}
                           onChange={(e) => SetLang(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -726,7 +806,6 @@ export default function OpRegistration() {
                           name="emailaddress"
                           id="emailaddress"
                           autoComplete="email-address"
-                          //value={Emailid}
                           onChange={(e) => SetEmailid(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -740,14 +819,14 @@ export default function OpRegistration() {
                     <button
                       type="button"
                       onClick={cancelClick}
-                      className="bg-indigo-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 mr-2 shadow-lg shadow-indigo-500/50"
+                      className="inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:col-start-1 sm:text-sm mr-2"
                     >
                       Cancel
                     </button>
                     <button
                       onClick={saveRegistration}
                       type="button"
-                      className="bg-indigo-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500  shadow-lg shadow-indigo-500/50"
+                      className="bg-cyan-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500  shadow-lg shadow-cyan-500/50"
                     >
                       Save
                     </button>

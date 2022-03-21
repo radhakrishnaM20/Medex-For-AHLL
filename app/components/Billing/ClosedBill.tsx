@@ -31,6 +31,23 @@ function ClosedBill() {
       console.log(error.message);
     }
   };
+  const mapOrderDate = (orderDate: any) => {
+    console.log(`orderDate:${orderDate}`);
+    let ts: any = orderDate;
+
+    let ts_ms = ts * 1000;
+
+    let date_ob = new Date(ts_ms);
+
+    let year = date_ob.getFullYear();
+
+    let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
+
+    let date = ("0" + date_ob.getDate()).slice(-2);
+
+    let dateg = year + "-" + month + "-" + date;
+    return dateg;
+  };
   useEffect(() => {
     getData();
   }, [setGettingData]);
@@ -38,7 +55,7 @@ function ClosedBill() {
   const indexOfFirstPost = indexOfLastPost - postPerPage;
   const currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
-
+  console.log(currentPost, "api data in closed");
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
@@ -73,6 +90,18 @@ function ClosedBill() {
                       scope="col"
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
+                      Patient Name
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Mobile No.
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
                       OrderPrice
                     </th>
                     <th
@@ -92,12 +121,12 @@ function ClosedBill() {
                       colSpan={2}
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
-                      <Link href="../billing/AllComponentViewPage">
+                      {/* <Link href="../billing/AllComponentViewPage">
                         <a className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
                           {" "}
                           Add Item{" "}
                         </a>
-                      </Link>
+                      </Link> */}
                     </th>
                   </tr>
                 </thead>
@@ -112,10 +141,17 @@ function ClosedBill() {
                             {contest?.orderId}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderDate}
+                            {mapOrderDate(contest?.orderDate)}
+                          </td>
+
+                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                            {contest?.patientDetails[0]?.patientName}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                            {contest?.patientDetails[0]?.mobileNo}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderPrice}
+                            {contest?.orderTotalPrice}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                             {contest?.discountAmount}
@@ -136,7 +172,7 @@ function ClosedBill() {
                               href="#"
                               className="text-indigo-600 hover:text-indigo-900"
                             >
-                              Edit
+                              ReOpen
                             </a>
                           </td>
                           <td

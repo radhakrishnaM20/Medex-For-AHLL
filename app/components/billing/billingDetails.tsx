@@ -37,6 +37,8 @@ const BillingDetails = ({
 
   const current = new Date();
 
+  console.log(ApiData.status, "status in all components");
+
   let currentDate1 = ("0" + current.getDate()).slice(-2);
   let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
   const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
@@ -164,7 +166,11 @@ const BillingDetails = ({
                     // placeholder={ApiData.status}
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
-                    <option>{ApiData.status}</option>
+                    {/* <option>{ApiData.status}</option> */}
+                    <option hidden>
+                      {ApiData?.status}
+                      {/* choose one */}
+                    </option>
                     <option>open</option>
                     <option>closed</option>
                     <option>finalized</option>

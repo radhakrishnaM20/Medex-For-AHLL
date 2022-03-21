@@ -39,7 +39,7 @@ const BillTotal = ({
             <div className="col-span-3 sm:col-span-6 lg:col-span-8">
               <form action="/action_page.php">
                 <div className="flex pt-4 items-center ">
-                  <select
+                  {/* <select
                     disabled={disablePost}
                     id="country"
                     name="country"
@@ -49,8 +49,8 @@ const BillTotal = ({
                     <option>United States</option>
                     <option>Canada</option>
                     <option>Mexico</option>
-                  </select>
-                  <select
+                  </select> */}
+                  {/* <select
                     disabled={disablePost}
                     id="country"
                     name="country"
@@ -60,7 +60,7 @@ const BillTotal = ({
                     <option>United States</option>
                     <option>Canada</option>
                     <option>Mexico</option>
-                  </select>
+                  </select> */}
                   <button
                     disabled={disablePost}
                     style={{

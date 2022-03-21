@@ -24,7 +24,7 @@ import { storeLoggedInUserInfo } from "../redux/slices/loggedInUser";
 import iamService from "../services/iam.service";
 
 const navigation = [
-  { name: "Home", href: "../home", icon: HomeIcon, current: true },
+  { name: "Home", href: "/home", icon: HomeIcon, current: true },
   {
     name: "Registration",
     href: "/registration",
@@ -444,7 +444,7 @@ export default function MedeXAppShell({ children }: any) {
                   !item.children ? (
                     <div key={item.name}>
                       <a
-                        href={item.href}
+                        href="#"
                         className={classNames(
                           item.current
                             ? "bg-gray-100 text-gray-900"
