@@ -79,10 +79,11 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
       console.log(error.message);
     }
   };
+  console.log(apiData, "api data in all components");
   useEffect(() => {
     getData();
   }, []);
-  console.log(getStatus, "status on on change in parent ////////");
+  // console.log(getStatus, "status on on change in parent ////////");
 
   // const schema = {
   //   patientId: "1c7a83ad-e032-42c2-8231-bd3c611f5fd8",
