@@ -23,7 +23,7 @@ class DOCTOR {
         return axios({
             method: HTTP_METHODS.GET,
             url: `${this.doctorConfig.url}/${this.doctorConfig.path.searchdoc.searchdocName}`,
-            data : data     
+            params : data     
         }
       
         );

@@ -212,7 +212,7 @@ export default function PatientNewvisit({ color }: any) {
       let docobj= {
          "serviceId":"1",
          "LocationId":"12",
-         "itemDetailsName":"MRK"
+         "itemDetailsName":"e.target.value"
          };
       const searchResult = await doctorsearch.searchdocName(docobj);  
       console.log(searchResult) ;                 
@@ -229,8 +229,9 @@ export default function PatientNewvisit({ color }: any) {
        // alert(tabName);
        if(tabName=="Menu1" || tabName=="0")  //Doctors JSON data
        {
-         doctorsdata.DoctorsInfo.map((item: any, idx: any) => (
-        pathtestnames.push(item.Doctorname + "|" + item.Specialization + "|" +docapp_create+ "|"+ item.Consultationfee)          
+        
+         Searchdoctors.map((item: any, idx: any) => ( 
+        pathtestnames.push(item.itemDetails.itemDetailsName + "|" + item.itemDetails.itemDetailsSpecification + "|" +docapp_create+ "|"+ item.price)          
       ))             
     }
          if(tabName=="Menu3") //Pathology JSON data
