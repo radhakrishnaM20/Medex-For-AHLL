@@ -16,13 +16,16 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
   // const { orderId } = router.query;
   // console.log(orderId, " order ID");
   const [apiData, setApiData] = useState<any>([]);
-  const [tableItemData, setTableItemData] = useState(null);
+  const [tableItemData, setTableItemData] = useState([]);
   const [getStatus, setGetStatus] = useState();
   const [cancelReason, setCancelReason] = useState("");
   const [patientDetails, setPatientDetails] = useState();
   const [itemPrice, setItemPrice] = useState(-1);
   const [itemList, setItemList] = useState([]);
-  // console.log(tableItemData, "item data from filter");
+
+  const itemsDataList: any = [];
+
+  console.log(tableItemData, "item data from filter");
   const getData = async () => {
     try {
       console.log(`orderId:${orderId}`);
@@ -35,7 +38,13 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
       console.log(`GettingAxios:${GettingAxios.data.ahllOrder}`);
 
       let apiDataItemList = GettingAxios.data.ahllOrder.itemList;
-      console.log(`apiDataItemList:${apiDataItemList}`);
+      setTableItemData(apiDataItemList);
+      for (var i = 0; i < tableItemData.length; i++) {
+        itemsDataList.push(tableItemData[i]);
+      }
+      console.log(apiDataItemList, "Original API Parent Component==");
+      console.log(tableItemData, "Setting apiData in TableItemData==");
+      console.log(`apiDataItemList:${JSON.stringify(apiDataItemList)}`);
       let apiDataPtientDetais = GettingAxios.data.ahllOrder.patientDetails;
       console.log(`apiDataPtientDetais:${apiDataPtientDetais}`);
       setItemList(apiDataItemList);
@@ -51,7 +60,6 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
         // console.log(`${patientDetails.mobileNo}`);
         setPatientDetails(patientDetails);
       });
-
       setItemPrice(
         apiDataItemList.reduce(function (accumulator: any, item: any) {
           return accumulator + item.price;
@@ -83,7 +91,19 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
   useEffect(() => {
     getData();
   }, []);
-  // console.log(getStatus, "status on on change in parent ////////");
+  // useEffect(() => {
+  //   if (tableItemData) {
+  //     let tempTableItemData: any = tableItemData;
+  //     // let parseItemData = JSON.parse(tempTableItemData);
+  //     setItemPrice(
+  //       tableItemData.reduce(function (accumulator: any, item: any) {
+  //         return Number(accumulator) + Number(item.price);
+  //       }, 0)
+  //     );
+  //   }
+  //   console.log(tableItemData, "tableItemData in allcomponents");
+  // }, [tableItemData && tableItemData]);
+  console.log(getStatus, "status on on change in parent ////////");
 
   // const schema = {
   //   patientId: "1c7a83ad-e032-42c2-8231-bd3c611f5fd8",
@@ -222,7 +242,10 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
           tableItemData={tableItemData}
           setItemList={setItemList}
           itemList={itemList}
+          setItemPrice={setItemPrice}
         />
+
+        {/* ApiData={apiData} setTableItemData={setTableItemData} */}
       </div>
       <div className="mb-4">
         <BillTotal
