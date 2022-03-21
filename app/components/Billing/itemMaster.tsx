@@ -1,7 +1,7 @@
 import { Fragment, useState } from "react";
 import axios from "axios";
 import Router from "next/router";
-
+import conetnt from '../../services/content.service'
 
 
 const ItemMaster = ({ status }: any) => {
@@ -57,7 +57,7 @@ const ItemMaster = ({ status }: any) => {
   const onFormSubmit = async(e: any) => {
     e.preventDefault();
     try {
-      await axios.post('https://8d9f-183-82-1-143.ngrok.io/Item/ahll/createItem', itemSchema).then((res) => {
+      await conetnt.createItemData(itemSchema).then((res) => {
         console.log("Item Master Response ===> ", res);
         if(res.data.status === "Success" && res.data.message === "ok"){
           setItemStatus(true);

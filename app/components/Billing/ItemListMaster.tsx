@@ -3,19 +3,22 @@ import Link from "next/link";
 import axios from "axios";
 import Router from "next/router";
 import { useState, useEffect } from "react";
+import conetnt from '../../services/content.service'
+
 function ItemListMaster() {
   const [disablePost, setDisablePost] = useState(false);
   const [itemData, setItemData] = useState([]);
   const [filter, setFilter] = useState("");
   const getData = async () => {
     try {
-      const GettingAxios = await axios
-        .get("https://8d9f-183-82-1-143.ngrok.io/Item/ahll/getItem")
-        .then((response) => {
-          const responseData = JSON.parse(JSON.stringify(response.data));
-          console.log(responseData.ahllProduct);
-          setItemData(responseData.ahllProduct);
-        });
+      const GettingAxios = await conetnt.getItemsData()
+      console.log(GettingAxios.data.ahllItems);
+      setItemData(GettingAxios.data.ahllItems);
+        // .then((response) => {
+        //   const responseData = JSON.parse(JSON.stringify(response.data));
+          
+          
+        // });
     } catch (error: any) {
       console.log(error.message);
     }
@@ -74,12 +77,7 @@ function ItemListMaster() {
                     >
                       Price
                     </th>
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      Status
-                    </th>
+                    
 
                     <th
                       colSpan={2}
@@ -107,7 +105,7 @@ function ItemListMaster() {
                         {item?.itemDetails?.itemDetailsName}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.itemId}
+                        {item?.itemCode}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item?.location?.locationName}
@@ -115,9 +113,7 @@ function ItemListMaster() {
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item.price}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item.Status}
-                      </td>
+                      
                       <td
                         className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
                         onClick={() => {

@@ -3,7 +3,7 @@ import React from "react";
 import { useState, useEffect } from "react";
 import EditItemMaster from "./EditItemMaster";
 import axios from "axios";
-
+import itemMaster from '../../services/content.service'
 
 
 
@@ -23,13 +23,14 @@ function ViewItem() {
 
   const getData = async () => {
     try {
-      const GettingAxios = await axios
-        .get("https://8d9f-183-82-1-143.ngrok.io/Item/ahll/getItem")
-        .then((response) => {
-          const responseData = JSON.parse(JSON.stringify(response.data));
+      const GettingAxios = await itemMaster.getItemsData()
+      console.log(GettingAxios.data.ahllItems);
+      setItemData(GettingAxios.data.ahllItems);
+        // .then((response) => {
+        //   const responseData = JSON.parse(JSON.stringify(response.data));
           
-          setItemData(responseData.ahllProduct);
-        });
+          
+        // });
     } catch (error: any) {
       console.log(error.message);
     }
@@ -50,13 +51,13 @@ const compareId=itemData.map((item:any)=>{
       
 })
 
-console.log(itemsArray, "hemArray")
+// console.log(itemsArray, "hemArray")
 
 
 
   return (
     <div>
-      <EditItemMaster status={disableStatus} ItemId={ItemId} itemsArray={itemsArray}/>
+      <EditItemMaster status={disableStatus} itemsArray={itemsArray} ItemId={ItemId} />
     </div>
   );
 }
