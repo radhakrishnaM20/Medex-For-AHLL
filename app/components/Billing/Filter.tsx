@@ -1,38 +1,26 @@
 
 import axios from "axios";
 import { Fragment, useEffect, useState } from "react";
+import { useRouter } from 'next/router';
 
 const Filter = ({ tableItemData }: any) => {
 
+    const router = useRouter();
+    console.log(router.query ,"Query Object ");
+
+    
     const itemsDataList: any = [];
     const [itemResults, setItemResults] = useState("");
     const [data, setData] = useState([]);
     const [booking, setBooking] = useState('');
     const [filterData, setFilterData] = useState("");
     const [packageBooking, setPackageBooking] = useState(false);
-    // const [tableItemDatas, setItableItemData] = useState(tableItemData);
-    // for(var i=0;i<tableItemData.length;i++){
-    //     itemsDataList.push(tableItemData[i]);
-    // }
     let bookingArray: any = ["consultation", "tests", "package"];
-    // console.log(`filtertableItemDatas:${JSON.stringify(tableItemData)}`);
     const searchItems = async () => {
         const searchResult: any = await axios.get(`https://8d9f-183-82-1-143.ngrok.io/Item/ahll/getItem`);
         setData(searchResult.data.ahllProduct);
         console.log("ItemResults ===>", searchResult.data.ahllProduct);
     }
-
-    // const getData = (e: any) => {
-    //     const val = e.target.value;
-
-    //     console.log(data, "Api data ===");
-    //     if (val === "packagebooking") {
-    //         setPackageBooking(true);
-    //     }
-    // }
-    // console.log(filterData ,"main Data")
-    // console.log(filterData ,"ada");
-
 
     function callFilter(){
         searchItems();
@@ -52,7 +40,6 @@ const Filter = ({ tableItemData }: any) => {
         }
 
         tableItemData.push(newItem);
-        // console.log(`updated:${JSON.stringify(tableItemData)}`)
         return tableItemData;
     }
     return (

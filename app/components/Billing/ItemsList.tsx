@@ -121,17 +121,12 @@ const ItemsList = ({
                     >
                       PRICE
                     </th>
-                    {/* <th
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      Rate
-                    </th> */}
+                    
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      STATUS
+                      QUANTITY
                     </th>
 
                     <th
@@ -171,17 +166,26 @@ const ItemsList = ({
                         {item?.price}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.Status}
+                      <button
+        type="button"
+        className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+      >
+        -
+      </button>
+                        {item?.quantity}
+                        <button
+        type="button"
+        className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+      >
+        +
+      </button>
                       </td>
-                      <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
+                      {/* <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                         <button
                           onClick={editmodal}
-                          // to="#"
 
-                          // to="#"
                           style={{
-                            // backgroundColor: disablePost ? "#6B7AA1" : "",
-                            pointerEvents: disablePost ? "none" : "initial",
+                            // pointerEvents: disablePost ? "none" : "initial",
                           }}
                         >
                           <a href="#">
@@ -207,7 +211,7 @@ const ItemsList = ({
                             id={id}
                           ></EditModal>
                         </button>
-                      </td>
+                      </td> */}
                       <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600 ">
                         <button
                           style={{
