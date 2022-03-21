@@ -121,13 +121,13 @@ export default function SearchPatient() {
                   Advanced Search
                 </button>
 
-                <button
+                {/* <button
                   onClick={addnewpatient}
                   type="submit"
                   className="ml-4 flex-shrink-0 px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-cyan-600 hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500"
                 >
                   Add New patient
-                </button>
+                </button> */}
               </div>
             </div>
            

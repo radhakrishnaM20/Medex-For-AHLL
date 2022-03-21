@@ -247,15 +247,15 @@ export default function OpRegistration() {
 
   return (
     <>
-      <div className="bg-gray-100">
-        <div className="mx-auto py-6 sm:px-6 lg:px-8">
+      <div className="bg-white">
+        <div className="mx-auto py-6">
           <div className="mx-auto">
             <form action="#" method="POST">
               <div className="max-full mx-auto">
-                <h3 className="text-lg leading-6 font-medium text-gray-900 mb-3">
+                <h3 className="text-lg leading-6 font-medium text-gray-900 mb-3 sm:px-6">
                   Pre Registration
                 </h3>
-                <div className="bg-white shadow overflow-hidden sm:rounded-lg">
+                <div className="bg-white  overflow-hidden sm:rounded-lg">
                   <div className="px-4 py-5 sm:px-6">
                     <h5 className="leading-6 font-medium text-gray-900 mb-3">
                       Basic Information
