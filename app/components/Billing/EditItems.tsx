@@ -1,19 +1,11 @@
 import { Fragment, useEffect, useState } from "react";
-import { useForm } from 'react-hook-form';
+import  {useForm}  from 'react-hook-form';
 // import { useRef } from "react";
 // import { yupResolver } from '@hookform/resolvers/yup';
 // import * as yup from 'yup';
 import axios from "axios";
 
 const EditItems = ({ ApiData }: any) => {
-
-    const { register, handleSubmit, formState: { errors, isDirty, isValid } } = useForm({
-        defaultValues : ApiData
-    });
-
-    //=============Main Console Data ==============//
-    console.log(`Edit Items Form main Data ===` , ApiData);
-    //=============Main Console Data ==============//
 
 
 
@@ -26,6 +18,16 @@ const EditItems = ({ ApiData }: any) => {
     const [itemDetailsId, setItemDetailsId] = useState('');
     const [allProduct , setAllProduct] = useState(ApiData);
 
+    const { register, handleSubmit, formState: { errors, isDirty, isValid } } = useForm({
+        defaultValues : ApiData
+    });
+
+    console.log(serviceName,"Seroce Name") 
+    //=============Main Console Data ==============//
+    console.log(`Edit Items Form main Data ===` , ApiData);
+    //=============Main Console Data ==============//
+
+
    
     useEffect(()=>{
         setServiceName(ApiData?.serviceType?.serviceTypeName);
@@ -34,6 +36,7 @@ const EditItems = ({ ApiData }: any) => {
         setLocation(ApiData?.location?.locationName);
         setPrice(ApiData?.price);
     });
+
     const apiSchema = {
         patientId: "1c7a83ad-e032-42c2-8231-bd3c611f5fd8",
         itemList: [
@@ -163,6 +166,7 @@ const EditItems = ({ ApiData }: any) => {
                                         >
 
                                             <option value="OP Registration">OP Registration</option>                                           
+                                            <option value="Dr.gopi">Dr.gopi</option>                                           
                                              <option value="Doctor1">Dr.Play Doctor1</option>
                                             <option value="Doctor2">Dr.Play Doctor2</option>
                                             <option value="Doctor3">Dr.Play Doctor2</option>

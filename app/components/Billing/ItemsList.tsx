@@ -15,36 +15,17 @@ const ItemsList = ({
   const [editModal, setEditModal] = useState(false);
   const [id, setId] = useState([]);
   const [open, setOpen] = useState(false);
+  const [qValue, setQvalue] = useState(1);
+  const [qty, setQty] = useState(0);
+  const [qtyminus, setQtyminus] = useState(0);
 
-  //console.log(ApiData,"Api Data Fteching from API ==");ApiData, setTableItemData ,
-  console.log(`tableItemData:${tableItemData}`);
 
-  // useEffect(() => {
-  //  // fetchItemList();
-  //  let tempList:any = [];
-  //   if(ApiData?.itemList && ApiData?.itemList.length && ApiData?.itemList){
-  //     tempList = [...itemList]
-
-  //     if(tableItemData && tableItemData){
-
-  //       tempList.push(tableItemData)
-  //     }
-  //   }
-
-  //    setItemList(tempList)
-  //  console.log(ApiData?.itemList, "apiData", itemList, "ttest Item llist", tempList, "tempList");
-
-  // }, [(tableItemData && tableItemData), (ApiData?.itemList && ApiData?.itemList.length && ApiData?.itemList)])
-
+  // console.log(qty ,"qqqqqqqqq");
+  // tableItemData.map((res:any)=>{
+  //   setQty(res.quantity);
+  // })
   const editmodal = async () => {
-    // console.log("getting App Data " , ApiData);
-    // for(let i = 0 ; i<= ApiData.length-1 ; i++){
-    //   if(ApiData[i].itemId){
-    //     const id = ApiData[i].itemId;
-    //     console.log(id ,"getting loop Id ");
-    //     setId(ApiData[i]);
-    //   }
-    // }
+
     setEditModal(true);
   };
   const openmodal = async () => {
@@ -54,8 +35,7 @@ const ItemsList = ({
   const deleteItems = async (index: any) => {
     const delconfirm = confirm("Are you sure want to delete...!");
     if (delconfirm) {
-      // let newTableItemData = [...tableItemData];
-      // delete newTableItemData[index];
+
       let newTableItemData = tableItemData.filter(
         (value: any) => value.itemId !== index
       );
@@ -70,6 +50,28 @@ const ItemsList = ({
       );
     }
   };
+
+  const quantityIncrementhanler = (e: any, idx: any) => {
+    tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
+    setQty(tableItemData[idx]?.quantity);
+    setItemPrice(
+      tableItemData.reduce(function (accumulator: any, item: any) {
+        return Number(accumulator) + (Number(item?.price*qty));
+      }, 0)
+    );
+  }
+
+  const quantityDecrementhanler = (e: any, idx: any) => {
+    if (tableItemData[idx].quantity > 1) {
+      tableItemData[idx].quantity = tableItemData[idx]?.quantity - 1;
+      setQty(tableItemData[idx]?.quantity);
+      setItemPrice(
+        tableItemData.reduce(function (accumulator: any, item: any) {
+          return Number(accumulator) + (Number(item?.price*qty));
+        }, 0)
+      );
+    }
+  }
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
@@ -122,49 +124,84 @@ const ItemsList = ({
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      STATUS
+                      QUANTITY
                     </th>
 
                     <th
-                      colSpan={3}
+                      colSpan={2}
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
                       Actions
+                    </th>
+                    <th>
+                      <button
+                        onClick={openmodal}
+                        className="mr-3"
+                        disabled={disablePost}
+
+                      >
+                        <a>
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-6 w-6 text-indigo-600"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"
+                              clipRule="evenodd"
+                            />
+                          </svg>
+                        </a>
+                      </button>
                     </th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
                   {tableItemData && tableItemData?.length
                     ? tableItemData.map((contest: any, idx: any) => {
-                        return (
-                          <tr key={idx}>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {idx + 1}
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.serviceType?.serviceTypeName}
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.itemDetails?.itemDetailsName}
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.itemId}
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.location?.locationName}
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.price}
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.Status}
-                            </td>
-                            <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
-                              <button
+                      return (
+                        <tr key={idx}>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {idx + 1}
+                          </td>
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.serviceType?.serviceTypeName}
+                          </td>
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.itemDetails?.itemDetailsName}
+                          </td>
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.itemId}
+                          </td>
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.location?.locationName}
+                          </td>
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.price}
+                          </td>
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <button
+                              type="button" onClick={(e: any) => quantityDecrementhanler(e, idx)}
+                              className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                            >
+                              -
+                            </button>
+                            {qty === 0 ? contest?.quantity : qty}
+                            <button
+                              type="button" onClick={(e: any) => quantityIncrementhanler(e, idx)}
+                              className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                            >
+                              +
+                            </button>
+                          </td>
+                          {/* <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600"> */}
+                          {/* <button
                                 onClick={editmodal}
                                 style={{
-                                  pointerEvents: disablePost
+                                  // pointerEvents: disablePost
                                     ? "none"
                                     : "initial",
                                 }}
@@ -191,39 +228,40 @@ const ItemsList = ({
                                   show={editModal}
                                   id={id}
                                 ></EditModal>
-                              </button>
-                            </td>
-                            <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600 ">
-                              <button
-                                onClick={() => deleteItems(contest?.itemId)}
-                                style={{
-                                  // backgroundColor: disablePost ? "#6B7AA1" : "",
-                                  pointerEvents: disablePost
-                                    ? "none"
-                                    : "initial",
-                                }}
-                              >
-                                <a href="#">
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="h-6 w-6"
-                                    viewBox="0 0 20 20"
-                                    fill="#E83A14"
-                                  >
-                                    <path
-                                      fillRule="evenodd"
-                                      d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                      clipRule="evenodd"
-                                    />
-                                  </svg>
-                                </a>
-                              </button>
-                            </td>
-                            <td>
-                              <button
+                              </button> */}
+                          {/* </td> */}
+                          <td className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 " colSpan={3}>
+                            <button
+                              onClick={() => deleteItems(contest?.itemId)}
+                              style={{
+                                // backgroundColor: disablePost ? "#6B7AA1" : "",
+                                pointerEvents: disablePost
+                                  ? "none"
+                                  : "initial",
+                              }}
+                            >
+                              <a href="#">
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  className="h-6 w-6"
+                                  viewBox="0 0 20 20"
+                                  fill="#E83A14"
+                                >
+                                  <path
+                                    fillRule="evenodd"
+                                    d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                    clipRule="evenodd"
+                                  />
+                                </svg>
+                              </a>
+                            </button>
+                          </td>
+                          {/* <td> */}
+                          {/* <button
                                 onClick={openmodal}
                                 className="mr-3"
                                 disabled={disablePost}
+                                
                               >
                                 <a>
                                   <svg
@@ -239,11 +277,11 @@ const ItemsList = ({
                                     />
                                   </svg>
                                 </a>
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })
+                              </button> */}
+                          {/* </td> */}
+                        </tr>
+                      );
+                    })
                     : null}
                 </tbody>
               </table>
@@ -258,6 +296,8 @@ const ItemsList = ({
                 setItemPrice={setItemPrice}
                 tableItemData={tableItemData}
                 setTableItemData={setTableItemData}
+                setQty={setQty}
+                qty={qty}
               />
             </Modal>
           </div>
