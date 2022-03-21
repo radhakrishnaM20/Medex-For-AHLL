@@ -361,6 +361,10 @@ export default function PatientNewvisit({ color }: any) {
       div = document.getElementById(divId);
       if(visibleDivId === divId) {
         div.style.display = "block";
+        SetPathlTestName("");
+        SetPathlCategoryTitle("");
+        SetPathlSpecimenType("");
+        SetPathlTestCost("");
       } else {
         div.style.display = "none";  
        
@@ -501,8 +505,8 @@ formData.append("file", blob);
 const photoid = nanoid();
 const data = {
 photoid: photoid,
-"thumbnailWidth:": 100,
-thumbnailHeight: 100,
+thumbnailWidth: 65,
+thumbnailHeight: 65,
 file: formData,
 };
 const uploadResult = await blobService.uploadBlob(data);
@@ -517,7 +521,7 @@ formData.append("file", selectedFile);
 const photoid = nanoid();
 const data = {
 photoid: photoid,
-"thumbnailWidth:": 65,
+thumbnailWidth: 65,
 thumbnailHeight: 65,
 file: formData,
 };
