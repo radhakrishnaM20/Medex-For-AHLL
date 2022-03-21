@@ -11,12 +11,15 @@ import moment from "moment";
 
 export default function SearchPatient() {
 
+
   const [open, setOpen] = useState(false);
   const cancelButtonRef = useRef(null);
   const [APIData, setAPIData] = useState(data);
   const [filteredResults, setFilteredResults] = useState([]);
+  const [dataFound,setdataFound] = useState("");
   
   const searchItems = async (e: any) => {
+    
     e.preventDefault();
     if (e.target.value !== "" && e.target.value.length > 2) {
       // const searchResult = await iamService.searchUserByPhoneNumber("7337349648");  
@@ -24,15 +27,21 @@ export default function SearchPatient() {
       
       const result = JSON.parse(JSON.stringify(searchResult.data.users));
       console.log(result);
-      setFilteredResults(result);
       
+      setFilteredResults(result);
+      if(result.length==1)
+      setdataFound('Yes');
+      if(result.length==0)
+      setdataFound('No');
     //  alert(localStorage.getItem("facilityId"));
     } else {
+     
       setFilteredResults([]);
-      
+     
     }
+ // alert("dataFound"+dataFound)
   };
-
+ // alert("here"+dataSearched)
   const setPatientJSONData=async (pdetails:any,userid:any) => {
    // alert(userid);
    localStorage.removeItem("pdetails");
@@ -120,20 +129,20 @@ export default function SearchPatient() {
                 </button>
               </div>
             </div>
-               
-            {
            
-            
-            filteredResults?.length ? (
+           
+           {   
            
               <>
                 <ul
                   role="list"
                   className="mt-3 grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-6 lg:grid-cols-6"
                 >
-                  { 
                   
+                  {
+                    
                   filteredResults.map((item: any,index) => {
+                                      
                     //dobInEpoch convert into Date
                     const myDate = new Date(item.appUserInfo.dobInEpoch * 1000);
                     const pdate = moment(myDate).utc(true).format("YYYY-MM-DD");
@@ -179,22 +188,21 @@ export default function SearchPatient() {
                               </div>
                             </a>
                           </li>
-                       
-                        
                       </>
                     );
-                  })}
+                                  }
+                                  
+                                  )                  
+                                }
+                                
+                  
                 </ul>
-              </>
-            ) :  (
-              <>
-                <div>No data found
+                {dataFound === 'No' ? <div>No Data Found</div>
+: '' }
+              </>   
+              
 
-                  <div></div>
-                </div>
-              </>
-            )}
-          
+}   
           </div>
         </div>
       </div>
