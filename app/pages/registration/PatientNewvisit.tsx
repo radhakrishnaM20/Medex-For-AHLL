@@ -210,13 +210,13 @@ export default function PatientNewvisit({ color }: any) {
      //  doctor searchby api
      const Doctorservice = async (e:any) => {
       let docobj= {
-         "serviceId":1,
-         "LocationId":12,
+         "serviceId":"83dc406e-fe05-44a5-bbef-6e8af1fa7c56",
+         "LocationId":"93dc406e-fe05-44a5-bbef-6e8af1fa7c57",
          "itemDetailsName":inputValue
          };
       const searchResult = await doctorsearch.searchdocName(docobj);  
       console.log(searchResult) ;                 
-       const docresult = JSON.parse(JSON.stringify(searchResult.data.ahllProduct));
+       const docresult = JSON.parse(JSON.stringify(searchResult.data.ahllItems));
        console.log(docresult);
       // //alert(docresult);
        setSearchdoctors(docresult);

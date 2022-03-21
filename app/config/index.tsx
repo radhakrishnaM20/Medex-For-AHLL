@@ -121,7 +121,7 @@ class CONFIG {
 
     searchbydoctor(){
         const configObj = {
-            url: "https://8d9f-183-82-1-143.ngrok.io",
+            url: "https://content.play.medeintegra.dev",
             path: {
               exchangeToken: "ahll/token/exchange",
               searchdoc: {
@@ -131,13 +131,13 @@ class CONFIG {
         }
         switch(process.env.NEXT_PUBLIC_MEDE_ENV){
             case 'play':
-                configObj.url = "https://8d9f-183-82-1-143.ngrok.io"; break;
+                configObj.url = "https://content.play.medeintegra.dev"; break;
             case 'test':
-                configObj.url = "https://8d9f-183-82-1-143.ngrok.io"; break;
+                configObj.url = "https://content.test.medeintegra.dev"; break;
             case 'demo':
-                configObj.url = "https://8d9f-183-82-1-143.ngrok.io"; break;
+                configObj.url = "https://content.demo.medeintegra.dev"; break;
             case 'prod':
-                configObj.url = "https://8d9f-183-82-1-143.ngrok.io"; break;
+                configObj.url = "https://content.play.medeintegra.dev"; break;
         }
         return configObj;
     }

@@ -98,7 +98,7 @@ export default function SearchPatient() {
                       name="search"
                       id="search"
                       className="block w-full py-2 px-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                      placeholder="Enter Mobile Number"
+                      placeholder="Enter Mobile Number" maxLength={12}
                     />
                   </div>
                 </div>
@@ -120,19 +120,25 @@ export default function SearchPatient() {
                 </button>
               </div>
             </div>
-
-            {filteredResults?.length ? (
+               
+            {
+           
+            
+            filteredResults?.length ? (
+           
               <>
                 <ul
                   role="list"
                   className="mt-3 grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-6 lg:grid-cols-6"
                 >
                   { 
+                  
                   filteredResults.map((item: any,index) => {
                     //dobInEpoch convert into Date
                     const myDate = new Date(item.appUserInfo.dobInEpoch * 1000);
                     const pdate = moment(myDate).utc(true).format("YYYY-MM-DD");
                     console.log(filteredResults[index])
+                    console.log(filteredResults.length)
                    
                     return (
                       <>
@@ -180,11 +186,15 @@ export default function SearchPatient() {
                   })}
                 </ul>
               </>
-            ) : (
+            ) :  (
               <>
-                <div>No data found</div>
+                <div>No data found
+
+                  <div></div>
+                </div>
               </>
             )}
+          
           </div>
         </div>
       </div>
