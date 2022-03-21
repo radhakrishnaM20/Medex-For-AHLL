@@ -22,7 +22,7 @@ export default function SearchPatient() {
   const searchItems = async (e: any) => {
     
     e.preventDefault();
-    if (e.target.value !== "" && e.target.value.length > 2) {
+    if (e.target.value !== "" && e.target.value.length>=10) {
       // const searchResult = await iamService.searchUserByPhoneNumber("7337349648");  
       const searchResult = await iamService.searchUserByPhoneNumber(e.target.value);
       
