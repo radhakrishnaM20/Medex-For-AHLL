@@ -210,13 +210,13 @@ export default function PatientNewvisit({ color }: any) {
      //  doctor searchby api
      const Doctorservice = async (e:any) => {
       let docobj= {
-         "serviceId":1,
-         "LocationId":12,
+         "serviceId":"83dc406e-fe05-44a5-bbef-6e8af1fa7c56",
+         "LocationId":"93dc406e-fe05-44a5-bbef-6e8af1fa7c57",
          "itemDetailsName":inputValue
          };
       const searchResult = await doctorsearch.searchdocName(docobj);  
       console.log(searchResult) ;                 
-       const docresult = JSON.parse(JSON.stringify(searchResult.data.ahllProduct));
+       const docresult = JSON.parse(JSON.stringify(searchResult.data.ahllItems));
        console.log(docresult);
       // //alert(docresult);
        setSearchdoctors(docresult);
@@ -361,6 +361,10 @@ export default function PatientNewvisit({ color }: any) {
       div = document.getElementById(divId);
       if(visibleDivId === divId) {
         div.style.display = "block";
+        SetPathlTestName("");
+        SetPathlCategoryTitle("");
+        SetPathlSpecimenType("");
+        SetPathlTestCost("");
       } else {
         div.style.display = "none";  
        
@@ -501,8 +505,8 @@ formData.append("file", blob);
 const photoid = nanoid();
 const data = {
 photoid: photoid,
-"thumbnailWidth:": 100,
-thumbnailHeight: 100,
+thumbnailWidth: 65,
+thumbnailHeight: 65,
 file: formData,
 };
 const uploadResult = await blobService.uploadBlob(data);
@@ -517,7 +521,7 @@ formData.append("file", selectedFile);
 const photoid = nanoid();
 const data = {
 photoid: photoid,
-"thumbnailWidth:": 65,
+thumbnailWidth: 65,
 thumbnailHeight: 65,
 file: formData,
 };
