@@ -8,6 +8,7 @@ import data from "../../public/data/sample_patients.json";
 import iamService from "../../services/iam.service";
 import Advancedsearch from "./AdvancedSearch";
 import moment from "moment";
+import OpRegistration from "./OpRegistration";
 
 export default function SearchPatient() {
 
@@ -197,7 +198,7 @@ export default function SearchPatient() {
                                 
                   
                 </ul>
-                {dataFound === 'No' ? <div>No Data Found</div>
+                {dataFound === 'No' ? <div>No Data Found <OpRegistration/></div>
 : '' }
               </>   
               
