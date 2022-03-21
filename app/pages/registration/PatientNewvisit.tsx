@@ -210,9 +210,9 @@ export default function PatientNewvisit({ color }: any) {
      //  doctor searchby api
      const Doctorservice = async (e:any) => {
       let docobj= {
-         "serviceId":"1",
-         "LocationId":"12",
-         "itemDetailsName":"e.target.value"
+         "serviceId":1,
+         "LocationId":12,
+         "itemDetailsName":inputValue
          };
       const searchResult = await doctorsearch.searchdocName(docobj);  
       console.log(searchResult) ;                 
@@ -390,6 +390,10 @@ export default function PatientNewvisit({ color }: any) {
 
 const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");
 const appuserid = localStorage.getItem("appuserid");
+console.log("Age:" + userdata.age);
+  const page = userdata.age.split(" ");
+  console.log("new:" + page[0]);
+  console.log("mst:" + JSON.stringify(userdata));
 //dobInEpoch convert into Date
 const myDate = new Date(userdata.dobInEpoch * 1000);
 const pedate = moment(myDate).utc(true).format("YYYY-MM-DD");
@@ -412,8 +416,8 @@ const [LName, SetLname] = useState(userdata.lastName);
 const [Mnumber, SetMnumber] = useState(userdata.mobileNumber);
 const [Altnumber, SetAltnumber] = useState(userdata.alternativeMobileNumber);
 const [Emailid, SetEmailid] = useState(userdata.email);
-const [Dob, SetDob] = useState("");
-const [Age, SetAge] = useState(userdata.age);
+const [Dob, SetDob] = useState<any>(pedate);
+  const [Age, SetAge] = useState(page[0]);
 const [Gender, SetGender] = useState(userdata.gender);
 const [Bloodgroup, SetBloodgroup] = useState(userdata.bloodGroup);
 const [Religion, SetReligion] = useState(userdata.personalInfo.religion);
@@ -437,6 +441,41 @@ const [docspec, SetDocSpec] = useState("");
 const [docfee, SetDocFee] = useState("");
  //Convert Date into epoch
  const pedob = new Date(Dob).valueOf() / 1000;
+
+//Calculating Patient Age
+
+const editPatientdob = async (dob: any) => {
+   //alert("ok");
+
+   var today = new Date();
+   var birthDate = new Date(dob); // create a date object directly from `dob1` argument
+
+   SetDob(birthDate);
+   // SetAge(age_now);
+   var Y = "Years";
+   var M = "Months";
+   var D = "Day's";
+   var ddiff = Math.floor(today.getFullYear() - birthDate.getFullYear());
+   var diff = Math.floor(today.getTime() - birthDate.getTime());
+
+   var day = 1000 * 60 * 60 * 24;
+
+   var days = Math.floor(diff / day);
+   var months = Math.floor(days / 31);
+   var years = Math.floor(months / 12);
+
+   if (years > 0) {
+     SetAge(ddiff);
+     SetMonths(Y);
+   } else if (months > 0 && months < 12) {
+     SetAge(months);
+     SetMonths(M);
+   } else {
+     SetAge(days);
+     SetMonths(D);
+   }
+ };
+
 
 //  camera code
 const capture = React.useCallback(() => {
@@ -506,69 +545,74 @@ SetDocFee(docdtls[3]);
 
 //Update Patient Information code
 const updatePatientinfo = async () => {
-let object = {
-appUserId: JSON.parse(appuserid || "{}"),
-appUserInfo: {
-name: PTitle + "." + FName + " " + MName + " " + LName,
-firstName: FName,
-middleName: MName,
-lastName: LName,
-email: Emailid,
-mobileNumber: Mnumber,
-alternativeMobileNumber: Altnumber,
-age: Age,
-zipcode: Pincode,
-city: City,
-title: PTitle,
-dobInEpoch: pedob,
-gender: Gender,
-dp: "ii",
-centerId: "10",
-personalInfo: {
-relationType: Kinrelation,
-relativeName: Kinname,
-mothersMaidenName: "N/A",
-religion: Religion,
-},
-identificationDetails: {
-aadharNumber: "N/A",
-addressProof: "N/A",
-},
-personalIdentificationMarks: "N/A",
-incomeGroup: "N/A",
-citizenship: "N/A",
-permanentAddress: {
-address: Address,
-address1: Area,
-pincode: Pincode,
-nationality: "N/A",
-country: Country,
-},
-temporaryAddress: {
-address: Address,
-address1: Area,
-pincode: Pincode,
-nationality: "N/A",
-country: Country,
-},
-isCurrentAddressPermanent: false,
-heightInCm: "N/A",
-weightInKg: "N/A",
-bmi: 0,
-bloodGroup: Bloodgroup,
-communication: Lang,
-employment: true,
-isPriorityCase: true,
-capturePicture: "No",
-},
-};
+   let object = {
+      appUserId: JSON.parse(appuserid || "{}"),
+      appUserInfo: {
+        name: PTitle + "." + FName + " " + MName + " " + LName,
+        firstName: FName,
+        middleName: MName,
+        lastName: LName,
+        email: Emailid,
+        mobileNumber: Mnumber,
+        alternativeMobileNumber: Altnumber,
+        age: Age + " " + Months,
+        zipcode: Pincode,
+        city: City,
+        title: PTitle,
+        dobInEpoch: pedob,
+        gender: Gender,
+        dp: "ii",
+        centerId: "10",
+        personalInfo: {
+          relationType: Kinrelation,
+          relativeName: Kinname,
+          mothersMaidenName: "N/A",
+          religion: Religion,
+          maritalStatus: Mstatus,
+        },
+        identificationDetails: {
+          aadharNumber: "N/A",
+          addressProof: "N/A",
+        },
+        personalIdentificationMarks: "N/A",
+        incomeGroup: "N/A",
+        citizenship: "N/A",
+        permanentAddress: {
+          address: Address,
+          address1: Area,
+          state: State,
+          pincode: Pincode,
+          nationality: "N/A",
+          country: Country,
+        },
+        temporaryAddress: {
+          address: Address,
+          address1: Area,
+          state: State,
+          pincode: Pincode,
+          nationality: "N/A",
+          country: Country,
+        },
+        isCurrentAddressPermanent: false,
+        heightInCm: "N/A",
+        weightInKg: "N/A",
+        bmi: 0,
+        bloodGroup: Bloodgroup,
+        communication: Lang,
+        employment: true,
+        isPriorityCase: true,
+        capturePicture: "No",
+      },
+    };
 console.log(object);
 const res = await iamService.updateUser(object);
 // console.log(res);
 const result = JSON.parse(JSON.stringify(res.data));
 // //console.log(result.message);
 alert(result.message);
+
 Router.push("/registration");
+
 };
 //console.log(localStorage.getItem('pdetails'));
 
@@ -615,7 +659,7 @@ return (
                <span className="text-cyan-600 text-md font-medium">
                Age :{" "}
                </span>
-               {userdata?.age} Years
+               {userdata?.age}
             </h3>
             <h3 className="mr-6 text-medium mb-2">
                <span className="text-cyan-600 text-md font-medium">
@@ -1224,7 +1268,8 @@ return (
                               id="dob"
                               autoComplete="Dob"
                               defaultValue={pedate}
-                              onChange={(e) => SetDob(e.target.value)}
+                          //onChange={(e) => SetDob(e.target.value)}
+                          onChange={(e) => editPatientdob(e.target.value)}
                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                            required
                            />
@@ -1244,25 +1289,27 @@ return (
                                  autoComplete="Age"
                                  className="block w-full border pl-3 border-gray-300 bg-white rounded-md shadow-sm py-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                  placeholder="Enter Age"
-                                 defaultValue={userdata.age}
-                                 onChange={(e) => SetAge(e.target.value)}
+                                 defaultValue={page[0]}
+                            value={Age}
+                            onChange={(e) => SetAge(e.target.value)}
                               />
                               <div className="absolute inset-y-0 right-0 flex items-center">
                                  <label htmlFor="months" className="sr-only">
                                  Months
                                  </label>
                                  <select
-                                    id="months"
-                                    name="months"
-                                    autoComplete="months"
-                                    onChange={(e) =>
-                                    SetMonths(e.target.value)}
-                                    className="focus:ring-indigo-500 focus:border-indigo-500 h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                                    >
-                                    <option>Years</option>
-                                    <option>Months</option>
-                                    <option>Day's</option>
-                                 </select>
+                              id="months"
+                              name="months"
+                              autoComplete="months"
+                              //value={Months}
+                              defaultValue={page[1]}
+                              onChange={(e) => SetMonths(e.target.value)}
+                              className="focus:ring-indigo-500 focus:border-indigo-500 h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            >
+                              <option value="Years">Years</option>
+                              <option value="Months">Months</option>
+                              <option value="Day's">Day's</option>
+                            </select>
                               </div>
                            </div>
                         </div>

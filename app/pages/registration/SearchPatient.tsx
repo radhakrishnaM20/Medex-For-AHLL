@@ -155,7 +155,7 @@ export default function SearchPatient() {
 
                                   <span className="flex-shrink-0 inline-block px-2 py-0.5 text-green-800 text-xs font-medium bg-green-100 rounded-full">
                                   {item.appUserInfo.age +
-                                    " Years / " +
+                                    " " +
                                     item.appUserInfo.gender}
                                   </span>
                                   <p className="mt-1 text-gray-500 text-sm truncate">
