@@ -15,33 +15,30 @@ const Filter = ({ tableItemData }: any) => {
     //     itemsDataList.push(tableItemData[i]);
     // }
     let bookingArray: any = ["consultation", "tests", "package"];
-    console.log(`filtertableItemDatas:${JSON.stringify(tableItemData)}`);
+    // console.log(`filtertableItemDatas:${JSON.stringify(tableItemData)}`);
     const searchItems = async () => {
-
         const searchResult: any = await axios.get(`https://8d9f-183-82-1-143.ngrok.io/Item/ahll/getItem`);
         setData(searchResult.data.ahllProduct);
         console.log("ItemResults ===>", searchResult.data.ahllProduct);
-
     }
 
+    // const getData = (e: any) => {
+    //     const val = e.target.value;
 
-    const getData = (e: any) => {
-        const val = e.target.value;
-
-        console.log(data, "Api data ===");
-        if (val === "packagebooking") {
-            setPackageBooking(true);
-        }
-    }
+    //     console.log(data, "Api data ===");
+    //     if (val === "packagebooking") {
+    //         setPackageBooking(true);
+    //     }
+    // }
     // console.log(filterData ,"main Data")
     // console.log(filterData ,"ada");
 
-    useEffect(() => {
+
+    function callFilter(){
         searchItems();
-    }, [])
+    }
 
     const addFilteredItems = async (items: any) => {
-       
         let newItem =
         {
             "itemId": items?.itemId,
@@ -55,13 +52,13 @@ const Filter = ({ tableItemData }: any) => {
         }
 
         tableItemData.push(newItem);
-        console.log(`updated:${JSON.stringify(tableItemData)}`)
+        // console.log(`updated:${JSON.stringify(tableItemData)}`)
         return tableItemData;
     }
     return (
         <div>
             <form>
-                <select onChange={(e) => setFilterData(e.target.value)}
+                <select onChange={(e) => setFilterData(e.target.value)} onClick={callFilter}
                     id="serviceType"
                     className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >

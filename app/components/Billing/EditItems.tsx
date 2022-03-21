@@ -108,7 +108,6 @@ const EditItems = ({ ApiData }: any) => {
         alert("hello")
       };
     
-      console.log(`EditItemsData:${JSON.stringify(allProduct)}`) ;
     const onFormSubmit = (formData: any) => {
 
         console.log(formData);

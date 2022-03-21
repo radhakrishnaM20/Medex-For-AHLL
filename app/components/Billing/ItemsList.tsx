@@ -11,54 +11,42 @@ const ItemsList = ({ disablePost, tableItemData }: any) => {
   const [editModal, setEditModal] = useState(false);
   const [id, setId] = useState([]);
   const [open, setOpen] = useState(false);
- 
-  //console.log(ApiData,"Api Data Fteching from API ==");ApiData, setTableItemData ,
+  let [qValue , setQvalue ] = useState(1);
+
+
   console.log(`tableItemData:${tableItemData}`);
-  // useEffect(() => {
-  //  // fetchItemList();
-  //  let tempList:any = [];
-  //   if(ApiData?.itemList && ApiData?.itemList.length && ApiData?.itemList){
-  //     tempList = [...itemList]
-
-  //     if(tableItemData && tableItemData){
-
-  //       tempList.push(tableItemData)
-  //     }
-  //   }
-
-  //    setItemList(tempList)
-  //  console.log(ApiData?.itemList, "apiData", itemList, "ttest Item llist", tempList, "tempList");
-
-
-  // }, [(tableItemData && tableItemData), (ApiData?.itemList && ApiData?.itemList.length && ApiData?.itemList)])
-
-
   const editmodal = async () => {
-    // console.log("getting App Data " , ApiData);
-    // for(let i = 0 ; i<= ApiData.length-1 ; i++){
-    //   if(ApiData[i].itemId){
-    //     const id = ApiData[i].itemId;
-    //     console.log(id ,"getting loop Id ");
-    //     setId(ApiData[i]);
-    //   }
-    // }
+    
     setEditModal(true);
   };
   const openmodal = async () => {
     setShowModal(true);
   };
+  const increment = (e:any)=>{
+      setQvalue(e.target.value ++);
+  }
+  const deleteItems = async (index: any) => {
+    const delconfirm = confirm('Are you sure want to delete...!');
+    if (delconfirm) {
 
-  const deleteItems = async (index:any) => {
-    const delconfirm=confirm('Are you sure want to delete...!');   
-    if(delconfirm){
-      
-        delete tableItemData[index];
-        
+      delete tableItemData[index];
+
       console.log(`deleting:${tableItemData}`);
       alert('record deleted successfully...!');
-      return {...tableItemData,tableItemData};
-    } 
+      return { ...tableItemData, tableItemData };
+    }
   };
+  function incQuantityHandler(){
+    setQvalue(qValue++);
+
+  }
+  function decQuantityHandler(){
+    if(qValue > 0 ){
+      setQvalue(qValue--);
+    }else{
+      setQvalue(1);
+    }
+  }
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
@@ -112,7 +100,7 @@ const ItemsList = ({ disablePost, tableItemData }: any) => {
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      STATUS
+                      QUANTITY
                     </th>
 
                     <th
@@ -127,30 +115,46 @@ const ItemsList = ({ disablePost, tableItemData }: any) => {
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
                   {
-                    tableItemData ? tableItemData.map((contest:any, idx:any) => {
+                    tableItemData ? tableItemData.map((contest: any, idx: any) => {
                       return (
                         <tr key={idx}>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.serviceType?.serviceTypeName}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.itemDetails?.itemDetailsName}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.itemId}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.location?.locationName}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.price}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.Status}
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <button
+                              type="button"
+                              // onClick={decQuantityHandler}
+                              className="inline-flex  items-center mx-2 px-1.5 py-1 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                            >
+                              -
+                            </button>
+                            {contest?.quantity}
+                            <button
+                              type="button"
+                              // onClick={  incQuantityHandler}
+                              className="inline-flex items-center mx-2  px-1.5 py-1 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                            >
+                              +
+                            </button>
+
                           </td>
+
                           <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600">
                             <button
                               onClick={editmodal}
@@ -183,7 +187,7 @@ const ItemsList = ({ disablePost, tableItemData }: any) => {
                             </button>
                           </td>
                           <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600 ">
-                            <button onClick={()=>deleteItems(idx)}
+                            <button onClick={() => deleteItems(idx)}
                               style={{
                                 // backgroundColor: disablePost ? "#6B7AA1" : "",
                                 pointerEvents: disablePost ? "none" : "initial",
@@ -229,8 +233,8 @@ const ItemsList = ({ disablePost, tableItemData }: any) => {
                           </td>
                         </tr>
                       )
-                    }):null
-                    }
+                    }) : null
+                  }
                 </tbody>
               </table>
             </div>
