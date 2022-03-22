@@ -2,9 +2,14 @@ import { Fragment, useEffect, useState } from "react";
 import { Dialog, Disclosure, Menu, Transition } from "@headlessui/react";
 
 import {
+  ChevronDownIcon,
   ClockIcon,
+  CogIcon,
+  CollectionIcon,
+  CreditCardIcon,
   HomeIcon,
   MenuAlt1Icon,
+  ViewGridAddIcon,
   ViewListIcon,
   XIcon,
 } from "@heroicons/react/outline";
@@ -28,19 +33,13 @@ const navigation = [
   {
     name: "Registration",
     href: "/registration",
-    icon: ViewListIcon,
+    icon: ViewGridAddIcon,
     current: false,
-    children: [
-      { name: "Overview", href: "#" },
-      { name: "Members", href: "#" },
-      { name: "Calendar", href: "#" },
-      { name: "Settings", href: "#" },
-    ],
   },
   {
     name: "Billing",
-    href: "/billing",
-    icon: ClockIcon,
+    href: "../../billing/openBill",
+    icon: CreditCardIcon,
     current: false,
     children: [
       { name: "Open Bills", href: "../../billing/openBill" },
@@ -49,7 +48,7 @@ const navigation = [
       { name: "Cancelled Bills", href: "../../billing/cancelledBill" },
     ],
   },
-  { name: "Orders", href: "/orders", icon: ClockIcon, current: false },
+  { name: "Orders", href: "/orders", icon: CollectionIcon, current: false },
   {
     name: "Item Master",
     href: "/",
@@ -203,8 +202,8 @@ export default function MedeXAppShell({ children }: any) {
                           className={classNames(
                             item.current
                               ? "bg-gray-100 text-gray-900"
-                              : "text-gray-600 hover:text-gray-900 hover:bg-gray-50",
-                            "group flex items-center px-2 py-2 text-base leading-5 font-medium rounded-md"
+                              : "text-gray-600 hover:text-webclinic hover:bg-gray-50",
+                            "group flex items-center px-2 py-2 text-base leading-5 font-medium"
                           )}
                           aria-current={item.current ? "page" : undefined}
                         >
@@ -221,7 +220,7 @@ export default function MedeXAppShell({ children }: any) {
                         </a>
                       ))}
                     </div>
-                    <div className="mt-8">
+                    {/* <div className="mt-8">
                       <h3
                         className="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider"
                         id="mobile-teams-headline"
@@ -250,7 +249,7 @@ export default function MedeXAppShell({ children }: any) {
                           </a>
                         ))}
                       </div>
-                    </div>
+                    </div> */}
                   </nav>
                 </div>
               </div>
@@ -262,26 +261,21 @@ export default function MedeXAppShell({ children }: any) {
         </Transition.Root>
 
         {/* Static sidebar for desktop */}
-        <div className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:border-r lg:border-gray-200 lg:pt-5 lg:pb-4 lg:bg-gray-100">
-          <div className="flex items-center flex-shrink-0 px-6">
-            <div className="text-2xl">AHLL One Grid</div>
+        <div className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white">
+          <div className="flex items-center flex-shrink-0 px-6 h-14 bg-webclinic">
+            <div className="text-2xl text-white">AHLL One Grid</div>
             {/*<img className="h-12 w-auto" src="/hng_logo.png" alt="AHLL"/>*/}
           </div>
           {/* Sidebar component, swap this element with another sidebar if you like */}
-          <div className="mt-6 h-0 flex-1 flex flex-col overflow-y-auto">
+          <div className="pt-6 h-0 flex-1 flex flex-col overflow-y-auto shadow">
             {/* User account dropdown */}
-            <Menu as="div" className="px-3 relative inline-block text-left">
+
+            {/* <Menu as="div" className="px-3 relative inline-block text-left">
               <div>
                 <Menu.Button className="group w-full bg-gray-100 rounded-md px-3.5 py-2 text-sm text-left font-medium text-gray-700 hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-100 focus:ring-purple-500">
                   <span className="flex w-full justify-between items-center">
                     <span className="flex min-w-0 items-center justify-between space-x-3">
-                      {/*<Image*/}
-                      {/*    className="w-10 h-10 bg-gray-300 rounded-full flex-shrink-0"*/}
-                      {/*    src="outline_account_circle_black_24dp.png"*/}
-                      {/*    width={10}*/}
-                      {/*    height={10}*/}
-                      {/*    alt=""*/}
-                      {/*/>*/}
+                    
                       <span className="flex-1 flex flex-col min-w-0">
                         <span className="text-gray-900 text-sm font-medium truncate">
                           Jessy Schwarz
@@ -412,9 +406,10 @@ export default function MedeXAppShell({ children }: any) {
                   </div>
                 </Menu.Items>
               </Transition>
-            </Menu>
+            </Menu> */}
+
             {/* Sidebar Search */}
-            <div className="px-3 mt-5">
+            {/* <div className="px-3 mt-5">
               <label htmlFor="search" className="sr-only">
                 Search
               </label>
@@ -436,27 +431,27 @@ export default function MedeXAppShell({ children }: any) {
                   placeholder="Search"
                 />
               </div>
-            </div>
+            </div> */}
             {/* Navigation */}
-            <nav className="px-3 mt-6">
+            <nav className="px-0">
               <div className="space-y-1">
                 {navigation.map((item) =>
                   !item.children ? (
                     <div key={item.name}>
                       <a
-                        href="#"
+                        href={item.href}
                         className={classNames(
                           item.current
-                            ? "bg-gray-100 text-gray-900"
-                            : "bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900",
-                          "group w-full flex items-center pl-2 py-2 text-sm font-medium rounded-md"
+                            ? "bg-gray-100 text-webclinic"
+                            : "bg-white text-gray-600 hover:bg-gray-50 hover:text-webclinic",
+                          "group w-full flex items-center pl-4 py-2 text-sm font-medium"
                         )}
                       >
                         <item.icon
                           className={classNames(
                             item.current
-                              ? "text-gray-500"
-                              : "text-gray-400 group-hover:text-gray-500",
+                              ? "text-webclinic"
+                              : "text-gray-400 group-hover:text-webclinic",
                             "mr-3 flex-shrink-0 h-6 w-6"
                           )}
                           aria-hidden="true"
@@ -473,7 +468,7 @@ export default function MedeXAppShell({ children }: any) {
                               item.current
                                 ? "bg-gray-100 text-gray-900"
                                 : "bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900",
-                              "group w-full flex items-center pl-2 pr-1 py-2 text-left text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                              "group w-full flex items-center pl-4 pr-1 py-2 text-left text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
                             )}
                           >
                             <item.icon
@@ -499,12 +494,13 @@ export default function MedeXAppShell({ children }: any) {
                           </Disclosure.Button>
                           <Disclosure.Panel className="space-y-1">
                             {item.children.map((subItem) => (
-                              <Disclosure.Button as="a" key={subItem.name}>
-                                <Link href={subItem.href}>
-                                  <span className="group w-full flex cursor-pointer items-center pl-11 pr-2 py-2 text-sm font-medium text-gray-600 rounded-md hover:text-gray-900 hover:bg-gray-50">
-                                    {subItem.name}
-                                  </span>
-                                </Link>
+                              <Disclosure.Button
+                                key={subItem.name}
+                                as="a"
+                                href={subItem.href}
+                                className="group w-full flex items-center pl-11 pr-2 py-2 text-sm font-medium text-gray-600 rounded-md hover:text-gray-900 hover:bg-gray-50"
+                              >
+                                {subItem.name}
                               </Disclosure.Button>
                             ))}
                           </Disclosure.Panel>
@@ -514,8 +510,8 @@ export default function MedeXAppShell({ children }: any) {
                   )
                 )}
               </div>
-              <div className="mt-8">
-                {/* Secondary navigation */}
+              {/* <div className="mt-8">
+           
                 <h3
                   className="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider"
                   id="desktop-teams-headline"
@@ -531,7 +527,7 @@ export default function MedeXAppShell({ children }: any) {
                     <a
                       key={team.name}
                       href={team.href}
-                      className="group flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:text-gray-900 hover:bg-gray-50"
+                      className="group flex items-center px-3 py-2 text-sm font-medium text-gray-700 hover:text-webclinic hover:bg-gray-50"
                     >
                       <span
                         className={classNames(
@@ -544,14 +540,14 @@ export default function MedeXAppShell({ children }: any) {
                     </a>
                   ))}
                 </div>
-              </div>
+              </div> */}
             </nav>
           </div>
         </div>
         {/* Main column */}
         <div className="lg:pl-64 flex flex-col">
           {/* Search header */}
-          <div className="sticky top-0 z-10 flex-shrink-0 flex h-16 bg-white border-b border-gray-200 lg:hidden">
+          <div className="sticky top-0 z-10 flex-shrink-0 flex h-14  bg-webclinic">
             <button
               type="button"
               className="px-4 border-r border-gray-200 text-gray-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-purple-500 lg:hidden"
@@ -560,25 +556,130 @@ export default function MedeXAppShell({ children }: any) {
               <span className="sr-only">Open sidebar</span>
               <MenuAlt1Icon className="h-6 w-6" aria-hidden="true" />
             </button>
-            <div className="flex-1 flex justify-between px-4 sm:px-6 lg:px-8">
-              <div className="flex-1 flex">
-                <form className="w-full flex md:ml-0" action="#" method="GET">
-                  <label htmlFor="search-field" className="sr-only">
-                    Search
-                  </label>
-                  <div className="relative w-full text-gray-400 focus-within:text-gray-600">
-                    <div className="absolute inset-y-0 left-0 flex items-center pointer-events-none">
-                      <SearchIcon className="h-5 w-5" aria-hidden="true" />
+            <div className="flex-1 flex justify-end px-4 sm:px-6 lg:px-8">
+              <div className="flex">
+                <div className="flex items-center ">
+                  {/* Profile dropdown */}
+                  <Menu as="div" className="ml-3 relative">
+                    <div>
+                      <Menu.Button className="max-w-xs flex items-center text-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500 lg:p-2 lg:rounded-md">
+                        <div className="bg-gray-300 p-1 rounded-full">
+                          <svg
+                            className="h-6 w-6 rounded-full text-white"
+                            fill="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path d="M24 20.993V24H0v-2.996A14.977 14.977 0 0112.004 15c4.904 0 9.26 2.354 11.996 5.993zM16.002 8.999a4 4 0 11-8 0 4 4 0 018 0z" />
+                          </svg>
+                        </div>
+                        <span className="hidden ml-3 text-white text-sm font-medium lg:block">
+                          <span className="sr-only">Open user menu for </span>
+                          Admin
+                        </span>
+                        <ChevronDownIcon
+                          className="hidden flex-shrink-0 ml-1 h-5 w-5 text-white lg:block"
+                          aria-hidden="true"
+                        />
+                      </Menu.Button>
                     </div>
-                    <input
-                      id="search-field"
-                      name="search-field"
-                      className="block w-full h-full pl-8 pr-3 py-2 border-transparent text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-0 focus:border-transparent focus:placeholder-gray-400 sm:text-sm"
-                      placeholder="Search"
-                      type="search"
-                    />
-                  </div>
-                </form>
+                    <Transition
+                      as={Fragment}
+                      enter="transition ease-out duration-100"
+                      enterFrom="transform opacity-0 scale-95"
+                      enterTo="transform opacity-100 scale-100"
+                      leave="transition ease-in duration-75"
+                      leaveFrom="transform opacity-100 scale-100"
+                      leaveTo="transform opacity-0 scale-95"
+                    >
+                      <Menu.Items className="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-white ring-1 ring-black ring-opacity-5 focus:outline-none">
+                        <Menu.Item>
+                          {({ active }) => (
+                            <a
+                              href="#"
+                              onClick={() => router.push("/user/profile")}
+                              className={classNames(
+                                active ? "bg-gray-100" : "",
+                                "block px-4 py-2 text-sm text-gray-700"
+                              )}
+                            >
+                              View Profile
+                            </a>
+                          )}
+                        </Menu.Item>
+                        <Menu.Item>
+                          {({ active }) => (
+                            <a
+                              href="#"
+                              onClick={() => router.push("/user/settings")}
+                              className={classNames(
+                                active ? "bg-gray-100" : "",
+                                "block px-4 py-2 text-sm text-gray-700"
+                              )}
+                            >
+                              Settings
+                            </a>
+                          )}
+                        </Menu.Item>
+                        <Menu.Item>
+                          {({ active }) => (
+                            <a
+                              href="#"
+                              onClick={() => router.push("/user/notifications")}
+                              className={classNames(
+                                active ? "bg-gray-100" : "",
+                                "block px-4 py-2 text-sm text-gray-700"
+                              )}
+                            >
+                              Notifications
+                            </a>
+                          )}
+                        </Menu.Item>
+                        <Menu.Item>
+                          {({ active }) => (
+                            <a
+                              href="#"
+                              onClick={() => router.push("/user/feedback")}
+                              className={classNames(
+                                active ? "bg-gray-100" : "",
+                                "block px-4 py-2 text-sm text-gray-700"
+                              )}
+                            >
+                              Feedback
+                            </a>
+                          )}
+                        </Menu.Item>
+                        <Menu.Item>
+                          {({ active }) => (
+                            <a
+                              href="#"
+                              onClick={() => router.push("/user/support")}
+                              className={classNames(
+                                active ? "bg-gray-100" : "",
+                                "block px-4 py-2 text-sm text-gray-700"
+                              )}
+                            >
+                              Support
+                            </a>
+                          )}
+                        </Menu.Item>
+                        <Menu.Item>
+                          {({ active }) => (
+                            <a
+                              href="#"
+                              onClick={() => localLogout(logout)}
+                              className={classNames(
+                                active ? "bg-gray-100" : "",
+                                "block px-4 py-2 text-sm text-gray-700"
+                              )}
+                            >
+                              Logout
+                            </a>
+                          )}
+                        </Menu.Item>
+                      </Menu.Items>
+                    </Transition>
+                  </Menu>
+                </div>
               </div>
               <div className="flex items-center">
                 {/* Profile dropdown */}
