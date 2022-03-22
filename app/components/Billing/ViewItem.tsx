@@ -11,6 +11,7 @@ function ViewItem() {
   const [status1, setStatus1] = useState(false);
 
   const router = useRouter();
+  
 
   const { ItemId } = router.query;
   useEffect(() => {
@@ -19,6 +20,10 @@ function ViewItem() {
       setStatus1(true)
     }
   }, [ItemId]);
+
+
+
+
 
   return (
     <div>

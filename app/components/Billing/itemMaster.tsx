@@ -1,13 +1,22 @@
-import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import conetnt from '../../services/content.service'
 import Router from "next/router";
+import Image from 'next/image';
 import itemMaster from '../../services/content.service'
 
 
+
 const EditItemMaster = ({status, status2,   ItemId }: any) => {
+
+
+
+
+
+
+
   const [itemData, setItemData] = useState([]);
+  // const [status1, setStatus1] = useState(true);
   const [itemCode, setItemCode] = useState("");
   const [location, setLocation] = useState("");
   const [locationId, setLocationId] = useState('');
@@ -18,13 +27,19 @@ const EditItemMaster = ({status, status2,   ItemId }: any) => {
   const [itemDetailsId, setItemDetailsId] = useState('');
   const [isActive, setIsActive] = useState(false);
   const [itemStatus, setItemStatus] = useState(false);
-console.log(status2, `status`)
+
+
+
+ 
+
+
+
   const getData = async () => {
     try {
       const GettingAxios = await itemMaster.getItemsData()
-      console.log(GettingAxios.data.ahllItems);
+      //console.log(GettingAxios.data.ahllItems);
       setItemData(GettingAxios.data.ahllItems);
-       
+        
     } catch (error: any) {
       console.log(error.message);
     }
@@ -33,10 +48,15 @@ console.log(status2, `status`)
     getData();
   }, []);
 
-
 let itemsArray: any='';
 
-
+const compareId=itemData.map((item:any)=>{
+    if(ItemId == item?.itemId)
+    
+      itemsArray=item;
+  
+      
+})
   
   useEffect(() => {
 
@@ -50,6 +70,14 @@ let itemsArray: any='';
     setItemStatus(itemsArray?.active)
   },[itemsArray]);
    
+
+  const { register, handleSubmit, formState } = useForm({ defaultValues: itemsArray });
+  const { errors, isDirty, touchedFields } = formState;
+  const [itemArrayData, setitemArrayData] = useState([itemsArray]);
+
+
+
+
 
   const itemSchema = {
     itemId: ItemId,
@@ -83,10 +111,7 @@ let itemsArray: any='';
     setItemDetails(val);
     setItemDetailsId(itemTypeVal);
   };
-  // console.log(
-  //   itemDetailsId,
-  //   `<================================================================`
-  // );
+  
   const locationHandler = async (e: any) => {
     let val = e.target.options[e.target.options.selectedIndex].text;
     let itemTypeVal = e.target.value;
@@ -94,13 +119,10 @@ let itemsArray: any='';
     setLocation(val);
     setLocationId(itemTypeVal);
   };
-  // const  {register, handleSubmit, formState: {errors}}= useForm(
-  //   resolver: yupResolver(schema),
-  //   mode: "onChange"
-  // )
+ 
 
   const onFormSubmit = async (e:any) => {
-    e.preventDefault();
+    // e.preventDefault();
     const objConirm = confirm("Are you sure want to update ........");
     
     console.log(`ItemSchema`, itemSchema);
@@ -121,8 +143,10 @@ let itemsArray: any='';
   }
   };
 
- 
+  
 
+ 
+  
   const activehandler = (e: any) => {
     let isChecked = e.target.checked;
     setIsActive(isChecked);
@@ -144,35 +168,40 @@ let itemsArray: any='';
         <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
           
           <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
-            <form className="space-y-6" >
+          
+              
+            <form className="space-y-6" onSubmit={handleSubmit(onFormSubmit)}>
               <div>
+
                 <label
                   htmlFor="serviceType"
                   className="block text-sm font-medium text-gray-700 flex"
                 >
                   Service Type
                 </label>
+                
                 <select  
-                // value={itemsArray?itemsArray?.serviceType.serviceTypeName :''}
-                // defaultValue={itemsArray?itemsArray?.serviceType.serviceTypeName:''}               
-                  // {...register("serviceTypeName", {
-                  //   required: "Please Select Service Type",
-                  // })}
+                            
+                {...register("serviceTypeName", {
+                  required: "Please Select Service Type",
+                })}
+                id="serviceType"
                   disabled={status}
                   onChange={(e)=> OnServiceType(e)}
-                  id="serviceType"
+                  // required={true}
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base bor  der-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
                   {status2?
                   
-                    <option >{itemsArray?.serviceType?.serviceTypeName}</option> :<option value="123">---select one---</option>
+                    <option >{itemsArray?.serviceType?.serviceTypeName}</option> :<option value="">---select one---</option>
                 }
                   <option value="123">consultation</option>
                   <option value="234">testbooking</option>
                   <option value="568">package</option>
                 </select>
+                {touchedFields && <div className="invalid-feedback text-red-500">{ errors.serviceTypeName?.message}</div>}
               </div>
-              <div>
+              <div>   
                 <label
                   htmlFor="serviceType"
                   className="block text-sm font-medium text-gray-700"
@@ -180,28 +209,24 @@ let itemsArray: any='';
                   Item Details
                 </label>
                 <select
-                  //   disabled={status}
-                  // value={itemsArray?.itemDetails?.itemDetailsName}
-                  // defaultValue={
-                  //   itemsArray ? itemsArray?.itemDetails?.itemDetailsName : ""
-                  // }
-                  // {...register("itemDetails.itemDetailsName", {
-                  //   required: "Please Select Item Type",
-                  // })}
+                  
+                  {...register("itemDetailsName", {
+                    required: "Please Select item Type",
+                  })}
                   disabled={status}
                   onChange={(e)=> onItemDetailsHandler(e)}
-                  id="serviceitemDetailsType"
+                  id="itemDetailsName"
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                   
                 >
                   {status2?
                   
-                  <option >{itemsArray?.itemDetails?.itemDetailsName}</option> :<option value="123">---select one---</option>
+                  <option >{itemsArray?.itemDetails?.itemDetailsName}</option> :<option value="">---select one---</option>
               }
-                  <option value="12">nitesh</option>
-                  <option value="23">hem chandh</option>
-                  <option value="45">Gayathri</option>
+                  <option value="12">{setItemDetails}</option>
+                  
                 </select>
+                <div className="invalid-feedback text-red-500">{touchedFields &&errors.itemDetailsName?.message}</div>
               </div>
               <div>
                 <label
@@ -214,12 +239,16 @@ let itemsArray: any='';
                   <input
                     disabled={status}
                     type="text"
+                    {...register("itemCode", {
+                      required: "Please itemcode",
+                    })}
                     onChange={(e) => setItemCode(e.target.value)}
                     id="itemCode"
                     placeholder={itemsArray.itemCode}
                     className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                   />
                 </div>
+                <div className="invalid-feedback text-red-500">{touchedFields && errors.itemCode?.message}</div>
               </div>
               <div>
                 <label
@@ -232,26 +261,24 @@ let itemsArray: any='';
                   
 
                   id="location"
-                  // {...register("location")}
-                  // value={itemsArray?.serviceType?.serviceTypeName}
-                  // defaultValue={
-                  //   itemsArray ? itemsArray?.serviceType?.serviceTypeName : ""
-                  // }
-                  // {...register("serviceType", {
-                  //   required: "Please Select Service Type",
-                  // })}
+                  
+                  {...register("location", {
+                    required: "Please Select location",
+                  })}
                   onChange={(e) => locationHandler(e)}
                   disabled={status}
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
                   {status2?
                   
-                  <option >{itemsArray?.location?.locationName}</option> :<option value="123">---select one---</option>
+                  <option >{itemsArray?.location?.locationName}</option> :<option value="">---select one---</option>
               }
                   <option value="Id1">Facility1</option>
                   <option value="Id2">Facility2</option>
                   <option value="Id3">Facility3</option>
                 </select>
+                <div className="invalid-feedback text-red-500">{touchedFields && errors.location?.message}</div>
+
               </div>
 
               <div>
@@ -267,12 +294,18 @@ let itemsArray: any='';
                     
                     type="number"
                     id="price"
-                    onChange={(e) => setPrice(e.target.value)}
+                    {...register("price", {
+                      required: "Please Set Price",
+                    })}
 
+                    onChange={(e) => setPrice(e.target.value)}
+                   
                     placeholder={itemsArray?.price}
                     className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                   />
                 </div>
+                <div className="invalid-feedback text-red-500">{touchedFields && errors.price?.message}</div>
+
               </div>
 
               <div className="flex items-center justify-between">
@@ -281,6 +314,7 @@ let itemsArray: any='';
                     disabled={status}
                     id="remember-me"
                     type="checkbox"
+                    
                     defaultChecked={itemsArray.active}
                     value={itemsArray.active==true?'checked':'unchecked'}
                     onChange={(e) => activehandler(e)}
@@ -318,13 +352,13 @@ let itemsArray: any='';
                     color: status ? "lightgray" : "",
                   }}
                   type="submit"
-                   onClick={onFormSubmit}
+                  //  onClick={onFormSubmit}
                   className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >
                   Add Item
                 </button>}
-              </div> 
-            </form>
+               
+              </div></form>
           </div>
         </div>
       </div>
