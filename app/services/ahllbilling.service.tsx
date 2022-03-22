@@ -28,7 +28,7 @@ class AHLLBilling {
 
     createOrdersData(data: any){
         return axios({
-            method: HTTP_METHODS.GET,
+            method: HTTP_METHODS.POST,
             url: `${this.iamConfig.url}/${this.iamConfig.path.ahllOrders.createOrder}`,
             data
         });
@@ -36,7 +36,7 @@ class AHLLBilling {
 
     updateOrdersData(data: any){
         return axios({
-            method: HTTP_METHODS.GET,
+            method: HTTP_METHODS.POST,
             url: `${this.iamConfig.url}/${this.iamConfig.path.ahllOrders.createOrder}`,
             data
         });
