@@ -93,8 +93,8 @@ export default function OpRegistration() {
   //Document Upload Handle Change Function
   const handleChangeFiles = (event: any) => {
     setFileList(event.target.files);
-    alert(event.target.files[0].name);
-    alert(event.target.files[1].name);
+    //alert(event.target.files[0].name);
+    //alert(event.target.files[1].name);
 
     setIsSelected(true);
   };
@@ -163,7 +163,6 @@ export default function OpRegistration() {
     // upload multiple Documents
 
     //formData.append("uuid", uuid());
-    alert(fileList.length);
 
     for (let i = 0; i < fileList.length; i++) {
       var formData = new FormData();
@@ -465,9 +464,8 @@ export default function OpRegistration() {
                           })}
                           type="text"
                           id="mobilenumber"
-                          maxLength={20}
                           autoComplete="Mobile Number"
-                          //maxLength={10}
+                          maxLength={10}
                           onChange={(e) => SetMnumber(e.target.value)}
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                             errors.mobilenumber ? "is-invalid" : ""

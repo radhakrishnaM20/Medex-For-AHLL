@@ -65,8 +65,8 @@ function insertapp() {
                   autoComplete="given-name"
                   {...register("mobname", {
                     required: "Enter MoileNumber",
-                    maxLength: 10,
                   })}
+                  maxLength={10}
                   className={`mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-rose-600 sm:text-sm${
                     errors.mobname ? "in-valid" : ""
                   }`}
