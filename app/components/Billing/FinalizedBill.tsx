@@ -6,6 +6,8 @@ import Router from "next/router";
 import { Fragment, useEffect, useState } from "react";
 import Pagination from "./Pagination";
 import { number } from "yup";
+import AHLLBilling from "../../services/ahllbilling.service";
+
 
 function FinalizedBill() {
   const [loading, setLoading] = useState(true);
@@ -15,11 +17,7 @@ function FinalizedBill() {
   const getData = async () => {
     try {
       setLoading(true);
-      const GettingAxios = await axios
-        .get(
-          "https://payments.play.medeintegra.dev/orders/ahll/getOrdersByStatus?status=finalized"
-        )
-
+      const GettingAxios = await AHLLBilling.getOrderByStatus("finalized")
         .then((response) => {
           const responseData = JSON.parse(JSON.stringify(response.data));
           // console.log(responseData, "res data in finalized");

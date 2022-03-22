@@ -5,6 +5,8 @@ import Link from "next/link";
 import Router from "next/router";
 import { Fragment, useEffect, useState } from "react";
 import Pagination from "./Pagination";
+import AHLLBilling from "../../services/ahllbilling.service";
+
 
 function ClosedBill() {
   const [loading, setLoading] = useState(false);
@@ -15,10 +17,7 @@ function ClosedBill() {
     try {
       setLoading(true);
 
-      const GettingAxios = await axios
-        .get(
-          "https://payments.play.medeintegra.dev/orders/ahll/getOrdersByStatus?status=closed"
-        )
+      const GettingAxios  = await AHLLBilling.getOrderByStatus("closed")
         .then((response) => {
           const responseData = JSON.parse(JSON.stringify(response.data));
           console.log(responseData);

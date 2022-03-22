@@ -3,13 +3,13 @@ import configService from "../config/ahllbill";
 import { HTTP_METHODS } from "../constants";
 
 class AHLLBilling {
-    iamConfig = configService.ahllbilling();
+    ahllbillingConfig = configService.ahllbilling();
     constructor(){}
 
     getExchangeToken(auth0IdToken: string){
         return axios({
             method: HTTP_METHODS.POST,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.exchangeToken}`,
+            url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.exchangeToken}`,
             data: {
                 auth0IdToken
             },
@@ -22,14 +22,14 @@ class AHLLBilling {
     getOrdersData(){
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.ahllOrders.getOrder}`            
+            url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrder}`            
         });
     }
 
     createOrdersData(data: any){
         return axios({
             method: HTTP_METHODS.POST,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.ahllOrders.createOrder}`,
+            url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.createOrder}`,
             data
         });
     }
@@ -37,20 +37,28 @@ class AHLLBilling {
     updateOrdersData(data: any){
         return axios({
             method: HTTP_METHODS.POST,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.ahllOrders.createOrder}`,
+            url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.createOrder}`,
             data
         });
     }
     getOrdersByOrderId(orderId:string){
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.ahllOrders.getOrderByorderId}?orderId=${orderId}`,
+            url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrderByorderId}?orderId=${orderId}`,
             
         });
     }
-    
+    getOrderByStatus(orderStatus:string){
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrderByStatus}?status=${orderStatus}`,
+
+        })
+    }
+    // "https://payments.play.medeintegra.dev/orders/ahll/getOrdersByStatus?status=closed"
+
 }
 
 
-const iamService = new AHLLBilling();
-export default iamService;
+const ahllbillingService = new AHLLBilling();
+export default ahllbillingService;

@@ -53,7 +53,7 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
       });
       setItemPrice(
         apiDataItemList.reduce(function (accumulator: any, item: any) {
-          return Number(accumulator) + Number(item.price);
+          return Number(accumulator) + Number(item?.price*item?.quantity);
         }, 0)
       );
 
@@ -69,9 +69,9 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
     setGetStatus(apiData?.status);
   });
 
-  console.log(getStatus, "status on on change in parent ////////");
+  console.log(paymentMode, "status on on change in parent ////////");
 
-  console.log(tableItemData, "tableItem Data api schema");
+  // console.log(tableItemData, "tableItem Data api schema");
   const apiSchema = {
     patientId: apiData?.patientId,
     itemList: tableItemData,
@@ -109,7 +109,17 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
       if (res?.data?.status == "Success") {
         alert("Updated successfully");
 
-      } else {
+      }
+      if (getStatus=='open'){
+          router.push('./openBill')
+      } else if(getStatus=='close'){
+        router.push('./closeBill')
+      }else if(getStatus=='cancelled'){
+        router.push('./cancelledBill')
+      }else if(getStatus=='finalized'){
+        router.push('./finalisedBill')
+      }
+      else {
         alert("something went wrong");
       }
     });

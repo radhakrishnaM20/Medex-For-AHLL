@@ -5,6 +5,8 @@ import Link from "next/link";
 import Router from "next/router";
 import { Fragment, useEffect, useState } from "react";
 import Pagination from "./Pagination";
+import AHLLBilling from "../../services/ahllbilling.service";
+
 
 function OpenBill() {
   const [loading, setLoading] = useState(false);
@@ -12,14 +14,13 @@ function OpenBill() {
   const [postPerPage, setPostPerPage] = useState(10);
   const [gettingData, setGettingData] = useState<any>([]);
   const [orderDateFromApi, setOrderDateFromApi] = useState();
+
   const getData = async () => {
     try {
       setLoading(true);
 
-      const GettingAxios = await axios
-        .get(
-          "https://payments.play.medeintegra.dev/orders/ahll/getOrdersByStatus?status=open"
-        )
+
+      const GettingAxios = await AHLLBilling.getOrderByStatus("open")
         .then((response) => {
           const responseData = JSON.parse(JSON.stringify(response.data));
           console.log(responseData, "Response Data in OpenBill");

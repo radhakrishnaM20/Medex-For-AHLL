@@ -21,7 +21,8 @@ class CONFIG {
               ahllOrders: {
                  createOrder: "orders/ahll/orders",
                  getOrder: "orders/ahll/getOrder",
-                 getOrderByorderId: "orders/ahll/getOrdersByOrderId"
+                 getOrderByorderId: "orders/ahll/getOrdersByOrderId",
+                 getOrderByStatus : "orders/ahll/getOrdersByStatus"
               },              
             }
         }
