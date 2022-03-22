@@ -33,30 +33,33 @@ const ItemsList = ({
   };
 
   const deleteItems = async (index: any) => {
-    const delconfirm = confirm("Are you sure want to delete...!");
-    if (delconfirm) {
-
-      let newTableItemData = tableItemData.filter(
-        (value: any) => value.itemId !== index
-      );
-
-      console.log(`deleting:${tableItemData}`);
-      alert("record deleted successfully...!");
-      setTableItemData(newTableItemData);
-      setItemPrice(
-        newTableItemData.reduce(function (accumulator: any, item: any) {
-          return Number(accumulator) + Number(item?.price);
-        }, 0)
-      );
+    if(tableItemData.length>1){
+      const delconfirm = confirm("Are you sure want to delete...!");
+      if (delconfirm) {
+  
+        let newTableItemData = tableItemData.filter(
+          (value: any) => value.itemId !== index
+        );
+  
+        console.log(`deleting:${tableItemData}`);
+        alert("record deleted successfully...!");
+        setTableItemData(newTableItemData);
+        setItemPrice(
+          newTableItemData.reduce(function (accumulator: any, item: any) {
+            return Number(accumulator) + Number(item?.price);
+          }, 0)
+        );
+      }
     }
+    
   };
 
   const quantityIncrementhanler = (e: any, idx: any) => {
     tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
-    setQty(tableItemData[idx]?.quantity);
+    
     setItemPrice(
       tableItemData.reduce(function (accumulator: any, item: any) {
-        return Number(accumulator) + (Number(item?.price*qty));
+        return Number(accumulator) + (Number(item?.price*tableItemData[idx]?.quantity));
       }, 0)
     );
   }
@@ -67,7 +70,7 @@ const ItemsList = ({
       setQty(tableItemData[idx]?.quantity);
       setItemPrice(
         tableItemData.reduce(function (accumulator: any, item: any) {
-          return Number(accumulator) + (Number(item?.price*qty));
+          return Number(accumulator) + (Number(item?.price*tableItemData[idx]?.quantity));
         }, 0)
       );
     }
@@ -189,7 +192,7 @@ const ItemsList = ({
                             >
                               -
                             </button>
-                            {qty === 0 ? contest?.quantity : qty}
+                            {tableItemData[idx].quantity}
                             <button
                               type="button" onClick={(e: any) => quantityIncrementhanler(e, idx)}
                               className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
