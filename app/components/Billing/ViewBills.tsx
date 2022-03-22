@@ -5,9 +5,13 @@ import Link from "next/link";
 import axios from "axios";
 import { useState, useEffect } from "react";
 import AllComponentView from "./AllComponentView";
+import AHLLBilling from "../../services/ahllbilling.service";
+
 function ViewBills() {
   const router = useRouter();
   const { orderId } = router.query;
+  const Order:any = orderId ; 
+  
   console.log(orderId, "hello order id details");
 
   const [gettingData, setGettingData] = useState<any>([]);
@@ -15,11 +19,7 @@ function ViewBills() {
 
   const getData = async () => {
     try {
-      const GettingAxios = await axios
-        .get(
-          `https://payments.play.medeintegra.dev/orders/ahll/getOrdersByOrderId?orderId=${orderId}`
-        )
-        .then((response) => {
+      const GettingAxios = await AHLLBilling.getOrdersByOrderId(Order).then((response:any) => {
           const responseData = JSON.parse(JSON.stringify(response.data));
           console.log(responseData?.ahllOrder, "response data");
 

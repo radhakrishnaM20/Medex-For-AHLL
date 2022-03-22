@@ -41,14 +41,14 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
       for (var i = 0; i < tableItemData.length; i++) {
         itemsDataList.push(tableItemData[i]);
       }
-    
+
       let apiDataPtientDetais = GettingAxios.data.ahllOrder.patientDetails;
       setItemList(apiDataItemList);
       apiDataItemList.map((contest: any, idx: any) => {
-       
+
       });
       apiDataPtientDetais.map((patientDetails: any, idx: any) => {
-     
+
         setPatientDetails(patientDetails);
       });
       setItemPrice(
@@ -68,14 +68,14 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
   useEffect(() => {
     setGetStatus(apiData?.status);
   });
-  
+
   console.log(getStatus, "status on on change in parent ////////");
 
   console.log(tableItemData, "tableItem Data api schema");
   const apiSchema = {
     patientId: apiData?.patientId,
     itemList: tableItemData,
- 
+
     orderTotalPrice: apiData.orderTotalPrice,
     orderDate: apiData.orderDate,
     discountAmount: apiData.discountAmount,
@@ -104,20 +104,15 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
       return;
     }
 
-    axios
-      .post(
-        `https://payments.play.medeintegra.dev/orders/ahll/orders`,
-        apiSchema
-      )
-      .then((res) => {
-        console.log(res, "<=======Response from post");
-        if (res?.data?.statusText == "success") {
-          alert("Updated successfully");
-     
-        } else {
-          alert("something went wrong");
-        }
-      });
+    AHLLBilling.updateOrdersData(apiSchema).then((res) => {
+      console.log(res, "<=======Response from post");
+      if (res?.data?.status == "Success") {
+        alert("Updated successfully");
+
+      } else {
+        alert("something went wrong");
+      }
+    });
   };
 
   // console.log(itemPrice, "item list data");
