@@ -12,7 +12,7 @@ import AHLLBilling from "../../services/ahllbilling.service";
 //   orderId?: string;
 // }
 const AllComponentView = ({ disablePost, orderId }: any) => {
-  // const router = useRouter();
+  const router = useRouter();
   // const { orderId } = router.query;
   // console.log(orderId, " order ID");
   const [apiData, setApiData] = useState<any>([]);
@@ -22,8 +22,11 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
   const [patientDetails, setPatientDetails] = useState();
   const [itemPrice, setItemPrice] = useState(-1);
   const [itemList, setItemList] = useState([]);
+  const [paymentMode, setPaymentMode] = useState("unpaid");
 
   const itemsDataList: any = [];
+
+  console.log(getStatus, paymentMode, "payment mode ");
 
   console.log(tableItemData, "item data from filter");
   const getData = async () => {
@@ -42,18 +45,18 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
       for (var i = 0; i < tableItemData.length; i++) {
         itemsDataList.push(tableItemData[i]);
       }
-      console.log(apiDataItemList, "Original API Parent Component==");
-      console.log(tableItemData, "Setting apiData in TableItemData==");
-      console.log(`apiDataItemList:${JSON.stringify(apiDataItemList)}`);
+      // console.log(apiDataItemList, "Original API Parent Component==");
+      // console.log(tableItemData, "Setting apiData in TableItemData==");
+      // console.log(`apiDataItemList:${JSON.stringify(apiDataItemList)}`);
       let apiDataPtientDetais = GettingAxios.data.ahllOrder.patientDetails;
-      console.log(`apiDataPtientDetais:${apiDataPtientDetais}`);
+      // console.log(`apiDataPtientDetais:${apiDataPtientDetais}`);
       setItemList(apiDataItemList);
       apiDataItemList.map((contest: any, idx: any) => {
-        console.log(
-          `${contest.serviceType.serviceTypeId}-${
-            (contest.serviceType.serviceTypeName, "<======>")
-          }`
-        );
+        // console.log(
+        //   `${contest.serviceType.serviceTypeId}-${
+        //     (contest.serviceType.serviceTypeName, "<======>")
+        //   }`
+        // );
       });
       apiDataPtientDetais.map((patientDetails: any, idx: any) => {
         // console.log(`${patientDetails.patientName}`);
@@ -62,7 +65,7 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
       });
       setItemPrice(
         apiDataItemList.reduce(function (accumulator: any, item: any) {
-          return accumulator + item.price;
+          return Number(accumulator) + Number(item.price);
         }, 0)
       );
       // console.log(`itemPrice:${itemPrice}`);
@@ -87,10 +90,15 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
       console.log(error.message);
     }
   };
+  // let initialApiStatus = apiData?.status;
   console.log(apiData, "api data in all components");
   useEffect(() => {
+    // setPaymentMode("hello");
     getData();
   }, []);
+  useEffect(() => {
+    setGetStatus(apiData?.status);
+  });
   // useEffect(() => {
   //   if (tableItemData) {
   //     let tempTableItemData: any = tableItemData;
@@ -144,9 +152,10 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
   //   finalizedDate: "",
   //   paymentstatus: "",
   // };
+  console.log(tableItemData, "tableItem Data api schema");
   const apiSchema = {
     patientId: apiData?.patientId,
-    itemList: itemList,
+    itemList: tableItemData,
     //   {
     //     itemId: "29671ec7-fbc3-4124-82c3-baf8c90dfd18",
     //     serviceType: {
@@ -183,7 +192,7 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
     ],
     status: getStatus,
     orderId: apiData.orderId,
-    paymentMode: "",
+    paymentMode: paymentMode,
     cancelReason: cancelReason,
     reopenReason: "",
     finalizedDate: "",
@@ -198,9 +207,11 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
     //   apiData?.patientDeatils?.length &&
     //   apiData?.patientDetails[0]?.mobileNo,
     // apiData?.patientDetails[0],
-    patientDetails?.patientName,
-    "patient name in schema"
+
+    itemList,
+    "patient id in schema"
   );
+
   const updateHandler = () => {
     if (getStatus == "cancelled" && cancelReason == "") {
       alert("Please say the reason for cancel");
@@ -214,8 +225,19 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
       )
       .then((res) => {
         console.log(res, "<=======Response from post");
-        if (res?.data?.statusText == "created") {
+        if (res?.data?.statusText == "success") {
           alert("Updated successfully");
+          // if (getStatus == "open") {
+          //   router.push("/billing/openBill");
+          // } else if (getStatus == "finalized") {
+          //   router.push("/billing/finalisedBill");
+          // } else if (getStatus == "closed") {
+          //   router.push("/billing/closeBill");
+          // } else if (getStatus == "cancelled") {
+          //   router.push("/billing/cancelledBill");
+          // }
+        } else {
+          alert("something went wrong");
         }
       });
   };
@@ -232,6 +254,7 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
           ApiData={apiData}
           setGetStatus={setGetStatus}
           cancelReason={setCancelReason}
+          setPaymentMode={setPaymentMode}
         />
       </div>
       <div className="mb-4">

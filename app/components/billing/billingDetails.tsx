@@ -12,6 +12,7 @@ const BillingDetails = ({
   ApiData,
   setGetStatus,
   cancelReason,
+  setPaymentMode,
 }: any) => {
   const BillStatus = ApiData.status;
   const [reOpenReason, setReOpenReason] = useState("");
@@ -134,6 +135,9 @@ const BillingDetails = ({
                 </label>
                 <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
                   <select
+                    onChange={(e) => {
+                      setPaymentMode(e.target.value);
+                    }}
                     disabled={disablePost}
                     id="payment"
                     name="payment"

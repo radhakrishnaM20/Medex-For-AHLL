@@ -228,42 +228,52 @@ const ItemsList = ({
                                   show={editModal}
                                   id={id}
                                 ></EditModal>
-                              </button> */}
-                          {/* </td> */}
-                          <td className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 " colSpan={3}>
-                            <button
-                              onClick={() => deleteItems(contest?.itemId)}
-                              style={{
-                                // backgroundColor: disablePost ? "#6B7AA1" : "",
-                                pointerEvents: disablePost
-                                  ? "none"
-                                  : "initial",
-                              }}
-                            >
-                              <a href="#">
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  className="h-6 w-6"
-                                  viewBox="0 0 20 20"
-                                  fill="#E83A14"
+                              </button>
+                            </td>
+                            <td className="px-2 py-3 whitespace-nowrap text-sm text-gray-600 ">
+                              <button
+                                onClick={() => deleteItems(contest?.itemId)}
+                                style={{
+                                  // backgroundColor: disablePost ? "#6B7AA1" : "",
+                                  pointerEvents: disablePost
+                                    ? "none"
+                                    : "initial",
+                                }}
+                              >
+                                <a
+                                  className="transition duration-150 ease-in-out "
+                                  href="#"
+                                  data-bs-toggle="tooltip"
+                                  title="Delete"
                                 >
-                                  <path
-                                    fillRule="evenodd"
-                                    d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                    clipRule="evenodd"
-                                  />
-                                </svg>
-                              </a>
-                            </button>
-                          </td>
-                          {/* <td> */}
-                          {/* <button
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-6 w-6"
+                                    viewBox="0 0 20 20"
+                                    fill="#E83A14"
+                                  >
+                                    <path
+                                      fillRule="evenodd"
+                                      d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                      clipRule="evenodd"
+                                    />
+                                  </svg>
+                                </a>
+                              </button>
+                            </td>
+                            <td>
+                              <button
                                 onClick={openmodal}
                                 className="mr-3"
                                 disabled={disablePost}
                                 
                               >
-                                <a>
+                                <a
+                                  className="transition duration-150 ease-in-out "
+                                  href="#"
+                                  data-bs-toggle="tooltip"
+                                  title="Add"
+                                >
                                   <svg
                                     xmlns="http://www.w3.org/2000/svg"
                                     className="h-6 w-6 text-indigo-600"
