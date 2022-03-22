@@ -1,10 +1,11 @@
 import { Fragment } from "react";
-import ItemMaster from "../components/Billing/ItemMaster";
+import ItemMaster from "../components/Billing/itemMaster";
 
 const itemMasterMain = () => {
+
   return (
     <Fragment>
-      <ItemMaster />
+      <ItemMaster  />
     </Fragment>
   );
 };

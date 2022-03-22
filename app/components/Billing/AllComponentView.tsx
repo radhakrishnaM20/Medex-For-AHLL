@@ -7,14 +7,10 @@ import axios from "axios";
 import { Router, useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
 
-// interface Props {
-//   disablePost?: boolean;
-//   orderId?: string;
-// }
+
 const AllComponentView = ({ disablePost, orderId }: any) => {
   const router = useRouter();
-  // const { orderId } = router.query;
-  // console.log(orderId, " order ID");
+
   const [apiData, setApiData] = useState<any>([]);
   const [tableItemData, setTableItemData] = useState([]);
   const [getStatus, setGetStatus] = useState();
@@ -45,22 +41,14 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
       for (var i = 0; i < tableItemData.length; i++) {
         itemsDataList.push(tableItemData[i]);
       }
-      // console.log(apiDataItemList, "Original API Parent Component==");
-      // console.log(tableItemData, "Setting apiData in TableItemData==");
-      // console.log(`apiDataItemList:${JSON.stringify(apiDataItemList)}`);
+
       let apiDataPtientDetais = GettingAxios.data.ahllOrder.patientDetails;
-      // console.log(`apiDataPtientDetais:${apiDataPtientDetais}`);
       setItemList(apiDataItemList);
       apiDataItemList.map((contest: any, idx: any) => {
-        // console.log(
-        //   `${contest.serviceType.serviceTypeId}-${
-        //     (contest.serviceType.serviceTypeName, "<======>")
-        //   }`
-        // );
+
       });
       apiDataPtientDetais.map((patientDetails: any, idx: any) => {
-        // console.log(`${patientDetails.patientName}`);
-        // console.log(`${patientDetails.mobileNo}`);
+
         setPatientDetails(patientDetails);
       });
       setItemPrice(
@@ -68,116 +56,26 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
           return Number(accumulator) + Number(item.price);
         }, 0)
       );
-      // console.log(`itemPrice:${itemPrice}`);
-      // const itemPrice = apiDataItemList.map((item: any) => {
-      //   console.log(`item:${item.price}`);
-      //   //return item.price;
-      // });
 
-      // await axios
-      //   .get(
-      //     `https://payments.play.medeintegra.dev/orders/ahll/getOrdersByOrderId?orderId=${orderId}`
-      //   )
-      //   .then((response) => {
-      //     const responseData = JSON.parse(JSON.stringify(response.data));
-      //     console.log(responseData?.ahllOrder, "response data in api page");
-
-      //     //   console.log(responseData.ahllOrder);
-      //     // const ahllOrdersData = responseData.data.ahllOrder;
-      //     setApiData(responseData.ahllOrder);
-      //   });
     } catch (error: any) {
       console.log(error.message);
     }
   };
-  // let initialApiStatus = apiData?.status;
   console.log(apiData, "api data in all components");
   useEffect(() => {
-    // setPaymentMode("hello");
     getData();
   }, []);
   useEffect(() => {
     setGetStatus(apiData?.status);
   });
-  // useEffect(() => {
-  //   if (tableItemData) {
-  //     let tempTableItemData: any = tableItemData;
-  //     // let parseItemData = JSON.parse(tempTableItemData);
-  //     setItemPrice(
-  //       tableItemData.reduce(function (accumulator: any, item: any) {
-  //         return Number(accumulator) + Number(item.price);
-  //       }, 0)
-  //     );
-  //   }
-  //   console.log(tableItemData, "tableItemData in allcomponents");
-  // }, [tableItemData && tableItemData]);
+
   console.log(getStatus, "status on on change in parent ////////");
 
-  // const schema = {
-  //   patientId: "1c7a83ad-e032-42c2-8231-bd3c611f5fd8",
-  //   itemList: [
-  //     {
-  //       itemType: "Registration",
-  //       itemTotalPrice: "1000",
-  //       isPaymentRequired: "true",
-  //       isRemoved: "false",
-  //       itemDetails: [
-  //         {
-  //           itemId: "1",
-  //           itemName: "Lethargy",
-  //           visitId: "",
-  //           itemQty: "0",
-  //           itemPrice: "1000",
-  //           others: "",
-  //         },
-  //       ],
-  //     },
-  //   ],
-  //   orderPrice: apiData.orderPrice,
-  //   orderDate: apiData.orderDate,
-  //   discountAmount: apiData.discountAmount,
-  //   couponDetails: "0",
-  //   patientDetails: {
-  //     patientName: apiData?.patientDetails?.patientName,
-  //     mobileNo: apiData?.patientDetails?.mobileNo,
-  //     emailId: apiData?.patientDetails?.emailId,
-  //     address: apiData?.patientDetails?.address,
-  //   },
-
-  //   status: getStatus,
-  //   orderId: apiData.orderId,
-  //   paymentMode: "",
-  //   cancelReason: "cancelReason",
-  //   reopenReason: "reOpenReason",
-  //   finalizedDate: "",
-  //   paymentstatus: "",
-  // };
   console.log(tableItemData, "tableItem Data api schema");
   const apiSchema = {
     patientId: apiData?.patientId,
     itemList: tableItemData,
-    //   {
-    //     itemId: "29671ec7-fbc3-4124-82c3-baf8c90dfd18",
-    //     serviceType: {
-    //       serviceTypeId: "1",
-    //       serviceTypeName: "consultation",
-    //     },
-    //     itemDetails: {
-    //       itemDetailsId: 100,
-    //       itemDetailsName: "Dr.MRK",
-    //       itemDetailsSpecification: "General Physician",
-    //     },
-    //     location: {
-    //       locationId: "12",
-    //       locationName: "KpHb Colony",
-    //     },
-    //     price: 650,
-    //     quantity: 1,
-    //     isPaymentRequired: "true",
-    //     isRemoved: "false",
-    //     others: "",
-    //   },
-    // ],
+
     orderTotalPrice: apiData.orderTotalPrice,
     orderDate: apiData.orderDate,
     discountAmount: apiData.discountAmount,
@@ -198,19 +96,7 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
     finalizedDate: "",
     paymentstatus: "",
   };
-  // console.log(
-  //   apiData?.patientDetails[0]?.patientName,
-  //   "patient name in schem "
-  // );
-  console.log(
-    // apiData?.patientDetails &&
-    //   apiData?.patientDeatils?.length &&
-    //   apiData?.patientDetails[0]?.mobileNo,
-    // apiData?.patientDetails[0],
 
-    itemList,
-    "patient id in schema"
-  );
 
   const updateHandler = () => {
     if (getStatus == "cancelled" && cancelReason == "") {
@@ -218,28 +104,15 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
       return;
     }
 
-    axios
-      .post(
-        `https://payments.play.medeintegra.dev/orders/ahll/orders`,
-        apiSchema
-      )
-      .then((res) => {
-        console.log(res, "<=======Response from post");
-        if (res?.data?.statusText == "success") {
-          alert("Updated successfully");
-          // if (getStatus == "open") {
-          //   router.push("/billing/openBill");
-          // } else if (getStatus == "finalized") {
-          //   router.push("/billing/finalisedBill");
-          // } else if (getStatus == "closed") {
-          //   router.push("/billing/closeBill");
-          // } else if (getStatus == "cancelled") {
-          //   router.push("/billing/cancelledBill");
-          // }
-        } else {
-          alert("something went wrong");
-        }
-      });
+    AHLLBilling.updateOrdersData(apiSchema).then((res) => {
+      console.log(res, "<=======Response from post");
+      if (res?.data?.status == "Success") {
+        alert("Updated successfully");
+
+      } else {
+        alert("something went wrong");
+      }
+    });
   };
 
   // console.log(itemPrice, "item list data");
@@ -268,7 +141,6 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
           setItemPrice={setItemPrice}
         />
 
-        {/* ApiData={apiData} setTableItemData={setTableItemData} */}
       </div>
       <div className="mb-4">
         <BillTotal
