@@ -70,6 +70,7 @@ const ItemsList = ({
       );
     }
   };
+
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
@@ -203,7 +204,12 @@ const ItemsList = ({
                                     : "initial",
                                 }}
                               >
-                                <a href="#">
+                                <a
+                                  className="transition duration-150 ease-in-out "
+                                  href="#"
+                                  data-bs-toggle="tooltip"
+                                  title="Delete"
+                                >
                                   <svg
                                     xmlns="http://www.w3.org/2000/svg"
                                     className="h-6 w-6"
@@ -225,7 +231,12 @@ const ItemsList = ({
                                 className="mr-3"
                                 disabled={disablePost}
                               >
-                                <a>
+                                <a
+                                  className="transition duration-150 ease-in-out "
+                                  href="#"
+                                  data-bs-toggle="tooltip"
+                                  title="Add"
+                                >
                                   <svg
                                     xmlns="http://www.w3.org/2000/svg"
                                     className="h-6 w-6 text-indigo-600"
