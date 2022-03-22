@@ -160,13 +160,13 @@ export default function PatientNewvisit({ color }: any) {
   const [testname, SetPathlTestName] = useState("");
   const [specimentype, SetPathlSpecimenType] = useState("");
   const [testcost, SetPathlTestCost] = useState("");
+  const [selitemid, Setselitemid] = useState("");
+  const [selitemdetailsid, Setselitemdetailsid] = useState("");
   const [pathTotalAmount, SetPathTotalAmount] = useState("0");
   const [tabName, SetTabName] = useState("0");
   const [serviceName, SetServiceName] = useState("");
   let selserviceName = "";
-  
-
-     
+       
   const SuggestionsList = (props: {
     suggestions: any;
     inputValue: any;
@@ -209,37 +209,17 @@ export default function PatientNewvisit({ color }: any) {
   };
   const Autocomplete = () => {
     const [inputValue, setInputValue] = React.useState<any>("");
-    const [filteredSuggestions, setFilteredSuggestions] = React.useState<any>(
-      []
-    );
+    const [filteredSuggestions, setFilteredSuggestions] = React.useState<any>([]);
     const [selectedSuggestion, setSelectedSuggestion] = React.useState<any>(0);
     const [selectedCategory, setSelectedCategory] = React.useState<any>(0);
-    const [displaySuggestions, setDisplaySuggestions] =
-      React.useState<any>(false);
+    const [displaySuggestions, setDisplaySuggestions] = React.useState<any>(false);
     const [Searchdoctors, setSearchdoctors] = React.useState<any>([]);
     const pathtestnames: any[] = [];
 
-    //  doctor searchby api
-    const Doctorservice = async (e: any) => {
-      let docobj = {
-        serviceId: "83dc406e-fe05-44a5-bbef-6e8af1fa7c56",
-        LocationId: "93dc406e-fe05-44a5-bbef-6e8af1fa7c57",
-        itemDetailsName: inputValue,
-      };
-
-
-
-      const searchResult = await doctorsearch.searchdocName(docobj);
-      console.log(searchResult);
-      const docresult = JSON.parse(JSON.stringify(searchResult.data.ahllItems));
-      console.log(docresult);
-      // //alert(docresult);
-      setSearchdoctors(docresult);
-      //  doctor searchby api
-    };
-    useEffect(() => {
-      Doctorservice("");
-    }, []);
+    
+    // useEffect(() => {
+    //   Doctorservice("");
+    // }, []);
     // {
     // alert(tabName);
     if (tabName == "Menu1" || tabName == "0") {
@@ -252,7 +232,11 @@ export default function PatientNewvisit({ color }: any) {
             "|" +
             docapp_create +
             "|" +
-            item.price
+            item.price+
+            "|" +
+            item.itemId +
+            "|" +
+            item.itemDetails.itemDetailsId            
         )
       );
     }
@@ -288,7 +272,24 @@ export default function PatientNewvisit({ color }: any) {
 
     const onChange = async (event: { target: { value: any } }) => {
       const value = event.target.value;
+      //alert("inputValue : " +value);
       setInputValue(value);
+    //  Doctorservice(event.target.value);
+      let docobj = {
+        serviceId: "83dc406e-fe05-44a5-bbef-6e8af1fa7c56",
+        LocationId: "93dc406e-fe05-44a5-bbef-6e8af1fa7c57",
+        itemDetailsName: event.target.value,
+      };
+      console.log(docobj);
+      const searchResult = await doctorsearch.searchdocName(docobj);
+      //console.log("result"+searchResult);
+      const docresult = JSON.parse(JSON.stringify(searchResult.data.ahllItems));
+      console.log("result1 : "+docresult);
+
+      //kiran
+  //   alert(JSON.stringify(searchResult.data.ahllItems));
+      setSearchdoctors(docresult);
+
       const filteredSuggestions = pathtestnames.filter((suggestion) =>
         suggestion.toLowerCase().includes(value.toLowerCase())
       );
@@ -296,11 +297,14 @@ export default function PatientNewvisit({ color }: any) {
       setDisplaySuggestions(true);
     };
     const onSelectSuggestion = (index: string | number) => {
+      //alert("onSelectSuggestion : "+filteredSuggestions[index].split("|")[5]);
       setSelectedSuggestion(index);
       SetPathlTestName(filteredSuggestions[index].split("|")[0]);
       SetPathlCategoryTitle(filteredSuggestions[index].split("|")[1]);
       SetPathlSpecimenType(filteredSuggestions[index].split("|")[2]);
       SetPathlTestCost(filteredSuggestions[index].split("|")[3]);
+      Setselitemid(filteredSuggestions[index].split("|")[4]);
+      Setselitemdetailsid(filteredSuggestions[index].split("|")[5])
       setInputValue(filteredSuggestions[index]);
       setFilteredSuggestions([]);
       setDisplaySuggestions(false);
@@ -353,6 +357,8 @@ export default function PatientNewvisit({ color }: any) {
       pathtestname: testname,
       pathspecimentype: specimentype,
       pathtestcost: testcost,
+      itemid:selitemid,
+      itemdetailsid:selitemdetailsid,
     };
     let textexists = "false";
     let data = testArr;
@@ -424,15 +430,15 @@ export default function PatientNewvisit({ color }: any) {
 
   const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");
   const appuserid = localStorage.getItem("appuserid");
+  //alert(userdata.age);
   console.log("Age:" + userdata.age);
-  const page = userdata.age.split(" ");
-  console.log("new:" + page[0]);
-  console.log("mst:" + JSON.stringify(userdata));
+  const page = userdata.age.toString().split(" ");
+  // console.log("new:" + page[0]);
+  // console.log("mst:" + JSON.stringify(userdata));
   //dobInEpoch convert into Date
   const myDate = new Date(userdata.dobInEpoch * 1000);
   const pedate = moment(myDate).utc(true).format("YYYY-MM-DD");
   const docapp_create = moment().format("DD-MM-YYYY hh:mm");
-
   const [openTab, setOpenTab] = React.useState(1);
   const [open, setOpen] = useState(false);
   const [copen, csetOpen] = useState(false);
@@ -561,22 +567,16 @@ export default function PatientNewvisit({ color }: any) {
     //console.log(result);
     setSrc(result.data.data.blobUrl);
     setPicture(false);
-    // alert(result.data.data.blobUrl);
-    //alert(result.data.data.thumbnailUrl);
-    // console.log(result);
+
   };
 
-  const showDoctorDetails = async (doctordtls: any) => {
-    let docdtls = doctordtls.split(",");
-    // alert("id"+docdtls[0]);
-    // alert("name"+docdtls[1]);
-    // alert("spec"+docdtls[2]);
-    // alert("fee"+docdtls[3]);
-    SetDocId(docdtls[0]);
-    SetDocName(docdtls[1]);
-    SetDocSpec(docdtls[2]);
-    SetDocFee(docdtls[3]);
-  };
+  // const showDoctorDetails = async (doctordtls: any) => {
+  //   let docdtls = doctordtls.split(",");
+  //   SetDocId(docdtls[0]);
+  //   SetDocName(docdtls[1]);
+  //   SetDocSpec(docdtls[2]);
+  //   SetDocFee(docdtls[3]);
+  // };
 
   //Update Patient Information code
   const updatePatientinfo = async () => {
@@ -666,17 +666,26 @@ export default function PatientNewvisit({ color }: any) {
     const appointmentResult = await directAppointment.newAppointment(data);
     const result = JSON.parse(JSON.stringify(appointmentResult));
     /// console.log(result);
-    alert(result.data.message);
+    //alert(result.data.message);
+    alert("testArr : "+testArr.length);
+   let billingdetails='';
+    for (let i = 0; i < testArr.length; i++) {
+
+      alert(testArr[i]['itemid']);
+
+ billingdetails=billingdetails+""+',';
+     
+    }
     let billingObject = 
     {
       "patientId":appuserid,"itemList":[ {
-              "itemId": "29671ec7-fbc3-4124-82c3-baf8c90dfd18",
+              "itemId": testArr[0]['itemid'],
               "serviceType": {
                   "serviceTypeId": "83dc406e-fe05-44a5-bbef-6e8af1fa7c56",
                   "serviceTypeName": "Op consultation"
               },
               "itemDetails": {
-                  "itemDetailsId": 100,
+                  "itemDetailsId": testArr[0]['itemdetailsid'],
                   "itemDetailsName": testArr[0]['pathtestname'],
                   "itemDetailsSpecification": testArr[0]['pathcategorytitle']
               },
@@ -689,7 +698,7 @@ export default function PatientNewvisit({ color }: any) {
               "isPaymentRequired":"true",
               "isRemoved":"false",
               "others":""
-          }],"orderTotalPrice":testArr[0]['pathtestcost'],"orderDate":docapp_create,"discountAmount":"0","couponDetails":"0",
+          }],"orderTotalPrice":pathTotalAmount,"orderDate":docapp_create,"discountAmount":"0","couponDetails":"0",
       "patientDetails":
       [{"patientName": userdata.firstName + "." + userdata.lastName,"mobileNo":userdata.mobileNumber,"emailId":userdata.email,"address": userdata.permanentAddress.address +
             "," +
@@ -701,14 +710,15 @@ export default function PatientNewvisit({ color }: any) {
       "status":"Open" 
   };
   //alert(testArr)
- // alert(JSON.stringify(testArr));
+ // alert(JSON.stringify(billingObject));
  // alert(JSON.stringify(testArr[0]['pathtestname']));
   //alert(JSON.stringify(billingObject));
   
    // //calling registration fee collection method
-    const billingres = await OPOrdersInfo.OPDoctorAppImmediateFee(billingObject);
+  const billingres = await OPOrdersInfo.OPDoctorAppImmediateFee(billingObject);
     // // console.log(billingres);
-     alert("AHLL Order Id : " + billingres.data.ahllOrderId);
+   alert("AHLL Order Id : " + billingres.data.ahllOrderId);
+     Router.push("../billing/AllComponentViewPage?orderId="+ billingres.data.ahllOrderId);
 
 
     // // console.log("userdata :"+userdata);

@@ -19,11 +19,15 @@ class DOCTOR {
     }
 
     searchdocName(data: any){   
-        console.log(`Data:${JSON.stringify(data)}`) ;
+        //console.log(`Data:${JSON.stringify(data)}`) ;
+      //  alert(data);
+        let url1= `${this.doctorConfig.url}/${this.doctorConfig.path.searchdoc.searchdocName}?serviceId=${data.serviceId}&LocationId=${data.LocationId}&itemDetailsName=${data.itemDetailsName}`;
+      //  alert(url1);
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.doctorConfig.url}/${this.doctorConfig.path.searchdoc.searchdocName}`,
-            params : data     
+            //url: `${this.doctorConfig.url}/${this.doctorConfig.path.searchdoc.searchdocName}`,            
+            url: `${this.doctorConfig.url}/${this.doctorConfig.path.searchdoc.searchdocName}?serviceId=${data.serviceId}&LocationId=${data.LocationId}&itemDetailsName=${data.itemDetailsName}`,    
+           // params : data    
         }
       
         );
