@@ -44,54 +44,6 @@ const BillingDetails = ({
   let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
   const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
 
-  // today = mm + "/" + dd + "/" + yyyy;
-  // const passOrderData = { BillStatus };
-  // const schema = {
-  //   patientId: "1c7a83ad-e032-42c2-8231-bd3c611f5fd8",
-  //   itemList: [
-  //     {
-  //       itemType: "Registration",
-  //       itemTotalPrice: "1000",
-  //       isPaymentRequired: "true",
-  //       isRemoved: "false",
-  //       itemDetails: [
-  //         {
-  //           itemId: "1",
-  //           itemName: "Lethargy",
-  //           visitId: "",
-  //           itemQty: "0",
-  //           itemPrice: "1000",
-  //           others: "",
-  //         },
-  //       ],
-  //     },
-  //   ],
-  //   orderPrice: ApiData.orderPrice,
-  //   orderDate: ApiData.orderDate,
-  //   discountAmount: ApiData.discountAmount,
-  //   couponDetails: "0",
-  //   patientDetails: {
-  //     patientName: ApiData?.patientDetails?.patientName,
-  //     mobileNo: ApiData?.patientDetails?.mobileNo,
-  //     emailId: ApiData?.patientDetails?.emailId,
-  //     address: ApiData?.patientDetails?.address,
-  //   },
-
-  //   status: status,
-  //   orderId: ApiData.orderId,
-  //   paymentMode: "",
-  //   cancelReason: cancelReason,
-  //   reopenReason: reOpenReason,
-  //   finalizedDate: "",
-  //   paymentstatus: "",
-  // };
-  // const updateHandler = () => {
-  //   axios
-  //     .post(`https://payments.play.medeintegra.dev/orders/ahll/orders`, schema)
-  //     .then((res) => {
-  //       console.log(res, "Response from post");
-  //     });
-  // };
   console.log(ApiData.status, "api status from cancelled ");
   return (
     <div>

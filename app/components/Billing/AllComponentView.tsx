@@ -3,8 +3,7 @@ import BillingDetails from "./billingDetails";
 import ItemsList from "./ItemsList";
 import BillTotal from "./BillTotal";
 import { useState, useEffect } from "react";
-import axios from "axios";
-import { Router, useRouter } from "next/router";
+import { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
 
 

@@ -1,12 +1,8 @@
 import axios from "axios";
 import { useState } from "react";
-import { boolean } from "yup";
 
 const Filter = ({ tableItemData, setTableItemData, setItemPrice, setQty, qty }: any) => {
-    //   const itemsDataList: any = [];
-    const [itemResults, setItemResults] = useState("");
     const [data, setData] = useState([]);
-    const [booking, setBooking] = useState("");
     const [filterData, setFilterData] = useState("");
     const [packageBooking, setPackageBooking] = useState(false);
 

@@ -1,16 +1,13 @@
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { useForm, SubmitHandler } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import conetnt from '../../services/content.service'
-import axios from "axios";
 import Router from "next/router";
-import Image from 'next/image';
 import itemMaster from '../../services/content.service'
 
 
 const EditItemMaster = ({status, status2,   ItemId }: any) => {
   const [itemData, setItemData] = useState([]);
-  // const [status1, setStatus1] = useState(true);
   const [itemCode, setItemCode] = useState("");
   const [location, setLocation] = useState("");
   const [locationId, setLocationId] = useState('');
@@ -27,11 +24,7 @@ console.log(status2, `status`)
       const GettingAxios = await itemMaster.getItemsData()
       console.log(GettingAxios.data.ahllItems);
       setItemData(GettingAxios.data.ahllItems);
-        // .then((response) => {
-        //   const responseData = JSON.parse(JSON.stringify(response.data));
-          
-          
-        // });
+       
     } catch (error: any) {
       console.log(error.message);
     }
@@ -43,13 +36,7 @@ console.log(status2, `status`)
 
 let itemsArray: any='';
 
-const compareId=itemData.map((item:any)=>{
-    if(ItemId == item?.itemId)
-    
-      itemsArray=item;
-  
-      
-})
+
   
   useEffect(() => {
 
@@ -63,21 +50,6 @@ const compareId=itemData.map((item:any)=>{
     setItemStatus(itemsArray?.active)
   },[itemsArray]);
    
-
-  const { register, handleSubmit } = useForm({defaultValues: itemsArray});
-
-
-  // function onSubmit(data: any, e: any) {
-  //   e.preventDefault();
-  //   const objConirm = confirm("Are you sure want to update ........");
-  //   if (objConirm) {
-      
-  //     console.log(`data:${JSON.stringify(data)}`);
-  //     // setShowData(data);
-  //     // updateItem(data);
-  //   }
-  // }
-
 
   const itemSchema = {
     itemId: ItemId,

@@ -1,10 +1,9 @@
 import React from "react";
-import axios from "axios";
-import Link from "next/link";
-// import { env } from "process";
 import Router from "next/router";
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Pagination from "./Pagination";
+import AHLLBilling from "../../services/ahllbilling.service";
+
 function CancelledBill() {
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -13,15 +12,11 @@ function CancelledBill() {
   const getData = async () => {
     try {
       setLoading(true);
-      const GettingAxios = await axios
-        .get(
-          "https://payments.play.medeintegra.dev/orders/ahll/getOrdersByStatus?status=cancelled"
-        )
+      const GettingAxios = await AHLLBilling.getOrderByStatus("cancelled")
         .then((response) => {
           const responseData = JSON.parse(JSON.stringify(response.data));
           console.log(responseData);
           console.log(responseData.ahllOrder);
-          // const ahllOrdersData = responseData.data.ahllOrder;
           setGettingData(responseData.ahllOrder);
         });
       setLoading(false);
@@ -56,28 +51,13 @@ function CancelledBill() {
 
   return (
     <>
-      {/* <ul>
-               {gettingData.map((contest,idx)=>{
-                   return(
-                       <div>
-                   {contest?.visitId}
-                   </div>
-                   )
-               })}
-            </ul> */}
+
       {loading && <p className="mt-4  bold h-8">Loading</p>}
-      {/* <div className="card  mt-4 p-4">
-        <p className="">
-          Status is{" "}
-          <span className="text-rose-700 font-semibold">
-            {gettingData[0]?.status}
-          </span>
-        </p>
-      </div> */}
+
       <div className="flex flex-col min-w-full mt-4">
         <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
-          <h3 className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><b>Cancelled Bill List</b></h3>
+            <h3 className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><b>Cancelled Bill List</b></h3>
             <div className="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
@@ -120,77 +100,73 @@ function CancelledBill() {
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
                       OrderPrice
-                    </th>                   
+                    </th>
                     <th
                       colSpan={2}
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
                       Actions
-                      {/* <Link href="../billing/AllComponentViewPage">
-                        <a className="inline-flex justify-center py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                          Add Item{" "}
-                        </a>
-                      </Link> */}
+
                     </th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
                   {currentPost
                     ? currentPost.map((contest: any, idx: any) => (
-                        <tr key={idx}>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {(currentPage - 1) * postPerPage + (idx + 1)}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderId}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {mapOrderDate(contest?.orderDate)}
-                          </td>
+                      <tr key={idx}>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {(currentPage - 1) * postPerPage + (idx + 1)}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {contest?.orderId}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {mapOrderDate(contest?.orderDate)}
+                        </td>
 
-                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
-                            {contest?.patientDetails[0]?.patientName}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
-                            {contest?.patientDetails[0]?.mobileNo}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderPrice}
-                          </td>                         
-                          <td
-                            onClick={() => {
-                              Router.push({
-                                pathname: "/billing/AllComponentViewPage",
-                                query: { orderId: contest?.orderId },
-                              });
-                            }}
-                            className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                        <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                          {contest?.patientDetails[0]?.patientName}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                          {contest?.patientDetails[0]?.mobileNo}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {contest?.orderPrice}
+                        </td>
+                        <td
+                          onClick={() => {
+                            Router.push({
+                              pathname: "/billing/AllComponentViewPage",
+                              query: { orderId: contest?.orderId },
+                            });
+                          }}
+                          className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                        >
+                          <a
+                            href="#"
+                            className="text-indigo-600 hover:text-indigo-900"
                           >
-                            <a
-                              href="#"
-                              className="text-indigo-600 hover:text-indigo-900"
-                            >
-                              Edit
-                            </a>
-                          </td>
-                          <td
-                            className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
-                            onClick={() => {
-                              Router.push({
-                                pathname: "/billing/viewBills",
-                                query: { orderId: contest?.orderId },
-                              });
-                            }}
+                            Edit
+                          </a>
+                        </td>
+                        <td
+                          className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                          onClick={() => {
+                            Router.push({
+                              pathname: "/billing/viewBills",
+                              query: { orderId: contest?.orderId },
+                            });
+                          }}
+                        >
+                          <a
+                            href="#"
+                            className="text-indigo-600 hover:text-indigo-900"
                           >
-                            <a
-                              href="#"
-                              className="text-indigo-600 hover:text-indigo-900"
-                            >
-                              View
-                            </a>
-                          </td>
-                        </tr>
-                      ))
+                            View
+                          </a>
+                        </td>
+                      </tr>
+                    ))
                     : null}
                 </tbody>
               </table>

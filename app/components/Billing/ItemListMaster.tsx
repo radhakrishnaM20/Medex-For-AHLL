@@ -1,6 +1,5 @@
 import React from "react";
 import Link from "next/link";
-import axios from "axios";
 import Router from "next/router";
 import { useState, useEffect } from "react";
 import conetnt from '../../services/content.service'
@@ -8,17 +7,12 @@ import conetnt from '../../services/content.service'
 function ItemListMaster() {
   const [disablePost, setDisablePost] = useState(false);
   const [itemData, setItemData] = useState([]);
-  const [filter, setFilter] = useState("");
   const getData = async () => {
     try {
       const GettingAxios = await conetnt.getItemsData()
       console.log(GettingAxios.data.ahllItems);
       setItemData(GettingAxios.data.ahllItems);
-        // .then((response) => {
-        //   const responseData = JSON.parse(JSON.stringify(response.data));
-          
-          
-        // });
+
     } catch (error: any) {
       console.log(error.message);
     }
@@ -77,7 +71,7 @@ function ItemListMaster() {
                     >
                       Price
                     </th>
-                    
+
 
                     <th
                       colSpan={2}
@@ -113,11 +107,11 @@ function ItemListMaster() {
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item.price}
                       </td>
-                      
+
                       <td
                         className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
                         onClick={() => {
-                          console.log("Data Query",item?.itemCode);
+                          console.log("Data Query", item?.itemCode);
                           Router.push({
                             pathname: "/edititems",
                             query: { ItemId: item?.itemId },
@@ -136,7 +130,7 @@ function ItemListMaster() {
                         onClick={() => {
                           Router.push({
                             pathname: "/viewItem",
-                            query: { ItemId:item?.itemId },
+                            query: { ItemId: item?.itemId },
                           });
                         }}
                       >
