@@ -1,6 +1,5 @@
 import React from "react";
 import Link from "next/link";
-import axios from "axios";
 import Router from "next/router";
 import { useState, useEffect } from "react";
 import conetnt from '../../services/content.service'
@@ -12,13 +11,9 @@ function ItemListMaster() {
   const getData = async () => {
     try {
       const GettingAxios = await conetnt.getItemsData()
-      console.log(GettingAxios.data.ahllItems);
+      //console.log(GettingAxios.data.ahllItems);
       setItemData(GettingAxios.data.ahllItems);
-        // .then((response) => {
-        //   const responseData = JSON.parse(JSON.stringify(response.data));
-          
-          
-        // });
+        
     } catch (error: any) {
       console.log(error.message);
     }
