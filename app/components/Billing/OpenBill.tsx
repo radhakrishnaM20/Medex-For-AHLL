@@ -34,6 +34,7 @@ function OpenBill() {
     }
   };
   // let orderDateFromApi = null;
+  // console.log(gettingData, "gettingData");
 
   const mapOrderDate = (orderDate: any) => {
     // console.log(`orderDate:${orderDate}`);
@@ -51,6 +52,7 @@ function OpenBill() {
 
     let dateg = year + "-" + month + "-" + date;
     return dateg;
+
     // gettingData.map((orderDate: any) => {
     //   console.log(gettingData?.orderDate, "<====order date");
     //   return setOrderDateFromApi(orderDate?.orderDate);
@@ -69,8 +71,8 @@ function OpenBill() {
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;
   let currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
+  // console.log(currentPost, "currentpost");
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
-
   return (
     <>
       {/* <ul>
@@ -82,7 +84,21 @@ function OpenBill() {
                )
            })}
         </ul> */}
+      {/* {currentPost
+        ? currentPost.map((contest: any, idx: any) => (
+            <div>:{contest[0]?.stauts}</div>
+          ))
+        : ""} */}
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
+      <div className="card  mt-4 p-4">
+        <p className="">
+          Status is{" "}
+          <span className="text-green-500 font-semibold">
+            {gettingData[0]?.status}
+          </span>
+        </p>
+      </div>
+      {/* <div>status:{gettingData?.status}</div> */}
       <div className="flex flex-col min-w-full mt-4">
         <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -134,12 +150,12 @@ function OpenBill() {
                     >
                       Discount Amount
                     </th>
-                    <th
+                    {/* <th
                       scope="col"
                       className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
+                      >
                       Status
-                    </th>
+                    </th> */}
 
                     <th
                       colSpan={2}
@@ -153,6 +169,7 @@ function OpenBill() {
                     </th>
                   </tr>
                 </thead>
+
                 <tbody className="bg-white divide-y divide-gray-200">
                   {currentPost
                     ? currentPost.map((contest: any, idx: any) => (
@@ -179,9 +196,9 @@ function OpenBill() {
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-medium text-gray-900">
                             {contest?.discountAmount}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {/* <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.status}
-                          </td>
+                          </td> */}
                           <td
                             className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
                             onClick={() => {
