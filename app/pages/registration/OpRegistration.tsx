@@ -9,11 +9,13 @@ import regdata from "../../public/data/registration_masters.json";
 import blobservice from "../../services/blob.service";
 import { nanoid } from "nanoid";
 import moment from "moment";
+import { useForm } from "react-hook-form";
 //require("moment-precise-range-plugin");
 
 export default function OpRegistration() {
   //console.log(data.patregMasterData.Titles);
-
+  const { register, handleSubmit, formState } = useForm();
+  const { errors } = formState;
   const router = useRouter();
   const [PTitle, SetPTitle] = useState("");
   const [FName, SetFname] = useState("");
@@ -247,10 +249,10 @@ export default function OpRegistration() {
 
   return (
     <>
-      <div className="bg-white">
-        <div className="mx-auto py-6">
-          <div className="mx-auto">
-            <form action="#" method="POST">
+      <form onSubmit={handleSubmit(saveRegistration)}>
+        <div className="bg-white">
+          <div className="mx-auto py-6">
+            <div className="mx-auto">
               <div className="max-full mx-auto">
                 <h3 className="text-lg leading-6 font-medium text-gray-900 mb-3 sm:px-6">
                   Pre Registration
@@ -270,11 +272,14 @@ export default function OpRegistration() {
                         </label>
                         <select
                           id="title"
-                          name="title"
                           autoComplete="title"
+                          {...register("title", {
+                            required: "Select Title",
+                          })}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                            errors.title ? "in-valid" : ""
+                          }`}
                           onChange={(e) => SetPTitle(e.target.value)}
-                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          required
                         >
                           <option value="">Select</option>
                           {regdata.patregMasterData.Titles.map(
@@ -283,6 +288,10 @@ export default function OpRegistration() {
                             )
                           )}
                         </select>
+
+                        <div className="invalid-feedback text-red-500">
+                          {errors.title?.message}
+                        </div>
                       </div>
                       <div className="col-span-12 sm:col-span-6 lg:col-span-3">
                         <label
@@ -293,13 +302,19 @@ export default function OpRegistration() {
                         </label>
                         <input
                           type="text"
-                          name="fullname"
                           id="fullname"
                           autoComplete="address-level1"
+                          {...register("firstname", {
+                            required: "Enter Fristname",
+                          })}
                           onChange={(e) => SetFname(e.target.value)}
-                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          required
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                            errors.firstname ? "is-invalid" : ""
+                          }`}
                         />
+                        <div className="invalid-feedback text-red-500">
+                          {errors.firstname?.message}
+                        </div>
                       </div>
                       <div className="col-span-12 sm:col-span-6 lg:col-span-3">
                         <label
@@ -310,13 +325,19 @@ export default function OpRegistration() {
                         </label>
                         <input
                           type="text"
-                          name="mname"
                           id="mname"
                           autoComplete="address-level2"
+                          {...register("mname", {
+                            required: "Enter Middle Name",
+                          })}
                           onChange={(e) => SetMname(e.target.value)}
-                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          required
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                            errors.mname ? "is-invalid" : ""
+                          }`}
                         />
+                        <div className="invalid-feedback text-red-500">
+                          {errors.mname?.message}
+                        </div>
                       </div>
                       <div className="col-span-12 sm:col-span-6 lg:col-span-3">
                         <label
@@ -327,13 +348,19 @@ export default function OpRegistration() {
                         </label>
                         <input
                           type="text"
-                          name="lname"
                           id="lname"
                           autoComplete="address-level3"
+                          {...register("lname", {
+                            required: "Enter Last Name",
+                          })}
                           onChange={(e) => SetLname(e.target.value)}
-                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          required
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                            errors.lname ? "is-invalid" : ""
+                          }`}
                         />
+                        <div className="invalid-feedback text-red-500">
+                          {errors.lname?.message}
+                        </div>
                       </div>
                     </div>
                     <div className="grid grid-cols-12 gap-6 mb-3">
@@ -346,13 +373,19 @@ export default function OpRegistration() {
                         </label>
                         <input
                           type="date"
-                          name="dob"
                           id="dob"
                           autoComplete="Dob"
+                          {...register("dob", {
+                            required: "Select Date Of Birth",
+                          })}
                           onChange={(e) => calculateAge(e.target.value)}
-                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          required
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                            errors.dob ? "is-invalid" : ""
+                          }`}
                         />
+                        <div className="invalid-feedback text-red-500">
+                          {errors.dob?.message}
+                        </div>
                       </div>
                       <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                         <label
@@ -397,11 +430,14 @@ export default function OpRegistration() {
                         </label>
                         <select
                           id="gender"
-                          name="gender"
                           autoComplete="Gender"
+                          {...register("gender", {
+                            required: "Select Gender",
+                          })}
                           onChange={(e) => SetGender(e.target.value)}
-                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          required
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                            errors.gender ? "is-invalid" : ""
+                          }`}
                         >
                           <option value="">Select</option>
                           {regdata.patregMasterData.Gender.map(
@@ -410,6 +446,9 @@ export default function OpRegistration() {
                             )
                           )}
                         </select>
+                        <div className="invalid-feedback text-red-500">
+                          {errors.gender?.message}
+                        </div>
                       </div>
                     </div>
                     <div className="grid grid-cols-12 gap-6 mb-3">
@@ -421,14 +460,22 @@ export default function OpRegistration() {
                           Mobile Number
                         </label>
                         <input
+                          {...register("mobilenumber", {
+                            required: "Enter Mobile Number",
+                          })}
                           type="text"
-                          name=" mobilenumber"
                           id="mobilenumber"
+                          maxLength={20}
                           autoComplete="Mobile Number"
+                          //maxLength={10}
                           onChange={(e) => SetMnumber(e.target.value)}
-                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          required
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                            errors.mobilenumber ? "is-invalid" : ""
+                          }`}
                         />
+                        <div className="invalid-feedback text-red-500">
+                          {errors.mobilenumber?.message}
+                        </div>
                       </div>
                       <div className="col-span-6 sm:col-span-3 lg:col-span-6">
                         <label
@@ -444,7 +491,7 @@ export default function OpRegistration() {
                           autoComplete="Alternate Number"
                           onChange={(e) => SetAltnumber(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          required
+                          //required
                         />
                       </div>
                     </div>
@@ -466,7 +513,7 @@ export default function OpRegistration() {
                           autoComplete="Next of Kin - Name"
                           onChange={(e) => SetKinname(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          required
+                          //required
                         />
                       </div>
                       <div className="col-span-6 sm:col-span-3 lg:col-span-6">
@@ -483,7 +530,7 @@ export default function OpRegistration() {
                           autoComplete="Next of Kin - Relation"
                           onChange={(e) => SetKinrelation(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          required
+                          //required
                         />
                       </div>
                     </div>
@@ -501,7 +548,7 @@ export default function OpRegistration() {
                           onChange={(e) => SetKinadd(e.target.value)}
                           autoComplete="Next of Kin - Address"
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          required
+                          //required
                         ></textarea>
                       </div>
                     </div>
@@ -520,7 +567,7 @@ export default function OpRegistration() {
                           autoComplete="Next of Kin - Phone Number"
                           onChange={(e) => SetKinpno(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          required
+                          // required
                         />
                       </div>
                     </div>
@@ -537,12 +584,18 @@ export default function OpRegistration() {
                         </label>
                         <textarea
                           id="location"
-                          name="location"
-                          onChange={(e) => SetAddress(e.target.value)}
                           autoComplete="Location"
-                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          required
+                          {...register("location", {
+                            required: "Enter Address",
+                          })}
+                          onChange={(e) => SetAddress(e.target.value)}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                            errors.location ? "is-invalid" : ""
+                          }`}
                         ></textarea>
+                        <div className="invalid-feedback text-red-500">
+                          {errors.location?.message}
+                        </div>
                       </div>
                     </div>
                     <div className="grid grid-cols-12 gap-6 mb-3">
@@ -555,12 +608,18 @@ export default function OpRegistration() {
                         </label>
                         <textarea
                           id="area"
-                          name="area"
                           autoComplete="Area"
+                          {...register("area", {
+                            required: "Enter Area",
+                          })}
                           onChange={(e) => SetArea(e.target.value)}
-                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          required
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                            errors.area ? "is-invalid" : ""
+                          }`}
                         ></textarea>
+                        <div className="invalid-feedback text-red-500">
+                          {errors.area?.message}
+                        </div>
                       </div>
                     </div>
                     <div className="grid grid-cols-12 gap-6 mb-3">
@@ -573,16 +632,23 @@ export default function OpRegistration() {
                         </label>
                         <select
                           id="city"
-                          name="city"
                           autoComplete="City"
+                          {...register("city", {
+                            required: "Select City",
+                          })}
                           onChange={(e) => SetCity(e.target.value)}
-                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          required
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                            errors.city ? "is-invalid" : ""
+                          }`}
                         >
                           <option value="">Select</option>
                           <option value="Hyderabad">Hyderabad</option>
                           <option value="Vijayawada">Vijayawada</option>
                         </select>
+
+                        <div className="invalid-feedback text-red-500">
+                          {errors.city?.message}
+                        </div>
                       </div>
                       <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                         <label
@@ -593,16 +659,22 @@ export default function OpRegistration() {
                         </label>
                         <select
                           id="state"
-                          name="state"
                           autoComplete="State"
+                          {...register("state", {
+                            required: "Select State",
+                          })}
                           onChange={(e) => SetState(e.target.value)}
-                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          required
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                            errors.state ? "is-invalid" : ""
+                          }`}
                         >
                           <option value="">Select</option>
                           <option value="Telangana">Telangana</option>
                           <option value="Andhrapadesh">Andhrapadesh</option>
                         </select>
+                        <div className="invalid-feedback text-red-500">
+                          {errors.state?.message}
+                        </div>
                       </div>
                       <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                         <label
@@ -613,15 +685,21 @@ export default function OpRegistration() {
                         </label>
                         <select
                           id="country"
-                          name="country"
+                          {...register("country", {
+                            required: "Select Country",
+                          })}
                           autoComplete="Country"
                           onChange={(e) => SetCountry(e.target.value)}
-                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          required
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                            errors.country ? "is-invalid" : ""
+                          }`}
                         >
                           <option value="">Select</option>
                           <option value="India">India</option>
                         </select>
+                        <div className="invalid-feedback text-red-500">
+                          {errors.country?.message}
+                        </div>
                       </div>
                     </div>
                     <div className="grid grid-cols-12 gap-6 mb-3">
@@ -634,13 +712,20 @@ export default function OpRegistration() {
                         </label>
                         <input
                           type="text"
-                          name="pincode"
                           id="pincode"
+                          {...register("pincode", {
+                            required: "Enter Pincode",
+                          })}
                           autoComplete="Pincode"
+                          maxLength={6}
                           onChange={(e) => SetPincode(e.target.value)}
-                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          required
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                            errors.pincode ? "is-invalid" : ""
+                          }`}
                         />
+                        <div className="invalid-feedback text-red-500">
+                          {errors.pincode?.message}
+                        </div>
                       </div>
 
                       <div className="col-span-6 sm:col-span-3 lg:col-span-4">
@@ -656,7 +741,7 @@ export default function OpRegistration() {
                           autoComplete="Blood Group"
                           onChange={(e) => SetBloodgroup(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          required
+                          //required
                         >
                           <option value="">Select</option>
                           {regdata.patregMasterData.BloodGroups.map(
@@ -679,7 +764,7 @@ export default function OpRegistration() {
                           autoComplete="Marital Status"
                           onChange={(e) => SetMstatus(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          required
+                          //required
                         >
                           <option value="">Select</option>
                           {regdata.patregMasterData.Maritalstatus.map(
@@ -702,7 +787,7 @@ export default function OpRegistration() {
                           autoComplete="Religion"
                           onChange={(e) => SetReligion(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          required
+                          //required
                         >
                           <option value="">Select</option>
                           {regdata.patregMasterData.Religion.map(
@@ -747,7 +832,7 @@ export default function OpRegistration() {
                           autoComplete="Identification Type"
                           onChange={(e) => SetMembershiptype(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          required
+                          //required
                         >
                           <option value="">Select</option>
                           {regdata.patregMasterData.MembershipTypes.map(
@@ -775,7 +860,7 @@ export default function OpRegistration() {
                           autoComplete="Preferred Language"
                           onChange={(e) => SetLang(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          required
+                          //required
                         >
                           <option value="">Select</option>
                           {regdata.patregMasterData.PreferredLanguage.map(
@@ -794,13 +879,22 @@ export default function OpRegistration() {
                         </label>
                         <input
                           type="text"
-                          name="emailaddress"
                           id="emailaddress"
                           autoComplete="email-address"
+                          {...register("emailaddress", {
+                            pattern: {
+                              value: /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$/,
+                              message: "Enter  Valid Email",
+                            },
+                          })}
                           onChange={(e) => SetEmailid(e.target.value)}
-                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          required
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                            errors.emailaddress ? "is-invalid" : ""
+                          }`}
                         />
+                        <div className="invalid-feedback text-red-500">
+                          {errors.emailaddress?.message}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -815,8 +909,8 @@ export default function OpRegistration() {
                       Cancel
                     </button>
                     <button
-                      onClick={saveRegistration}
-                      type="button"
+                      //onClick={saveRegistration}
+                      type="submit"
                       className="bg-cyan-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500  shadow-lg shadow-cyan-500/50"
                     >
                       Save
@@ -824,10 +918,10 @@ export default function OpRegistration() {
                   </div>
                 </div>
               </div>
-            </form>
+            </div>
           </div>
         </div>
-      </div>
+      </form>
     </>
   );
 }
