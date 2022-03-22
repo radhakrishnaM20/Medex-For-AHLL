@@ -8,24 +8,26 @@ const ItemsList = ({
   tableItemData,
   setTableItemData,
   setItemPrice,
-}: any) => {
-  const [itemList, setItemList] = useState(tableItemData);
+}: any) => {  
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
-  const [editModal, setEditModal] = useState(false);
-  const [id, setId] = useState([]);
-  const [open, setOpen] = useState(false);
-  const [qValue, setQvalue] = useState(1);
   const [qty, setQty] = useState(0);
-  const [qtyminus, setQtyminus] = useState(0);
+  const [editModal, setEditModal] = useState(false);
+
+  //const [itemList, setItemList] = useState(tableItemData);
+  //
+  // const [id, setId] = useState([]);
+  // const [open, setOpen] = useState(false);
+  // const [qValue, setQvalue] = useState(1);  
+  
 
 
   // console.log(qty ,"qqqqqqqqq");
   // tableItemData.map((res:any)=>{
   //   setQty(res.quantity);
   // })
+  
   const editmodal = async () => {
-
     setEditModal(true);
   };
   const openmodal = async () => {
@@ -33,14 +35,13 @@ const ItemsList = ({
   };
 
   const deleteItems = async (index: any) => {
-    if(tableItemData.length>1){
+    if (tableItemData.length > 1) {
       const delconfirm = confirm("Are you sure want to delete...!");
       if (delconfirm) {
-  
         let newTableItemData = tableItemData.filter(
           (value: any) => value.itemId !== index
         );
-  
+
         console.log(`deleting:${tableItemData}`);
         alert("record deleted successfully...!");
         setTableItemData(newTableItemData);
@@ -51,29 +52,36 @@ const ItemsList = ({
         );
       }
     }
-    
+    else{
+      alert('you can not delete all items...!');
+    }
   };
 
-  const quantityIncrementhanler = (e: any, idx: any) => {
-    tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
-    
-    setItemPrice(
-      tableItemData.reduce(function (accumulator: any, item: any) {
-        return Number(accumulator) + (Number(item?.price*tableItemData[idx]?.quantity));
-      }, 0)
-    );
-  }
-
-  const quantityDecrementhanler = (e: any, idx: any) => {
-    if (tableItemData[idx].quantity > 1) {
-      tableItemData[idx].quantity = tableItemData[idx]?.quantity - 1;
-      setQty(tableItemData[idx]?.quantity);
+  const quantityIncrementhanler = async (idx:any,itemId:any) => {
+    console.log(`itemId:${itemId} and tableItemData:${JSON.stringify(tableItemData[idx])}`);
+    if(itemId===tableItemData[idx].itemId)
+    {
+      console.log(`itemId:${itemId} and Index:${idx}`);
+      tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
+     // setQty(tableItemData[idx]?.quantity);
       setItemPrice(
         tableItemData.reduce(function (accumulator: any, item: any) {
-          return Number(accumulator) + (Number(item?.price*tableItemData[idx]?.quantity));
+          return (Number(accumulator) + (Number(item?.price) * item?.quantity));
         }, 0)
       );
+    }    
+  }
+
+  const quantityDecrementhanler = async (idx: any) => {
+    if (tableItemData[idx].quantity > 1) {
+      tableItemData[idx].quantity = tableItemData[idx]?.quantity - 1;
+     // setQty(tableItemData[idx]?.quantity);
     }
+    setItemPrice(
+      tableItemData.reduce(function (accumulator: any, item: any) {
+        return (Number(accumulator) + (Number(item?.price * item?.quantity)));
+      }, 0)
+    );
   }
   return (
     <>
@@ -187,14 +195,14 @@ const ItemsList = ({
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             <button
-                              type="button" onClick={(e: any) => quantityDecrementhanler(e, idx)}
+                              type="button" onClick={() => quantityDecrementhanler(idx)}
                               className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             >
                               -
                             </button>
                             {tableItemData[idx].quantity}
                             <button
-                              type="button" onClick={(e: any) => quantityIncrementhanler(e, idx)}
+                              type="button" onClick={() => quantityIncrementhanler(idx,contest?.itemId)}
                               className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             >
                               +
@@ -243,9 +251,7 @@ const ItemsList = ({
                                   : "initial",
                               }}
                             >
-                              <a href="#"  className="transition duration-0 ease-out "
-                                  data-bs-toggle="tooltip"
-                                  title="Delete">
+                              <a href="#">
                                 <svg
                                   xmlns="http://www.w3.org/2000/svg"
                                   className="h-6 w-6"
@@ -268,12 +274,7 @@ const ItemsList = ({
                                 disabled={disablePost}
                                 
                               >
-                                <a
-                                  className="transition duration-150 ease-in-out "
-                                  href="#"
-                                  data-bs-toggle="tooltip"
-                                  title="Add"
-                                >
+                                <a>
                                   <svg
                                     xmlns="http://www.w3.org/2000/svg"
                                     className="h-6 w-6 text-indigo-600"
@@ -289,7 +290,6 @@ const ItemsList = ({
                                 </a>
                               </button> */}
                           {/* </td> */}
-                          
                         </tr>
                       );
                     })

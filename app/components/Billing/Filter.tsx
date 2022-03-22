@@ -78,7 +78,7 @@ const Filter = ({ tableItemData, setTableItemData, setItemPrice, setQty, qty }: 
 
         setItemPrice(
             tableItemData.reduce(function (accumulator: any, item: any) {
-                return Number(accumulator) + Number(item.price);
+                return Number(accumulator) + Number(item.price*item.quantity);
             }, 0)
         );
         console.log(`tableItemData length final:${tableItemData.length}`);
