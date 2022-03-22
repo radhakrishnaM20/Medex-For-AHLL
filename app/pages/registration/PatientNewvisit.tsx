@@ -164,6 +164,9 @@ export default function PatientNewvisit({ color }: any) {
   const [tabName, SetTabName] = useState("0");
   const [serviceName, SetServiceName] = useState("");
   let selserviceName = "";
+  
+
+     
   const SuggestionsList = (props: {
     suggestions: any;
     inputValue: any;
@@ -223,6 +226,9 @@ export default function PatientNewvisit({ color }: any) {
         LocationId: "93dc406e-fe05-44a5-bbef-6e8af1fa7c57",
         itemDetailsName: inputValue,
       };
+
+
+
       const searchResult = await doctorsearch.searchdocName(docobj);
       console.log(searchResult);
       const docresult = JSON.parse(JSON.stringify(searchResult.data.ahllItems));
@@ -643,7 +649,116 @@ export default function PatientNewvisit({ color }: any) {
     Router.push("/registration");
   };
   //console.log(localStorage.getItem('pdetails'));
+  //code for booking current appointment with available doctor (immediate appointment)
+  const bookAppointmentImmedt = async () => {
+    let data = {
+      patientInfo: {
+        patientId: appuserid,
+        firstName: userdata.firstName,
+        lastName: userdata.lastName,
+        dobInEpoch: userdata.dobInEpoch,
+        gender: userdata.gender,
+        email: userdata.email,
+      },
+      requestedSpeciality: "5b28abe3eaaa803219c16d4f",
+      bookingType: "IMMEDIATE",
+    };
+    const appointmentResult = await directAppointment.newAppointment(data);
+    const result = JSON.parse(JSON.stringify(appointmentResult));
+    /// console.log(result);
+    alert(result.data.message);
+    let billingObject = 
+    {
+      "patientId":appuserid,"itemList":[ {
+              "itemId": "29671ec7-fbc3-4124-82c3-baf8c90dfd18",
+              "serviceType": {
+                  "serviceTypeId": "83dc406e-fe05-44a5-bbef-6e8af1fa7c56",
+                  "serviceTypeName": "Op consultation"
+              },
+              "itemDetails": {
+                  "itemDetailsId": 100,
+                  "itemDetailsName": testArr[0]['pathtestname'],
+                  "itemDetailsSpecification": testArr[0]['pathcategorytitle']
+              },
+              "location": {
+                  "locationId": "93dc406e-fe05-44a5-bbef-6e8af1fa7c57",
+                  "locationName": "KpHb Colony"
+              },
+              "price": testArr[0]['pathtestcost'],
+              "quantity":1,
+              "isPaymentRequired":"true",
+              "isRemoved":"false",
+              "others":""
+          }],"orderTotalPrice":testArr[0]['pathtestcost'],"orderDate":docapp_create,"discountAmount":"0","couponDetails":"0",
+      "patientDetails":
+      [{"patientName": userdata.firstName + "." + userdata.lastName,"mobileNo":userdata.mobileNumber,"emailId":userdata.email,"address": userdata.permanentAddress.address +
+            "," +
+            userdata.permanentAddress.address1 +
+            "," +
+            userdata.permanentAddress.pincode +
+            "," +
+            userdata.permanentAddress.country}],
+      "status":"Open" 
+  };
+  //alert(testArr)
+ // alert(JSON.stringify(testArr));
+ // alert(JSON.stringify(testArr[0]['pathtestname']));
+  //alert(JSON.stringify(billingObject));
+  
+   // //calling registration fee collection method
+    const billingres = await OPOrdersInfo.OPDoctorAppImmediateFee(billingObject);
+    // // console.log(billingres);
+     alert("AHLL Order Id : " + billingres.data.ahllOrderId);
 
+
+    // // console.log("userdata :"+userdata);
+
+
+
+    // let billingObject = {
+    //   patientId: appuserid,
+    //   itemList: {
+    //     itemType: "OP Doctor Appointment Fee",
+    //     itemTotalPrice: "800",
+    //     isPaymentRequired: "true",
+    //     isRemoved: "false",
+    //     itemDetails: {
+    //       itemId: "1",
+    //       itemName: "OP Doctor Appointment",
+    //       visitId: "",
+    //       itemQty: "0",
+    //       itemPrice: "800",
+    //       others: "",
+    //     },
+    //   },
+    //   orderPrice: "800",
+    //   orderDate: orderdate,
+    //   discountAmount: "0",
+    //   couponDetails: "0",
+    //   patientDetails: {
+    //     patientName: userdata.firstName + "." + userdata.lastName,
+    //     mobileNo: userdata.mobileNumber,
+    //     emailId: userdata.email,
+    //     address:
+    //       userdata.permanentAddress.address +
+    //       "," +
+    //       userdata.permanentAddress.address1 +
+    //       "," +
+    //       userdata.permanentAddress.pincode +
+    //       "," +
+    //       userdata.permanentAddress.country,
+    //   },
+    //   status: "Open",
+    // };
+    // //calling registration fee collection method
+    // const billingres = await OPOrdersInfo.OPDoctorAppImmediateFee(
+    //   billingObject
+    // );
+    // // console.log(billingres);
+    // alert("AHLL Order Id : " + billingres.data.ahllOrderId);
+
+    
+  };
   return (
     <>
       <div className="bg-fa h-full">
@@ -1252,7 +1367,7 @@ export default function PatientNewvisit({ color }: any) {
                 <button
                   type="button"
                   className="bg-cyan-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500"
-                  // onClick={() => bookAppointmentImmedt()}
+                  onClick={() => bookAppointmentImmedt()}
                 >
                   Save
                 </button>
