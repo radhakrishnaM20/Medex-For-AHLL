@@ -66,14 +66,14 @@ function CancelledBill() {
                })}
             </ul> */}
       {loading && <p className="mt-4  bold h-8">Loading</p>}
-      <div className="card  mt-4 p-4">
+      {/* <div className="card  mt-4 ml-2">
         <p className="">
           Status is{" "}
           <span className="text-rose-700 font-semibold">
             {gettingData[0]?.status}
           </span>
         </p>
-      </div>
+      </div> */}
       <div className="flex flex-col min-w-full mt-4">
         <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
