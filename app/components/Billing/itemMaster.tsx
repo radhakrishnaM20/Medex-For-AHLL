@@ -193,7 +193,7 @@ const compareId=itemData.map((item:any)=>{
                 >
                   {status2?
                   
-                    <option >{itemsArray?.serviceType?.serviceTypeName}</option> :<option value="">---select one---</option>
+                    <option  >{itemsArray?.serviceType?.serviceTypeName}</option> :<option value="">---select one---</option>
                 }
                   <option value="123">consultation</option>
                   <option value="234">testbooking</option>
