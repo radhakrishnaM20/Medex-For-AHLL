@@ -461,11 +461,11 @@ export default function OpRegistration() {
                         <input
                           {...register("mobilenumber", {
                             required: "Enter Mobile Number",
+                            maxLength: 10,
                           })}
                           type="text"
                           id="mobilenumber"
                           autoComplete="Mobile Number"
-                          maxLength={10}
                           onChange={(e) => SetMnumber(e.target.value)}
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                             errors.mobilenumber ? "is-invalid" : ""
