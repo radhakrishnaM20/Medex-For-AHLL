@@ -223,16 +223,16 @@ export default function PatientNewvisit({ color }: any) {
       Searchdoctors.map((item: any, idx: any) =>
         pathtestnames.push(
           item.itemDetails.itemDetailsName +
-          "|" +
-          item.itemDetails.itemDetailsSpecification +
-          "|" +
-          docapp_create +
-          "|" +
-          item.price +
-          "|" +
-          item.itemId +
-          "|" +
-          item.itemDetails.itemDetailsId
+            "|" +
+            item.itemDetails.itemDetailsSpecification +
+            "|" +
+            docapp_create +
+            "|" +
+            item.price +
+            "|" +
+            item.itemId +
+            "|" +
+            item.itemDetails.itemDetailsId
         )
       );
     }
@@ -241,12 +241,12 @@ export default function PatientNewvisit({ color }: any) {
       pathologydata.PathologyTestsInfo.map((item: any, idx: any) =>
         pathtestnames.push(
           item.testname +
-          "|" +
-          item.CategoryTitle +
-          "|" +
-          item.specimentype +
-          "|" +
-          item.testcost
+            "|" +
+            item.CategoryTitle +
+            "|" +
+            item.specimentype +
+            "|" +
+            item.testcost
         )
       );
     }
@@ -255,12 +255,12 @@ export default function PatientNewvisit({ color }: any) {
       radiologydata.RadiologyTestsInfo.map((item: any, idx: any) =>
         pathtestnames.push(
           item.testname +
-          "|" +
-          item.CategoryTitle +
-          "|" +
-          item.specimentype +
-          "|" +
-          item.testcost
+            "|" +
+            item.CategoryTitle +
+            "|" +
+            item.specimentype +
+            "|" +
+            item.testcost
         )
       );
     }
@@ -276,7 +276,7 @@ export default function PatientNewvisit({ color }: any) {
         itemDetailsName: event.target.value,
       };
       const searchResult = await doctorsearch.searchdocName(docobj);
-      const docresult = JSON.parse(JSON.stringify(searchResult.data.ahllItems));      
+      const docresult = JSON.parse(JSON.stringify(searchResult.data.ahllItems));
       setSearchdoctors(docresult);
       const filteredSuggestions = pathtestnames.filter((suggestion) =>
         suggestion.toLowerCase().includes(value.toLowerCase())
@@ -445,7 +445,9 @@ export default function PatientNewvisit({ color }: any) {
   const [Bloodgroup, SetBloodgroup] = useState(userdata.bloodGroup);
   const [Religion, SetReligion] = useState(userdata.personalInfo.religion);
   const [Kinname, SetKinname] = useState(userdata.personalInfo.relativeName);
-  const [Kinrelation, SetKinrelation] = useState(userdata.personalInfo.relationType);
+  const [Kinrelation, SetKinrelation] = useState(
+    userdata.personalInfo.relationType
+  );
   const [Address, SetAddress] = useState(userdata.permanentAddress.address);
   const [Area, SetArea] = useState(userdata.permanentAddress.address1);
   const [City, SetCity] = useState(userdata.city);
@@ -622,65 +624,79 @@ export default function PatientNewvisit({ color }: any) {
       bookingType: "IMMEDIATE",
     };
     const appointmentResult = await directAppointment.newAppointment(data);
-    const result = JSON.parse(JSON.stringify(appointmentResult));   
-    const objItemList: any = []
+    const result = JSON.parse(JSON.stringify(appointmentResult));
+    const objItemList: any = [];
     testArr.map((contest: any, idx: any) => {
       const items = {
-        "itemId": "",
-        "serviceType": {
-          "serviceTypeId": "83dc406e-fe05-44a5-bbef-6e8af1fa7c56",
-          "serviceTypeName": "Op consultation"
+        itemId: "",
+        serviceType: {
+          serviceTypeId: "83dc406e-fe05-44a5-bbef-6e8af1fa7c56",
+          serviceTypeName: "Op consultation",
         },
-        "itemDetails": {
-          "itemDetailsId": "",
-          "itemDetailsName": "",
-          "itemDetailsSpecification": ""
+        itemDetails: {
+          itemDetailsId: "",
+          itemDetailsName: "",
+          itemDetailsSpecification: "",
         },
-        "location": {
-          "locationId": "93dc406e-fe05-44a5-bbef-6e8af1fa7c57",
-          "locationName": "KpHb Colony"
+        location: {
+          locationId: "93dc406e-fe05-44a5-bbef-6e8af1fa7c57",
+          locationName: "KpHb Colony",
         },
-        "price": "",
-        "quantity": 1,
-        "isPaymentRequired": "true",
-        "isRemoved": "false",
-        "others": "",
-      }
-      items.itemId = contest?.itemid,
-        items.serviceType.serviceTypeId = "83dc406e-fe05-44a5-bbef-6e8af1fa7c56",
-        items.serviceType.serviceTypeName = "Op consultation",
-        items.itemDetails.itemDetailsId = contest?.itemdetailsid,
-        items.itemDetails.itemDetailsName = contest?.pathtestname,
-        items.itemDetails.itemDetailsSpecification = contest?.pathcategorytitle,
-        items.location.locationId = "93dc406e-fe05-44a5-bbef-6e8af1fa7c57",
-        items.location.locationName = "KpHb Colony",
-        items.price = contest?.pathtestcost,
-        items.quantity = 1,
-        items.isPaymentRequired = "true",
-        items.isRemoved = "false",
-        items.others = "",
+        price: "",
+        quantity: 1,
+        isPaymentRequired: "true",
+        isRemoved: "false",
+        others: "",
+      };
+      (items.itemId = contest?.itemid),
+        (items.serviceType.serviceTypeId =
+          "83dc406e-fe05-44a5-bbef-6e8af1fa7c56"),
+        (items.serviceType.serviceTypeName = "Op consultation"),
+        (items.itemDetails.itemDetailsId = contest?.itemdetailsid),
+        (items.itemDetails.itemDetailsName = contest?.pathtestname),
+        (items.itemDetails.itemDetailsSpecification =
+          contest?.pathcategorytitle),
+        (items.location.locationId = "93dc406e-fe05-44a5-bbef-6e8af1fa7c57"),
+        (items.location.locationName = "KpHb Colony"),
+        (items.price = contest?.pathtestcost),
+        (items.quantity = 1),
+        (items.isPaymentRequired = "true"),
+        (items.isRemoved = "false"),
+        (items.others = ""),
         objItemList.push(items);
-    })
-    let billingObject =
-    {
-      "patientId": appuserid, "itemList": objItemList
-      , "orderTotalPrice": pathTotalAmount, "orderDate": docapp_create, "discountAmount": "0", "couponDetails": "0",
-      "patientDetails":
-        [{
-          "patientName": userdata.firstName + "." + userdata.lastName, "mobileNo": userdata.mobileNumber, "emailId": userdata.email, "address": userdata.permanentAddress.address +
+    });
+    let billingObject = {
+      patientId: appuserid,
+      itemList: objItemList,
+      orderTotalPrice: pathTotalAmount,
+      orderDate: docapp_create,
+      discountAmount: "0",
+      couponDetails: "0",
+      patientDetails: [
+        {
+          patientName: userdata.firstName + "." + userdata.lastName,
+          mobileNo: userdata.mobileNumber,
+          emailId: userdata.email,
+          address:
+            userdata.permanentAddress.address +
             "," +
             userdata.permanentAddress.address1 +
             "," +
             userdata.permanentAddress.pincode +
             "," +
-            userdata.permanentAddress.country
-        }],
-      "status": "Open"
+            userdata.permanentAddress.country,
+        },
+      ],
+      status: "Open",
     };
     // //calling registration fee collection method
-     const billingres = await OPOrdersInfo.OPDoctorAppImmediateFee(billingObject);
-     alert("AHLL Order Id : " + billingres.data.ahllOrderId);
-    Router.push("../billing/AllComponentViewPage?orderId="+ billingres.data.ahllOrderId);
+    const billingres = await OPOrdersInfo.OPDoctorAppImmediateFee(
+      billingObject
+    );
+    alert("AHLL Order Id : " + billingres.data.ahllOrderId);
+    Router.push(
+      "../billing/AllComponentViewPage?orderId=" + billingres.data.ahllOrderId
+    );
   };
   return (
     <>
@@ -1206,7 +1222,7 @@ export default function PatientNewvisit({ color }: any) {
                             className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
                           >
                             Amount (is Rs.)
-                          </th>                         
+                          </th>
                           <th
                             scope="col"
                             className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
@@ -1227,7 +1243,7 @@ export default function PatientNewvisit({ color }: any) {
                             </td>
                             <td className="px-3 py-1 text-sm text-gray-500">
                               {item.pathtestcost}
-                            </td>                         
+                            </td>
                             <td className="px-3 py-1 text-sm text-gray-500">
                               <button
                                 type="button"
