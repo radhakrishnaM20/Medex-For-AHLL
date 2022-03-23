@@ -465,6 +465,7 @@ export default function PatientNewvisit({ color }: any) {
   const [docspec, SetDocSpec] = useState("");
   const [docfee, SetDocFee] = useState("");
   //Convert Date into epoch
+  //alert(Dob)
   const pedob = new Date(Dob).valueOf() / 1000;
 
   //Calculating Patient Age
@@ -606,92 +607,102 @@ export default function PatientNewvisit({ color }: any) {
   };
   //code for booking current appointment with available doctor (immediate appointment)
   const bookAppointmentImmedt = async () => {
-    let data = {
-      patientInfo: {
-        patientId: appuserid,
-        firstName: userdata.firstName,
-        lastName: userdata.lastName,
-        dobInEpoch: userdata.dobInEpoch,
-        gender: userdata.gender,
-        email: userdata.email,
-      },
-      requestedSpeciality: "5b28abe3eaaa803219c16d4f",
-      bookingType: "IMMEDIATE",
-    };
-    const appointmentResult = await directAppointment.newAppointment(data);
-    const result = JSON.parse(JSON.stringify(appointmentResult));
-    const objItemList: any = [];
-    testArr.map((contest: any, idx: any) => {
-      const items = {
-        itemId: "",
-        serviceType: {
-          serviceTypeId: "83dc406e-fe05-44a5-bbef-6e8af1fa7c56",
-          serviceTypeName: "Op consultation",
+    //alert(testArr.length);
+    if(testArr.length==0)
+    {
+      alert("Please add atleast one service details.");
+      return false;
+    }
+     if(testArr.length>0)
+    {
+     // alert("going to billing.");
+      let data = {
+        patientInfo: {
+          patientId: appuserid,
+          firstName: userdata.firstName,
+          lastName: userdata.lastName,
+          dobInEpoch: userdata.dobInEpoch,
+          gender: userdata.gender,
+          email: userdata.email,
         },
-        itemDetails: {
-          itemDetailsId: "",
-          itemDetailsName: "",
-          itemDetailsSpecification: "",
-        },
-        location: {
-          locationId: "93dc406e-fe05-44a5-bbef-6e8af1fa7c57",
-          locationName: "KpHb Colony",
-        },
-        price: "",
-        quantity: 1,
-        isPaymentRequired: "true",
-        isRemoved: "false",
-        others: "",
+        requestedSpeciality: "5b28abe3eaaa803219c16d4f",
+        bookingType: "IMMEDIATE",
       };
-      (items.itemId = contest?.itemid),
-        (items.serviceType.serviceTypeId =
-          "83dc406e-fe05-44a5-bbef-6e8af1fa7c56"),
-        (items.serviceType.serviceTypeName = "Op consultation"),
-        (items.itemDetails.itemDetailsId = contest?.itemdetailsid),
-        (items.itemDetails.itemDetailsName = contest?.pathtestname),
-        (items.itemDetails.itemDetailsSpecification =
-          contest?.pathcategorytitle),
-        (items.location.locationId = "93dc406e-fe05-44a5-bbef-6e8af1fa7c57"),
-        (items.location.locationName = "KpHb Colony"),
-        (items.price = contest?.pathtestcost),
-        (items.quantity = 1),
-        (items.isPaymentRequired = "true"),
-        (items.isRemoved = "false"),
-        (items.others = ""),
-        objItemList.push(items);
-    });
-    let billingObject = {
-      patientId: appuserid,
-      itemList: objItemList,
-      orderTotalPrice: pathTotalAmount,
-      orderDate: docapp_create,
-      discountAmount: "0",
-      couponDetails: "0",
-      patientDetails: [
-        {
-          patientName: userdata.firstName + "." + userdata.lastName,
-          mobileNo: userdata.mobileNumber,
-          emailId: userdata.email,
-          address:
-            userdata.permanentAddress.address +
-            "," +
-            userdata.permanentAddress.address1 +
-            "," +
-            userdata.permanentAddress.pincode +
-            "," +
-            userdata.permanentAddress.country,
-        },
-      ],
-      status: "Open",
-    };
-    // //calling registration fee collection method
-    const billingres = await OPOrdersInfo.OPDoctorAppImmediateFee(
-      billingObject
-    );
-    alert("AHLL Order Id : " + billingres.data.ahllOrderId);
-    Router.push(
-      "../billing/AllComponentViewPage?orderId=" + billingres.data.ahllOrderId
-    );
+      const appointmentResult = await directAppointment.newAppointment(data);
+      const result = JSON.parse(JSON.stringify(appointmentResult));
+      const objItemList: any = [];
+      testArr.map((contest: any, idx: any) => {
+        const items = {
+          itemId: "",
+          serviceType: {
+            serviceTypeId: "83dc406e-fe05-44a5-bbef-6e8af1fa7c56",
+            serviceTypeName: "Op consultation",
+          },
+          itemDetails: {
+            itemDetailsId: "",
+            itemDetailsName: "",
+            itemDetailsSpecification: "",
+          },
+          location: {
+            locationId: "93dc406e-fe05-44a5-bbef-6e8af1fa7c57",
+            locationName: "KpHb Colony",
+          },
+          price: "",
+          quantity: 1,
+          isPaymentRequired: "true",
+          isRemoved: "false",
+          others: "",
+        };
+        (items.itemId = contest?.itemid),
+          (items.serviceType.serviceTypeId =
+            "83dc406e-fe05-44a5-bbef-6e8af1fa7c56"),
+          (items.serviceType.serviceTypeName = "Op consultation"),
+          (items.itemDetails.itemDetailsId = contest?.itemdetailsid),
+          (items.itemDetails.itemDetailsName = contest?.pathtestname),
+          (items.itemDetails.itemDetailsSpecification =
+            contest?.pathcategorytitle),
+          (items.location.locationId = "93dc406e-fe05-44a5-bbef-6e8af1fa7c57"),
+          (items.location.locationName = "KpHb Colony"),
+          (items.price = contest?.pathtestcost),
+          (items.quantity = 1),
+          (items.isPaymentRequired = "true"),
+          (items.isRemoved = "false"),
+          (items.others = ""),
+          objItemList.push(items);
+      });
+      let billingObject = {
+        patientId: appuserid,
+        itemList: objItemList,
+        orderTotalPrice: pathTotalAmount,
+        orderDate: docapp_create,
+        discountAmount: "0",
+        couponDetails: "0",
+        patientDetails: [
+          {
+            patientName: userdata.firstName + "." + userdata.lastName,
+            mobileNo: userdata.mobileNumber,
+            emailId: userdata.email,
+            address:
+              userdata.permanentAddress.address +
+              "," +
+              userdata.permanentAddress.address1 +
+              "," +
+              userdata.permanentAddress.pincode +
+              "," +
+              userdata.permanentAddress.country,
+          },
+        ],
+        status: "Open",
+      };
+      // //calling registration fee collection method
+      const billingres = await OPOrdersInfo.OPDoctorAppImmediateFee(
+        billingObject
+      );
+      alert("AHLL Order Id : " + billingres.data.ahllOrderId);
+      Router.push(
+        "../billing/AllComponentViewPage?orderId=" + billingres.data.ahllOrderId
+      );
+    }
   };
   return (
     <>
