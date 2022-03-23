@@ -13,13 +13,14 @@ import jwt_decode from "jwt-decode";
 
 const navigation = [
   { name: "Home", href: "/home", icon: HomeIcon, current: true },
+  // { name: "Registration", href: "/registration", icon: ViewListIcon, current: true },
   {
     name: "Registration",
     href: "/registration",
     icon: ViewListIcon,
     current: false,
     children: [
-      { name: "Overview", href: "#" },
+      { name: "Search", href: "/registration" },
       { name: "Members", href: "#" },
       { name: "Calendar", href: "#" },
       { name: "Settings", href: "#" },

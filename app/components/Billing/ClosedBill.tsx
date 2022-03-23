@@ -31,6 +31,23 @@ function ClosedBill() {
       console.log(error.message);
     }
   };
+  const mapOrderDate = (orderDate: any) => {
+    console.log(`orderDate:${orderDate}`);
+    let ts: any = orderDate;
+
+    let ts_ms = ts * 1000;
+
+    let date_ob = new Date(ts_ms);
+
+    let year = date_ob.getFullYear();
+
+    let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
+
+    let date = ("0" + date_ob.getDate()).slice(-2);
+
+    let dateg = year + "-" + month + "-" + date;
+    return dateg;
+  };
   useEffect(() => {
     getData();
   }, [setGettingData]);
@@ -38,13 +55,22 @@ function ClosedBill() {
   const indexOfFirstPost = indexOfLastPost - postPerPage;
   const currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
-
+  console.log(currentPost, "api data in closed");
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
+      {/* <div className="card  mt-4 p-4">
+        <p className="">
+          Status is{" "}
+          <span className="text-rose-700 font-semibold">
+            {gettingData[0]?.status}
+          </span>
+        </p>
+      </div> */}
       <div className="flex flex-col min-w-full mt-4">
         <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
+          <h3 className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><b>Closed Bill List</b></h3>
             <div className="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
@@ -73,31 +99,31 @@ function ClosedBill() {
                       scope="col"
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
+                      Patient Name
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Mobile No.
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
                       OrderPrice
                     </th>
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      DiscountAmount
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      Status
-                    </th>
-
                     <th
                       colSpan={2}
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
-                      <Link href="../billing/AllComponentViewPage">
+                      Actions
+                      {/* <Link href="../billing/AllComponentViewPage">
                         <a className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
                           {" "}
                           Add Item{" "}
                         </a>
-                      </Link>
+                      </Link> */}
                     </th>
                   </tr>
                 </thead>
@@ -112,17 +138,18 @@ function ClosedBill() {
                             {contest?.orderId}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderDate}
+                            {mapOrderDate(contest?.orderDate)}
+                          </td>
+
+                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                            {contest?.patientDetails[0]?.patientName}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                            {contest?.patientDetails[0]?.mobileNo}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderPrice}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                            {contest?.discountAmount}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.status}
-                          </td>
+                            {contest?.orderTotalPrice}
+                          </td>                         
                           <td
                             onClick={() => {
                               Router.push({
@@ -136,7 +163,7 @@ function ClosedBill() {
                               href="#"
                               className="text-indigo-600 hover:text-indigo-900"
                             >
-                              Edit
+                              ReOpen
                             </a>
                           </td>
                           <td

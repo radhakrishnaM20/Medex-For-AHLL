@@ -4,23 +4,24 @@ interface Props {
   ApiData?: Array<string>;
 }
 const Billinfo = ({ ApiData, patientDetails }: any) => {
-  console.log(ApiData?.patientDetails?.address, "api data in billinfo");
-  console.log(" getting Data Editbill" + ApiData);
-  console.log(ApiData?.orderDate, "order date in billinfo");
-  console.log(ApiData, "api data in billinfp");
+  // console.log(ApiData?.patientDetails?.address, "api data in billinfo");
+  // console.log(" getting Data Editbill" + ApiData);
+  // console.log(ApiData?.orderDate, "order date in billinfo");
+  // console.log(ApiData, "api data in billinfp");
   // console.log(patientDetails.emailId, "patient details in billInfo");
   // console.log(patientDetails.patientName, "patient details in billInfo");
   // console.log(patientDetails, "patientDetails");
   // console.log(patientDetails.patientName);
   const [apiPatientDetails, setApiPatientDetials] = useState(patientDetails);
-  console.log(patientDetails, "patient Details");
-  console.log(
-    patientDetails?.patientName,
-    patientDetails?.mobileNo,
-    patientDetails?.emailId,
-    patientDetails?.address,
-    "patient details in useState "
-  );
+  // console.log(patientDetails, "patient Details");
+  // console.log(
+  //   patientDetails?.patientName,
+  //   patientDetails?.mobileNo,
+  //   patientDetails?.emailId,
+  //   patientDetails?.address,
+  //   "patient details in useState "
+  // );
+  console.log(patientDetails, "patient details in bill info");
   return (
     <>
       <fieldset className="p-3  border text-sm">
