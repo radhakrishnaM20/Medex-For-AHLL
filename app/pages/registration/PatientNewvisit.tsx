@@ -203,13 +203,15 @@ export default function PatientNewvisit({ color }: any) {
   };
   const Autocomplete = () => {
     const [inputValue, setInputValue] = React.useState<any>("");
-    const [filteredSuggestions, setFilteredSuggestions] = React.useState<any>([]);
+    const [filteredSuggestions, setFilteredSuggestions] = React.useState<any>(
+      []
+    );
     const [selectedSuggestion, setSelectedSuggestion] = React.useState<any>(0);
     const [selectedCategory, setSelectedCategory] = React.useState<any>(0);
-    const [displaySuggestions, setDisplaySuggestions] = React.useState<any>(false);
+    const [displaySuggestions, setDisplaySuggestions] =
+      React.useState<any>(false);
     const [Searchdoctors, setSearchdoctors] = React.useState<any>([]);
     const pathtestnames: any[] = [];
-
 
     // useEffect(() => {
     //   Doctorservice("");
@@ -289,7 +291,7 @@ export default function PatientNewvisit({ color }: any) {
       SetPathlSpecimenType(filteredSuggestions[index].split("|")[2]);
       SetPathlTestCost(filteredSuggestions[index].split("|")[3]);
       Setselitemid(filteredSuggestions[index].split("|")[4]);
-      Setselitemdetailsid(filteredSuggestions[index].split("|")[5])
+      Setselitemdetailsid(filteredSuggestions[index].split("|")[5]);
       setInputValue(filteredSuggestions[index]);
       setFilteredSuggestions([]);
       setDisplaySuggestions(false);
