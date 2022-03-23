@@ -470,22 +470,20 @@ export default function PatientNewvisit({ color }: any) {
   //Calculating Patient Age
   const editPatientdob = async (dob: any) => {
     const today = new Date();
-    const newStartDate= new Date(dob);
-    const newEndDate=new Date(today);
-    let result=moment(newEndDate).diff(newStartDate,'days')
+    const newStartDate = new Date(dob);
+    const newEndDate = new Date(today);
+    let result = moment(newEndDate).diff(newStartDate, "days");
     //days calculation
-    if(result<30) 
-    {
-      SetAge(Math.floor(result)); 
-        SetMonths("Day's");
+    if (result < 30) {
+      SetAge(Math.floor(result));
+      SetMonths("Day's");
     }
-    if(result>30 && result<365) 
-    {
-      SetAge(Math.floor(result/30));
-       SetMonths("Months");
+    if (result > 30 && result < 365) {
+      SetAge(Math.floor(result / 30));
+      SetMonths("Months");
     }
-    if(result>365) {
-      SetAge(Math.floor(result/365));
+    if (result > 365) {
+      SetAge(Math.floor(result / 365));
       SetMonths("Years");
     }
   };

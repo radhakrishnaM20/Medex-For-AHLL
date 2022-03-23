@@ -47,27 +47,22 @@ export default function OpRegistration() {
   console.log("mnths:" + Months);
   //calculating  Age Based on selected Date
   const calculateAge = async (dob: any) => {
-    var today = new Date();
-    var birthDate = new Date(dob);
-    SetDob(birthDate);
-    var Y = "Years";
-    var M = "Months";
-    var D = "Day's";
-    var ddiff = Math.floor(today.getFullYear() - birthDate.getFullYear());
-    var diff = Math.floor(today.getTime() - birthDate.getTime());
-    var day = 1000 * 60 * 60 * 24;
-    var days = Math.floor(diff / day);
-    var months = Math.floor(days / 31);
-    var years = Math.floor(months / 12);
-    if (years > 0) {
-      SetAge(ddiff);
-      SetMonths(Y);
-    } else if (months > 0 && months < 12) {
-      SetAge(months);
-      SetMonths(M);
-    } else {
-      SetAge(days);
-      SetMonths(D);
+    const today = new Date();
+    const newStartDate = new Date(dob);
+    const newEndDate = new Date(today);
+    let result = moment(newEndDate).diff(newStartDate, "days");
+    //days calculation
+    if (result < 30) {
+      SetAge(Math.floor(result));
+      SetMonths("Day's");
+    }
+    if (result > 30 && result < 365) {
+      SetAge(Math.floor(result / 30));
+      SetMonths("Months");
+    }
+    if (result > 365) {
+      SetAge(Math.floor(result / 365));
+      SetMonths("Years");
     }
   };
   //Cancel Button Function
@@ -206,7 +201,10 @@ export default function OpRegistration() {
     alert("AHLL Order Id : " + billingres.data.ahllOrderId);
     const searchResult = await iamService.searchUserByPhoneNumber(Mnumber);
     const pregdetails = JSON.parse(JSON.stringify(searchResult.data.users));
-    localStorage.setItem("pdetails",JSON.stringify(pregdetails[0].appUserInfo));
+    localStorage.setItem(
+      "pdetails",
+      JSON.stringify(pregdetails[0].appUserInfo)
+    );
     localStorage.setItem("appuserid", pregdetails[0].appUserId);
     //now redirecting the new order(visit) page
     router.push("/registration/PatientNewvisit");
