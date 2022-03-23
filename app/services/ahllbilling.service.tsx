@@ -54,7 +54,16 @@ class AHLLBilling {
             url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrderByStatus}?status=${orderStatus}`,
 
         })
+       
     }
+    // getFilterData(filterDataa:any ,LocationId:any ,itemDetailsName:string){
+
+    //     return axios({
+    //         method:HTTP_METHODS.GET,
+    //         url:`${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.itemFilterSearch}`
+    //     })
+
+    // }
     // "https://payments.play.medeintegra.dev/orders/ahll/getOrdersByStatus?status=closed"
 
 }
