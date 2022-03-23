@@ -2104,6 +2104,10 @@ export default function PatientNewvisit({ color }: any) {
           </div>
         </Dialog>
       </Transition.Root>
+
+
+
+      
       <Transition.Root show={picture} as={Fragment}>
         <Dialog
           as="div"
