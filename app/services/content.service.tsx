@@ -4,6 +4,8 @@ import { HTTP_METHODS } from "../constants";
 
 class Conetnt {
     itemMasterConfig = configService.itemmaster();
+    serviceTypeConfig = configService.serviceType();
+
     constructor(){}
 
     getExchangeToken(auth0IdToken: string){
@@ -39,6 +41,13 @@ class Conetnt {
             method: HTTP_METHODS.GET,
             url: `${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.SearchItem}?serviceId=${data.serviceId}&LocationId=${data.locationId}&itemDetailsName=${data.searchText}`,
             data
+        });
+    }
+
+    getServiceType(){
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.itemMasterConfig.url}/${this.serviceTypeConfig.path.ahllItems.getServiceType}`            
         });
     }
 
