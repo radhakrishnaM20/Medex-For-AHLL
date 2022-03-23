@@ -1,221 +1,287 @@
-import { Fragment, useState } from "react";
-import { useForm } from 'react-hook-form';
-import { useRef } from "react";
-import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
+import { Fragment, useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+// import { useRef } from "react";
+// import { yupResolver } from '@hookform/resolvers/yup';
+// import * as yup from 'yup';
+import axios from "axios";
 
-const schema = yup.object().shape({
-    priscribingDoctorInput: yup.string().required(),
-    orderDateInput: yup.date().required(),
-    serviceGroup: yup.string().required(),
-    serviceSubGroup: yup.string().required(),
-    itemInput: yup.string().required(),
-    conductingDoctorInput: yup.string().required(),
-    startDateInput: yup.date().required(),
-    endDateInput: yup.date().required(),
-    chargeTypeInput: yup.string().required(),
-    quantityInput: yup.number().min(1).max(3).required(),
-    remarksInput: yup.string().required(),
-    urgentInput: yup.boolean().required(),
-    priorAuthNumberInput: yup.number().required(),
-    PriorAuthMode: yup.string().required()
-});
+const EditItems = ({ ApiData }: any) => {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isDirty, isValid },
+  } = useForm({
+    defaultValues: ApiData,
+  });
 
-const EditItems = ({ApiData}: any) => {
-  
-    const { register, handleSubmit, formState: { errors, isDirty, isValid } } = useForm({
-        resolver: yupResolver(schema),
-        mode: "onChange"
-    });
+  //=============Main Console Data ==============//
+  console.log(`Edit Items Form main Data ===`, ApiData);
+  //=============Main Console Data ==============//
 
+  const [location, setLocation] = useState("");
+  const [locationId, setLocationId] = useState("");
+  const [pirce, setPrice] = useState("");
+  const [serviceId, setServiceId] = useState("");
+  const [serviceName, setServiceName] = useState("");
+  const [itemDetails, setItemDetails] = useState("");
+  const [itemDetailsId, setItemDetailsId] = useState("");
+  const [allProduct, setAllProduct] = useState(ApiData);
 
-    const onFormSubmit = (formData: any) => {
+  useEffect(() => {
+    setServiceName(ApiData?.serviceType?.serviceTypeName);
+    setItemDetails(ApiData?.itemDetails?.itemDetailsName);
+    setItemDetailsId(ApiData?.itemId);
+    setLocation(ApiData?.location?.locationName);
+    setPrice(ApiData?.price);
+  });
+  const apiSchema = {
+    itemList: [
+      {
+        serviceType: {
+          serviceTypeId: serviceId,
+          serviceTypeName: serviceName,
+        },
+        itemDetails: {
+          itemDetailsId: itemDetailsId,
+          itemDetailsName: itemDetails,
+          itemDetailsSpecification: "General Physician",
+        },
+        location: {
+          locationId: locationId,
+          locationName: location,
+        },
+        price: pirce,
+        quantity: 1,
+        isPaymentRequired: "true",
+        isRemoved: "false",
+        others: "",
+      },
+    ],
+  };
 
-        console.log(formData);
-    }
-    return (
-        //         {
-        //         additem?additem.map((item,idx)=>{
-        //             return(
-        // <div>item?.abc</div>
-        //             )
-        //         })
-        //     }
-        <Fragment>
-            <section className="popUp ">
-                <form onSubmit={handleSubmit(onFormSubmit)}>
-                    <div className="flex px-4 font-bold">
-                        <h2>Edit Item</h2>
-                    </div>
-                    <div className="grid grid-cols-12 gap-6 p-4">
-                        <div className="col-span-6 gap-6 text-left">
-                            <label htmlFor="priscribingDoctorInput" className="text-gray-600 ">Priscribing Doctor:</label>
-                            <input type="text"  {...register('priscribingDoctorInput')} id="priscribingDoctorInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md" value={ApiData?.itemList?.itemType} ></input>
-                            <p className="text-red-500">{errors.priscribingDoctorInput?.message && "please Describe The Doctor Name"}</p>
-                        </div>
-                        <div className="col-span-6 gap-2 text-left">
-                            <label htmlFor="orderDateInput" className="text-gray-600">Order Date</label>
-                            <div className="flex items-center">
-                                <input type="date" {...register('orderDateInput')} id="orderDateInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block mr-3 sm:text-sm border-gray-300 rounded-md" value={ApiData?.orderDate} />
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                                <input type="number" name="orderTime" id="orderTime" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-20 sm:text-sm border-gray-300 rounded-md" />
-                            </div>
-                            <div className="text-red-500">{errors.orderDateInput?.message && "please Select Date"}</div>
-                        </div>
-                    </div>
-                    <div className="grid grid-cols-12 gap-6 p-4 ">
-                        <div className="col-span-6 gap-6 text-left">
-                            <label htmlFor="serviceGroup" className="text-gray-600">Service Group</label>
-                            <select id="serviceGroup"  {...register('serviceGroup')} autoComplete="country-name" className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-80 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300">
-                                <option value="">Select Country</option>
-                                <option>United States</option>
-                                <option>Canada</option>
-                                <option>Mexico</option>
-                            </select>
-                            <p className="text-red-500">{errors.serviceGroup?.message && "please Select Service"}</p>
+  const OnServiceType = async (e: any) => {
+    let val = e.target.options[e.target.options.selectedIndex].text;
+    let serviceTypeVal = e.target.value;
+    setServiceId(serviceTypeVal);
+    setServiceName(val);
+  };
+  const onItemDetailsHandler = async (e: any) => {
+    let val = e.target.options[e.target.options.selectedIndex].text;
+    let itemTypeVal = e.target.value;
+    setItemDetails(val);
+    setItemDetailsId(itemTypeVal);
+  };
+  const locationHandler = async (e: any) => {
+    let val = e.target.options[e.target.options.selectedIndex].text;
+    let itemTypeVal = e.target.value;
+    setLocation(val);
+    setLocationId(itemTypeVal);
+  };
 
-                        </div>
-                        <div className="col-span-6 text-left">
-                            <label htmlFor="serviceSubGroup" className="text-gray-600">Service Sub Group</label>
-                            <select id="serviceSubGroup" {...register('serviceSubGroup')} autoComplete="country-name" className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-80 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300">
-                                <option value="">Select Country</option>
-                                <option>United States</option>
-                                <option>Canada</option>
-                                <option>Mexico</option>
-                            </select>
-                            <p className="text-red-500">{errors.serviceSubGroup?.message && "please Select SubService"}</p>
+  const updateHandler = () => {
+    axios
+      .post(
+        `https://payments.play.medeintegra.dev/orders/ahll/orders`,
+        apiSchema
+      )
+      .then((res) => {
+        console.log(res, "Response from  Edit Items List Component");
+      });
+    alert("hello");
+  };
 
-                        </div>
-                    </div>
-                    <div className="grid grid-cols-12 gap-6 p-4 ">
-                        <div className="col-span-6 gap-6 text-left">
-                            <label htmlFor="Item" className="text-gray-600">Item</label>
-                            <div className="flex items-center">
-                                <input type="text"{...register('itemInput')} id="itemInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block mr-3 w-3/4 sm:text-sm border-gray-300 rounded-md" placeholder={ApiData?.itemList?.itemDetails?.itemName} value={ApiData?.itemList?.itemDetails?.itemName} />
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                            </div>
-                            <p className="text-red-500">{errors.itemInput?.message && "please Enter Items"}</p>
+  console.log(`EditItemsData:${JSON.stringify(allProduct)}`);
+  const onFormSubmit = (formData: any) => {
+    console.log(formData);
+  };
+  return (
+    <form>
+      <div className="min-h-full flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+        <div className="sm:mx-auto sm:w-full sm:max-w-md">
+          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
+            Add/Edit ITEM
+          </h2>
+        </div>
 
-                        </div>
-                        <div className="col-span-6 gap-6 text-left">
-                            <div className="col-span-6 gap-6 text-left">
-                                <label htmlFor="conductingDoctorInput" className="text-gray-600">Conducting Dotor</label>
-                                <input type="text" {...register('conductingDoctorInput')} id="conductingDoctorInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md" />
-                                <p className="text-red-500">{errors.conductingDoctorInput?.message && "please enter Doctor Name"}</p>
+        <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+          <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
+            <form className="space-y-6">
+              <div>
+                <label
+                  htmlFor="serviceType"
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  Service Type
+                </label>
+                <select
+                  value={allProduct?.serviceType?.serviceTypeName}
+                  defaultValue={allProduct?.serviceType?.serviceTypeName}
+                  {...register("serviceType.serviceTypeName", {
+                    required: "Please Select Service Type",
+                  })}
+                  id="serviceType"
+                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                >
+                  <option value="">-- Service Type --</option>
+                  <option value="consultation">consultation</option>
+                  <option value="test">test </option>
+                  <option value="package">package</option>
+                </select>
+              </div>
+              <div>
+                <label
+                  htmlFor="serviceType"
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  Item Details
+                </label>
+                <select
+                  //   disabled={status}
+                  value={allProduct?.itemDetails?.itemDetailsName}
+                  defaultValue={
+                    allProduct ? allProduct?.itemDetails?.itemDetailsName : ""
+                  }
+                  {...register("itemDetails.itemDetailsName", {
+                    required: "Please Select Item Type",
+                  })}
+                  id="serviceitemDetailsType"
+                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                  onChange={(e) => onItemDetailsHandler(e)}
+                >
+                  <option value="OP Registration">OP Registration</option>
+                  <option value="Doctor1">Dr.Play Doctor1</option>
+                  <option value="Doctor2">Dr.Play Doctor2</option>
+                  <option value="Doctor3">Dr.Play Doctor2</option>
+                </select>
+              </div>
+              <div>
+                <label
+                  htmlFor="price"
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  Item Code
+                </label>
+                <div className="mt-1">
+                  <input
+                    // disabled={status}
+                    type="text"
+                    // value={itemDetailsId}
+                    onChange={(e) => setItemDetailsId(e.target.value)}
+                    id="itemCode"
+                    className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                  />
+                </div>
+              </div>
+              <div>
+                <label
+                  htmlFor="location"
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  Location
+                </label>
+                <select
+                  //   disabled={status}
+                  id="location"
+                  // onChange={(e) => locationHandler(e)}
+                  // {...register("location")}
+                  value={allProduct?.serviceType?.serviceTypeName}
+                  defaultValue={
+                    allProduct ? allProduct?.serviceType?.serviceTypeName : ""
+                  }
+                  {...register("serviceType", {
+                    required: "Please Select Service Type",
+                  })}
+                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                >
+                  {/* <option value="FacilityId1">{res?.location?.locationName}</option> */}
+                  <option value="FacilityId1">Facility1</option>
+                  <option value="FacilityId2">Facility2</option>
+                  <option value="FacilityId3">Facility3</option>
+                </select>
+              </div>
 
-                            </div>
-                        </div>
-                    </div>
-                    <div className="grid grid-cols-12 gap-6 p-4">
-                        <div className="col-span-6 text-left">
-                            <label htmlFor="startDateInput" className="text-gray-600">Start</label>
-                            <div className="flex items-center">
-                                <input type="date" {...register('startDateInput')} id="startDateInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block sm:text-sm border-gray-300 rounded-md" />
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mx-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                                <input type="number" name="startDateTime" id="email" className="shadow-sm focus:ring-indigo-500  focus:border-indigo-500 block w-20 sm:text-sm border-gray-300 rounded-md" />
-                            </div>
-                            <p className="text-red-500">{errors.startDateInput?.message && "please select Date"}</p>
-                        </div>
-                        <div className="col-span-6 text-left">
-                            <label htmlFor="endDateInput" className="text-gray-600">End</label>
-                            <div className="flex items-center">
-                                <input type="date" {...register('endDateInput')} id="endDateInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block sm:text-sm border-gray-300 rounded-md" />
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mx-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                                <input type="number" name="endDateTime" id="endDateTime" className="shadow-sm focus:ring-indigo-500  focus:border-indigo-500 block w-20 sm:text-sm border-gray-300 rounded-md" />
-                            </div>
-                            <p className="text-red-500">{errors.startDateInput?.message && "please select Date"}</p>
-                        </div>
-                    </div>
+              <div>
+                <label
+                  htmlFor="price"
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  Price
+                </label>
+                <div className="mt-1">
+                  <input
+                    defaultValue={allProduct?.price}
+                    value={allProduct?.price}
+                    // disabled={status}
+                    type="number"
+                    // value={pirce}
+                    // placeholder={res?.price}
+                    onChange={(e) => setPrice(e.target.value)}
+                    id="price"
+                    className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                  />
+                </div>
+              </div>
 
+              <div>
+                <label
+                  htmlFor="price"
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  Quantity
+                </label>
+                <div className="mt-1">
+                  <input
+                    defaultValue={allProduct?.quantity}
+                    value={allProduct?.quantity}
+                    // disabled={status}
+                    type="number"
+                    // value={pirce}
+                    // placeholder={res?.price}
+                    onChange={(e) => setPrice(e.target.value)}
+                    id="quantity"
+                    className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                  />
+                </div>
+              </div>
 
-                    <div className="grid grid-cols-12 gap-6 p-4">
-                        <div className="col-span-6 text-left">
-                            <label htmlFor="chargeTypeInput" className="text-gray-600">Charge Type </label>
-                            <select {...register('chargeTypeInput')} name="chargeTypeInput" autoComplete="country-name" className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-80 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300">
-                                <option value="">Select Country</option>
-                                <option>United States</option>
-                                <option>Canada</option>
-                                <option>Mexico</option>
-                            </select>
-                            <p className="text-red-500">{errors.chargeTypeInput?.message && "please select Charge Type"}</p>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center">
+                  <input
+                    // disabled={status}
+                    id="remember-me"
+                    type="checkbox"
+                    // onChange={(e) => activehandler(e)}
+                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                  />
+                  <label
+                    htmlFor="remember-me"
+                    className="ml-2 block text-sm text-gray-900"
+                  >
+                    Active
+                  </label>
+                </div>
+              </div>
 
-                        </div>
-                        <div className="col-span-6 text-left">
-                            <div className="col-span-6 gap-6 text-left">
-                                <label htmlFor="quantityInput" className="text-gray-600">Quantity</label>
-                                <input type="text" {...register('quantityInput')} id="quantityInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md" value={ApiData?.itemList?.itemDetails?.itemQty}/>
-                                <p className="text-red-500">{errors.quantityInput?.message && "please Enter Quantity"}</p>
-
-                            </div>
-                        </div>
-                    </div>
-
-
-                    <div className="grid grid-cols-12 gap-6 p-4">
-                        <div className="col-span-6 gap-6 text-left">
-                            <label htmlFor="remarksInput" className="text-gray-600">Remarks</label>
-                            <input type="remarksInput" {...register('remarksInput')} id="remarksInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 py-2 sm:text-sm border border-gray-300 rounded-md" />
-                            <p className="text-red-500">{errors.remarksInput?.message && "please Enter Remarks"}</p>
-                        </div>
-                        <div className="col-span-6 text-left flex items-center">
-                            <div className="flex items-center">
-                                <label htmlFor="urgentInput" className="text-gray-600">Urgent</label>
-                                <input id="urgentInput"  {...register('urgentInput')} type="checkbox" className="focus:ring-indigo-500 mx-2 h-4 w-4 text-indigo-600 border-gray-300 rounded" />
-                            </div>
-
-                        </div>
-                        <div className="col-span-6 text-left">
-                            <label htmlFor="PriorAuthMode" className="text-gray-600">Prior Auth Mode</label>
-                            <select id="PriorAuthMode"  {...register('PriorAuthMode')} autoComplete="country-name" className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-80 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300">
-
-                                <option value="">Select Country</option>
-                                <option>United States</option>
-                                <option>Canada</option>
-                                <option>Mexico</option>
-                            </select>
-                            <p className="text-red-500">{errors.PriorAuthMode?.message && "please Enter Mode"}</p>
-
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-12 gap-6 p-4">
-                        <div className="col-span-6 gap-6 text-left">
-                            <label htmlFor="priorAuthNumberInput" className="text-gray-600">Prior Auth No</label>
-                            <input type="number"{...register('priorAuthNumberInput')} id="priorAuthNumberInput" className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-80 sm:text-sm border-gray-300 rounded-md" />
-                            <p className="text-red-500">{errors.priorAuthNumberInput?.message && "please Enter Auth Number"}</p>
-
-                        </div>
-                        <div className="col-span-6 text-left">
-                            <label htmlFor="PriorAuthMode" className="text-gray-600">Prior Auth Mode</label>
-                            <select id="PriorAuthMode"  {...register('PriorAuthMode')} autoComplete="country-name" className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-80 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300">
-
-                                <option value="">Select Country</option>
-                                <option>United States</option>
-                                <option>Canada</option>
-                                <option>Mexico</option>
-                            </select>
-                            <p className="text-red-500">{errors.PriorAuthMode?.message && "please Enter Mode"}</p>
-
-                        </div>
-                    </div>
-                    <div className="flex items-center ">
-
-                        <button type="submit" disabled={!isDirty || !isValid} className=" inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Update</button>
-                        
-                        
-                        <button type="submit" className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Close</button>
-                    </div>
-                </form>
-            </section>
-        </Fragment>
-    )
-}
+              <div>
+                <button
+                  //   disabled={status}
+                  style={{
+                    backgroundColor: status ? "#6B7AA1" : "",
+                    pointerEvents: status ? "none" : "initial",
+                    color: status ? "lightgray" : "",
+                  }}
+                  type="submit"
+                  //   onClick={updateHandler}
+                  className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
+                  Update
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </form>
+  );
+};
 export default EditItems;
