@@ -182,7 +182,7 @@ const compareId=itemData.map((item:any)=>{
                 
                 <select  
                             
-                {...register("serviceTypeName", {
+                {...register("serviceType.serviceTypeName", {
                   required: "Please Select Service Type",
                 })}
                 id="serviceType"
@@ -210,7 +210,7 @@ const compareId=itemData.map((item:any)=>{
                 </label>
                 <select
                   
-                  {...register("itemDetailsName", {
+                  {...register("itemDetails.itemDetailsName", {
                     required: "Please Select item Type",
                   })}
                   disabled={status}
@@ -262,7 +262,7 @@ const compareId=itemData.map((item:any)=>{
 
                   id="location"
                   
-                  {...register("location", {
+                  {...register("location.locationName", {
                     required: "Please Select location",
                   })}
                   onChange={(e) => locationHandler(e)}
@@ -340,7 +340,7 @@ const compareId=itemData.map((item:any)=>{
                     color: status ? "lightgray" : "",
                   }}
                   type="submit"
-                   onClick={onFormSubmit}
+                  //  onClick={onFormSubmit}
                   className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >
                   Update Item
