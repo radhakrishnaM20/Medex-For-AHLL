@@ -18,8 +18,11 @@ export default function SearchPatient() {
   const [dataFound, setdataFound] = useState("");
 
   const searchItems = async (e: any) => {
+    
     e.preventDefault();
+    setdataFound("Yes");
     if (e.target.value !== "" && e.target.value.length >= 10) {
+     // alert("hi");
       // const searchResult = await iamService.searchUserByPhoneNumber("7337349648");
       const searchResult = await iamService.searchUserByPhoneNumber(
         e.target.value
@@ -34,6 +37,7 @@ export default function SearchPatient() {
       //  alert(localStorage.getItem("facilityId"));
     } else {
       setFilteredResults([]);
+     // setdataFound("No");
     }
     // alert("dataFound"+dataFound)
   };
