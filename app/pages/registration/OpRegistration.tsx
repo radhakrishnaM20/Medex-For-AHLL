@@ -1,19 +1,14 @@
 import axios from "axios";
 import { useRouter } from "next/router";
-import { exit } from "process";
 import React, { useState } from "react";
 import iamService from "../../services/iam.service";
 import OPOrdersInfo from "../../services/OPordersinfo.service";
 import regdata from "../../public/data/registration_masters.json";
-//import { uuid } from "uuidv4";
 import blobservice from "../../services/blob.service";
 import { nanoid } from "nanoid";
 import moment from "moment";
 import { useForm } from "react-hook-form";
-//require("moment-precise-range-plugin");
-
 export default function OpRegistration() {
-  //console.log(data.patregMasterData.Titles);
   const { register, handleSubmit, formState } = useForm();
   const { errors } = formState;
   const router = useRouter();
@@ -54,20 +49,16 @@ export default function OpRegistration() {
   const calculateAge = async (dob: any) => {
     var today = new Date();
     var birthDate = new Date(dob);
-
     SetDob(birthDate);
     var Y = "Years";
     var M = "Months";
     var D = "Day's";
     var ddiff = Math.floor(today.getFullYear() - birthDate.getFullYear());
     var diff = Math.floor(today.getTime() - birthDate.getTime());
-
     var day = 1000 * 60 * 60 * 24;
-
     var days = Math.floor(diff / day);
     var months = Math.floor(days / 31);
     var years = Math.floor(months / 12);
-
     if (years > 0) {
       SetAge(ddiff);
       SetMonths(Y);
@@ -79,26 +70,17 @@ export default function OpRegistration() {
       SetMonths(D);
     }
   };
-
   //Cancel Button Function
   const cancelClick = async () => {
     router.push("/");
   };
-
   //Convert Date into epoch
   const pdob = new Date(Dob).valueOf() / 1000;
-  console.log("dob:" + pdob);
-  console.log("dob1:" + Dob);
-
   //Document Upload Handle Change Function
   const handleChangeFiles = (event: any) => {
     setFileList(event.target.files);
-    //alert(event.target.files[0].name);
-    //alert(event.target.files[1].name);
-
     setIsSelected(true);
   };
-
   //saveRegistration Function
   const saveRegistration = async () => {
     let object = {
@@ -159,11 +141,7 @@ export default function OpRegistration() {
         capturePicture: "No",
       },
     };
-    // console.log("obj:" + JSON.stringify(object));
     // upload multiple Documents
-
-    //formData.append("uuid", uuid());
-
     for (let i = 0; i < fileList.length; i++) {
       var formData = new FormData();
       formData.append("file", fileList[i]);
@@ -174,19 +152,14 @@ export default function OpRegistration() {
         thumbnailHeight: 65,
         file: formData,
       };
-      // alert(JSON.stringify(data));
       const imguploadresult = await blobservice.uploadBlob(data);
       const result1 = JSON.parse(JSON.stringify(imguploadresult));
-      //console.log("imgresult:" + result1);
       setSrc(result1.data.data.blobUrl);
       alert(result1.data.data.blobUrl + i);
-      //alert(result1.data.data.thumbnailUrl + i);
     }
     // upload multiple  Documents End
-
     const res = await iamService.addUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
-
     //now performing the collection of OP Registration Fee
     let billingObject = {
       patientId: result.user.appUserId,
@@ -195,31 +168,31 @@ export default function OpRegistration() {
           itemId: "29671ec7-fbc3-4124-82c3-baf8c90dfd18",
           serviceType: {
             serviceTypeId: "1",
-            serviceTypeName: "consultation",
+            serviceTypeName: "Registration",
           },
           itemDetails: {
             itemDetailsId: 100,
             itemDetailsName: "OP Registration",
-            itemDetailsSpecification: "General Physician",
+            itemDetailsSpecification: "OP Registration",
           },
           location: {
-            locationId: "12",
+            locationId: "93dc406e-fe05-44a5-bbef-6e8af1fa7c57",
             locationName: "KpHb Colony",
           },
-          price: 650,
-          quantity: 0,
+          price: 250,
+          quantity: 1,
           isPaymentRequired: "true",
           isRemoved: "false",
           others: "",
         },
       ],
-      orderTotalPrice: "650",
+      orderTotalPrice: "250",
       orderDate: orderdate,
       discountAmount: "0",
       couponDetails: "0",
       patientDetails: [
         {
-          patientName: "RK",
+          patientName: PTitle + "." + FName + " " + MName + " " + LName,
           mobileNo: Mnumber,
           emailId: Emailid,
           address: Address + ", " + Area + ", " + Country,
@@ -230,22 +203,15 @@ export default function OpRegistration() {
 
     //calling registration fee collection method
     const billingres = await OPOrdersInfo.OPRegistrationFee(billingObject);
-    // console.log(billingres);
     alert("AHLL Order Id : " + billingres.data.ahllOrderId);
     const searchResult = await iamService.searchUserByPhoneNumber(Mnumber);
     const pregdetails = JSON.parse(JSON.stringify(searchResult.data.users));
-    localStorage.setItem(
-      "pdetails",
-      JSON.stringify(pregdetails[0].appUserInfo)
-    );
+    localStorage.setItem("pdetails",JSON.stringify(pregdetails[0].appUserInfo));
     localStorage.setItem("appuserid", pregdetails[0].appUserId);
-    // console.log("pdetails : "+localStorage.getItem('pdetails'));
-    // console.log('appuserid : '+localStorage.getItem('appuserid'));
     //now redirecting the new order(visit) page
     router.push("/registration/PatientNewvisit");
   };
   // Save Registartion Function End
-
   return (
     <>
       <form onSubmit={handleSubmit(saveRegistration)}>
