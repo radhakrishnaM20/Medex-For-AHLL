@@ -27,10 +27,29 @@ const EditItemMaster = ({status, status2,   ItemId }: any) => {
   const [itemDetailsId, setItemDetailsId] = useState('');
   const [isActive, setIsActive] = useState(false);
   const [itemStatus, setItemStatus] = useState(false);
+  const [serviceTy, setServiceTy] = useState();
+  const [mapService, setMapService]=useState();
+  
 
 
 
- 
+
+const serviceData = async() => {
+const itemService:any = await itemMaster.getServiceType()
+
+console.log(itemService.data.serviceTypes)
+// itemService.map((res:any) =>{
+//    console.log(res.serviceType)
+setServiceTy(itemService?.data?.serviceTypes);
+
+
+}
+console.log(serviceTy,"serviceTy")
+useEffect(() => {
+  serviceData()
+},[])
+
+
 
 
 
@@ -145,7 +164,7 @@ const compareId=itemData.map((item:any)=>{
 
   
 
- 
+ console.log(itemData,"itemsArray")
   
   const activehandler = (e: any) => {
     let isChecked = e.target.checked;
@@ -179,7 +198,7 @@ const compareId=itemData.map((item:any)=>{
                 >
                   Service Type
                 </label>
-                
+               
                 <select  
                             
                 {...register("serviceType.serviceTypeName", {
@@ -195,9 +214,14 @@ const compareId=itemData.map((item:any)=>{
                   
                     <option >{itemsArray?.serviceType?.serviceTypeName}</option> :<option value="">---select one---</option>
                 }
-                  <option value="123">consultation</option>
-                  <option value="234">testbooking</option>
-                  <option value="568">package</option>
+                 {
+                  itemData?
+                  itemData.map((res:any)=>{
+                    <option value="123">{res?.serviceType?.serviceTypeName}</option>  
+                  }):""
+                }
+                  
+                  
                 </select>
                 {touchedFields && <div className="invalid-feedback text-red-500">{ errors.serviceTypeName?.message}</div>}
               </div>
