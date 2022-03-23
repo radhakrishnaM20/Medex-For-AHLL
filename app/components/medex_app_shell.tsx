@@ -19,10 +19,7 @@ const navigation = [
     icon: ViewListIcon,
     current: false,
     children: [
-      { name: "Search", href: "/registration" },
-      { name: "Members", href: "#" },
-      { name: "Calendar", href: "#" },
-      { name: "Settings", href: "#" },
+      { name: "Search", href: "/registration" }
     ],
   },
   {
@@ -180,7 +177,7 @@ function MedeXAppShell({ children, localLogin, localLogout, clearLocalStorage }:
                         className="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider"
                         id="mobile-teams-headline"
                       >
-                        Teams
+                        Dashboards
                       </h3>
                       <div
                         className="mt-1 space-y-1"
@@ -474,7 +471,7 @@ function MedeXAppShell({ children, localLogin, localLogout, clearLocalStorage }:
                   className="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider"
                   id="desktop-teams-headline"
                 >
-                  Teams
+                  Dashboards
                 </h3>
                 <div
                   className="mt-1 space-y-1"
