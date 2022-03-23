@@ -166,7 +166,7 @@ export default function PatientNewvisit({ color }: any) {
   const [tabName, SetTabName] = useState("0");
   const [serviceName, SetServiceName] = useState("");
   let selserviceName = "";
-       
+
   const SuggestionsList = (props: {
     suggestions: any;
     inputValue: any;
@@ -209,14 +209,16 @@ export default function PatientNewvisit({ color }: any) {
   };
   const Autocomplete = () => {
     const [inputValue, setInputValue] = React.useState<any>("");
-    const [filteredSuggestions, setFilteredSuggestions] = React.useState<any>([]);
+    const [filteredSuggestions, setFilteredSuggestions] = React.useState<any>(
+      []
+    );
     const [selectedSuggestion, setSelectedSuggestion] = React.useState<any>(0);
     const [selectedCategory, setSelectedCategory] = React.useState<any>(0);
-    const [displaySuggestions, setDisplaySuggestions] = React.useState<any>(false);
+    const [displaySuggestions, setDisplaySuggestions] =
+      React.useState<any>(false);
     const [Searchdoctors, setSearchdoctors] = React.useState<any>([]);
     const pathtestnames: any[] = [];
 
-    
     // useEffect(() => {
     //   Doctorservice("");
     // }, []);
@@ -232,11 +234,11 @@ export default function PatientNewvisit({ color }: any) {
             "|" +
             docapp_create +
             "|" +
-            item.price+
+            item.price +
             "|" +
             item.itemId +
             "|" +
-            item.itemDetails.itemDetailsId            
+            item.itemDetails.itemDetailsId
         )
       );
     }
@@ -274,7 +276,7 @@ export default function PatientNewvisit({ color }: any) {
       const value = event.target.value;
       //alert("inputValue : " +value);
       setInputValue(value);
-    //  Doctorservice(event.target.value);
+      //  Doctorservice(event.target.value);
       let docobj = {
         serviceId: "83dc406e-fe05-44a5-bbef-6e8af1fa7c56",
         LocationId: "93dc406e-fe05-44a5-bbef-6e8af1fa7c57",
@@ -284,10 +286,10 @@ export default function PatientNewvisit({ color }: any) {
       const searchResult = await doctorsearch.searchdocName(docobj);
       //console.log("result"+searchResult);
       const docresult = JSON.parse(JSON.stringify(searchResult.data.ahllItems));
-      console.log("result1 : "+docresult);
+      console.log("result1 : " + docresult);
 
       //kiran
-  //   alert(JSON.stringify(searchResult.data.ahllItems));
+      //   alert(JSON.stringify(searchResult.data.ahllItems));
       setSearchdoctors(docresult);
 
       const filteredSuggestions = pathtestnames.filter((suggestion) =>
@@ -304,7 +306,7 @@ export default function PatientNewvisit({ color }: any) {
       SetPathlSpecimenType(filteredSuggestions[index].split("|")[2]);
       SetPathlTestCost(filteredSuggestions[index].split("|")[3]);
       Setselitemid(filteredSuggestions[index].split("|")[4]);
-      Setselitemdetailsid(filteredSuggestions[index].split("|")[5])
+      Setselitemdetailsid(filteredSuggestions[index].split("|")[5]);
       setInputValue(filteredSuggestions[index]);
       setFilteredSuggestions([]);
       setDisplaySuggestions(false);
@@ -357,8 +359,8 @@ export default function PatientNewvisit({ color }: any) {
       pathtestname: testname,
       pathspecimentype: specimentype,
       pathtestcost: testcost,
-      itemid:selitemid,
-      itemdetailsid:selitemdetailsid,
+      itemid: selitemid,
+      itemdetailsid: selitemdetailsid,
     };
     let textexists = "false";
     let data = testArr;
@@ -435,6 +437,7 @@ export default function PatientNewvisit({ color }: any) {
   const page = userdata.age.toString().split(" ");
   // console.log("new:" + page[0]);
   // console.log("mst:" + JSON.stringify(userdata));
+
   //dobInEpoch convert into Date
   const myDate = new Date(userdata.dobInEpoch * 1000);
   const pedate = moment(myDate).utc(true).format("YYYY-MM-DD");
@@ -567,7 +570,6 @@ export default function PatientNewvisit({ color }: any) {
     //console.log(result);
     setSrc(result.data.data.blobUrl);
     setPicture(false);
-
   };
 
   // const showDoctorDetails = async (doctordtls: any) => {
@@ -667,63 +669,75 @@ export default function PatientNewvisit({ color }: any) {
     const result = JSON.parse(JSON.stringify(appointmentResult));
     /// console.log(result);
     //alert(result.data.message);
-    alert("testArr : "+testArr.length);
-   let billingdetails='';
+    alert("testArr : " + testArr.length);
+    let billingdetails = "";
     for (let i = 0; i < testArr.length; i++) {
+      alert(testArr[i]["itemid"]);
 
-      alert(testArr[i]['itemid']);
-
- billingdetails=billingdetails+""+',';
-     
+      billingdetails = billingdetails + "" + ",";
     }
-    let billingObject = 
-    {
-      "patientId":appuserid,"itemList":[ {
-              "itemId": testArr[0]['itemid'],
-              "serviceType": {
-                  "serviceTypeId": "83dc406e-fe05-44a5-bbef-6e8af1fa7c56",
-                  "serviceTypeName": "Op consultation"
-              },
-              "itemDetails": {
-                  "itemDetailsId": testArr[0]['itemdetailsid'],
-                  "itemDetailsName": testArr[0]['pathtestname'],
-                  "itemDetailsSpecification": testArr[0]['pathcategorytitle']
-              },
-              "location": {
-                  "locationId": "93dc406e-fe05-44a5-bbef-6e8af1fa7c57",
-                  "locationName": "KpHb Colony"
-              },
-              "price": testArr[0]['pathtestcost'],
-              "quantity":1,
-              "isPaymentRequired":"true",
-              "isRemoved":"false",
-              "others":""
-          }],"orderTotalPrice":pathTotalAmount,"orderDate":docapp_create,"discountAmount":"0","couponDetails":"0",
-      "patientDetails":
-      [{"patientName": userdata.firstName + "." + userdata.lastName,"mobileNo":userdata.mobileNumber,"emailId":userdata.email,"address": userdata.permanentAddress.address +
+    let billingObject = {
+      patientId: appuserid,
+      itemList: [
+        {
+          itemId: testArr[0]["itemid"],
+          serviceType: {
+            serviceTypeId: "83dc406e-fe05-44a5-bbef-6e8af1fa7c56",
+            serviceTypeName: "Op consultation",
+          },
+          itemDetails: {
+            itemDetailsId: testArr[0]["itemdetailsid"],
+            itemDetailsName: testArr[0]["pathtestname"],
+            itemDetailsSpecification: testArr[0]["pathcategorytitle"],
+          },
+          location: {
+            locationId: "93dc406e-fe05-44a5-bbef-6e8af1fa7c57",
+            locationName: "KpHb Colony",
+          },
+          price: testArr[0]["pathtestcost"],
+          quantity: 1,
+          isPaymentRequired: "true",
+          isRemoved: "false",
+          others: "",
+        },
+      ],
+      orderTotalPrice: pathTotalAmount,
+      orderDate: docapp_create,
+      discountAmount: "0",
+      couponDetails: "0",
+      patientDetails: [
+        {
+          patientName: userdata.firstName + "." + userdata.lastName,
+          mobileNo: userdata.mobileNumber,
+          emailId: userdata.email,
+          address:
+            userdata.permanentAddress.address +
             "," +
             userdata.permanentAddress.address1 +
             "," +
             userdata.permanentAddress.pincode +
             "," +
-            userdata.permanentAddress.country}],
-      "status":"Open" 
-  };
-  //alert(testArr)
- // alert(JSON.stringify(billingObject));
- // alert(JSON.stringify(testArr[0]['pathtestname']));
-  //alert(JSON.stringify(billingObject));
-  
-   // //calling registration fee collection method
-  const billingres = await OPOrdersInfo.OPDoctorAppImmediateFee(billingObject);
-    // // console.log(billingres);
-   alert("AHLL Order Id : " + billingres.data.ahllOrderId);
-     Router.push("../billing/AllComponentViewPage?orderId="+ billingres.data.ahllOrderId);
+            userdata.permanentAddress.country,
+        },
+      ],
+      status: "Open",
+    };
+    //alert(testArr)
+    // alert(JSON.stringify(billingObject));
+    // alert(JSON.stringify(testArr[0]['pathtestname']));
+    //alert(JSON.stringify(billingObject));
 
+    // //calling registration fee collection method
+    const billingres = await OPOrdersInfo.OPDoctorAppImmediateFee(
+      billingObject
+    );
+    // // console.log(billingres);
+    alert("AHLL Order Id : " + billingres.data.ahllOrderId);
+    Router.push(
+      "../billing/AllComponentViewPage?orderId=" + billingres.data.ahllOrderId
+    );
 
     // // console.log("userdata :"+userdata);
-
-
 
     // let billingObject = {
     //   patientId: appuserid,
@@ -766,8 +780,6 @@ export default function PatientNewvisit({ color }: any) {
     // );
     // // console.log(billingres);
     // alert("AHLL Order Id : " + billingres.data.ahllOrderId);
-
-    
   };
   return (
     <>
