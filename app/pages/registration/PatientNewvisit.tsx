@@ -611,11 +611,11 @@ export default function PatientNewvisit({ color }: any) {
     if(testArr.length==0)
     {
       alert("Please add atleast one service details.");
-      return false;
+      return false
     }
      if(testArr.length>0)
     {
-     // alert("going to billing.");
+      alert("going to billing.");
       let data = {
         patientInfo: {
           patientId: appuserid,
