@@ -5,12 +5,14 @@ class IAM {
     iamConfig = configService.iam();
     constructor() { }
 
-    getExchangeToken(auth0IdToken: string) {
+    getExchangeToken(auth0IdToken: string, facilityId?: any, role?: string){
         return axios({
             method: HTTP_METHODS.POST,
             url: `${this.iamConfig.url}/${this.iamConfig.path.exchangeToken}`,
             data: {
-                auth0IdToken
+                auth0IdToken,
+                facilityId,
+                role
             },
             headers: {
                 'Authorization': `None`,
@@ -41,6 +43,13 @@ class IAM {
         });
     }
 
+    getAllFacilities(){
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getFacilities}`
+        });
+    }
+    
 }
 
 

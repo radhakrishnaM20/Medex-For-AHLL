@@ -25,6 +25,7 @@
     "dotenv": "^8.2.0",
     "heroicons-react": "^1.4.1",
     "moment": "^2.29.1",
+    "jwt-decode": "^3.1.2",
     "nanoid": "^3.3.1",
     "next": "12.0.7",
     "nprogress": "^0.2.0",
@@ -39,6 +40,7 @@
     "react-yup": "^1.23.0",
     "styled-components": "^5.3.3",
     "uuid": "^8.3.2",
+    "react-toastify": "^8.2.0",
     "yup": "^0.32.11"
   },
   "devDependencies": {
