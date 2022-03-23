@@ -1,5 +1,7 @@
 import axios from "axios";
 import { useState } from "react";
+import conetnt from "../../services/content.service";
+
 
 const Filter = ({ tableItemData, setTableItemData, setItemPrice, setQty, qty }: any) => {
     const [data, setData] = useState([]);
@@ -9,12 +11,18 @@ const Filter = ({ tableItemData, setTableItemData, setItemPrice, setQty, qty }: 
 
     const searchItems = async (e: any) => {
         e.preventDefault();
-
-        const searchResult: any = await axios.get(
-            `https://8d9f-183-82-1-143.ngrok.io/Item/ahll/itemSearch?serviceId=${filterData}&LocationId=12&itemDetailsName=${e.target.value}`
-        );
-        setData(searchResult.data.ahllProduct);
-        console.log("ItemResults ===>", searchResult.data.ahllProduct);
+let contentData={
+    "serviceId":"83dc406e-fe05-44a5-bbef-6e8af1fa7c56",
+    "locationId":"93dc406e-fe05-44a5-bbef-6e8af1fa7c57",
+    "searchText":e.target.value
+}
+        const searchResult  = await conetnt.searchItemData(contentData)
+        // const searchResult: any = await axios.get(
+        //     `https://8d9f-183-82-1-143.ngrok.io/Item/ahll/itemSearch?serviceId=${filterData}&LocationId=12&itemDetailsName=${e.target.value}`
+        // );
+    setData(searchResult.data.ahllItems);
+        // console.log("ItemResults ===>", searchResult.data.ahllProduct);
+        console.log("ItemResults==>" , searchResult.data);
     };
     const getData = (e: any) => {
         const val = e.target.value;
@@ -136,9 +144,9 @@ const Filter = ({ tableItemData, setTableItemData, setItemPrice, setQty, qty }: 
                                     <div className="w-full flex items-center justify-between p-6 space-x-6">
                                         <div className="flex-1 truncate">
                                             <div className="flex items-center space-x-3">
-                                                <h2 className="text-gray-900 text-sm font-medium truncate">
+                                                {/* <h2 className="text-gray-900 text-sm font-medium truncate">
                                                     {eachitems?.itemDetails?.itemDetailsId}
-                                                </h2>
+                                                </h2> */}
                                                 <h3 className="text-gray-900 text-sm font-medium truncate">
                                                     {eachitems?.itemDetails?.itemDetailsName}
                                                 </h3>
