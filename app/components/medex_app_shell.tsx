@@ -9,6 +9,7 @@ import { useAuth0 } from '@auth0/auth0-react';
 import { useAppSelector } from '../redux/hooks';
 import withAuthHoc from './hoc/authHoc';
 import { toast } from 'react-toastify';
+import jwt_decode from "jwt-decode";
 
 const navigation = [
   { name: "Home", href: "/home", icon: HomeIcon, current: true },
@@ -78,8 +79,20 @@ function MedeXAppShell({ children, localLogin, localLogout, clearLocalStorage }:
         }
         // Get exchange token and store user state
         if(isAuthenticated){
-            // console.log('authenticated in app shell')
-            localLogin({}).catch((err:any) => {
+            const obj: any = {};
+            const exchangeToken = localStorage.getItem('exchangeToken');
+            if(exchangeToken){
+              try{
+                const decodedTokenInfo: any = jwt_decode(exchangeToken);
+                obj.facilityId = decodedTokenInfo?.facility?.facilityId;
+                obj.role = decodedTokenInfo?.role;
+              }catch(err: any){
+                console.log(err);
+                toast.error("Invalid token. Logging out...");
+                return localLogout();
+              }
+            }
+            localLogin(obj).catch((err:any) => {
                 console.log("Error getting exchange token:", err);
                 toast.error("Error getting exchange token");
                 localLogout();
@@ -237,10 +250,13 @@ function MedeXAppShell({ children, localLogin, localLogout, clearLocalStorage }:
                       {/*/>*/}
                       <span className="flex-1 flex flex-col min-w-0">
                         <span className="text-gray-900 text-sm font-medium truncate">
-                          Jessy Schwarz
+                        {loggedInUser?.firstName?.trim()} {loggedInUser?.lastName?.trim()}
                         </span>
                         <span className="text-gray-500 text-sm truncate">
-                          @jessyschwarz
+                          @ {loggedInUser?.decodedTokenInfo?.facility?.facilityName ?? '-'}
+                        </span>
+                        <span className="text-gray-500 text-sm truncate">
+                          # {loggedInUser?.decodedTokenInfo?.role ?? '-'}
                         </span>
                       </span>
                     </span>
