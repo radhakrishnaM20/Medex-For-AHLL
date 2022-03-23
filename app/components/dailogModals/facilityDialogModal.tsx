@@ -3,6 +3,7 @@ import { Listbox, Transition, Dialog } from '@headlessui/react'
 import { CheckIcon, SelectorIcon } from '@heroicons/react/solid'
 import withAuthHoc from '../hoc/authHoc';
 import { toast } from 'react-toastify';
+import { useAppSelector } from '../../redux/hooks';
 
 
 function FacilityDialogModalComponent({ 
@@ -12,6 +13,7 @@ function FacilityDialogModalComponent({
   const optionsList: any[] = dropdownOptionsList?.length > 0 ? dropdownOptionsList : [];
   const [selected, setSelected] = useState(defaultSelectedOption);
   const cancelButtonRef = useRef(null);
+  const loggedInUser: any = useAppSelector(state => state.loggedInUserInfo);
 
   const onClose = () => {
     console.log("dialog modal closed");
@@ -52,7 +54,6 @@ function FacilityDialogModalComponent({
   }
 
   const getDefaultSelectedOptionText = () => {
-    console.log('called getDefaultSelectedOptionText()')
     switch(type){
       case 'facility': return defaultSelectedOption?.facilityName;
       case 'role': return defaultSelectedOption;
@@ -68,8 +69,14 @@ function FacilityDialogModalComponent({
     // Update exchange token with selected facility/role
     try{
       switch(type){
-        case 'facility': await localLogin({facilityId: selected?.facilityId});break;
-        case 'role': await localLogin({role: selected});;break;;
+        case 'facility': await localLogin({
+          facilityId: selected?.facilityId, 
+          role: loggedInUser?.decodedTokenInfo?.role
+        });break;
+        case 'role': await localLogin({
+          role: selected,
+          facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId
+        });break;;
       }
       toast.success(`${type} updated successfully`);
       setShowModal(false);
