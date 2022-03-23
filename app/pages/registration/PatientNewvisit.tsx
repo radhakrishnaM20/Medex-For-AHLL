@@ -466,30 +466,27 @@ export default function PatientNewvisit({ color }: any) {
   const [docfee, SetDocFee] = useState("");
   //Convert Date into epoch
   const pedob = new Date(Dob).valueOf() / 1000;
+
   //Calculating Patient Age
   const editPatientdob = async (dob: any) => {
-    var today = new Date();
-    var birthDate = new Date(dob); // create a date object directly from `dob1` argument
-    SetDob(birthDate);
-    // SetAge(age_now);
-    var Y = "Years";
-    var M = "Months";
-    var D = "Day's";
-    var ddiff = Math.floor(today.getFullYear() - birthDate.getFullYear());
-    var diff = Math.floor(today.getTime() - birthDate.getTime());
-    var day = 1000 * 60 * 60 * 24;
-    var days = Math.floor(diff / day);
-    var months = Math.floor(days / 31);
-    var years = Math.floor(months / 12);
-    if (years > 0) {
-      SetAge(ddiff);
-      SetMonths(Y);
-    } else if (months > 0 && months < 12) {
-      SetAge(months);
-      SetMonths(M);
-    } else {
-      SetAge(days);
-      SetMonths(D);
+    const today = new Date();
+    const newStartDate= new Date(dob);
+    const newEndDate=new Date(today);
+    let result=moment(newEndDate).diff(newStartDate,'days')
+    //days calculation
+    if(result<30) 
+    {
+      SetAge(Math.floor(result)); 
+        SetMonths("Day's");
+    }
+    if(result>30 && result<365) 
+    {
+      SetAge(Math.floor(result/30));
+       SetMonths("Months");
+    }
+    if(result>365) {
+      SetAge(Math.floor(result/365));
+      SetMonths("Years");
     }
   };
   //  camera code
@@ -1484,6 +1481,7 @@ export default function PatientNewvisit({ color }: any) {
                               name="months"
                               autoComplete="months"
                               defaultValue={page[1]}
+                              value={Months}
                               onChange={(e) => SetMonths(e.target.value)}
                               className="focus:ring-indigo-500 focus:border-indigo-500 h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             >
