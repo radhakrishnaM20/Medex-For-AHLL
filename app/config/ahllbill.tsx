@@ -21,10 +21,12 @@ class CONFIG {
               ahllOrders: {
                  createOrder: "orders/ahll/orders",
                  getOrder: "orders/ahll/getOrder",
-                 getOrderByorderId: "orders/ahll/getOrdersByOrderId"
+                 getOrderByorderId: "orders/ahll/getOrdersByOrderId",
+                 getOrderByStatus : "orders/ahll/getOrdersByStatus"
               },              
             }
         }
+      
         switch(process.env.NEXT_PUBLIC_MEDE_ENV){
             case 'play':
                 configObj.url = "https://payments.play.medeintegra.dev"; break;

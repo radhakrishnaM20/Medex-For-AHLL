@@ -1,16 +1,14 @@
 import react, { Fragment, useEffect, useState } from "react";
-import styles from "../../styles/Home.module.css";
+// import styles from "../../styles/Home.module.css";
 
 const BillTotal = ({
   disablePost,
-  billingDataTotal,
-  ApiData,
+
   itemPrice,
 }: any) => {
-  console.log(disablePost, "boolean value");
+  // console.log(disablePost, "boolean value");
 
-
-  console.log(itemPrice, "<===== itemPRice in billTotal");
+  // console.log(itemPrice, "<===== itemPRice in billTotal");
   return (
     <Fragment>
       <div className="billTotal-main mt-3 ">
@@ -21,7 +19,6 @@ const BillTotal = ({
             <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
               <p className="text-md text-gray-600 text-md font-normal text-sm">
                 Bill Amount : {itemPrice}
-              
               </p>
             </div>
             <div className="col-span-3 sm:col-span-6 lg:col-span-2">
@@ -30,8 +27,6 @@ const BillTotal = ({
               </p>
             </div>
           </div>
-
-      
         </div>
         <div className="flex justify-end">
           <div className="grid grid-cols-12 gap-6">
@@ -39,28 +34,6 @@ const BillTotal = ({
             <div className="col-span-3 sm:col-span-6 lg:col-span-8">
               <form action="/action_page.php">
                 <div className="flex pt-4 items-center ">
-                  {/* <select
-                    disabled={disablePost}
-                    id="country"
-                    name="country"
-                    autoComplete="country-name"
-                    className="focus:ring-indigo-500 mr-2 focus:border-indigo-500 relative block w-50 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300"
-                  >
-                    <option>United States</option>
-                    <option>Canada</option>
-                    <option>Mexico</option>
-                  </select> */}
-                  {/* <select
-                    disabled={disablePost}
-                    id="country"
-                    name="country"
-                    autoComplete="country-name"
-                    className="focus:ring-indigo-500 focus:border-indigo-500 relative block w-50 rounded-md bg-transparent focus:z-10 sm:text-sm border-gray-300"
-                  >
-                    <option>United States</option>
-                    <option>Canada</option>
-                    <option>Mexico</option>
-                  </select> */}
                   <button
                     disabled={disablePost}
                     style={{

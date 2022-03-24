@@ -181,18 +181,9 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                   ) : (
                     <option value="">---select one---</option>
                   )}
-
-                  {serviceTy ? (
-                    serviceTy.map((res: any, idx: any) => {
-                      return (
-                        <option value={res?.serviceType} key={idx}>
-                          {res?.serviceType}
-                        </option>
-                      );
-                    })
-                  ) : (
-                    <option value="">---select two---</option>
-                  )}
+                  <option value="123">consultation</option>
+                  <option value="234">testbooking</option>
+                  <option value="568">package</option>
                 </select>
                 {touchedFields && (
                   <div className="invalid-feedback text-red-500">
