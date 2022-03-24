@@ -1,5 +1,4 @@
 import axios from "axios";
-
 import iamService from "../../services/iam.service";
 import OPOrdersInfo from "../../services/OPordersinfo.service";
 import regdata from "../../public/data/registration_masters.json";
@@ -8,7 +7,6 @@ import { nanoid } from "nanoid";
 import moment from "moment";
 import { useForm } from "react-hook-form";
 import Webcam from "react-webcam";
-
 import blobService from "../../services/blob.service";
 import { Dialog, Transition } from "@headlessui/react";
 import Router, { useRouter } from "next/router";
