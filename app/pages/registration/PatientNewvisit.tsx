@@ -609,13 +609,11 @@ export default function PatientNewvisit({ color }: any) {
   //code for booking current appointment with available doctor (immediate appointment)
   const bookAppointmentImmedt = async () => {
     //alert(testArr.length);
-    if(testArr.length==0)
-    {
+    if (testArr.length == 0) {
       alert("Please add atleast one service details.");
-      return false
+      return false;
     }
-     if(testArr.length>0)
-    {
+    if (testArr.length > 0) {
       alert("going to billing.");
       let data = {
         patientInfo: {
@@ -706,29 +704,24 @@ export default function PatientNewvisit({ color }: any) {
     }
   };
 
-
- //code for booking current appointment with available doctor (immediate appointment)
- const AppointmentsList = async () => {
-  let data = {
-    startDate: 1646118912,
-    patientId: appuserid,
+  //code for booking current appointment with available doctor (immediate appointment)
+  const AppointmentsList = async () => {
+    let data = {
+      startDate: 1646118912,
+      patientId: appuserid,
+    };
+    const appointmentListResult = await directAppointment.listAppointments(
+      data
+    );
+    const result = appointmentListResult; //JSON.parse(JSON.stringify(appointmentListResult));
+    //console.log(result.data.data);
+    setApplist(result.data.data);
+    //alert(setApplist);
   };
-  const appointmentListResult = await directAppointment.listAppointments(
-    data
-  );
-  const result = appointmentListResult; //JSON.parse(JSON.stringify(appointmentListResult));
-  //console.log(result.data.data);
-  setApplist(result.data.data);
-  //alert(setApplist);
-};
 
-useEffect(() => {
-  AppointmentsList();
-}, []);
-
-
-
-
+  useEffect(() => {
+    AppointmentsList();
+  }, []);
 
   return (
     <>
@@ -1340,181 +1333,162 @@ useEffect(() => {
         </div>
       </div>
 
-
-
       <div className="mb-3 rounded-lg bg-gray-200 overflow-hidden divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px">
-            <div className="relative group bg-white p-6">
-              <h1 className="text-lg font-medium text-gray-900">
-                Orders Information (Total Orders : {List.length})
-              </h1>
+        <div className="relative group bg-white p-6">
+          <h1 className="text-lg font-medium text-gray-900">
+            Orders Information (Total Orders : {List.length})
+          </h1>
 
-        
-        
-
-
-              <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Sno
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Visit ID
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Visit Date / Time
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Department
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Complaint
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Doctor Name
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {List.map((item: any, idx: any) => (
-                      <tr key={idx}>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {idx + 1}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.bookingType}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.patientInfo?.firstName +
-                            " " +
-                            item?.patientInfo?.lastName}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.requestedSpeciality}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.status}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.declineInfo?.reason}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div className="relative group bg-white p-6">
-              <h1 className="text-lg font-medium text-gray-900">
-                Appointments Information (Total Appointments : {List.length})
-              </h1>
-             
-
-              <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Sno
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Appointment Type
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Name
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Speciality
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Status
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Reason
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {List.map((item: any, idx: any) => (
-                      <tr key={idx}>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {idx + 1}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.bookingType}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.patientInfo?.firstName +
-                            " " +
-                            item?.patientInfo?.lastName}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.requestedSpeciality}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.status}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.declineInfo?.reason}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Sno
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Visit ID
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Visit Date / Time
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Department
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Complaint
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Doctor Name
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {List.map((item: any, idx: any) => (
+                  <tr key={idx}>
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                      {idx + 1}
+                    </td>
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                      {item?.bookingType}
+                    </td>
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                      {item?.patientInfo?.firstName +
+                        " " +
+                        item?.patientInfo?.lastName}
+                    </td>
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                      {item?.requestedSpeciality}
+                    </td>
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                      {item?.status}
+                    </td>
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                      {item?.declineInfo?.reason}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
+        </div>
 
+        <div className="relative group bg-white p-6">
+          <h1 className="text-lg font-medium text-gray-900">
+            Appointments Information (Total Appointments : {List.length})
+          </h1>
 
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Sno
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Appointment Type
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Name
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Speciality
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Status
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Reason
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {List.map((item: any, idx: any) => (
+                  <tr key={idx}>
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                      {idx + 1}
+                    </td>
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                      {item?.bookingType}
+                    </td>
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                      {item?.patientInfo?.firstName +
+                        " " +
+                        item?.patientInfo?.lastName}
+                    </td>
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                      {item?.requestedSpeciality}
+                    </td>
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                      {item?.status}
+                    </td>
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                      {item?.declineInfo?.reason}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
 
-
-
-
-
-
-
-
-
-
-      
       <Transition.Root show={open} as={Fragment}>
         <Dialog
           as="div"
@@ -1918,7 +1892,7 @@ useEffect(() => {
                           id="state"
                           name="state"
                           autoComplete="State"
-                          defaultValue={userdata.state}
+                          defaultValue={userdata.permanentAddress.state}
                           onChange={(e) => SetState(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -1985,6 +1959,7 @@ useEffect(() => {
                           id="maritalstatus"
                           name="maritalstatus"
                           autoComplete="Marital Status"
+                          defaultValue={userdata.personalInfo.maritalStatus}
                           onChange={(e) => SetMstatus(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -2306,9 +2281,6 @@ useEffect(() => {
           </div>
         </Dialog>
       </Transition.Root>
-
-
-
 
       <Transition.Root show={picture} as={Fragment}>
         <Dialog
