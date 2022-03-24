@@ -20,7 +20,7 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
   const [itemStatus, setItemStatus] = useState(false);
   const [serviceTy, setServiceTy] = useState();
   const [serviceValue, setServiceValue] = useState();
-  const [itemdDetailsValue, setItemDetailsValue] = useState("");
+  const [itemdDetailsValue, setItemDetailsValue] = useState();
 
   const serviceData = async () => {
     const itemService: any = await itemMaster.getServiceType();
@@ -72,7 +72,7 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
   const [itemArrayData, setitemArrayData] = useState([itemsArray]);
 
   const itemSchema = {
-    itemId: ItemId,
+    // itemId: ItemId,
     itemCode: itemCode,
     serviceType: {
       serviceTypeId: serviceId,
@@ -119,20 +119,20 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
     const objConirm = confirm("Are you sure want to update ........");
 
     console.log(`ItemSchema`, itemSchema);
-    if (objConirm) {
-      try {
-        await conetnt.createItemData(itemSchema).then((res) => {
-          if (res.data.status === "Success" && res.data.message === "ok") {
-            setItemStatus(true);
-            setTimeout(() => {
-              Router.push("../itemListMaster");
-            }, 1000);
-          }
-        });
-      } catch (err) {
-        console.log(err);
-      }
-    }
+    // if (objConirm) {
+    //   try {
+    //     await conetnt.createItemData(itemSchema).then((res) => {
+    //       if (res.data.status === "Success" && res.data.message === "ok") {
+    //         setItemStatus(true);
+    //         setTimeout(() => {
+    //           Router.push("../itemListMaster");
+    //         }, 1000);
+    //       }
+    //     });
+    //   } catch (err) {
+    //     console.log(err);
+    //   }
+    // }
   };
 
   console.log(itemdDetailsValue, "itemsArray");
@@ -177,7 +177,7 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base bor  der-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
                   {status2 ? (
-                    <option>{itemsArray?.serviceType?.serviceTypeName}</option>
+                    <option hidden>{itemsArray?.serviceType?.serviceTypeName}</option>
                   ) : (
                     <option value="">---select one---</option>
                   )}
@@ -210,7 +210,7 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                 {serviceValue === "Others" ? (
                   <input
                     disabled={status}
-                    onChange={(e) => setItemDetailsValue(e.target.value)}
+                    onChange={(e) => onItemDetailsHandler(e)}
                     type="text"
                     className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                   />
@@ -231,7 +231,11 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                     ) : (
                       <option value="">---select one---</option>
                     )}
-                    <option value="12">{setItemDetails}</option>
+                    <option value="12">nithesh</option>
+                    <option value="12">hem chandh</option>
+
+                    <option value="12">nithesh</option>
+                
                   </select>
                 )}
 
