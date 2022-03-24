@@ -523,16 +523,8 @@ export default function OpRegistration({ color }: any) {
                           autoComplete="Mobile Number"
                           {...register("mobilenumber", {
                             required: "Enter Mobile Number",
-                            maxLength: {
-                              value: 10,
-                              message: "Password should be as 10 characters",
-                            },
-                            minLength: {
-                              value: 10,
-                              message:
-                                "Password should be as least 10 characters",
-                            },
                           })}
+                          maxLength={10}
                           onChange={(e) => SetMnumber(e.target.value)}
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                             errors.mobilenumber ? "is-invalid" : ""
@@ -542,6 +534,7 @@ export default function OpRegistration({ color }: any) {
                           {errors.mobilenumber?.message}
                         </div>
                       </div>
+
                       <div className="col-span-6 sm:col-span-3 lg:col-span-6">
                         <label
                           htmlFor="Alternate Number"
