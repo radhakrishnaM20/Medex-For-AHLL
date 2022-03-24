@@ -1487,7 +1487,7 @@ const Ordersbyid = async () => {
             >
               <div className="inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle max-w-5xl sm:p-6">
                 <div>
-                  <div className="mt-3 text-left sm:mt-5">
+                  <div className="mt-3 text-left sm:mt-5 mb-3">
                     <Dialog.Title
                       as="h3"
                       className="text-lg leading-6 font-medium text-gray-900"
@@ -1501,6 +1501,21 @@ const Ordersbyid = async () => {
                     <h5 className="leading-6 font-medium text-gray-900 mb-3">
                       Basic Information
                     </h5>
+
+
+            <div className="flex justify-end my-3">
+                            
+                  <img
+                    className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 shadow-md"
+                    src={userdata?.capturePicture}
+                    alt=""
+                  />
+                          
+            </div>
+
+
+
+
                     <div className="grid grid-cols-12 gap-6 mb-3">
                       <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                         <label
