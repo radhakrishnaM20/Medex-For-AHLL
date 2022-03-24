@@ -2169,8 +2169,7 @@ export default function PatientNewvisit({ color }: any) {
                             Email ID
                           </label>
                           <input
-                            type="text"
-                            name="emailaddress"
+                            type="text"                        
                             id="emailaddress"
                             autoComplete="email-address"
                             defaultValue={userdata.email}
