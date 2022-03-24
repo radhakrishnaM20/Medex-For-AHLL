@@ -418,7 +418,7 @@ export default function PatientNewvisit({ color }: any) {
 
   const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");
   const appuserid = localStorage.getItem("appuserid");
-  //console.log(JSON.stringify(userdata));
+  console.log(JSON.stringify(userdata));
   const page = userdata.age.toString().split(" ");
   //dobInEpoch convert into Date
   const myDate = new Date(userdata.dobInEpoch * 1000);
@@ -838,7 +838,7 @@ export default function PatientNewvisit({ color }: any) {
                   {" "}
                   <img
                     className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 m-auto"
-                    src={changesrc}
+                    src={userdata?.capturePicture}
                     alt=""
                   />
                 </div>
