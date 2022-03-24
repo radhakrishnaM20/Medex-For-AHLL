@@ -136,7 +136,7 @@ export default function SearchPatient() {
               <>
                 <ul
                   role="list"
-                  className="mt-3 grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-6 lg:grid-cols-6"
+                  className="mt-3 grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-5 lg:grid-cols-5"
                 >
                   {filteredResults.map((item: any, index) => {
                     //dobInEpoch convert into Date
@@ -165,7 +165,7 @@ export default function SearchPatient() {
                                 {" "}
                                 <img
                                   className="w-14 h-14 bg-gray-300 rounded-full flex-shrink-0 m-auto"
-                                  src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=4&w=256&h=256&q=60"
+                                  src={item.appUserInfo.capturePicture}
                                   alt=""
                                 />
                               </div>
@@ -186,20 +186,94 @@ export default function SearchPatient() {
                                 <p className="mt-1 text-gray-500 text-sm truncate">
                                   {item.appUserInfo.city}
                                 </p>
-                                <p className="mt-1 text-gray-500 text-sm truncate">
+                                {/* <p className="mt-1 text-gray-500 text-sm truncate">
                                   0 Visits
-                                </p>
+                                </p> */}
                               </div>
                             </div>
                           </a>
                         </li>
+
+
+                        
                       </>
                     );
-                  })}
+                  }
+                 
+                  )}
+                  {filteredResults?.length ? (
+                  <li>
+                         
+                         <div className="bg-white px-4 py-4 shadow rounded-lg flex items-center justify-center" style={{ minHeight: "180px" }}>
+                   <button
+                     type="button"
+                     onClick={addnewpatient}
+                     className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                   >
+                     <svg
+                       className="-ml-1 mr-2 h-5 w-5"
+                       x-description="Heroicon name: solid/plus"
+                       xmlns="http://www.w3.org/2000/svg"
+                       viewBox="0 0 20 20"
+                       fill="currentColor"
+                       aria-hidden="true"
+                     >
+                       <path
+                         fill-rule="evenodd"
+                         d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                         clip-rule="evenodd"
+                       ></path>
+                     </svg>
+                     Add New Patient
+                   </button>
+             </div>
+ 
+                         </li>
+                  ): ("")
+                
+                }
+                  
+                
+
                 </ul>
                 {dataFound === "No" ? (
                   <div>
-                    No Data Found <OpRegistration />
+                
+                    
+                    <div className="bg-white px-4 py-4 shadow rounded-lg">
+              <div className="text-center">
+              No Details Found With Given Search Data
+                
+                <div className="mt-6">
+                  
+                  <button
+                    type="button"
+                    onClick={addnewpatient}
+                    className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  >
+                    <svg
+                      className="-ml-1 mr-2 h-5 w-5"
+                      x-description="Heroicon name: solid/plus"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path
+                        fill-rule="evenodd"
+                        d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                        clip-rule="evenodd"
+                      ></path>
+                    </svg>
+                    Add New Patient
+                  </button>
+                </div>
+
+              
+              </div>
+            </div>
+
+
                   </div>
                 ) : (
                   ""
