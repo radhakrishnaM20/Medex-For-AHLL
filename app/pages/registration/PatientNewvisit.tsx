@@ -456,8 +456,8 @@ export default function PatientNewvisit({ color }: any) {
   const [Months, SetMonths] = useState("");
   const [kinaddress, SetKinadd] = useState("");
   const [kinphno, SetKinpno] = useState("");
-  const [Mstatus, SetMstatus] = useState("");
-  const [State, SetState] = useState("");
+  const [Mstatus, SetMstatus] = useState(userdata.personalInfo.maritalStatus);
+  const [State, SetState] = useState(userdata.permanentAddress.state);
   const [attcheddoc, SetDocattach] = useState("");
   const [membertype, SetMembershiptype] = useState("");
   const [Country, SetCountry] = useState(userdata.permanentAddress.country);
@@ -602,7 +602,7 @@ export default function PatientNewvisit({ color }: any) {
         capturePicture: "No",
       },
     };
-    console.log(JSON.stringify(object));
+    console.log("obj:"+JSON.stringify(object));
     const res = await iamService.updateUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
     alert(result.message);
