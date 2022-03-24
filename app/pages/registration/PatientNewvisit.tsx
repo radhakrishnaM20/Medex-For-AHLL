@@ -427,7 +427,7 @@ export default function PatientNewvisit({ color }: any) {
   const [openTab, setOpenTab] = React.useState(1);
   const [open, setOpen] = useState(false);
   const [copen, csetOpen] = useState(false);
-  const [picture, setPicture] = useState(false);
+ 
   const [changesrc, setSrc] = useState("");
   const [Pincode, SetPincode] = useState(userdata.permanentAddress.pincode);
   const [List, setApplist] = useState<any>([]);
@@ -505,41 +505,8 @@ export default function PatientNewvisit({ color }: any) {
     setSelectedFile(event.target.files[0]);
     setIsSelected(true);
   };
-  //Code for uploading the captured webcam image file to blob server
-  const handlePicture = async () => {
-    let base64 = await fetch(image);
-    let blob = await base64.blob();
-    const formData = new FormData();
-    formData.append("file", blob);
-    const photoid = nanoid();
-    const data = {
-      photoid: photoid,
-      thumbnailWidth: 65,
-      thumbnailHeight: 65,
-      file: formData,
-    };
-    const uploadResult = await blobService.uploadBlob(data);
-    const result = JSON.parse(JSON.stringify(uploadResult));
-    setSrc(result.data.data.blobUrl);
-    setPicture(false);
-  };
-  //Code for uploading the selected attachment image file to blob server
-  const handleSubmission = async () => {
-    const formData = new FormData();
-    formData.append("file", selectedFile);
-    const photoid = nanoid();
-    const data = {
-      photoid: photoid,
-      thumbnailWidth: 65,
-      thumbnailHeight: 65,
-      file: formData,
-    };
-    const uploadResult = await blobService.uploadBlob(data);
-    const result = JSON.parse(JSON.stringify(uploadResult));
-    //console.log(result);
-    setSrc(result.data.data.blobUrl);
-    setPicture(false);
-  };
+ 
+ 
 
   //Update Patient Information code
   const updatePatientinfo = async () => {
@@ -852,13 +819,7 @@ const Ordersbyid = async () => {
                     alt=""
                   />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setPicture(true)}
-                  className="mt-3 inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-cyan-600 hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500"
-                >
-                  Take Picture
-                </button>
+              
               </div>
             </div>
           </div>
@@ -1526,7 +1487,7 @@ const Ordersbyid = async () => {
             >
               <div className="inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle max-w-5xl sm:p-6">
                 <div>
-                  <div className="mt-3 text-left sm:mt-5">
+                  <div className="mt-3 text-left sm:mt-5 mb-3">
                     <Dialog.Title
                       as="h3"
                       className="text-lg leading-6 font-medium text-gray-900"
@@ -1540,6 +1501,21 @@ const Ordersbyid = async () => {
                     <h5 className="leading-6 font-medium text-gray-900 mb-3">
                       Basic Information
                     </h5>
+
+
+            <div className="flex justify-end my-3">
+                            
+                  <img
+                    className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 shadow-md"
+                    src={userdata?.capturePicture}
+                    alt=""
+                  />
+                          
+            </div>
+
+
+
+
                     <div className="grid grid-cols-12 gap-6 mb-3">
                       <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                         <label
@@ -2283,178 +2259,7 @@ const Ordersbyid = async () => {
         </Dialog>
       </Transition.Root>
 
-      <Transition.Root show={picture} as={Fragment}>
-        <Dialog
-          as="div"
-          className="fixed z-10 inset-0 overflow-y-auto"
-          onClose={setPicture}
-        >
-          <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-            <Transition.Child
-              as={Fragment}
-              enter="ease-out duration-300"
-              enterFrom="opacity-0"
-              enterTo="opacity-100"
-              leave="ease-in duration-200"
-              leaveFrom="opacity-100"
-              leaveTo="opacity-0"
-            >
-              <Dialog.Overlay className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
-            </Transition.Child>
-            {/* This element is to trick the browser into centering the modal contents. */}
-            <span
-              className="hidden sm:inline-block sm:align-middle sm:h-screen"
-              aria-hidden="true"
-            >
-              &#8203;
-            </span>
-            <Transition.Child
-              as={Fragment}
-              enter="ease-out duration-300"
-              enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-              enterTo="opacity-100 translate-y-0 sm:scale-100"
-              leave="ease-in duration-200"
-              leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-              leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-            >
-              <div className="inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-sm sm:w-full sm:p-6">
-                <div>
-                  <div className="mt-3 text-center sm:mt-5">
-                    <Dialog.Title
-                      as="h3"
-                      className="text-lg leading-6 font-medium text-gray-900"
-                    >
-                      Change Photo
-                    </Dialog.Title>
-                    <div className="mt-2">
-                      <div className="flex flex-wrap">
-                        <div className="w-full">
-                          <ul
-                            className="flex mb-0 list-none flex-wrap pt-3 pb-4 flex-row"
-                            role="tablist"
-                          >
-                            <li className="-mb-px mr-2 last:mr-0 flex-auto text-center">
-                              <a
-                                className={
-                                  "text-xs font-bold uppercase px-5 py-3 shadow-lg rounded block leading-normal " +
-                                  (openTab === 1
-                                    ? "text-teal-500 bg-" + color + "-600"
-                                    : "text-" + color + "-600 bg-white")
-                                }
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  setOpenTab(1);
-                                }}
-                                data-toggle="tab"
-                                href="#link1"
-                                role="tablist"
-                              >
-                                webcam
-                              </a>
-                            </li>
-                            <li className="-mb-px mr-2 last:mr-0 flex-auto text-center">
-                              <a
-                                className={
-                                  "text-xs font-bold uppercase px-5 py-3 shadow-lg rounded block leading-normal " +
-                                  (openTab === 2
-                                    ? "text-teal-500 bg-" + color + "-600"
-                                    : "text-" + color + "-600 bg-white")
-                                }
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  setOpenTab(2);
-                                }}
-                                data-toggle="tab"
-                                href="#link2"
-                                role="tablist"
-                              >
-                                Attachment
-                              </a>
-                            </li>
-                          </ul>
-                          <div className="relative flex flex-col min-w-0 break-words bg-white w-full mb-6 shadow-lg rounded">
-                            <div className="px-4 py-5 flex-auto">
-                              <div className="tab-content tab-space">
-                                <div
-                                  className={openTab === 1 ? "block" : "hidden"}
-                                  id="link1"
-                                >
-                                  <div>
-                                    {!image ? (
-                                      <div>
-                                        <Webcam
-                                          audio={false}
-                                          ref={webcamRef}
-                                          screenshotFormat="image/jpeg"
-                                          videoConstraints={videoConstraints}
-                                        />
-                                      </div>
-                                    ) : (
-                                      <img src={image} alt="test-ilustartion" />
-                                    )}
-                                    <br />
-                                    <button
-                                      className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                                      onClick={() =>
-                                        !image ? capture() : setImage(undefined)
-                                      }
-                                    >
-                                      {!image ? "Capture photo" : "Take photo"}
-                                    </button>
-                                  </div>
-                                  <div className="mt-5 sm:mt-6 flex">
-                                    <button
-                                      type="button"
-                                      className="mr-3 inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                                      onClick={() => setPicture(false)}
-                                    >
-                                      Close
-                                    </button>
-                                    <button
-                                      type="button"
-                                      className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                                      onClick={handlePicture}
-                                    >
-                                      Upload
-                                    </button>
-                                  </div>
-                                </div>
-                                {/* tab1 */}
-                                <div
-                                  className={openTab === 2 ? "block" : "hidden"}
-                                  id="link2"
-                                >
-                                  <input type="file" onChange={changeHandler} />
-                                  <div className="mt-5 sm:mt-6 flex">
-                                    <button
-                                      type="button"
-                                      className="mr-3 inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                                      onClick={() => setPicture(false)}
-                                    >
-                                      Close
-                                    </button>
-                                    <button
-                                      type="button"
-                                      className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                                      onClick={handleSubmission}
-                                    >
-                                      Upload
-                                    </button>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Transition.Child>
-          </div>
-        </Dialog>
-      </Transition.Root>
+     
     </>
   );
 }
