@@ -418,6 +418,7 @@ export default function PatientNewvisit({ color }: any) {
 
   const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");
   const appuserid = localStorage.getItem("appuserid");
+  //console.log(JSON.stringify(userdata));
   const page = userdata.age.toString().split(" ");
   //dobInEpoch convert into Date
   const myDate = new Date(userdata.dobInEpoch * 1000);
@@ -561,11 +562,11 @@ export default function PatientNewvisit({ color }: any) {
         dp: "ii",
         centerId: "10",
         personalInfo: {
-          relationType: Kinrelation,
-          relativeName: Kinname,
+          maritalStatus: Mstatus,
           mothersMaidenName: "N/A",
           religion: Religion,
-          maritalStatus: Mstatus,
+          relationType: Kinrelation,
+          relativeName: Kinname,
         },
         identificationDetails: {
           aadharNumber: "N/A",
@@ -577,16 +578,16 @@ export default function PatientNewvisit({ color }: any) {
         permanentAddress: {
           address: Address,
           address1: Area,
-          state: State,
           pincode: Pincode,
+          state: State,
           nationality: "N/A",
           country: Country,
         },
         temporaryAddress: {
           address: Address,
           address1: Area,
-          state: State,
           pincode: Pincode,
+          state: State,
           nationality: "N/A",
           country: Country,
         },
@@ -601,6 +602,7 @@ export default function PatientNewvisit({ color }: any) {
         capturePicture: "No",
       },
     };
+    console.log(JSON.stringify(object));
     const res = await iamService.updateUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
     alert(result.message);
