@@ -720,9 +720,19 @@ export default function PatientNewvisit({ color }: any) {
     setApplist(result.data.data);
     //alert(setApplist);
   };
-
+//code for getordersbypatient id
+const Ordersbyid = async () => {
+  let data = {
+  patientId: appuserid,
+  };
+  const ordersResult = await OPOrdersInfo.Getordersbyid(data);
+  const idresult = ordersResult; //JSON.parse(JSON.stringify(appointmentListResult));
+  console.log(idresult.data.ahllOrder);
+  setOrderslist(idresult.data.ahllOrder);
+  };
   useEffect(() => {
     AppointmentsList();
+    Ordersbyid();
   }, []);
 
   return (
@@ -1335,81 +1345,70 @@ export default function PatientNewvisit({ color }: any) {
         </div>
       </div>
 
-      <div className="mb-3 rounded-lg bg-gray-200 overflow-hidden divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px">
+      <div className="mb-3 overflow-hidden divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px">
         <div className="relative group bg-white p-6">
           <h1 className="text-lg font-medium text-gray-900">
-            Orders Information (Total Orders : {List.length})
+          Order's Information (Total Order's : {Orderslist.length})
           </h1>
 
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Sno
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Visit ID
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Visit Date / Time
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Department
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Complaint
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Doctor Name
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {List.map((item: any, idx: any) => (
-                  <tr key={idx}>
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                      {idx + 1}
-                    </td>
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                      {item?.bookingType}
-                    </td>
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                      {item?.patientInfo?.firstName +
-                        " " +
-                        item?.patientInfo?.lastName}
-                    </td>
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                      {item?.requestedSpeciality}
-                    </td>
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                      {item?.status}
-                    </td>
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                      {item?.declineInfo?.reason}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="overflow-x-auto" style={{ maxHeight: "400px" }}>
+          <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                     <tr>
+                        <th
+                           scope="col"
+                           className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                           >
+                           Sno
+                        </th>
+                        <th
+                           scope="col"
+                           className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                           >
+                           Order ID
+                        </th>
+                        <th
+                           scope="col"
+                           className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                           >
+                           Order Date / Time
+                        </th>
+                        <th
+                           scope="col"
+                           className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                           >
+                           Description
+                        </th>
+                        <th
+                           scope="col"
+                           className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                           >
+                           Amount
+                        </th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     {Orderslist.map((item: any, idx: any) => (
+                     <tr key={idx}>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                           {idx + 1}
+                        </td>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                           {item?.orderId}
+                        </td>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                           {item?.orderDate}
+                        </td>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                           {item?.itemList?.[0].serviceType?.serviceTypeName}
+                        </td>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                           {item?.orderTotalPrice}
+                        </td>
+                     </tr>
+                     ))}
+                  </tbody>
+               </table>
           </div>
         </div>
 
@@ -1418,7 +1417,7 @@ export default function PatientNewvisit({ color }: any) {
             Appointments Information (Total Appointments : {List.length})
           </h1>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" style={{ maxHeight: "400px" }}>
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
