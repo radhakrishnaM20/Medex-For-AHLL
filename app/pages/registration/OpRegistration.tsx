@@ -461,6 +461,11 @@ export default function OpRegistration({ color }: any) {
                             value={Age}
                             className="block w-full border pl-3 border-gray-300 bg-white rounded-md shadow-sm py-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             placeholder="Enter Age"
+                            onKeyPress={(event) => {
+                              if (!/[0-9]/.test(event.key)) {
+                                event.preventDefault();
+                              }
+                            }}
                             onChange={(e) => SetAge(e.target.value)}
                           />
                           <div className="absolute inset-y-0 right-0 flex items-center">
@@ -524,6 +529,11 @@ export default function OpRegistration({ color }: any) {
                           {...register("mobilenumber", {
                             required: "Enter Mobile Number",
                           })}
+                          onKeyPress={(event) => {
+                            if (!/[0-9]/.test(event.key)) {
+                              event.preventDefault();
+                            }
+                          }}
                           maxLength={10}
                           onChange={(e) => SetMnumber(e.target.value)}
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
@@ -547,6 +557,11 @@ export default function OpRegistration({ color }: any) {
                           name="alternatenumber"
                           id="alternatenumber"
                           autoComplete="Alternate Number"
+                          onKeyPress={(event) => {
+                            if (!/[0-9]/.test(event.key)) {
+                              event.preventDefault();
+                            }
+                          }}
                           onChange={(e) => SetAltnumber(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           //required
@@ -623,6 +638,11 @@ export default function OpRegistration({ color }: any) {
                           name="kinphonenumber"
                           id="kinphonenumber"
                           autoComplete="Next of Kin - Phone Number"
+                          onKeyPress={(event) => {
+                            if (!/[0-9]/.test(event.key)) {
+                              event.preventDefault();
+                            }
+                          }}
                           onChange={(e) => SetKinpno(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           // required
@@ -776,6 +796,11 @@ export default function OpRegistration({ color }: any) {
                           })}
                           autoComplete="Pincode"
                           maxLength={6}
+                          onKeyPress={(event) => {
+                            if (!/[0-9]/.test(event.key)) {
+                              event.preventDefault();
+                            }
+                          }}
                           onChange={(e) => SetPincode(e.target.value)}
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                             errors.pincode ? "is-invalid" : ""
