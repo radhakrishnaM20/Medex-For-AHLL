@@ -93,8 +93,10 @@ const Openorders: NextPage = () => {
                                                   
                                             <tr key={idx}>                                                
 
-                                                {item?.status === "open" ? (                                                                                               
+                                                {item?.status === "open" ?   
+                                                ( openorders++, 
                                                     <>
+                                                   
                                                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
                                                         {idx + 1}
                                                     </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
@@ -107,11 +109,13 @@ const Openorders: NextPage = () => {
                                                             {item?.orderTotalPrice}
                                                         </td><td className="px-6 py-4 text-sm font-medium text-cyan-500">
                                                             {item?.status}
-                                                        </td></>
-
-                                                ) : (
+                                                    </td></>
+                                                    
+                                                )   : (
                                                     ""
-                                                )}
+                                                )
+                                               
+                                                }
 
                                             </tr>
                                         )
@@ -119,7 +123,7 @@ const Openorders: NextPage = () => {
                                         )
                                         
                                         }
-                                   
+                                      
                                        {openorders===0 ? (<tr> <td colSpan={6} className="text-center">No Open Orders</td>  </tr>): ("")}
                                     </tbody>
                                 </table>
