@@ -1,6 +1,7 @@
 import { NextPage } from "next";
 import OPOrdersInfo from "../../services/OPordersinfo.service";
 import React, { Fragment, useEffect, useState } from "react";
+import Router, { useRouter } from "next/router";
 const Openorders: NextPage = () => {
     const [Orderslist, setOrderslist] = useState<any>([]);
     const appuserid = localStorage.getItem("appuserid");
@@ -19,6 +20,9 @@ const Openorders: NextPage = () => {
         Ordersbyid();
     }, []);
 
+    const Placeorder = async () => {
+        Router.push( "../billing/AllComponentViewPage?appid="+appuserid);
+      };
     return (
         <>
             <div className="bg-white overflow-hidden">
@@ -29,6 +33,7 @@ const Openorders: NextPage = () => {
                         </h1>
                         <button
                             type="button"
+                            onClick={() => Placeorder()}
                             className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                         >
                             Place Order
