@@ -13,15 +13,16 @@ const BillingDetails = ({
   setGetStatus,
   cancelReason,
   setPaymentMode,
+  reOpenStatus,
 }: any) => {
   const BillStatus = ApiData.status;
   const [reOpenReason, setReOpenReason] = useState("");
   const [status, setStatus] = useState(BillStatus);
-  console.log(BillStatus, "bill status from api");
-  console.log(status, "bill status after change");
+  // console.log(BillStatus, "bill status from api");
+  // console.log(status, "bill status after change");
   // console.log(cancelReason, "reason for cancel");
   // console.log(reOpenReason, "reason for reOpen");
-  console.log();
+  // console.log(reOpenStatus, "reOpenStatus");
   let ts = ApiData?.orderDate;
 
   let ts_ms = ts * 1000;
@@ -38,13 +39,13 @@ const BillingDetails = ({
 
   const current = new Date();
 
-  console.log(ApiData.status, "status in all components");
+  // console.log(ApiData.status, "status in all components");
 
   let currentDate1 = ("0" + current.getDate()).slice(-2);
   let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
   const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
 
-  console.log(ApiData.status, "api status from cancelled ");
+  // console.log(ApiData.status, "api status from cancelled ");
   return (
     <div>
       <div className="flex">
@@ -55,7 +56,7 @@ const BillingDetails = ({
           >
             bill detalis
           </label>
-          <div className="flex inline">
+          <div className="flex ">
             <div className=" inline-block">
               <div className="sm:grid sm:grid-cols-1  sm:items-start  sm:pt-4">
                 <p className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2">
@@ -96,9 +97,7 @@ const BillingDetails = ({
                     autoComplete="payment-status"
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
-                    <option hidden>
-                      {ApiData?.paymentMode}
-                    </option>
+                    <option hidden>{ApiData?.paymentMode}</option>
                     <option>unpaid</option>
                     <option>paid</option>
                   </select>
@@ -152,7 +151,7 @@ const BillingDetails = ({
                 <div className=" sm:mt-0 sm:col-span-1 mr-2 sm:pr-2">
                   <input
                     id="dateRequired"
-                    value={currentDate}
+                    defaultValue={currentDate}
                     disabled={disablePost}
                     type="date"
                     className="max-w-sm focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
@@ -182,25 +181,28 @@ const BillingDetails = ({
               ) : (
                 ""
               )}
-
-              <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
-                <label
-                  htmlFor="country"
-                  className="block text-sm text-right font-small text-gray-700 sm:mt-px sm:pt-2"
-                >
-                  Reopen Reason :
-                </label>
-                <div className=" sm:mt-0 sm:col-span-1 sm:pr-5">
-                  <input
-                    onChange={(e) => setReOpenReason(e.target.value)}
-                    disabled={disablePost}
-                    type="text"
-                    id="country"
-                    name=""
-                    className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  ></input>
+              {reOpenStatus == true ? (
+                ""
+              ) : (
+                <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+                  <label
+                    htmlFor="country"
+                    className="block text-sm text-right font-small text-gray-700 sm:mt-px sm:pt-2"
+                  >
+                    Reopen Reason :
+                  </label>
+                  <div className=" sm:mt-0 sm:col-span-1 sm:pr-5">
+                    <input
+                      onChange={(e) => setReOpenReason(e.target.value)}
+                      disabled={disablePost}
+                      type="text"
+                      id="country"
+                      name=""
+                      className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                    ></input>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
           {/* <button

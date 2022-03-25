@@ -6,8 +6,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
 
-
-const AllComponentView = ({ disablePost, orderId }: any) => {
+const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const router = useRouter();
 
   const [apiData, setApiData] = useState<any>([]);
@@ -21,19 +20,19 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
 
   const itemsDataList: any = [];
 
-  console.log(getStatus, paymentMode, "payment mode ");
+  // console.log(getStatus, paymentMode, "payment mode ");
 
-  console.log(tableItemData, "item data from filter");
+  // console.log(tableItemData, "item data from filter");
   const getData = async () => {
     try {
-      console.log(`orderId:${orderId}`);
+      // console.log(`orderId:${orderId}`);
       const GettingAxios = await AHLLBilling.getOrdersByOrderId(orderId);
-      console.log(
-        GettingAxios.data,
-        "response data in api page of gettinaxios"
-      );
+      //  console.log(
+      //     GettingAxios.data,
+      //     "response data in api page of gettinaxios"
+      //   );
       setApiData(GettingAxios.data.ahllOrder);
-      console.log(`GettingAxios:${GettingAxios.data.ahllOrder}`);
+      // console.log(`GettingAxios:${GettingAxios.data.ahllOrder}`);
 
       let apiDataItemList = GettingAxios.data.ahllOrder.itemList;
       setTableItemData(apiDataItemList);
@@ -43,24 +42,20 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
 
       let apiDataPtientDetais = GettingAxios.data.ahllOrder.patientDetails;
       setItemList(apiDataItemList);
-      apiDataItemList.map((contest: any, idx: any) => {
-
-      });
+      apiDataItemList.map((contest: any, idx: any) => {});
       apiDataPtientDetais.map((patientDetails: any, idx: any) => {
-
         setPatientDetails(patientDetails);
       });
       setItemPrice(
         apiDataItemList.reduce(function (accumulator: any, item: any) {
-          return Number(accumulator) + Number(item?.price*item?.quantity);
+          return Number(accumulator) + Number(item?.price * item?.quantity);
         }, 0)
       );
-
     } catch (error: any) {
       console.log(error.message);
     }
   };
-  console.log(apiData, "api data in all components");
+  // console.log(apiData, "api data in all components");
   useEffect(() => {
     getData();
   }, []);
@@ -68,7 +63,7 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
     setGetStatus(apiData?.status);
   });
 
-  console.log(paymentMode, "status on on change in parent ////////");
+  // console.log(paymentMode, "status on on change in parent ////////");
 
   // console.log(tableItemData, "tableItem Data api schema");
   const apiSchema = {
@@ -96,7 +91,6 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
     paymentstatus: "",
   };
 
-
   const updateHandler = () => {
     if (getStatus == "cancelled" && cancelReason == "") {
       alert("Please say the reason for cancel");
@@ -104,22 +98,20 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
     }
 
     AHLLBilling.updateOrdersData(apiSchema).then((res) => {
-      console.log(res, "<=======Response from post");
+      // console.log(res, "<=======Response from post");
       if (res?.data?.status == "Success") {
         alert("Updated successfully");
-
-      }
-      if (getStatus=='open'){
-          router.push('./openBill')
-      } else if(getStatus=='close'){
-        router.push('./closeBill')
-      }else if(getStatus=='cancelled'){
-        router.push('./cancelledBill')
-      }else if(getStatus=='finalized'){
-        router.push('./finalisedBill')
-      }
-      else {
+      } else {
         alert("something went wrong");
+      }
+      if (getStatus == "open") {
+        router.push("./openBill");
+      } else if (getStatus == "close") {
+        router.push("./closeBill");
+      } else if (getStatus == "cancelled") {
+        router.push("./cancelledBill");
+      } else if (getStatus == "finalized") {
+        router.push("./finalisedBill");
       }
     });
   };
@@ -132,6 +124,7 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
       </div>
       <div>
         <BillingDetails
+          reOpenStatus={reOpenStatus}
           disablePost={disablePost}
           ApiData={apiData}
           setGetStatus={setGetStatus}
@@ -149,7 +142,6 @@ const AllComponentView = ({ disablePost, orderId }: any) => {
           itemList={itemList}
           setItemPrice={setItemPrice}
         />
-
       </div>
       <div className="mb-4">
         <BillTotal

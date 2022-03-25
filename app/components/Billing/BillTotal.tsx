@@ -6,10 +6,9 @@ const BillTotal = ({
 
   itemPrice,
 }: any) => {
-  console.log(disablePost, "boolean value");
+  // console.log(disablePost, "boolean value");
 
-
-  console.log(itemPrice, "<===== itemPRice in billTotal");
+  // console.log(itemPrice, "<===== itemPRice in billTotal");
   return (
     <Fragment>
       <div className="billTotal-main mt-3 ">
@@ -20,7 +19,6 @@ const BillTotal = ({
             <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
               <p className="text-md text-gray-600 text-md font-normal text-sm">
                 Bill Amount : {itemPrice}
-
               </p>
             </div>
             <div className="col-span-3 sm:col-span-6 lg:col-span-2">
@@ -29,8 +27,6 @@ const BillTotal = ({
               </p>
             </div>
           </div>
-
-
         </div>
         <div className="flex justify-end">
           <div className="grid grid-cols-12 gap-6">
@@ -38,7 +34,6 @@ const BillTotal = ({
             <div className="col-span-3 sm:col-span-6 lg:col-span-8">
               <form action="/action_page.php">
                 <div className="flex pt-4 items-center ">
-
                   <button
                     disabled={disablePost}
                     style={{

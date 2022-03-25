@@ -3,10 +3,9 @@ interface Props {
   ApiData?: Array<string>;
 }
 const Billinfo = ({ ApiData, patientDetails }: any) => {
-
   // const [apiPatientDetails, setApiPatientDetials] = useState(patientDetails);
 
-  console.log(patientDetails, "patient details in bill info");
+  // console.log(patientDetails, "patient details in bill info");
   return (
     <>
       <fieldset className="p-3  border text-sm">
@@ -73,7 +72,6 @@ const Billinfo = ({ ApiData, patientDetails }: any) => {
             </div>
           </div>
         </div>
-      
       </fieldset>
     </>
   );

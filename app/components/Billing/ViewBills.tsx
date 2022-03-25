@@ -19,19 +19,20 @@ function ViewBills() {
 
   const getData = async () => {
     try {
-      const GettingAxios = await AHLLBilling.getOrdersByOrderId(Order).then((response: any) => {
-        const responseData = JSON.parse(JSON.stringify(response.data));
-        console.log(responseData?.ahllOrder, "response data");
+      const GettingAxios = await AHLLBilling.getOrdersByOrderId(Order).then(
+        (response: any) => {
+          const responseData = JSON.parse(JSON.stringify(response.data));
+          console.log(responseData?.ahllOrder, "response data");
 
-        //   console.log(responseData.ahllOrder);
-        // const ahllOrdersData = responseData.data.ahllOrder;
-        setGettingData(responseData.ahllOrder);
-      });
+          //   console.log(responseData.ahllOrder);
+          // const ahllOrdersData = responseData.data.ahllOrder;
+          setGettingData(responseData.ahllOrder);
+        }
+      );
     } catch (error: any) {
       console.log(error.message);
     }
   };
-
 
   useEffect(() => {
     if (orderId) {
@@ -42,8 +43,11 @@ function ViewBills() {
 
   return (
     <>
-
-      <AllComponentView disablePost={disablePost} orderId={orderId} />
+      <AllComponentView
+        disablePost={disablePost}
+        orderId={orderId}
+        reOpenState={false}
+      />
     </>
   );
 }
