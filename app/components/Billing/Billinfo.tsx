@@ -57,7 +57,6 @@ const Billinfo = ({ ApiData, patientDetails }: any) => {
                     <b> DR. DEVI PRASAD</b>
                   </li>
                   <br />
-
                   <li className={style.container_li}>
                     <p className={style.container_b}> Insuarance Co </p>:
                     <b> CORPORATE COMPANY </b>

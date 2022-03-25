@@ -226,7 +226,7 @@ const ItemsList = ({
                         </tr>
                       );
                     })
-                    : null}
+                    : <p>No data Found</p>}
                 </tbody>
               </table>
             </div>
