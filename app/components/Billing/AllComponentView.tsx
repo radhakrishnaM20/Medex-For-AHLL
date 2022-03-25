@@ -20,11 +20,20 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   const itemsDataList: any = [];
 
+  // console.log(getStatus, paymentMode, "payment mode ");
 
+  // console.log(tableItemData, "item data from filter");
   const getData = async () => {
     try {
+      // console.log(`orderId:${orderId}`);
       const GettingAxios = await AHLLBilling.getOrdersByOrderId(orderId);
+      //  console.log(
+      //     GettingAxios.data,
+      //     "response data in api page of gettinaxios"
+      //   );
       setApiData(GettingAxios.data.ahllOrder);
+      // console.log(`GettingAxios:${GettingAxios.data.ahllOrder}`);
+      console.log(apiData, "apiData");
 
       let apiDataItemList = GettingAxios.data.ahllOrder.itemList;
       setTableItemData(apiDataItemList);
@@ -107,7 +116,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       }
     });
   };
-console.log("Table Item Data " , tableItemData);
 
   // console.log(itemPrice, "item list data");
   return (
