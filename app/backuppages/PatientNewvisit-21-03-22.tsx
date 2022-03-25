@@ -15,7 +15,7 @@ import Bookappointment from "../pages/registration/Bookappointment";
 import Pharmacy from "../pages/registration/Pharmacy";
 import Pathology from "../pages/registration/Pathology";
 import Healthpackages from "../pages/registration/Healthpackages";
-import Radiology from "../pages/registration/Radiology";
+import Radiology from "./Radiology";
 import moment from "moment";
 import doctorsdata from "../public/data/doctors.json";
 import pathologydata from "../public/data/pathology.json";
