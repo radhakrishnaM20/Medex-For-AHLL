@@ -8,16 +8,21 @@ import data from "../../public/data/sample_patients.json";
 import iamService from "../../services/iam.service";
 import Advancedsearch from "./AdvancedSearch";
 import moment from "moment";
+import OpRegistration from "./OpRegistration";
 
 export default function SearchPatient() {
   const [open, setOpen] = useState(false);
   const cancelButtonRef = useRef(null);
   const [APIData, setAPIData] = useState(data);
   const [filteredResults, setFilteredResults] = useState([]);
+  const [dataFound, setdataFound] = useState("");
 
   const searchItems = async (e: any) => {
+    
     e.preventDefault();
-    if (e.target.value !== "" && e.target.value.length > 2) {
+    setdataFound("Yes");
+    if (e.target.value !== "" && e.target.value.length >= 10) {
+     // alert("hi");
       // const searchResult = await iamService.searchUserByPhoneNumber("7337349648");
       const searchResult = await iamService.searchUserByPhoneNumber(
         e.target.value
@@ -25,14 +30,18 @@ export default function SearchPatient() {
 
       const result = JSON.parse(JSON.stringify(searchResult.data.users));
       console.log(result);
-      setFilteredResults(result);
 
+      setFilteredResults(result);
+      if (result.length == 1) setdataFound("Yes");
+      if (result.length == 0) setdataFound("No");
       //  alert(localStorage.getItem("facilityId"));
     } else {
       setFilteredResults([]);
+     // setdataFound("No");
     }
+    // alert("dataFound"+dataFound)
   };
-
+  // alert("here"+dataSearched)
   const setPatientJSONData = async (pdetails: any, userid: any) => {
     // alert(userid);
     localStorage.removeItem("pdetails");
@@ -47,7 +56,7 @@ export default function SearchPatient() {
   };
   return (
     <>
-      <div className="bg-gray-100 h-full">
+      <div className="bg-fa h-full">
         <div className="mx-auto py-6 sm:px-6 lg:px-8 h-full">
           <div className="mx-auto h-full">
             <h3 className="text-lg leading-6 font-medium text-gray-900 mb-3">
@@ -100,6 +109,7 @@ export default function SearchPatient() {
                       id="search"
                       className="block w-full py-2 px-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                       placeholder="Enter Mobile Number"
+                      maxLength={12}
                     />
                   </div>
                 </div>
@@ -112,27 +122,28 @@ export default function SearchPatient() {
                   Advanced Search
                 </button>
 
-                <button
+                {/* <button
                   onClick={addnewpatient}
                   type="submit"
                   className="ml-4 flex-shrink-0 px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-cyan-600 hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500"
                 >
                   Add New patient
-                </button>
+                </button> */}
               </div>
             </div>
 
-            {filteredResults?.length ? (
+            {
               <>
                 <ul
                   role="list"
-                  className="mt-3 grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-3 lg:grid-cols-4"
+                  className="mt-3 grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-6 lg:grid-cols-6"
                 >
                   {filteredResults.map((item: any, index) => {
                     //dobInEpoch convert into Date
                     const myDate = new Date(item.appUserInfo.dobInEpoch * 1000);
                     const pdate = moment(myDate).utc(true).format("YYYY-MM-DD");
                     console.log(filteredResults[index]);
+                    console.log(filteredResults.length);
 
                     return (
                       <>
@@ -149,7 +160,16 @@ export default function SearchPatient() {
                               )
                             }
                           >
-                            <div className="w-full flex items-center justify-between p-6 space-x-6">
+                            <div className="w-full text-center  p-3 space-x-3">
+                              <div className="text-center mb-2">
+                                {" "}
+                                <img
+                                  className="w-14 h-14 bg-gray-300 rounded-full flex-shrink-0 m-auto"
+                                  src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=4&w=256&h=256&q=60"
+                                  alt=""
+                                />
+                              </div>
+
                               <div className="flex-1 truncate">
                                 <h3 className="text-gray-900 text-sm font-medium truncate">
                                   {item.appUserInfo.name}
@@ -157,7 +177,7 @@ export default function SearchPatient() {
 
                                 <span className="flex-shrink-0 inline-block px-2 py-0.5 text-green-800 text-xs font-medium bg-green-100 rounded-full">
                                   {item.appUserInfo.age +
-                                    " Years / " +
+                                    " " +
                                     item.appUserInfo.gender}
                                 </span>
                                 <p className="mt-1 text-gray-500 text-sm truncate">
@@ -170,11 +190,6 @@ export default function SearchPatient() {
                                   0 Visits
                                 </p>
                               </div>
-                              <img
-                                className="w-10 h-10 bg-gray-300 rounded-full flex-shrink-0"
-                                src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=4&w=256&h=256&q=60"
-                                alt=""
-                              />
                             </div>
                           </a>
                         </li>
@@ -182,12 +197,15 @@ export default function SearchPatient() {
                     );
                   })}
                 </ul>
+                {dataFound === "No" ? (
+                  <div>
+                    No Data Found <OpRegistration />
+                  </div>
+                ) : (
+                  ""
+                )}
               </>
-            ) : (
-              <>
-                <div>No data found</div>
-              </>
-            )}
+            }
           </div>
         </div>
       </div>

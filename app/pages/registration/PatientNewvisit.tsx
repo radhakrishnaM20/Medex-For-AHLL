@@ -1,8 +1,6 @@
 import { Dialog, Transition } from "@headlessui/react";
-import axios from "axios";
 import Router, { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
-import Link from "next/link";
 import Webcam from "react-webcam";
 import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
@@ -11,49 +9,19 @@ import OPOrdersInfo from "../../services/OPordersinfo.service";
 import iamService from "../../services/iam.service";
 import Carousel from "react-multi-carousel";
 import "react-multi-carousel/lib/styles.css";
-import Bookappointment from "./Bookappointment";
 import Pharmacy from "./Pharmacy";
-import Pathology from "./Pathology";
 import Healthpackages from "./Healthpackages";
-import Radiology from "./Radiology";
 import moment from "moment";
+import pathologydata from "../../public/data/pathology.json";
+import radiologydata from "../../public/data/radiology.json";
+import doctorsearch from "../../services/doctorserach.service";
+
 const videoConstraints = {
   width: 300,
   height: 200,
   facingMode: "user",
 };
-const Doctors = [
-  {
-    id: 1,
-    Doctorname: "Dr.Ramesh (MBBS)",
-    Specialization: "General Physician",
-    Consultationfee: 500,
-  },
-  {
-    id: 2,
-    Doctorname: "Dr.Karthik Reddy (MBBS)",
-    Specialization: "Orthopedic",
-    Consultationfee: 1500,
-  },
-  {
-    id: 3,
-    Doctorname: "Dr.Ajay Jain (MBBS)",
-    Specialization: "General Physician",
-    Consultationfee: 1000,
-  },
-  {
-    id: 4,
-    Doctorname: "Dr.Radha Kumari (MBBS)",
-    Specialization: "Gynecology",
-    Consultationfee: 1800,
-  },
-  {
-    id: 5,
-    Doctorname: "Dr.Rakesh Kumari (MBBS)",
-    Specialization: "Gynecology",
-    Consultationfee: 800,
-  },
-];
+
 const data = {
   patregMasterData: {
     Titles: ["Baby", "Master", "Miss", "Mr", "Mrs", "Dr", "M/s"],
@@ -182,6 +150,224 @@ const data = {
   },
 };
 export default function PatientNewvisit({ color }: any) {
+  //pathology service data
+  const [CategoryTitle, SetPathlCategoryTitle] = useState("");
+  const [testname, SetPathlTestName] = useState("");
+  const [specimentype, SetPathlSpecimenType] = useState("");
+  const [testcost, SetPathlTestCost] = useState("");
+  const [selitemid, Setselitemid] = useState("");
+  const [selitemdetailsid, Setselitemdetailsid] = useState("");
+  const [pathTotalAmount, SetPathTotalAmount] = useState("0");
+  const [tabName, SetTabName] = useState("0");
+  const [serviceName, SetServiceName] = useState("");
+  let selserviceName = "";
+
+  const SuggestionsList = (props: {
+    suggestions: any;
+    inputValue: any;
+    onSelectSuggestion: any;
+    displaySuggestions: any;
+    selectedSuggestion: any;
+  }) => {
+    const {
+      suggestions,
+      inputValue,
+      onSelectSuggestion,
+      displaySuggestions,
+      selectedSuggestion,
+    } = props;
+
+    if (inputValue && displaySuggestions) {
+      if (suggestions.length > 0) {
+        return (
+          <ul className="suggestions-list shadow">
+            {suggestions.map((suggestion: any, index: any) => {
+              const isSelected = selectedSuggestion === index;
+              const classname = `suggestion ${isSelected ? "selected" : ""}`;
+              return (
+                <li
+                  key={index}
+                  className={classname}
+                  onClick={() => onSelectSuggestion(index)}
+                >
+                  {suggestion.split("|")[0]}
+                </li>
+              );
+            })}
+          </ul>
+        );
+      } else {
+        return <div>No suggestions available...</div>;
+      }
+    }
+    return <></>;
+  };
+  const Autocomplete = () => {
+    const [inputValue, setInputValue] = React.useState<any>("");
+    const [filteredSuggestions, setFilteredSuggestions] = React.useState<any>(
+      []
+    );
+    const [selectedSuggestion, setSelectedSuggestion] = React.useState<any>(0);
+    const [selectedCategory, setSelectedCategory] = React.useState<any>(0);
+    const [displaySuggestions, setDisplaySuggestions] =
+      React.useState<any>(false);
+    const [Searchdoctors, setSearchdoctors] = React.useState<any>([]);
+    const pathtestnames: any[] = [];
+
+    // useEffect(() => {
+    //   Doctorservice("");
+    // }, []);
+    // {
+    // alert(tabName);
+    if (tabName == "Menu1" || tabName == "0") {
+      //Doctors JSON data
+      Searchdoctors.map((item: any, idx: any) =>
+        pathtestnames.push(
+          item.itemDetails.itemDetailsName +
+            "|" +
+            item.itemDetails.itemDetailsSpecification +
+            "|" +
+            docapp_create +
+            "|" +
+            item.price +
+            "|" +
+            item.itemId +
+            "|" +
+            item.itemDetails.itemDetailsId
+        )
+      );
+    }
+    if (tabName == "Menu3") {
+      //Pathology JSON data
+      pathologydata.PathologyTestsInfo.map((item: any, idx: any) =>
+        pathtestnames.push(
+          item.testname +
+            "|" +
+            item.CategoryTitle +
+            "|" +
+            item.specimentype +
+            "|" +
+            item.testcost
+        )
+      );
+    }
+    if (tabName == "Menu4") {
+      //Radiology JSON data
+      radiologydata.RadiologyTestsInfo.map((item: any, idx: any) =>
+        pathtestnames.push(
+          item.testname +
+            "|" +
+            item.CategoryTitle +
+            "|" +
+            item.specimentype +
+            "|" +
+            item.testcost
+        )
+      );
+    }
+    // }
+
+    const onChange = async (event: { target: { value: any } }) => {
+      const value = event.target.value;
+      //alert("inputValue : " +value);
+      setInputValue(value);
+      let docobj = {
+        serviceId: "83dc406e-fe05-44a5-bbef-6e8af1fa7c56",
+        LocationId: "93dc406e-fe05-44a5-bbef-6e8af1fa7c57",
+        itemDetailsName: event.target.value,
+      };
+      const searchResult = await doctorsearch.searchdocName(docobj);
+      const docresult = JSON.parse(JSON.stringify(searchResult.data.ahllItems));
+      setSearchdoctors(docresult);
+      const filteredSuggestions = pathtestnames.filter((suggestion) =>
+        suggestion.toLowerCase().includes(value.toLowerCase())
+      );
+      setFilteredSuggestions(filteredSuggestions);
+      setDisplaySuggestions(true);
+    };
+    const onSelectSuggestion = (index: string | number) => {
+      setSelectedSuggestion(index);
+      SetPathlTestName(filteredSuggestions[index].split("|")[0]);
+      SetPathlCategoryTitle(filteredSuggestions[index].split("|")[1]);
+      SetPathlSpecimenType(filteredSuggestions[index].split("|")[2]);
+      SetPathlTestCost(filteredSuggestions[index].split("|")[3]);
+      Setselitemid(filteredSuggestions[index].split("|")[4]);
+      Setselitemdetailsid(filteredSuggestions[index].split("|")[5]);
+      setInputValue(filteredSuggestions[index]);
+      setFilteredSuggestions([]);
+      setDisplaySuggestions(false);
+    };
+
+    return (
+      <>
+        <input
+          className="user-input mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+          type="text"
+          onChange={onChange}
+          defaultValue={inputValue.split("|")[0] || testname}
+          placeholder="Enter test name"
+        />
+        <SuggestionsList
+          inputValue={inputValue}
+          selectedSuggestion={selectedSuggestion}
+          onSelectSuggestion={onSelectSuggestion}
+          displaySuggestions={displaySuggestions}
+          suggestions={filteredSuggestions}
+        />
+      </>
+    );
+  };
+
+  // add more functionality
+  const [testArr, setTestArr] = useState<any>([]);
+  const deleteRow = async (index: any, e: any) => {
+    let data = testArr;
+    let tprice = Object.entries(testArr[index])[4][1];
+    data.splice(index, 1);
+    setTestArr([...data]);
+    SetPathTotalAmount((Number(pathTotalAmount) - Number(tprice)) as any);
+  };
+  const addRow = async (e: any) => {
+    //  alert(tabName)
+    if (tabName == "Menu1" || tabName == "0") {
+      selserviceName = "Doctor Appointment";
+    }
+    if (tabName == "Menu3") {
+      selserviceName = "Pathology";
+    }
+    if (tabName == "Menu4") {
+      selserviceName = "Radiology";
+    }
+    // alert(selserviceName);
+    let pathobj = {
+      selserviceName: selserviceName,
+      pathcategorytitle: CategoryTitle,
+      pathtestname: testname,
+      pathspecimentype: specimentype,
+      pathtestcost: testcost,
+      itemid: selitemid,
+      itemdetailsid: selitemdetailsid,
+    };
+    let textexists = "false";
+    let data = testArr;
+    let objectArray = Object.entries(data);
+    objectArray.forEach(([key, value]) => {
+      let testnametmp = Object.entries(value as any)[2][1];
+      if (testnametmp == testname) {
+        alert("Already added test details. Try another one...");
+        textexists = "true";
+      }
+    });
+    if (textexists == "false") {
+      data.push(pathobj);
+      setTestArr([...data]);
+      SetPathTotalAmount((Number(pathTotalAmount) + Number(testcost)) as any);
+    }
+    SetPathlTestName("");
+    SetPathlCategoryTitle("");
+    SetPathlSpecimenType("");
+    SetPathlTestCost("");
+  };
   var divs = ["Menu1", "Menu2", "Menu3", "Menu4", "Menu5"];
   var visibleDivId: string | null = null;
   function toggleVisibility(divId: string | null) {
@@ -189,6 +375,7 @@ export default function PatientNewvisit({ color }: any) {
       //visibleDivId = null;
     } else {
       visibleDivId = divId;
+      SetTabName(visibleDivId as any);
     }
     hideNonVisibleDivs();
   }
@@ -199,6 +386,10 @@ export default function PatientNewvisit({ color }: any) {
       div = document.getElementById(divId);
       if (visibleDivId === divId) {
         div.style.display = "block";
+        SetPathlTestName("");
+        SetPathlCategoryTitle("");
+        SetPathlSpecimenType("");
+        SetPathlTestCost("");
       } else {
         div.style.display = "none";
       }
@@ -227,19 +418,17 @@ export default function PatientNewvisit({ color }: any) {
 
   const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");
   const appuserid = localStorage.getItem("appuserid");
-  const page = userdata?.age?.split(" ");
-  // console.log("new:" + page[0]);
-  // console.log("mst:" + JSON.stringify(userdata));
+  const page = userdata.age.toString().split(" ");
   //dobInEpoch convert into Date
   const myDate = new Date(userdata.dobInEpoch * 1000);
   const pedate = moment(myDate).utc(true).format("YYYY-MM-DD");
-
+  const docapp_create = moment().format("DD-MM-YYYY hh:mm");
   const [openTab, setOpenTab] = React.useState(1);
   const [open, setOpen] = useState(false);
   const [copen, csetOpen] = useState(false);
   const [picture, setPicture] = useState(false);
   const [changesrc, setSrc] = useState("");
-  const [Pincode, SetPincode] = useState(userdata?.permanentAddress?.pincode);
+  const [Pincode, SetPincode] = useState(userdata.permanentAddress.pincode);
   const [List, setApplist] = useState<any>([]);
   const [Orderslist, setOrderslist] = useState<any>([]);
   const webcamRef = React.useRef<any>(null);
@@ -252,17 +441,17 @@ export default function PatientNewvisit({ color }: any) {
   const [Altnumber, SetAltnumber] = useState(userdata.alternativeMobileNumber);
   const [Emailid, SetEmailid] = useState(userdata.email);
   const [Dob, SetDob] = useState<any>(pedate);
-  const [Age, SetAge] = useState(page);
+  const [Age, SetAge] = useState(page[0]);
   const [Gender, SetGender] = useState(userdata.gender);
   const [Bloodgroup, SetBloodgroup] = useState(userdata.bloodGroup);
-  const [Religion, SetReligion] = useState(userdata.personalInfo?.religion);
-  const [Kinname, SetKinname] = useState(userdata.personalInfo?.relativeName);
+  const [Religion, SetReligion] = useState(userdata.personalInfo.religion);
+  const [Kinname, SetKinname] = useState(userdata.personalInfo.relativeName);
   const [Kinrelation, SetKinrelation] = useState(
-    userdata.personalInfo?.relationType
+    userdata.personalInfo.relationType
   );
-  const [Address, SetAddress] = useState(userdata.permanentAddress?.address);
-  const [Area, SetArea] = useState(userdata.permanentAddress?.address1);
-  const [City, SetCity] = useState(userdata?.city);
+  const [Address, SetAddress] = useState(userdata.permanentAddress.address);
+  const [Area, SetArea] = useState(userdata.permanentAddress.address1);
+  const [City, SetCity] = useState(userdata.city);
   const [Months, SetMonths] = useState("");
   const [kinaddress, SetKinadd] = useState("");
   const [kinphno, SetKinpno] = useState("");
@@ -270,14 +459,36 @@ export default function PatientNewvisit({ color }: any) {
   const [State, SetState] = useState("");
   const [attcheddoc, SetDocattach] = useState("");
   const [membertype, SetMembershiptype] = useState("");
-  const [Country, SetCountry] = useState(userdata.permanentAddress?.country);
-  const [Lang, SetLang] = useState(userdata?.communication);
+  const [Country, SetCountry] = useState(userdata.permanentAddress.country);
+  const [Lang, SetLang] = useState(userdata.communication);
   const [docid, SetDocId] = useState("");
   const [docname, SetDocName] = useState<any>("");
   const [docspec, SetDocSpec] = useState("");
   const [docfee, SetDocFee] = useState("");
-  const myText = "It is a long established fact that a reader will";
+  //Convert Date into epoch
+  //alert(Dob)
+  const pedob = new Date(Dob).valueOf() / 1000;
 
+  //Calculating Patient Age
+  const editPatientdob = async (dob: any) => {
+    const today = new Date();
+    const newStartDate = new Date(dob);
+    const newEndDate = new Date(today);
+    let result = moment(newEndDate).diff(newStartDate, "days");
+    //days calculation
+    if (result < 30) {
+      SetAge(Math.floor(result));
+      SetMonths("Day's");
+    }
+    if (result > 30 && result < 365) {
+      SetAge(Math.floor(result / 30));
+      SetMonths("Months");
+    }
+    if (result > 365) {
+      SetAge(Math.floor(result / 365));
+      SetMonths("Years");
+    }
+  };
   //  camera code
   const capture = React.useCallback(() => {
     const imageSrc = webcamRef.current.getScreenshot();
@@ -302,17 +513,14 @@ export default function PatientNewvisit({ color }: any) {
     const photoid = nanoid();
     const data = {
       photoid: photoid,
-      "thumbnailWidth:": 100,
-      thumbnailHeight: 100,
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
       file: formData,
     };
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
     setSrc(result.data.data.blobUrl);
     setPicture(false);
-    //alert(result.data.data.blobUrl);
-    //alert(result.data.data.thumbnailUrl);
-    // console.log(result);
   };
   //Code for uploading the selected attachment image file to blob server
   const handleSubmission = async () => {
@@ -330,68 +538,7 @@ export default function PatientNewvisit({ color }: any) {
     //console.log(result);
     setSrc(result.data.data.blobUrl);
     setPicture(false);
-    // alert(result.data.data.blobUrl);
-    //alert(result.data.data.thumbnailUrl);
-    // console.log(result);
   };
-
-  //code for booking current appointment with available doctor (immediate appointment)
-  const AppointmentsList = async () => {
-    let data = {
-      startDate: 1646118912,
-      patientId: appuserid,
-    };
-    const appointmentListResult = await directAppointment.listAppointments(
-      data
-    );
-    const result = appointmentListResult; //JSON.parse(JSON.stringify(appointmentListResult));
-    //console.log(result.data.data);
-    setApplist(result.data.data);
-    //alert(setApplist);
-  };
-  //code for getordersbypatient id
-  const Ordersbyid = async () => {
-    let data = {
-      patientId: appuserid,
-    };
-    const ordersResult = await OPOrdersInfo.Getordersbyid(data);
-    const idresult = ordersResult; //JSON.parse(JSON.stringify(appointmentListResult));
-    //console.log(idresult.data.ahllOrder);
-    setOrderslist(idresult.data.ahllOrder);
-  };
-  const showDoctorDetails = async (doctordtls: any) => {
-    let docdtls = doctordtls.split(",");
-
-    SetDocId(docdtls[0]);
-    SetDocName(docdtls[1]);
-    SetDocSpec(docdtls[2]);
-    SetDocFee(docdtls[3]);
-  };
-  useEffect(() => {
-    AppointmentsList();
-    Ordersbyid();
-  }, []);
-  //Calculating Patient Age
-
-  const editPatientdob = async (dob: any) => {
-    alert("ok");
-
-    var today = new Date();
-    var birthDate = new Date(dob); // create a date object directly from `dob1` argument
-    var age_now = today.getFullYear() - birthDate.getFullYear();
-    SetDob(birthDate);
-    SetAge(age_now);
-
-    console.log(age_now);
-
-    alert(age_now);
-    //return age_now;
-  };
-
-  //Convert Date into epoch
-  const pedob = new Date(Dob).valueOf() / 1000;
-  //console.log("dob:" + pedob);
-  //console.log("dob1:" + Dob);
 
   //Update Patient Information code
   const updatePatientinfo = async () => {
@@ -405,7 +552,7 @@ export default function PatientNewvisit({ color }: any) {
         email: Emailid,
         mobileNumber: Mnumber,
         alternativeMobileNumber: Altnumber,
-        age: Age + " " + "Years",
+        age: Age + " " + Months,
         zipcode: Pincode,
         city: City,
         title: PTitle,
@@ -418,6 +565,7 @@ export default function PatientNewvisit({ color }: any) {
           relativeName: Kinname,
           mothersMaidenName: "N/A",
           religion: Religion,
+          maritalStatus: Mstatus,
         },
         identificationDetails: {
           aadharNumber: "N/A",
@@ -429,6 +577,7 @@ export default function PatientNewvisit({ color }: any) {
         permanentAddress: {
           address: Address,
           address1: Area,
+          state: State,
           pincode: Pincode,
           nationality: "N/A",
           country: Country,
@@ -436,6 +585,7 @@ export default function PatientNewvisit({ color }: any) {
         temporaryAddress: {
           address: Address,
           address1: Area,
+          state: State,
           pincode: Pincode,
           nationality: "N/A",
           country: Country,
@@ -451,18 +601,138 @@ export default function PatientNewvisit({ color }: any) {
         capturePicture: "No",
       },
     };
-    console.log(object);
     const res = await iamService.updateUser(object);
-    // console.log(res);
     const result = JSON.parse(JSON.stringify(res.data));
-    // //console.log(result.message);
     alert(result.message);
     Router.push("/registration");
   };
-  //console.log(localStorage.getItem('pdetails'));
+  //code for booking current appointment with available doctor (immediate appointment)
+  const bookAppointmentImmedt = async () => {
+    //alert(testArr.length);
+    if(testArr.length==0)
+    {
+      alert("Please add atleast one service details.");
+      return false
+    }
+     if(testArr.length>0)
+    {
+      alert("going to billing.");
+      let data = {
+        patientInfo: {
+          patientId: appuserid,
+          firstName: userdata.firstName,
+          lastName: userdata.lastName,
+          dobInEpoch: userdata.dobInEpoch,
+          gender: userdata.gender,
+          email: userdata.email,
+        },
+        requestedSpeciality: "5b28abe3eaaa803219c16d4f",
+        bookingType: "IMMEDIATE",
+      };
+      const appointmentResult = await directAppointment.newAppointment(data);
+      const result = JSON.parse(JSON.stringify(appointmentResult));
+      const objItemList: any = [];
+      testArr.map((contest: any, idx: any) => {
+        const items = {
+          itemId: "",
+          serviceType: {
+            serviceTypeId: "83dc406e-fe05-44a5-bbef-6e8af1fa7c56",
+            serviceTypeName: "Op consultation",
+          },
+          itemDetails: {
+            itemDetailsId: "",
+            itemDetailsName: "",
+            itemDetailsSpecification: "",
+          },
+          location: {
+            locationId: "93dc406e-fe05-44a5-bbef-6e8af1fa7c57",
+            locationName: "KpHb Colony",
+          },
+          price: "",
+          quantity: 1,
+          isPaymentRequired: "true",
+          isRemoved: "false",
+          others: "",
+        };
+        (items.itemId = contest?.itemid),
+          (items.serviceType.serviceTypeId =
+            "83dc406e-fe05-44a5-bbef-6e8af1fa7c56"),
+          (items.serviceType.serviceTypeName = "Op consultation"),
+          (items.itemDetails.itemDetailsId = contest?.itemdetailsid),
+          (items.itemDetails.itemDetailsName = contest?.pathtestname),
+          (items.itemDetails.itemDetailsSpecification =
+            contest?.pathcategorytitle),
+          (items.location.locationId = "93dc406e-fe05-44a5-bbef-6e8af1fa7c57"),
+          (items.location.locationName = "KpHb Colony"),
+          (items.price = contest?.pathtestcost),
+          (items.quantity = 1),
+          (items.isPaymentRequired = "true"),
+          (items.isRemoved = "false"),
+          (items.others = ""),
+          objItemList.push(items);
+      });
+      let billingObject = {
+        patientId: appuserid,
+        itemList: objItemList,
+        orderTotalPrice: pathTotalAmount,
+        orderDate: docapp_create,
+        discountAmount: "0",
+        couponDetails: "0",
+        patientDetails: [
+          {
+            patientName: userdata.firstName + "." + userdata.lastName,
+            mobileNo: userdata.mobileNumber,
+            emailId: userdata.email,
+            address:
+              userdata.permanentAddress.address +
+              "," +
+              userdata.permanentAddress.address1 +
+              "," +
+              userdata.permanentAddress.pincode +
+              "," +
+              userdata.permanentAddress.country,
+          },
+        ],
+        status: "Open",
+      };
+      // //calling registration fee collection method
+      const billingres = await OPOrdersInfo.OPDoctorAppImmediateFee(
+        billingObject
+      );
+      alert("AHLL Order Id : " + billingres.data.ahllOrderId);
+      Router.push(
+        "../billing/AllComponentViewPage?orderId=" + billingres.data.ahllOrderId
+      );
+    }
+  };
+
+
+ //code for booking current appointment with available doctor (immediate appointment)
+ const AppointmentsList = async () => {
+  let data = {
+    startDate: 1646118912,
+    patientId: appuserid,
+  };
+  const appointmentListResult = await directAppointment.listAppointments(
+    data
+  );
+  const result = appointmentListResult; //JSON.parse(JSON.stringify(appointmentListResult));
+  //console.log(result.data.data);
+  setApplist(result.data.data);
+  //alert(setApplist);
+};
+
+useEffect(() => {
+  AppointmentsList();
+}, []);
+
+
+
+
+
   return (
     <>
-      <div className="bg-gray-100 h-full">
+      <div className="bg-fa h-full">
         <div className="mx-auto py-6 sm:px-6 lg:px-8 h-full">
           <h1 className="text-lg font-medium text-gray-900 mb-3">
             Patient Information
@@ -653,23 +923,598 @@ export default function PatientNewvisit({ color }: any) {
             </div>
 
             <div id="Menu1">
-              <Bookappointment />
+              <div className="p-3 bg-indigo-200 bg-opacity-25">
+                <div className="bg-white sm:rounded-lg">
+                  <div className="px-4 py-5 sm:px-6">
+                    <h3 className="text-lg leading-6 font-medium text-gray-900">
+                      {" "}
+                      Doctor Appointment Booking{" "}
+                    </h3>
+                    <div className="mt-4">
+                      <div className="grid grid-cols-12 gap-6 mb-3">
+                        <div className="col-span-6 sm:col-span-3 lg:col-span-3 relative">
+                          <label
+                            htmlFor="Test Name"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Doctor Name
+                          </label>
+                          <Autocomplete />
+                        </div>
+                        <div className="col-span-12 sm:col-span-6 lg:col-span-3">
+                          <label
+                            htmlFor="Test Category"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Speciality
+                          </label>
+
+                          <input
+                            type="text"
+                            name="textc"
+                            id="textc"
+                            autoComplete="Test Category"
+                            value={CategoryTitle}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            required
+                          />
+                        </div>
+                        <div className="col-span-12 sm:col-span-6 lg:col-span-3">
+                          <label
+                            htmlFor="Specimen Type"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Appointment Date/Time
+                          </label>
+                          <input
+                            type="text"
+                            name="fee"
+                            id="fee"
+                            value={docapp_create}
+                            autoComplete="Specimen Type"
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            required
+                          />
+                        </div>
+                        <div className="col-span-12 sm:col-span-6 lg:col-span-2">
+                          <label
+                            htmlFor="Cost"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Cost (in Rs.)
+                          </label>
+                          <input
+                            type="text"
+                            name="fee"
+                            id="fee"
+                            autoComplete="Cost"
+                            value={testcost}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            required
+                          />
+                        </div>
+                        <div className="col-span-12 sm:col-span-6 lg:col-span-1">
+                          <button
+                            type="button"
+                            onClick={(e) => addRow(e)}
+                            className="mt-6 bg-yellow-500 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-5 w-5"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                              strokeWidth={2}
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M12 4v16m8-8H4"
+                              />
+                            </svg>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
             <div id="Menu2">
               <Pharmacy />
             </div>
             <div id="Menu3">
-              <Pathology />
+              <div className="p-3 bg-indigo-200 bg-opacity-25">
+                <div className="bg-white sm:rounded-lg">
+                  <div className="px-4 py-5 sm:px-6">
+                    <h3 className="text-lg leading-6 font-medium text-gray-900">
+                      {" "}
+                      Pathology Service Booking{" "}
+                    </h3>
+                    <div className="mt-4">
+                      <div className="grid grid-cols-12 gap-6 mb-3">
+                        <div className="col-span-6 sm:col-span-3 lg:col-span-3 relative">
+                          <label
+                            htmlFor="Test Name"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Test Name
+                          </label>
+                          <Autocomplete />
+                        </div>
+                        <div className="col-span-12 sm:col-span-6 lg:col-span-3">
+                          <label
+                            htmlFor="Test Category"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Test Category
+                          </label>
+
+                          <input
+                            type="text"
+                            name="textc"
+                            id="textc"
+                            autoComplete="Test Category"
+                            value={CategoryTitle}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            required
+                          />
+                        </div>
+                        <div className="col-span-12 sm:col-span-6 lg:col-span-3">
+                          <label
+                            htmlFor="Specimen Type"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Specimen Type
+                          </label>
+                          <input
+                            type="text"
+                            name="fee"
+                            id="fee"
+                            value={specimentype}
+                            autoComplete="Specimen Type"
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            required
+                          />
+                        </div>
+                        <div className="col-span-12 sm:col-span-6 lg:col-span-2">
+                          <label
+                            htmlFor="Cost"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Cost (in Rs.)
+                          </label>
+                          <input
+                            type="text"
+                            name="fee"
+                            id="fee"
+                            autoComplete="Cost"
+                            value={testcost}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            required
+                          />
+                        </div>
+                        <div className="col-span-12 sm:col-span-6 lg:col-span-1">
+                          <button
+                            type="button"
+                            onClick={(e) => addRow(e)}
+                            className="mt-6 bg-yellow-500 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-5 w-5"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                              strokeWidth={2}
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M12 4v16m8-8H4"
+                              />
+                            </svg>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
             <div id="Menu4">
-              <Radiology />
+              <div className="p-3 bg-indigo-200 bg-opacity-25">
+                <div className="bg-white sm:rounded-lg">
+                  <div className="px-4 py-5 sm:px-6">
+                    <h3 className="text-lg leading-6 font-medium text-gray-900">
+                      {" "}
+                      Radiology Service Booking{" "}
+                    </h3>
+                    <div className="mt-4">
+                      <div className="grid grid-cols-12 gap-6 mb-3">
+                        <div className="col-span-6 sm:col-span-3 lg:col-span-3 relative">
+                          <label
+                            htmlFor="Test Name"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Test Name
+                          </label>
+                          <Autocomplete />
+                        </div>
+                        <div className="col-span-12 sm:col-span-6 lg:col-span-3">
+                          <label
+                            htmlFor="Test Category"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Test Category
+                          </label>
+
+                          <input
+                            type="text"
+                            name="textc"
+                            id="textc"
+                            autoComplete="Test Category"
+                            value={CategoryTitle}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            required
+                          />
+                        </div>
+                        <div className="col-span-12 sm:col-span-6 lg:col-span-3">
+                          <label
+                            htmlFor="Specimen Type"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Specimen Type
+                          </label>
+                          <input
+                            type="text"
+                            name="fee"
+                            id="fee"
+                            value={specimentype}
+                            autoComplete="Specimen Type"
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            required
+                          />
+                        </div>
+                        <div className="col-span-12 sm:col-span-6 lg:col-span-2">
+                          <label
+                            htmlFor="Cost"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Cost (in Rs.)
+                          </label>
+                          <input
+                            type="text"
+                            name="fee"
+                            id="fee"
+                            autoComplete="Cost"
+                            value={testcost}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            required
+                          />
+                        </div>
+                        <div className="col-span-12 sm:col-span-6 lg:col-span-1">
+                          <button
+                            type="button"
+                            onClick={(e) => addRow(e)}
+                            className="mt-6 bg-yellow-500 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-5 w-5"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                              strokeWidth={2}
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M12 4v16m8-8H4"
+                              />
+                            </svg>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
             <div id="Menu5">
               <Healthpackages />
             </div>
+
+            <div className="bg-indigo-200 bg-opacity-25 p-3">
+              <h2 className="text-lg font-medium text-gray-900 mb-3 mt-2">
+                Orders
+              </h2>
+
+              <div className="overflow-x-auto">
+                <div className="inline-block min-w-full py-2 align-middle md:px-1 lg:px-1">
+                  <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                    <table className="min-w-full divide-y divide-gray-300">
+                      <thead className="bg-gray-50">
+                        <tr>
+                          <th
+                            scope="col"
+                            className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                          >
+                            Type
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                          >
+                            Item, Prescribed By, Date Time, Details, Remarks
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                          >
+                            Amount (is Rs.)
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                          >
+                            Actions
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-200 bg-white">
+                        {testArr.map((item: any, index: any) => (
+                          <tr key={item.id} x-description="Odd row">
+                            <td className="px-3 py-1 text-sm text-gray-500">
+                              {item.selserviceName}
+                            </td>
+                            <td className="px-3 py-1 text-sm text-gray-500">
+                              {item.pathtestname},{item.pathcategorytitle},
+                              {item.pathspecimentype}
+                            </td>
+                            <td className="px-3 py-1 text-sm text-gray-500">
+                              {item.pathtestcost}
+                            </td>
+                            <td className="px-3 py-1 text-sm text-gray-500">
+                              <button
+                                type="button"
+                                onClick={(e) => deleteRow(index, e)}
+                                className="inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-1 py-1 bg-white text-base font-medium text-red-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 sm:mt-0 sm:col-start-1 sm:text-sm"
+                              >
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  className="h-4 w-4"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                  strokeWidth={2}
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                                  />
+                                </svg>
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                        <tr>
+                          <td className="px-3 py-1 text-sm" colSpan={2}>
+                            &nbsp;
+                          </td>
+                          <td className="px-3 py-1 text-sm text-red-500 text-lg font-medium">
+                            Total Amount(in Rs.):
+                          </td>
+                          <td
+                            className="px-3 py-1 text-sm text-red-500 text-lg font-medium"
+                            colSpan={3}
+                          >
+                            {pathTotalAmount}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  className="mr-2 inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500 sm:mt-0 sm:col-start-1 sm:text-sm"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="bg-cyan-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500"
+                  onClick={() => bookAppointmentImmedt()}
+                >
+                  Save
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
+
+
+
+      <div className="mb-3 rounded-lg bg-gray-200 overflow-hidden divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px">
+            <div className="relative group bg-white p-6">
+              <h1 className="text-lg font-medium text-gray-900">
+                Orders Information (Total Orders : {List.length})
+              </h1>
+
+        
+        
+
+
+              <div className="overflow-x-auto">
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Sno
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Visit ID
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Visit Date / Time
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Department
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Complaint
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Doctor Name
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {List.map((item: any, idx: any) => (
+                      <tr key={idx}>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {idx + 1}
+                        </td>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {item?.bookingType}
+                        </td>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {item?.patientInfo?.firstName +
+                            " " +
+                            item?.patientInfo?.lastName}
+                        </td>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {item?.requestedSpeciality}
+                        </td>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {item?.status}
+                        </td>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {item?.declineInfo?.reason}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="relative group bg-white p-6">
+              <h1 className="text-lg font-medium text-gray-900">
+                Appointments Information (Total Appointments : {List.length})
+              </h1>
+             
+
+              <div className="overflow-x-auto">
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Sno
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Appointment Type
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Name
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Speciality
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Status
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Reason
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {List.map((item: any, idx: any) => (
+                      <tr key={idx}>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {idx + 1}
+                        </td>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {item?.bookingType}
+                        </td>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {item?.patientInfo?.firstName +
+                            " " +
+                            item?.patientInfo?.lastName}
+                        </td>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {item?.requestedSpeciality}
+                        </td>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {item?.status}
+                        </td>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {item?.declineInfo?.reason}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+
+
+
+
+
+
+
+
+
+
+
+      
       <Transition.Root show={open} as={Fragment}>
         <Dialog
           as="div"
@@ -814,7 +1659,6 @@ export default function PatientNewvisit({ color }: any) {
                           id="dob"
                           autoComplete="Dob"
                           defaultValue={pedate}
-                          //onChange={(e) => SetDob(e.target.value)}
                           onChange={(e) => editPatientdob(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -835,7 +1679,7 @@ export default function PatientNewvisit({ color }: any) {
                             autoComplete="Age"
                             className="block w-full border pl-3 border-gray-300 bg-white rounded-md shadow-sm py-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             placeholder="Enter Age"
-                            defaultValue={page}
+                            defaultValue={page[0]}
                             value={Age}
                             onChange={(e) => SetAge(e.target.value)}
                           />
@@ -847,12 +1691,14 @@ export default function PatientNewvisit({ color }: any) {
                               id="months"
                               name="months"
                               autoComplete="months"
+                              defaultValue={page[1]}
+                              value={Months}
                               onChange={(e) => SetMonths(e.target.value)}
                               className="focus:ring-indigo-500 focus:border-indigo-500 h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             >
-                              <option>Years</option>
-                              <option>Months</option>
-                              <option>Day's</option>
+                              <option value="Years">Years</option>
+                              <option value="Months">Months</option>
+                              <option value="Day's">Day's</option>
                             </select>
                           </div>
                         </div>
@@ -936,7 +1782,7 @@ export default function PatientNewvisit({ color }: any) {
                           name="kinname"
                           id="kinname"
                           autoComplete="Next of Kin - Name"
-                          defaultValue={userdata.personalInfo?.relativeName}
+                          defaultValue={userdata.personalInfo.relativeName}
                           onChange={(e) => SetKinname(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -954,7 +1800,7 @@ export default function PatientNewvisit({ color }: any) {
                           name="kinrelation"
                           id="kinrelation"
                           autoComplete="Next of Kin - Relation"
-                          defaultValue={userdata.personalInfo?.relationType}
+                          defaultValue={userdata.personalInfo.relationType}
                           onChange={(e) => SetKinrelation(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -992,7 +1838,6 @@ export default function PatientNewvisit({ color }: any) {
                           name="kinphonenumber"
                           id="kinphonenumber"
                           autoComplete="Next of Kin - Phone Number"
-                          //value={Kinpno}
                           onChange={(e) => SetKinpno(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -1015,7 +1860,7 @@ export default function PatientNewvisit({ color }: any) {
                           name="location"
                           onChange={(e) => SetAddress(e.target.value)}
                           autoComplete="Location"
-                          defaultValue={userdata.permanentAddress?.address}
+                          defaultValue={userdata.permanentAddress.address}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
                         ></textarea>
@@ -1033,7 +1878,7 @@ export default function PatientNewvisit({ color }: any) {
                           id="area"
                           name="area"
                           autoComplete="Area"
-                          defaultValue={userdata.permanentAddress?.address1}
+                          defaultValue={userdata.permanentAddress.address1}
                           onChange={(e) => SetArea(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -1052,7 +1897,7 @@ export default function PatientNewvisit({ color }: any) {
                           id="city"
                           name="city"
                           autoComplete="City"
-                          defaultValue={userdata?.city}
+                          defaultValue={userdata.city}
                           onChange={(e) => SetCity(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -1073,7 +1918,7 @@ export default function PatientNewvisit({ color }: any) {
                           id="state"
                           name="state"
                           autoComplete="State"
-                          defaultValue={userdata.permanentAddress?.state}
+                          defaultValue={userdata.state}
                           onChange={(e) => SetState(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -1094,7 +1939,7 @@ export default function PatientNewvisit({ color }: any) {
                           id="country"
                           name="country"
                           autoComplete="Country"
-                          defaultValue={userdata.permanentAddress?.country}
+                          defaultValue={userdata.permanentAddress.country}
                           onChange={(e) => SetCountry(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -1116,13 +1961,13 @@ export default function PatientNewvisit({ color }: any) {
                           name="bloodgroup"
                           id="bloodgroup"
                           autoComplete="Blood Group"
-                          defaultValue={userdata?.bloodGroup}
+                          defaultValue={userdata.bloodGroup}
                           onChange={(e) => SetBloodgroup(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
                         >
                           <option value="">Select</option>
-                          {data.patregMasterData?.BloodGroups.map(
+                          {data.patregMasterData.BloodGroups.map(
                             (item: any, idx: any) => (
                               <option value={item}>{item}</option>
                             )
@@ -1140,14 +1985,12 @@ export default function PatientNewvisit({ color }: any) {
                           id="maritalstatus"
                           name="maritalstatus"
                           autoComplete="Marital Status"
-                          //value={Mstatus}
-                          defaultValue={userdata.personalInfo?.maritalStatus}
                           onChange={(e) => SetMstatus(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
                         >
                           <option value="">Select</option>
-                          {data.patregMasterData?.Maritalstatus.map(
+                          {data.patregMasterData.Maritalstatus.map(
                             (item: any, idx: any) => (
                               <option value={item}>{item}</option>
                             )
@@ -1166,7 +2009,7 @@ export default function PatientNewvisit({ color }: any) {
                           id="religion"
                           autoComplete="Religion"
                           onChange={(e) => SetReligion(e.target.value)}
-                          defaultValue={userdata.personalInfo?.religion}
+                          defaultValue={userdata.personalInfo.religion}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
                         >
@@ -1191,7 +2034,7 @@ export default function PatientNewvisit({ color }: any) {
                             name="kinphonenumber"
                             id="kinphonenumber"
                             autoComplete="Next of Kin - Phone Number"
-                            defaultValue={userdata?.zipcode}
+                            defaultValue={userdata.zipcode}
                             onChange={(e) => SetPincode(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             required
@@ -1215,7 +2058,6 @@ export default function PatientNewvisit({ color }: any) {
                           name="docattach"
                           id="docattach"
                           autoComplete="docattach"
-                          // value={Rfecility}
                           onChange={(e) => SetDocattach(e.target.value)}
                           className="mt-1"
                         />
@@ -1231,7 +2073,6 @@ export default function PatientNewvisit({ color }: any) {
                           id="identificationtype"
                           name="identificationtype"
                           autoComplete="Identification Type"
-                          //value={Identtype}
                           onChange={(e) => SetMembershiptype(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -1260,7 +2101,7 @@ export default function PatientNewvisit({ color }: any) {
                           id="planguage"
                           name="planguage"
                           autoComplete="Preferred Language"
-                          defaultValue={userdata?.communication}
+                          defaultValue={userdata.communication}
                           onChange={(e) => SetLang(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -1285,7 +2126,7 @@ export default function PatientNewvisit({ color }: any) {
                           name="emailaddress"
                           id="emailaddress"
                           autoComplete="email-address"
-                          defaultValue={userdata?.email}
+                          defaultValue={userdata.email}
                           onChange={(e) => SetEmailid(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           required
@@ -1294,10 +2135,10 @@ export default function PatientNewvisit({ color }: any) {
                     </div>
                   </div>
                 </div>
-                <div className="mt-5 sm:mt-6 sm:grid sm:grid-cols-2 sm:gap-3 sm:grid-flow-row-dense">
+                <div className="flex justify-end mt-5">
                   <button
                     type="button"
-                    className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                    className="mr-2 inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500 sm:mt-0 sm:col-start-1 sm:text-sm"
                     onClick={() => setOpen(false)}
                   >
                     Cancel
@@ -1306,7 +2147,7 @@ export default function PatientNewvisit({ color }: any) {
                   <button
                     type="button"
                     onClick={updatePatientinfo}
-                    className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                    className="bg-cyan-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500"
                   >
                     Save
                   </button>
@@ -1465,6 +2306,10 @@ export default function PatientNewvisit({ color }: any) {
           </div>
         </Dialog>
       </Transition.Root>
+
+
+
+
       <Transition.Root show={picture} as={Fragment}>
         <Dialog
           as="div"
