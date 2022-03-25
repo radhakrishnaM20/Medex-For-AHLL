@@ -33,6 +33,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       //   );
       setApiData(GettingAxios.data.ahllOrder);
       // console.log(`GettingAxios:${GettingAxios.data.ahllOrder}`);
+      console.log(apiData, "apiData");
 
       let apiDataItemList = GettingAxios.data.ahllOrder.itemList;
       setTableItemData(apiDataItemList);
