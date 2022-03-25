@@ -8,9 +8,8 @@ function BillReciept() {
       <div className="flex justify-end">
         <h1 className="mr-4">LOGO</h1>
       </div>
-      <hr />
       <div>
-        <div className="flex justify-center">
+        <div className="flex justify-center border-t-4 border-grey-700">
           <h1 className="justify-center my-5 font-bold text-2xl">Bill Of Supply</h1>
         </div>
         <div className="p-3">
