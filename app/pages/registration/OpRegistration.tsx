@@ -11,6 +11,7 @@ import blobService from "../../services/blob.service";
 import { Dialog, Transition } from "@headlessui/react";
 import Router, { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
+import searchloc from "../../services/locationsearch.service";
 const videoConstraints = {
   width: 300,
   height: 200,
@@ -53,6 +54,7 @@ export default function OpRegistration({ color }: any) {
   const [patientphotosrc, setSrc] = useState("");
   const [attchDoc, setSrcDoc] = useState("");
   const [isFilePicked, setIsSelected] = useState<any>("false");
+  const [locdata, setlocdata] = useState("");
   let orderdate = Math.round(new Date().getTime() / 1000).toString();
 
   //picture popup
@@ -145,7 +147,133 @@ export default function OpRegistration({ color }: any) {
     setFileList(event.target.files);
     setIsSelected(true);
   };
-  //alert(pdob);
+
+  const SuggestionsList = (props: {
+    suggestions: any;
+    inputValue: any;
+    onSelectSuggestion: any;
+    displaySuggestions: any;
+    selectedSuggestion: any;
+  }) => {
+    const {
+      suggestions,
+      inputValue,
+      onSelectSuggestion,
+      displaySuggestions,
+      selectedSuggestion,
+    } = props;
+
+    if (inputValue && displaySuggestions) {
+      if (suggestions.length > 0) {
+        return (
+          <ul className="suggestions-list">
+            {suggestions.map((suggestion: any, index: any) => {
+              const isSelected = selectedSuggestion === index;
+              const classname = `suggestion ${isSelected ? "selected" : ""}`;
+              return (
+                <li
+                  key={index}
+                  className={classname}
+                  onClick={() => onSelectSuggestion(index)}
+                >
+                  {suggestion}
+                </li>
+              );
+            })}
+          </ul>
+        );
+      } else {
+        return <div>No suggestions available...</div>;
+      }
+    }
+    return <></>;
+  };
+
+  const Autocomplete = () => {
+    const [inputValue, setInputValue] = React.useState<any>("");
+    const [filteredSuggestions, setFilteredSuggestions] = React.useState<any>(
+      []
+    );
+    const [selectedSuggestion, setSelectedSuggestion] = React.useState<any>(0);
+    const [selectedCategory, setSelectedCategory] = React.useState<any>(0);
+    const [displaySuggestions, setDisplaySuggestions] =
+      React.useState<any>(false);
+    const [testname, Setradtestname] = useState("[]");
+    const [locdata, setlocdata] = useState([]);
+    let testnames = "";
+    let ftestnames = "";
+
+    const pathtestnames: any[] = [];
+    const pathtestcategories: any[] = [];
+    const pathtestspecimentypes: any[] = [];
+    const pathtestcost: any[] = [];
+    //Location Search
+
+    const SearchLocation = async (loc: any) => {
+      const value = loc;
+      setInputValue(value);
+
+      const locresult = await searchloc.searchlocName(loc);
+      //const lresult = JSON.stringify(locresult);
+      setlocdata(locresult.data.postal_locations);
+      //alert("servicedata:" + locdata);
+      //console.log("sr:" + locresult);
+
+      console.log("itemns:" + locdata);
+      locdata.map((item: any, idx: any) =>
+        //testnames=,
+
+        pathtestnames.push(
+          item.localityName +
+            "," +
+            item.pincode +
+            "," +
+            item.state +
+            "," +
+            item.district
+        )
+      );
+      // alert("path:" + pathtestnames);
+      const filteredSuggestions = pathtestnames.filter((suggestion) =>
+        suggestion.toLowerCase().includes(value.toLowerCase())
+      );
+
+      setFilteredSuggestions(filteredSuggestions);
+      setDisplaySuggestions(true);
+      //alert(filteredSuggestions);
+    };
+    const onSelectSuggestion = (index: string | number) => {
+      setSelectedSuggestion(index);
+      // setSelectedCategory(index);
+      SetArea(filteredSuggestions[index].split(",")[0]);
+      SetPincode(filteredSuggestions[index].split(",")[1]);
+      SetState(filteredSuggestions[index].split(",")[2]);
+      SetCity(filteredSuggestions[index].split(",")[3]);
+      setInputValue(filteredSuggestions[index]);
+
+      setFilteredSuggestions([]);
+      setDisplaySuggestions(false);
+    };
+
+    return (
+      <>
+        <input
+          className="user-input mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+          type="text"
+          defaultValue={inputValue.split(",")[0]}
+          onChange={(e) => SearchLocation(e.target.value)}
+        />
+        <SuggestionsList
+          inputValue={inputValue}
+          selectedSuggestion={selectedSuggestion}
+          onSelectSuggestion={onSelectSuggestion}
+          displaySuggestions={displaySuggestions}
+          suggestions={filteredSuggestions}
+        />
+      </>
+    );
+  };
+
   //saveRegistration Function
   const saveRegistration = async () => {
     let object = {
@@ -675,111 +803,16 @@ export default function OpRegistration({ color }: any) {
                       </div>
                     </div>
                     <div className="grid grid-cols-12 gap-6 mb-3">
-                      <div className="col-span-12 sm:col-span-3 lg:col-span-12">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
                         <label
                           htmlFor="Area"
                           className="block text-sm font-medium text-gray-700"
                         >
                           Area
                         </label>
-                        <textarea
-                          id="area"
-                          autoComplete="Area"
-                          {...register("area", {
-                            required: "Enter Area",
-                          })}
-                          onChange={(e) => SetArea(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                            errors.area ? "is-invalid" : ""
-                          }`}
-                        ></textarea>
-                        <div className="invalid-feedback text-red-500">
-                          {errors.area?.message}
-                        </div>
+                        <Autocomplete />
                       </div>
-                    </div>
-                    <div className="grid grid-cols-12 gap-6 mb-3">
-                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                        <label
-                          htmlFor="City"
-                          className="block text-sm font-medium text-gray-700"
-                        >
-                          City
-                        </label>
-                        <select
-                          id="city"
-                          autoComplete="City"
-                          {...register("city", {
-                            required: "Select City",
-                          })}
-                          onChange={(e) => SetCity(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                            errors.city ? "is-invalid" : ""
-                          }`}
-                        >
-                          <option value="">Select</option>
-                          <option value="Hyderabad">Hyderabad</option>
-                          <option value="Vijayawada">Vijayawada</option>
-                        </select>
-
-                        <div className="invalid-feedback text-red-500">
-                          {errors.city?.message}
-                        </div>
-                      </div>
-                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                        <label
-                          htmlFor="State"
-                          className="block text-sm font-medium text-gray-700"
-                        >
-                          State
-                        </label>
-                        <select
-                          id="state"
-                          autoComplete="State"
-                          {...register("state", {
-                            required: "Select State",
-                          })}
-                          onChange={(e) => SetState(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                            errors.state ? "is-invalid" : ""
-                          }`}
-                        >
-                          <option value="">Select</option>
-                          <option value="Telangana">Telangana</option>
-                          <option value="Andhrapadesh">Andhrapadesh</option>
-                        </select>
-                        <div className="invalid-feedback text-red-500">
-                          {errors.state?.message}
-                        </div>
-                      </div>
-                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                        <label
-                          htmlFor="Country"
-                          className="block text-sm font-medium text-gray-700"
-                        >
-                          Country
-                        </label>
-                        <select
-                          id="country"
-                          {...register("country", {
-                            required: "Select Country",
-                          })}
-                          autoComplete="Country"
-                          onChange={(e) => SetCountry(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                            errors.country ? "is-invalid" : ""
-                          }`}
-                        >
-                          <option value="">Select</option>
-                          <option value="India">India</option>
-                        </select>
-                        <div className="invalid-feedback text-red-500">
-                          {errors.country?.message}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-12 gap-6 mb-3">
-                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4 relative">
                         <label
                           htmlFor="Pincode"
                           className="block text-sm font-medium text-gray-700"
@@ -799,6 +832,8 @@ export default function OpRegistration({ color }: any) {
                               event.preventDefault();
                             }
                           }}
+                          value={Pincode}
+                          // onChange={(e) => SearchLocation(e.target.value)}
                           onChange={(e) => SetPincode(e.target.value)}
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                             errors.pincode ? "is-invalid" : ""
@@ -808,7 +843,89 @@ export default function OpRegistration({ color }: any) {
                           {errors.pincode?.message}
                         </div>
                       </div>
+                    </div>
+                    {
+                      //locdata.map((sdata: any, index: any) => {
+                      //console.log(sdata.localityName);
+                      <div className="grid grid-cols-12 gap-6 mb-3">
+                        <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                          <label
+                            htmlFor="City"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            City
+                          </label>
+                          <input
+                            type="text"
+                            id="city"
+                            autoComplete="City"
+                            {...register("city", {
+                              required: "Select City",
+                            })}
+                            value={City}
+                            onChange={(e) => SetCity(e.target.value)}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.city ? "is-invalid" : ""
+                            }`}
+                          />
 
+                          <div className="invalid-feedback text-red-500">
+                            {errors.city?.message}
+                          </div>
+                        </div>
+                        <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                          <label
+                            htmlFor="State"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            State
+                          </label>
+                          <input
+                            type="text"
+                            id="state"
+                            autoComplete="State"
+                            {...register("state", {
+                              required: "Select State",
+                            })}
+                            value={State}
+                            onChange={(e) => SetState(e.target.value)}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.state ? "is-invalid" : ""
+                            }`}
+                          />
+
+                          <div className="invalid-feedback text-red-500">
+                            {errors.state?.message}
+                          </div>
+                        </div>
+                        <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                          <label
+                            htmlFor="Country"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Country
+                          </label>
+                          <input
+                            type="text"
+                            id="country"
+                            {...register("country", {
+                              required: "Select Country",
+                            })}
+                            autoComplete="Country"
+                            onChange={(e) => SetCountry(e.target.value)}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.country ? "is-invalid" : ""
+                            }`}
+                          />
+
+                          <div className="invalid-feedback text-red-500">
+                            {errors.country?.message}
+                          </div>
+                        </div>
+                      </div>
+                      //)}
+                    }
+                    <div className="grid grid-cols-12 gap-6 mb-3">
                       <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                         <label
                           htmlFor="Blood Group"
