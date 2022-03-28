@@ -1,5 +1,7 @@
-import React from "react";
+import React, { useRef } from "react";
+import { render } from "nprogress";
 import Image from "next/image";
+import { useReactToPrint } from "react-to-print";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import style from "./Billing.module.css";
@@ -103,6 +105,7 @@ function BillReciept() {
         : "";
     return str;
   }
+  //   console.log(closedBillData?.orderTotalPrice, "order total price");
 
   return (
     <div className="mb-8">
@@ -445,7 +448,7 @@ function BillReciept() {
           </div>
         </div>
       </div>
-      <button>
+      <button className=" bg-blue-500 mt-4 ml-4 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
         <a href={window.location.href} download="BillReciept">
           Download
         </a>
@@ -455,3 +458,19 @@ function BillReciept() {
 }
 
 export default BillReciept;
+// import React, { useRef } from "react";
+// import { useReactToPrint } from "react-to-print";
+
+// const Example = () => {
+//   const componentRef = useRef();
+//   const handlePrint = useReactToPrint({
+//     content: () => componentRef.current,
+//   });
+
+//   return (
+//     <div>
+//       <ComponentToPrint ref={componentRef} />
+//       <button onClick={handlePrint}>Print this out!</button>
+//     </div>
+//   );
+// };

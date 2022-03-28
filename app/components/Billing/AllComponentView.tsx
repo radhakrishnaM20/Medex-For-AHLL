@@ -17,7 +17,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [itemPrice, setItemPrice] = useState(-1);
   const [itemList, setItemList] = useState([]);
   const [paymentMode, setPaymentMode] = useState("unpaid");
-
+  console.log(getStatus, "status");
   const itemsDataList: any = [];
 
   // console.log(getStatus, paymentMode, "payment mode ");
@@ -56,13 +56,13 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       console.log(error.message);
     }
   };
-  // console.log(apiData, "api data in all components");
+  // console.log(getStatus, "api data in all components");
   useEffect(() => {
     getData();
   }, []);
   useEffect(() => {
     setGetStatus(apiData?.status);
-  });
+  }, []);
 
   // console.log(paymentMode, "status on on change in parent ////////");
 
@@ -97,22 +97,25 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       alert("Please say the reason for cancel");
       return;
     }
-
+    if (itemPrice === 0) {
+      alert("bill amount cant be zero");
+      return;
+    }
     AHLLBilling.updateOrdersData(apiSchema).then((res) => {
       // console.log(res, "<=======Response from post");
       if (res?.data?.status == "Success") {
         alert("Updated successfully");
+        if (getStatus == "open") {
+          router.push("./openBill");
+        } else if (getStatus == "close") {
+          router.push("./closeBill");
+        } else if (getStatus == "cancelled") {
+          router.push("./cancelledBill");
+        } else if (getStatus == "finalized") {
+          router.push("./finalisedBill");
+        }
       } else {
         alert("something went wrong");
-      }
-      if (getStatus == "open") {
-        router.push("./openBill");
-      } else if (getStatus == "close") {
-        router.push("./closeBill");
-      } else if (getStatus == "cancelled") {
-        router.push("./cancelledBill");
-      } else if (getStatus == "finalized") {
-        router.push("./finalisedBill");
       }
     });
   };

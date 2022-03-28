@@ -109,7 +109,7 @@ function ClosedBill() {
                       OrderPrice
                     </th>
                     <th
-                      colSpan={2}
+                      colSpan={3}
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
                       Actions
@@ -185,7 +185,20 @@ function ClosedBill() {
                               href="#"
                               className="text-indigo-600 hover:text-indigo-900"
                             >
-                              Dowload
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-6 w-6"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                stroke-width="2"
+                              >
+                                <path
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                                />
+                              </svg>
                             </a>
                           </td>
                         </tr>
