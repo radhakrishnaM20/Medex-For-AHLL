@@ -142,44 +142,44 @@ export default function PatientNewvisit({ color }: any) {
   const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");
   const appuserid = localStorage.getItem("appuserid");
   console.log(JSON.stringify(userdata));
-  const page = userdata.age.toString().split(" ");
+  const page = userdata?.age?.toString().split(" ");
   //dobInEpoch convert into Date
   const myDate = new Date(userdata.dobInEpoch * 1000);
   const pedate = moment(myDate).utc(true).format("YYYY-MM-DD");
   const docapp_create = moment().format("DD-MM-YYYY hh:mm");
   const [open, setOpen] = useState(false);
   const [copen, csetOpen] = useState(false);
-  const [Pincode, SetPincode] = useState(userdata.permanentAddress.pincode);
+  const [Pincode, SetPincode] = useState(userdata?.permanentAddress?.pincode);
   const [List, setApplist] = useState<any>([]);
   const [Orderslist, setOrderslist] = useState<any>([]);
-  const [PTitle, SetPTitle] = useState(userdata.title);
-  const [FName, SetFname] = useState(userdata.firstName);
-  const [MName, SetMname] = useState(userdata.middleName);
-  const [LName, SetLname] = useState(userdata.lastName);
-  const [Mnumber, SetMnumber] = useState(userdata.mobileNumber);
-  const [Altnumber, SetAltnumber] = useState(userdata.alternativeMobileNumber);
+  const [PTitle, SetPTitle] = useState(userdata?.title);
+  const [FName, SetFname] = useState(userdata?.firstName);
+  const [MName, SetMname] = useState(userdata?.middleName);
+  const [LName, SetLname] = useState(userdata?.lastName);
+  const [Mnumber, SetMnumber] = useState(userdata?.mobileNumber);
+  const [Altnumber, SetAltnumber] = useState(userdata?.alternativeMobileNumber);
   const [Emailid, SetEmailid] = useState(userdata.email);
   const [Dob, SetDob] = useState<any>(pedate);
-  const [Age, SetAge] = useState(page[0]);
-  const [Gender, SetGender] = useState(userdata.gender);
-  const [Bloodgroup, SetBloodgroup] = useState(userdata.bloodGroup);
-  const [Religion, SetReligion] = useState(userdata.personalInfo.religion);
-  const [Kinname, SetKinname] = useState(userdata.personalInfo.relativeName);
+  const [Age, SetAge] = useState(page?.[0]);
+  const [Gender, SetGender] = useState(userdata?.gender);
+  const [Bloodgroup, SetBloodgroup] = useState(userdata?.bloodGroup);
+  const [Religion, SetReligion] = useState(userdata?.personalInfo?.religion);
+  const [Kinname, SetKinname] = useState(userdata?.personalInfo?.relativeName);
   const [Kinrelation, SetKinrelation] = useState(
-    userdata.personalInfo.relationType
+    userdata?.personalInfo?.relationType
   );
-  const [Address, SetAddress] = useState(userdata.permanentAddress.address);
-  const [Area, SetArea] = useState(userdata.permanentAddress.address1);
-  const [City, SetCity] = useState(userdata.city);
-  const [Months, SetMonths] = useState(page[1]);
+  const [Address, SetAddress] = useState(userdata?.permanentAddress?.address);
+  const [Area, SetArea] = useState(userdata?.permanentAddress?.address1);
+  const [City, SetCity] = useState(userdata?.city);
+  const [Months, SetMonths] = useState(page?.[1]);
   const [kinaddress, SetKinadd] = useState("");
   const [kinphno, SetKinpno] = useState("");
-  const [Mstatus, SetMstatus] = useState(userdata.personalInfo.maritalStatus);
-  const [State, SetState] = useState(userdata.permanentAddress.state);
+  const [Mstatus, SetMstatus] = useState(userdata?.personalInfo?.maritalStatus);
+  const [State, SetState] = useState(userdata?.permanentAddress?.state);
   const [attcheddoc, SetDocattach] = useState("");
   const [membertype, SetMembershiptype] = useState("");
-  const [Country, SetCountry] = useState(userdata.permanentAddress.country);
-  const [Lang, SetLang] = useState(userdata.communication);
+  const [Country, SetCountry] = useState(userdata?.permanentAddress?.country);
+  const [Lang, SetLang] = useState(userdata?.communication);
   const [docid, SetDocId] = useState("");
   const [docname, SetDocName] = useState<any>("");
   const [docspec, SetDocSpec] = useState("");
@@ -927,7 +927,7 @@ export default function PatientNewvisit({ color }: any) {
                                   event.preventDefault();
                                 }
                               }}
-                              defaultValue={page[0]}
+                              defaultValue={page?.[0]}
                               value={Age}
                               onChange={(e) => SetAge(e.target.value)}
                             />
@@ -939,7 +939,7 @@ export default function PatientNewvisit({ color }: any) {
                                 id="months"
                                 name="months"
                                 autoComplete="months"
-                                defaultValue={page[1]}
+                                defaultValue={page?.[1]}
                                 value={Months}
                                 onChange={(e) => SetMonths(e.target.value)}
                                 className="focus:ring-indigo-500 focus:border-indigo-500 h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
@@ -1052,7 +1052,7 @@ export default function PatientNewvisit({ color }: any) {
                             name="kinname"
                             id="kinname"
                             autoComplete="Next of Kin - Name"
-                            defaultValue={userdata.personalInfo.relativeName}
+                            defaultValue={userdata?.personalInfo?.relativeName}
                             onChange={(e) => SetKinname(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           />
@@ -1069,7 +1069,7 @@ export default function PatientNewvisit({ color }: any) {
                             name="kinrelation"
                             id="kinrelation"
                             autoComplete="Next of Kin - Relation"
-                            defaultValue={userdata.personalInfo.relationType}
+                            defaultValue={userdata?.personalInfo?.relationType}
                             onChange={(e) => SetKinrelation(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           />
@@ -1129,7 +1129,7 @@ export default function PatientNewvisit({ color }: any) {
                           <textarea
                             id="location"
                             autoComplete="Location"
-                            defaultValue={userdata.permanentAddress.address}
+                            defaultValue={userdata?.permanentAddress?.address}
                             {...register("location", {
                               required: "Enter Address",
                             })}
@@ -1297,7 +1297,7 @@ export default function PatientNewvisit({ color }: any) {
                             id="maritalstatus"
                             name="maritalstatus"
                             autoComplete="Marital Status"
-                            defaultValue={userdata.personalInfo.maritalStatus}
+                            defaultValue={userdata?.personalInfo?.maritalStatus}
                             onChange={(e) => SetMstatus(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           >
@@ -1321,7 +1321,7 @@ export default function PatientNewvisit({ color }: any) {
                             id="religion"
                             autoComplete="Religion"
                             onChange={(e) => SetReligion(e.target.value)}
-                            defaultValue={userdata.personalInfo.religion}
+                            defaultValue={userdata?.personalInfo?.religion}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           >
                             <option value="">Select</option>
