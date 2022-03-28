@@ -178,7 +178,9 @@ export default function PatientNewvisit({ color }: any) {
   const [State, SetState] = useState(userdata?.permanentAddress?.state);
   const [attcheddoc, SetDocattach] = useState("");
   const [membertype, SetMembershiptype] = useState("");
-  const [Country, SetCountry] = useState(userdata?.permanentAddress?.country);
+  const [Country, SetCountry] = useState(
+    userdata?.permanentAddress?.country || "India"
+  );
   const [Lang, SetLang] = useState(userdata?.communication);
   const [docid, SetDocId] = useState("");
   const [docname, SetDocName] = useState<any>("");
