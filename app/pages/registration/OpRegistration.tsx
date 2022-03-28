@@ -42,7 +42,7 @@ export default function OpRegistration({ color }: any) {
   const [Area, SetArea] = useState("");
   const [City, SetCity] = useState("");
   const [State, SetState] = useState("");
-  const [Country, SetCountry] = useState("");
+  const [Country, SetCountry] = useState("India");
   const [Pincode, SetPincode] = useState("");
   const [Bloodgroup, SetBloodgroup] = useState("");
   const [Mstatus, SetMstatus] = useState("");
@@ -148,6 +148,7 @@ export default function OpRegistration({ color }: any) {
     setIsSelected(true);
   };
 
+  //Location Search
   const SuggestionsList = (props: {
     suggestions: any;
     inputValue: any;
@@ -200,14 +201,10 @@ export default function OpRegistration({ color }: any) {
       React.useState<any>(false);
     const [testname, Setradtestname] = useState("[]");
     const [locdata, setlocdata] = useState([]);
-    let testnames = "";
-    let ftestnames = "";
 
-    const pathtestnames: any[] = [];
-    const pathtestcategories: any[] = [];
-    const pathtestspecimentypes: any[] = [];
-    const pathtestcost: any[] = [];
-    //Location Search
+    const locationnames: any[] = [];
+
+    //Location Search function
 
     const SearchLocation = async (loc: any) => {
       const value = loc;
@@ -223,7 +220,7 @@ export default function OpRegistration({ color }: any) {
       locdata.map((item: any, idx: any) =>
         //testnames=,
 
-        pathtestnames.push(
+        locationnames.push(
           item.localityName +
             "," +
             item.pincode +
@@ -234,7 +231,7 @@ export default function OpRegistration({ color }: any) {
         )
       );
       // alert("path:" + pathtestnames);
-      const filteredSuggestions = pathtestnames.filter((suggestion) =>
+      const filteredSuggestions = locationnames.filter((suggestion) =>
         suggestion.toLowerCase().includes(value.toLowerCase())
       );
 
@@ -260,8 +257,8 @@ export default function OpRegistration({ color }: any) {
         <input
           className="user-input mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
           type="text"
-          defaultValue={inputValue.split(",")[0]}
           onChange={(e) => SearchLocation(e.target.value)}
+          defaultValue={Area}
         />
         <SuggestionsList
           inputValue={inputValue}
@@ -273,6 +270,7 @@ export default function OpRegistration({ color }: any) {
       </>
     );
   };
+  //End Locatoin Search
 
   //saveRegistration Function
   const saveRegistration = async () => {
@@ -911,6 +909,7 @@ export default function OpRegistration({ color }: any) {
                             {...register("country", {
                               required: "Select Country",
                             })}
+                            value={Country}
                             autoComplete="Country"
                             onChange={(e) => SetCountry(e.target.value)}
                             className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
