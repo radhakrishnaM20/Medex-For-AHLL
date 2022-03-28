@@ -6,15 +6,15 @@ import Router, { useRouter } from "next/router";
 const Openorders: NextPage = () => {
     const [Orderslist, setOrderslist] = useState<any>([]);
     const appuserid = localStorage.getItem("appuserid");
-    const [PTitle, SetPTitle] = useState("");
-    const [FName, SetFname] = useState("");
-    const [MName, SetMname] = useState("");
-    const [LName, SetLname] = useState("");
-    const [Mnumber, SetMnumber] = useState("");
-    const [Address, SetAddress] = useState("");
-    const [Area, SetArea] = useState(""); 
-    const [Country, SetCountry] = useState("");
-    const [Emailid, SetEmailid] = useState("");
+    // const [PTitle, SetPTitle] = useState("");
+    // const [FName, SetFname] = useState("");
+    // const [MName, SetMname] = useState("");
+    // const [LName, SetLname] = useState("");
+    // const [Mnumber, SetMnumber] = useState("");
+    // const [Address, SetAddress] = useState("");
+    // const [Area, SetArea] = useState(""); 
+    // const [Country, SetCountry] = useState("");
+    // const [Emailid, SetEmailid] = useState("");
     let orderdate = Math.round(new Date().getTime() / 1000).toString();
     let openorders = 0
     //code for getordersbypatient id
