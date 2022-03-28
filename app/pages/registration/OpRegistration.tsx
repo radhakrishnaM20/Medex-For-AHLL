@@ -253,9 +253,15 @@ export default function OpRegistration({ color }: any) {
         <input
           className="user-input mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
           type="text"
+          {...register("area", {
+            required: "Enter Area",
+          })}
           onChange={(e) => SearchByLocation(e.target.value, 1)}
           defaultValue={inputValue.split(",")[0] || Area}
         />
+        <div className="invalid-feedback text-red-500">
+          {errors.area?.message}
+        </div>
         <SuggestionsList
           inputValue={inputValue}
           selectedSuggestion={selectedSuggestion}
@@ -504,18 +510,13 @@ export default function OpRegistration({ color }: any) {
                         <input
                           type="text"
                           id="mname"
-                          autoComplete="address-level2"
-                          {...register("mname", {
-                            required: "Enter Middle Name",
-                          })}
+                          // autoComplete="address-level2"
+                          // {...register("mname", {
+                          //   required: "Enter Middle Name",
+                          // })}
                           onChange={(e) => SetMname(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                            errors.mname ? "is-invalid" : ""
-                          }`}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         />
-                        <div className="invalid-feedback text-red-500">
-                          {errors.mname?.message}
-                        </div>
                       </div>
                       <div className="col-span-12 sm:col-span-6 lg:col-span-3">
                         <label
