@@ -141,7 +141,7 @@ export default function OpRegistration({ color }: any) {
   //Convert Date into epoch
   const pdob = new Date(Dob).valueOf() / 1000;
   // console.log("date1:"+Dob);
-  console.log("Age:" + Age);
+  //console.log("Age:" + Age);
   //Document Upload Handle Change Function
   const handleChangeFiles = (event: any) => {
     setFileList(event.target.files);
@@ -208,6 +208,7 @@ export default function OpRegistration({ color }: any) {
 
     const SearchLocation = async (loc: any) => {
       const value = loc;
+      console.log(loc);
       setInputValue(value);
 
       const locresult = await searchloc.searchlocName(loc);
