@@ -10,21 +10,20 @@ import {useRouter} from "next/router";
 const Login = () => {
     const router = useRouter();
     const {
-        user,
         isAuthenticated,
-        isLoading,
         loginWithRedirect,
-        loginWithPopup,
-        getAccessTokenSilently,
-        getIdTokenClaims,
     } = useAuth0();
 
     useEffect(()=>{
         if(isAuthenticated) {
             router.push('/');
+        }else{
+            if(window.location.pathname !== '/login'){
+                router.push('/login')
+            }
         }
     },[isAuthenticated])
-    return !isAuthenticated && (
+    return !isAuthenticated ? (
         <div className="min-h-screen bg-white flex">
             <div className="flex-1 flex flex-col justify-center py-12 px-4 sm:px-6 lg:flex-none lg:px-20 xl:px-24">
                 <div className="mx-auto w-full max-w-sm lg:w-96">
@@ -61,7 +60,7 @@ const Login = () => {
                 />
             </div>
         </div>
-    )
+    ) : null
 }
 
 export default Login
