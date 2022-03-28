@@ -7,6 +7,7 @@ import iamService from "../../services/iam.service";
 import moment from "moment";
 import { useForm } from "react-hook-form";
 import Openorders from "./Openorders";
+import searchloc from "../../services/locationsearch.service";
 const data = {
   patregMasterData: {
     Titles: ["Baby", "Master", "Miss", "Mr", "Mrs", "Dr", "M/s"],
@@ -138,7 +139,6 @@ export default function PatientNewvisit({ color }: any) {
   const { register, handleSubmit, formState } = useForm();
   const { errors } = formState;
 
-
   const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");
   const appuserid = localStorage.getItem("appuserid");
   console.log(JSON.stringify(userdata));
@@ -151,7 +151,7 @@ export default function PatientNewvisit({ color }: any) {
   const [copen, csetOpen] = useState(false);
   const [Pincode, SetPincode] = useState(userdata.permanentAddress.pincode);
   const [List, setApplist] = useState<any>([]);
-  const [Orderslist, setOrderslist] = useState<any>([]); 
+  const [Orderslist, setOrderslist] = useState<any>([]);
   const [PTitle, SetPTitle] = useState(userdata.title);
   const [FName, SetFname] = useState(userdata.firstName);
   const [MName, SetMname] = useState(userdata.middleName);
@@ -165,11 +165,13 @@ export default function PatientNewvisit({ color }: any) {
   const [Bloodgroup, SetBloodgroup] = useState(userdata.bloodGroup);
   const [Religion, SetReligion] = useState(userdata.personalInfo.religion);
   const [Kinname, SetKinname] = useState(userdata.personalInfo.relativeName);
-  const [Kinrelation, SetKinrelation] = useState(userdata.personalInfo.relationType);
+  const [Kinrelation, SetKinrelation] = useState(
+    userdata.personalInfo.relationType
+  );
   const [Address, SetAddress] = useState(userdata.permanentAddress.address);
   const [Area, SetArea] = useState(userdata.permanentAddress.address1);
   const [City, SetCity] = useState(userdata.city);
-  const [Months, SetMonths] = useState("");
+  const [Months, SetMonths] = useState(page[1]);
   const [kinaddress, SetKinadd] = useState("");
   const [kinphno, SetKinpno] = useState("");
   const [Mstatus, SetMstatus] = useState(userdata.personalInfo.maritalStatus);
@@ -207,6 +209,128 @@ export default function PatientNewvisit({ color }: any) {
     }
   };
 
+  //Search Location
+  //Location Search
+  const SuggestionsList = (props: {
+    suggestions: any;
+    inputValue: any;
+    onSelectSuggestion: any;
+    displaySuggestions: any;
+    selectedSuggestion: any;
+  }) => {
+    const {
+      suggestions,
+      inputValue,
+      onSelectSuggestion,
+      displaySuggestions,
+      selectedSuggestion,
+    } = props;
+
+    if (inputValue && displaySuggestions) {
+      if (suggestions.length > 0) {
+        return (
+          <ul className="suggestions-list shadow">
+            {suggestions.map((suggestion: any, index: any) => {
+              const isSelected = selectedSuggestion === index;
+              const classname = `suggestion ${isSelected ? "selected" : ""}`;
+              return (
+                <li
+                  key={index}
+                  className={classname}
+                  onClick={() => onSelectSuggestion(index)}
+                >
+                  {suggestion}
+                </li>
+              );
+            })}
+          </ul>
+        );
+      } else {
+        return <div>No suggestions available...</div>;
+      }
+    }
+    return <></>;
+  };
+
+  const Autocomplete = () => {
+    const [inputValue, setInputValue] = React.useState<any>("");
+    const [filteredSuggestions, setFilteredSuggestions] = React.useState<any>(
+      []
+    );
+    const [selectedSuggestion, setSelectedSuggestion] = React.useState<any>(0);
+    const [selectedCategory, setSelectedCategory] = React.useState<any>(0);
+    const [displaySuggestions, setDisplaySuggestions] =
+      React.useState<any>(false);
+    const [testname, Setradtestname] = useState("[]");
+    const [locdata, setlocdata] = useState([]);
+
+    const locationnames: any[] = [];
+
+    //Location Search function
+
+    const SearchByLocation = async (loc: any, id: any) => {
+      const value = loc;
+      setInputValue(value);
+      //alert(id);
+      const locresult = await searchloc.searchlocName(loc);
+      setlocdata(locresult.data.postal_locations);
+      locdata.map((item: any, idx: any) =>
+        locationnames.push(
+          item.localityName +
+            "," +
+            item.subDistrict +
+            "," +
+            item.district +
+            "," +
+            item.state +
+            "," +
+            item.pincode
+        )
+      );
+      // alert("path:" + pathtestnames);
+      const filteredSuggestions = locationnames.filter((suggestion) =>
+        suggestion.toLowerCase().includes(value.toLowerCase())
+      );
+
+      setFilteredSuggestions(filteredSuggestions);
+      setDisplaySuggestions(true);
+      //alert(filteredSuggestions);
+    };
+    const onSelectSuggestion = (index: string | number) => {
+      setSelectedSuggestion(index);
+      SetArea(filteredSuggestions[index].split(",")[0]);
+      SetCity(
+        filteredSuggestions[index].split(",")[1] +
+          ", " +
+          filteredSuggestions[index].split(",")[2]
+      );
+      SetState(filteredSuggestions[index].split(",")[3]);
+      SetPincode(filteredSuggestions[index].split(",")[4]);
+      setInputValue(filteredSuggestions[index]);
+      setFilteredSuggestions([]);
+      setDisplaySuggestions(false);
+    };
+
+    return (
+      <>
+        <input
+          className="user-input mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+          type="text"
+          onChange={(e) => SearchByLocation(e.target.value, 1)}
+          defaultValue={inputValue.split(",")[0] || Area}
+        />
+        <SuggestionsList
+          inputValue={inputValue}
+          selectedSuggestion={selectedSuggestion}
+          onSelectSuggestion={onSelectSuggestion}
+          displaySuggestions={displaySuggestions}
+          suggestions={filteredSuggestions}
+        />
+      </>
+    );
+  };
+  //End Locatoin Search
+  console.log("mnths:" + Months);
   //Update Patient Information code
   const updatePatientinfo = async () => {
     let object = {
@@ -426,14 +550,9 @@ export default function PatientNewvisit({ color }: any) {
             </div>
           </div>
 
-          
           <div className="mb-4">
-            <Openorders/>
+            <Openorders />
           </div>
-
-
-
-
 
           <div className="mb-3 overflow-hidden divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px">
             <div className="relative group bg-white p-6">
@@ -441,68 +560,70 @@ export default function PatientNewvisit({ color }: any) {
                 Order's Information (Total Order's : {Orderslist.length})
               </h1>
 
-              <div className="-my-2 overflow-x-auto" style={{ maxHeight: "400px" }}>
-              <div className="inline-block min-w-full py-2 align-middle md:px-1">
-            <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Sno
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Order ID
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Order Date / Time
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Description
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Amount
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {Orderslist.map((item: any, idx: any) => (
-                      <tr key={idx}>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {idx + 1}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.orderId}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.orderDate}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.itemList?.[0].serviceType?.serviceTypeName}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.orderTotalPrice}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-
-                </div>
+              <div
+                className="-my-2 overflow-x-auto"
+                style={{ maxHeight: "400px" }}
+              >
+                <div className="inline-block min-w-full py-2 align-middle md:px-1">
+                  <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                    <table className="min-w-full divide-y divide-gray-200">
+                      <thead className="bg-gray-50">
+                        <tr>
+                          <th
+                            scope="col"
+                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          >
+                            Sno
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          >
+                            Order ID
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          >
+                            Order Date / Time
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          >
+                            Description
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          >
+                            Amount
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {Orderslist.map((item: any, idx: any) => (
+                          <tr key={idx}>
+                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                              {idx + 1}
+                            </td>
+                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                              {item?.orderId}
+                            </td>
+                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                              {item?.orderDate}
+                            </td>
+                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                              {item?.itemList?.[0].serviceType?.serviceTypeName}
+                            </td>
+                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                              {item?.orderTotalPrice}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
             </div>
@@ -511,78 +632,81 @@ export default function PatientNewvisit({ color }: any) {
               <h1 className="text-lg font-medium text-gray-900 mb-3">
                 Appointments Information (Total Appointments : {List.length})
               </h1>
-              <div className="-my-2 overflow-x-auto" style={{ maxHeight: "400px" }}>
-              <div className="inline-block min-w-full py-2 align-middle md:px-1">
-            <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Sno
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Appointment Type
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Name
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Speciality
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Status
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Reason
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {List.map((item: any, idx: any) => (
-                      <tr key={idx}>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {idx + 1}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.bookingType}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.patientInfo?.firstName +
-                            " " +
-                            item?.patientInfo?.lastName}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.requestedSpeciality}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.status}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {item?.declineInfo?.reason}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                </div>
+              <div
+                className="-my-2 overflow-x-auto"
+                style={{ maxHeight: "400px" }}
+              >
+                <div className="inline-block min-w-full py-2 align-middle md:px-1">
+                  <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                    <table className="min-w-full divide-y divide-gray-200">
+                      <thead className="bg-gray-50">
+                        <tr>
+                          <th
+                            scope="col"
+                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          >
+                            Sno
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          >
+                            Appointment Type
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          >
+                            Name
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          >
+                            Speciality
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          >
+                            Status
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          >
+                            Reason
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {List.map((item: any, idx: any) => (
+                          <tr key={idx}>
+                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                              {idx + 1}
+                            </td>
+                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                              {item?.bookingType}
+                            </td>
+                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                              {item?.patientInfo?.firstName +
+                                " " +
+                                item?.patientInfo?.lastName}
+                            </td>
+                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                              {item?.requestedSpeciality}
+                            </td>
+                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                              {item?.status}
+                            </td>
+                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                              {item?.declineInfo?.reason}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
             </div>
@@ -666,8 +790,9 @@ export default function PatientNewvisit({ color }: any) {
                               required: "Select Title",
                             })}
                             onChange={(e) => SetPTitle(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.title ? "in-valid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.title ? "in-valid" : ""
+                            }`}
                           >
                             <option value="">Select</option>
                             {data.patregMasterData.Titles.map(
@@ -700,8 +825,9 @@ export default function PatientNewvisit({ color }: any) {
                               },
                             })}
                             onChange={(e) => SetFname(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.firstname ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.firstname ? "is-invalid" : ""
+                            }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.firstname?.message}
@@ -723,8 +849,9 @@ export default function PatientNewvisit({ color }: any) {
                               required: "Enter Middle Name",
                             })}
                             onChange={(e) => SetMname(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.mname ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.mname ? "is-invalid" : ""
+                            }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.mname?.message}
@@ -746,8 +873,9 @@ export default function PatientNewvisit({ color }: any) {
                               required: "Enter Last Name",
                             })}
                             onChange={(e) => SetLname(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.lname ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.lname ? "is-invalid" : ""
+                            }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.lname?.message}
@@ -771,8 +899,9 @@ export default function PatientNewvisit({ color }: any) {
                               required: "Select Date Of Birth",
                             })}
                             onChange={(e) => editPatientdob(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.dob ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.dob ? "is-invalid" : ""
+                            }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.dob?.message}
@@ -837,8 +966,9 @@ export default function PatientNewvisit({ color }: any) {
                               required: "Select Gender",
                             })}
                             onChange={(e) => SetGender(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.gender ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.gender ? "is-invalid" : ""
+                            }`}
                           >
                             <option value="">Select</option>
                             {data.patregMasterData.Gender.map(
@@ -875,8 +1005,9 @@ export default function PatientNewvisit({ color }: any) {
                             }}
                             maxLength={10}
                             onChange={(e) => SetMnumber(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.mobilenumber ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.mobilenumber ? "is-invalid" : ""
+                            }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.mobilenumber?.message}
@@ -1003,8 +1134,9 @@ export default function PatientNewvisit({ color }: any) {
                               required: "Enter Address",
                             })}
                             onChange={(e) => SetAddress(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.location ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.location ? "is-invalid" : ""
+                            }`}
                           ></textarea>
                           <div className="invalid-feedback text-red-500">
                             {errors.location?.message}
@@ -1012,26 +1144,44 @@ export default function PatientNewvisit({ color }: any) {
                         </div>
                       </div>
                       <div className="grid grid-cols-12 gap-6 mb-3">
-                        <div className="col-span-12 sm:col-span-3 lg:col-span-12">
+                        <div className="col-span-6 sm:col-span-3 lg:col-span-6">
                           <label
                             htmlFor="Area"
                             className="block text-sm font-medium text-gray-700"
                           >
                             Area
                           </label>
-                          <textarea
-                            id="area"
-                            autoComplete="Area"
-                            defaultValue={userdata.permanentAddress.address1}
-                            {...register("area", {
-                              required: "Enter Area",
+                          <Autocomplete />
+                        </div>
+                        <div className="col-span-6 sm:col-span-3 lg:col-span-4 relative">
+                          <label
+                            htmlFor="Pincode"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Pincode
+                          </label>
+                          <input
+                            type="text"
+                            id="pincode"
+                            {...register("pincode", {
+                              required: "Enter Pincode",
                             })}
-                            onChange={(e) => SetArea(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.area ? "is-invalid" : ""
-                              }`}
-                          ></textarea>
+                            autoComplete="Pincode"
+                            maxLength={6}
+                            onKeyPress={(event) => {
+                              if (!/[0-9]/.test(event.key)) {
+                                event.preventDefault();
+                              }
+                            }}
+                            value={Pincode}
+                            // onChange={(e) => SearchLocation(e.target.value)}
+                            onChange={(e) => SetPincode(e.target.value)}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.pincode ? "is-invalid" : ""
+                            }`}
+                          />
                           <div className="invalid-feedback text-red-500">
-                            {errors.area?.message}
+                            {errors.pincode?.message}
                           </div>
                         </div>
                       </div>
@@ -1043,21 +1193,20 @@ export default function PatientNewvisit({ color }: any) {
                           >
                             City
                           </label>
-                          <select
+                          <input
+                            type="text"
                             id="city"
                             autoComplete="City"
-                            defaultValue={userdata.city}
                             {...register("city", {
                               required: "Select City",
                             })}
+                            value={City}
                             onChange={(e) => SetCity(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.city ? "is-invalid" : ""
-                              }`}
-                          >
-                            <option value="">Select</option>
-                            <option value="Hyderabad">Hyderabad</option>
-                            <option value="Vijayawada">Vijayawada</option>
-                          </select>
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.city ? "is-invalid" : ""
+                            }`}
+                          />
+
                           <div className="invalid-feedback text-red-500">
                             {errors.city?.message}
                           </div>
@@ -1069,21 +1218,20 @@ export default function PatientNewvisit({ color }: any) {
                           >
                             State
                           </label>
-                          <select
+                          <input
+                            type="text"
                             id="state"
                             autoComplete="State"
-                            defaultValue={userdata.permanentAddress.state}
                             {...register("state", {
                               required: "Select State",
                             })}
+                            value={State}
                             onChange={(e) => SetState(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.state ? "is-invalid" : ""
-                              }`}
-                          >
-                            <option value="">Select</option>
-                            <option value="Telangana">Telangana</option>
-                            <option value="Andhrapadesh">Andhrapadesh</option>
-                          </select>
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.state ? "is-invalid" : ""
+                            }`}
+                          />
+
                           <div className="invalid-feedback text-red-500">
                             {errors.state?.message}
                           </div>
@@ -1095,20 +1243,20 @@ export default function PatientNewvisit({ color }: any) {
                           >
                             Country
                           </label>
-                          <select
+                          <input
+                            type="text"
                             id="country"
-                            autoComplete="Country"
-                            defaultValue={userdata.permanentAddress.country}
                             {...register("country", {
                               required: "Select Country",
                             })}
+                            value={Country}
+                            autoComplete="Country"
                             onChange={(e) => SetCountry(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.country ? "is-invalid" : ""
-                              }`}
-                          >
-                            <option value="">Select</option>
-                            <option value="India">India</option>
-                          </select>
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.country ? "is-invalid" : ""
+                            }`}
+                          />
+
                           <div className="invalid-feedback text-red-500">
                             {errors.country?.message}
                           </div>
@@ -1183,37 +1331,6 @@ export default function PatientNewvisit({ color }: any) {
                               )
                             )}
                           </select>
-                        </div>
-                        <div className="grid grid-cols-12 gap-6 mb-3">
-                          <div className="col-span-6 sm:col-span-3 lg:col-span-6">
-                            <label
-                              htmlFor="Next of Kin - Phone Number"
-                              className="block text-sm font-medium text-gray-700"
-                            >
-                              Pincode
-                            </label>
-                            <input
-                              type="text"
-                              id="kinphonenumber"
-                              autoComplete="Next of Kin - Phone Number"
-                              defaultValue={userdata.zipcode}
-                              {...register("pincode", {
-                                required: "Enter Pincode",
-                              })}
-                              maxLength={6}
-                              onKeyPress={(event) => {
-                                if (!/[0-9]/.test(event.key)) {
-                                  event.preventDefault();
-                                }
-                              }}
-                              onChange={(e) => SetPincode(e.target.value)}
-                              className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.pincode ? "is-invalid" : ""
-                                }`}
-                            />
-                            <div className="invalid-feedback text-red-500">
-                              {errors.pincode?.message}
-                            </div>
-                          </div>
                         </div>
                       </div>
                       <h5 className="leading-6 font-medium text-gray-900 mb-2 mt-5">
@@ -1306,8 +1423,9 @@ export default function PatientNewvisit({ color }: any) {
                               },
                             })}
                             onChange={(e) => SetEmailid(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.emailaddress ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.emailaddress ? "is-invalid" : ""
+                            }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.emailaddress?.message}

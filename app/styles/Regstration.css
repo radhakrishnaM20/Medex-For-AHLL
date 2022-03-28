@@ -1,42 +1,67 @@
-html, body{width:100%;height:100%; background: #fafafa;}
-div#__next{height:100%;}
-.bg-webclinic{background: #009efb;}
-.bg-fa{background: #fafafa;}
-.text-webclinic{color:#009efb}
-.btn-web, .btn-web:hover, .bg-cyan-600, .bg-cyan-600:hover {
-    border-color: transparent;
-    background-color: #009efb;
+html,
+body {
+  width: 100%;
+  height: 100%;
+  background: #fafafa;
+}
+div#__next {
+  height: 100%;
+}
+.bg-webclinic {
+  background: #009efb;
+}
+.bg-fa {
+  background: #fafafa;
+}
+.text-webclinic {
+  color: #009efb;
+}
+.btn-web,
+.btn-web:hover,
+.bg-cyan-600,
+.bg-cyan-600:hover {
+  border-color: transparent;
+  background-color: #009efb;
 }
 
 .react-multiple-carousel__arrow--left {
-    left: calc(1% + 1px) !important;
+  left: calc(1% + 1px) !important;
 }
 .react-multiple-carousel__arrow--right {
-    right: calc(1% + 1px) !important;
+  right: calc(1% + 1px) !important;
 }
-#Menu2,#Menu3,#Menu4,#Menu5{display:none}
+#Menu2,
+#Menu3,
+#Menu4,
+#Menu5 {
+  display: none;
+}
 
-.react-multi-carousel-item {  
-    border-right: 2px solid #f7f5f5;
+.react-multi-carousel-item {
+  border-right: 2px solid #f7f5f5;
 }
 
 .react-multiple-carousel__arrow::before {
-    font-size: 14px !important;    
+  font-size: 14px !important;
 }
-.react-multiple-carousel__arrow {    
-    min-width: 25px !important;
-    min-height: 25px !important;
-   
+.react-multiple-carousel__arrow {
+  min-width: 25px !important;
+  min-height: 25px !important;
 }
-
 
 ul.suggestions-list {
-    position: absolute;    
-    max-height: 150px;
-    overflow: auto;
-    background: #fff;
-    padding: 10px;
-    width: 100%;
+  position: absolute;
+  max-height: 150px;
+  overflow: auto;
+  background: #fff;
+  padding: 10px;
+  width: auto;
 }
-ul.suggestions-list li{cursor: pointer;padding:5px;font-size: 14px;}
-ul.suggestions-list li:hover{background: rgb(107 173 185 / 50%);}
+ul.suggestions-list li {
+  cursor: pointer;
+  padding: 5px;
+  font-size: 14px;
+}
+ul.suggestions-list li:hover {
+  background: rgb(107 173 185 / 50%);
+}

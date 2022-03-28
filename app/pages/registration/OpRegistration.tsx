@@ -89,7 +89,7 @@ export default function OpRegistration({ color }: any) {
     };
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
-//    console.log(result);
+    //    console.log(result);
     setSrc(result.data.data.blobUrl);
     setPicture(false);
   };
@@ -166,7 +166,7 @@ export default function OpRegistration({ color }: any) {
     if (inputValue && displaySuggestions) {
       if (suggestions.length > 0) {
         return (
-          <ul className="suggestions-list">
+          <ul className="suggestions-list shadow">
             {suggestions.map((suggestion: any, index: any) => {
               const isSelected = selectedSuggestion === index;
               const classname = `suggestion ${isSelected ? "selected" : ""}`;
@@ -205,10 +205,10 @@ export default function OpRegistration({ color }: any) {
 
     //Location Search function
 
-    const SearchByLocation = async (loc: any,id:any) => {
+    const SearchByLocation = async (loc: any, id: any) => {
       const value = loc;
       setInputValue(value);
-//alert(id);
+      //alert(id);
       const locresult = await searchloc.searchlocName(loc);
       setlocdata(locresult.data.postal_locations);
       locdata.map((item: any, idx: any) =>
@@ -216,12 +216,12 @@ export default function OpRegistration({ color }: any) {
           item.localityName +
             "," +
             item.subDistrict +
-            "," +          
-            item.district+
-             "," +
+            "," +
+            item.district +
+            "," +
             item.state +
             "," +
-            item.pincode           
+            item.pincode
         )
       );
       // alert("path:" + pathtestnames);
@@ -236,8 +236,12 @@ export default function OpRegistration({ color }: any) {
     const onSelectSuggestion = (index: string | number) => {
       setSelectedSuggestion(index);
       SetArea(filteredSuggestions[index].split(",")[0]);
-      SetCity(filteredSuggestions[index].split(",")[1]+', '+filteredSuggestions[index].split(",")[2]);
-      SetState(filteredSuggestions[index].split(",")[3]);      
+      SetCity(
+        filteredSuggestions[index].split(",")[1] +
+          ", " +
+          filteredSuggestions[index].split(",")[2]
+      );
+      SetState(filteredSuggestions[index].split(",")[3]);
       SetPincode(filteredSuggestions[index].split(",")[4]);
       setInputValue(filteredSuggestions[index]);
       setFilteredSuggestions([]);
@@ -249,7 +253,7 @@ export default function OpRegistration({ color }: any) {
         <input
           className="user-input mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
           type="text"
-          onChange={(e) => SearchByLocation(e.target.value,1)}
+          onChange={(e) => SearchByLocation(e.target.value, 1)}
           defaultValue={inputValue.split(",")[0] || Area}
         />
         <SuggestionsList
@@ -263,7 +267,7 @@ export default function OpRegistration({ color }: any) {
     );
   };
   //End Locatoin Search
-
+  console.log("mnths:" + Months);
   //saveRegistration Function
   const saveRegistration = async () => {
     let object = {
@@ -347,7 +351,7 @@ export default function OpRegistration({ color }: any) {
     const result = JSON.parse(JSON.stringify(res.data));
     //now performing the collection of OP Registration Fee
     let billingObject = {
-      patientId: result.user.appUserId,
+      // patientId: result.user.appUserId,
       itemList: [
         {
           itemId: "69911134-68a8-42ef-9d63-6d4ea1afd7c8",
