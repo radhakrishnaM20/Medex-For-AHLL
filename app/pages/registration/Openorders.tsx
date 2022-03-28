@@ -1,10 +1,21 @@
 import { NextPage } from "next";
 import OPOrdersInfo from "../../services/OPordersinfo.service";
+
 import React, { Fragment, useEffect, useState } from "react";
 import Router, { useRouter } from "next/router";
 const Openorders: NextPage = () => {
     const [Orderslist, setOrderslist] = useState<any>([]);
     const appuserid = localStorage.getItem("appuserid");
+    const [PTitle, SetPTitle] = useState("");
+    const [FName, SetFname] = useState("");
+    const [MName, SetMname] = useState("");
+    const [LName, SetLname] = useState("");
+    const [Mnumber, SetMnumber] = useState("");
+    const [Address, SetAddress] = useState("");
+    const [Area, SetArea] = useState(""); 
+    const [Country, SetCountry] = useState("");
+    const [Emailid, SetEmailid] = useState("");
+    let orderdate = Math.round(new Date().getTime() / 1000).toString();
     let openorders = 0
     //code for getordersbypatient id
     const Ordersbyid = async () => {
@@ -21,7 +32,32 @@ const Openorders: NextPage = () => {
     }, []);
 
     const Placeorder = async () => {
-        Router.push( "../billing/AllComponentViewPage?appid="+appuserid);
+        const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");
+        const appuserid = localStorage.getItem("appuserid");
+
+         //now performing the collection of OP Registration Fee
+    let billingObject = {
+        patientId: appuserid,
+        itemList: null,
+        orderTotalPrice: "0",
+        orderDate: orderdate,
+        discountAmount: "0",
+        couponDetails: "0",
+        patientDetails: [
+          {
+            patientName: userdata?.firstName + "." + userdata?.middleName + " " + userdata?.lastName,
+            mobileNo: userdata?.mobileNumber,
+            emailId: userdata?.email,
+            address: userdata?.permanentAddress?.address + ", " + userdata?.permanentAddress?.address1 + ", " + userdata?.permanentAddress?.state+ ", " + userdata?.permanentAddress?.country+ ", " + userdata?.permanentAddress?.pincode,
+          },
+        ],
+        status: "Open",
+      };  
+      //calling registration fee collection method
+      //alert(JSON.stringify(billingObject));
+      const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
+      alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
+        Router.push( "../billing/AllComponentViewPage?orderId="+visitdetails.data.ahllVisitId);
       };
     return (
         <>

@@ -106,6 +106,7 @@ class CONFIG {
         oporders: {
           placeneworder: "/orders/ahll/orders",
           getordersbypatient: "orders/ahll/getOrdersByPatientId",
+          patientnewvisit: "orders/ahll/visits",
         },
       },
     };
