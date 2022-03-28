@@ -27,10 +27,6 @@ function BillReciept() {
                     <p className={style.container_b}> Mobile No. </p>:
                     <b> +917044229811</b>
                   </li>
-                  {/* <li className={style.container_li}>
-                    <p className={style.container_b}>Email Id</p>:
-                    <b> niteshtagadghar3@gmail.com</b>
-                  </li> */}
                   <li className={style.container_li}>
                     <p className={style.container_b}>Address</p>:
                     <b> HYD </b>
