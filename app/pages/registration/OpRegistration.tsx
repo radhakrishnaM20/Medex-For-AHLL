@@ -205,21 +205,13 @@ export default function OpRegistration({ color }: any) {
 
     //Location Search function
 
-    const SearchByLocation = async (loc: any) => {
+    const SearchByLocation = async (loc: any,id:any) => {
       const value = loc;
-      //console.log(loc);
       setInputValue(value);
-
+//alert(id);
       const locresult = await searchloc.searchlocName(loc);
-      //const lresult = JSON.stringify(locresult);
       setlocdata(locresult.data.postal_locations);
-      //alert("servicedata:" + locdata);
-      //console.log("sr:" + locresult);
-
-      //console.log("itemns:" + locdata);
       locdata.map((item: any, idx: any) =>
-        //testnames=,
-
         locationnames.push(
           item.localityName +
             "," +
@@ -257,8 +249,8 @@ export default function OpRegistration({ color }: any) {
         <input
           className="user-input mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
           type="text"
-          onChange={(e) => SearchByLocation(e.target.value)}
-          defaultValue={Area}
+          onChange={(e) => SearchByLocation(e.target.value,1)}
+          defaultValue={inputValue.split(",")[0] || Area}
         />
         <SuggestionsList
           inputValue={inputValue}
