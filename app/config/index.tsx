@@ -104,7 +104,34 @@ class CONFIG {
         }
         return configObj;
     }
-
+    opordersapp() {
+        const configObj = {
+          url: "https://payments.play.medeintegra.dev",
+          path: {
+            exchangeToken: "ahll/token/exchange",
+            oporders: {
+              placeneworder: "/orders/ahll/orders",
+              getordersbypatient: "orders/ahll/getOrdersByPatientId",
+              patientnewvisit: "orders/ahll/visits",
+            },
+          },
+        };
+        switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+          case "play":
+            configObj.url = "https://payments.play.medeintegra.dev";
+            break;
+          case "test":
+            configObj.url = "https://payments.test.medeintegra.dev";
+            break;
+          case "demo":
+            configObj.url = "https://payments.demo.medeintegra.dev";
+            break;
+          case "prod":
+            configObj.url = "https://payments.medeintegra.dev";
+            break;
+        }
+        return configObj;
+      }
   searchbydoctor() {
     const configObj = {
       url: "https://content.play.medeintegra.dev",
