@@ -12,6 +12,7 @@ const BillingDetails = ({
   ApiData,
   setGetStatus,
   cancelReason,
+  setPaymentMode,
 }: any) => {
   const BillStatus = ApiData.status;
   const [reOpenReason, setReOpenReason] = useState("");
@@ -36,6 +37,8 @@ const BillingDetails = ({
   let dateg = year + "-" + month + "-" + date;
 
   const current = new Date();
+
+  console.log(ApiData.status, "status in all components");
 
   let currentDate1 = ("0" + current.getDate()).slice(-2);
   let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
@@ -132,6 +135,9 @@ const BillingDetails = ({
                 </label>
                 <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
                   <select
+                    onChange={(e) => {
+                      setPaymentMode(e.target.value);
+                    }}
                     disabled={disablePost}
                     id="payment"
                     name="payment"
@@ -164,7 +170,11 @@ const BillingDetails = ({
                     // placeholder={ApiData.status}
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
-                    <option>{ApiData.status}</option>
+                    {/* <option>{ApiData.status}</option> */}
+                    <option hidden>
+                      {ApiData?.status}
+                      {/* choose one */}
+                    </option>
                     <option>open</option>
                     <option>closed</option>
                     <option>finalized</option>

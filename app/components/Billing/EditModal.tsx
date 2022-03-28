@@ -4,38 +4,15 @@ import { Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import EditItems from './EditItems';
 
-const EditModal = ({ show, onClose, children, title,ApiData }: any) => {
+const EditModal = ({ show, onClose, children, title,ApiData  }: any) => {
   const [isBrowser, setIsBrowser] = useState(false);
 
-  // useEffect(() => {
-  //   setIsBrowser(true);
-  // }, []);
 
   const handleCloseClick = (e: any) => {
     e.preventDefault();
     onClose();
   };
-  //const portalElement =document.getElementById("modal-root");
 
-  // const modalContent = show ? (
-  //   <StyledModalOverlay>
-  //   <StyledModal>
-  //     <StyledModalHeader>
-  //       <a href="#" onClick={handleCloseClick}>
-  //         x
-  //       </a>
-  //     </StyledModalHeader>
-  //     {title && <div>{title}</div>}
-  //     <StyledModalBody>{children}</StyledModalBody>
-  //   </StyledModal>
-  // </StyledModalOverlay>
-  // ) : null;
-
-  // if (isBrowser) {
-  //   return reactDom.createPortal(modalContent,document.getElementById("modal-root"));
-  // } else {
-  //   return null;
-  // }
   return (
     <>
 
@@ -73,14 +50,14 @@ const EditModal = ({ show, onClose, children, title,ApiData }: any) => {
                   <div className="mt-3 text-center sm:mt-5">
 
                     <div className="mt-2">
-                      <EditItems ApiData={ApiData} />
+                      <EditItems ApiData={ApiData}  />
                     </div>
                   </div>
                 </div>
                 <div className="mt-5 sm:mt-6">
                   <button
                     type="button"
-                    className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                    className="inline-flex justify-center  w-100 rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
                     onClick={() => onClose()}
                   >
                     Close
