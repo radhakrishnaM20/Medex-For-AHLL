@@ -1,7 +1,7 @@
 import React, { useRef } from "react";
 import { render } from "nprogress";
 import Image from "next/image";
-import { useReactToPrint } from "react-to-print";
+// import { useReactToPrint } from "react-to-print";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import style from "./Billing.module.css";

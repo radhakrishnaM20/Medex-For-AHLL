@@ -22,7 +22,8 @@ class CONFIG {
                  createOrder: "orders/ahll/orders",
                  getOrder: "orders/ahll/getOrder",
                  getOrderByorderId: "orders/ahll/getOrdersByOrderId",
-                 getOrderByStatus : "orders/ahll/getOrdersByStatus"
+                 getOrderByStatus : "orders/ahll/getOrdersByStatus",
+                 getPDetailsByVisitId :'orders/ahll/getVisitsByVisitId'
               },              
             }
         }
@@ -43,3 +44,5 @@ class CONFIG {
 
 const configService = new CONFIG();
 export default configService;
+
+// https://payments.play.medeintegra.dev/orders/ahll/getVisitsByVisitId?visitId=11574e9b-839f-4f4c-a9d1-e94a5ddafba7

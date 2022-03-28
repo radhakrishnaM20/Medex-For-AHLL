@@ -37,6 +37,12 @@ function OpenBill() {
     let val = e.target.value;
     setPostPerPage(val);
   };
+  const  getPatientVisitId=async(e:any)=>{
+    const gettingPatientVisitId = await AHLLBilling.getPDetailsByVisit(e).then((response)=>{
+      const VisitresponseData = JSON.parse(JSON.stringify(response));
+      console.log(response ," Calling patientVisit ID");
+    })
+  }
   // let orderDateFromApi = null;
   // console.log(gettingData, "gettingData");
 
@@ -65,6 +71,8 @@ function OpenBill() {
   let currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
   // console.log(currentPost, "currentpost");
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
+
+ 
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
@@ -131,7 +139,7 @@ function OpenBill() {
                     >
                       <Link href="../billing/AllComponentViewPage">
                         <a className="inline-flex justify-center py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                          Add Item
+                          Create Order
                         </a>
                       </Link>
                     </th>
