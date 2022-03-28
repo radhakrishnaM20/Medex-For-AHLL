@@ -31,6 +31,20 @@ class OPOrdersInfo {
         );
        
     }
+
+ //API method for generating patient new visit details
+ PatientNewVisit(reqData: any){    
+    console.log(reqData);   
+    return axios({
+        method: HTTP_METHODS.POST,
+        url: `${this.dcappConfig.url}/${this.dcappConfig.path.oporders.patientnewvisit}`,
+        data : reqData     
+    }
+  
+    );
+   
+}
+
      //API method for saving the OP Registration Fee Details To Billing
      OPDoctorAppImmediateFee(reqData: any){    
         console.log(reqData);   
