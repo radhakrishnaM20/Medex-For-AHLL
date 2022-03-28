@@ -392,7 +392,7 @@ export default function PatientNewvisit({ color }: any) {
         capturePicture: "No",
       },
     };
-    console.log("obj:" + JSON.stringify(object));
+    //console.log("obj:" + JSON.stringify(object));
     const res = await iamService.updateUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
     alert(result.message);
