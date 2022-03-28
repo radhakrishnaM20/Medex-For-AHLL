@@ -49,7 +49,13 @@ class IAM {
             url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getFacilities}`
         });
     }
-    
+
+    getFacilityDetails(facilityId: string) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getFacilities}/${facilityId}`
+        });
+    }
 }
 
 
