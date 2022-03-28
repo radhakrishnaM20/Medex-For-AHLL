@@ -20,8 +20,8 @@ function OpenBill() {
       const GettingAxios = await AHLLBilling.getOrderByStatus("open").then(
         (response) => {
           const responseData = JSON.parse(JSON.stringify(response.data));
-          // console.log(responseData, "Response Data in OpenBill");
-          // console.log(responseData.ahllOrder, "Ahllorder data in OpenBill");
+          console.log(responseData, "Response Data in OpenBill");
+          console.log(responseData.ahllOrder, "Ahllorder data in OpenBill");
           // const ahllOrdersData = responseData.data.ahllOrder;
           setGettingData(responseData.ahllOrder);
         }
@@ -37,12 +37,9 @@ function OpenBill() {
     let val = e.target.value;
     setPostPerPage(val);
   };
-  const  getPatientVisitId=async(e:any)=>{
-    const gettingPatientVisitId = await AHLLBilling.getPDetailsByVisit(e).then((response)=>{
-      const VisitresponseData = JSON.parse(JSON.stringify(response));
-      console.log(response ," Calling patientVisit ID");
-    })
-  }
+
+
+
   // let orderDateFromApi = null;
   // console.log(gettingData, "gettingData");
 
@@ -65,6 +62,7 @@ function OpenBill() {
   };
   useEffect(() => {
     getData();
+    
   }, [setGettingData]);
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;

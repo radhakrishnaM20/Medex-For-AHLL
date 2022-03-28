@@ -93,9 +93,9 @@ const Filter = ({ tableItemData, setTableItemData, setItemPrice, setQty, qty, se
             };
 
             console.log(`new item:${newItem}`);
+           
             tableItemData.push(newItem);
         }
-
 
         setItemPrice(
             tableItemData.reduce(function (accumulator: any, item: any) {
