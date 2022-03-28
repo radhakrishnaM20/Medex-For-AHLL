@@ -3,6 +3,7 @@ import configService from "../config";
 import { HTTP_METHODS } from "../constants";
 class Location {
   locationConfig = configService.searchbylocation();
+  
   constructor() {}
 
   getExchangeToken(auth0IdToken: string) {
@@ -19,7 +20,6 @@ class Location {
   }
 
   searchlocName(data: any) {
-    //console.log(`Data:${JSON.stringify(data)}`);
     // alert("dat:" + data);
     let url1 = `${this.locationConfig.url}/${this.locationConfig.path.searchloc.searchlocName}?text=${data}`;
     //alert(url1);

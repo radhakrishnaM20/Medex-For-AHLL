@@ -54,7 +54,6 @@ export default function OpRegistration({ color }: any) {
   const [patientphotosrc, setSrc] = useState("");
   const [attchDoc, setSrcDoc] = useState("");
   const [isFilePicked, setIsSelected] = useState<any>("false");
-  const [locdata, setlocdata] = useState("");
   let orderdate = Math.round(new Date().getTime() / 1000).toString();
 
   //picture popup
@@ -90,7 +89,7 @@ export default function OpRegistration({ color }: any) {
     };
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
-    console.log(result);
+//    console.log(result);
     setSrc(result.data.data.blobUrl);
     setPicture(false);
   };
@@ -107,7 +106,7 @@ export default function OpRegistration({ color }: any) {
     };
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
-    console.log(result);
+    //console.log(result);
     setSrc(result.data.data.blobUrl);
     setPicture(false);
   };
@@ -206,9 +205,9 @@ export default function OpRegistration({ color }: any) {
 
     //Location Search function
 
-    const SearchLocation = async (loc: any) => {
+    const SearchByLocation = async (loc: any) => {
       const value = loc;
-      console.log(loc);
+      //console.log(loc);
       setInputValue(value);
 
       const locresult = await searchloc.searchlocName(loc);
@@ -217,18 +216,20 @@ export default function OpRegistration({ color }: any) {
       //alert("servicedata:" + locdata);
       //console.log("sr:" + locresult);
 
-      console.log("itemns:" + locdata);
+      //console.log("itemns:" + locdata);
       locdata.map((item: any, idx: any) =>
         //testnames=,
 
         locationnames.push(
           item.localityName +
             "," +
-            item.pincode +
-            "," +
+            item.subDistrict +
+            "," +          
+            item.district+
+             "," +
             item.state +
             "," +
-            item.district
+            item.pincode           
         )
       );
       // alert("path:" + pathtestnames);
@@ -242,13 +243,11 @@ export default function OpRegistration({ color }: any) {
     };
     const onSelectSuggestion = (index: string | number) => {
       setSelectedSuggestion(index);
-      // setSelectedCategory(index);
       SetArea(filteredSuggestions[index].split(",")[0]);
-      SetPincode(filteredSuggestions[index].split(",")[1]);
-      SetState(filteredSuggestions[index].split(",")[2]);
-      SetCity(filteredSuggestions[index].split(",")[3]);
+      SetCity(filteredSuggestions[index].split(",")[1]+', '+filteredSuggestions[index].split(",")[2]);
+      SetState(filteredSuggestions[index].split(",")[3]);      
+      SetPincode(filteredSuggestions[index].split(",")[4]);
       setInputValue(filteredSuggestions[index]);
-
       setFilteredSuggestions([]);
       setDisplaySuggestions(false);
     };
@@ -258,7 +257,7 @@ export default function OpRegistration({ color }: any) {
         <input
           className="user-input mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
           type="text"
-          onChange={(e) => SearchLocation(e.target.value)}
+          onChange={(e) => SearchByLocation(e.target.value)}
           defaultValue={Area}
         />
         <SuggestionsList
@@ -333,7 +332,7 @@ export default function OpRegistration({ color }: any) {
         capturePicture: patientphotosrc,
       },
     };
-    console.log(JSON.stringify(object));
+    //console.log(JSON.stringify(object));
     // upload multiple Documents
     for (let i = 0; i < fileList.length; i++) {
       var formData = new FormData();
@@ -352,7 +351,7 @@ export default function OpRegistration({ color }: any) {
     }
     // upload multiple  Documents End
     const res = await iamService.addUser(object);
-    console.log(object);
+    //console.log(object);
     const result = JSON.parse(JSON.stringify(res.data));
     //now performing the collection of OP Registration Fee
     let billingObject = {
