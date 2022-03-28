@@ -127,25 +127,55 @@ class CONFIG {
     return configObj;
   }
 
-  searchbydoctor(){
+  searchbydoctor() {
     const configObj = {
-        url: "https://content.play.medeintegra.dev",
-        path: {
-          exchangeToken: "ahll/token/exchange",
-          searchdoc: {
-             searchdocName: "Item/ahll/itemSearch"                           
-          }
-        }
+      url: "https://content.play.medeintegra.dev",
+      path: {
+        exchangeToken: "ahll/token/exchange",
+        searchdoc: {
+          searchdocName: "Item/ahll/itemSearch",
+        },
+      },
+    };
+    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+      case "play":
+        configObj.url = "https://content.play.medeintegra.dev";
+        break;
+      case "test":
+        configObj.url = "https://content.test.medeintegra.dev";
+        break;
+      case "demo":
+        configObj.url = "https://content.demo.medeintegra.dev";
+        break;
+      case "prod":
+        configObj.url = "https://content.play.medeintegra.dev";
+        break;
     }
-    switch(process.env.NEXT_PUBLIC_MEDE_ENV){
-        case 'play':
-            configObj.url = "https://content.play.medeintegra.dev"; break;
-        case 'test':
-            configObj.url = "https://content.test.medeintegra.dev"; break;
-        case 'demo':
-            configObj.url = "https://content.demo.medeintegra.dev"; break;
-        case 'prod':
-            configObj.url = "https://content.play.medeintegra.dev"; break;
+    return configObj;
+  }
+  searchbylocation() {
+    const configObj = {
+      url: "https://iam.play.medeintegra.dev",
+      path: {
+        exchangeToken: "ahll/token/exchange",
+        searchloc: {
+          searchlocName: "masters/postal_locations/search",
+        },
+      },
+    };
+    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+      case "play":
+        configObj.url = "https://iam.play.medeintegra.dev";
+        break;
+      case "test":
+        configObj.url = "https://iam.test.medeintegra.dev";
+        break;
+      case "demo":
+        configObj.url = "https://iam.demo.medeintegra.dev";
+        break;
+      case "prod":
+        configObj.url = "https://iam.prod.medeintegra.dev";
+        break;
     }
     return configObj;
   }
