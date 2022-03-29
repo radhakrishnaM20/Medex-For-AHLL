@@ -34,7 +34,6 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
   useEffect(() => {
     serviceData();
   }, []);
-  console.log(serviceTy, "mapService");
   const getData = async () => {
     try {
       const GettingAxios = await itemMaster.getItemsData();
@@ -53,6 +52,8 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
   const compareId = itemData.map((item: any) => {
     if (ItemId == item?.itemId) itemsArray = item;
   });
+
+  console.log(itemsArray);
 
   useEffect(() => {
     setServiceName(itemsArray?.serviceType?.serviceTypeName);
@@ -139,7 +140,7 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
     // e.preventDefault();
     const objConirm = confirm("Are you sure want to continue ........");
 
-    console.log(`ItemSchema`, itemSchema);
+    console.log(`ItemSchema`, itemSchema);  
     if (objConirm) {
       try {
         await conetnt.createItemData(itemSchema).then((res) => {
@@ -156,7 +157,7 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
     }
   };
 
-  console.log(itemdDetailsValue, "itemsArray");
+  console.log(itemsArray, "itemsArray");
 
   const activehandler = (e: any) => {
     let isChecked = e.target.checked;
@@ -237,6 +238,7 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                     disabled={status}
                     onChange={(e) => setItemDetails(e.target.value)}
                     type="text"
+                    placeholder={itemsArray?.itemDetails?.itemDetailsName}
                     // value={serviceId}
                     className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                   />
@@ -260,7 +262,6 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                     <option value="12">nithesh</option>
                     <option value="12">hem chandh</option>
 
-                    <option value="12">nithesh</option>
                 
                   </select>
                 )}
@@ -271,7 +272,7 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
               </div>
               <div>
                 <label
-                  htmlFor="price"
+                  htmlFor="itemCode"
                   className="block text-sm font-medium text-gray-700"
                 >
                   Item Code
@@ -280,11 +281,11 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                   <input
                     disabled={status}
                     type="text"
-                    {...register("itemCode", {
+                    {...register("itemcode", {
                       required: "Please itemcode",
                     })}
                     onChange={(e) => setItemCode(e.target.value)}
-                    id="itemCode"
+                    name="itemCode"
                     placeholder={itemsArray.itemCode}
                     className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                   />
@@ -307,6 +308,7 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                   })}
                   onChange={(e) => locationHandler(e)}
                   disabled={status}
+                  
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
                   {status2 ? (
@@ -334,11 +336,11 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                   <input
                     disabled={status}
                     type="number"
-                    id="price"
-                    {...register("price", {
+                    {...register("Price", {
                       required: "Please Set Price",
                     })}
                     onChange={(e) => setPrice(e.target.value)}
+                    name="price"
                     placeholder={itemsArray?.price}
                     className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                   />
