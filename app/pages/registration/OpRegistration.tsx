@@ -817,9 +817,6 @@ export default function OpRegistration({ color }: any) {
                         <input
                           type="text"
                           id="pincode"
-                          {...register("pincode", {
-                            required: "Enter Pincode",
-                          })}
                           autoComplete="Pincode"
                           maxLength={6}
                           onKeyPress={(event) => {
@@ -828,6 +825,9 @@ export default function OpRegistration({ color }: any) {
                             }
                           }}
                           value={Pincode}
+                          {...register("pincode", {
+                            required: "Enter Pincode",
+                          })}
                           // onChange={(e) => SearchLocation(e.target.value)}
                           onChange={(e) => SetPincode(e.target.value)}
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
