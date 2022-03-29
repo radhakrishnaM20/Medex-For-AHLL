@@ -155,6 +155,11 @@ console.log(apiSchema,"apiSchema")
       alert("bill amount cant be zero");
       return;
     }
+    if(tableItemData.length===0)
+    {
+      alert('Please add Service(s) against the order ...!');
+      return;
+    }
     AHLLBilling.updateOrdersData(apiSchema).then((res) => {
       // console.log(res, "<=======Response from post");
       if (res?.data?.status == "Success") {
