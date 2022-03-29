@@ -7,138 +7,28 @@ import iamService from "../../services/iam.service";
 import moment from "moment";
 import { useForm } from "react-hook-form";
 import Openorders from "./Openorders";
+import ClosedOrders from "./Closedorders";
+import PatientAppointments from "./AppointmentsList";
 import searchloc from "../../services/locationsearch.service";
 const data = {
   patregMasterData: {
     Titles: ["Baby", "Master", "Miss", "Mr", "Mrs", "Dr", "M/s"],
-    BloodGroups: [
-      "A+ve",
-      "A-ve",
-      "B+ve",
-      "B-ve",
-      "AB+ve",
-      "AB-ve",
-      "O+ve",
-      "O-ve",
-    ],
+    BloodGroups: ["A+ve","A-ve","B+ve","B-ve","AB+ve","AB-ve","O+ve","O-ve"],
     Gender: ["Male", "Female", "Transgender", "Others"],
-    Maritalstatus: [
-      "Single",
-      "Married",
-      "Unmarried",
-      "Unknown",
-      "Divorced",
-      "Widowed",
-      "Annuled",
-      "Legally Separated",
-      "Living Together",
-      "Interlocutory",
-      "Separated",
-    ],
-    Religion: [
-      "Agnostic",
-      "Atheist",
-      "Baha'i",
-      "Buddhist",
-      "Chinese Folk Religionist",
-      "Christian",
-      "Confucian",
-      "Ethnic Religionist",
-      "Hindu",
-      "Islam",
-      "Jain",
-      "Jewish",
-      "Muslim",
-      "Other",
-      "Parsi",
-      "Shintoist",
-      "Sikh",
-      "Spiritist",
-      "Unknown",
-    ],
-    Race: [
-      "American Indian or Alaska Native",
-      "Asian",
-      "Black or African American",
-      "Native Hawaiian or Other Pacific Islander",
-      "Other Race",
-      "White",
-    ],
-    DocumentTypes: [
-      "Aadhaar",
-      "Passport",
-      "Pancard",
-      "Driving License",
-      "Voter Id",
-      "Others",
-    ],
+    Maritalstatus: ["Single","Married","Unmarried","Unknown","Divorced","Widowed","Annuled","Legally Separated","Living Together","Interlocutory","Separated"],
+    Religion: ["Agnostic","Atheist","Baha'i","Buddhist","Chinese Folk Religionist","Christian","Confucian","Ethnic Religionist","Hindu","Islam","Jain","Jewish","Muslim","Other","Parsi","Shintoist","Sikh","Spiritist","Unknown"],
+    Race: ["American Indian or Alaska Native","Asian","Black or African American","Native Hawaiian or Other Pacific Islander","Other Race","White"],
+    DocumentTypes: ["Aadhaar","Passport","Pancard","Driving License","Voter Id","Others"],
     MembershipTypes: ["Apollo Mitr", "Privilege Card", "Others"],
-    PreferredLanguage: [
-      "Afar",
-      "Abkhazian",
-      "Avestan",
-      "Afrikaans",
-      "Akan",
-      "Amharic",
-      "Aragonese",
-      "Arabic / العربية",
-      "Assamese",
-      "Avaric",
-      "Aymara",
-      "Azerbaijani",
-      "Bashkir",
-      "Belarusian / беларускі",
-      "Bulgarian / български",
-      "Bihari",
-      "Bislama",
-      "Bambara",
-      "Bengali",
-      "Tibetan",
-      "Breton",
-      "Bosnian",
-      "Catalan / català",
-      "Chechen",
-      "English",
-    ],
-    SourceOfAwareness: [
-      "Ask Apollo App",
-      "Camp",
-      "Campaign",
-      "Corporate Client",
-      "Coupons",
-      "Credihealth",
-      "Digital (Google+website+FB)",
-      "Doctor Referral",
-      "FM/Radio",
-      "Family And Friends",
-      "Flyers/Broadsheet/Print Ad",
-      "GP Case",
-      "HCF",
-      "HCF-Doctor Driven",
-      "Hoarding/Banner/Signage",
-      "Just Dial",
-      "On-Site Camp",
-      "Pharmacy Cover",
-      "Practo",
-      "SMS/Email",
-      "Stays Near Center",
-      "VC Case",
-      "Walk-in",
-      "Word Of Mouth",
-    ],
-    PatientEmployerType: [
-      "Corporate - PSU",
-      "Corporate - Private",
-      "Home-Maker",
-      "Not Applicable",
-    ],
+    PreferredLanguage: ["Afar","Abkhazian","Avestan","Afrikaans","Akan","Amharic","Aragonese","Arabic / العربية","Assamese","Avaric","Aymara","Azerbaijani","Bashkir","Belarusian / беларускі","Bulgarian / български","Bihari","Bislama","Bambara","Bengali","Tibetan","Breton","Bosnian","Catalan / català","Chechen","English"],
+    SourceOfAwareness: ["Ask Apollo App","Camp","Campaign","Corporate Client","Coupons","Credihealth","Digital (Google+website+FB)","Doctor Referral","FM/Radio","Family And Friends","Flyers/Broadsheet/Print Ad","GP Case","HCF","HCF-Doctor Driven","Hoarding/Banner/Signage","Just Dial","On-Site Camp","Pharmacy Cover","Practo","SMS/Email","Stays Near Center","VC Case","Walk-in","Word Of Mouth"],
+    PatientEmployerType: ["Corporate - PSU","Corporate - Private","Home-Maker","Not Applicable"],
     Nationality: ["Indian", "Foreigner", "Others"],
   },
 };
 export default function PatientNewvisit({ color }: any) {
   const { register, handleSubmit, formState } = useForm();
   const { errors } = formState;
-
   const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");
   const appuserid = localStorage.getItem("appuserid");
   console.log(JSON.stringify(userdata));
@@ -332,7 +222,7 @@ export default function PatientNewvisit({ color }: any) {
     );
   };
   //End Locatoin Search
-  console.log("mnths:" + Months);
+  
   //Update Patient Information code
   const updatePatientinfo = async () => {
     let object = {
@@ -427,7 +317,7 @@ export default function PatientNewvisit({ color }: any) {
     setOrderslist(idresult.data.ahllOrder);
   };
   useEffect(() => {
-    AppointmentsList();
+    //AppointmentsList();
     Ordersbyid();
   }, []);
 
@@ -558,159 +448,17 @@ export default function PatientNewvisit({ color }: any) {
 
           <div className="mb-3 overflow-hidden divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px">
             <div className="relative group bg-white p-6">
-              <h1 className="text-lg font-medium text-gray-900 mb-3">
-                Order's Information (Total Order's : {Orderslist.length})
+            <h1 className="text-lg font-medium text-gray-900 mb-3">
+                Closed Orders
               </h1>
-
-              <div
-                className="-my-2 overflow-x-auto"
-                style={{ maxHeight: "400px" }}
-              >
-                <div className="inline-block min-w-full py-2 align-middle md:px-1">
-                  <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
-                    <table className="min-w-full divide-y divide-gray-200">
-                      <thead className="bg-gray-50">
-                        <tr>
-                          <th
-                            scope="col"
-                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                          >
-                            Sno
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                          >
-                            Order ID
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                          >
-                            Order Date / Time
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                          >
-                            Description
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                          >
-                            Amount
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {Orderslist.map((item: any, idx: any) => (
-                          <tr key={idx}>
-                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                              {idx + 1}
-                            </td>
-                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                              {item?.orderId}
-                            </td>
-                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                              {item?.orderDate}
-                            </td>
-                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                              {item?.itemList?.[0].serviceType?.serviceTypeName}
-                            </td>
-                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                              {item?.orderTotalPrice}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
+              {<ClosedOrders />}
             </div>
 
             <div className="relative group bg-white p-6">
               <h1 className="text-lg font-medium text-gray-900 mb-3">
-                Appointments Information (Total Appointments : {List.length})
+                Appointments
               </h1>
-              <div
-                className="-my-2 overflow-x-auto"
-                style={{ maxHeight: "400px" }}
-              >
-                <div className="inline-block min-w-full py-2 align-middle md:px-1">
-                  <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
-                    <table className="min-w-full divide-y divide-gray-200">
-                      <thead className="bg-gray-50">
-                        <tr>
-                          <th
-                            scope="col"
-                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                          >
-                            Sno
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                          >
-                            Appointment Type
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                          >
-                            Name
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                          >
-                            Speciality
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                          >
-                            Status
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                          >
-                            Reason
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {List.map((item: any, idx: any) => (
-                          <tr key={idx}>
-                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                              {idx + 1}
-                            </td>
-                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                              {item?.bookingType}
-                            </td>
-                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                              {item?.patientInfo?.firstName +
-                                " " +
-                                item?.patientInfo?.lastName}
-                            </td>
-                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                              {item?.requestedSpeciality}
-                            </td>
-                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                              {item?.status}
-                            </td>
-                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                              {item?.declineInfo?.reason}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
+              {<PatientAppointments />}             
             </div>
           </div>
         </div>

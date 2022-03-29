@@ -1,75 +1,63 @@
 import { NextPage } from "next";
 import OPOrdersInfo from "../../services/OPordersinfo.service";
-
+import moment from "moment";
 import React, { Fragment, useEffect, useState } from "react";
 import Router, { useRouter } from "next/router";
 const Openorders: NextPage = () => {
     const [Orderslist, setOrderslist] = useState<any>([]);
     const appuserid = localStorage.getItem("appuserid");
-    // const [PTitle, SetPTitle] = useState("");
-    // const [FName, SetFname] = useState("");
-    // const [MName, SetMname] = useState("");
-    // const [LName, SetLname] = useState("");
-    // const [Mnumber, SetMnumber] = useState("");
-    // const [Address, SetAddress] = useState("");
-    // const [Area, SetArea] = useState(""); 
-    // const [Country, SetCountry] = useState("");
-    // const [Emailid, SetEmailid] = useState("");
     let orderdate = Math.round(new Date().getTime() / 1000).toString();
     let openorders = 0
     //code for getordersbypatient id
     const Ordersbyid = async () => {
         let data = {
-            patientId: appuserid,
+            patientId: localStorage.getItem("appuserid"),
         };
         const ordersResult = await OPOrdersInfo.Getordersbyid(data);
-        const idresult = ordersResult; //JSON.parse(JSON.stringify(appointmentListResult));
-        //console.log(idresult.data.ahllOrder);
-        setOrderslist(idresult.data.ahllOrder);
+        //const idresult = ordersResult; 
+        //console.log(ordersResult.data.ahllOrder);
+        setOrderslist(ordersResult.data.ahllOrder);
     };
     useEffect(() => {
         Ordersbyid();
     }, []);
 
     const Placeorder = async () => {
-        const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");
-        const appuserid = localStorage.getItem("appuserid");
-alert(appuserid);
-         //now performing the collection of OP Registration Fee
-    let billingObject = {
-        patientId: appuserid,
-        itemList: null,
-        orderTotalPrice: "0",
-        orderDate: orderdate,
-        discountAmount: "0",
-        couponDetails: "0",
-        patientDetails: [
-          {
-            patientName: userdata?.firstName + "." + userdata?.middleName + " " + userdata?.lastName,
-            mobileNo: userdata?.mobileNumber,
-            emailId: userdata?.email,
-            address: userdata?.permanentAddress?.address + ", " + userdata?.permanentAddress?.address1 + ", " + userdata?.permanentAddress?.state+ ", " + userdata?.permanentAddress?.country+ ", " + userdata?.permanentAddress?.pincode,
-          },
-        ],
-        status: "Open",
-      };  
-      //calling registration fee collection method
-      //alert(JSON.stringify(billingObject));
-      const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
-      alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
-        Router.push( "../billing/AllComponentViewPage?visitId="+visitdetails.data.ahllVisitId);
-      };
-      const showVisitDetails = async (visitId:any) => {
-             
-           Router.push( "../billing/AllComponentViewPage?orderId="+visitId);
-      }
+        const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");        
+        let billingObject = {
+            patientId: localStorage.getItem("appuserid"),
+            itemList: null,
+            orderTotalPrice: "0",
+            orderDate: orderdate,
+            discountAmount: "0",
+            couponDetails: "0",
+            patientDetails: [
+                {
+                    patientName: userdata?.firstName + "." + userdata?.middleName + " " + userdata?.lastName,
+                    mobileNo: userdata?.mobileNumber,
+                    emailId: userdata?.email,
+                    address: userdata?.permanentAddress?.address + ", " + userdata?.permanentAddress?.address1 + ", " + userdata?.permanentAddress?.state + ", " + userdata?.permanentAddress?.country + ", " + userdata?.permanentAddress?.pincode,
+                },
+            ],
+            status: "Open",
+        };
+        //calling new visit method       
+        const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
+       // alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
+        Router.push("../billing/AllComponentViewPage?visitId=" + visitdetails.data.ahllVisitId);
+    };
+    const showVisitDetails = async (visitId: any) => {
+        Router.push("../billing/AllComponentViewPage?orderId=" + visitId);
+    }
+   
     return (
         <>
+      
             <div className="bg-white overflow-hidden">
                 <div className="px-4 py-5 sm:px-6">
                     <div className="flex justify-between item-center mb-3">
                         <h1 className="text-lg font-medium text-gray-900 mb-3">
-                            Open Order's
+                            Open Orders
                         </h1>
                         <button
                             type="button"
@@ -79,7 +67,6 @@ alert(appuserid);
                             Place Order
                         </button>
                     </div>
-
                     <div className="-my-2 overflow-x-auto" style={{ maxHeight: "400px" }}>
                         <div className="inline-block min-w-full py-2 align-middle md:px-1">
                             <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
@@ -96,13 +83,20 @@ alert(appuserid);
                                                 scope="col"
                                                 className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                             >
-                                                Order ID
+                                                Visit ID
                                             </th>
                                             <th
                                                 scope="col"
                                                 className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                             >
-                                                Order Date / Time
+                                                Order ID
+                                            </th>
+                                           
+                                            <th
+                                                scope="col"
+                                                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                            >
+                                                Date / Time
                                             </th>
                                             <th
                                                 scope="col"
@@ -133,23 +127,24 @@ alert(appuserid);
                                                         <>
                                                             <td className="px-6 py-4 text-sm font-medium text-gray-900">
                                                                 {idx + 1}
-                                                            </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
+                                                            </td>
+                                                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                                                                {item?.visitId}
+                                                            </td>
+                                                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
                                                                 {item?.orderId}
                                                             </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                                {item?.orderDate}
+                                                                {moment(new Date(item?.orderDate * 1000)).utc(true).format("YYYY-MM-DD hh:mm:ss")}
                                                             </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
                                                                 {item?.itemList?.[0].serviceType?.serviceTypeName}
                                                             </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
                                                                 {item?.orderTotalPrice}
                                                             </td><td className="px-6 py-4 text-sm font-medium text-cyan-500">
-                                                            <button className="mr-2 text-indigo-600 " onClick={(e) => showVisitDetails(item?.orderId)} >
-                            View
-                          </button>
-
+                                                                <button className="mr-2 text-indigo-600 " onClick={(e) => showVisitDetails(item?.orderId)} >
+                                                                    View
+                                                                </button>
                                                             </td>
-
-                                                            </>
-
+                                                        </>
                                                     ) : (
                                                         ""
                                                     )
@@ -158,8 +153,7 @@ alert(appuserid);
                                         )
                                         )
                                         }
-
-                                        {openorders === 0 ? (<tr> <td colSpan={6} className="text-center">No Open Orders</td>  </tr>) : ("")}
+                                        {openorders === 0 ? (<tr> <td className="px-6 py-4 text-sm font-medium text-500 text-center" colSpan={6} >No Open Orders</td>  </tr>) : ("")}
                                     </tbody>
                                 </table>
                             </div>
