@@ -19,7 +19,7 @@ const videoConstraints = {
 };
 
 export default function OpRegistration({ color }: any) {
-  const { register, handleSubmit, formState } = useForm();
+  const { register, handleSubmit, formState } = useForm(formOptions);
   const { errors } = formState;
   const router = useRouter();
   const [PTitle, SetPTitle] = useState("");
