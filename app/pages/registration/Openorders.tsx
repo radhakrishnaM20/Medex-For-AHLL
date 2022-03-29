@@ -56,7 +56,7 @@ const Openorders: NextPage = () => {
       //calling registration fee collection method
       //alert(JSON.stringify(billingObject));
       const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
-      alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
+     // alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
         Router.push( "../billing/AllComponentViewPage?orderId="+visitdetails.data.ahllVisitId);
       };
     return (
