@@ -34,7 +34,7 @@ const Openorders: NextPage = () => {
     const Placeorder = async () => {
         const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");
         const appuserid = localStorage.getItem("appuserid");
-
+alert(appuserid);
          //now performing the collection of OP Registration Fee
     let billingObject = {
         patientId: appuserid,
@@ -56,8 +56,8 @@ const Openorders: NextPage = () => {
       //calling registration fee collection method
       //alert(JSON.stringify(billingObject));
       const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
-     // alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
-        Router.push( "../billing/AllComponentViewPage?orderId="+visitdetails.data.ahllVisitId);
+      alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
+        Router.push( "../billing/AllComponentViewPage?visitId="+visitdetails.data.ahllVisitId);
       };
       const showVisitDetails = async (visitId:any) => {
              

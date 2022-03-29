@@ -47,7 +47,7 @@ export default function SearchPatient() {
     localStorage.removeItem("pdetails");
     localStorage.removeItem("appuserid");
     localStorage.setItem("pdetails", JSON.stringify(pdetails));
-    localStorage.setItem("appuserid", JSON.stringify(userid));
+    localStorage.setItem("appuserid", userid);
     Router.push("/registration/PatientNewvisit");
   };
 
