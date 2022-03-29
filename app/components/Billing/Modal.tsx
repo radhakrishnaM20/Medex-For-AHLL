@@ -1,42 +1,17 @@
 import { useState, useEffect } from 'react';
 import styled from "styled-components";
 import { Fragment } from 'react';
-import AddItems from '../Billing/AddItems';
 import { Dialog, Transition } from '@headlessui/react';
-import EditItems from './EditItems';
 
 const Modal = ({ show, onClose, children, title }: any) => {
   const [isBrowser, setIsBrowser] = useState(false);
 
-  // useEffect(() => {
-  //   setIsBrowser(true);
-  // }, []);
 
   const handleCloseClick = (e: any) => {
     e.preventDefault();
     onClose();
   };
-  //const portalElement =document.getElementById("modal-root");
 
-  // const modalContent = show ? (
-  //   <StyledModalOverlay>
-  //   <StyledModal>
-  //     <StyledModalHeader>
-  //       <a href="#" onClick={handleCloseClick}>
-  //         x
-  //       </a>
-  //     </StyledModalHeader>
-  //     {title && <div>{title}</div>}
-  //     <StyledModalBody>{children}</StyledModalBody>
-  //   </StyledModal>
-  // </StyledModalOverlay>
-  // ) : null;
-
-  // if (isBrowser) {
-  //   return reactDom.createPortal(modalContent,document.getElementById("modal-root"));
-  // } else {
-  //   return null;
-  // }
   return (
     <>
 

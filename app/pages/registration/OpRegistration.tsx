@@ -1,5 +1,4 @@
 import axios from "axios";
-
 import iamService from "../../services/iam.service";
 import OPOrdersInfo from "../../services/OPordersinfo.service";
 import regdata from "../../public/data/registration_masters.json";
@@ -8,11 +7,11 @@ import { nanoid } from "nanoid";
 import moment from "moment";
 import { useForm } from "react-hook-form";
 import Webcam from "react-webcam";
-
 import blobService from "../../services/blob.service";
 import { Dialog, Transition } from "@headlessui/react";
 import Router, { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
+import searchloc from "../../services/locationsearch.service";
 const videoConstraints = {
   width: 300,
   height: 200,
@@ -43,7 +42,7 @@ export default function OpRegistration({ color }: any) {
   const [Area, SetArea] = useState("");
   const [City, SetCity] = useState("");
   const [State, SetState] = useState("");
-  const [Country, SetCountry] = useState("");
+  const [Country, SetCountry] = useState("India");
   const [Pincode, SetPincode] = useState("");
   const [Bloodgroup, SetBloodgroup] = useState("");
   const [Mstatus, SetMstatus] = useState("");
@@ -57,25 +56,23 @@ export default function OpRegistration({ color }: any) {
   const [isFilePicked, setIsSelected] = useState<any>("false");
   let orderdate = Math.round(new Date().getTime() / 1000).toString();
 
+  //picture popup
+  const [openTab, setOpenTab] = React.useState(1);
+  const webcamRef = React.useRef<any>(null);
+  const [picture, setPicture] = useState(false);
+  const [image, setImage] = useState<any>(undefined);
+  //  camera code
+  const capture = React.useCallback(() => {
+    const imageSrc = webcamRef.current.getScreenshot();
+    setImage(imageSrc);
+  }, [webcamRef]);
 
-//picture popup
-const [openTab, setOpenTab] = React.useState(1);
-const webcamRef = React.useRef<any>(null);
-const [picture, setPicture] = useState(false);
-const [image, setImage] = useState<any>(undefined);
- //  camera code
- const capture = React.useCallback(() => {
-  const imageSrc = webcamRef.current.getScreenshot();
-  setImage(imageSrc);
-}, [webcamRef]);
+  const [selectedFile, setSelectedFile] = useState<any>();
 
-const [selectedFile, setSelectedFile] = useState<any>();
-
-const changeHandler = (event: any) => {
-  setSelectedFile(event.target.files[0]);
-  setIsSelected(true);
-};
-
+  const changeHandler = (event: any) => {
+    setSelectedFile(event.target.files[0]);
+    setIsSelected(true);
+  };
 
   //Code for uploading the captured webcam image file to blob server
   const handlePicture = async () => {
@@ -92,7 +89,7 @@ const changeHandler = (event: any) => {
     };
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
-    console.log(result);
+    //    console.log(result);
     setSrc(result.data.data.blobUrl);
     setPicture(false);
   };
@@ -109,7 +106,7 @@ const changeHandler = (event: any) => {
     };
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
-    console.log(result);
+    //console.log(result);
     setSrc(result.data.data.blobUrl);
     setPicture(false);
   };
@@ -117,7 +114,7 @@ const changeHandler = (event: any) => {
   //calculating  Age Based on selected Date
   const calculateAge = async (dob: any) => {
     //alert(dob);
-    SetDob(dob)
+    SetDob(dob);
     const today = new Date();
     const newStartDate = new Date(dob);
     const newEndDate = new Date(today);
@@ -143,13 +140,140 @@ const changeHandler = (event: any) => {
   //Convert Date into epoch
   const pdob = new Date(Dob).valueOf() / 1000;
   // console.log("date1:"+Dob);
-    console.log("Age:"+Age);
+  //console.log("Age:" + Age);
   //Document Upload Handle Change Function
   const handleChangeFiles = (event: any) => {
     setFileList(event.target.files);
     setIsSelected(true);
   };
-  //alert(pdob);
+
+  //Location Search
+  const SuggestionsList = (props: {
+    suggestions: any;
+    inputValue: any;
+    onSelectSuggestion: any;
+    displaySuggestions: any;
+    selectedSuggestion: any;
+  }) => {
+    const {
+      suggestions,
+      inputValue,
+      onSelectSuggestion,
+      displaySuggestions,
+      selectedSuggestion,
+    } = props;
+
+    if (inputValue && displaySuggestions) {
+      if (suggestions.length > 0) {
+        return (
+          <ul className="suggestions-list shadow">
+            {suggestions.map((suggestion: any, index: any) => {
+              const isSelected = selectedSuggestion === index;
+              const classname = `suggestion ${isSelected ? "selected" : ""}`;
+              return (
+                <li
+                  key={index}
+                  className={classname}
+                  onClick={() => onSelectSuggestion(index)}
+                >
+                  {suggestion}
+                </li>
+              );
+            })}
+          </ul>
+        );
+      } else {
+        return <div>No suggestions available...</div>;
+      }
+    }
+    return <></>;
+  };
+
+  const Autocomplete = () => {
+    const [inputValue, setInputValue] = React.useState<any>("");
+    const [filteredSuggestions, setFilteredSuggestions] = React.useState<any>(
+      []
+    );
+    const [selectedSuggestion, setSelectedSuggestion] = React.useState<any>(0);
+    const [selectedCategory, setSelectedCategory] = React.useState<any>(0);
+    const [displaySuggestions, setDisplaySuggestions] =
+      React.useState<any>(false);
+    const [testname, Setradtestname] = useState("[]");
+    const [locdata, setlocdata] = useState([]);
+
+    const locationnames: any[] = [];
+
+    //Location Search function
+
+    const SearchByLocation = async (loc: any, id: any) => {
+      const value = loc;
+      setInputValue(value);
+      //alert(id);
+      const locresult = await searchloc.searchlocName(loc);
+      setlocdata(locresult.data.postal_locations);
+      locdata.map((item: any, idx: any) =>
+        locationnames.push(
+          item.localityName +
+            "," +
+            item.subDistrict +
+            "," +
+            item.district +
+            "," +
+            item.state +
+            "," +
+            item.pincode
+        )
+      );
+      // alert("path:" + pathtestnames);
+      const filteredSuggestions = locationnames.filter((suggestion) =>
+        suggestion.toLowerCase().includes(value.toLowerCase())
+      );
+
+      setFilteredSuggestions(filteredSuggestions);
+      setDisplaySuggestions(true);
+      //alert(filteredSuggestions);
+    };
+    const onSelectSuggestion = (index: string | number) => {
+      setSelectedSuggestion(index);
+      SetArea(filteredSuggestions[index].split(",")[0]);
+      SetCity(
+        filteredSuggestions[index].split(",")[1] +
+          ", " +
+          filteredSuggestions[index].split(",")[2]
+      );
+      SetState(filteredSuggestions[index].split(",")[3]);
+      SetPincode(filteredSuggestions[index].split(",")[4]);
+      setInputValue(filteredSuggestions[index]);
+      setFilteredSuggestions([]);
+      setDisplaySuggestions(false);
+    };
+
+    return (
+      <>
+        <input
+          className="user-input mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+          type="text"
+          {...register("area", {
+            required: "Enter Area",
+          })}
+          onChange={(e) => SearchByLocation(e.target.value, 1)}
+          defaultValue={inputValue.split(",")[0] || Area}
+        />
+        <div className="invalid-feedback text-red-500">
+          {errors.area?.message}
+        </div>
+        <SuggestionsList
+          inputValue={inputValue}
+          selectedSuggestion={selectedSuggestion}
+          onSelectSuggestion={onSelectSuggestion}
+          displaySuggestions={displaySuggestions}
+          suggestions={filteredSuggestions}
+        />
+      </>
+    );
+  };
+  //End Locatoin Search
+  console.log("mnths:" + Months);
   //saveRegistration Function
   const saveRegistration = async () => {
     let object = {
@@ -210,7 +334,7 @@ const changeHandler = (event: any) => {
         capturePicture: patientphotosrc,
       },
     };
-    console.log(JSON.stringify(object));
+    //console.log(JSON.stringify(object));
     // upload multiple Documents
     for (let i = 0; i < fileList.length; i++) {
       var formData = new FormData();
@@ -225,15 +349,15 @@ const changeHandler = (event: any) => {
       const imguploadresult = await blobservice.uploadBlob(data);
       const result1 = JSON.parse(JSON.stringify(imguploadresult));
       setSrcDoc(result1.data.data.blobUrl);
-     // alert(result1.data.data.blobUrl + i);
+      // alert(result1.data.data.blobUrl + i);
     }
     // upload multiple  Documents End
     const res = await iamService.addUser(object);
-    console.log(object)
+    //console.log(object);
     const result = JSON.parse(JSON.stringify(res.data));
     //now performing the collection of OP Registration Fee
     let billingObject = {
-      patientId: result.user.appUserId,
+      // patientId: result.user.appUserId,
       itemList: [
         {
           itemId: "69911134-68a8-42ef-9d63-6d4ea1afd7c8",
@@ -277,7 +401,7 @@ const changeHandler = (event: any) => {
     //alert("AHLL Order Id : " + billingres.data.ahllOrderId);
     const searchResult = await iamService.searchUserByPhoneNumber(Mnumber);
     const pregdetails = JSON.parse(JSON.stringify(searchResult.data.users));
-    
+
     localStorage.setItem(
       "pdetails",
       JSON.stringify(pregdetails[0].appUserInfo)
@@ -294,28 +418,24 @@ const changeHandler = (event: any) => {
           <div className="mx-auto py-6">
             <div className="mx-auto">
               <div className="max-full mx-auto">
-               
                 <div className="flex item-center justify-between">
-                <h3 className="text-lg leading-6 font-medium text-gray-900 mb-3 sm:px-6">
-                  Pre Registration
-                </h3>
-                <div>
-                <img
-                    className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 m-auto"
-                    src={patientphotosrc}
-                    alt=""
-                  />
-                  <button
-                  type="button"
-                  onClick={() => setPicture(true)}
-                  className="mt-3 inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-cyan-600 hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500"
-                >
-                  Take Picture
-                </button>
-               
-                </div>
-
-
+                  <h3 className="text-lg leading-6 font-medium text-gray-900 mb-3 sm:px-6">
+                    Pre Registration
+                  </h3>
+                  <div>
+                    <img
+                      className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 m-auto"
+                      src={patientphotosrc}
+                      alt=""
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setPicture(true)}
+                      className="mt-3 inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-cyan-600 hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500"
+                    >
+                      Take Picture
+                    </button>
+                  </div>
                 </div>
                 <div className="bg-white  overflow-hidden sm:rounded-lg">
                   <div className="px-4 py-5 sm:px-6">
@@ -336,8 +456,9 @@ const changeHandler = (event: any) => {
                           {...register("title", {
                             required: "Select Title",
                           })}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.title ? "in-valid" : ""
-                            }`}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                            errors.title ? "in-valid" : ""
+                          }`}
                           onChange={(e) => SetPTitle(e.target.value)}
                         >
                           <option value="">Select</option>
@@ -365,10 +486,15 @@ const changeHandler = (event: any) => {
                           autoComplete="address-level1"
                           {...register("firstname", {
                             required: "Enter Fristname",
+                            pattern: {
+                              value: /^[A-Za-z]+$/i,
+                              message: "Enter  Valid Name",
+                            },
                           })}
                           onChange={(e) => SetFname(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.firstname ? "is-invalid" : ""
-                            }`}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                            errors.firstname ? "is-invalid" : ""
+                          }`}
                         />
                         <div className="invalid-feedback text-red-500">
                           {errors.firstname?.message}
@@ -384,17 +510,13 @@ const changeHandler = (event: any) => {
                         <input
                           type="text"
                           id="mname"
-                          autoComplete="address-level2"
-                          {...register("mname", {
-                            required: "Enter Middle Name",
-                          })}
+                          // autoComplete="address-level2"
+                          // {...register("mname", {
+                          //   required: "Enter Middle Name",
+                          // })}
                           onChange={(e) => SetMname(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.mname ? "is-invalid" : ""
-                            }`}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         />
-                        <div className="invalid-feedback text-red-500">
-                          {errors.mname?.message}
-                        </div>
                       </div>
                       <div className="col-span-12 sm:col-span-6 lg:col-span-3">
                         <label
@@ -411,8 +533,9 @@ const changeHandler = (event: any) => {
                             required: "Enter Last Name",
                           })}
                           onChange={(e) => SetLname(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.lname ? "is-invalid" : ""
-                            }`}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                            errors.lname ? "is-invalid" : ""
+                          }`}
                         />
                         <div className="invalid-feedback text-red-500">
                           {errors.lname?.message}
@@ -435,8 +558,9 @@ const changeHandler = (event: any) => {
                             required: "Select Date Of Birth",
                           })}
                           onChange={(e) => calculateAge(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.dob ? "is-invalid" : ""
-                            }`}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                            errors.dob ? "is-invalid" : ""
+                          }`}
                         />
                         <div className="invalid-feedback text-red-500">
                           {errors.dob?.message}
@@ -454,10 +578,15 @@ const changeHandler = (event: any) => {
                             type="text"
                             name="age"
                             id="age"
-                            autoComplete="Age"                           
+                            autoComplete="Age"
                             value={Age}
                             className="block w-full border pl-3 border-gray-300 bg-white rounded-md shadow-sm py-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             placeholder="Enter Age"
+                            onKeyPress={(event) => {
+                              if (!/[0-9]/.test(event.key)) {
+                                event.preventDefault();
+                              }
+                            }}
                             onChange={(e) => SetAge(e.target.value)}
                           />
                           <div className="absolute inset-y-0 right-0 flex items-center">
@@ -490,8 +619,9 @@ const changeHandler = (event: any) => {
                             required: "Select Gender",
                           })}
                           onChange={(e) => SetGender(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.gender ? "is-invalid" : ""
-                            }`}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                            errors.gender ? "is-invalid" : ""
+                          }`}
                         >
                           <option value="">Select</option>
                           {regdata.patregMasterData.Gender.map(
@@ -514,22 +644,28 @@ const changeHandler = (event: any) => {
                           Mobile Number
                         </label>
                         <input
-                          {...register("mobilenumber", {
-                            required: "Enter Mobile Number",
-                            
-                          })}
-                          maxLength={10}
                           type="text"
                           id="mobilenumber"
                           autoComplete="Mobile Number"
+                          {...register("mobilenumber", {
+                            required: "Enter Mobile Number",
+                          })}
+                          onKeyPress={(event) => {
+                            if (!/[0-9]/.test(event.key)) {
+                              event.preventDefault();
+                            }
+                          }}
+                          maxLength={10}
                           onChange={(e) => SetMnumber(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.mobilenumber ? "is-invalid" : ""
-                            }`}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                            errors.mobilenumber ? "is-invalid" : ""
+                          }`}
                         />
                         <div className="invalid-feedback text-red-500">
                           {errors.mobilenumber?.message}
                         </div>
                       </div>
+
                       <div className="col-span-6 sm:col-span-3 lg:col-span-6">
                         <label
                           htmlFor="Alternate Number"
@@ -542,9 +678,14 @@ const changeHandler = (event: any) => {
                           name="alternatenumber"
                           id="alternatenumber"
                           autoComplete="Alternate Number"
+                          onKeyPress={(event) => {
+                            if (!/[0-9]/.test(event.key)) {
+                              event.preventDefault();
+                            }
+                          }}
                           onChange={(e) => SetAltnumber(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                        //required
+                          //required
                         />
                       </div>
                     </div>
@@ -566,7 +707,7 @@ const changeHandler = (event: any) => {
                           autoComplete="Next of Kin - Name"
                           onChange={(e) => SetKinname(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                        //required
+                          //required
                         />
                       </div>
                       <div className="col-span-6 sm:col-span-3 lg:col-span-6">
@@ -583,7 +724,7 @@ const changeHandler = (event: any) => {
                           autoComplete="Next of Kin - Relation"
                           onChange={(e) => SetKinrelation(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                        //required
+                          //required
                         />
                       </div>
                     </div>
@@ -601,7 +742,7 @@ const changeHandler = (event: any) => {
                           onChange={(e) => SetKinadd(e.target.value)}
                           autoComplete="Next of Kin - Address"
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                        //required
+                          //required
                         ></textarea>
                       </div>
                     </div>
@@ -618,9 +759,14 @@ const changeHandler = (event: any) => {
                           name="kinphonenumber"
                           id="kinphonenumber"
                           autoComplete="Next of Kin - Phone Number"
+                          onKeyPress={(event) => {
+                            if (!/[0-9]/.test(event.key)) {
+                              event.preventDefault();
+                            }
+                          }}
                           onChange={(e) => SetKinpno(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                        // required
+                          // required
                         />
                       </div>
                     </div>
@@ -642,8 +788,9 @@ const changeHandler = (event: any) => {
                             required: "Enter Address",
                           })}
                           onChange={(e) => SetAddress(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.location ? "is-invalid" : ""
-                            }`}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                            errors.location ? "is-invalid" : ""
+                          }`}
                         ></textarea>
                         <div className="invalid-feedback text-red-500">
                           {errors.location?.message}
@@ -651,107 +798,16 @@ const changeHandler = (event: any) => {
                       </div>
                     </div>
                     <div className="grid grid-cols-12 gap-6 mb-3">
-                      <div className="col-span-12 sm:col-span-3 lg:col-span-12">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
                         <label
                           htmlFor="Area"
                           className="block text-sm font-medium text-gray-700"
                         >
                           Area
                         </label>
-                        <textarea
-                          id="area"
-                          autoComplete="Area"
-                          {...register("area", {
-                            required: "Enter Area",
-                          })}
-                          onChange={(e) => SetArea(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.area ? "is-invalid" : ""
-                            }`}
-                        ></textarea>
-                        <div className="invalid-feedback text-red-500">
-                          {errors.area?.message}
-                        </div>
+                        <Autocomplete />
                       </div>
-                    </div>
-                    <div className="grid grid-cols-12 gap-6 mb-3">
-                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                        <label
-                          htmlFor="City"
-                          className="block text-sm font-medium text-gray-700"
-                        >
-                          City
-                        </label>
-                        <select
-                          id="city"
-                          autoComplete="City"
-                          {...register("city", {
-                            required: "Select City",
-                          })}
-                          onChange={(e) => SetCity(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.city ? "is-invalid" : ""
-                            }`}
-                        >
-                          <option value="">Select</option>
-                          <option value="Hyderabad">Hyderabad</option>
-                          <option value="Vijayawada">Vijayawada</option>
-                        </select>
-
-                        <div className="invalid-feedback text-red-500">
-                          {errors.city?.message}
-                        </div>
-                      </div>
-                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                        <label
-                          htmlFor="State"
-                          className="block text-sm font-medium text-gray-700"
-                        >
-                          State
-                        </label>
-                        <select
-                          id="state"
-                          autoComplete="State"
-                          {...register("state", {
-                            required: "Select State",
-                          })}
-                          onChange={(e) => SetState(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.state ? "is-invalid" : ""
-                            }`}
-                        >
-                          <option value="">Select</option>
-                          <option value="Telangana">Telangana</option>
-                          <option value="Andhrapadesh">Andhrapadesh</option>
-                        </select>
-                        <div className="invalid-feedback text-red-500">
-                          {errors.state?.message}
-                        </div>
-                      </div>
-                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                        <label
-                          htmlFor="Country"
-                          className="block text-sm font-medium text-gray-700"
-                        >
-                          Country
-                        </label>
-                        <select
-                          id="country"
-                          {...register("country", {
-                            required: "Select Country",
-                          })}
-                          autoComplete="Country"
-                          onChange={(e) => SetCountry(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.country ? "is-invalid" : ""
-                            }`}
-                        >
-                          <option value="">Select</option>
-                          <option value="India">India</option>
-                        </select>
-                        <div className="invalid-feedback text-red-500">
-                          {errors.country?.message}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-12 gap-6 mb-3">
-                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4 relative">
                         <label
                           htmlFor="Pincode"
                           className="block text-sm font-medium text-gray-700"
@@ -761,20 +817,111 @@ const changeHandler = (event: any) => {
                         <input
                           type="text"
                           id="pincode"
+                          autoComplete="Pincode"
+                          maxLength={6}
+                          onKeyPress={(event) => {
+                            if (!/[0-9]/.test(event.key)) {
+                              event.preventDefault();
+                            }
+                          }}
+                          value={Pincode}
                           {...register("pincode", {
                             required: "Enter Pincode",
                           })}
-                          autoComplete="Pincode"
-                          maxLength={6}
+                          // onChange={(e) => SearchLocation(e.target.value)}
                           onChange={(e) => SetPincode(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.pincode ? "is-invalid" : ""
-                            }`}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                            errors.pincode ? "is-invalid" : ""
+                          }`}
                         />
                         <div className="invalid-feedback text-red-500">
                           {errors.pincode?.message}
                         </div>
                       </div>
+                    </div>
+                    {
+                      //locdata.map((sdata: any, index: any) => {
+                      //console.log(sdata.localityName);
+                      <div className="grid grid-cols-12 gap-6 mb-3">
+                        <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                          <label
+                            htmlFor="City"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            City
+                          </label>
+                          <input
+                            type="text"
+                            id="city"
+                            autoComplete="City"
+                            {...register("city", {
+                              required: "Select City",
+                            })}
+                            value={City}
+                            onChange={(e) => SetCity(e.target.value)}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.city ? "is-invalid" : ""
+                            }`}
+                          />
 
+                          <div className="invalid-feedback text-red-500">
+                            {errors.city?.message}
+                          </div>
+                        </div>
+                        <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                          <label
+                            htmlFor="State"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            State
+                          </label>
+                          <input
+                            type="text"
+                            id="state"
+                            autoComplete="State"
+                            {...register("state", {
+                              required: "Select State",
+                            })}
+                            value={State}
+                            onChange={(e) => SetState(e.target.value)}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.state ? "is-invalid" : ""
+                            }`}
+                          />
+
+                          <div className="invalid-feedback text-red-500">
+                            {errors.state?.message}
+                          </div>
+                        </div>
+                        <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                          <label
+                            htmlFor="Country"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Country
+                          </label>
+                          <input
+                            type="text"
+                            id="country"
+                            {...register("country", {
+                              required: "Select Country",
+                            })}
+                            value={Country}
+                            autoComplete="Country"
+                            onChange={(e) => SetCountry(e.target.value)}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.country ? "is-invalid" : ""
+                            }`}
+                          />
+
+                          <div className="invalid-feedback text-red-500">
+                            {errors.country?.message}
+                          </div>
+                        </div>
+                      </div>
+                      //)}
+                    }
+                    <div className="grid grid-cols-12 gap-6 mb-3">
                       <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                         <label
                           htmlFor="Blood Group"
@@ -788,7 +935,7 @@ const changeHandler = (event: any) => {
                           autoComplete="Blood Group"
                           onChange={(e) => SetBloodgroup(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                        //required
+                          //required
                         >
                           <option value="">Select</option>
                           {regdata.patregMasterData.BloodGroups.map(
@@ -811,7 +958,7 @@ const changeHandler = (event: any) => {
                           autoComplete="Marital Status"
                           onChange={(e) => SetMstatus(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                        //required
+                          //required
                         >
                           <option value="">Select</option>
                           {regdata.patregMasterData.Maritalstatus.map(
@@ -834,7 +981,7 @@ const changeHandler = (event: any) => {
                           autoComplete="Religion"
                           onChange={(e) => SetReligion(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                        //required
+                          //required
                         >
                           <option value="">Select</option>
                           {regdata.patregMasterData.Religion.map(
@@ -879,7 +1026,7 @@ const changeHandler = (event: any) => {
                           autoComplete="Identification Type"
                           onChange={(e) => SetMembershiptype(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                        //required
+                          //required
                         >
                           <option value="">Select</option>
                           {regdata.patregMasterData.MembershipTypes.map(
@@ -907,7 +1054,7 @@ const changeHandler = (event: any) => {
                           autoComplete="Preferred Language"
                           onChange={(e) => SetLang(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                        //required
+                          //required
                         >
                           <option value="">Select</option>
                           {regdata.patregMasterData.PreferredLanguage.map(
@@ -935,8 +1082,9 @@ const changeHandler = (event: any) => {
                             },
                           })}
                           onChange={(e) => SetEmailid(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.emailaddress ? "is-invalid" : ""
-                            }`}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                            errors.emailaddress ? "is-invalid" : ""
+                          }`}
                         />
                         <div className="invalid-feedback text-red-500">
                           {errors.emailaddress?.message}
@@ -969,10 +1117,9 @@ const changeHandler = (event: any) => {
         </div>
       </form>
 
+      {/* // picture modal */}
 
-  {/* // picture modal */}
-
-  <Transition.Root show={picture} as={Fragment}>
+      <Transition.Root show={picture} as={Fragment}>
         <Dialog
           as="div"
           className="fixed z-10 inset-0 overflow-y-auto"
@@ -1144,13 +1291,9 @@ const changeHandler = (event: any) => {
           </div>
         </Dialog>
       </Transition.Root>
-
-
-
     </>
   );
 }
 function setOpenTab(arg0: number) {
   throw new Error("Function not implemented.");
 }
-
