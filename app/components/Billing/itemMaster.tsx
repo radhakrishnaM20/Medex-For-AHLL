@@ -63,40 +63,61 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
     setLocationId(itemsArray?.location?.locationId);
     setServiceId(itemsArray?.serviceType?.serviceTypeId);
     setItemStatus(itemsArray?.active);
-  }, [itemsArray]);
 
+  }, [itemsArray]);
   const { register, handleSubmit, formState } = useForm({
     defaultValues: itemsArray,
   });
   const { errors, isDirty, touchedFields } = formState;
   const [itemArrayData, setitemArrayData] = useState([itemsArray]);
-
-  const itemSchema = {
-    // itemId: ItemId,
-    itemCode: itemCode,
-    serviceType: {
-      serviceTypeId: serviceId,
-      serviceTypeName: serviceName,
-    },
-    itemDetails: {
-      itemDetailsId: itemDetailsId,
-      itemDetailsName: itemDetails,
-      itemDetailsSpecification: "Test",
-    },
-    location: {
-      locationId: locationId,
-      locationName: location,
-    },
-    price: price,
-    active: isActive,
-  };
+  let itemSchema:any ;
+  if(ItemId){
+     itemSchema = {
+      itemId: ItemId,
+      itemCode: itemCode,
+      serviceType: {
+        serviceTypeId: serviceId,
+        serviceTypeName: serviceName,
+      },
+      itemDetails: {
+        itemDetailsId:  serviceName === "others"?serviceId: itemDetailsId,
+        itemDetailsName: itemDetails,
+        itemDetailsSpecification: "Test",
+      },
+      location: {
+        locationId: locationId,
+        locationName: location,
+      },
+      price: price,
+      active: isActive,
+    };
+  }else {
+    itemSchema = {
+      itemCode: itemCode,
+      serviceType: {
+        serviceTypeId: serviceId,
+        serviceTypeName: serviceName,
+      },
+      itemDetails: {
+        itemDetailsId:  serviceName === "others"?serviceId: itemDetailsId,
+        itemDetailsName: itemDetails,
+        itemDetailsSpecification: "Test",
+      },
+      location: {
+        locationId: locationId,
+        locationName: location,
+      },
+      price: price,
+      active: isActive,
+    };
+    
+  }
   const OnServiceType = async (e: any) => {
     let val = e.target.options[e.target.options.selectedIndex].text;
     let serviceTypeVal = e.target.value;
     setServiceId(serviceTypeVal);
     setServiceName(val);
     console.log(serviceTypeVal, "serviceTypeVal");
-    setServiceValue(serviceTypeVal);
   };
   const onItemDetailsHandler = async (e: any) => {
     let val = e.target.options[e.target.options.selectedIndex].text;
@@ -116,23 +137,23 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
 
   const onFormSubmit = async (e: any) => {
     // e.preventDefault();
-    const objConirm = confirm("Are you sure want to update ........");
+    const objConirm = confirm("Are you sure want to continue ........");
 
     console.log(`ItemSchema`, itemSchema);
-    // if (objConirm) {
-    //   try {
-    //     await conetnt.createItemData(itemSchema).then((res) => {
-    //       if (res.data.status === "Success" && res.data.message === "ok") {
-    //         setItemStatus(true);
-    //         setTimeout(() => {
-    //           Router.push("../itemListMaster");
-    //         }, 1000);
-    //       }
-    //     });
-    //   } catch (err) {
-    //     console.log(err);
-    //   }
-    // }
+    if (objConirm) {
+      try {
+        await conetnt.createItemData(itemSchema).then((res) => {
+          if (res.data.status === "Success" && res.data.message === "ok") {
+            setItemStatus(true);
+            setTimeout(() => {
+              Router.push("../itemListMaster");
+            }, 1000);
+          }
+        });
+      } catch (err) {
+        console.log(err);
+      }
+    }
   };
 
   console.log(itemdDetailsValue, "itemsArray");
@@ -177,15 +198,15 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base bor  der-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
                   {status2 ? (
-                    <option hidden>{itemsArray?.serviceType?.serviceTypeName}</option>
+                    <option >{itemsArray?.serviceType?.serviceTypeName}</option>
                   ) : (
-                    <option value="">---select one---</option>
+                    <option >---select one---</option>
                   )}
 
                   {serviceTy ? (
                     serviceTy.map((res: any, idx: any) => {
                       return (
-                        <option value={res?.serviceType} key={idx}>
+                        <option value={res?.serviceTypeId} key={idx}>
                           {res?.serviceType}
                         </option>
                       );
@@ -207,11 +228,16 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                 >
                   Item Details
                 </label>
-                {serviceValue === "Others" ? (
+                {serviceName === "others" ? (
                   <input
+                  {...register("itemDetails.itemDetailsName", {
+                    required: "Please Enter item Type",
+                  })}
+                    
                     disabled={status}
-                    onChange={(e) => onItemDetailsHandler(e)}
+                    onChange={(e) => setItemDetails(e.target.value)}
                     type="text"
+                    // value={serviceId}
                     className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                   />
                 ) : (
