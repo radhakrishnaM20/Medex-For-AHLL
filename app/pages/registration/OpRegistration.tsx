@@ -19,7 +19,7 @@ const videoConstraints = {
 };
 
 export default function OpRegistration({ color }: any) {
-  const { register, handleSubmit, formState } = useForm(formOptions);
+  const { register, handleSubmit, formState } = useForm();
   const { errors } = formState;
   const router = useRouter();
   const [PTitle, SetPTitle] = useState("");
@@ -680,7 +680,7 @@ export default function OpRegistration({ color }: any) {
                               event.preventDefault();
                             }
                           }}
-                          onChange={(e) => SetAltnumber(e.target.value)}
+                          //onChange={(e) => SetAltnumber(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           //required
                         />
@@ -814,9 +814,9 @@ export default function OpRegistration({ color }: any) {
                         <input
                           value={pincode}
                           //defaultValue={pincode}
-                          {...register("pincode", {
-                            required: "Enter Pincode",
-                          })}
+                          // {...register("pincode", {
+                          //   required: "Enter Pincode",
+                          // })}
                           type="text"
                           id="pincode"
                           autoComplete="pincode"
@@ -826,7 +826,7 @@ export default function OpRegistration({ color }: any) {
                               event.preventDefault();
                             }
                           }}
-                          //onChange={(e) => SetPincode(e.target.value)}
+                          onChange={(e) => SetPincode(e.target.value)}
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                             errors.pincode ? "is-invalid" : ""
                           }`}
@@ -851,9 +851,9 @@ export default function OpRegistration({ color }: any) {
                             type="text"
                             id="city"
                             autoComplete="city"
-                            {...register("city", {
-                              required: "Select City",
-                            })}
+                            // {...register("city", {
+                            //   required: "Select City",
+                            // })}
                             value={city}
                             onChange={(e) => SetCity(e.target.value)}
                             className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
@@ -875,10 +875,10 @@ export default function OpRegistration({ color }: any) {
                           <input
                             type="text"
                             id="state"
-                            autoComplete="State"
-                            {...register("state", {
-                              required: "Select State",
-                            })}
+                            // autoComplete="State"
+                            // {...register("state", {
+                            //   required: "Select State",
+                            // })}
                             value={State}
                             onChange={(e) => SetState(e.target.value)}
                             className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
@@ -1290,7 +1290,4 @@ export default function OpRegistration({ color }: any) {
       </Transition.Root>
     </>
   );
-}
-function setOpenTab(arg0: number) {
-  throw new Error("Function not implemented.");
 }
