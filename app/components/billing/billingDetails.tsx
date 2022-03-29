@@ -20,6 +20,7 @@ const BillingDetails = ({
   setRefferdName,
   setRefferdDocorId,
   setRefferdDocor,
+  refferdName,
   setPlanName,
   setPlanNameId,
 }: any) => {
@@ -57,8 +58,8 @@ const BillingDetails = ({
   const getPlanNameId = (e: any) => {
     let planName = e.target.options[e.target.options.selectedIndex].text;
     let planNameId = e.target.value;
-    setPlanType(planName);
-    setPlanId(planNameId);
+    setPlanName(planName);
+    setPlanNameId(planNameId);
   };
   const getPlanTypneId = (e: any) => {
     let planType = e.target.options[e.target.options.selectedIndex].text;
@@ -262,31 +263,34 @@ const BillingDetails = ({
                   </select>
                 </div>
               </div>
-
-              <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
-                <label
-                  htmlFor="payment status"
-                  className="text-sm text-right font-small text-gray-700 sm:mt-px "
-                >
-                  Doctor :
-                </label>
-                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                  <select
-                    onChange={(e) => {
-                      getDoctorIdName(e);
-                    }}
-                    disabled={disablePost}
-                    id="payment"
-                    name="payment"
-                    autoComplete="payment-status"
-                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              {refferdName === "Doctor" ? (
+                <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+                  <label
+                    htmlFor="payment status"
+                    className="text-sm text-right font-small text-gray-700 sm:mt-px "
                   >
-                    <option value={1}>Doctor 1x</option>
-                    <option value={2}>Plan Name</option>
-                    <option value={3}>Plan Name</option>
-                  </select>
+                    Doctor :
+                  </label>
+                  <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                    <select
+                      onChange={(e) => {
+                        getDoctorIdName(e);
+                      }}
+                      disabled={disablePost}
+                      id="payment"
+                      name="payment"
+                      autoComplete="payment-status"
+                      className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                    >
+                      <option value={1}>Doctor </option>
+                      <option value={2}>Plan Name</option>
+                      <option value={3}>Plan Name</option>
+                    </select>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                ""
+              )}
 
               {status === "cancelled" ? (
                 <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">

@@ -25,7 +25,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [refferdName, setRefferdName] = useState("");
   const [refferdDoctor, setRefferdDocor] = useState("");
   const [refferdDoctorId, setRefferdDocorId] = useState("");
-  console.log(getStatus, "status");
+  // console.log(getStatus, "status");
   const itemsDataList: any = [];
 
   // console.log(getStatus, paymentMode, "payment mode ");
@@ -41,7 +41,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       //   );
       setApiData(GettingAxios.data.ahllOrder);
       // console.log(`GettingAxios:${GettingAxios.data.ahllOrder}`);
-      console.log(apiData?.visitId, "apiData in parent");
+      // console.log(apiData?.visitId, "apiData in parent");
 
       let apiDataItemList = GettingAxios.data.ahllOrder.itemList;
       setTableItemData(apiDataItemList);
@@ -64,7 +64,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       console.log(error.message);
     }
   };
-  console.log(planType, "plan type and idd");
+  // console.log(planType, "plan type and idd");
   // console.log(getStatus, "api data in all components");
   useEffect(() => {
     getData();
@@ -73,9 +73,10 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     setGetStatus(apiData?.status);
     setPlanType(apiData?.planType);
     setRefferdName(apiData?.referredBy);
-  }, [getData]);
+  }, [apiData]);
 
-  console.log(getStatus, "status api data");
+  console.log(refferdName, getStatus, "reffered by");
+  // console.log(getStatus, "status api data");
   // console.log(paymentMode, "status on on change in parent ////////");
 
   // console.log(tableItemData, "tableItem Data api schema");
@@ -106,7 +107,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   const apiSchema = {
     patientId: apiData?.patientId,
-    visitId: apiData?.visitId,
     itemList: tableItemData,
     referredBy: {
       referredId: refferdId,
@@ -133,8 +133,13 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       },
     ],
     status: getStatus,
+    orderId: apiData?.orderId,
+    cancelReason: "",
+    reOpenReason: "",
+    finalizedDate: "",
+    visitId: apiData?.visitId,
   };
-  console.log(tableItemData, "tableItemData");
+  console.log(apiData, "tableItemData");
 
   const updateHandler = () => {
     if (getStatus == "cancelled" && cancelReason == "") {
@@ -190,6 +195,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           setRefferdDocorId={setRefferdDocorId}
           setPlanName={setPlanName}
           setPlanNameId={setPlanNameId}
+          refferdName={refferdName}
         />
       </div>
       <div className="mb-4">
