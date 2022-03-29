@@ -62,8 +62,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   }, []);
   useEffect(() => {
     setGetStatus(apiData?.status);
-  }, []);
+  }, [getData]);
 
+  console.log(getStatus, "status api data");
   // console.log(paymentMode, "status on on change in parent ////////");
 
   // console.log(tableItemData, "tableItem Data api schema");
@@ -85,12 +86,13 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     ],
     status: getStatus,
     orderId: apiData.orderId,
-    paymentMode: paymentMode,
+    paymentMode: "",
     cancelReason: cancelReason,
     reopenReason: "",
     finalizedDate: "",
-    paymentstatus: "",
+    paymentstatus: paymentMode,
   };
+  console.log(getStatus, "status");
 
   const updateHandler = () => {
     if (getStatus == "cancelled" && cancelReason == "") {

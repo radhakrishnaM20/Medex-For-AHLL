@@ -375,7 +375,7 @@ function BillReciept() {
           <div className="m-auto">
             <div className="my-3">: {closedBillData?.orderTotalPrice}</div>
             <div className="my-3">: 0.00</div>
-            <div className="my-3">: 700.00</div>
+            <div className="my-3">: {closedBillData?.orderTotalPrice}</div>
             <div className="my-3">: 0.00</div>
           </div>
         </div>
@@ -448,10 +448,15 @@ function BillReciept() {
           </div>
         </div>
       </div>
-      <button className=" bg-blue-500 mt-4 ml-4 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-        <a href={window.location.href} download="BillReciept">
-          Download
-        </a>
+      <button
+        onClick={() => {
+          window.print();
+        }}
+        className=" bg-blue-500 mt-4 ml-4 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+      >
+        {/* <a href={window.location.href} download="BillReciept"> */}
+        Download
+        {/* </a> */}
       </button>
     </div>
   );
