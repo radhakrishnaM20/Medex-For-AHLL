@@ -6,7 +6,6 @@ import Router, { useRouter } from "next/router";
 const ClosedOrders: NextPage = () => {
     const [Orderslist, setOrderslist] = useState<any>([]);
     let closedorders = 0
-
     //code for getting orders data based on patient id
     const Ordersbyid = async () => {
         let data = {
