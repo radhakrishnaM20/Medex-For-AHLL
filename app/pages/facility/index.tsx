@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react"
-import Products from "./products"
-import Services from "./services"
-import LabTests from "./labTests"
-import ContactInfo from "./contactInfo"
+import Products from "../../components/facility/products"
+import Services from "../../components/facility/services"
+import LabTests from "../../components/facility/labTests"
+import ContactInfo from "../../components/facility/contactInfo"
 import iamService from "../../services/iam.service"
 import { useAppSelector } from "../../redux/hooks"
 
@@ -62,10 +62,11 @@ export default function TabsHome(data: any) {
                         <select
                             id="tabs"
                             name="tabs"
+                            key="1"
                             className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                         >
                             {tabs.map((tab) => (
-                                <option key={tab.name} >{tab.name}</option>
+                                <option key={tab.id} >{tab.name}</option>
                             ))}
                         </select>
                     </div>
@@ -74,7 +75,7 @@ export default function TabsHome(data: any) {
                             <nav className="-mb-px flex space-x-8" aria-label="Tabs">
                                 {tabs.map((tab) => (
                                     <a
-                                        key={tab.name}
+                                        key={tab.id}
 
                                         className={classNames(
                                             tab.id == index
