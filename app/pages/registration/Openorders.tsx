@@ -59,6 +59,10 @@ const Openorders: NextPage = () => {
      // alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
         Router.push( "../billing/AllComponentViewPage?orderId="+visitdetails.data.ahllVisitId);
       };
+      const showVisitDetails = async (visitId:any) => {
+             
+           Router.push( "../billing/AllComponentViewPage?orderId="+visitId);
+      }
     return (
         <>
             <div className="bg-white overflow-hidden">
@@ -138,8 +142,13 @@ const Openorders: NextPage = () => {
                                                             </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
                                                                 {item?.orderTotalPrice}
                                                             </td><td className="px-6 py-4 text-sm font-medium text-cyan-500">
-                                                                {item?.status}
-                                                            </td></>
+                                                            <button className="mr-2 text-indigo-600 " onClick={(e) => showVisitDetails(item?.orderId)} >
+                            View
+                          </button>
+
+                                                            </td>
+
+                                                            </>
 
                                                     ) : (
                                                         ""
