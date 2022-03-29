@@ -1,7 +1,7 @@
 import { NextPage } from "next";
 import { useState } from "react";
 import React from "react";
-import radiologydata from "../../public/data/radiology.json";
+import radiologydata from "../public/data/radiology.json";
 
 const Radiology: NextPage = () => {
 
