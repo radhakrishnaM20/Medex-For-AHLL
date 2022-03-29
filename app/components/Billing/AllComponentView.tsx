@@ -124,7 +124,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     patientId: apiData?.patientId,
     itemList: tableItemData,
 
-    orderTotalPrice: apiData?.orderTotalPrice,
+    orderTotalPrice: itemPrice?itemPrice:apiData?.orderTotalPrice,
     orderDate: apiData?.orderDate,
     discountAmount: apiData?.discountAmount,
     couponDetails: "0",

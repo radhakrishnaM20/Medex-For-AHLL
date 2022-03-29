@@ -57,7 +57,7 @@ const Openorders: NextPage = () => {
       //alert(JSON.stringify(billingObject));
       const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
       alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
-        Router.push( "../billing/AllComponentViewPage?orderId="+visitdetails.data.ahllVisitId);
+        Router.push( "../billing/AllComponentViewPage?visitId="+visitdetails.data.ahllVisitId);
       };
     return (
         <>
