@@ -14,6 +14,10 @@ const BillingDetails = ({
   cancelReason,
   setPaymentMode,
   reOpenStatus,
+  setPlanName,
+  setPlanType,
+  setDoctor,
+  setRefferedBy,
 }: any) => {
   const BillStatus = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
@@ -104,8 +108,6 @@ const BillingDetails = ({
                 </div>
               </div>
 
-             
-
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="Bill status"
@@ -150,7 +152,7 @@ const BillingDetails = ({
                 <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
                   <select
                     onChange={(e) => {
-                      setPaymentMode(e.target.value);
+                      setPlanName(e.target.value);
                     }}
                     disabled={disablePost}
                     id="payment"
@@ -159,6 +161,7 @@ const BillingDetails = ({
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
                     <option>Plan Name</option>
+                    <option>Plan Name2</option>
                   </select>
                 </div>
               </div>
@@ -194,7 +197,7 @@ const BillingDetails = ({
                 <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
                   <select
                     onChange={(e) => {
-                      setPaymentMode(e.target.value);
+                      setRefferedBy(e.target.value);
                     }}
                     disabled={disablePost}
                     id="payment"
@@ -217,7 +220,7 @@ const BillingDetails = ({
                 <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
                   <select
                     onChange={(e) => {
-                      setPaymentMode(e.target.value);
+                      setPlanType(e.target.value);
                     }}
                     disabled={disablePost}
                     id="payment"
@@ -242,7 +245,7 @@ const BillingDetails = ({
                 <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
                   <select
                     onChange={(e) => {
-                      setPaymentMode(e.target.value);
+                      setDoctor(e.target.value);
                     }}
                     disabled={disablePost}
                     id="payment"
