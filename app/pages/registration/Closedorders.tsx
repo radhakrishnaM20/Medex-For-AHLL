@@ -76,28 +76,28 @@ const ClosedOrders: NextPage = () => {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {Orderslist.map((item: any, idx: any) => (
+                                        {Orderslist.map((ClosedOrdersData: any, idx: any) => (
                                             <tr key={idx}>
-                                                {item?.status === "open" ?
+                                                {ClosedOrdersData?.status === "open" ?
                                                     (closedorders++,
                                                         <>
                                                             <td className="px-6 py-4 text-sm font-medium text-gray-900">
                                                                 {idx + 1}
                                                             </td>
                                                             <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                                {item?.visitId}
+                                                                {ClosedOrdersData?.visitId}
                                                             </td>
                                                             <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                                {item?.orderId}
+                                                                {ClosedOrdersData?.orderId}
                                                             </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                                {moment(new Date(item?.orderDate * 1000)).utc(true).format("YYYY-MM-DD hh:mm:ss")}
+                                                                {moment(new Date(ClosedOrdersData?.orderDate * 1000)).utc(true).format("YYYY-MM-DD hh:mm:ss")}
                                                             </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                                {item?.itemList?.[0].serviceType?.serviceTypeName}
+                                                                {ClosedOrdersData?.itemList?.[0].serviceType?.serviceTypeName}
                                                             </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                                {item?.orderTotalPrice}
+                                                                {ClosedOrdersData?.orderTotalPrice}
                                                             </td>
                                                             <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                                {item?.status}
+                                                                {ClosedOrdersData?.status}
                                                             </td>
                                                         </>
                                                     ) : (

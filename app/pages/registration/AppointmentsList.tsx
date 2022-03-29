@@ -75,28 +75,28 @@ const AppointmentsList: NextPage = () => {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {AppntList.map((item: any, idx: any) => (
+                                        {AppntList.map((Appdata: any, idx: any) => (
                                             <tr key={idx}>
                                                 <td className="px-6 py-4 text-sm font-medium text-gray-900">
                                                     {idx + 1}
                                                 </td>
                                                 <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                    {item?.bookingType}
+                                                    {Appdata?.bookingType}
                                                 </td>
                                                 <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                     {moment(new Date(item?.scheduleAt * 1000)).utc(true).format("YYYY-MM-DD hh:mm:ss")}                                                    
+                                                     {moment(new Date(Appdata?.scheduleAt * 1000)).utc(true).format("YYYY-MM-DD hh:mm:ss")}                                                    
                                                 </td>
                                                 <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                     {item?.appointmentId}
+                                                     {Appdata?.appointmentId}
                                                 </td>
                                                 <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                    {item?.requestedSpeciality}
+                                                    {Appdata?.requestedSpeciality}
                                                 </td>
                                                 <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                    {item?.status}
+                                                    {Appdata?.status}
                                                 </td>
                                                 <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                    {item?.declineInfo?.reason}
+                                                    {Appdata?.declineInfo?.reason}
                                                 </td>
                                             </tr>
                                         ))}

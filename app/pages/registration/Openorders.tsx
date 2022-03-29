@@ -120,27 +120,27 @@ const Openorders: NextPage = () => {
                                     </thead>
                                     <tbody>
 
-                                        {Orderslist.map((item: any, idx: any) => (
+                                        {Orderslist.map((OpenOrdersData: any, idx: any) => (
                                             <tr key={idx}>
-                                                {item?.status === "open" ?
+                                                {OpenOrdersData?.status === "open" ?
                                                     (openorders++,
                                                         <>
                                                             <td className="px-6 py-4 text-sm font-medium text-gray-900">
                                                                 {idx + 1}
                                                             </td>
                                                             <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                                {item?.visitId}
+                                                                {OpenOrdersData?.visitId}
                                                             </td>
                                                             <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                                {item?.orderId}
+                                                                {OpenOrdersData?.orderId}
                                                             </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                                {moment(new Date(item?.orderDate * 1000)).utc(true).format("YYYY-MM-DD hh:mm:ss")}
+                                                                {moment(new Date(OpenOrdersData?.orderDate * 1000)).utc(true).format("YYYY-MM-DD hh:mm:ss")}
                                                             </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                                {item?.itemList?.[0].serviceType?.serviceTypeName}
+                                                                {OpenOrdersData?.itemList?.[0].serviceType?.serviceTypeName}
                                                             </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                                {item?.orderTotalPrice}
+                                                                {OpenOrdersData?.orderTotalPrice}
                                                             </td><td className="px-6 py-4 text-sm font-medium text-cyan-500">
-                                                                <button className="mr-2 text-indigo-600 " onClick={(e) => showVisitDetails(item?.orderId)} >
+                                                                <button className="mr-2 text-indigo-600 " onClick={(e) => showVisitDetails(OpenOrdersData?.orderId)} >
                                                                     View
                                                                 </button>
                                                             </td>
