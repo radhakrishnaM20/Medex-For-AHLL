@@ -1,10 +1,9 @@
 import React from "react";
-import axios from "axios";
-import Link from "next/link";
-// import { env } from "process";
 import Router from "next/router";
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Pagination from "./Pagination";
+import AHLLBilling from "../../services/ahllbilling.service";
+
 function CancelledBill() {
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -13,21 +12,22 @@ function CancelledBill() {
   const getData = async () => {
     try {
       setLoading(true);
-      const GettingAxios = await axios
-        .get(
-          "https://payments.play.medeintegra.dev/orders/ahll/getOrdersByStatus?status=cancelled"
-        )
-        .then((response) => {
+      const GettingAxios = await AHLLBilling.getOrderByStatus("cancelled").then(
+        (response) => {
           const responseData = JSON.parse(JSON.stringify(response.data));
           console.log(responseData);
           console.log(responseData.ahllOrder);
-          // const ahllOrdersData = responseData.data.ahllOrder;
           setGettingData(responseData.ahllOrder);
-        });
+        }
+      );
       setLoading(false);
     } catch (error: any) {
       console.log(error.message);
     }
+  };
+  const paginationOrder = (e: any) => {
+    let val = e.target.value;
+    setPostPerPage(val);
   };
   const mapOrderDate = (orderDate: any) => {
     console.log(`orderDate:${orderDate}`);
@@ -56,28 +56,14 @@ function CancelledBill() {
 
   return (
     <>
-      {/* <ul>
-               {gettingData.map((contest,idx)=>{
-                   return(
-                       <div>
-                   {contest?.visitId}
-                   </div>
-                   )
-               })}
-            </ul> */}
       {loading && <p className="mt-4  bold h-8">Loading</p>}
-      {/* <div className="card  mt-4 p-4">
-        <p className="">
-          Status is{" "}
-          <span className="text-rose-700 font-semibold">
-            {gettingData[0]?.status}
-          </span>
-        </p>
-      </div> */}
+
       <div className="flex flex-col min-w-full mt-4">
         <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
-          <h3 className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><b>Cancelled Bill List</b></h3>
+            <h3 className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <b>Cancelled Bill List</b>
+            </h3>
             <div className="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
@@ -120,17 +106,12 @@ function CancelledBill() {
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
                       OrderPrice
-                    </th>                   
+                    </th>
                     <th
                       colSpan={2}
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
                       Actions
-                      {/* <Link href="../billing/AllComponentViewPage">
-                        <a className="inline-flex justify-center py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                          Add Item{" "}
-                        </a>
-                      </Link> */}
                     </th>
                   </tr>
                 </thead>
@@ -156,7 +137,7 @@ function CancelledBill() {
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.orderPrice}
-                          </td>                         
+                          </td>
                           <td
                             onClick={() => {
                               Router.push({
@@ -198,11 +179,27 @@ function CancelledBill() {
           </div>
         </div>
       </div>
-      <Pagination
-        postPerPage={postPerPage}
-        totalPosts={gettingData.length}
-        paginate={paginate}
-      />
+      <div className="flex justify-center ">
+        <Pagination
+          postPerPage={postPerPage}
+          totalPosts={gettingData.length}
+          paginate={paginate}
+        />
+        {gettingData.length >= 15 ? (
+          <select
+            onChange={(e) => {
+              paginationOrder(e);
+            }}
+            className="mt-2 block z-10 dropdown-toggle  cursor-pointer bg-indigo-50 ml-8 justify-end  m-2  relative  items-center px-4  border text-sm font-medium pl-3 pr-10 py-2  bor  der-gray-300 focus:outline-none  sm:text-sm rounded-md"
+          >
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+          </select>
+        ) : (
+          ""
+        )}
+      </div>
     </>
   );
 }
