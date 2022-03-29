@@ -820,6 +820,7 @@ export default function OpRegistration({ color }: any) {
                             }
                           }}
                           value={Pincode}
+                          //defaultValue={Pincode}
                           {...register("pincode", {
                             required: "Enter Pincode",
                           })}
