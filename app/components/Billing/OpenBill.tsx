@@ -20,8 +20,8 @@ function OpenBill() {
       const GettingAxios = await AHLLBilling.getOrderByStatus("open").then(
         (response) => {
           const responseData = JSON.parse(JSON.stringify(response.data));
-          // console.log(responseData, "Response Data in OpenBill");
-          // console.log(responseData.ahllOrder, "Ahllorder data in OpenBill");
+          console.log(responseData, "Response Data in OpenBill");
+          console.log(responseData.ahllOrder, "Ahllorder data in OpenBill");
           // const ahllOrdersData = responseData.data.ahllOrder;
           setGettingData(responseData.ahllOrder);
         }
@@ -37,6 +37,9 @@ function OpenBill() {
     let val = e.target.value;
     setPostPerPage(val);
   };
+
+
+
   // let orderDateFromApi = null;
   // console.log(gettingData, "gettingData");
 
@@ -59,12 +62,15 @@ function OpenBill() {
   };
   useEffect(() => {
     getData();
+    
   }, [setGettingData]);
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;
   let currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
   // console.log(currentPost, "currentpost");
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
+
+ 
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
@@ -131,7 +137,7 @@ function OpenBill() {
                     >
                       <Link href="../billing/AllComponentViewPage">
                         <a className="inline-flex justify-center py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                          Add Item
+                          Create Order
                         </a>
                       </Link>
                     </th>

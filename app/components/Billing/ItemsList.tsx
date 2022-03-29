@@ -14,7 +14,6 @@ const ItemsList = ({
   const [editModal, setEditModal] = useState(false);
 
 
-
   const editmodal = async () => {
     setEditModal(true);
   };
@@ -226,7 +225,7 @@ const ItemsList = ({
                         </tr>
                       );
                     })
-                    : null}
+                    : <p>No data Found</p>}
                 </tbody>
               </table>
             </div>

@@ -53,6 +53,12 @@ class AHLLBilling {
       url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrderByStatus}?status=${orderStatus}`,
     });
   }
+  getPDetailsByVisit(visitId:any){
+    return axios({
+      method:HTTP_METHODS.GET,
+      url:`${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getPDetailsByVisitId}?visitId=${visitId}`
+    })
+  }
 }
 
 const ahllbillingService = new AHLLBilling();

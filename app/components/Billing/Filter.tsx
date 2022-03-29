@@ -11,6 +11,7 @@ const Filter = ({ tableItemData, setTableItemData, setItemPrice, setQty, qty, se
     const [dropDownData, setDropDownData] = useState();
 
 
+    
     const OnServiceType = async (e: any) => {
         let val: any = e.target.value
         setDropDownData(val);
@@ -55,7 +56,7 @@ const Filter = ({ tableItemData, setTableItemData, setItemPrice, setQty, qty, se
 
         let compareId: any; let indx = 0;
         let itemStatus: boolean = false;
-        tableItemData.map((res: any, idx: any) => {
+        tableItemData? tableItemData.map((res: any, idx: any) => {
             compareId = res?.itemDetails?.itemDetailsId;
             console.log(`comparedId:${compareId} and itemsId:${items?.itemDetails?.itemDetailsId}`);
             if (res?.itemDetails?.itemDetailsId === items?.itemDetails?.itemDetailsId) {
@@ -66,7 +67,7 @@ const Filter = ({ tableItemData, setTableItemData, setItemPrice, setQty, qty, se
                     console.log(`tableItemData length:${tableItemData.length}`);
                 }
             }
-        });
+        }):null;
 
         if (!itemStatus) {
             let newItem = {
@@ -92,9 +93,9 @@ const Filter = ({ tableItemData, setTableItemData, setItemPrice, setQty, qty, se
             };
 
             console.log(`new item:${newItem}`);
+           
             tableItemData.push(newItem);
         }
-
 
         setItemPrice(
             tableItemData.reduce(function (accumulator: any, item: any) {
