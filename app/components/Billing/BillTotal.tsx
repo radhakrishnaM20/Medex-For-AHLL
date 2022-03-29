@@ -28,7 +28,7 @@ const BillTotal = ({
             </div>
           </div>
         </div>
-        <div className="flex justify-end">
+        {/* <div className="flex justify-end">
           <div className="grid grid-cols-12 gap-6">
             <div className="col-span-3 sm:col-span-6 lg:col-span-4"></div>
             <div className="col-span-3 sm:col-span-6 lg:col-span-8">
@@ -74,7 +74,7 @@ const BillTotal = ({
               </form>
             </div>
           </div>
-        </div>
+        </div> */}
       </div>
     </Fragment>
   );

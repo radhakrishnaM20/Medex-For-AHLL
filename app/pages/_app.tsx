@@ -12,6 +12,8 @@ import axios from 'axios';
 import { store } from '../redux/store'
 import { Provider } from 'react-redux'
 import configService from "../config";
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 
 // @ts-ignore
@@ -51,6 +53,7 @@ function MyApp({ Component, pageProps }: AppProps) {
           <Component {...pageProps} />
         </MedeXAppShell>
       </Auth0Provider>
+      <ToastContainer />
     </Provider>
   );
 }

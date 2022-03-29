@@ -1,0 +1,51 @@
+{
+
+    "DoctorsInfo":
+
+                    [
+
+                                    {
+                                        "id": 1,
+                                        "Doctorname": "Dr.Ramesh (MBBS)",
+                                        "Specialization": "General Physician",
+                                        "Consultationfee": 500
+                                    },
+
+                                    {
+
+                                        "id": 2,
+                                        "Doctorname": "Dr.Karthik Reddy (MBBS)",
+                                        "Specialization": "Orthopedic",
+                                        "Consultationfee": 1500
+
+                                    },
+
+                                    {
+
+                                        "id": 3,
+                                        "Doctorname": "Dr.Ajay Jain (MBBS)",
+                                        "Specialization": "General Physician",
+                                        "Consultationfee": 1000
+
+                                    },
+
+                                    {
+                                        "id": 4,
+                                        "Doctorname": "Dr.Radha Kumari (MBBS)",
+                                        "Specialization": "Gynecology",
+                                        "Consultationfee": 1800
+
+                                    },
+
+                                    {
+
+                                        "id": 5,
+                                        "Doctorname": "Dr.Rakesh Kumari (MBBS)",
+                                        "Specialization": "Gynecology",
+                                        "Consultationfee": 800
+
+                                    }
+
+                    ]
+
+    }         

@@ -14,6 +14,14 @@ const BillingDetails = ({
   cancelReason,
   setPaymentMode,
   reOpenStatus,
+  setPlanId,
+  setPlanType,
+  setRefferdId,
+  setRefferdName,
+  setRefferdDocorId,
+  setRefferdDocor,
+  setPlanName,
+  setPlanNameId,
 }: any) => {
   const BillStatus = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
@@ -46,6 +54,30 @@ const BillingDetails = ({
   const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
 
   // console.log(ApiData.status, "api status from cancelled ");
+  const getPlanNameId = (e: any) => {
+    let planName = e.target.options[e.target.options.selectedIndex].text;
+    let planNameId = e.target.value;
+    setPlanType(planName);
+    setPlanId(planNameId);
+  };
+  const getPlanTypneId = (e: any) => {
+    let planType = e.target.options[e.target.options.selectedIndex].text;
+    let planId = e.target.value;
+    setPlanType(planType);
+    setPlanId(planId);
+  };
+  const getRefferdIdName = (e: any) => {
+    let refferedName = e.target.options[e.target.options.selectedIndex].text;
+    let refferedId = e.target.value;
+    setRefferdName(refferedName);
+    setRefferdId(refferedId);
+  };
+  const getDoctorIdName = (e: any) => {
+    let Docotr = e.target.options[e.target.options.selectedIndex].text;
+    let DoctorId = e.target.value;
+    setRefferdDocor(Docotr);
+    setRefferdDocorId(DoctorId);
+  };
   return (
     <div>
       <div className="flex">
@@ -104,8 +136,6 @@ const BillingDetails = ({
                 </div>
               </div>
 
-             
-
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="Bill status"
@@ -150,7 +180,7 @@ const BillingDetails = ({
                 <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
                   <select
                     onChange={(e) => {
-                      setPaymentMode(e.target.value);
+                      getPlanNameId(e);
                     }}
                     disabled={disablePost}
                     id="payment"
@@ -158,7 +188,8 @@ const BillingDetails = ({
                     autoComplete="payment-status"
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
-                    <option>Plan Name</option>
+                    <option value={1}>Plan Name</option>
+                    <option value={2}>Plan Name2</option>
                   </select>
                 </div>
               </div>
@@ -194,7 +225,7 @@ const BillingDetails = ({
                 <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
                   <select
                     onChange={(e) => {
-                      setPaymentMode(e.target.value);
+                      getRefferdIdName(e);
                     }}
                     disabled={disablePost}
                     id="payment"
@@ -202,8 +233,8 @@ const BillingDetails = ({
                     autoComplete="payment-status"
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
-                    <option>Self</option>
-                    <option>Doctor</option>
+                    <option value={1}>Self</option>
+                    <option value={2}>Doctor</option>
                   </select>
                 </div>
               </div>
@@ -217,7 +248,7 @@ const BillingDetails = ({
                 <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
                   <select
                     onChange={(e) => {
-                      setPaymentMode(e.target.value);
+                      getPlanTypneId(e);
                     }}
                     disabled={disablePost}
                     id="payment"
@@ -242,7 +273,7 @@ const BillingDetails = ({
                 <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
                   <select
                     onChange={(e) => {
-                      setPaymentMode(e.target.value);
+                      getDoctorIdName(e);
                     }}
                     disabled={disablePost}
                     id="payment"
@@ -250,9 +281,9 @@ const BillingDetails = ({
                     autoComplete="payment-status"
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
-                    <option>Doctor 1x</option>
-                    <option>Plan Name</option>
-                    <option>Plan Name</option>
+                    <option value={1}>Doctor 1x</option>
+                    <option value={2}>Plan Name</option>
+                    <option value={3}>Plan Name</option>
                   </select>
                 </div>
               </div>
