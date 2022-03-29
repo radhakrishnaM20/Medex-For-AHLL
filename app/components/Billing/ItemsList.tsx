@@ -14,7 +14,6 @@ const ItemsList = ({
   const [editModal, setEditModal] = useState(false);
 
 
-
   const editmodal = async () => {
     setEditModal(true);
   };

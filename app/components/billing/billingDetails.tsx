@@ -15,7 +15,7 @@ const BillingDetails = ({
   setPaymentMode,
   reOpenStatus,
 }: any) => {
-  const BillStatus = ApiData.status;
+  const BillStatus = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
   const [status, setStatus] = useState(BillStatus);
   // console.log(BillStatus, "bill status from api");
@@ -103,6 +103,9 @@ const BillingDetails = ({
                   </select>
                 </div>
               </div>
+
+             
+
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="Bill status"
@@ -136,6 +139,29 @@ const BillingDetails = ({
                   </select>
                 </div>
               </div>
+
+              <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+                <label
+                  htmlFor="payment status"
+                  className="text-sm text-right font-small text-gray-700 sm:mt-px "
+                >
+                  Plan Name:
+                </label>
+                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                  <select
+                    onChange={(e) => {
+                      setPaymentMode(e.target.value);
+                    }}
+                    disabled={disablePost}
+                    id="payment"
+                    name="payment"
+                    autoComplete="payment-status"
+                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  >
+                    <option>Plan Name</option>
+                  </select>
+                </div>
+              </div>
             </div>
 
             <div className="inline">
@@ -156,6 +182,78 @@ const BillingDetails = ({
                     type="date"
                     className="max-w-sm focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   />
+                </div>
+              </div>
+              <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+                <label
+                  htmlFor="payment status"
+                  className="text-sm text-right font-small text-gray-700 sm:mt-px "
+                >
+                  Referred By:
+                </label>
+                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                  <select
+                    onChange={(e) => {
+                      setPaymentMode(e.target.value);
+                    }}
+                    disabled={disablePost}
+                    id="payment"
+                    name="payment"
+                    autoComplete="payment-status"
+                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  >
+                    <option>Self</option>
+                    <option>Doctor</option>
+                  </select>
+                </div>
+              </div>
+              <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+                <label
+                  htmlFor="payment status"
+                  className="text-sm text-right font-small text-gray-700 sm:mt-px "
+                >
+                  Plan Type:
+                </label>
+                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                  <select
+                    onChange={(e) => {
+                      setPaymentMode(e.target.value);
+                    }}
+                    disabled={disablePost}
+                    id="payment"
+                    name="payment"
+                    autoComplete="payment-status"
+                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  >
+                    <option>Cash</option>
+                    <option>Credit</option>
+                    <option>Partial</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+                <label
+                  htmlFor="payment status"
+                  className="text-sm text-right font-small text-gray-700 sm:mt-px "
+                >
+                  Doctor :
+                </label>
+                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                  <select
+                    onChange={(e) => {
+                      setPaymentMode(e.target.value);
+                    }}
+                    disabled={disablePost}
+                    id="payment"
+                    name="payment"
+                    autoComplete="payment-status"
+                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  >
+                    <option>Doctor 1x</option>
+                    <option>Plan Name</option>
+                    <option>Plan Name</option>
+                  </select>
                 </div>
               </div>
 
