@@ -11,7 +11,7 @@ function ItemListMaster() {
   const getData = async () => {
     try {
       const GettingAxios = await conetnt.getItemsData()
-      //console.log(GettingAxios.data.ahllItems);
+      console.log(GettingAxios.data.ahllItems ,"Item Master Data");
       setItemData(GettingAxios.data.ahllItems);
         
     } catch (error: any) {

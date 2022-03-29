@@ -13,15 +13,25 @@ const BillingDetails = ({
   setGetStatus,
   cancelReason,
   setPaymentMode,
+  reOpenStatus,
+  setPlanId,
+  setPlanType,
+  setRefferdId,
+  setRefferdName,
+  setRefferdDocorId,
+  setRefferdDocor,
+  refferdName,
+  setPlanName,
+  setPlanNameId,
 }: any) => {
-  const BillStatus = ApiData.status;
+  const BillStatus = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
   const [status, setStatus] = useState(BillStatus);
-  console.log(BillStatus, "bill status from api");
-  console.log(status, "bill status after change");
+  // console.log(BillStatus, "bill status from api");
+  // console.log(status, "bill status after change");
   // console.log(cancelReason, "reason for cancel");
   // console.log(reOpenReason, "reason for reOpen");
-  console.log();
+  // console.log(reOpenStatus, "reOpenStatus");
   let ts = ApiData?.orderDate;
 
   let ts_ms = ts * 1000;
@@ -38,61 +48,37 @@ const BillingDetails = ({
 
   const current = new Date();
 
-  console.log(ApiData.status, "status in all components");
+  // console.log(ApiData.status, "status in all components");
 
   let currentDate1 = ("0" + current.getDate()).slice(-2);
   let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
   const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
 
-  // today = mm + "/" + dd + "/" + yyyy;
-  // const passOrderData = { BillStatus };
-  // const schema = {
-  //   patientId: "1c7a83ad-e032-42c2-8231-bd3c611f5fd8",
-  //   itemList: [
-  //     {
-  //       itemType: "Registration",
-  //       itemTotalPrice: "1000",
-  //       isPaymentRequired: "true",
-  //       isRemoved: "false",
-  //       itemDetails: [
-  //         {
-  //           itemId: "1",
-  //           itemName: "Lethargy",
-  //           visitId: "",
-  //           itemQty: "0",
-  //           itemPrice: "1000",
-  //           others: "",
-  //         },
-  //       ],
-  //     },
-  //   ],
-  //   orderPrice: ApiData.orderPrice,
-  //   orderDate: ApiData.orderDate,
-  //   discountAmount: ApiData.discountAmount,
-  //   couponDetails: "0",
-  //   patientDetails: {
-  //     patientName: ApiData?.patientDetails?.patientName,
-  //     mobileNo: ApiData?.patientDetails?.mobileNo,
-  //     emailId: ApiData?.patientDetails?.emailId,
-  //     address: ApiData?.patientDetails?.address,
-  //   },
-
-  //   status: status,
-  //   orderId: ApiData.orderId,
-  //   paymentMode: "",
-  //   cancelReason: cancelReason,
-  //   reopenReason: reOpenReason,
-  //   finalizedDate: "",
-  //   paymentstatus: "",
-  // };
-  // const updateHandler = () => {
-  //   axios
-  //     .post(`https://payments.play.medeintegra.dev/orders/ahll/orders`, schema)
-  //     .then((res) => {
-  //       console.log(res, "Response from post");
-  //     });
-  // };
-  console.log(ApiData.status, "api status from cancelled ");
+  // console.log(ApiData.status, "api status from cancelled ");
+  const getPlanNameId = (e: any) => {
+    let planName = e.target.options[e.target.options.selectedIndex].text;
+    let planNameId = e.target.value;
+    setPlanName(planName);
+    setPlanNameId(planNameId);
+  };
+  const getPlanTypneId = (e: any) => {
+    let planType = e.target.options[e.target.options.selectedIndex].text;
+    let planId = e.target.value;
+    setPlanType(planType);
+    setPlanId(planId);
+  };
+  const getRefferdIdName = (e: any) => {
+    let refferedName = e.target.options[e.target.options.selectedIndex].text;
+    let refferedId = e.target.value;
+    setRefferdName(refferedName);
+    setRefferdId(refferedId);
+  };
+  const getDoctorIdName = (e: any) => {
+    let Docotr = e.target.options[e.target.options.selectedIndex].text;
+    let DoctorId = e.target.value;
+    setRefferdDocor(Docotr);
+    setRefferdDocorId(DoctorId);
+  };
   return (
     <div>
       <div className="flex">
@@ -103,7 +89,7 @@ const BillingDetails = ({
           >
             bill detalis
           </label>
-          <div className="flex inline">
+          <div className="flex ">
             <div className=" inline-block">
               <div className="sm:grid sm:grid-cols-1  sm:items-start  sm:pt-4">
                 <p className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2">
@@ -144,11 +130,13 @@ const BillingDetails = ({
                     autoComplete="payment-status"
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
+                    <option hidden>{ApiData?.paymentMode}</option>
                     <option>unpaid</option>
                     <option>paid</option>
                   </select>
                 </div>
               </div>
+
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="Bill status"
@@ -182,6 +170,30 @@ const BillingDetails = ({
                   </select>
                 </div>
               </div>
+
+              <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+                <label
+                  htmlFor="payment status"
+                  className="text-sm text-right font-small text-gray-700 sm:mt-px "
+                >
+                  Plan Name:
+                </label>
+                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                  <select
+                    onChange={(e) => {
+                      getPlanNameId(e);
+                    }}
+                    disabled={disablePost}
+                    id="payment"
+                    name="payment"
+                    autoComplete="payment-status"
+                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  >
+                    <option value={1}>Plan Name</option>
+                    <option value={2}>Plan Name2</option>
+                  </select>
+                </div>
+              </div>
             </div>
 
             <div className="inline">
@@ -197,13 +209,88 @@ const BillingDetails = ({
                 <div className=" sm:mt-0 sm:col-span-1 mr-2 sm:pr-2">
                   <input
                     id="dateRequired"
-                    value={currentDate}
+                    defaultValue={currentDate}
                     disabled={disablePost}
                     type="date"
                     className="max-w-sm focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   />
                 </div>
               </div>
+              <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+                <label
+                  htmlFor="payment status"
+                  className="text-sm text-right font-small text-gray-700 sm:mt-px "
+                >
+                  Referred By:
+                </label>
+                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                  <select
+                    onChange={(e) => {
+                      getRefferdIdName(e);
+                    }}
+                    disabled={disablePost}
+                    id="payment"
+                    name="payment"
+                    autoComplete="payment-status"
+                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  >
+                    <option value={1}>Self</option>
+                    <option value={2}>Doctor</option>
+                  </select>
+                </div>
+              </div>
+              <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+                <label
+                  htmlFor="payment status"
+                  className="text-sm text-right font-small text-gray-700 sm:mt-px "
+                >
+                  Plan Type:
+                </label>
+                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                  <select
+                    onChange={(e) => {
+                      getPlanTypneId(e);
+                    }}
+                    disabled={disablePost}
+                    id="payment"
+                    name="payment"
+                    autoComplete="payment-status"
+                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  >
+                    <option>Cash</option>
+                    <option>Credit</option>
+                    <option>Partial</option>
+                  </select>
+                </div>
+              </div>
+              {refferdName === "Doctor" ? (
+                <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+                  <label
+                    htmlFor="payment status"
+                    className="text-sm text-right font-small text-gray-700 sm:mt-px "
+                  >
+                    Doctor :
+                  </label>
+                  <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                    <select
+                      onChange={(e) => {
+                        getDoctorIdName(e);
+                      }}
+                      disabled={disablePost}
+                      id="payment"
+                      name="payment"
+                      autoComplete="payment-status"
+                      className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                    >
+                      <option value={1}>Doctor </option>
+                      <option value={2}>Plan Name</option>
+                      <option value={3}>Plan Name</option>
+                    </select>
+                  </div>
+                </div>
+              ) : (
+                ""
+              )}
 
               {status === "cancelled" ? (
                 <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
@@ -227,25 +314,28 @@ const BillingDetails = ({
               ) : (
                 ""
               )}
-
-              <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
-                <label
-                  htmlFor="country"
-                  className="block text-sm text-right font-small text-gray-700 sm:mt-px sm:pt-2"
-                >
-                  Reopen Reason :
-                </label>
-                <div className=" sm:mt-0 sm:col-span-1 sm:pr-5">
-                  <input
-                    onChange={(e) => setReOpenReason(e.target.value)}
-                    disabled={disablePost}
-                    type="text"
-                    id="country"
-                    name=""
-                    className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  ></input>
+              {reOpenStatus == true ? (
+                ""
+              ) : (
+                <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+                  <label
+                    htmlFor="country"
+                    className="block text-sm text-right font-small text-gray-700 sm:mt-px sm:pt-2"
+                  >
+                    Reopen Reason :
+                  </label>
+                  <div className=" sm:mt-0 sm:col-span-1 sm:pr-5">
+                    <input
+                      onChange={(e) => setReOpenReason(e.target.value)}
+                      disabled={disablePost}
+                      type="text"
+                      id="country"
+                      name=""
+                      className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                    ></input>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
           {/* <button
