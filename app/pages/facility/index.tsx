@@ -22,7 +22,7 @@ function classNames(...classes: any) {
 export default function TabsHome(data: any) {
     // console.log(data)
     const [index, setIndex] = useState(0)
-
+    const [isFacilityUpdated, setIsFacilityUpdated] = useState<any>(true);
     const [facilityDetails, setFacilityDetails] = useState<any>(null)
 
     const loggedInUser: any = useAppSelector(state => state.loggedInUserInfo)
@@ -32,17 +32,19 @@ export default function TabsHome(data: any) {
     useEffect(() => {
         (async () => {
             try {
-                if (!loggedInUser?.decodedTokenInfo?.facility.facilityId)
+                if (!loggedInUser?.decodedTokenInfo?.facility.facilityId || !isFacilityUpdated)
                     return
-                console.log("facilityId:", loggedInUser?.decodedTokenInfo?.facility.facilityId)
+                // console.log("facilityId:", loggedInUser?.decodedTokenInfo?.facility.facilityId)
                 const res = await iamService.getFacilityDetails(loggedInUser?.decodedTokenInfo?.facility?.facilityId)
                 setFacilityDetails(res.data.facility)
+                setIsFacilityUpdated(false)
+
                 console.log("Facility Details:", res.data)
             } catch (e) {
                 console.error(e);
             }
         })();
-    }, [loggedInUser?.decodedTokenInfo?.facility.facilityId]);
+    }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, isFacilityUpdated]);
 
     const handler = (id: any) => {
         setIndex(id)
@@ -50,7 +52,7 @@ export default function TabsHome(data: any) {
 
     return (
         <div className="mb-3">
-            <div className="sticky top-0 z-40 bg-gray-50">
+            <div className="sticky top-0 z-1 bg-gray-50">
                 <div className="text-2xl m-4">
                     Facility Information:
                 </div>
@@ -94,7 +96,7 @@ export default function TabsHome(data: any) {
             </div>
             <div>
                 {
-                    index == 0 ? <ContactInfo {...facilityDetails} /> : null
+                    index == 0 ? <ContactInfo {...facilityDetails} setIsFacilityUpdated={setIsFacilityUpdated}/> : null
                 }
             </div>
             <div>
