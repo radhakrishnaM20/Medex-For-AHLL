@@ -207,6 +207,7 @@ export default function OpRegistration({ color }: any) {
 
     const SearchByLocation = async (loc: any, id: any) => {
       const value = loc;
+
       setInputValue(value);
       //alert(id);
       const locresult = await searchloc.searchlocName(loc);

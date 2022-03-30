@@ -13,16 +13,127 @@ import searchloc from "../../services/locationsearch.service";
 const data = {
   patregMasterData: {
     Titles: ["Baby", "Master", "Miss", "Mr", "Mrs", "Dr", "M/s"],
-    BloodGroups: ["A+ve","A-ve","B+ve","B-ve","AB+ve","AB-ve","O+ve","O-ve"],
+    BloodGroups: [
+      "A+ve",
+      "A-ve",
+      "B+ve",
+      "B-ve",
+      "AB+ve",
+      "AB-ve",
+      "O+ve",
+      "O-ve",
+    ],
     Gender: ["Male", "Female", "Transgender", "Others"],
-    Maritalstatus: ["Single","Married","Unmarried","Unknown","Divorced","Widowed","Annuled","Legally Separated","Living Together","Interlocutory","Separated"],
-    Religion: ["Agnostic","Atheist","Baha'i","Buddhist","Chinese Folk Religionist","Christian","Confucian","Ethnic Religionist","Hindu","Islam","Jain","Jewish","Muslim","Other","Parsi","Shintoist","Sikh","Spiritist","Unknown"],
-    Race: ["American Indian or Alaska Native","Asian","Black or African American","Native Hawaiian or Other Pacific Islander","Other Race","White"],
-    DocumentTypes: ["Aadhaar","Passport","Pancard","Driving License","Voter Id","Others"],
+    Maritalstatus: [
+      "Single",
+      "Married",
+      "Unmarried",
+      "Unknown",
+      "Divorced",
+      "Widowed",
+      "Annuled",
+      "Legally Separated",
+      "Living Together",
+      "Interlocutory",
+      "Separated",
+    ],
+    Religion: [
+      "Agnostic",
+      "Atheist",
+      "Baha'i",
+      "Buddhist",
+      "Chinese Folk Religionist",
+      "Christian",
+      "Confucian",
+      "Ethnic Religionist",
+      "Hindu",
+      "Islam",
+      "Jain",
+      "Jewish",
+      "Muslim",
+      "Other",
+      "Parsi",
+      "Shintoist",
+      "Sikh",
+      "Spiritist",
+      "Unknown",
+    ],
+    Race: [
+      "American Indian or Alaska Native",
+      "Asian",
+      "Black or African American",
+      "Native Hawaiian or Other Pacific Islander",
+      "Other Race",
+      "White",
+    ],
+    DocumentTypes: [
+      "Aadhaar",
+      "Passport",
+      "Pancard",
+      "Driving License",
+      "Voter Id",
+      "Others",
+    ],
     MembershipTypes: ["Apollo Mitr", "Privilege Card", "Others"],
-    PreferredLanguage: ["Afar","Abkhazian","Avestan","Afrikaans","Akan","Amharic","Aragonese","Arabic / العربية","Assamese","Avaric","Aymara","Azerbaijani","Bashkir","Belarusian / беларускі","Bulgarian / български","Bihari","Bislama","Bambara","Bengali","Tibetan","Breton","Bosnian","Catalan / català","Chechen","English"],
-    SourceOfAwareness: ["Ask Apollo App","Camp","Campaign","Corporate Client","Coupons","Credihealth","Digital (Google+website+FB)","Doctor Referral","FM/Radio","Family And Friends","Flyers/Broadsheet/Print Ad","GP Case","HCF","HCF-Doctor Driven","Hoarding/Banner/Signage","Just Dial","On-Site Camp","Pharmacy Cover","Practo","SMS/Email","Stays Near Center","VC Case","Walk-in","Word Of Mouth"],
-    PatientEmployerType: ["Corporate - PSU","Corporate - Private","Home-Maker","Not Applicable"],
+    PreferredLanguage: [
+      "Afar",
+      "Abkhazian",
+      "Avestan",
+      "Afrikaans",
+      "Akan",
+      "Amharic",
+      "Aragonese",
+      "Arabic / العربية",
+      "Assamese",
+      "Avaric",
+      "Aymara",
+      "Azerbaijani",
+      "Bashkir",
+      "Belarusian / беларускі",
+      "Bulgarian / български",
+      "Bihari",
+      "Bislama",
+      "Bambara",
+      "Bengali",
+      "Tibetan",
+      "Breton",
+      "Bosnian",
+      "Catalan / català",
+      "Chechen",
+      "English",
+    ],
+    SourceOfAwareness: [
+      "Ask Apollo App",
+      "Camp",
+      "Campaign",
+      "Corporate Client",
+      "Coupons",
+      "Credihealth",
+      "Digital (Google+website+FB)",
+      "Doctor Referral",
+      "FM/Radio",
+      "Family And Friends",
+      "Flyers/Broadsheet/Print Ad",
+      "GP Case",
+      "HCF",
+      "HCF-Doctor Driven",
+      "Hoarding/Banner/Signage",
+      "Just Dial",
+      "On-Site Camp",
+      "Pharmacy Cover",
+      "Practo",
+      "SMS/Email",
+      "Stays Near Center",
+      "VC Case",
+      "Walk-in",
+      "Word Of Mouth",
+    ],
+    PatientEmployerType: [
+      "Corporate - PSU",
+      "Corporate - Private",
+      "Home-Maker",
+      "Not Applicable",
+    ],
     Nationality: ["Indian", "Foreigner", "Others"],
   },
 };
@@ -222,7 +333,7 @@ export default function PatientNewvisit({ color }: any) {
     );
   };
   //End Locatoin Search
-  
+
   //Update Patient Information code
   const updatePatientinfo = async () => {
     let object = {
@@ -448,7 +559,7 @@ export default function PatientNewvisit({ color }: any) {
 
           <div className="mb-3 overflow-hidden divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px">
             <div className="relative group bg-white p-6">
-            <h1 className="text-lg font-medium text-gray-900 mb-3">
+              <h1 className="text-lg font-medium text-gray-900 mb-3">
                 Closed Orders
               </h1>
               {<ClosedOrders />}
@@ -458,7 +569,7 @@ export default function PatientNewvisit({ color }: any) {
               <h1 className="text-lg font-medium text-gray-900 mb-3">
                 Appointments
               </h1>
-              {<PatientAppointments />}             
+              {<PatientAppointments />}
             </div>
           </div>
         </div>
@@ -907,10 +1018,10 @@ export default function PatientNewvisit({ color }: any) {
                           </label>
                           <input
                             type="text"
-                            id="pincode"
-                            {...register("pincode", {
-                              required: "Enter Pincode",
-                            })}
+                            // id="pincode"
+                            // {...register("pincode", {
+                            //   required: "Enter Pincode",
+                            // })}
                             autoComplete="Pincode"
                             maxLength={6}
                             onKeyPress={(event) => {
@@ -925,9 +1036,7 @@ export default function PatientNewvisit({ color }: any) {
                               errors.pincode ? "is-invalid" : ""
                             }`}
                           />
-                          <div className="invalid-feedback text-red-500">
-                            {errors.pincode?.message}
-                          </div>
+                          
                         </div>
                       </div>
                       <div className="grid grid-cols-12 gap-6 mb-3">
@@ -941,10 +1050,10 @@ export default function PatientNewvisit({ color }: any) {
                           <input
                             type="text"
                             id="city"
-                            autoComplete="City"
-                            {...register("city", {
-                              required: "Select City",
-                            })}
+                            // autoComplete="City"
+                            // {...register("city", {
+                            //   required: "Select City",
+                            // })}
                             value={City}
                             onChange={(e) => SetCity(e.target.value)}
                             className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
@@ -952,9 +1061,7 @@ export default function PatientNewvisit({ color }: any) {
                             }`}
                           />
 
-                          <div className="invalid-feedback text-red-500">
-                            {errors.city?.message}
-                          </div>
+                          
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -966,10 +1073,10 @@ export default function PatientNewvisit({ color }: any) {
                           <input
                             type="text"
                             id="state"
-                            autoComplete="State"
-                            {...register("state", {
-                              required: "Select State",
-                            })}
+                            // autoComplete="State"
+                            // {...register("state", {
+                            //   required: "Select State",
+                            // })}
                             value={State}
                             onChange={(e) => SetState(e.target.value)}
                             className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
@@ -977,9 +1084,7 @@ export default function PatientNewvisit({ color }: any) {
                             }`}
                           />
 
-                          <div className="invalid-feedback text-red-500">
-                            {errors.state?.message}
-                          </div>
+                        
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -991,9 +1096,9 @@ export default function PatientNewvisit({ color }: any) {
                           <input
                             type="text"
                             id="country"
-                            {...register("country", {
-                              required: "Select Country",
-                            })}
+                            // {...register("country", {
+                            //   required: "Select Country",
+                            // })}
                             value={Country}
                             autoComplete="Country"
                             onChange={(e) => SetCountry(e.target.value)}
@@ -1002,9 +1107,7 @@ export default function PatientNewvisit({ color }: any) {
                             }`}
                           />
 
-                          <div className="invalid-feedback text-red-500">
-                            {errors.country?.message}
-                          </div>
+                         
                         </div>
                       </div>
                       <div className="grid grid-cols-12 gap-6 mb-3">
