@@ -124,8 +124,10 @@ function ChangePasswordDialogModalComponent({
                           autoComplete="email"
                           required
                           className="w-full px-2 py-2 placeholder-gray-500 focus:ring-indigo-500 focus:border-indigo-500 sm:max-w-xs border-indigo-300 rounded-md"
-                          style={{border:"1px solid indigo"}}
+                          style={{ background: '#e6e1e1'}}
                           placeholder="Enter your email"
+                          value={loggedInUser?.email}
+                          disabled={true}
                       />
                       <div className="mt-3 rounded-md shadow sm:mt-0 sm:ml-3 sm:flex-shrink-0">
                           <button

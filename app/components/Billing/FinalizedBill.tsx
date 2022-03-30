@@ -6,6 +6,7 @@ import Router from "next/router";
 import { Fragment, useEffect, useState } from "react";
 import Pagination from "./Pagination";
 import { number } from "yup";
+import AHLLBilling from "../../services/ahllbilling.service";
 
 function FinalizedBill() {
   const [loading, setLoading] = useState(true);
@@ -15,23 +16,41 @@ function FinalizedBill() {
   const getData = async () => {
     try {
       setLoading(true);
-      const GettingAxios = await axios
-        .get(
-          "https://payments.play.medeintegra.dev/orders/ahll/getOrdersByStatus?status=finalized"
-        )
-
-        .then((response) => {
+      const GettingAxios = await AHLLBilling.getOrderByStatus("finalized").then(
+        (response) => {
           const responseData = JSON.parse(JSON.stringify(response.data));
-          console.log(responseData);
-          console.log(responseData.ahllOrder);
+          // console.log(responseData, "res data in finalized");
+          console.log(responseData.ahllOrder, "data in finalized");
           // const ahllOrdersData = responseData.data.ahllOrder;
           setGettingData(responseData.ahllOrder);
-        });
+        }
+      );
       setLoading(false);
     } catch (error: any) {
       setLoading(false);
       console.log(error.message);
     }
+  };
+  const paginationOrder = (e: any) => {
+    let val = e.target.value;
+    setPostPerPage(val);
+  };
+  const mapOrderDate = (orderDate: any) => {
+    console.log(`orderDate:${orderDate}`);
+    let ts: any = orderDate;
+
+    let ts_ms = ts * 1000;
+
+    let date_ob = new Date(ts_ms);
+
+    let year = date_ob.getFullYear();
+
+    let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
+
+    let date = ("0" + date_ob.getDate()).slice(-2);
+
+    let dateg = year + "-" + month + "-" + date;
+    return dateg;
   };
   useEffect(() => {
     getData();
@@ -43,10 +62,14 @@ function FinalizedBill() {
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
   return (
     <>
-      {loading && <p className="mt-4  bold h-8">Loading</p>}
+      {loading && <p className="mt-4  bold h-8">Loading...</p>}
+
       <div className="flex flex-col min-w-full mt-4 overflow-x-hidden">
         <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
+            <h3 className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <b>Finalized Bill List</b>
+            </h3>
             <div className="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
@@ -73,32 +96,27 @@ function FinalizedBill() {
 
                     <th
                       scope="col"
+                      className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Patient Name
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Mobile NO
+                    </th>
+                    <th
+                      scope="col"
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
                       OrderPrice
                     </th>
                     <th
-                      scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      DiscountAmount
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      Status
-                    </th>
-
-                    <th
                       colSpan={2}
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
-                      <Link href="../billing/AllComponentViewPage">
-                        <a className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                          Add Item
-                        </a>
-                      </Link>
+                      Actions
                     </th>
                   </tr>
                 </thead>
@@ -114,17 +132,19 @@ function FinalizedBill() {
                             {contest?.orderId}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderDate}
+                            {mapOrderDate(contest?.orderDate)}
+                          </td>
+
+                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                            {contest?.patientDetails[0]?.patientName}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                            {contest?.patientDetails[0]?.mobileNo}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderPrice}
+                            {contest?.orderTotalPrice}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                            {contest?.discountAmount}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.status}
-                          </td>
+
                           <td
                             onClick={() => {
                               Router.push({
@@ -166,11 +186,27 @@ function FinalizedBill() {
           </div>
         </div>
       </div>
-      <Pagination
-        postPerPage={postPerPage}
-        totalPosts={gettingData.length}
-        paginate={paginate}
-      />
+      <div className="flex justify-center ">
+        <Pagination
+          postPerPage={postPerPage}
+          totalPosts={gettingData.length}
+          paginate={paginate}
+        />
+        {gettingData.length >= 15 ? (
+          <select
+            onChange={(e) => {
+              paginationOrder(e);
+            }}
+            className="mt-2 block z-10 dropdown-toggle cursor-pointer bg-indigo-50 ml-8 justify-end  m-2  relative  items-center px-4  border text-sm font-medium pl-3 pr-10 py-2  bor  der-gray-300 focus:outline-none  sm:text-sm rounded-md"
+          >
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+          </select>
+        ) : (
+          ""
+        )}
+      </div>
     </>
   );
 }

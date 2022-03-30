@@ -7,52 +7,63 @@ import React, { Fragment, useRef, useState } from "react";
 import data from "../../public/data/sample_patients.json";
 import iamService from "../../services/iam.service";
 import Advancedsearch from "./AdvancedSearch";
+import moment from "moment";
+import OpRegistration from "./OpRegistration";
 
 export default function SearchPatient() {
-
   const [open, setOpen] = useState(false);
   const cancelButtonRef = useRef(null);
   const [APIData, setAPIData] = useState(data);
   const [filteredResults, setFilteredResults] = useState([]);
-  
+  const [dataFound, setdataFound] = useState("");
+
   const searchItems = async (e: any) => {
+    
     e.preventDefault();
-    if (e.target.value !== "" && e.target.value.length > 2) {
-      // const searchResult = await iamService.searchUserByPhoneNumber("7337349648");  
-      const searchResult = await iamService.searchUserByPhoneNumber(e.target.value);
-      
+    setdataFound("Yes");
+    if (e.target.value !== "" && e.target.value.length >= 10) {
+     // alert("hi");
+      // const searchResult = await iamService.searchUserByPhoneNumber("7337349648");
+      const searchResult = await iamService.searchUserByPhoneNumber(
+        e.target.value
+      );
+
       const result = JSON.parse(JSON.stringify(searchResult.data.users));
       console.log(result);
+
       setFilteredResults(result);
-      
-    //  alert(localStorage.getItem("facilityId"));
+      if (result.length == 1) setdataFound("Yes");
+      if (result.length == 0) setdataFound("No");
+      //  alert(localStorage.getItem("facilityId"));
     } else {
       setFilteredResults([]);
-      
+     // setdataFound("No");
     }
+    // alert("dataFound"+dataFound)
+  };
+  // alert("here"+dataSearched)
+  const setPatientJSONData = async (pdetails: any, userid: any) => {
+    // alert(userid);
+    localStorage.removeItem("pdetails");
+    localStorage.removeItem("appuserid");
+    localStorage.setItem("pdetails", JSON.stringify(pdetails));
+    localStorage.setItem("appuserid", JSON.stringify(userid));
+    Router.push("/registration/PatientNewvisit");
   };
 
-  const setPatientJSONData=async (pdetails:any,userid:any) => {
-   // alert(userid);
-   localStorage.removeItem("pdetails");
-   localStorage.removeItem("appuserid");
-    localStorage.setItem('pdetails',JSON.stringify(pdetails));
-    localStorage.setItem('appuserid',JSON.stringify(userid));
-    Router.push("/registration/PatientNewvisit");
-  }
-  
   const addnewpatient = async () => {
     Router.push("/registration/OpRegistration");
   };
   return (
     <>
-      <div className="bg-gray-100 h-full">
-        <div className="mx-auto py-12 sm:px-6 lg:px-8 h-full">
+      <div className="bg-fa h-full">
+        <div className="mx-auto py-6 sm:px-6 lg:px-8 h-full">
           <div className="mx-auto h-full">
-          <h3>Search Patients</h3>
+            <h3 className="text-lg leading-6 font-medium text-gray-900 mb-3">
+              Search Patients
+            </h3>
             <div className="bg-white px-4 py-4 shadow rounded-lg mb-4">
               <div className="flex place-items-end">
-               
                 {/* <div className="w-full max-w-xs">
                   <label
                     htmlFor="currency"
@@ -98,6 +109,12 @@ export default function SearchPatient() {
                       id="search"
                       className="block w-full py-2 px-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                       placeholder="Enter Mobile Number"
+                      onKeyPress={(event) => {
+                        if (!/[0-9]/.test(event.key)) {
+                          event.preventDefault();
+                        }
+                      }}
+                      maxLength={12}
                     />
                   </div>
                 </div>
@@ -105,77 +122,169 @@ export default function SearchPatient() {
                 <button
                   type="button"
                   onClick={() => setOpen(true)}
-                  className="ml-4 flex-shrink-0 px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  className="ml-4 flex-shrink-0 px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-cyan-600 hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500"
                 >
                   Advanced Search
                 </button>
 
-                <button
+                {/* <button
                   onClick={addnewpatient}
                   type="submit"
-                  className="ml-4 flex-shrink-0 px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  className="ml-4 flex-shrink-0 px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-cyan-600 hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500"
                 >
                   Add New patient
-                </button>
+                </button> */}
               </div>
             </div>
 
-            {filteredResults?.length ? (
+            {
               <>
                 <ul
                   role="list"
-                  className="mt-3 grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-3 lg:grid-cols-4"
+                  className="mt-3 grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-5 lg:grid-cols-5"
                 >
-                  { 
-                  filteredResults.map((item: any,index) => {
-                    console.log(filteredResults[index])
-                   
+                  {filteredResults.map((item: any, index) => {
+                    //dobInEpoch convert into Date
+                    const myDate = new Date(item.appUserInfo.dobInEpoch * 1000);
+                    const pdate = moment(myDate).utc(true).format("YYYY-MM-DD");
+                    console.log(filteredResults[index]);
+                    console.log(filteredResults.length);
+
                     return (
                       <>
-                      
-                          <li className="col-span-1 bg-white rounded-lg shadow divide-y divide-gray-200" key={item.appId}>
-                            <a href="#" onClick={(e) => setPatientJSONData(item.appUserInfo,item.appUserId)}>
-                              <div className="w-full flex items-center justify-between p-6 space-x-6">
-                                <div className="flex-1 truncate">
-                                  <h3 className="text-gray-900 text-sm font-medium truncate">
-                                  {item.appUserInfo.name}
-                                  </h3>
-
-                                  <span className="flex-shrink-0 inline-block px-2 py-0.5 text-green-800 text-xs font-medium bg-green-100 rounded-full">
-                                  {item.appUserInfo.age +
-                                    " Years / " +
-                                    item.appUserInfo.gender}
-                                  </span>
-                                  <p className="mt-1 text-gray-500 text-sm truncate">
-                                  {item.appUserInfo.dobInEpoch}
-                                  </p>
-                                  <p className="mt-1 text-gray-500 text-sm truncate">
-                                  {item.appUserInfo.city}
-                                  </p>
-                                  <p className="mt-1 text-gray-500 text-sm truncate">
-                                  0 Visits
-                                  </p>
-                                </div>
+                        <li
+                          className="col-span-1 bg-white rounded-lg shadow divide-y divide-gray-200"
+                          key={item.appId}
+                        >
+                          <a
+                            href="#"
+                            onClick={(e) =>
+                              setPatientJSONData(
+                                item.appUserInfo,
+                                item.appUserId
+                              )
+                            }
+                          >
+                            <div className="w-full text-center  p-3 space-x-3">
+                              <div className="text-center mb-2">
+                                {" "}
                                 <img
-                                  className="w-10 h-10 bg-gray-300 rounded-full flex-shrink-0"
-                                  src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=4&w=256&h=256&q=60"
+                                  className="w-14 h-14 bg-gray-300 rounded-full flex-shrink-0 m-auto"
+                                  src={item.appUserInfo.capturePicture}
                                   alt=""
                                 />
                               </div>
-                            </a>
-                          </li>
-                       
+
+                              <div className="flex-1 truncate">
+                                <h3 className="text-gray-900 text-sm font-medium truncate">
+                                  {item.appUserInfo.name}
+                                </h3>
+
+                                <span className="flex-shrink-0 inline-block px-2 py-0.5 text-green-800 text-xs font-medium bg-green-100 rounded-full">
+                                  {item.appUserInfo.age +
+                                    " " +
+                                    item.appUserInfo.gender}
+                                </span>
+                                <p className="mt-1 text-gray-500 text-sm truncate">
+                                  {pdate}
+                                </p>
+                                <p className="mt-1 text-gray-500 text-sm truncate">
+                                  {item.appUserInfo.city}
+                                </p>
+                                {/* <p className="mt-1 text-gray-500 text-sm truncate">
+                                  0 Visits
+                                </p> */}
+                              </div>
+                            </div>
+                          </a>
+                        </li>
+
+
                         
                       </>
                     );
-                  })}
+                  }
+                 
+                  )}
+                  {filteredResults?.length ? (
+                  <li>
+                         
+                         <div className="bg-white px-4 py-4 shadow rounded-lg flex items-center justify-center" style={{ minHeight: "180px" }}>
+                   <button
+                     type="button"
+                     onClick={addnewpatient}
+                     className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                   >
+                     <svg
+                       className="-ml-1 mr-2 h-5 w-5"
+                       x-description="Heroicon name: solid/plus"
+                       xmlns="http://www.w3.org/2000/svg"
+                       viewBox="0 0 20 20"
+                       fill="currentColor"
+                       aria-hidden="true"
+                     >
+                       <path
+                         fill-rule="evenodd"
+                         d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                         clip-rule="evenodd"
+                       ></path>
+                     </svg>
+                     Add New Patient
+                   </button>
+             </div>
+ 
+                         </li>
+                  ): ("")
+                
+                }
+                  
+                
+
                 </ul>
+                {dataFound === "No" ? (
+                  <div>
+                
+                    
+                    <div className="bg-white px-4 py-4 shadow rounded-lg">
+              <div className="text-center">
+              No Details Found With Given Search Data
+                
+                <div className="mt-6">
+                  
+                  <button
+                    type="button"
+                    onClick={addnewpatient}
+                    className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  >
+                    <svg
+                      className="-ml-1 mr-2 h-5 w-5"
+                      x-description="Heroicon name: solid/plus"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path
+                        fill-rule="evenodd"
+                        d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                        clip-rule="evenodd"
+                      ></path>
+                    </svg>
+                    Add New Patient
+                  </button>
+                </div>
+
+              
+              </div>
+            </div>
+
+
+                  </div>
+                ) : (
+                  ""
+                )}
               </>
-            ) : (
-              <>
-                <div>No data found</div>
-              </>
-            )}
+            }
           </div>
         </div>
       </div>
@@ -217,8 +326,7 @@ export default function SearchPatient() {
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
               <div className="inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle max-w-5xl sm:w-full sm:p-6">
-               
-               <Advancedsearch/>
+                <Advancedsearch />
               </div>
             </Transition.Child>
           </div>

@@ -1,21 +1,33 @@
 import { useRouter } from "next/router";
 import React from "react";
 import { useState, useEffect } from "react";
-import ItemMaster from "./ItemMaster";
+import ItemMaster from "./itemMaster";
+
+
+
+
 function ViewItem() {
   const [disableStatus, setDisableStatus] = useState(false);
-  const router = useRouter();
-  const { ItemCode } = router.query;
-  useEffect(() => {
-    if (ItemCode) {
-      setDisableStatus(true);
-    }
-  }, [ItemCode]);
+  const [status1, setStatus1] = useState(false);
 
-  console.log(disableStatus, "disable status");
+  const router = useRouter();
+  
+
+  const { ItemId } = router.query;
+  useEffect(() => {
+    if (ItemId) {
+      setDisableStatus(true);
+      setStatus1(true)
+    }
+  }, [ItemId]);
+
+
+
+
+
   return (
     <div>
-      <ItemMaster status={disableStatus} ItemCode={ItemCode} />
+      <ItemMaster status={disableStatus} status2={status1}  ItemId={ItemId}/>
     </div>
   );
 }
