@@ -35,7 +35,6 @@ const BillingDetails = ({
   const [status, setStatus] = useState(BillStatus);
   const [filterData, setFilterData] = useState([]);
   const [flag, setFlag] = useState(false);
-  console.log(cardValue, "Card Value")
 
   let ts = ApiData?.orderDate;
 
@@ -77,7 +76,39 @@ const BillingDetails = ({
     else {
       setFilterData([]);
     }
+    console.log(data, "Aoi data ")
   }
+  const getinputSearchFilter = (e: any) => {
+    const outerText = e.target.outerText;
+    setData([]);
+  }
+  const getPlanNameId = (e: any) => {
+    let planName = e.target.options[e.target.options.selectedIndex].text;
+    let planNameId = e.target.value;
+    setPlanName(planName);
+    setPlanNameId(planNameId);
+  };
+  const getPlanTypneId = (e: any) => {
+    let planType = e.target.options[e.target.options.selectedIndex].text;
+    let planId = e.target.value;
+    setPlanType(planType);
+    setPlanId(planId);
+  };
+  const getRefferdIdName = (e: any) => {
+    let refferedName = e.target.options[e.target.options.selectedIndex].text;
+    let refferedId = e.target.value;
+    setRefferdName(refferedName);
+    setRefferdId(refferedId);
+  };
+  const getDoctorIdName = (e: any) => {
+    let Docotr = e.target.options[e.target.options.selectedIndex].text;
+    let DoctorId = e.target.value;
+    setRefferdDocor(Docotr);
+    setRefferdDocorId(DoctorId);
+  };
+  console.log(refferdName, "Reff Name");
+  console.log(cardValue, "Card Value");
+
   return (
     <div>
       <div className="flex">
@@ -137,7 +168,7 @@ const BillingDetails = ({
               </div>
 
 
-         <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+              <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="payment status"
                   className="text-sm text-right font-small text-gray-700 sm:mt-px "
@@ -206,8 +237,8 @@ const BillingDetails = ({
                   />
                 </div>
               </div>
-     
-               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+
+              <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="Bill status"
                   className="text-sm text-right font-small text-gray-700 sm:mt-px "
@@ -243,7 +274,7 @@ const BillingDetails = ({
                   <input
                     onChange={(e: any) => getItemsData(e)}
                     type="text"
-                   
+                    value={cardValue}
                     className="form-control
         block
         w-full
@@ -262,11 +293,12 @@ const BillingDetails = ({
         focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
 
                   />
+
                   {filterData.length !== 0 &&
                     <div>
                       {
                         filterData?.map((context: any) => {
-                          return <p key={context?.itemId} className="col-span-1 bg-white rounded-lg p-3 my-2 cursor-pointer shadow divide-y divide-gray-200" onClick={(e: any) => setCardValue(e.target.outerText)}>{context?.itemDetails?.itemDetailsName}</p>
+                          return <p key={context?.location?.locationId} className="col-span-1 bg-white rounded-lg p-3 my-2 cursor-pointer shadow divide-y divide-gray-200" onClick={(e: any) => getinputSearchFilter(e)}>{context?.itemDetails?.itemDetailsName}</p>
                         })
                       }
                     </div>
