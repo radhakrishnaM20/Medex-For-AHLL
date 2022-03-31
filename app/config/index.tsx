@@ -27,7 +27,9 @@ class CONFIG {
                     searchUserByPhoneNumber: "users/search"
                 },
                 facilities: {
-                    getFacilities: "facilities"
+                    addOrUpdateFacility: "facilities/add",
+                    getFacilities: "facilities",
+                    getFacilityDetails: "facilities"
                 }
             }
         }
