@@ -43,13 +43,27 @@ class IAM {
         });
     }
 
+    addOrUpdateFacility(facilityDetails: any) {
+        return axios({
+            method: HTTP_METHODS.POST,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.addOrUpdateFacility}`,
+            data: facilityDetails
+        })
+    }
+
     getAllFacilities(){
         return axios({
             method: HTTP_METHODS.GET,
             url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getFacilities}`
         });
     }
-    
+
+    getFacilityDetails(facilityId: string) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getFacilityDetails}/${facilityId}`
+        });
+    }
 }
 
 

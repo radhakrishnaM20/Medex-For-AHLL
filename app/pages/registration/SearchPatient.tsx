@@ -9,6 +9,7 @@ import iamService from "../../services/iam.service";
 import Advancedsearch from "./AdvancedSearch";
 import moment from "moment";
 import OpRegistration from "./OpRegistration";
+import { useAppSelector } from '../../redux/hooks';
 
 export default function SearchPatient() {
   const [open, setOpen] = useState(false);
@@ -16,7 +17,8 @@ export default function SearchPatient() {
   const [APIData, setAPIData] = useState(data);
   const [filteredResults, setFilteredResults] = useState([]);
   const [dataFound, setdataFound] = useState("");
-
+  const loggedInUser: any =useAppSelector(state => state.loggedInUserInfo);
+  console.log("loggedInUser : "+loggedInUser?.decodedTokenInfo?.facility.facilityId);
   const searchItems = async (e: any) => {
     
     e.preventDefault();
@@ -29,12 +31,12 @@ export default function SearchPatient() {
       );
 
       const result = JSON.parse(JSON.stringify(searchResult.data.users));
-      console.log(result);
+      console.log("result :"+result);
 
       setFilteredResults(result);
       if (result.length == 1) setdataFound("Yes");
       if (result.length == 0) setdataFound("No");
-      //  alert(localStorage.getItem("facilityId"));
+        
     } else {
       setFilteredResults([]);
      // setdataFound("No");
@@ -44,10 +46,12 @@ export default function SearchPatient() {
   // alert("here"+dataSearched)
   const setPatientJSONData = async (pdetails: any, userid: any) => {
     // alert(userid);
+    //alert(localStorage.getItem("facilityId"));
     localStorage.removeItem("pdetails");
     localStorage.removeItem("appuserid");
     localStorage.setItem("pdetails", JSON.stringify(pdetails));
     localStorage.setItem("appuserid", userid);
+    localStorage.setItem("facilityId", loggedInUser?.decodedTokenInfo?.facility.facilityId);
     Router.push("/registration/PatientNewvisit");
   };
 
@@ -209,11 +213,11 @@ export default function SearchPatient() {
                   {filteredResults?.length ? (
                   <li>
                          
-                         <div className="bg-white px-4 py-4 shadow rounded-lg flex items-center justify-center" style={{ minHeight: "180px" }}>
+                         <div className="bg-white px-2 py-2 shadow rounded-lg flex items-center justify-center" style={{ minHeight: "180px" }}>
                    <button
                      type="button"
                      onClick={addnewpatient}
-                     className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                     className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                    >
                      <svg
                        className="-ml-1 mr-2 h-5 w-5"
@@ -245,7 +249,7 @@ export default function SearchPatient() {
                   <div>
                 
                     
-                    <div className="bg-white px-4 py-4 shadow rounded-lg">
+                    <div className="bg-white px-2 py-4 shadow rounded-lg">
               <div className="text-center">
               No Details Found With Given Search Data
                 
@@ -254,7 +258,7 @@ export default function SearchPatient() {
                   <button
                     type="button"
                     onClick={addnewpatient}
-                    className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                   >
                     <svg
                       className="-ml-1 mr-2 h-5 w-5"
@@ -290,11 +294,11 @@ export default function SearchPatient() {
       </div>
 
       <Transition.Root show={open} as={Fragment}>
-        <Dialog
+        <Dialog 
           as="div"
           className="fixed z-10 inset-0 overflow-y-auto"
           initialFocus={cancelButtonRef}
-          onClose={setOpen}
+          onClose={setOpen} 
         >
           <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
             <Transition.Child

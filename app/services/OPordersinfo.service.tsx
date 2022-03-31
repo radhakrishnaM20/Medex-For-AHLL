@@ -34,7 +34,8 @@ class OPOrdersInfo {
 
  //API method for generating patient new visit details
  PatientNewVisit(reqData: any){    
-    console.log(reqData);   
+    //console.log(reqData);   
+    //console.log("Visit Generation : "+`${this.dcappConfig.url}/${this.dcappConfig.path.oporders.patientnewvisit}`);
     return axios({
         method: HTTP_METHODS.POST,
         url: `${this.dcappConfig.url}/${this.dcappConfig.path.oporders.patientnewvisit}`,
@@ -47,7 +48,7 @@ class OPOrdersInfo {
 
      //API method for saving the OP Registration Fee Details To Billing
      OPDoctorAppImmediateFee(reqData: any){    
-        console.log(reqData);   
+      //  console.log(reqData);   
         return axios({
             method: HTTP_METHODS.POST,
             url: `${this.dcappConfig.url}/${this.dcappConfig.path.oporders.placeneworder}`,
@@ -60,12 +61,13 @@ class OPOrdersInfo {
 
 
      //API method for getting the orders by patient id
-     Getordersbyid(reqData: any){    
-        console.log(reqData);   
+     Getordersbyid(orderData: any){    
+        console.log("orderData : "+JSON.stringify(orderData));   
+       console.log(`${this.dcappConfig.url}/${this.dcappConfig.path.oporders.getordersbypatient}?patientId=${orderData.patientId}&facilityId=${orderData.facilityId}`);
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.dcappConfig.url}/${this.dcappConfig.path.oporders.getordersbypatient}?patientId=${reqData.patientId}`,
-            data : reqData     
+            url: `${this.dcappConfig.url}/${this.dcappConfig.path.oporders.getordersbypatient}?patientId=${orderData.patientId}&facilityId=${orderData.facilityId}`,
+            //data : reqData     
         }
       
         );
