@@ -26,6 +26,7 @@ const Mainbody = () => {
     const [dailogData, setDailogData] = useState<any>()
     const [SelectedValue, setSelectedValue] = useState<any>()
     const [selectDate, setSelectDate] = useState<any>()
+    const [orders, setOrders] = useState<any>()
     let orderedData: any = [];
     let dateRange = selectDate?.value;
     let myEpoch1: number;
@@ -49,11 +50,13 @@ const Mainbody = () => {
       listOrders();
     }, [])
 
-    const listOrders = (params = {}) => {
-    //   const params = { from: 1646649323, to: Math.floor(Date.now()/1000) };
+    const listOrders = () => {
+      const params = { from: 1646649323, to: Math.floor(Date.now()/1000) };
       paymentsService.getComOrders(params).then((response: any) => {
         console.log("com orders response", response);
-        const orders = response?.data?.data ?? [];
+        // const orders = response?.data?.data ?? [];
+        setOrders(response?.data?.data ?? [])
+        console.log("order data",orders)
         let created = 0, placed = 0, packed = 0, shipped = 0, delivered = 0, completed = 0;
         for (let record of orders) {
           if (record.status === "created") created++
@@ -73,6 +76,7 @@ const Mainbody = () => {
 
         newData = orders;
         orderedData = orders;
+
       })
     }
 
@@ -199,7 +203,7 @@ const Mainbody = () => {
             </div>
             <>
                 <dl className="space-y-6">
-                    {orderedData?.reverse().map((item: any, index: number) => (
+                    {orders?.reverse().map((item: any, index: number) => (
                         <Disclosure as="div" key={index}
                                     className="w-full pt-6 bg-white border shadow-md rounded-md space-y-6 mt-8 m-4">
                             {({open}) => (
