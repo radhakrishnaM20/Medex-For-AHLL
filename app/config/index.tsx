@@ -51,6 +51,33 @@ class CONFIG {
 
     }
 
+    payments() {
+      const configObj = {
+        url: "http://localhost:3001",
+        path: {
+            com: {
+                listOrders: "com/orders/list",
+                createOrder: "com/orders/create"
+            }
+        }
+      }
+      switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+          case 'play':
+              configObj.url = "https://payments.play.medeintegra.dev";
+              break;
+          case 'test':
+              configObj.url = "https://payments.test.medeintegra.dev";
+              break;
+          case 'demo':
+              configObj.url = "https://payments.demo.medeintegra.dev";
+              break;
+          case 'prod':
+              configObj.url = "https://payments.medeintegra.dev";
+              break;
+      }
+      return configObj;
+    }
+
 
     blob() {
         const configObj = {

@@ -13,6 +13,7 @@ import "/node_modules/@syncfusion/ej2-lists/styles/material.css";
 import "/node_modules/@syncfusion/ej2-inputs/styles/material.css";
 import "/node_modules/@syncfusion/ej2-popups/styles/material.css";
 import "/node_modules/@syncfusion/ej2-react-calendars/styles/material.css";
+import paymentsService from '../../services/payments.service';
 
 
 function classNames(...classes: any) {
@@ -48,10 +49,11 @@ const Mainbody = () => {
       listOrders();
     }, [])
 
-    const listOrders = () => {
-      axios.get(`${process.env.NEXT_PUBLIC_MEDEX_APOLLO}/orders/list?to=1647508150&from=1646649323`).then((data: any) => {
-        console.log("data", data);
-        const orders = data?.data?.orders ?? [];
+    const listOrders = (params = {}) => {
+    //   const params = { from: 1646649323, to: Math.floor(Date.now()/1000) };
+      paymentsService.getComOrders(params).then((response: any) => {
+        console.log("com orders response", response);
+        const orders = response?.data?.data ?? [];
         let created = 0, placed = 0, packed = 0, shipped = 0, delivered = 0, completed = 0;
         for (let record of orders) {
           if (record.status === "created") created++

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react"
 const axios = require('axios');
 import { v4 as uuidv4 } from 'uuid';
+import paymentsService from "../../services/payments.service";
 
 const Pharmacy = () => {
     const [title, setTitle] = useState<any>()
@@ -85,14 +86,9 @@ const Pharmacy = () => {
             // ]
         }
         console.log('object', data)
-        axios.post(`${process.env.NEXT_PUBLIC_MEDEX_APOLLO}/orders/create`, data, {
-            headers: {
-                'Content-Type': "application/json",
-            }
-        }).then((response: any) => {
-            console.log('next response', response)
-        }
-        )
+        paymentsService.createComOrder(data).then((response: any) => {
+            console.log('create com order response', response)
+        })
     }
     return (
         <div>
