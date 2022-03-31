@@ -681,6 +681,7 @@ export default function OpRegistration({ color }: any) {
                               event.preventDefault();
                             }
                           }}
+                          maxLength={10}
                           //onChange={(e) => SetAltnumber(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           //required
@@ -762,6 +763,7 @@ export default function OpRegistration({ color }: any) {
                               event.preventDefault();
                             }
                           }}
+                          maxLength={10}
                           onChange={(e) => SetKinpno(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           // required
@@ -815,9 +817,9 @@ export default function OpRegistration({ color }: any) {
                         <input
                           value={pincode}
                           //defaultValue={pincode}
-                          // {...register("pincode", {
-                          //   required: "Enter Pincode",
-                          // })}
+                          {...register("pincode", {
+                            required: "Enter Pincode",
+                          })}
                           type="text"
                           id="pincode"
                           autoComplete="pincode"

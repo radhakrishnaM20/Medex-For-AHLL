@@ -339,7 +339,7 @@ export default function PatientNewvisit({ color }: any) {
   //Update Patient Information code
   const updatePatientinfo = async () => {
     let object = {
-      appUserId: JSON.parse(appuserid || "{}"),
+      appUserId: appuserid || "{}",
       appUserInfo: {
         name: PTitle + "." + FName + " " + MName + " " + LName,
         firstName: FName,
@@ -952,6 +952,7 @@ export default function PatientNewvisit({ color }: any) {
                                 event.preventDefault();
                               }
                             }}
+                            maxLength={10}
                             onChange={(e) => SetAltnumber(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           />
@@ -1031,6 +1032,7 @@ export default function PatientNewvisit({ color }: any) {
                                 event.preventDefault();
                               }
                             }}
+                            maxLength={10}
                             onChange={(e) => SetKinpno(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           />
