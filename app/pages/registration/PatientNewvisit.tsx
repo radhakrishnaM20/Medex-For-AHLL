@@ -10,8 +10,8 @@ import Openorders from "./Openorders";
 import ClosedOrders from "./Closedorders";
 import PatientAppointments from "./AppointmentsList";
 import searchloc from "../../services/locationsearch.service";
-import { Tab, Tabs, TabList, TabPanel } from 'react-tabs';
-import 'react-tabs/style/react-tabs.css';
+import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
+import "react-tabs/style/react-tabs.css";
 const data = {
   patregMasterData: {
     Titles: ["Baby", "Master", "Miss", "Mr", "Mrs", "Dr", "M/s"],
@@ -282,14 +282,14 @@ export default function PatientNewvisit({ color }: any) {
       locdata.map((item: any, idx: any) =>
         locationnames.push(
           item.localityName +
-          "," +
-          item.subDistrict +
-          "," +
-          item.district +
-          "," +
-          item.state +
-          "," +
-          item.pincode
+            "," +
+            item.subDistrict +
+            "," +
+            item.district +
+            "," +
+            item.state +
+            "," +
+            item.pincode
         )
       );
       // alert("path:" + pathtestnames);
@@ -306,8 +306,8 @@ export default function PatientNewvisit({ color }: any) {
       SetArea(filteredSuggestions[index].split(",")[0]);
       SetCity(
         filteredSuggestions[index].split(",")[1] +
-        ", " +
-        filteredSuggestions[index].split(",")[2]
+          ", " +
+          filteredSuggestions[index].split(",")[2]
       );
       SetState(filteredSuggestions[index].split(",")[3]);
       SetPincode(filteredSuggestions[index].split(",")[4]);
@@ -442,21 +442,23 @@ export default function PatientNewvisit({ color }: any) {
             Patient Information
           </h1>
 
-
-          <div className='grid grid-cols-12 gap-6 mt-4 mb-4'>
-            <div className='col-span-12 sm:col-span-12 lg:col-span-9'>
-
-              <div className='grid grid-cols-12 gap-1'>
-                <div className='col-span-12 sm:col-span-4 lg:col-span-4'>
-                  <div className='bg-white shadow rounded-r-none rounded-l-md'>
-                    <div className="p-2 text-center" style={{ minHeight: "225px" }}>
-
+          <div className="grid grid-cols-12 gap-6 mt-4 mb-4">
+            <div className="col-span-12 sm:col-span-12 lg:col-span-9">
+              <div className="grid grid-cols-12 gap-1">
+                <div className="col-span-12 sm:col-span-4 lg:col-span-4">
+                  <div className="bg-white shadow rounded-r-none rounded-l-md">
+                    <div
+                      className="p-2 text-center"
+                      style={{ minHeight: "225px" }}
+                    >
                       <img
                         className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 m-auto"
                         src={userdata?.capturePicture}
                         alt=""
                       />
-                      <h3 className="text-lg font-semibold mb-4">{userdata?.name}</h3>
+                      <h3 className="text-lg font-semibold mb-4">
+                        {userdata?.name}
+                      </h3>
                       <p>{userdata?.email}</p>
 
                       <button
@@ -508,95 +510,103 @@ export default function PatientNewvisit({ color }: any) {
                   </div>
                 </div>
 
-                <div className='col-span-12 sm:col-span-8 lg:col-span-8'>
-                  <div className='bg-white shadow rounded-l-none rounded-r-md'>
+                <div className="col-span-12 sm:col-span-8 lg:col-span-8">
+                  <div className="bg-white shadow rounded-l-none rounded-r-md">
                     <div className="py-2 px-5">
-
-                      <div className='grid grid-cols-12 gap-1'>
-                        <div className='col-span-12 sm:col-span-4 lg:col-span-4 border-b pb-2 mr-4'>
-                          <p className="text-base font-medium text-slate-400">Gender</p>
-                          <p className="text-md font-semibold"> {userdata?.gender}</p>
+                      <div className="grid grid-cols-12 gap-1">
+                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b pb-2 mr-4">
+                          <p className="text-base font-medium text-slate-400">
+                            Gender
+                          </p>
+                          <p className="text-md font-semibold">
+                            {" "}
+                            {userdata?.gender}
+                          </p>
                         </div>
-                        <div className='col-span-12 sm:col-span-4 lg:col-span-4 border-b pb-2 mr-4'>
-                          <p className="text-base font-medium text-slate-400">Birthday</p>
+                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b pb-2 mr-4">
+                          <p className="text-base font-medium text-slate-400">
+                            Birthday
+                          </p>
                           <p className="text-md font-semibold"> {pedate}</p>
-
                         </div>
-                        <div className='col-span-12 sm:col-span-4 lg:col-span-4 border-b pb-2'>
-                          <p className="text-base font-medium text-slate-400">Mobile No</p>
-                          <p className="text-md font-semibold"> {userdata?.mobileNumber}</p>
-
+                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b pb-2">
+                          <p className="text-base font-medium text-slate-400">
+                            Mobile No
+                          </p>
+                          <p className="text-md font-semibold">
+                            {" "}
+                            {userdata?.mobileNumber}
+                          </p>
                         </div>
-                        <div className='col-span-12 sm:col-span-4 lg:col-span-4 border-b py-4 mr-4'>
-                          <p className="text-base font-medium text-slate-400">Address</p>
-                          <p className="text-md font-semibold"> {userdata?.permanentAddress?.address}</p>
-
+                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b py-4 mr-4">
+                          <p className="text-base font-medium text-slate-400">
+                            Address
+                          </p>
+                          <p className="text-md font-semibold">
+                            {" "}
+                            {userdata?.permanentAddress?.address}
+                          </p>
                         </div>
-                        <div className='col-span-12 sm:col-span-4 lg:col-span-4 border-b py-4 mr-4'>
-                          <p className="text-base font-medium text-slate-400">City</p>
-                          <p className="text-md font-semibold"> {userdata?.permanentAddress?.City}</p>
-
+                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b py-4 mr-4">
+                          <p className="text-base font-medium text-slate-400">
+                            City
+                          </p>
+                          <p className="text-md font-semibold">
+                            {" "}
+                            {userdata?.city}
+                          </p>
                         </div>
-                        <div className='col-span-12 sm:col-span-4 lg:col-span-4 border-b py-4'>
-                          <p className="text-base font-medium text-slate-400">Pincode</p>
-                          <p className="text-md font-semibold"> {userdata?.permanentAddress?.pincode}</p>
-
+                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b py-4">
+                          <p className="text-base font-medium text-slate-400">
+                            Pincode
+                          </p>
+                          <p className="text-md font-semibold">
+                            {" "}
+                            {userdata?.permanentAddress?.pincode}
+                          </p>
                         </div>
-                        <div className='col-span-12 sm:col-span-4 lg:col-span-4 pt-4'>
-                          <p className="text-base font-medium text-slate-400">Status</p>
+                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
+                          <p className="text-base font-medium text-slate-400">
+                            Status
+                          </p>
                           <p className="text-md font-semibold"> Status</p>
-
                         </div>
-                        <div className='col-span-12 sm:col-span-4 lg:col-span-4 pt-4'>
-                          <p className="text-base font-medium text-slate-400">Register Date</p>
+                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
+                          <p className="text-base font-medium text-slate-400">
+                            Register Date
+                          </p>
                           <p className="text-md font-semibold"> Date</p>
-
                         </div>
-                        <div className='col-span-12 sm:col-span-4 lg:col-span-4 pt-4'>
-                         
-
-                        <button
-                            type="button"                          
+                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
+                          <button
+                            type="button"
                             className="inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                        >
-                           Family Tagging
-                        </button>
-
-
+                          >
+                            Family Tagging
+                          </button>
                         </div>
                       </div>
-
                     </div>
                   </div>
                 </div>
-
               </div>
-
-
             </div>
 
-            <div className='col-span-12 sm:col-span-3 lg:col-span-3'>
-
-              <div className='bg-white shadow rounded-md'>
+            <div className="col-span-12 sm:col-span-3 lg:col-span-3">
+              <div className="bg-white shadow rounded-md">
                 <div className="p-2 mx-2" style={{ minHeight: "225px" }}>
-                <p>Details</p> 
+                  <p>Details</p>
 
-                   <div className="h-40 bg-gray-200 mt-3 px-2"></div>
-
+                  <div className="h-40 bg-gray-200 mt-3 px-2"></div>
                 </div>
               </div>
-
             </div>
-
           </div>
 
-
-          <div className='grid grid-cols-12 gap-6 mt-4 mb-4'>
-            <div className='col-span-12 sm:col-span-12 lg:col-span-9'>
-
-              <div className='bg-white shadow rounded-md'>
+          <div className="grid grid-cols-12 gap-6 mt-4 mb-4">
+            <div className="col-span-12 sm:col-span-12 lg:col-span-9">
+              <div className="bg-white shadow rounded-md">
                 <div className="p-2 text-left" style={{ minHeight: "500px" }}>
-
                   <Tabs>
                     <TabList>
                       <Tab>Open Orders</Tab>
@@ -614,18 +624,15 @@ export default function PatientNewvisit({ color }: any) {
                       <PatientAppointments />
                     </TabPanel>
                   </Tabs>
-
                 </div>
               </div>
             </div>
-            <div className='col-span-12 sm:col-span-12 lg:col-span-3'>
-              <div className='bg-white shadow rounded-md'>
-                <div className="p-2 text-left" style={{ minHeight: "500px" }}>                    
-                                   
-                     <p className="mb-1 pl-2">Visits</p>
-                    
-                     <PatientAppointments />
-                  
+            <div className="col-span-12 sm:col-span-12 lg:col-span-3">
+              <div className="bg-white shadow rounded-md">
+                <div className="p-2 text-left" style={{ minHeight: "500px" }}>
+                  <p className="mb-1 pl-2">Visits</p>
+
+                  <PatientAppointments />
                 </div>
               </div>
             </div>
@@ -709,8 +716,9 @@ export default function PatientNewvisit({ color }: any) {
                               required: "Select Title",
                             })}
                             onChange={(e) => SetPTitle(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.title ? "in-valid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.title ? "in-valid" : ""
+                            }`}
                           >
                             <option value="">Select</option>
                             {data.patregMasterData.Titles.map(
@@ -743,8 +751,9 @@ export default function PatientNewvisit({ color }: any) {
                               },
                             })}
                             onChange={(e) => SetFname(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.firstname ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.firstname ? "is-invalid" : ""
+                            }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.firstname?.message}
@@ -785,8 +794,9 @@ export default function PatientNewvisit({ color }: any) {
                               required: "Enter Last Name",
                             })}
                             onChange={(e) => SetLname(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.lname ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.lname ? "is-invalid" : ""
+                            }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.lname?.message}
@@ -810,8 +820,9 @@ export default function PatientNewvisit({ color }: any) {
                               required: "Select Date Of Birth",
                             })}
                             onChange={(e) => editPatientdob(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.dob ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.dob ? "is-invalid" : ""
+                            }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.dob?.message}
@@ -876,8 +887,9 @@ export default function PatientNewvisit({ color }: any) {
                               required: "Select Gender",
                             })}
                             onChange={(e) => SetGender(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.gender ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.gender ? "is-invalid" : ""
+                            }`}
                           >
                             <option value="">Select</option>
                             {data.patregMasterData.Gender.map(
@@ -914,8 +926,9 @@ export default function PatientNewvisit({ color }: any) {
                             }}
                             maxLength={10}
                             onChange={(e) => SetMnumber(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.mobilenumber ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.mobilenumber ? "is-invalid" : ""
+                            }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.mobilenumber?.message}
@@ -1042,8 +1055,9 @@ export default function PatientNewvisit({ color }: any) {
                               required: "Enter Address",
                             })}
                             onChange={(e) => SetAddress(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.location ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.location ? "is-invalid" : ""
+                            }`}
                           ></textarea>
                           <div className="invalid-feedback text-red-500">
                             {errors.location?.message}
@@ -1083,10 +1097,10 @@ export default function PatientNewvisit({ color }: any) {
                             value={Pincode}
                             // onChange={(e) => SearchLocation(e.target.value)}
                             onChange={(e) => SetPincode(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.pincode ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.pincode ? "is-invalid" : ""
+                            }`}
                           />
-
                         </div>
                       </div>
                       <div className="grid grid-cols-12 gap-6 mb-3">
@@ -1106,11 +1120,10 @@ export default function PatientNewvisit({ color }: any) {
                             // })}
                             value={City}
                             onChange={(e) => SetCity(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.city ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.city ? "is-invalid" : ""
+                            }`}
                           />
-
-
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -1128,11 +1141,10 @@ export default function PatientNewvisit({ color }: any) {
                             // })}
                             value={State}
                             onChange={(e) => SetState(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.state ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.state ? "is-invalid" : ""
+                            }`}
                           />
-
-
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -1150,11 +1162,10 @@ export default function PatientNewvisit({ color }: any) {
                             value={Country}
                             autoComplete="Country"
                             onChange={(e) => SetCountry(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.country ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.country ? "is-invalid" : ""
+                            }`}
                           />
-
-
                         </div>
                       </div>
                       <div className="grid grid-cols-12 gap-6 mb-3">
@@ -1318,8 +1329,9 @@ export default function PatientNewvisit({ color }: any) {
                               },
                             })}
                             onChange={(e) => SetEmailid(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.emailaddress ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.emailaddress ? "is-invalid" : ""
+                            }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.emailaddress?.message}
