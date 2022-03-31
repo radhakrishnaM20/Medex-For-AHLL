@@ -150,7 +150,11 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       alert("bill amount cant be zero");
       return;
     }
-    if (tableItemData.length === 0) {
+    if (tableItemData!==null && tableItemData.length === 0) {
+      alert("Please add Service(s) against the order ...!");
+      return;
+    }
+    if (tableItemData===null ) {
       alert("Please add Service(s) against the order ...!");
       return;
     }

@@ -1,9 +1,9 @@
 import axios from "axios";
 import React, { useEffect, useState } from "react";
-import conetnt from "../../services/content.service";
 import itemMaster from "../../services/content.service";
 
 import "react-datepicker/dist/react-datepicker.css";
+import { ArrowRight } from "heroicons-react";
 
 interface Props {
   disablePost?: boolean;
@@ -29,12 +29,13 @@ const BillingDetails = ({
   const BillStatus = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
   const [data, setData] = useState([]);
-  const [dropDownData, setDropDownData] = useState();
-  const [inputSearch, setInputSearch] = useState();
+  const [dropDownData, setDropDownData] = useState([]);
+  const [inputSearch, setInputSearch] = useState("");
   const [cardValue, setCardValue] = useState();
   const [status, setStatus] = useState(BillStatus);
-  const [filterData, setFilterData] = useState([]);
-  const [flag, setFlag] = useState(false);
+  const [filterData, setFilterData] = useState(data);
+  const [flag, setFlag] = useState('');
+  const [doctorName, setDoctorName]=useState([])
 
   let ts = ApiData?.orderDate;
 
@@ -61,13 +62,128 @@ const BillingDetails = ({
 
   //================Search Filter Function Starts ===============//
 
+  useEffect(() => {
+    async function callApi() {
+      const GettingAxios = await itemMaster.getItemsData();
+      setData(GettingAxios.data.ahllItems);
+      console.log(GettingAxios.data.ahllItems, "Effet Data==");
+    }
+    callApi();
+  }, [])
+  const arrayOfData:any=[]
+
+  
+  const getDoctorName=()=>{
+    data.map((doctors: any,i:any) => {
+      console.log(doctors?.itemDetails?.itemDetailsName,"Doc");
+      let doctorName=doctors?.itemDetails?.itemDetailsName;
+      setDoctorName(doctors?.[i]?.itemDetails?.itemDetailsName)
+      console.log(doctorName,"docName")
+      arrayOfData.push(doctorName)
+    setDropDownData(doctors?.itemDetails?.itemDetailsName)
+  })}
+  useEffect(() => {
+    getDoctorName()
+  }, [data])
+  console.log(arrayOfData,"arrayOfData")
+  console.log(doctorName ,"hello")
+  const SuggestionsList = (props: any) => {
+    const {
+      suggestions,
+      inputValue,
+      onSelectSuggestion,
+      displaySuggestions,
+      selectedSuggestion
+    } = props;
+
+    if (inputValue && displaySuggestions) {
+      if (suggestions.length > 0) {
+        return (
+          <ul className="suggestions-list">
+            {suggestions.map((suggestion: any, index: any) => {
+              const isSelected = selectedSuggestion === index;
+              const classname = `suggestion ${isSelected ? "selected" : ""}`;
+              return (
+                <li
+                  key={index}
+                  className={classname}
+                  onClick={() => onSelectSuggestion(index)}
+                >
+                  {suggestion}
+                </li>
+              );
+            })}
+          </ul>
+        );
+      }
+    }
+    return <></>;
+  };
+
+  const Autocomplete = () => {
+    const [inputValue, setInputValue] = React.useState("");
+    const [filteredSuggestions, setFilteredSuggestions] = React.useState([]);
+    const [selectedSuggestion, setSelectedSuggestion] = React.useState(0);
+    const [displaySuggestions, setDisplaySuggestions] = React.useState(false);
+
+
+
+    const suggestions: any = ["google","usegoogle"];
+
+    console.log(dropDownData, "Data Console")
+
+    const onChange = (event: any) => {
+      const value = event.target.value;
+      setInputValue(value);
+
+      const filteredSuggestions: any = arrayOfData.filter((suggestion: any) =>
+        suggestion.toLowerCase().includes(value.toLowerCase())
+      );
+
+      setFilteredSuggestions(filteredSuggestions);
+      setDisplaySuggestions(true);
+    };
+
+    const onSelectSuggestion = (index: any) => {
+      setSelectedSuggestion(index);
+      setInputValue(filteredSuggestions[index]);
+      setFilteredSuggestions([]);
+      setDisplaySuggestions(false);
+    };
+
+    return (
+      <>
+        <form action="/search" method="post">
+          <div className="search-ber">
+            <input
+              className="user-input"
+              id="reset-this-parent"
+              type="text"
+              name="q"
+              placeholder="Search the web..."
+              onChange={onChange}
+              value={inputValue}
+              autoComplete="off"
+            />
+          </div>
+        </form>
+        <SuggestionsList
+          inputValue={inputValue}
+          selectedSuggestion={selectedSuggestion}
+          onSelectSuggestion={onSelectSuggestion}
+          displaySuggestions={displaySuggestions}
+          suggestions={filteredSuggestions}
+        />
+      </>
+    );
+  };
 
   const getItemsData = async (e: any) => {
-    const GettingAxios = await itemMaster.getItemsData();
-    setData(GettingAxios.data.ahllItems);
+    const searchinp = (e.target.value).toLocaleLowerCase();
+    setInputSearch(searchinp);
+
     if (e.target.value.length > 0) {
-      const searchinp = (e.target.value).toLocaleLowerCase();
-      const getFilterData = data.filter((context) => {
+      const getFilterData = data.filter((context, idx) => {
         const items = context?.itemDetails;
         return items?.itemDetailsName.toLocaleLowerCase().includes(searchinp)
       });
@@ -76,12 +192,23 @@ const BillingDetails = ({
     else {
       setFilterData([]);
     }
-    console.log(data, "Aoi data ")
   }
+
   const getinputSearchFilter = (e: any) => {
     const outerText = e.target.outerText;
-    setData([]);
+    setCardValue(outerText);
+    console.log(inputSearch, "INP search")
+    setFilterData([]);
+
   }
+
+
+  function clearInputhandler() {
+    setFlag("");
+    setInputSearch("");
+
+  }
+
   const getPlanNameId = (e: any) => {
     let planName = e.target.options[e.target.options.selectedIndex].text;
     let planNameId = e.target.value;
@@ -271,8 +398,10 @@ const BillingDetails = ({
                   Doctor :
                 </label>
                 <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                  <input
+                  <Autocomplete />
+                  {/* <input 
                     onChange={(e: any) => getItemsData(e)}
+                    onKeyUp={(e:any)=> setFlag(e.target.value)}
                     type="text"
                     value={cardValue}
                     className="form-control
@@ -292,8 +421,8 @@ const BillingDetails = ({
         ml-0
         focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
 
-                  />
-
+                  /> */}
+                  {/* 
                   {filterData.length !== 0 &&
                     <div>
                       {
@@ -302,8 +431,9 @@ const BillingDetails = ({
                         })
                       }
                     </div>
-                  }
+                  } */}
                 </div>
+                <button onClick={clearInputhandler}>Clear</button>
               </div>
 
 
