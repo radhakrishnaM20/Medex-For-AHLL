@@ -578,8 +578,10 @@ export default function PatientNewvisit({ color }: any) {
             <div className='col-span-12 sm:col-span-3 lg:col-span-3'>
 
               <div className='bg-white shadow rounded-md'>
-                <div className="p-2" style={{ minHeight: "225px" }}>
-                 Details
+                <div className="p-2 mx-2" style={{ minHeight: "225px" }}>
+                <p>Details</p> 
+
+                   <div className="h-40 bg-gray-200 mt-3 px-2"></div>
 
                 </div>
               </div>
@@ -620,7 +622,7 @@ export default function PatientNewvisit({ color }: any) {
               <div className='bg-white shadow rounded-md'>
                 <div className="p-2 text-left" style={{ minHeight: "400px" }}>                    
                                    
-                     <p className="mb-4 pl-3">Visits</p>
+                     <p className="mb-1 pl-2">Visits</p>
                     
                      <PatientAppointments />
 
