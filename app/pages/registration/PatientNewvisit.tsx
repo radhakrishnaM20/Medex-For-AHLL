@@ -593,7 +593,7 @@ export default function PatientNewvisit({ color }: any) {
             <div className='col-span-12 sm:col-span-12 lg:col-span-9'>
 
               <div className='bg-white shadow rounded-md'>
-                <div className="p-2 text-left">
+                <div className="p-2 text-left" style={{ minHeight: "400px" }}>
 
                   <Tabs>
                     <TabList>
@@ -618,24 +618,18 @@ export default function PatientNewvisit({ color }: any) {
             </div>
             <div className='col-span-12 sm:col-span-12 lg:col-span-3'>
               <div className='bg-white shadow rounded-md'>
-                <div className="p-2 text-center" style={{ minHeight: "240px" }}>
-
+                <div className="p-2 text-left" style={{ minHeight: "400px" }}>                    
+                                   
+                     <p className="mb-4 pl-3">Visits</p>
                     
-                <div className="flex justify-between item-center">
-                      
-                     <p>Visits</p>
-                     <p>000</p>
-                  </div>
+                     <PatientAppointments />
 
 
+                  
                 </div>
               </div>
             </div>
-
           </div>
-
-
-
         </div>
       </div>
 

@@ -55,8 +55,7 @@ const Openorders: NextPage = () => {
       
             <div className="overflow-hidden">
                 <div className="px-2 py-5 sm:px-3">
-                    <div className="flex justify-between item-center mb-3">
-                      
+                    <div className="text-right mb-3">                      
                         <button
                             type="button"
                             onClick={() => Placeorder()}
