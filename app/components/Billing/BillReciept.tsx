@@ -13,7 +13,7 @@ function BillReciept() {
   const { orderId } = router.query;
   const Order: any = orderId;
 
-  console.log(orderId, "hello order id details");
+  // console.log(orderId, "hello order id details");
 
   const [closedBillData, setClosedBillData] = useState<any>([]);
 
@@ -36,7 +36,7 @@ function BillReciept() {
       getData();
     }
   }, [orderId]);
-  console.log(closedBillData, "pateint name");
+  // console.log(closedBillData, "pateint name");
   //   const safeArrayValue = (value: any) => value?.length && !!value;
 
   const a = [

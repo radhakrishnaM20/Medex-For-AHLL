@@ -75,7 +75,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     setRefferdName(apiData?.referredBy);
   }, [apiData]);
 
-  console.log(refferdName, getStatus, "reffered by");
+  // console.log(refferdName, getStatus, "reffered by");
   // console.log(getStatus, "status api data");
   // console.log(paymentMode, "status on on change in parent ////////");
 
@@ -139,7 +139,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     finalizedDate: "",
     visitId: apiData?.visitId,
   };
-  console.log(apiData, "tableItemData");
+  // console.log(apiData, "tableItemData");
 
   const updateHandler = () => {
     if (getStatus == "cancelled" && cancelReason == "") {

@@ -3,12 +3,12 @@ import style from "./Billing.module.css";
 interface Props {
   ApiData?: Array<string>;
 }
-const Billinfo = ({ ApiData, patientDetails , visitId }: any) => {
+const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
   // const [apiPatientDetails, setApiPatientDetials] = useState(patientDetails);
 
-  console.log(visitId, "VisitID in Billi Info");
-  console.log(patientDetails, "patientDetails in Billi Info");
-  console.log(ApiData, "ApiData in Billi Info");
+  // console.log(visitId, "VisitID in Billi Info");
+  // console.log(patientDetails, "patientDetails in Billi Info");
+  // console.log(ApiData, "ApiData in Billi Info");
 
   // const mappingVisitId=()=>{
   //   visitId.map((res:any)=>{
@@ -20,10 +20,10 @@ const Billinfo = ({ ApiData, patientDetails , visitId }: any) => {
 
   //       console.log(res,"in function")
   //     })
-  useEffect(()=>{
+  useEffect(() => {
     // mappingVisitId();
-  },[])
-  
+  }, []);
+
   return (
     <>
       <fieldset className="p-3  border text-sm">
@@ -49,19 +49,39 @@ const Billinfo = ({ ApiData, patientDetails , visitId }: any) => {
                 <ul className={style.container_ul}>
                   <li className={style.container_li}>
                     <p className={style.container_b}>Name </p>:
-                    <b> {patientDetails?patientDetails?.patientName:visitId?.[0].patientDetails?.[0].patientName}</b>
+                    <b>
+                      {" "}
+                      {patientDetails
+                        ? patientDetails?.patientName
+                        : visitId?.[0].patientDetails?.[0].patientName}
+                    </b>
                   </li>
                   <li className={style.container_li}>
                     <p className={style.container_b}> Mobile No. </p>:
-                    <b> {patientDetails?patientDetails?.mobileNo:visitId?.[0].patientDetails?.[0].mobileNo}</b>
+                    <b>
+                      {" "}
+                      {patientDetails
+                        ? patientDetails?.mobileNo
+                        : visitId?.[0].patientDetails?.[0].mobileNo}
+                    </b>
                   </li>
                   <li className={style.container_li}>
                     <p className={style.container_b}>Email Id</p>:
-                    <b> {patientDetails?patientDetails?.emailId:visitId?.[0].patientDetails?.[0].emailId}</b>
+                    <b>
+                      {" "}
+                      {patientDetails
+                        ? patientDetails?.emailId
+                        : visitId?.[0].patientDetails?.[0].emailId}
+                    </b>
                   </li>
                   <li className={style.container_li}>
                     <p className={style.container_b}>Address</p>:
-                    <b> {patientDetails?patientDetails?.address:visitId?.[0].patientDetails?.[0].address} </b>
+                    <b>
+                      {" "}
+                      {patientDetails
+                        ? patientDetails?.address
+                        : visitId?.[0].patientDetails?.[0].address}{" "}
+                    </b>
                   </li>
                   <br />
                 </ul>
