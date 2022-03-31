@@ -160,7 +160,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         alert("Updated successfully");
         if (getStatus == "open") {
           router.push("./openBill");
-        } else if (getStatus == "close") {
+        } else if (getStatus == "closed") {
           router.push("./closeBill");
         } else if (getStatus == "cancelled") {
           router.push("./cancelledBill");
