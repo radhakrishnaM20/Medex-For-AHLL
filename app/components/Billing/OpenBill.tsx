@@ -158,7 +158,7 @@ function OpenBill() {
                             {contest?.paymentsv2Id}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {mapOrderDate(contest?.orderDate)}
+                            {mapOrderDate(contest?.paymentsv2Date)}
                           </td>
 
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
@@ -168,7 +168,7 @@ function OpenBill() {
                             {contest?.patientDetails[0]?.mobileNo}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
-                            {contest?.orderTotalPrice}
+                            {contest?.paymentsv2TotalPrice}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-medium text-gray-900">
                             {contest?.discountAmount}

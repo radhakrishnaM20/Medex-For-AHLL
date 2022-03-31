@@ -46,7 +46,7 @@ class AHLLBilling {
     return axios({
       method: HTTP_METHODS.GET,
 
-      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrder}?facilityId=${facilityId}&&paymentv2Id=${paymentId}`,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrder}?facilityId=${facilityId}&paymentv2Id=${paymentId}`,
       // url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrderByorderId}?orderId=${orderId}`,
     });
   }
