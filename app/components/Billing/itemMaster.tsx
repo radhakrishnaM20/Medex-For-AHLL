@@ -224,7 +224,7 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
               </div>
               <div>
                 <label
-                  htmlFor="serviceType"
+                  htmlFor="itemDetails"
                   className="block text-sm font-medium text-gray-700"
                 >
                   Item Details
@@ -281,8 +281,8 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                   <input
                     disabled={status}
                     type="text"
-                    {...register("itemcode", {
-                      required: "Please itemcode",
+                    {...register("itemCode", {
+                      required: "Please set itemCode",
                     })}
                     onChange={(e) => setItemCode(e.target.value)}
                     name="itemCode"
@@ -336,7 +336,7 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                   <input
                     disabled={status}
                     type="number"
-                    {...register("Price", {
+                    {...register("price", {
                       required: "Please Set Price",
                     })}
                     onChange={(e) => setPrice(e.target.value)}
@@ -356,6 +356,9 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                     disabled={status}
                     id="remember-me"
                     type="checkbox"
+                    {...register("active", {
+                      required: "Please Set active",
+                    })}
                     defaultChecked={itemsArray.active}
                     value={itemsArray.active == true ? "checked" : "unchecked"}
                     onChange={(e) => activehandler(e)}
