@@ -559,7 +559,7 @@ export default function PatientNewvisit({ color }: any) {
                             type="button"                          
                             className="inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                         >
-                           Family Stats
+                           Family Tagging
                         </button>
 
 
@@ -595,12 +595,12 @@ export default function PatientNewvisit({ color }: any) {
             <div className='col-span-12 sm:col-span-12 lg:col-span-9'>
 
               <div className='bg-white shadow rounded-md'>
-                <div className="p-2 text-left" style={{ minHeight: "400px" }}>
+                <div className="p-2 text-left" style={{ minHeight: "500px" }}>
 
                   <Tabs>
                     <TabList>
                       <Tab>Open Orders</Tab>
-                      <Tab>Close Orders</Tab>
+                      <Tab>Closed Orders</Tab>
                       <Tab>Appointments</Tab>
                     </TabList>
 
@@ -620,13 +620,11 @@ export default function PatientNewvisit({ color }: any) {
             </div>
             <div className='col-span-12 sm:col-span-12 lg:col-span-3'>
               <div className='bg-white shadow rounded-md'>
-                <div className="p-2 text-left" style={{ minHeight: "400px" }}>                    
+                <div className="p-2 text-left" style={{ minHeight: "500px" }}>                    
                                    
                      <p className="mb-1 pl-2">Visits</p>
                     
                      <PatientAppointments />
-
-
                   
                 </div>
               </div>
