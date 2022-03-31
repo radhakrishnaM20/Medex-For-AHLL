@@ -12,11 +12,12 @@ const Openorders: NextPage = () => {
     const Ordersbyid = async () => {
         let data = {
             patientId: localStorage.getItem("appuserid"),
+            facilityId: localStorage.getItem("facilityId"),
         };
         const ordersResult = await OPOrdersInfo.Getordersbyid(data);
         //const idresult = ordersResult; 
-        //console.log(ordersResult.data.ahllOrder);
-        setOrderslist(ordersResult.data.ahllOrder);
+        console.log(ordersResult.data.ahllPaymentsV2);
+        setOrderslist(ordersResult.data.ahllPaymentsV2);
     };
     useEffect(() => {
         Ordersbyid();
@@ -26,11 +27,11 @@ const Openorders: NextPage = () => {
         const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");        
         let billingObject = {
             patientId: localStorage.getItem("appuserid"),
-            itemList: null,
-            orderTotalPrice: "0",
-            orderDate: orderdate,
-            discountAmount: "0",
-            couponDetails: "0",
+            // itemList: null,
+            // orderTotalPrice: "0",
+            // orderDate: orderdate,
+            // discountAmount: "0",
+            // couponDetails: "0",
             patientDetails: [
                 {
                     patientName: userdata?.firstName + "." + userdata?.middleName + " " + userdata?.lastName,
@@ -39,11 +40,12 @@ const Openorders: NextPage = () => {
                     address: userdata?.permanentAddress?.address + ", " + userdata?.permanentAddress?.address1 + ", " + userdata?.permanentAddress?.state + ", " + userdata?.permanentAddress?.country + ", " + userdata?.permanentAddress?.pincode,
                 },
             ],
-            status: "Open",
+            // status: "Open",
+            facilityId: localStorage.getItem("facilityId"),
         };
         //calling new visit method       
         const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
-       // alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
+        alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
         Router.push("../billing/AllComponentViewPage?visitId=" + visitdetails.data.ahllVisitId);
     };
     const showVisitDetails = async (visitId: any) => {
@@ -116,8 +118,8 @@ const Openorders: NextPage = () => {
                                         </tr>
                                     </thead>
                                     <tbody>
-
-                                        {Orderslist.map((OpenOrdersData: any, idx: any) => (
+                                    {console.log(Orderslist)}
+                                        {Orderslist?.map((OpenOrdersData: any, idx: any) => (
                                             <tr key={idx}>
                                                 {OpenOrdersData?.status === "open" ?
                                                     (openorders++,
@@ -129,15 +131,15 @@ const Openorders: NextPage = () => {
                                                                 {OpenOrdersData?.visitId}
                                                             </td>
                                                             <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                                {OpenOrdersData?.orderId}
+                                                                {OpenOrdersData?.paymentsv2Id}
                                                             </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                                {moment(new Date(OpenOrdersData?.orderDate * 1000)).utc(true).format("YYYY-MM-DD hh:mm:ss")}
+                                                                {moment(new Date(OpenOrdersData?.paymentsv2Date * 1000)).utc(true).format("YYYY-MM-DD hh:mm:ss")}
                                                             </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
                                                                 {OpenOrdersData?.itemList?.[0].serviceType?.serviceTypeName}
                                                             </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                                {OpenOrdersData?.orderTotalPrice}
+                                                                {OpenOrdersData?.paymentsv2TotalPrice}
                                                             </td><td className="px-6 py-4 text-sm font-medium text-cyan-500">
-                                                                <button className="mr-2 text-indigo-600 " onClick={(e) => showVisitDetails(OpenOrdersData?.orderId)} >
+                                                                <button className="mr-2 text-indigo-600 " onClick={(e) => showVisitDetails(OpenOrdersData?.paymentsv2Id)} >
                                                                     View
                                                                 </button>
                                                             </td>
@@ -147,8 +149,8 @@ const Openorders: NextPage = () => {
                                                     )
                                                 }
                                             </tr>
-                                        )
-                                        )
+                                        ))
+                                        
                                         }
                                         {openorders === 0 ? (<tr> <td className="px-6 py-4 text-sm font-medium text-500 text-center" colSpan={6} >No Open Orders</td>  </tr>) : ("")}
                                     </tbody>

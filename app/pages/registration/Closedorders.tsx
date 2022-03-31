@@ -10,9 +10,11 @@ const ClosedOrders: NextPage = () => {
     const Ordersbyid = async () => {
         let data = {
             patientId: localStorage.getItem("appuserid"),
+            facilityId: localStorage.getItem("facilityId"),
         };
         const ordersResult = await OPOrdersInfo.Getordersbyid(data);
-        setOrderslist(ordersResult.data.ahllOrder);
+        // setOrderslist(ordersResult.data.ahllOrder);
+        setOrderslist(ordersResult.data.ahllPaymentsV2);
     };
     useEffect(() => {
         Ordersbyid();
@@ -76,7 +78,7 @@ const ClosedOrders: NextPage = () => {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {Orderslist.map((ClosedOrdersData: any, idx: any) => (
+                                        {Orderslist?.map((ClosedOrdersData: any, idx: any) => (
                                             <tr key={idx}>
                                                 {ClosedOrdersData?.status === "open" ?
                                                     (closedorders++,
@@ -88,13 +90,13 @@ const ClosedOrders: NextPage = () => {
                                                                 {ClosedOrdersData?.visitId}
                                                             </td>
                                                             <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                                {ClosedOrdersData?.orderId}
+                                                                {ClosedOrdersData?.paymentsv2Id}
                                                             </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                                {moment(new Date(ClosedOrdersData?.orderDate * 1000)).utc(true).format("YYYY-MM-DD hh:mm:ss")}
+                                                                {moment(new Date(ClosedOrdersData?.paymentsv2Date * 1000)).utc(true).format("YYYY-MM-DD hh:mm:ss")}
                                                             </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
                                                                 {ClosedOrdersData?.itemList?.[0].serviceType?.serviceTypeName}
                                                             </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                                {ClosedOrdersData?.orderTotalPrice}
+                                                                {ClosedOrdersData?.paymentsv2TotalPrice}
                                                             </td>
                                                             <td className="px-6 py-4 text-sm font-medium text-gray-900">
                                                                 {ClosedOrdersData?.status}
