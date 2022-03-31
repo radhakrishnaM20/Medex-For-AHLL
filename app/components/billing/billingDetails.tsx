@@ -386,8 +386,8 @@ const BillingDetails = ({
                     // placeholder={ApiData.status}
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
-                    <option value={1}>Self</option>
-                    <option value={2}>Doctor</option>
+                    <option value={1}>open</option>
+                    <option value={2}>closed</option>
                   </select>
                 </div>
               </div>
