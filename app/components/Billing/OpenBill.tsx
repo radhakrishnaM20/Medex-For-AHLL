@@ -6,26 +6,32 @@ import Router from "next/router";
 import { useEffect, useState } from "react";
 import Pagination from "./Pagination";
 import AHLLBilling from "../../services/ahllbilling.service";
-
+import { useAppSelector } from "../../redux/hooks";
 function OpenBill() {
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState(10);
   const [gettingData, setGettingData] = useState<any>([]);
+  const [facilityID, setFacilityID] = useState("");
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
 
   const getData = async () => {
+    setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     try {
       setLoading(true);
 
-      const GettingAxios = await AHLLBilling.getOrderByStatus("open").then(
-        (response) => {
-          const responseData = JSON.parse(JSON.stringify(response.data));
-          // console.log(responseData, "Response Data in OpenBill");
-          // console.log(responseData.ahllOrder, "Ahllorder data in OpenBill");
-          // const ahllOrdersData = responseData.data.ahllOrder;
-          setGettingData(responseData.ahllOrder);
-        }
-      );
+      const GettingAxios = await AHLLBilling.getOrderByStatus(
+        "open",
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      ).then((response) => {
+        const responseData = JSON.parse(JSON.stringify(response.data));
+        // console.log(responseData, "Response Data in OpenBill");
+        // console.log(responseData.ahllOrder, "Ahllorder data in OpenBill");
+        // const ahllOrdersData = responseData.data.ahllOrder;
+        setGettingData(responseData.ahllPaymentsV2);
+      });
 
       setLoading(false);
     } catch (error: any) {
@@ -39,7 +45,8 @@ function OpenBill() {
   };
 
   // let orderDateFromApi = null;
-  // console.log(gettingData, "gettingData");
+  console.log(gettingData, "gettingData");
+  console.log(facilityID, "facility id in open");
 
   const mapOrderDate = (orderDate: any) => {
     // console.log(`orderDate:${orderDate}`);
@@ -148,7 +155,7 @@ function OpenBill() {
                             {(currentPage - 1) * postPerPage + (idx + 1)}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderId}
+                            {contest?.paymentsv2Id}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {mapOrderDate(contest?.orderDate)}
@@ -172,7 +179,7 @@ function OpenBill() {
                             onClick={() => {
                               Router.push({
                                 pathname: "/billing/AllComponentViewPage",
-                                query: { orderId: contest?.orderId },
+                                query: { orderId: contest?.paymentsv2Id },
                               });
                             }}
                           >
@@ -188,7 +195,7 @@ function OpenBill() {
                             onClick={() => {
                               Router.push({
                                 pathname: "/billing/viewBills",
-                                query: { orderId: contest?.orderId },
+                                query: { orderId: contest?.paymentsv2Id },
                               });
                             }}
                           >
