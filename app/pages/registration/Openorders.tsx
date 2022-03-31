@@ -53,12 +53,10 @@ const Openorders: NextPage = () => {
     return (
         <>
       
-            <div className="bg-white overflow-hidden">
-                <div className="px-4 py-5 sm:px-6">
+            <div className="overflow-hidden">
+                <div className="px-2 py-5 sm:px-3">
                     <div className="flex justify-between item-center mb-3">
-                        <h1 className="text-lg font-medium text-gray-900 mb-3">
-                            Open Orders
-                        </h1>
+                      
                         <button
                             type="button"
                             onClick={() => Placeorder()}
@@ -71,7 +69,7 @@ const Openorders: NextPage = () => {
                         <div className="inline-block min-w-full py-2 align-middle md:px-1">
                             <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
                                 <table className="min-w-full divide-y divide-gray-200">
-                                    <thead className="bg-gray-50">
+                                    <thead className="bg-white">
                                         <tr>
                                             <th
                                                 scope="col"
