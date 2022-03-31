@@ -84,6 +84,7 @@ ul.suggestions-list li:hover {
   padding: 3px 20px !important; 
   font-size: 14px !important;
   color: #aaa !important;
+  font-weight: 600 !important;
 }
 
 .react-tabs__tab--selected {
@@ -92,6 +93,7 @@ ul.suggestions-list li:hover {
   color: #06b6d4 !important;
   border-radius: 4px !important;
   border: 0 !important;
+  font-weight: 600 !important;
 }
 .react-tabs__tab-panel {
   background: #f3f4f6;
