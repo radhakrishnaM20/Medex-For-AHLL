@@ -32,12 +32,13 @@ const BillingDetails = ({
   const [reOpenReason, setReOpenReason] = useState("");
   const [status, setStatus] = useState(BillStatus);
   const [data, setData] = useState([]);
+  const arrayOfData: any = [];
   // console.log(BillStatus, "bill status from api");
   // console.log(status, "bill status after change");
   // console.log(cancelReason, "reason for cancel");
   // console.log(reOpenReason, "reason for reOpen");
   // console.log(reOpenStatus, "reOpenStatus");
-  let ts = ApiData?.orderDate;
+  let ts = ApiData?.paymentsv2Date;
 
   let ts_ms = ts * 1000;
 
@@ -84,27 +85,35 @@ const BillingDetails = ({
     setRefferdDocor(Docotr);
     setRefferdDocorId(DoctorId);
   };
+
   async function callItemMasterAPI() {
     const GettingAxios = await itemMaster.getItemsData();
     setData(GettingAxios.data.ahllItems);
-    console.log(GettingAxios.data.ahllItems, "Effet Data==");
+    GettingAxios.data.ahllItems.map((doctors: any, i: any) => {
+      console.log(doctors?.itemDetails?.itemDetailsName, "doctor_search");
+      let doctorName = doctors?.itemDetails?.itemDetailsName;
+      console.log(doctorName, "docName");
+      arrayOfData.push(doctorName);
+    });
   }
+  console.log(arrayOfData, "Array of data ");
+
   useEffect(() => {
     callItemMasterAPI();
+    // getDoctorName();
   }, []);
-  const arrayOfData: any = [];
+
   const getDoctorName = () => {
+    console.log(JSON.stringify(data), "doctor_search1");
     data.map((doctors: any, i: any) => {
-      console.log(doctors?.itemDetails?.itemDetailsName, "Doc");
+      console.log(doctors?.itemDetails?.itemDetailsName, "doctor_search");
       let doctorName = doctors?.itemDetails?.itemDetailsName;
       console.log(doctorName, "docName");
       arrayOfData.push(doctorName);
       console.log(arrayOfData, "Array of data ");
     });
   };
-  useEffect(() => {
-    getDoctorName();
-  }, [data]);
+
   // console.log(arrayOfData,"arrayOfData")
   // console.log(doctorName ,"hello")
   const SuggestionsList = (props: any) => {
@@ -151,11 +160,15 @@ const BillingDetails = ({
       const value = event.target.value;
       setInputValue(value);
 
-      const filteredSuggestions: any = arrayOfData.filter((suggestion: any) =>
-        suggestion.toLowerCase().includes(value.toLowerCase())
-      );
+      // console.log(`arrayOfData :${JSON.stringify(data)}`);
+      const filteredSuggestions: any = data
+        .map((contest: any, idx: any) => contest.itemDetails?.itemDetailsName)
+        .filter((suggestion: any) =>
+          suggestion.toLowerCase().includes(value.toLowerCase())
+        );
       setFilteredSuggestions(filteredSuggestions);
       setDisplaySuggestions(true);
+      console.log(filteredSuggestions, "ilteredSuggestions");
     };
 
     const onSelectSuggestion = (index: any) => {
@@ -164,7 +177,6 @@ const BillingDetails = ({
       setFilteredSuggestions([]);
       setDisplaySuggestions(false);
     };
-
     return (
       <>
         <form>
@@ -339,10 +351,8 @@ const BillingDetails = ({
                     // placeholder={ApiData.status}
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
-                    {/* <option>{ApiData.status}</option> */}
                     <option hidden>
-                      {ApiData?.status}
-                      {/* choose one */}
+                      {ApiData?.status ? ApiData?.status : "open"}
                     </option>
                     <option>open</option>
                     <option>closed</option>
@@ -369,6 +379,9 @@ const BillingDetails = ({
                     autoComplete="payment-status"
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
+                    <option hidden>
+                      {ApiData?.planType?.planType?.planType?.planType}
+                    </option>
                     <option>Cash</option>
                     <option>Credit</option>
                     <option>Partial</option>
