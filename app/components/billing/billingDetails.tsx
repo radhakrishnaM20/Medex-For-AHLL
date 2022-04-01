@@ -61,13 +61,12 @@ const BillingDetails = ({
 
 
   //================Search Filter Function Starts ===============//
-
+  async function callApi() {
+    const GettingAxios = await itemMaster.getItemsData();
+    setData(GettingAxios.data.ahllItems);
+    console.log(GettingAxios.data.ahllItems, "Effet Data==");
+  }
   useEffect(() => {
-    async function callApi() {
-      const GettingAxios = await itemMaster.getItemsData();
-      setData(GettingAxios.data.ahllItems);
-      console.log(GettingAxios.data.ahllItems, "Effet Data==");
-    }
     callApi();
   }, [])
   const arrayOfData:any=[]
@@ -81,8 +80,10 @@ const BillingDetails = ({
       console.log(doctorName,"docName")
       arrayOfData.push(doctorName);
       console.log(arrayOfData,"Array of data ")
-    setDropDownData(doctors?.itemDetails?.itemDetailsName)
+    // setDropDownData(doctors?.itemDetails?.itemDetailsName)
   })}
+  
+
   useEffect(() => {
     getDoctorName()
   }, [data])
