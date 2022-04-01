@@ -27,7 +27,9 @@ class CONFIG {
                     searchUserByPhoneNumber: "users/search"
                 },
                 facilities: {
-                    getFacilities: "facilities"
+                    addOrUpdateFacility: "facilities/add",
+                    getFacilities: "facilities",
+                    getFacilityDetails: "facilities"
                 }
             }
         }
@@ -110,8 +112,8 @@ class CONFIG {
           path: {
             exchangeToken: "ahll/token/exchange",
             oporders: {
-              placeneworder: "/orders/ahll/orders",
-              getordersbypatient: "orders/ahll/getOrdersByPatientId",
+              placeneworder: "/orders/ahll/paymentsV2",
+              getordersbypatient: "orders/ahll/getPaymentsV2ByPatientId",
               patientnewvisit: "orders/ahll/visits",
             },
           },

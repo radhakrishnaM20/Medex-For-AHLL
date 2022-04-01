@@ -6,9 +6,17 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
 
+import { useAppSelector } from "../../redux/hooks";
+
 const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const router = useRouter();
-
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+  console.log(
+    loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    "loggedin user"
+  );
   const [apiData, setApiData] = useState<any>([]);
   const [tableItemData, setTableItemData] = useState([]);
   const [getStatus, setGetStatus] = useState();
@@ -25,57 +33,102 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [refferdName, setRefferdName] = useState("");
   const [refferdDoctor, setRefferdDocor] = useState("");
   const [refferdDoctorId, setRefferdDocorId] = useState("");
+  const [facilityID, setFacilityID] = useState("");
+  const [visitId, setVisitId] = useState();
   // console.log(getStatus, "status");
   const itemsDataList: any = [];
 
   // console.log(getStatus, paymentMode, "payment mode ");
 
-  // console.log(tableItemData, "item data from filter");
+   console.log(tableItemData, "item data from filter");
+  const queryId: any = router.query?.visitId;
+  let vistId: any;
+  //let facilityId = "552211";
+  console.log(facilityID, "facilityID");
   const getData = async () => {
+    // setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     try {
-      // console.log(`orderId:${orderId}`);
-      const GettingAxios = await AHLLBilling.getOrdersByOrderId(orderId);
-      //  console.log(
-      //     GettingAxios.data,
-      //     "response data in api page of gettinaxios"
-      //   );
-      setApiData(GettingAxios.data.ahllOrder);
-      // console.log(`GettingAxios:${GettingAxios.data.ahllOrder}`);
-      // console.log(apiData?.visitId, "apiData in parent");
+      let GettingAxios;
+      if (orderId) {
+        GettingAxios = await AHLLBilling.getOrdersByOrderId(
+          orderId,
+          loggedInUser?.decodedTokenInfo?.facility?.facilityId
+        );
+        setApiData(GettingAxios.data.ahllPaymentsV2);
+        setVisitId(GettingAxios.data.ahllPaymentsV2.vistId);
+        let apiDataItemList = GettingAxios.data.ahllPaymentsV2.itemList;
+        setTableItemData(apiDataItemList ? apiDataItemList : []);
+        for (var i = 0; i < tableItemData.length; i++) {
+          itemsDataList.push(tableItemData[i]);
+        }
 
-      let apiDataItemList = GettingAxios.data.ahllOrder.itemList;
-      setTableItemData(apiDataItemList);
-      for (var i = 0; i < tableItemData.length; i++) {
-        itemsDataList.push(tableItemData[i]);
+        let apiDataPtientDetais = GettingAxios.data.ahllPaymentsV2.patientDetails;
+        setItemList(apiDataItemList);
+        apiDataPtientDetais.map((patientDetails: any, idx: any) => {
+          console.log(patientDetails, "apiDataPtientDetais");
+          setPatientDetails(patientDetails);
+
+          setItemPrice(
+            apiDataItemList.reduce(function (accumulator: any, item: any) {
+              return Number(accumulator) + Number(item?.price * item?.quantity);
+            }, 0)
+          );
+        });
       }
+      if (queryId) {
+        vistId = queryId;
 
-      let apiDataPtientDetais = GettingAxios.data.ahllOrder.patientDetails;
-      setItemList(apiDataItemList);
-      apiDataItemList.map((contest: any, idx: any) => {});
-      apiDataPtientDetais.map((patientDetails: any, idx: any) => {
-        setPatientDetails(patientDetails);
-      });
-      setItemPrice(
-        apiDataItemList.reduce(function (accumulator: any, item: any) {
-          return Number(accumulator) + Number(item?.price * item?.quantity);
-        }, 0)
-      );
+        GettingAxios = await AHLLBilling.getPDetailsByVisit(
+          queryId,
+          loggedInUser?.decodedTokenInfo?.facility?.facilityId
+        );
+        setApiData(GettingAxios.data.ahllVisit);
+        console.log(GettingAxios.data.ahllVisit, "vistId");
+        setVisitId(queryId);
+        let apiDataItemList = GettingAxios.data.ahllVisit.itemList;
+        setTableItemData(apiDataItemList ? apiDataItemList : []);
+        for (var i = 0; i < tableItemData.length; i++) {
+          itemsDataList.push(tableItemData[i]);
+        }
+
+        let apiDataPtientDetais = GettingAxios.data.ahllVisit.patientDetails;
+        setItemList(apiDataItemList);
+        apiDataPtientDetais.map((patientDetails: any, idx: any) => {
+          console.log(patientDetails, "apiDataPtientDetais");
+          setPatientDetails(patientDetails);
+        });
+
+        setItemPrice(
+          apiDataItemList.reduce(function (accumulator: any, item: any) {
+            return Number(accumulator) + Number(item?.price * item?.quantity);
+          }, 0)
+        );
+      }
+      console.log(apiData, "apiData");
     } catch (error: any) {
       console.log(error.message);
     }
   };
-  // console.log(planType, "plan type and idd");
-  // console.log(getStatus, "api data in all components");
+
   useEffect(() => {
     getData();
   }, []);
+  // useEffect(() => {
+  //   setGetStatus(apiData?.status);
+  // }, [getData]); // console.log(planType, "plan type and idd");
+  // console.log(getStatus, "api data in all components");
+  // useEffect(() => {
+  //   getData();
+  // }, []);
   useEffect(() => {
     setGetStatus(apiData?.status);
     setPlanType(apiData?.planType);
     setRefferdName(apiData?.referredBy);
   }, [apiData]);
+  console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId, "apiData");
+  // console.log(getStatus, "getStatus");
 
-  console.log(refferdName, getStatus, "reffered by");
+  // console.log(refferdName, getStatus, "reffered by");
   // console.log(getStatus, "status api data");
   // console.log(paymentMode, "status on on change in parent ////////");
 
@@ -120,9 +173,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       planNameId: planNameId,
       planName: planName,
     },
-    orderTotalPrice: itemPrice ? itemPrice : apiData?.orderTotalPrice,
-    orderDate: apiData?.orderDate,
-    discountAmount: apiData?.discountAmount,
+    paymentsv2TotalPrice: itemPrice ? itemPrice : apiData?.paymentsv2TotalPrice,
+    paymentsv2Date: apiData?.paymentsv2Date,
+    discountAmount: apiData?.discountAmount?apiData?.discountAmount:0,
     couponDetails: "0",
     patientDetails: [
       {
@@ -132,14 +185,17 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         address: patientDetails?.address,
       },
     ],
-    status: getStatus,
-    orderId: apiData?.orderId,
+    status: "open",
+    paymentsv2Id: queryId?null: orderId,
     cancelReason: "",
     reOpenReason: "",
     finalizedDate: "",
     visitId: apiData?.visitId,
+    facilityId: facilityID
+      ? facilityID
+      : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
   };
-  console.log(apiData, "tableItemData");
+  console.log(apiSchema, "apiSchema");
 
   const updateHandler = () => {
     if (getStatus == "cancelled" && cancelReason == "") {
@@ -164,7 +220,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         alert("Updated successfully");
         if (getStatus == "open") {
           router.push("./openBill");
-        } else if (getStatus == "close") {
+        } else if (getStatus == "closed") {
           router.push("./closeBill");
         } else if (getStatus == "cancelled") {
           router.push("./cancelledBill");

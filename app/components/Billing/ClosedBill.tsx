@@ -3,25 +3,31 @@ import Router from "next/router";
 import { useEffect, useState } from "react";
 import Pagination from "./Pagination";
 import AHLLBilling from "../../services/ahllbilling.service";
-
+import { useAppSelector } from "../../redux/hooks";
 function ClosedBill() {
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState(10);
   const [gettingData, setGettingData] = useState<any>([]);
+  const [facilityID, setFacilityID] = useState("");
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
   const getData = async () => {
+    setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     try {
       setLoading(true);
 
-      const GettingAxios = await AHLLBilling.getOrderByStatus("closed").then(
-        (response) => {
-          const responseData = JSON.parse(JSON.stringify(response.data));
-          console.log(responseData);
-          console.log(responseData.ahllOrder);
-          // const ahllOrdersData = responseData.data.ahllOrder;
-          setGettingData(responseData.ahllOrder);
-        }
-      );
+      const GettingAxios = await AHLLBilling.getOrderByStatus(
+        "open",
+        facilityID
+      ).then((response) => {
+        const responseData = JSON.parse(JSON.stringify(response.data));
+        console.log(responseData);
+        console.log(responseData.ahllOrder);
+        // const ahllOrdersData = responseData.data.ahllOrder;
+        setGettingData(responseData.ahllOrder);
+      });
       setLoading(false);
     } catch (error: any) {
       console.log(error.message);
