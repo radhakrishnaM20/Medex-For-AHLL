@@ -352,7 +352,7 @@ export default function OpRegistration({ color }: any) {
     // upload multiple  Documents End
     const res = await iamService.addUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
-   // console.log("New Registration Details : "+result);
+    // console.log("New Registration Details : "+result);
     //now performing the collection of OP Registration Fee
     let billingObject = {
       // patientId: result.user.appUserId,
@@ -402,9 +402,12 @@ export default function OpRegistration({ color }: any) {
     //alert("No of Users : "+pregdetails.length);
     localStorage.setItem(
       "pdetails",
-      JSON.stringify(pregdetails[pregdetails.length-1].appUserInfo)
+      JSON.stringify(pregdetails[pregdetails.length - 1].appUserInfo)
     );
-    localStorage.setItem("appuserid", pregdetails[pregdetails.length-1].appUserId);
+    localStorage.setItem(
+      "appuserid",
+      pregdetails[pregdetails.length - 1].appUserId
+    );
     //now redirecting the new order(visit) page
     router.push("/registration/PatientNewvisit");
   };
@@ -484,10 +487,10 @@ export default function OpRegistration({ color }: any) {
                           autoComplete="address-level1"
                           {...register("firstname", {
                             required: "Enter Fristname",
-                            pattern: {
-                              value: /^[A-Za-z]+$/i,
-                              message: "Enter  Valid Name",
-                            },
+                            // pattern: {
+                            //   value: /^[A-Za-z]+$/i,
+                            //   message: "Enter  Valid Name",
+                            // },
                           })}
                           onChange={(e) => SetFname(e.target.value)}
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
