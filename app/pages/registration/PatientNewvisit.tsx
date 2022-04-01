@@ -413,15 +413,15 @@ export default function PatientNewvisit({ color }: any) {
     console.log(idresult.data.ahllOrder);
     setOrderslist(idresult.data.ahllOrder);
   };
-  useEffect(() => {  
+  useEffect(() => {
     Ordersbyid();
   }, []);
 
-// placeorder
+  // placeorder
 
-const Placeorder = async () => {
-  //const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");        
-  let billingObject = {
+  const Placeorder = async () => {
+    //const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");
+    let billingObject = {
       patientId: localStorage.getItem("appuserid"),
       // itemList: null,
       // orderTotalPrice: "0",
@@ -429,24 +429,37 @@ const Placeorder = async () => {
       // discountAmount: "0",
       // couponDetails: "0",
       patientDetails: [
-          {
-              patientName: userdata?.firstName + "." + userdata?.middleName + " " + userdata?.lastName,
-              mobileNo: userdata?.mobileNumber,
-              emailId: userdata?.email,
-              address: userdata?.permanentAddress?.address + ", " + userdata?.permanentAddress?.address1 + ", " + userdata?.permanentAddress?.state + ", " + userdata?.permanentAddress?.country + ", " + userdata?.permanentAddress?.pincode,
-          },
+        {
+          patientName:
+            userdata?.firstName +
+            "." +
+            userdata?.middleName +
+            " " +
+            userdata?.lastName,
+          mobileNo: userdata?.mobileNumber,
+          emailId: userdata?.email,
+          address:
+            userdata?.permanentAddress?.address +
+            ", " +
+            userdata?.permanentAddress?.address1 +
+            ", " +
+            userdata?.permanentAddress?.state +
+            ", " +
+            userdata?.permanentAddress?.country +
+            ", " +
+            userdata?.permanentAddress?.pincode,
+        },
       ],
       // status: "Open",
       facilityId: localStorage.getItem("facilityId"),
+    };
+    //calling new visit method
+    const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
+    alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
+    Router.push(
+      "../billing/AllComponentViewPage?visitId=" + visitdetails.data.ahllVisitId
+    );
   };
-  //calling new visit method       
-  const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
-  alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
-  Router.push("../billing/AllComponentViewPage?visitId=" + visitdetails.data.ahllVisitId);
-};
-
-
-
 
   return (
     <>
@@ -622,35 +635,33 @@ const Placeorder = async () => {
               <div className="bg-white shadow rounded-md">
                 <div className="p-2 text-left" style={{ minHeight: "350px" }}>
                   <div>
-                  <Tabs>
-                  <div className="flex justify-between items-center"> 
-                    <TabList>
-                      <Tab>Open Orders</Tab>
-                      <Tab>Closed Orders</Tab>
-                      <Tab>Appointments</Tab>
-                    </TabList>
-                    
-                    <button
-                            type="button"
-                            onClick={() => Placeorder()}
-                            className="inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    <Tabs>
+                      <div className="flex justify-between items-center">
+                        <TabList>
+                          <Tab>Open Orders</Tab>
+                          <Tab>Closed Orders</Tab>
+                          <Tab>Appointments</Tab>
+                        </TabList>
+
+                        <button
+                          type="button"
+                          onClick={() => Placeorder()}
+                          className="inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                         >
-                            Place Order
-                        </button></div>
+                          Place Order
+                        </button>
+                      </div>
 
-                    <TabPanel>
-                      <Openorders />
-                    </TabPanel>
-                    <TabPanel>
-                      <ClosedOrders />
-                    </TabPanel>
-                    <TabPanel>
-                      <PatientAppointments />
-                    </TabPanel>
-                  </Tabs>
-
-                 
-
+                      <TabPanel>
+                        <Openorders />
+                      </TabPanel>
+                      <TabPanel>
+                        <ClosedOrders />
+                      </TabPanel>
+                      <TabPanel>
+                        <PatientAppointments />
+                      </TabPanel>
+                    </Tabs>
                   </div>
                 </div>
               </div>
@@ -973,8 +984,8 @@ const Placeorder = async () => {
                             type="text"
                             name="alternatenumber"
                             id="alternatenumber"
-                            autoComplete="Alternate Number"
                             defaultValue={userdata.alternativeMobileNumber}
+                            autoComplete="Alternate Number"
                             onKeyPress={(event) => {
                               if (!/[0-9]/.test(event.key)) {
                                 event.preventDefault();
