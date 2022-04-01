@@ -51,6 +51,20 @@ class Conetnt {
         });
     }
 
+    getDoctors(){
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.itemMasterConfig.url}/${this.serviceTypeConfig.path.ahllItems.getDoctors}`            
+        });
+    }
+
+    getDiagnostics(){
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.itemMasterConfig.url}/${this.serviceTypeConfig.path.ahllItems.getDiagnostics}`            
+        });
+    }
+
     
 }
 

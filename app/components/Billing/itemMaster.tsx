@@ -20,7 +20,8 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
   const [itemStatus, setItemStatus] = useState(false);
   const [serviceTy, setServiceTy] = useState();
   const [serviceValue, setServiceValue] = useState();
-  const [itemdDetailsValue, setItemDetailsValue] = useState();
+  const [doctorDetails, setDoctorDetails] = useState()
+  const [diagnostics, setDiagnostics] = useState()
 
   const serviceData = async () => {
     const itemService: any = await itemMaster.getServiceType();
@@ -46,6 +47,34 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
   useEffect(() => {
     getData();
   }, []);
+
+  const getDoctors = async () => {
+    try {
+      const GettingDoctors = await itemMaster.getDoctors();
+      console.log(GettingDoctors.data.doctors)
+      setDoctorDetails(GettingDoctors?.data?.doctors)
+
+    } catch (error: any){
+
+    }
+  }
+
+  console.log(doctorDetails, `doctors`)
+  useEffect(() => {
+    getDoctors()
+  },[])
+  const getDiagnostics = async () => {
+    try {
+      const GettingDoctors = await itemMaster.getDiagnostics();
+      //console.log(GettingDoctors.data.serviceTypes, `diagnostics`)
+      setDiagnostics(GettingDoctors?.data?.diagnostics)
+    } catch (error: any){
+
+    }
+  }
+  useEffect(() => {
+    getDiagnostics()
+  },[])
 
   let itemsArray: any = "";
 
@@ -141,20 +170,20 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
     const objConirm = confirm("Are you sure want to continue ........");
 
     console.log(`ItemSchema`, itemSchema);  
-    if (objConirm) {
-      try {
-        await conetnt.createItemData(itemSchema).then((res) => {
-          if (res.data.status === "Success" && res.data.message === "ok") {
-            setItemStatus(true);
-            setTimeout(() => {
-              Router.push("../itemListMaster");
-            }, 1000);
-          }
-        });
-      } catch (err) {
-        console.log(err);
-      }
-    }
+    // if (objConirm) {
+    //   try {
+    //     await conetnt.createItemData(itemSchema).then((res) => {
+    //       if (res.data.status === "Success" && res.data.message === "ok") {
+    //         setItemStatus(true);
+    //         setTimeout(() => {
+    //           Router.push("../itemListMaster");
+    //         }, 1000);
+    //       }
+    //     });
+    //   } catch (err) {
+    //     console.log(err);
+    //   }
+    // }
   };
 
   console.log(itemsArray, "itemsArray");
@@ -242,7 +271,7 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                     // value={serviceId}
                     className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                   />
-                ) : (
+                ) :  (
                   <select
                     {...register("itemDetails.itemDetailsName", {
                       required: "Please Select item Type",
@@ -254,17 +283,28 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                   >
                     {status2 ? (
                       <option>
+
                         {itemsArray?.itemDetails?.itemDetailsName}
                       </option>
                     ) : (
                       <option value="">---select one---</option>
                     )}
-                    <option value="12">nithesh</option>
-                    <option value="12">hem chandh</option>
+                    { doctorDetails? (
+                    doctorDetails.map((res: any, idx: any) => {
+                      return (
+                        <option value={res?.fullName} key={idx}>
+                          {res?.fullName}
+                        </option>
+                      );
+                    })
+                  ) : (
+                    <option value="">---select two---</option>
+                  )}
 
                 
                   </select>
                 )}
+                
 
                 <div className="invalid-feedback text-red-500">
                   {touchedFields && errors.itemDetailsName?.message}
