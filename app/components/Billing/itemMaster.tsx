@@ -32,6 +32,13 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
     setServiceTy(itemService?.data?.serviceTypes);
   };
 
+  let servicetypescema={
+    "itemId":"",
+    "itemNmae":"",
+    "itemSpecification":" ",
+  }
+  const itemDetailsList=[];
+
   useEffect(() => {
     serviceData();
   }, []);
@@ -66,7 +73,7 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
   const getDiagnostics = async () => {
     try {
       const GettingDoctors = await itemMaster.getDiagnostics();
-      //console.log(GettingDoctors.data.serviceTypes, `diagnostics`)
+      console.log(GettingDoctors.data.diagnostics, `diagnostics`)
       setDiagnostics(GettingDoctors?.data?.diagnostics)
     } catch (error: any){
 
@@ -142,12 +149,23 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
     };
     
   }
+
+let  Arr = [];
+Arr.push(serviceTy);
+console.log(Arr , "ARRRRR")
+
+
+    
+const neService = Arr.map((res)=>{
+  console.log(res, `res...`)
+
+})
+
   const OnServiceType = async (e: any) => {
     let val = e.target.options[e.target.options.selectedIndex].text;
     let serviceTypeVal = e.target.value;
     setServiceId(serviceTypeVal);
     setServiceName(val);
-    console.log(serviceTypeVal, "serviceTypeVal");
   };
   const onItemDetailsHandler = async (e: any) => {
     let val = e.target.options[e.target.options.selectedIndex].text;
@@ -258,6 +276,8 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                 >
                   Item Details
                 </label>
+
+                  
                 {serviceName === "others" ? (
                   <input
                   {...register("itemDetails.itemDetailsName", {
@@ -271,39 +291,92 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                     // value={serviceId}
                     className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                   />
-                ) :  (
-                  <select
-                    {...register("itemDetails.itemDetailsName", {
-                      required: "Please Select item Type",
-                    })}
-                    disabled={status}
-                    onChange={(e) => onItemDetailsHandler(e)}
-                    id="itemDetailsName"
-                    className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                  >
-                    {status2 ? (
-                      <option>
+                ): "" }
 
-                        {itemsArray?.itemDetails?.itemDetailsName}
-                      </option>
-                    ) : (
-                      <option value="">---select one---</option>
-                    )}
-                    { doctorDetails? (
-                    doctorDetails.map((res: any, idx: any) => {
-                      return (
-                        <option value={res?.fullName} key={idx}>
-                          {res?.fullName}
-                        </option>
-                      );
-                    })
+                {serviceName === "appointment" ?
+                (
+                  <select
+                  {...register("itemDetails.itemDetailsName", {
+                    required: "Please Select item Type",
+                  })}
+                  disabled={status}
+                  onChange={(e) => onItemDetailsHandler(e)}
+                  id="itemDetailsName"
+                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                >
+                  {status2 ? (
+                    <option>
+
+                      {itemsArray?.itemDetails?.itemDetailsName}
+                    </option>
                   ) : (
-                    <option value="">---select two---</option>
+                    <option value="">---select one---</option>
                   )}
+                  { doctorDetails? (
+                  doctorDetails.map((res: any, idx: any) => {
+                    return (
+                      res?.fullName==""?"":<option value={res?.doctorId} key={idx}>
+                      {res?.fullName}
+                    </option>
+                      
+                    );
+                  })
+                ) : (
+                  <option value="">---select two---</option>
+                )}
+                
+                
+               
+                </select>
+                ) : ""}
+
+              {serviceName === "diagnostics" ?
+                (
+                  <select
+                  {...register("itemDetails.itemDetailsName", {
+                    required: "Please Select item Type",
+                  })}
+                  disabled={status}
+                  onChange={(e) => onItemDetailsHandler(e)}
+                  id="itemDetailsName"
+                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                >
+                  {status2 ? (
+                    <option>
+
+                      {itemsArray?.itemDetails?.itemDetailsName}
+                    </option>
+                  ) : (
+                    <option value="">---select one---</option>
+                  )}
+                  { diagnostics ? (
+                  diagnostics.map((res: any, idx: any) => {
+                    return (
+                      <option value={res?.diagnosticsId} key={idx}>
+                        {res?.test_id}
+                      </option>
+                    );
+                  })
+                ) : (
+                  <option value="">---select two---</option>
+                )}
+                
+                
+              
+
+
+             
+              
+                </select>
+                ) : ""}
 
                 
-                  </select>
-                )}
+                
+
+
+
+               
+                
                 
 
                 <div className="invalid-feedback text-red-500">
