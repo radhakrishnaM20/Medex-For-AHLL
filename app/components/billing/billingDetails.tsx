@@ -61,13 +61,13 @@ const BillingDetails = ({
 
 
   //================Search Filter Function Starts ===============//
-  async function callApi() {
+  async function callItemMasterAPI() {
     const GettingAxios = await itemMaster.getItemsData();
     setData(GettingAxios.data.ahllItems);
     console.log(GettingAxios.data.ahllItems, "Effet Data==");
   }
   useEffect(() => {
-    callApi();
+    callItemMasterAPI();
   }, [])
   const arrayOfData:any=[]
 
@@ -76,19 +76,15 @@ const BillingDetails = ({
     data.map((doctors: any,i:any) => {
       console.log(doctors?.itemDetails?.itemDetailsName,"Doc");
       let doctorName=doctors?.itemDetails?.itemDetailsName;
-      // setDoctorName(doctors?.[i]?.itemDetails?.itemDetailsName)
       console.log(doctorName,"docName")
       arrayOfData.push(doctorName);
       console.log(arrayOfData,"Array of data ")
-    // setDropDownData(doctors?.itemDetails?.itemDetailsName)
   })}
   
 
   useEffect(() => {
     getDoctorName()
   }, [data])
-  console.log(arrayOfData,"arrayOfData")
-  console.log(doctorName ,"hello")
   const SuggestionsList = (props: any) => {
     const {
       suggestions,
@@ -132,7 +128,6 @@ const BillingDetails = ({
 
     const suggestions: any = ["google","usegoogle"];
 
-    console.log(dropDownData, "Data Console")
 
     const onChange = (event: any) => {
       const value = event.target.value;
@@ -141,7 +136,6 @@ const BillingDetails = ({
       const filteredSuggestions: any = arrayOfData.filter((suggestion: any) =>
         suggestion.toLowerCase().includes(value.toLowerCase())
       );
-
       setFilteredSuggestions(filteredSuggestions);
       setDisplaySuggestions(true);
     };
