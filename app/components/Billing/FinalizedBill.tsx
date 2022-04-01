@@ -31,6 +31,7 @@ function FinalizedBill() {
       console.log(error.message);
     }
   };
+
   const paginationOrder = (e: any) => {
     let val = e.target.value;
     setPostPerPage(val);
