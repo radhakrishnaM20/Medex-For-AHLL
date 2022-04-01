@@ -47,7 +47,11 @@ class CONFIG {
               exchangeToken: "ahll/token/exchange",
               ahllItems: {
                  createServiceType: "content/servicetype",
-                 getServiceType: "content/servicetype"
+                 getServiceType: "content/servicetype",
+                 getDoctors: "content/doctors",
+                 getDiagnostics: "content/diagnostics"
+
+
               },              
             }
         }
