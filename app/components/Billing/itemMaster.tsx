@@ -414,6 +414,7 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                     <option value="">---select one---</option>
                   )}
                   <option value="Id1">Facility1</option>
+                  <option value="medex_facility|b1963db5-d48a-4206-9b0c-3b584198edc2">AHLL Facility</option>
                   <option value="Id2">Facility2</option>
                   <option value="Id3">Facility3</option>
                 </select>

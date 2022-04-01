@@ -17,14 +17,21 @@ const Filter = ({ tableItemData, setTableItemData, setItemPrice, setQty, qty, se
     console.log("dropDownData", dropDownData);
     const searchItems = async (e: any) => {
         e.preventDefault();
-        let contentData = {
-            "serviceId": dropDownData,
-            "locationId": "93dc406e-fe05-44a5-bbef-6e8af1fa7c57",
-            "searchText": e.target.value
+        if (e.target.value.length > 0) {
+            let contentData = {
+                "serviceId": dropDownData,
+                "locationId": dropDownData === "d14aa47c-50c0-49fe-977b-c2c3ba7e5bc6" ? "medex_facility|b1963db5-d48a-4206-9b0c-3b584198edc2" : "93dc406e-fe05-44a5-bbef-6e8af1fa7c57",
+                "searchText": e.target.value
+            }
+            console.log("b", contentData)
+            const searchResult = await conetnt.searchItemData(contentData)
+            setData(searchResult.data.ahllItems);
+            console.log(`search Data:${searchResult.data.ahllItems}`);
         }
-        console.log("b", contentData)
-        const searchResult = await conetnt.searchItemData(contentData)
-        setData(searchResult.data.ahllItems);
+        else {
+            setData([]);
+        }
+
     };
 
     async function serviceTypes() {
@@ -34,7 +41,7 @@ const Filter = ({ tableItemData, setTableItemData, setItemPrice, setQty, qty, se
     };
     useEffect(() => {
         serviceTypes();
-    },[]);
+    }, []);
     const getData = (e: any) => {
         const val = e.target.value;
         if (val === "packagebooking") {
@@ -49,7 +56,7 @@ const Filter = ({ tableItemData, setTableItemData, setItemPrice, setQty, qty, se
     const addFilteredItems = async (items: any) => {
         let compareId: any; let indx = 0;
         let itemStatus: boolean = false;
-        tableItemData? tableItemData.map((res: any, idx: any) => {
+        tableItemData ? tableItemData.map((res: any, idx: any) => {
             compareId = res?.itemDetails?.itemDetailsId;
             console.log(`comparedId:${compareId} and itemsId:${items?.itemDetails?.itemDetailsId}`);
             if (res?.itemDetails?.itemDetailsId === items?.itemDetails?.itemDetailsId) {
@@ -60,7 +67,7 @@ const Filter = ({ tableItemData, setTableItemData, setItemPrice, setQty, qty, se
                     console.log(`tableItemData length:${tableItemData.length}`);
                 }
             }
-        }):null;
+        }) : null;
 
         if (!itemStatus) {
             let newItem = {
@@ -86,7 +93,7 @@ const Filter = ({ tableItemData, setTableItemData, setItemPrice, setQty, qty, se
             };
 
             console.log(`new item:${newItem}`);
-           
+
             tableItemData.push(newItem);
         }
 
@@ -111,7 +118,7 @@ const Filter = ({ tableItemData, setTableItemData, setItemPrice, setQty, qty, se
                     {dataFetch.map((contest: any, idx: any) => {
                         return <option key={contest?.serviceTypeId} value={contest?.serviceTypeId}>{contest?.serviceType}</option>
                     })}
-                   
+
                 </select>
                 <input
                     type="text" onKeyUp={(e) => filterFun(e)}
@@ -154,7 +161,7 @@ const Filter = ({ tableItemData, setTableItemData, setItemPrice, setQty, qty, se
                                     <div className="w-full flex items-center justify-between p-6 space-x-6">
                                         <div className="flex-1 truncate">
                                             <div className="flex items-center space-x-3">
-                                              
+
                                                 <h3 className="text-gray-900 text-sm font-medium truncate">
                                                     {eachitems?.itemDetails?.itemDetailsName}
                                                 </h3>
