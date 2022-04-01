@@ -153,7 +153,7 @@ export default function PatientNewvisit({ color }: any) {
   const [open, setOpen] = useState(false);
   const [copen, csetOpen] = useState(false);
   const [Pincode, SetPincode] = useState(userdata?.permanentAddress?.pincode);
-  const [List, setApplist] = useState<any>([]);
+  // const [List, setApplist] = useState<any>([]);
   const [Orderslist, setOrderslist] = useState<any>([]);
   const [PTitle, SetPTitle] = useState(userdata?.title);
   const [FName, SetFname] = useState(userdata?.firstName);
@@ -403,22 +403,6 @@ export default function PatientNewvisit({ color }: any) {
     alert(result.message);
     Router.push("/registration");
   };
-
-  //code for booking current appointment with available doctor (immediate appointment)
-  const AppointmentsList = async () => {
-    let data = {
-      startDate: 1646118912,
-      patientId: appuserid,
-    };
-    const appointmentListResult = await directAppointment.listAppointments(
-      data
-    );
-    const result = appointmentListResult; //JSON.parse(JSON.stringify(appointmentListResult));
-    //console.log(result.data.data);
-    setApplist(result.data.data);
-    //alert(setApplist);
-  };
-
   //code for getordersbypatient id
   const Ordersbyid = async () => {
     let data = {
@@ -429,10 +413,40 @@ export default function PatientNewvisit({ color }: any) {
     console.log(idresult.data.ahllOrder);
     setOrderslist(idresult.data.ahllOrder);
   };
-  useEffect(() => {
-    //AppointmentsList();
+  useEffect(() => {  
     Ordersbyid();
   }, []);
+
+// placeorder
+
+const Placeorder = async () => {
+  //const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");        
+  let billingObject = {
+      patientId: localStorage.getItem("appuserid"),
+      // itemList: null,
+      // orderTotalPrice: "0",
+      // orderDate: orderdate,
+      // discountAmount: "0",
+      // couponDetails: "0",
+      patientDetails: [
+          {
+              patientName: userdata?.firstName + "." + userdata?.middleName + " " + userdata?.lastName,
+              mobileNo: userdata?.mobileNumber,
+              emailId: userdata?.email,
+              address: userdata?.permanentAddress?.address + ", " + userdata?.permanentAddress?.address1 + ", " + userdata?.permanentAddress?.state + ", " + userdata?.permanentAddress?.country + ", " + userdata?.permanentAddress?.pincode,
+          },
+      ],
+      // status: "Open",
+      facilityId: localStorage.getItem("facilityId"),
+  };
+  //calling new visit method       
+  const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
+  alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
+  Router.push("../billing/AllComponentViewPage?visitId=" + visitdetails.data.ahllVisitId);
+};
+
+
+
 
   return (
     <>
@@ -449,7 +463,7 @@ export default function PatientNewvisit({ color }: any) {
                   <div className="bg-white shadow rounded-r-none rounded-l-md">
                     <div
                       className="p-2 text-center"
-                      style={{ minHeight: "225px" }}
+                      style={{ minHeight: "250px" }}
                     >
                       <img
                         className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 m-auto"
@@ -512,7 +526,7 @@ export default function PatientNewvisit({ color }: any) {
 
                 <div className="col-span-12 sm:col-span-8 lg:col-span-8">
                   <div className="bg-white shadow rounded-l-none rounded-r-md">
-                    <div className="py-2 px-5">
+                    <div className="py-2 px-5" style={{ minHeight: "250px" }}>
                       <div className="grid grid-cols-12 gap-1">
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b pb-2 mr-4">
                           <p className="text-base font-medium text-slate-400">
@@ -594,7 +608,7 @@ export default function PatientNewvisit({ color }: any) {
 
             <div className="col-span-12 sm:col-span-3 lg:col-span-3">
               <div className="bg-white shadow rounded-md">
-                <div className="p-2 mx-2" style={{ minHeight: "225px" }}>
+                <div className="p-2 mx-2" style={{ minHeight: "250px" }}>
                   <p>Details</p>
 
                   <div className="h-40 bg-gray-200 mt-3 px-2"></div>
@@ -606,13 +620,23 @@ export default function PatientNewvisit({ color }: any) {
           <div className="grid grid-cols-12 gap-6 mt-4 mb-4">
             <div className="col-span-12 sm:col-span-12 lg:col-span-9">
               <div className="bg-white shadow rounded-md">
-                <div className="p-2 text-left" style={{ minHeight: "500px" }}>
+                <div className="p-2 text-left" style={{ minHeight: "350px" }}>
+                  <div>
                   <Tabs>
+                  <div className="flex justify-between items-center"> 
                     <TabList>
                       <Tab>Open Orders</Tab>
                       <Tab>Closed Orders</Tab>
                       <Tab>Appointments</Tab>
                     </TabList>
+                    
+                    <button
+                            type="button"
+                            onClick={() => Placeorder()}
+                            className="inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                        >
+                            Place Order
+                        </button></div>
 
                     <TabPanel>
                       <Openorders />
@@ -624,12 +648,16 @@ export default function PatientNewvisit({ color }: any) {
                       <PatientAppointments />
                     </TabPanel>
                   </Tabs>
+
+                 
+
+                  </div>
                 </div>
               </div>
             </div>
             <div className="col-span-12 sm:col-span-12 lg:col-span-3">
               <div className="bg-white shadow rounded-md">
-                <div className="p-2 text-left" style={{ minHeight: "500px" }}>
+                <div className="p-2 text-left" style={{ minHeight: "350px" }}>
                   <p className="mb-1 pl-2">Visits</p>
 
                   <PatientAppointments />

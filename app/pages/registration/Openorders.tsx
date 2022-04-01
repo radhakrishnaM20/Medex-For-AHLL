@@ -23,31 +23,31 @@ const Openorders: NextPage = () => {
         Ordersbyid();
     }, []);
 
-    const Placeorder = async () => {
-        const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");        
-        let billingObject = {
-            patientId: localStorage.getItem("appuserid"),
-            // itemList: null,
-            // orderTotalPrice: "0",
-            // orderDate: orderdate,
-            // discountAmount: "0",
-            // couponDetails: "0",
-            patientDetails: [
-                {
-                    patientName: userdata?.firstName + "." + userdata?.middleName + " " + userdata?.lastName,
-                    mobileNo: userdata?.mobileNumber,
-                    emailId: userdata?.email,
-                    address: userdata?.permanentAddress?.address + ", " + userdata?.permanentAddress?.address1 + ", " + userdata?.permanentAddress?.state + ", " + userdata?.permanentAddress?.country + ", " + userdata?.permanentAddress?.pincode,
-                },
-            ],
-            // status: "Open",
-            facilityId: localStorage.getItem("facilityId"),
-        };
-        //calling new visit method       
-        const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
-        alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
-        Router.push("../billing/AllComponentViewPage?visitId=" + visitdetails.data.ahllVisitId);
-    };
+    // const Placeorder = async () => {
+    //     const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");        
+    //     let billingObject = {
+    //         patientId: localStorage.getItem("appuserid"),
+    //         // itemList: null,
+    //         // orderTotalPrice: "0",
+    //         // orderDate: orderdate,
+    //         // discountAmount: "0",
+    //         // couponDetails: "0",
+    //         patientDetails: [
+    //             {
+    //                 patientName: userdata?.firstName + "." + userdata?.middleName + " " + userdata?.lastName,
+    //                 mobileNo: userdata?.mobileNumber,
+    //                 emailId: userdata?.email,
+    //                 address: userdata?.permanentAddress?.address + ", " + userdata?.permanentAddress?.address1 + ", " + userdata?.permanentAddress?.state + ", " + userdata?.permanentAddress?.country + ", " + userdata?.permanentAddress?.pincode,
+    //             },
+    //         ],
+    //         // status: "Open",
+    //         facilityId: localStorage.getItem("facilityId"),
+    //     };
+    //     //calling new visit method       
+    //     const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
+    //     alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
+    //     Router.push("../billing/AllComponentViewPage?visitId=" + visitdetails.data.ahllVisitId);
+    // };
     const showVisitDetails = async (visitId: any) => {
         Router.push("../billing/AllComponentViewPage?orderId=" + visitId);
     }
@@ -56,16 +56,7 @@ const Openorders: NextPage = () => {
         <>
       
             <div className="overflow-hidden">
-                <div className="px-2 py-5 sm:px-3">
-                    <div className="text-right mb-3">                      
-                        <button
-                            type="button"
-                            onClick={() => Placeorder()}
-                            className="inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                        >
-                            Place Order
-                        </button>
-                    </div>
+                <div className="px-2 py-5 sm:px-3">                  
                     <div className="-my-2 overflow-x-auto" style={{ maxHeight: "400px" }}>
                         <div className="inline-block min-w-full py-2 align-middle md:px-1">
                             <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
