@@ -190,20 +190,20 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
     const objConirm = confirm("Are you sure want to continue ........");
 
     console.log(`ItemSchema`, itemSchema);
-    // if (objConirm) {
-    //   try {
-    //     await conetnt.createItemData(itemSchema).then((res) => {
-    //       if (res.data.status === "Success" && res.data.message === "ok") {
-    //         setItemStatus(true);
-    //         setTimeout(() => {
-    //           Router.push("../itemListMaster");
-    //         }, 1000);
-    //       }
-    //     });
-    //   } catch (err) {
-    //     console.log(err);
-    //   }
-    // }
+    if (objConirm) {
+      try {
+        await conetnt.createItemData(itemSchema).then((res) => {
+          if (res.data.status === "Success" && res.data.message === "ok") {
+            setItemStatus(true);
+            setTimeout(() => {
+              Router.push("../itemListMaster");
+            }, 1000);
+          }
+        });
+      } catch (err) {
+        console.log(err);
+      }
+    }
   };
 
   console.log(itemsArray, "itemsArray");
@@ -292,10 +292,7 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                     className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                   />
                 ) : (
-                  ""
-                )}
-
-                <select
+                  <select
                   {...register("itemDetails.itemDetailsName", {
                     required: "Please Select item Type",
                   })}
@@ -323,6 +320,9 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                     <option value="">---select two---</option>
                   )}
                 </select>
+                )}
+
+                
 
                 {/* {serviceName === "diagnostics" ?
                 (
