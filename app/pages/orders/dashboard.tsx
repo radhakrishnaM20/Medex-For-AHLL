@@ -14,6 +14,7 @@ import "/node_modules/@syncfusion/ej2-inputs/styles/material.css";
 import "/node_modules/@syncfusion/ej2-popups/styles/material.css";
 import "/node_modules/@syncfusion/ej2-react-calendars/styles/material.css";
 import paymentsService from '../../services/payments.service';
+import { toast } from 'react-toastify';
 
 
 function classNames(...classes: any) {
@@ -50,8 +51,8 @@ const Mainbody = () => {
         listOrders();
     }, [])
 
-    const listOrders = () => {
-        const params = { from: 1646649323, to: Math.floor(Date.now() / 1000) };
+    const listOrders = (params = {}) => {
+        // const params = { from: 1646649323, to: Math.floor(Date.now() / 1000) , skip:pageIndex*limit , limit:10};
         paymentsService.getComOrders(params).then((response: any) => {
             console.log("com orders response", response);
             setOrders(response?.data?.data ?? [])
@@ -76,6 +77,10 @@ const Mainbody = () => {
             newData = orders;
             orderedData = orders;
 
+        }).catch(err => {
+            const message = `Error Fetching com orders`;
+            console.log(message,err);
+            toast.error(message);
         })
     }
 
@@ -107,7 +112,7 @@ const Mainbody = () => {
     }
 
     if (!dateRange) {
-        orderedData = newData?.data?.data;
+        orderedData = newData?.data?.data ?? [];
         console.log("ordered data", orderedData)
     }
     return (
@@ -198,7 +203,7 @@ const Mainbody = () => {
             </div>
             <>
                 <dl className="space-y-6">
-                    {orders?.reverse().map((item: any, index: number) => (
+                    {orders?.map((item: any, index: number) => (
                         <Disclosure as="div" key={index}
                             className="w-full pt-6 bg-white border shadow-md rounded-md space-y-6 mt-8 m-4">
                             {({ open }) => (
@@ -211,7 +216,7 @@ const Mainbody = () => {
                                                     <div className="font-sarif text-lg font-normal pt-2 pb-1">Order
                                                         Date
                                                     </div>
-                                                    <div key={index}
+                                                    <div
                                                         className="font-sans text-md font-extralight pt-1 pb-2">{moment.unix(item?.metaInfo?.createdAt).format('lll')}</div>
                                                 </div>
                                                 <div className="lg:px-12 sm:px-2 py-2">
@@ -219,7 +224,7 @@ const Mainbody = () => {
                                                         className="font-sarif text-lg font-normal text-lg font-normal text-md pt-2 pb-1">User
                                                         Name
                                                     </div>
-                                                    <div key={index}
+                                                    <div
                                                         className="font-sans text-md font-extralight pt-1 pb-4">{item?.patientInfo?.firstName}{item?.patientInfo?.lastname}</div>
                                                 </div>
                                                 <div className="lg:px-12 sm:px-2 py-2">
@@ -228,7 +233,7 @@ const Mainbody = () => {
                                                         Id
                                                     </div>
 
-                                                    <div key={index}
+                                                    <div
                                                         className="font-sans text-md font-extralight pt-1 pb-4">{item.medexOrderId}</div>
 
                                                 </div>
@@ -290,19 +295,19 @@ const Mainbody = () => {
                                                         {/* <div key={index}
                                                             className="mt-1 text-sm font-normal text-gray-600"><span className="text-gray-900 font-sarif text-md">Name: </span>{item?.patientInfo?.title} {item?.patientInfo?.firstName} {item?.patientInfo?.lastname}
                                                         </div> */}
-                                                        <div key={index}
+                                                        <div
                                                             className="mt-1 text-sm font-normal text-gray-600"><span className="text-gray-900 font-sarif text-md">Patient-Id: </span>{item?.patientInfo?.patientId}</div>
-                                                        <div key={index}
+                                                        <div
                                                             className="mt-1 text-md text-gray-500">{item?.patientInfo?.email},{moment.unix(item?.patientInfo?.dob).format('lll')}, {item?.patientInfo?.gender},  {item?.patientInfo?.phone}</div>
                                                     </div>
                                                 </div>
                                                 <div className="sm:px-2 lg:px-10 pb-1">
                                                     <div className="font-sans text-xl pt-1">Address</div>
                                                     <div className="">
-                                                        <div key={index}
+                                                        <div
                                                             className="mt-1 text-sm text-gray-500"><span className="text-gray-900 font-sarif text-md">Location-Id: </span>{item?.location?.locationId}
                                                         </div>
-                                                        <div key={index}
+                                                        <div
                                                             className="mt-1 text-sm text-gray-500"><span className="text-gray-900 font-sarif text-md">Location Name: </span>{item?.location?.locationName}
                                                         </div>
                                                     </div>
@@ -310,13 +315,13 @@ const Mainbody = () => {
                                                 <div className="sm:px-2 lg:px-10 pb-1">
                                                     <div className="font-sans text-xl pt-1">Item Details</div>
                                                     <div className="">
-                                                        <div key={index}
+                                                        <div
                                                             className="mt-1 text-sm text-gray-500"><span className="text-gray-900 font-sarif text-md">Item-Id: </span>{item?.itemDetails?.itemDetailsId}
                                                         </div>
-                                                        <div key={index}
+                                                        <div
                                                             className="mt-1 text-sm text-gray-500"><span className="text-gray-900 font-sarif text-md">Item-Name: </span>{item?.itemDetails?.itemDetailsName}
                                                         </div>
-                                                        <div key={index}
+                                                        <div
                                                             className="mt-1 text-sm text-gray-500"><span className="text-gray-900 font-sarif text-md">Item-Specification: </span>{item?.itemDetails?.itemDetailsSpecification}
                                                         </div>
                                                     </div>
@@ -324,13 +329,13 @@ const Mainbody = () => {
                                                 <div className="sm:px-2 lg:px-10 pb-1">
                                                     <div className="font-sans text-xl pt-1">Order Category Information</div>
                                                     <div className="">
-                                                        <div key={index}
+                                                        <div
                                                             className="mt-1 text-sm text-gray-500"><span className="text-gray-900 font-sarif text-md">Order-Id: </span>{item?.orderCategoryInfo?.orderCategoryId}
                                                         </div>
-                                                        <div key={index}
+                                                        <div
                                                             className="mt-1 text-sm text-gray-500"><span className="text-gray-900 font-sarif text-md">Order Name:</span>{item?.orderCategoryInfo?.orderCategoryName}
                                                         </div>
-                                                        <div key={index}
+                                                        <div
                                                             className="mt-1 text-sm text-gray-500"><span className="text-gray-900 font-sarif text-md">Price: </span>{item?.price}
                                                         </div>
                                                     </div>
