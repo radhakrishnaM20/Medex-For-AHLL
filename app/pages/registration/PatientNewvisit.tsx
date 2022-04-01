@@ -354,7 +354,7 @@ export default function PatientNewvisit({ color }: any) {
         title: PTitle,
         dobInEpoch: pedob,
         gender: Gender,
-        dp: "ii",
+        dp: userdata?.capturePicture,
         centerId: "10",
         personalInfo: {
           maritalStatus: Mstatus,
@@ -394,7 +394,7 @@ export default function PatientNewvisit({ color }: any) {
         communication: Lang,
         employment: true,
         isPriorityCase: true,
-        capturePicture: "No",
+        capturePicture: userdata?.capturePicture,
       },
     };
     //console.log("obj:" + JSON.stringify(object));
