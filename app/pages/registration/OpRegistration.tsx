@@ -815,20 +815,20 @@ export default function OpRegistration({ color }: any) {
                           Pincode
                         </label>
                         <input
-                          value={pincode}
                           //defaultValue={pincode}
-                          {...register("pincode", {
-                            required: "Enter Pincode",
-                          })}
                           type="text"
                           id="pincode"
                           autoComplete="pincode"
                           maxLength={6}
+                          value={pincode}
                           onKeyPress={(event) => {
                             if (!/[0-9]/.test(event.key)) {
                               event.preventDefault();
                             }
                           }}
+                          // {...register("pincode", {
+                          //   required: "Enter Pincode",
+                          // })}
                           onChange={(e) => SetPincode(e.target.value)}
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                             errors.pincode ? "is-invalid" : ""
