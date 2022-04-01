@@ -20,8 +20,8 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
   const [itemStatus, setItemStatus] = useState(false);
   const [serviceTy, setServiceTy] = useState();
   const [serviceValue, setServiceValue] = useState();
-  const [doctorDetails, setDoctorDetails] = useState()
-  const [diagnostics, setDiagnostics] = useState()
+  const [doctorDetails, setDoctorDetails] = useState();
+  const [diagnostics, setDiagnostics] = useState();
 
   const serviceData = async () => {
     const itemService: any = await itemMaster.getServiceType();
@@ -32,12 +32,7 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
     setServiceTy(itemService?.data?.serviceTypes);
   };
 
-  let servicetypescema={
-    "itemId":"",
-    "itemNmae":"",
-    "itemSpecification":" ",
-  }
-  const itemDetailsList=[];
+  const itemDetailsList: any = [];
 
   useEffect(() => {
     serviceData();
@@ -58,30 +53,42 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
   const getDoctors = async () => {
     try {
       const GettingDoctors = await itemMaster.getDoctors();
-      console.log(GettingDoctors.data.doctors)
-      setDoctorDetails(GettingDoctors?.data?.doctors)
+      console.log(GettingDoctors.data.doctors);
+      GettingDoctors.data.doctors.map((contest: any, idx: any) => {
+        let servicetypescema = {
+          itemId: contest?.doctorId,
+          itemName: contest?.fullName,
+          itemSpecification: " ",
+        };
+        itemDetailsList.push(servicetypescema);
+      });
 
-    } catch (error: any){
+      setDoctorDetails(itemDetailsList);
+      console.log(`doctorDetails :${JSON.stringify(itemDetailsList)}`);
+    } catch (error: any) {}
+  };
 
-    }
-  }
-
-  console.log(doctorDetails, `doctors`)
-  useEffect(() => {
-    getDoctors()
-  },[])
+  console.log(doctorDetails, `doctors`);
+  // useEffect(() => {
+  //   getDoctors();
+  //   getDiagnostics();
+  // },[])
   const getDiagnostics = async () => {
     try {
       const GettingDoctors = await itemMaster.getDiagnostics();
-      console.log(GettingDoctors.data.diagnostics, `diagnostics`)
-      setDiagnostics(GettingDoctors?.data?.diagnostics)
-    } catch (error: any){
-
-    }
-  }
-  useEffect(() => {
-    getDiagnostics()
-  },[])
+      console.log(GettingDoctors.data.diagnostics, `diagnostics`);
+      // setDiagnostics(GettingDoctors?.data?.diagnostics)
+      GettingDoctors.data.diagnostics.map((contest: any, idx: any) => {
+        let servicetypescema = {
+          itemId: contest?.diagnosticsId,
+          itemName: contest?.test_id,
+          itemSpecification: " ",
+        };
+        itemDetailsList.push(servicetypescema);
+      });
+      setDoctorDetails(itemDetailsList);
+    } catch (error: any) {}
+  };
 
   let itemsArray: any = "";
 
@@ -100,16 +107,15 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
     setLocationId(itemsArray?.location?.locationId);
     setServiceId(itemsArray?.serviceType?.serviceTypeId);
     setItemStatus(itemsArray?.active);
-
   }, [itemsArray]);
   const { register, handleSubmit, formState } = useForm({
     defaultValues: itemsArray,
   });
   const { errors, isDirty, touchedFields } = formState;
   const [itemArrayData, setitemArrayData] = useState([itemsArray]);
-  let itemSchema:any ;
-  if(ItemId){
-     itemSchema = {
+  let itemSchema: any;
+  if (ItemId) {
+    itemSchema = {
       itemId: ItemId,
       itemCode: itemCode,
       serviceType: {
@@ -117,7 +123,7 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
         serviceTypeName: serviceName,
       },
       itemDetails: {
-        itemDetailsId:  serviceName === "others"?serviceId: itemDetailsId,
+        itemDetailsId: serviceName === "others" ? serviceId : itemDetailsId,
         itemDetailsName: itemDetails,
         itemDetailsSpecification: "Test",
       },
@@ -128,7 +134,7 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
       price: price,
       active: isActive,
     };
-  }else {
+  } else {
     itemSchema = {
       itemCode: itemCode,
       serviceType: {
@@ -136,7 +142,7 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
         serviceTypeName: serviceName,
       },
       itemDetails: {
-        itemDetailsId:  serviceName === "others"?serviceId: itemDetailsId,
+        itemDetailsId: serviceName === "others" ? serviceId : itemDetailsId,
         itemDetailsName: itemDetails,
         itemDetailsSpecification: "Test",
       },
@@ -147,23 +153,19 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
       price: price,
       active: isActive,
     };
-    
   }
 
-let  Arr = [];
-Arr.push(serviceTy);
-console.log(Arr , "ARRRRR")
-
-
-    
-const neService = Arr.map((res)=>{
-  console.log(res, `res...`)
-
-})
 
   const OnServiceType = async (e: any) => {
     let val = e.target.options[e.target.options.selectedIndex].text;
     let serviceTypeVal = e.target.value;
+    let inx = e.target.options[e.target.options.selectedIndex].index;
+    if (inx === 1) {
+      getDoctors();
+    }
+    if (inx === 2) {
+      getDiagnostics();
+    }
     setServiceId(serviceTypeVal);
     setServiceName(val);
   };
@@ -187,7 +189,7 @@ const neService = Arr.map((res)=>{
     // e.preventDefault();
     const objConirm = confirm("Are you sure want to continue ........");
 
-    console.log(`ItemSchema`, itemSchema);  
+    console.log(`ItemSchema`, itemSchema);
     // if (objConirm) {
     //   try {
     //     await conetnt.createItemData(itemSchema).then((res) => {
@@ -246,9 +248,9 @@ const neService = Arr.map((res)=>{
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base bor  der-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
                   {status2 ? (
-                    <option >{itemsArray?.serviceType?.serviceTypeName}</option>
+                    <option>{itemsArray?.serviceType?.serviceTypeName}</option>
                   ) : (
-                    <option >---select one---</option>
+                    <option>---select one---</option>
                   )}
 
                   {serviceTy ? (
@@ -277,13 +279,11 @@ const neService = Arr.map((res)=>{
                   Item Details
                 </label>
 
-                  
                 {serviceName === "others" ? (
                   <input
-                  {...register("itemDetails.itemDetailsName", {
-                    required: "Please Enter item Type",
-                  })}
-                    
+                    {...register("itemDetails.itemDetailsName", {
+                      required: "Please Enter item Type",
+                    })}
                     disabled={status}
                     onChange={(e) => setItemDetails(e.target.value)}
                     type="text"
@@ -291,11 +291,11 @@ const neService = Arr.map((res)=>{
                     // value={serviceId}
                     className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                   />
-                ): "" }
+                ) : (
+                  ""
+                )}
 
-                {serviceName === "appointment" ?
-                (
-                  <select
+                <select
                   {...register("itemDetails.itemDetailsName", {
                     required: "Please Select item Type",
                   })}
@@ -305,32 +305,26 @@ const neService = Arr.map((res)=>{
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
                   {status2 ? (
-                    <option>
-
-                      {itemsArray?.itemDetails?.itemDetailsName}
-                    </option>
+                    <option>{itemsArray?.itemDetails?.itemDetailsName}</option>
                   ) : (
                     <option value="">---select one---</option>
                   )}
-                  { doctorDetails? (
-                  doctorDetails.map((res: any, idx: any) => {
-                    return (
-                      res?.fullName==""?"":<option value={res?.doctorId} key={idx}>
-                      {res?.fullName}
-                    </option>
-                      
-                    );
-                  })
-                ) : (
-                  <option value="">---select two---</option>
-                )}
-                
-                
-               
+                  {doctorDetails ? (
+                    doctorDetails.map((res: any, idx: any) => {
+                      return res?.itemName == "" ? (
+                        ""
+                      ) : (
+                        <option value={res?.itemId} key={idx}>
+                          {res?.itemName}
+                        </option>
+                      );
+                    })
+                  ) : (
+                    <option value="">---select two---</option>
+                  )}
                 </select>
-                ) : ""}
 
-              {serviceName === "diagnostics" ?
+                {/* {serviceName === "diagnostics" ?
                 (
                   <select
                   {...register("itemDetails.itemDetailsName", {
@@ -368,16 +362,7 @@ const neService = Arr.map((res)=>{
              
               
                 </select>
-                ) : ""}
-
-                
-                
-
-
-
-               
-                
-                
+                ) : ""} */}
 
                 <div className="invalid-feedback text-red-500">
                   {touchedFields && errors.itemDetailsName?.message}
@@ -421,7 +406,6 @@ const neService = Arr.map((res)=>{
                   })}
                   onChange={(e) => locationHandler(e)}
                   disabled={status}
-                  
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
                   {status2 ? (
