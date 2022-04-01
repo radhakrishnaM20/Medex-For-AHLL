@@ -351,8 +351,8 @@ export default function OpRegistration({ color }: any) {
     }
     // upload multiple  Documents End
     const res = await iamService.addUser(object);
-    //console.log(object);
     const result = JSON.parse(JSON.stringify(res.data));
+   // console.log("New Registration Details : "+result);
     //now performing the collection of OP Registration Fee
     let billingObject = {
       // patientId: result.user.appUserId,
@@ -399,12 +399,12 @@ export default function OpRegistration({ color }: any) {
     //alert("AHLL Order Id : " + billingres.data.ahllOrderId);
     const searchResult = await iamService.searchUserByPhoneNumber(Mnumber);
     const pregdetails = JSON.parse(JSON.stringify(searchResult.data.users));
-
+    //alert("No of Users : "+pregdetails.length);
     localStorage.setItem(
       "pdetails",
-      JSON.stringify(pregdetails[0].appUserInfo)
+      JSON.stringify(pregdetails[pregdetails.length-1].appUserInfo)
     );
-    localStorage.setItem("appuserid", pregdetails[0].appUserId);
+    localStorage.setItem("appuserid", pregdetails[pregdetails.length-1].appUserId);
     //now redirecting the new order(visit) page
     router.push("/registration/PatientNewvisit");
   };
