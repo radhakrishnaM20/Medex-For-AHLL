@@ -1,40 +1,26 @@
-import { Fragment, useEffect, useState } from "react";
-import { Dialog, Disclosure, Menu, Transition } from "@headlessui/react";
-
-import {
-  ClockIcon,
-  HomeIcon,
-  MenuAlt1Icon,
-  ViewListIcon,
-  XIcon,
-} from "@heroicons/react/outline";
-import {
-  ChevronRightIcon,
-  DotsVerticalIcon,
-  SearchIcon,
-  SelectorIcon,
-} from "@heroicons/react/solid";
-import { useRouter } from "next/router";
-import Image from "next/image";
-import Link from "next/link";
-import { useAuth0 } from "@auth0/auth0-react";
-import MedeXLoadingOverlay from "./medex_loading_overlay";
-import { useAppDispatch, useAppSelector } from "../redux/hooks";
-import { storeLoggedInUserInfo } from "../redux/slices/loggedInUser";
-import iamService from "../services/iam.service";
+import {Fragment, useEffect, useState} from 'react'
+import {Dialog, Disclosure, Menu, Transition} from '@headlessui/react'
+import {ClockIcon, HomeIcon, MenuAlt1Icon, ViewListIcon, XIcon} from '@heroicons/react/outline'
+import { SearchIcon, SelectorIcon} from '@heroicons/react/solid'
+import {useRouter} from "next/router";
+import Image from 'next/image'
+import Link from 'next/link';
+import { useAuth0 } from '@auth0/auth0-react';
+import { useAppSelector } from '../redux/hooks';
+import withAuthHoc from './hoc/authHoc';
+import { toast } from 'react-toastify';
+import jwt_decode from "jwt-decode";
 
 const navigation = [
   { name: "Home", href: "/home", icon: HomeIcon, current: true },
+  // { name: "Registration", href: "/registration", icon: ViewListIcon, current: true },
   {
     name: "Registration",
     href: "/registration",
     icon: ViewListIcon,
     current: false,
     children: [
-      { name: "Overview", href: "#" },
-      { name: "Members", href: "#" },
-      { name: "Calendar", href: "#" },
-      { name: "Settings", href: "#" },
+      { name: "Search", href: "/registration" }
     ],
   },
   {
@@ -71,71 +57,49 @@ function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
 
-function localLogout(Auth0LogoutFn: any) {
-  localStorage.removeItem("exchangeToken");
-  // Logout from Auth0 and redirect back to application
-  Auth0LogoutFn();
-}
+function MedeXAppShell({ children, localLogin, localLogout, clearLocalStorage }: any) {
+    const router = useRouter();
+    const loggedInUser: any = useAppSelector(state => state.loggedInUserInfo)
+    console.log({loggedInUser})
+    const [sidebarOpen, setSidebarOpen] = useState(false)
+    const {
+        isAuthenticated,
+        isLoading,
+    } = useAuth0();
 
-export default function MedeXAppShell({ children }: any) {
-  const router = useRouter();
-  const dispatch = useAppDispatch();
-  const loggedInUser = useAppSelector((state) => state.loggedInUserInfo);
-  // console.log({loggedInUser})
-  const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // const resUser = useUser();
-  const {
-    isAuthenticated,
-    isLoading,
-    getAccessTokenSilently,
-    getIdTokenClaims,
-    logout,
-  } = useAuth0();
-
-  useEffect(() => {
-    (async () => {
-      // Redirect to login if not authenticated with Auth0
-      if (
-        window.location.pathname !== "/login" &&
-        !isLoading &&
-        !isAuthenticated
-      ) {
-        localLogout(logout);
-      }
-      // Get exchange token and store user state
-      if (isAuthenticated) {
-        const accessToken = await getAccessTokenSilently({
-          audience: "https://play.medeintegra.dev",
-        });
-        const idToken = await getIdTokenClaims({
-          audience: "https://play.medeintegra.dev",
-        });
-        console.log({ accessToken, idToken });
-        try {
-          const response = await iamService.getExchangeToken(
-            `${idToken?.__raw}`
-          );
-          dispatch(storeLoggedInUserInfo(response.data?.medexResource));
-          // console.log({dispatched})
-          localStorage.setItem("exchangeToken", `${response.data?.token}`);
-        } catch (err) {
-          console.log("Error getting exchange token:", err);
-          localLogout(logout);
+    useEffect(()=>{
+        if(
+            !isLoading && !isAuthenticated
+        ){
+            // console.log('clearing storage called in app shell')
+            return clearLocalStorage()
         }
-      }
-    })();
-  }, [isAuthenticated, isLoading]);
+        // Get exchange token and store user state
+        if(isAuthenticated){
+            const obj: any = {};
+            const exchangeToken = localStorage.getItem('exchangeToken');
+            if(exchangeToken){
+              try{
+                const decodedTokenInfo: any = jwt_decode(exchangeToken);
+                obj.facilityId = decodedTokenInfo?.facility?.facilityId;
+                obj.role = decodedTokenInfo?.role;
+              }catch(err: any){
+                console.log(err);
+                toast.error("Invalid token. Logging out...");
+                return localLogout();
+              }
+            }
+            localLogin(obj).catch((err:any) => {
+                console.log("Error getting exchange token:", err);
+                toast.error("Error getting exchange token");
+                localLogout();
+            });
+        }
+    },[isAuthenticated, isLoading])
 
-  if (isLoading) return <MedeXLoadingOverlay />;
-
-  if (window.location.pathname === "/login" && !isAuthenticated) {
-    return children;
-  }
-
-  return (
-    isAuthenticated && (
-      <div className="min-h-full">
+    return (
+<div className="min-h-full">
         <Transition.Root show={sidebarOpen} as={Fragment}>
           <Dialog
             as="div"
@@ -226,7 +190,7 @@ export default function MedeXAppShell({ children }: any) {
                         className="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider"
                         id="mobile-teams-headline"
                       >
-                        Teams
+                        Dashboards
                       </h3>
                       <div
                         className="mt-1 space-y-1"
@@ -284,10 +248,13 @@ export default function MedeXAppShell({ children }: any) {
                       {/*/>*/}
                       <span className="flex-1 flex flex-col min-w-0">
                         <span className="text-gray-900 text-sm font-medium truncate">
-                          Jessy Schwarz
+                        {loggedInUser?.firstName?.trim()} {loggedInUser?.lastName?.trim()}
                         </span>
                         <span className="text-gray-500 text-sm truncate">
-                          @jessyschwarz
+                          @ {loggedInUser?.decodedTokenInfo?.facility?.facilityName ?? '-'}
+                        </span>
+                        <span className="text-gray-500 text-sm truncate">
+                          # {loggedInUser?.decodedTokenInfo?.role ?? '-'}
                         </span>
                       </span>
                     </span>
@@ -335,9 +302,9 @@ export default function MedeXAppShell({ children }: any) {
                               : "text-gray-700",
                             "block px-4 py-2 text-sm"
                           )}
-                          onClick={() => router.push("/user/settings")}
+                          onClick={() => router.push("/facility/settings")}
                         >
-                          Settings
+                          Manage Facility
                         </a>
                       )}
                     </Menu.Item>
@@ -403,7 +370,7 @@ export default function MedeXAppShell({ children }: any) {
                               : "text-gray-700",
                             "block px-4 py-2 text-sm"
                           )}
-                          onClick={() => localLogout(logout)}
+                          onClick={localLogout}
                         >
                           Logout
                         </a>
@@ -520,7 +487,7 @@ export default function MedeXAppShell({ children }: any) {
                   className="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider"
                   id="desktop-teams-headline"
                 >
-                  Teams
+                  Dashboards
                 </h3>
                 <div
                   className="mt-1 space-y-1"
@@ -700,7 +667,7 @@ export default function MedeXAppShell({ children }: any) {
                                   : "text-gray-700",
                                 "block px-4 py-2 text-sm"
                               )}
-                              onClick={() => localLogout(logout)}
+                              onClick={localLogout}
                             >
                               Logout
                             </a>
@@ -717,5 +684,6 @@ export default function MedeXAppShell({ children }: any) {
         </div>
       </div>
     )
-  );
 }
+
+export default withAuthHoc(MedeXAppShell);

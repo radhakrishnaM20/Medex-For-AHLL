@@ -17,87 +17,110 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [itemPrice, setItemPrice] = useState(-1);
   const [itemList, setItemList] = useState([]);
   const [paymentMode, setPaymentMode] = useState("unpaid");
-  const [vistDetails, setVisitId] = useState();
-  console.log(getStatus, "status");
+  const [planType, setPlanType] = useState("");
+  const [planTypeId, setPlanId] = useState("");
+  const [planName, setPlanName] = useState("");
+  const [planNameId, setPlanNameId] = useState("");
+  const [refferdId, setRefferdId] = useState("");
+  const [refferdName, setRefferdName] = useState("");
+  const [refferdDoctor, setRefferdDocor] = useState("");
+  const [refferdDoctorId, setRefferdDocorId] = useState("");
+  // console.log(getStatus, "status");
   const itemsDataList: any = [];
 
-   
-   const queryId:any=router.query?.visitId;
-   let vistId:any;
+  // console.log(getStatus, paymentMode, "payment mode ");
 
+  // console.log(tableItemData, "item data from filter");
   const getData = async () => {
     try {
-      let GettingAxios;
-      if(orderId){
-        GettingAxios = await AHLLBilling.getOrdersByOrderId(orderId);
-        setApiData(GettingAxios.data.ahllOrder);
-        setVisitId(GettingAxios.data.ahllOrder.vistId);
-        let apiDataItemList = GettingAxios.data.ahllOrder.itemList;
-      setTableItemData(apiDataItemList?apiDataItemList:[]);
+      // console.log(`orderId:${orderId}`);
+      const GettingAxios = await AHLLBilling.getOrdersByOrderId(orderId);
+      //  console.log(
+      //     GettingAxios.data,
+      //     "response data in api page of gettinaxios"
+      //   );
+      setApiData(GettingAxios.data.ahllOrder);
+      // console.log(`GettingAxios:${GettingAxios.data.ahllOrder}`);
+      // console.log(apiData?.visitId, "apiData in parent");
+
+      let apiDataItemList = GettingAxios.data.ahllOrder.itemList;
+      setTableItemData(apiDataItemList);
       for (var i = 0; i < tableItemData.length; i++) {
         itemsDataList.push(tableItemData[i]);
       }
 
       let apiDataPtientDetais = GettingAxios.data.ahllOrder.patientDetails;
       setItemList(apiDataItemList);
+      apiDataItemList.map((contest: any, idx: any) => {});
       apiDataPtientDetais.map((patientDetails: any, idx: any) => {
-        console.log(patientDetails,"apiDataPtientDetais");
-        setPatientDetails(patientDetails);
-        
-        setItemPrice(
-          apiDataItemList.reduce(function (accumulator: any, item: any) {
-            return Number(accumulator) + Number(item?.price * item?.quantity);
-          }, 0)
-        );
-
-      });
-      }
-       if(queryId)
-      {
-        vistId=queryId;
-        
-        GettingAxios = await AHLLBilling.getPDetailsByVisit(queryId);
-        setApiData(GettingAxios.data.ahllVisit);
-        console.log(GettingAxios.data.ahllVisit,"vistId");
-        setVisitId(queryId);
-        let apiDataItemList = GettingAxios.data.ahllVisit.itemList;
-      setTableItemData(apiDataItemList?apiDataItemList:[]);
-      for (var i = 0; i < tableItemData.length; i++) {
-        itemsDataList.push(tableItemData[i]);
-      }
-
-      let apiDataPtientDetais = GettingAxios.data.ahllVisit.patientDetails;
-      setItemList(apiDataItemList);
-      apiDataPtientDetais.map((patientDetails: any, idx: any) => {
-        console.log(patientDetails,"apiDataPtientDetais");
         setPatientDetails(patientDetails);
       });
-
       setItemPrice(
         apiDataItemList.reduce(function (accumulator: any, item: any) {
           return Number(accumulator) + Number(item?.price * item?.quantity);
         }, 0)
       );
-
-      }
-      console.log(apiData, "apiData");
     } catch (error: any) {
       console.log(error.message);
     }
   };
- 
+  // console.log(planType, "plan type and idd");
+  // console.log(getStatus, "api data in all components");
   useEffect(() => {
     getData();
   }, []);
   useEffect(() => {
     setGetStatus(apiData?.status);
-  }, [getData]);
-  
+    setPlanType(apiData?.planType);
+    setRefferdName(apiData?.referredBy);
+  }, [apiData]);
+
+  console.log(refferdName, getStatus, "reffered by");
+  // console.log(getStatus, "status api data");
+  // console.log(paymentMode, "status on on change in parent ////////");
+
+  // console.log(tableItemData, "tableItem Data api schema");
+  // const apiSchema = {
+  //   patientId: apiData?.patientId,
+  //   itemList: tableItemData,
+
+  //   orderTotalPrice: itemPrice?itemPrice:apiData?.orderTotalPrice,
+  //   orderDate: apiData?.orderDate,
+  //   discountAmount: apiData?.discountAmount,
+  //   couponDetails: "0",
+  //   patientDetails: [
+  //     {
+  //       patientName: patientDetails?.patientName,
+  //       mobileNo: patientDetails?.mobileNo,
+  //       emailId: patientDetails?.emailId,
+  //       address: patientDetails?.address,
+  //     },
+  //   ],
+  //   status: getStatus,
+  //   orderId: apiData.orderId,
+  //   paymentMode: "",
+  //   cancelReason: cancelReason,
+  //   reopenReason: "",
+  //   finalizedDate: "",
+  //   paymentstatus: paymentMode,
+  // };
+
   const apiSchema = {
     patientId: apiData?.patientId,
     itemList: tableItemData,
-
-    orderTotalPrice: apiData?.orderTotalPrice,
+    referredBy: {
+      referredId: refferdId,
+      referredby: refferdName,
+      referrerDoctorId: refferdDoctorId,
+      referrerDoctor: refferdDoctor,
+    },
+    planType: {
+      planTypeId: planTypeId,
+      planType: planType,
+      planNameId: planNameId,
+      planName: planName,
+    },
+    orderTotalPrice: itemPrice ? itemPrice : apiData?.orderTotalPrice,
     orderDate: apiData?.orderDate,
     discountAmount: apiData?.discountAmount,
     couponDetails: "0",
@@ -111,14 +134,13 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     ],
     status: getStatus,
     orderId: apiData?.orderId,
-    paymentMode:"" ,
-    cancelReason: cancelReason,
-    reopenReason: "",
+    cancelReason: "",
+    reOpenReason: "",
     finalizedDate: "",
-    paymentstatus: paymentMode,
-    visitId:vistDetails
+    visitId: apiData?.visitId,
   };
-console.log(apiSchema,"apiSchema")
+  console.log(apiData, "tableItemData");
+
   const updateHandler = () => {
     if (getStatus == "cancelled" && cancelReason == "") {
       alert("Please say the reason for cancel");
@@ -126,6 +148,14 @@ console.log(apiSchema,"apiSchema")
     }
     if (itemPrice === 0) {
       alert("bill amount cant be zero");
+      return;
+    }
+    if (tableItemData!==null && tableItemData.length === 0) {
+      alert("Please add Service(s) against the order ...!");
+      return;
+    }
+    if (tableItemData===null ) {
+      alert("Please add Service(s) against the order ...!");
       return;
     }
     AHLLBilling.updateOrdersData(apiSchema).then((res) => {
@@ -151,7 +181,7 @@ console.log(apiSchema,"apiSchema")
   return (
     <div className="overflow-x-hidden">
       <div>
-        <Billinfo ApiData={apiData} patientDetails={patientDetails} visitId={queryId} />
+        <Billinfo ApiData={apiData} patientDetails={patientDetails} />
       </div>
       <div>
         <BillingDetails
@@ -161,10 +191,18 @@ console.log(apiSchema,"apiSchema")
           setGetStatus={setGetStatus}
           cancelReason={setCancelReason}
           setPaymentMode={setPaymentMode}
+          setPlanId={setPlanId}
+          setPlanType={setPlanType}
+          setRefferdId={setRefferdId}
+          setRefferdName={setRefferdName}
+          setRefferdDocor={setRefferdDocor}
+          setRefferdDocorId={setRefferdDocorId}
+          setPlanName={setPlanName}
+          setPlanNameId={setPlanNameId}
+          refferdName={refferdName}
         />
       </div>
       <div className="mb-4">
-        
         <ItemsList
           disablePost={disablePost}
           ApiData={apiData}
@@ -174,7 +212,6 @@ console.log(apiSchema,"apiSchema")
           itemList={itemList}
           setItemPrice={setItemPrice}
         />
-     
       </div>
       <div className="mb-4">
         <BillTotal
