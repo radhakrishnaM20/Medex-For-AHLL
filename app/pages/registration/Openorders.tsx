@@ -131,7 +131,9 @@ const Openorders: NextPage = () => {
                                                                 {OpenOrdersData?.paymentsv2TotalPrice}
                                                             </td><td className="px-6 py-4 text-sm font-medium text-cyan-500">
                                                                 <button className="mr-2 text-indigo-600 " onClick={(e) => showVisitDetails(OpenOrdersData?.paymentsv2Id)} >
-                                                                    View
+                                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+  <path strokeLinecap="round" strokeLinejoin="round" d="M17 14v6m-3-3h6M6 10h2a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v2a2 2 0 002 2zm10 0h2a2 2 0 002-2V6a2 2 0 00-2-2h-2a2 2 0 00-2 2v2a2 2 0 002 2zM6 20h2a2 2 0 002-2v-2a2 2 0 00-2-2H6a2 2 0 00-2 2v2a2 2 0 002 2z" />
+</svg>
                                                                 </button>
                                                             </td>
                                                         </>

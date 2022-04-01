@@ -594,15 +594,15 @@ export default function PatientNewvisit({ color }: any) {
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
                           <p className="text-base font-medium text-slate-400">
-                            Status
+                          Bloodgroup
                           </p>
-                          <p className="text-md font-semibold"> Status</p>
+                          <p className="text-md font-semibold">  {userdata?.bloodGroup}</p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
                           <p className="text-base font-medium text-slate-400">
-                            Register Date
+                          Marital Status
                           </p>
-                          <p className="text-md font-semibold"> Date</p>
+                          <p className="text-md font-semibold"> {userdata?.personalInfo?.maritalStatus}</p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
                           <button
