@@ -483,10 +483,10 @@ export default function PatientNewvisit({ color }: any) {
                         src={userdata?.capturePicture}
                         alt=""
                       />
-                      <h3 className="text-lg font-semibold mb-4">
+                      <h3 className="text-lg font-semibold mb-1">
                         {userdata?.name}
                       </h3>
-                      <p>{userdata?.email}</p>
+                      <p className="mb-2 font-semibold">{userdata?.email}</p>
 
                       <button
                         type="button"
