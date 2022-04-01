@@ -1,12 +1,12 @@
-import React, {useEffect, useState} from 'react'
-import {Fragment} from 'react'
-import {Dialog, Transition} from '@headlessui/react'
+import React, { useEffect, useState } from 'react'
+import { Fragment } from 'react'
+import { Dialog, Transition } from '@headlessui/react'
 import Router from 'next/router'
 import moment from "moment";
-import {Disclosure} from '@headlessui/react'
-import {ChevronDownIcon} from '@heroicons/react/outline'
+import { Disclosure } from '@headlessui/react'
+import { ChevronDownIcon } from '@heroicons/react/outline'
 import axios from "axios";
-import {DateRangePickerComponent} from '@syncfusion/ej2-react-calendars';
+import { DateRangePickerComponent } from '@syncfusion/ej2-react-calendars';
 import "/node_modules/@syncfusion/ej2-base/styles/material.css";
 import "/node_modules/@syncfusion/ej2-buttons/styles/material.css";
 import "/node_modules/@syncfusion/ej2-lists/styles/material.css";
@@ -47,37 +47,36 @@ const Mainbody = () => {
     }
 
     useEffect(() => {
-      listOrders();
+        listOrders();
     }, [])
 
     const listOrders = () => {
-      const params = { from: 1646649323, to: Math.floor(Date.now()/1000) };
-      paymentsService.getComOrders(params).then((response: any) => {
-        console.log("com orders response", response);
-        // const orders = response?.data?.data ?? [];
-        setOrders(response?.data?.data ?? [])
-        console.log("order data",orders)
-        let created = 0, placed = 0, packed = 0, shipped = 0, delivered = 0, completed = 0;
-        for (let record of orders) {
-          if (record.status === "created") created++
-          if (record.status === "PLACED") placed++
-          if (record.status === "PACKED") packed++
-          if (record.status === "SHIPPED") shipped++
-          if (record.status === "DELIVERED") delivered++
-          if (record.status === "COMPLETED") completed++
-        }
-        const statuses = {created, placed, packed, shipped, delivered, completed}
-        // data.created = created
-        // data.placed = placed
-        // data.packed = packed
-        // data.shipped = shipped
-        // data.delivered = delivered
-        // data.completed = completed
+        const params = { from: 1646649323, to: Math.floor(Date.now() / 1000) };
+        paymentsService.getComOrders(params).then((response: any) => {
+            console.log("com orders response", response);
+            setOrders(response?.data?.data ?? [])
+            console.log("order data", orders)
+            let created = 0, placed = 0, packed = 0, shipped = 0, delivered = 0, completed = 0;
+            for (let record of orders) {
+                if (record.status === "created") created++
+                if (record.status === "PLACED") placed++
+                if (record.status === "PACKED") packed++
+                if (record.status === "SHIPPED") shipped++
+                if (record.status === "DELIVERED") delivered++
+                if (record.status === "COMPLETED") completed++
+            }
+            const statuses = { created, placed, packed, shipped, delivered, completed }
+            // data.created = created
+            // data.placed = placed
+            // data.packed = packed
+            // data.shipped = shipped
+            // data.delivered = delivered
+            // data.completed = completed
 
-        newData = orders;
-        orderedData = orders;
+            newData = orders;
+            orderedData = orders;
 
-      })
+        })
     }
 
     const UpdateOrder = () => {
@@ -87,13 +86,9 @@ const Mainbody = () => {
                 status: SelectedValue
             }
         }
-        axios.post(`${process.env.NEXT_PUBLIC_MEDEX_APOLLO}/orders/update`, data, {
-            headers: {
-                'Content-Type': "application/json",
-            }
-        }).then((response: any) => {
-                console.log('next response', response)
-            }
+        paymentsService.getComOrdersUpdate().then((response: any) => {
+            console.log('next response', response)
+        }
         )
         setOpen(false)
     }
@@ -102,7 +97,7 @@ const Mainbody = () => {
         // Router.push(`/collapse/`)
         Router.push({
             pathname: './collapse',
-            query: {id: data?.medexOrderId}
+            query: { id: data?.medexOrderId }
         })
     }
 
@@ -199,14 +194,14 @@ const Mainbody = () => {
                 </div>
             </div>
             <div className="pt-6 ml-6 w-1/3">
-                <DateRangePickerComponent placeholder='Select a range' onChange={setSelectDate}/>
+                <DateRangePickerComponent placeholder='Select a range' onChange={setSelectDate} />
             </div>
             <>
                 <dl className="space-y-6">
                     {orders?.reverse().map((item: any, index: number) => (
                         <Disclosure as="div" key={index}
-                                    className="w-full pt-6 bg-white border shadow-md rounded-md space-y-6 mt-8 m-4">
-                            {({open}) => (
+                            className="w-full pt-6 bg-white border shadow-md rounded-md space-y-6 mt-8 m-4">
+                            {({ open }) => (
                                 <>
                                     <dt className="text-lg">
                                         <Disclosure.Button
@@ -217,7 +212,7 @@ const Mainbody = () => {
                                                         Date
                                                     </div>
                                                     <div key={index}
-                                                         className="font-sans text-md font-extralight pt-1 pb-2">{moment.unix(item?.metaInfo?.createdAt).format('lll')}</div>
+                                                        className="font-sans text-md font-extralight pt-1 pb-2">{moment.unix(item?.metaInfo?.createdAt).format('lll')}</div>
                                                 </div>
                                                 <div className="lg:px-12 sm:px-2 py-2">
                                                     <div
@@ -225,7 +220,7 @@ const Mainbody = () => {
                                                         Name
                                                     </div>
                                                     <div key={index}
-                                                         className="font-sans text-md font-extralight pt-1 pb-4">{item?.patientInfo?.firstName}{item?.patientInfo?.lastname}</div>
+                                                        className="font-sans text-md font-extralight pt-1 pb-4">{item?.patientInfo?.firstName}{item?.patientInfo?.lastname}</div>
                                                 </div>
                                                 <div className="lg:px-12 sm:px-2 py-2">
                                                     <div
@@ -234,7 +229,7 @@ const Mainbody = () => {
                                                     </div>
 
                                                     <div key={index}
-                                                         className="font-sans text-md font-extralight pt-1 pb-4">{item.medexOrderId}</div>
+                                                        className="font-sans text-md font-extralight pt-1 pb-4">{item.medexOrderId}</div>
 
                                                 </div>
                                                 <div className="lg:mt-6 lg:ml-6 lg:mr-4 sm:mt-6">
@@ -292,19 +287,52 @@ const Mainbody = () => {
                                                 <div className="sm:px-2 lg:px-10">
                                                     <div className="font-sans text-xl">Patient Information</div>
                                                     <div className="">
+                                                        {/* <div key={index}
+                                                            className="mt-1 text-sm font-normal text-gray-600"><span className="text-gray-900 font-sarif text-md">Name: </span>{item?.patientInfo?.title} {item?.patientInfo?.firstName} {item?.patientInfo?.lastname}
+                                                        </div> */}
                                                         <div key={index}
-                                                             className="mt-1 text-lg font-normal text-gray-800">{item?.patientInfo?.title} {item?.patientInfo?.firstName} {item?.patientInfo?.lastname}</div>
+                                                            className="mt-1 text-sm font-normal text-gray-600"><span className="text-gray-900 font-sarif text-md">Patient-Id: </span>{item?.patientInfo?.patientId}</div>
                                                         <div key={index}
-                                                             className="mt-1 text-sm text-gray-500">{item?.patientInfo?.email},{item?.patientInfo?.dobInEpoch}, {item?.patientInfo?.gender}, {item?.patientInfo?.phone}</div>
+                                                            className="mt-1 text-md text-gray-500">{item?.patientInfo?.email},{moment.unix(item?.patientInfo?.dob).format('lll')}, {item?.patientInfo?.gender},  {item?.patientInfo?.phone}</div>
                                                     </div>
                                                 </div>
                                                 <div className="sm:px-2 lg:px-10 pb-1">
                                                     <div className="font-sans text-xl pt-1">Address</div>
                                                     <div className="">
                                                         <div key={index}
-                                                             className="mt-1 text-sm text-gray-500">{item?.patientInfo?.address?.house}, {item?.patientInfo?.address?.location}, {item?.patientInfo?.address?.street}, {item?.patientInfo?.address?.muncipality}</div>
+                                                            className="mt-1 text-sm text-gray-500"><span className="text-gray-900 font-sarif text-md">Location-Id: </span>{item?.location?.locationId}
+                                                        </div>
                                                         <div key={index}
-                                                             className="mt-1 text-sm text-gray-500">{item?.patientInfo?.address?.district}, {item?.patientInfo?.address?.state}, {item?.patientInfo?.address?.country}, {item?.patientInfo?.address?.zipcode}</div>
+                                                            className="mt-1 text-sm text-gray-500"><span className="text-gray-900 font-sarif text-md">Location Name: </span>{item?.location?.locationName}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="sm:px-2 lg:px-10 pb-1">
+                                                    <div className="font-sans text-xl pt-1">Item Details</div>
+                                                    <div className="">
+                                                        <div key={index}
+                                                            className="mt-1 text-sm text-gray-500"><span className="text-gray-900 font-sarif text-md">Item-Id: </span>{item?.itemDetails?.itemDetailsId}
+                                                        </div>
+                                                        <div key={index}
+                                                            className="mt-1 text-sm text-gray-500"><span className="text-gray-900 font-sarif text-md">Item-Name: </span>{item?.itemDetails?.itemDetailsName}
+                                                        </div>
+                                                        <div key={index}
+                                                            className="mt-1 text-sm text-gray-500"><span className="text-gray-900 font-sarif text-md">Item-Specification: </span>{item?.itemDetails?.itemDetailsSpecification}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="sm:px-2 lg:px-10 pb-1">
+                                                    <div className="font-sans text-xl pt-1">Order Category Information</div>
+                                                    <div className="">
+                                                        <div key={index}
+                                                            className="mt-1 text-sm text-gray-500"><span className="text-gray-900 font-sarif text-md">Order-Id: </span>{item?.orderCategoryInfo?.orderCategoryId}
+                                                        </div>
+                                                        <div key={index}
+                                                            className="mt-1 text-sm text-gray-500"><span className="text-gray-900 font-sarif text-md">Order Name:</span>{item?.orderCategoryInfo?.orderCategoryName}
+                                                        </div>
+                                                        <div key={index}
+                                                            className="mt-1 text-sm text-gray-500"><span className="text-gray-900 font-sarif text-md">Price: </span>{item?.price}
+                                                        </div>
                                                     </div>
                                                 </div>
                                                 {/* <div className="sm:px-2 lg:px-10 pb-1">
@@ -313,7 +341,7 @@ const Mainbody = () => {
                                     <div key={index} className="mt-1 text-md text-gray-500"><span className="font-sans text-gray-700 text-lg pt-1">Order Status: </span>{status?.status}</div>
                                 ))}
                               </div> */}
-                                                <div className="ml-8 mt-2 pb-4">
+                                                {/* <div className="ml-8 mt-2 pb-4">
                                                     <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
                                                         <div
                                                             className="inline-block w-full py-2 align-middle md:px-6 lg:px-8">
@@ -355,15 +383,15 @@ const Mainbody = () => {
                                                             </div>
                                                         </div>
                                                     </div>
-                                                </div>
+                                                </div> */}
                                             </div>
-                                            <div className="lg:mt-20 lg:ml-40">
+                                            <div className="lg:mt-32 lg:ml-40">
                                                 <button onClick={() => TrackOrder(item)}
-                                                        className="cursor:alias mb-8 bg-blue-600 hover:bg-blue-700 text-white font-normal font-sarif py-2 px-2 w-40 border-transparent rounded">Track
+                                                    className="cursor:alias mb-8 bg-blue-600 hover:bg-blue-700 text-white font-normal font-sarif py-2 px-2 w-40 border-transparent rounded">Track
                                                     Order
                                                 </button>
                                                 <button onClick={() => openDailog(item)}
-                                                        className="bg-blue-600 mt-4 hover:bg-blue-700 text-white font-normal py-2 px-2 border border-transparent w-40 rounded">Update
+                                                    className="bg-blue-600 mt-4 hover:bg-blue-700 text-white font-normal py-2 px-2 border border-transparent w-40 rounded">Update
                                                     Order
                                                 </button>
                                             </div>
@@ -389,13 +417,13 @@ const Mainbody = () => {
                                     leaveTo="opacity-0"
                                 >
                                     <Dialog.Overlay
-                                        className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"/>
+                                        className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
                                 </Transition.Child>
 
                                 {/* This element is to trick the browser into centering the modal contents. */}
                                 <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">
-                    &#8203;
-                  </span>
+                                    &#8203;
+                                </span>
 
                                 <Transition.Child
                                     as={Fragment}

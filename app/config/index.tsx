@@ -57,7 +57,8 @@ class CONFIG {
         path: {
             com: {
                 listOrders: "com/orders/list",
-                createOrder: "com/orders/create"
+                createOrder: "com/orders/create",
+                orderUpdate:"com/orders/update"
             }
         }
       }

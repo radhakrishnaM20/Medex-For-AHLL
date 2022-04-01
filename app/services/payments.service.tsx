@@ -12,6 +12,12 @@ class PAYMENTS {
             params
         });
     }
+    getComOrdersUpdate(){
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.com.orderUpdate}`,
+        });
+    }
 
     createComOrder(data: any){
         return axios({
