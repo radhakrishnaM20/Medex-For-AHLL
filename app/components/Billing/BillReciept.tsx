@@ -11,28 +11,36 @@ import * as commonSafeFn from "../../utilities/commonSafeFn";
 
 function BillReciept() {
   const router = useRouter();
-  const { orderId } = router.query;
-  const Order: any = orderId;
+  // const { orderId } = router.query;
+  // const Order: any = orderId;
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
 
   // console.log(orderId, "hello order id details");
 
   const [billRecieptData, setBillRecieptData] = useState<any>([]);
   const [facilityID, setFacilityID] = useState("");
-  const loggedInUser: any = useAppSelector(
-    (state: any) => state.loggedInUserInfo
-  );
 
   const getData = async () => {
-    let GettingAxios;
-    let objOrderId: any = router.query.orderId;
+    // console.log(objOrderId, "order id from query");
     try {
+      let GettingAxios;
+      let objOrderId: any = router.query.orderId;
+      // console.log(objOrderId, "order id from query");
+      console.log(
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        "facility id from query"
+      );
       GettingAxios = await AHLLBilling.getOrdersByOrderId(
         objOrderId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       ).then((response: any) => {
-        const responseData = JSON.parse(JSON.stringify(response.data));
+        const responseData = JSON.parse(
+          JSON.stringify(response.data.ahllPaymentsV2)
+        );
         //   console.log(responseData?.ahllOrder, "response data")
-        setBillRecieptData(responseData.ahllOrder);
+        setBillRecieptData(responseData);
       });
     } catch (error: any) {
       console.log(error.message);
@@ -41,10 +49,10 @@ function BillReciept() {
 
   useEffect(() => {
     getData();
-  }, [Order]);
+  }, [loggedInUser]);
   // console.log(billRecieptData, "pateint name");
   //   const safeArrayValue = (value: any) => value?.length && !!value;
-  console.log(billRecieptData, Order, "billrecieptdata");
+  // console.log(billRecieptData, Order, "billrecieptdata");
   const a = [
     "",
     "one ",
@@ -111,7 +119,7 @@ function BillReciept() {
         : "";
     return str;
   }
-  //   console.log(billRecieptData?.orderTotalPrice, "order total price");
+  // console.log(billRecieptData, "order total price");
 
   return (
     <div className="mb-8">
@@ -301,7 +309,7 @@ function BillReciept() {
                           0.00
                         </td>
                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                          {billRecieptData?.orderTotalPrice}
+                          {billRecieptData?.paymentsv2TotalPrice}
                         </td>
                       </tr>
                     </tbody>
@@ -360,7 +368,7 @@ function BillReciept() {
                             Debit Card
                           </td>
                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                            {billRecieptData?.orderTotalPrice}
+                            {billRecieptData?.paymentsv2TotalPrice}
                           </td>
                         </tr>
                       </tbody>
@@ -379,9 +387,13 @@ function BillReciept() {
             <div className="my-3 font-bold">Patient Due</div>
           </div>
           <div className="m-auto">
-            <div className="my-3">: {billRecieptData?.orderTotalPrice}</div>
+            <div className="my-3">
+              : {billRecieptData?.paymentsv2TotalPrice}
+            </div>
             <div className="my-3">: 0.00</div>
-            <div className="my-3">: {billRecieptData?.orderTotalPrice}</div>
+            <div className="my-3">
+              : {billRecieptData?.paymentsv2TotalPrice}
+            </div>
             <div className="my-3">: 0.00</div>
           </div>
         </div>
@@ -392,7 +404,7 @@ function BillReciept() {
             <h2 className="font-bold text-lg">Received with thanks</h2>{" "}
           </div>
           <div>
-            <p>: {amountInWords(billRecieptData?.orderTotalPrice)}</p>
+            <p>: {amountInWords(billRecieptData?.paymentsv2TotalPrice)}</p>
           </div>
         </div>
         <div className="grid grid-cols-3 ml-2">
