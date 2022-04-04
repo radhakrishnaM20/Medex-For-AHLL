@@ -106,6 +106,12 @@ const Openorders: NextPage = () => {
                                             >
                                                 Status
                                             </th>
+                                            <th
+                                                scope="col"
+                                                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                            >
+                                               Action
+                                            </th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -128,7 +134,12 @@ const Openorders: NextPage = () => {
                                                                 {OpenOrdersData?.itemList?.[0].serviceType?.serviceTypeName}
                                                             </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
                                                                 {OpenOrdersData?.paymentsv2TotalPrice}
-                                                            </td><td className="px-6 py-4 text-sm font-medium text-cyan-500">
+                                                            </td>
+                                                           <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                                                                {OpenOrdersData?.status}
+                                                            </td>
+                                                            
+                                                            <td className="px-6 py-4 text-sm font-medium text-cyan-500">
                                                                 <button className="mr-2 text-indigo-600 " onClick={(e) => showVisitDetails(OpenOrdersData?.paymentsv2Id)} >
                                                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
   <path strokeLinecap="round" strokeLinejoin="round" d="M17 14v6m-3-3h6M6 10h2a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v2a2 2 0 002 2zm10 0h2a2 2 0 002-2V6a2 2 0 00-2-2h-2a2 2 0 00-2 2v2a2 2 0 002 2zM6 20h2a2 2 0 002-2v-2a2 2 0 00-2-2H6a2 2 0 00-2 2v2a2 2 0 002 2z" />
@@ -141,7 +152,7 @@ const Openorders: NextPage = () => {
                                         ))
                                         
                                         }
-                                       {Orderslist.length === 0 ? (<tr> <td className="px-6 py-4 text-sm font-medium text-500 text-center" colSpan={6} >No Orders</td>  </tr>) : ("")}
+                                       {Orderslist.length === 0 ? (<tr> <td className="px-6 py-4 text-sm font-medium text-500 text-center" colSpan={7} >No Orders</td>  </tr>) : ("")}
                                     </tbody>
                                 </table>
                             </div>
