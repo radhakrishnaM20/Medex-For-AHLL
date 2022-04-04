@@ -152,7 +152,7 @@ const Openorders: NextPage = () => {
                                         ))
                                         
                                         }
-                                       {Orderslist.length === 0 ? (<tr> <td className="px-6 py-4 text-sm font-medium text-500 text-center" colSpan={7} >No Orders</td>  </tr>) : ("")}
+                                       {Orderslist.length === 0 ? (<tr> <td className="px-6 py-4 text-sm font-medium text-500 text-center" colSpan={8} >No Orders</td>  </tr>) : ("")}
                                     </tbody>
                                 </table>
                             </div>
