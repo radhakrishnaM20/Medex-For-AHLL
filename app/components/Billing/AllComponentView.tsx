@@ -51,9 +51,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     try {
       let GettingAxios;
       let objOrderId: any = router.query.orderId;
-      console.log(
-        `GettingAxios1:${objOrderId},${loggedInUser?.decodedTokenInfo?.facility?.facilityId}`
-      );
+      // console.log(
+      //   `GettingAxios1:${objOrderId},${loggedInUser?.decodedTokenInfo?.facility?.facilityId}`
+      // );
       if (router.query.orderId) {
         GettingAxios = await AHLLBilling.getOrdersByOrderId(
           objOrderId,
@@ -175,7 +175,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         address: patientDetails?.address,
       },
     ],
-    status: "open",
+    status: getStatus,
     paymentsv2Id: queryId ? null : orderId,
     cancelReason: "",
     reOpenReason: "",
