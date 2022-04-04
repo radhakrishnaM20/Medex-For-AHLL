@@ -71,8 +71,8 @@ function OpenBill() {
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;
   let currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
-  // console.log(currentPost, "currentpost");
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
+  // console.log(currentPost, "currentpost");
 
   return (
     <>

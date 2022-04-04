@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import style from "./Billing.module.css";
 import AHLLBilling from "../../services/ahllbilling.service";
+import { useAppSelector } from "../../redux/hooks";
 import * as commonSafeFn from "../../utilities/commonSafeFn";
 
 function BillReciept() {
@@ -15,30 +16,35 @@ function BillReciept() {
 
   // console.log(orderId, "hello order id details");
 
-  const [closedBillData, setClosedBillData] = useState<any>([]);
+  const [billRecieptData, setBillRecieptData] = useState<any>([]);
+  const [facilityID, setFacilityID] = useState("");
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
 
   const getData = async () => {
+    let GettingAxios;
+    let objOrderId: any = router.query.orderId;
     try {
-      const GettingAxios = await AHLLBilling.getOrdersByOrderId(Order).then(
-        (response: any) => {
-          const responseData = JSON.parse(JSON.stringify(response.data));
-          //   console.log(responseData?.ahllOrder, "response data")
-          setClosedBillData(responseData.ahllOrder);
-        }
-      );
+      GettingAxios = await AHLLBilling.getOrdersByOrderId(
+        objOrderId,
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      ).then((response: any) => {
+        const responseData = JSON.parse(JSON.stringify(response.data));
+        //   console.log(responseData?.ahllOrder, "response data")
+        setBillRecieptData(responseData.ahllOrder);
+      });
     } catch (error: any) {
       console.log(error.message);
     }
   };
 
   useEffect(() => {
-    if (orderId) {
-      getData();
-    }
-  }, [orderId]);
-  // console.log(closedBillData, "pateint name");
+    getData();
+  }, [Order]);
+  // console.log(billRecieptData, "pateint name");
   //   const safeArrayValue = (value: any) => value?.length && !!value;
-
+  console.log(billRecieptData, Order, "billrecieptdata");
   const a = [
     "",
     "one ",
@@ -105,7 +111,7 @@ function BillReciept() {
         : "";
     return str;
   }
-  //   console.log(closedBillData?.orderTotalPrice, "order total price");
+  //   console.log(billRecieptData?.orderTotalPrice, "order total price");
 
   return (
     <div className="mb-8">
@@ -131,8 +137,8 @@ function BillReciept() {
                     <p className={style.container_b}>Name </p>:
                     <b>
                       {commonSafeFn.safeArrayValue(
-                        closedBillData?.patientDetails
-                      ) && closedBillData?.patientDetails[0]?.patientName}
+                        billRecieptData?.patientDetails
+                      ) && billRecieptData?.patientDetails[0]?.patientName}
                     </b>
                   </li>
                   <li className={style.container_li}>
@@ -144,15 +150,15 @@ function BillReciept() {
                     <b>
                       {" "}
                       {commonSafeFn.safeArrayValue(
-                        closedBillData?.patientDetails
-                      ) && closedBillData?.patientDetails[0]?.mobileNo}
+                        billRecieptData?.patientDetails
+                      ) && billRecieptData?.patientDetails[0]?.mobileNo}
                     </b>
                   </li>
                   {/* <li className={style.container_li}>
                     <p className={style.container_b}>Email Id</p>:
                     <b>
-                      {safeArrayValue(closedBillData?.patientDetails) &&
-                        closedBillData?.patientDetails[0]?.emailId}
+                      {safeArrayValue(billRecieptData?.patientDetails) &&
+                        billRecieptData?.patientDetails[0]?.emailId}
                     </b>
                   </li> */}
                   <li className={style.container_li}>
@@ -160,8 +166,8 @@ function BillReciept() {
                     <b>
                       {" "}
                       {commonSafeFn.safeArrayValue(
-                        closedBillData?.patientDetails
-                      ) && closedBillData?.patientDetails[0]?.address}{" "}
+                        billRecieptData?.patientDetails
+                      ) && billRecieptData?.patientDetails[0]?.address}{" "}
                     </b>
                   </li>
                   <li className={style.container_li}>
@@ -295,7 +301,7 @@ function BillReciept() {
                           0.00
                         </td>
                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                          {closedBillData?.orderTotalPrice}
+                          {billRecieptData?.orderTotalPrice}
                         </td>
                       </tr>
                     </tbody>
@@ -354,7 +360,7 @@ function BillReciept() {
                             Debit Card
                           </td>
                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                            {closedBillData?.orderTotalPrice}
+                            {billRecieptData?.orderTotalPrice}
                           </td>
                         </tr>
                       </tbody>
@@ -373,9 +379,9 @@ function BillReciept() {
             <div className="my-3 font-bold">Patient Due</div>
           </div>
           <div className="m-auto">
-            <div className="my-3">: {closedBillData?.orderTotalPrice}</div>
+            <div className="my-3">: {billRecieptData?.orderTotalPrice}</div>
             <div className="my-3">: 0.00</div>
-            <div className="my-3">: {closedBillData?.orderTotalPrice}</div>
+            <div className="my-3">: {billRecieptData?.orderTotalPrice}</div>
             <div className="my-3">: 0.00</div>
           </div>
         </div>
@@ -386,7 +392,7 @@ function BillReciept() {
             <h2 className="font-bold text-lg">Received with thanks</h2>{" "}
           </div>
           <div>
-            <p>: {amountInWords(closedBillData?.orderTotalPrice)}</p>
+            <p>: {amountInWords(billRecieptData?.orderTotalPrice)}</p>
           </div>
         </div>
         <div className="grid grid-cols-3 ml-2">
