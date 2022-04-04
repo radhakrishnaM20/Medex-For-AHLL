@@ -40,6 +40,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   // console.log(getStatus, paymentMode, "payment mode ");
 
   console.log(tableItemData, "item data from filter");
+
   const queryId: any = router.query?.visitId;
   let vistId: any;
   //let facilityId = "552211";
