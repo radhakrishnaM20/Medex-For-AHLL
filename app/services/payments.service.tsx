@@ -18,6 +18,12 @@ class PAYMENTS {
             url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.com.orderUpdate}`,
         });
     }
+    getComOrderTrack(orderId:string){
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.com.orderTrack}/${orderId}`,
+        });
+    }
 
     createComOrder(data: any){
         return axios({

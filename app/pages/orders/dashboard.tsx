@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Fragment } from 'react'
 import { Dialog, Transition } from '@headlessui/react'
 import Router from 'next/router'
@@ -26,47 +26,70 @@ const Mainbody = () => {
     const [open, setOpen] = useState<any>(false)
     const [dailogData, setDailogData] = useState<any>()
     const [SelectedValue, setSelectedValue] = useState<any>()
-    const [selectDate, setSelectDate] = useState<any>()
     const [orders, setOrders] = useState<any>()
-    let orderedData: any = [];
-    let dateRange = selectDate?.value;
-    let myEpoch1: number;
-    let myEpoch2: number;
+    const [from, setFrom] = useState<any>()
+    const [to, setTo] = useState<any>()
+    const [totalOrders, setTotalOrders] = useState<any>()
 
-    if (dateRange) {
-        orderedData = [];
-        myEpoch1 = moment(dateRange[0]).unix(),
-            myEpoch2 = moment(dateRange[1]).add(24, "hours").unix(),
-            newData?.data?.data?.filter((data: any) => {
-                console.log("fulldata", data?.metaInfo?.createdAt, myEpoch1, myEpoch2);
-                if (data?.metaInfo?.createdAt >= myEpoch1 && data?.metaInfo?.createdAt <= myEpoch2) {
-                    orderedData.push(data)
-                    // return
-                }
-            })
-        console.log("Array", orderedData)
+
+    const count = useRef(1);
+    let itemsPerPage = 10;
+    let orderedData: any = [];
+    const setSelectDate = (e: any) => {
+        let dateRange = e.target.value;
+        console.log("daterange", dateRange)
+        if (dateRange) {
+            orderedData = [];
+            const params = { from: moment(dateRange[0]).unix(), to: moment(dateRange[1]).add(24, "hours").unix() };
+            setFrom(moment(dateRange[0]).unix())
+            setTo(moment(dateRange[1]).add(24, "hours").unix())
+            console.log('from && to', from, to)
+            listOrders('firstPage',params)
+        }
     }
 
     useEffect(() => {
-        listOrders();
+        listOrders('firstPage');
     }, [])
 
-    const listOrders = (params = {}) => {
+    const listOrders = (action: any, params: any = {}) => {
+        if (action === "firstPage") {
+            count.current = 1;
+        }
+        else if (action === "lastPage") {
+            count.current = totalOrders % itemsPerPage == 0 ? Math.floor((totalOrders / itemsPerPage)) : Math.floor((totalOrders / itemsPerPage)) + 1;
+        }
+        else if (action === "nextPage") {
+            const endPage = Math.floor(totalOrders / itemsPerPage);
+
+            (count.current == (totalOrders % itemsPerPage == 0 ? endPage : endPage + 1)) ?
+                (totalOrders % itemsPerPage == 0 ? endPage : endPage + 1) :
+                count.current = count.current + 1;
+        }
+        else {
+            count.current == 1 ? 1 : count.current = count.current - 1;
+        }
+        params['skip'] = (count.current - 1) * itemsPerPage;
+        params['limit'] = itemsPerPage;
+        if (from && to) {
+            params['from'] = from
+            params['to'] = to
+        }
         // const params = { from: 1646649323, to: Math.floor(Date.now() / 1000) , skip:pageIndex*limit , limit:10};
         paymentsService.getComOrders(params).then((response: any) => {
-            console.log("com orders response", response);
-            setOrders(response?.data?.data ?? [])
-            console.log("order data", orders)
-            let created = 0, placed = 0, packed = 0, shipped = 0, delivered = 0, completed = 0;
-            for (let record of orders) {
+            console.log("com orders response1", response);
+            setOrders(response?.data?.orders ?? [])
+            setTotalOrders(response?.data?.totalDocs)
+            console.log("order data1", orders)
+            let created = 0, confirmed = 0, inprogress = 0, fulfilled = 0;
+            for (let record of orders?.data) {
                 if (record.status === "created") created++
-                if (record.status === "PLACED") placed++
-                if (record.status === "PACKED") packed++
-                if (record.status === "SHIPPED") shipped++
-                if (record.status === "DELIVERED") delivered++
-                if (record.status === "COMPLETED") completed++
+                if (record.status === "confirmed") confirmed++
+                if (record.status === "inprogress") inprogress++
+                if (record.status === "fulfilled") fulfilled++
             }
-            const statuses = { created, placed, packed, shipped, delivered, completed }
+
+            const statuses = { created, confirmed, inprogress, fulfilled }
             // data.created = created
             // data.placed = placed
             // data.packed = packed
@@ -79,10 +102,11 @@ const Mainbody = () => {
 
         }).catch(err => {
             const message = `Error Fetching com orders`;
-            console.log(message,err);
-            toast.error(message);
+            console.log(message, err);
+            // toast.error(message);
         })
     }
+
 
     const UpdateOrder = () => {
         const data = {
@@ -99,10 +123,10 @@ const Mainbody = () => {
     }
 
     const TrackOrder = (data: any) => {
-        // Router.push(`/collapse/`)
+        // Router.push(`/ordertarcking/`)
         Router.push({
-            pathname: './collapse',
-            query: { id: data?.medexOrderId }
+            pathname: './ordertarcking',
+            query: { orderId: data?.medexOrderId }
         })
     }
 
@@ -110,40 +134,35 @@ const Mainbody = () => {
         setDailogData(data)
         setOpen(true)
     }
-
-    if (!dateRange) {
-        orderedData = newData?.data?.data ?? [];
-        console.log("ordered data", orderedData)
-    }
     return (
         <div>
             <div className="">
                 <div className="mt-6 flex flex-row m-4 sm:w-full">
-                    <div className="w-1/5 rounded-xl bg-white overflow-hidden shadow-md">
+                    <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md">
                         <div>
                             <div className="flex flex-row">
                                 <div className="w-6 bg-gray-500 -mb-2"></div>
-                                <div className="px-4 py-2">
+                                <div className="px-4 py-3">
                                     <div className="font-medium text-4xl mb-2">
-                                        {newData?.data?.created}
+                                        {orders?.created}
                                     </div>
                                     <div className="font-sarif text-md pt-2 pb-4">Created</div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div className="w-1/5 rounded-xl bg-white overflow-hidden shadow-md ml-4">
+                    <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md ml-4">
                         <div>
                             <div className="flex flex-row">
                                 <div className="w-6 bg-green-600 -mb-2"></div>
                                 <div className="px-4 py-2">
                                     <div className="font-medium text-4xl mb-2">{newData?.data?.placed}</div>
-                                    <div className="font-sans text-md pt-2 pb-4">Placed</div>
+                                    <div className="font-sarif text-md pt-2 pb-4">Confirmed</div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div className="w-1/5 rounded-xl bg-white overflow-hidden shadow-md ml-4">
+                    <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md ml-4">
                         <div>
                             <div className="flex flex-row">
                                 <div className="background w-6 bg-green-300 -mb-2">
@@ -157,49 +176,95 @@ const Mainbody = () => {
                                 </div>
                                 <div className="px-4 py-2">
                                     <div className="font-medium text-4xl mb-2">{newData?.data?.packed}</div>
-                                    <div className="font-sans text-md pt-2 pb-4">Packed</div>
+                                    <div className="font-sans text-md pt-2 pb-4">In Progress</div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div className="w-1/5 rounded-xl bg-white overflow-hidden shadow-md ml-4">
+                    <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md ml-4 mr-8">
                         <div>
                             <div className="flex flex-row">
                                 <div className="w-6 bg-blue-700 -mb-2"></div>
                                 <div className="px-4 py-2">
                                     <div className="font-medium text-4xl mb-2">{newData?.data?.shipped}</div>
-                                    <div className="font-sans text-md pt-2 pb-4">Shipped</div>
+                                    <div className="font-sans text-md pt-2 pb-4">Fulfilled</div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div className="w-1/5 rounded-xl bg-white overflow-hidden shadow-md ml-4">
-                        <div>
-                            <div className="flex flex-row">
-                                <div className="lg:w-6 md:w-2 bg-blue-300 -mb-2"></div>
-                                <div className="px-4 py-2">
-                                    <div className="font-medium text-4xl mb-2">{newData?.data?.delivered}</div>
-                                    <div className="font-sarif text-md pt-2 pb-4">Delivered</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="w-1/5 rounded-xl bg-white overflow-hidden shadow-md ml-4 mr-6">
-                        <div>
-                            <div className="flex flex-row">
-                                <div className="lg:w-6 md:w-2 bg-red-300 -mb-2"></div>
-                                <div className="px-4 py-2">
-                                    <div className="font-medium text-4xl mb-2">{newData?.data?.completed}</div>
-                                    <div className="font-sans text-md pt-2 pb-4">Completed</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
                 </div>
             </div>
-            <div className="pt-6 ml-6 w-1/3">
-                <DateRangePickerComponent placeholder='Select a range' onChange={setSelectDate} />
+            <div className="flex flex-row justify-between m-2 pt-6">
+                <div className="lg:w-60 ml-2">
+                    <DateRangePickerComponent placeholder='Select a range' onChange={setSelectDate} />
+                </div>
+                <div className="flex flex-col">
+                    <div
+                        className="flex items-center justify-between"
+                        aria-label="Pagination"
+                    >
+                        <div className="hidden sm:block">
+                        </div>
+                        <div className="flex-1 flex justify-between sm:justify-end">
+                            <p className="text-sm text-gray-700 py-2 mr-2">
+                                Showing {' '}
+                                <span className="font-medium">{(count.current - 1) * itemsPerPage + 1}</span> to {' '}
+                                <span className="font-medium">{count.current * itemsPerPage > totalOrders ? totalOrders : count.current * itemsPerPage}</span> of{' '}
+                                <span className="font-medium">{totalOrders}</span> results
+                            </p>
+                            <a
+                                href="#"
+                                className="py-2 w-24 text-sm flex flex-row items-center justify-center font-medium rounded-md hover- text-decoration:  underline text-indigo-900 hover:text-gray-500 "
+                                onClick={() => listOrders("firstPage")}
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+                                </svg>
+
+                                First Page
+                            </a>
+                            <a
+                                href="#"
+                                className="relative inline-flex items-center py-1 px-1 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-200"
+                                onClick={() => listOrders("previousPage")}
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
+                                </svg>
+                                Previous
+                            </a>
+                            <a
+                                href="#"
+                                className="ml-2 relative inline-flex items-center py-1 px-1 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-200"
+                                onClick={() => listOrders("nextPage")}
+                            >
+
+                                Next
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
+                                </svg>
+                            </a>
+                            <a
+                                href="#"
+                                className="py-1 w-24 text-sm flex flex-row items-center justify-center font-medium rounded-md hover- text-decoration:  underline text-indigo-900 hover:text-gray-500 "
+                                onClick={() => listOrders("lastPage")}
+                            >
+                                Last Page
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                    {/* <div className="pt-4 flex items-center justify-center">
+                        <p className="text-sm text-gray-700">
+                            Showing {' '}
+                            <span className="font-medium">{(count.current - 1) * itemsPerPage + 1}</span> to {' '}
+                        <span className="font-medium">{count.current * itemsPerPage > totalOrders ? totalOrders : count.current * itemsPerPage}</span> of{' '}
+                        <span className="font-medium">{totalOrders}</span> results
+                        </p>
+                    </div> */}
+                </div>
             </div>
             <>
                 <dl className="space-y-6">
@@ -247,54 +312,11 @@ const Mainbody = () => {
                                         </Disclosure.Button>
                                     </dt>
                                     <Disclosure.Panel as="dd" className="pr-12">
-                                        {/* <div className="flex flex-row -mt-4 mb-2">
-                        <div className="sm:px-2 lg:px-10">
-                          <div className="font-sans text-lg pb-1">Patient Information</div>
-                            <div className="">
-                              <div key={index} className="mt-2 text-sm text-gray-500"><span className="font-sarif text-md font-semibold pr-2">Full Name:</span>{item?.patientInfo?.title}.{item?.patientInfo?.firstName} {item?.patientInfo?.lastname}</div>
-                              <div key={index} className="mt-2 text-sm text-gray-500"><span className="font-sarif text-md font-semibold pr-2">Email:</span>{item?.patientInfo?.email}</div>
-                              <div key={index} className="mt-2 text-sm text-gray-500"><span className="font-sarif text-md font-semibold pr-2">Date-Of-Birth:</span>{item?.patientInfo?.dobInEpoch}</div>
-                              <div key={index} className="mt-2 text-sm text-gray-500"><span className="font-sarif text-md font-semibold pr-2">Mobile No:</span>{item?.patientInfo?.phone}</div>
-                              <div key={index} className="mt-2 text-sm text-gray-500"><span className="font-sarif text-md font-semibold pr-2">Gender:</span>{item?.patientInfo?.gender}</div>
-                            </div>
-                        </div>
-                        <div className="sm:px-2 lg:px-20">
-                         <div className="font-sans text-lg pb-1">Address</div>
-                         <div className="">
-                           <div key={index} className="mt-2 text-sm text-gray-500"><span className="font-sarif text-md font-semibold pr-2">House No:</span>{item?.patientInfo?.address?.house}</div>
-                           <div key={index} className="mt-2 text-sm text-gray-500"><span className="font-sarif text-md font-semibold pr-2">Location:</span>{item?.patientInfo?.address?.location}</div>
-                           <div key={index} className="mt-2 text-sm text-gray-500"><span className="font-sarif text-md font-semibold pr-2">Street:</span>{item?.patientInfo?.address?.street}</div>
-                           <div key={index} className="mt-2 text-sm text-gray-500"><span className="font-sarif text-md font-semibold pr-2">Muncipality:</span>{item?.patientInfo?.address?.muncipality}</div>
-                           <div key={index} className="mt-2 text-sm text-gray-500"><span className="font-sarif text-md font-semibold pr-2">District:</span>{item?.patientInfo?.address?.district}</div>
-                           <div key={index} className="mt-2 text-sm text-gray-500"><span className="font-sarif text-md font-semibold pr-2">State:</span>{item?.patientInfo?.address?.state}</div>
-                           <div key={index} className="mt-2 text-sm text-gray-500"><span className="font-sarif text-md font-semibold pr-2">Country:</span>{item?.patientInfo?.address?.country}</div>
-                           <div key={index} className="mt-2 text-sm text-gray-500"><span className="font-sarif text-md font-semibold pr-2">Zipcode:</span>{item?.patientInfo?.address?.zipcode}</div>
-                         </div>
-                         </div>
-                         <div className="sm:px-2 lg:px-20">
-                          <div className="font-sans text-lg pb-1">Medicine</div>
-                          {item?.medicine?.map((medicines: any, index: number) => (
-                            <div className="">
-                            <div key={index} className="mt-2 text-sm text-gray-500"><span className="font-sarif text-md font-semibold pr-2">Name:</span>{medicines?.medicinename}</div>
-                              <div key={index} className="mt-2 text-sm text-gray-500"><span className="font-sarif text-md font-semibold pr-2">Strength:</span>{medicines?.medicinestrength}</div>
-                              <div key={index} className="mt-2 text-sm text-gray-500"><span className="font-sarif text-md font-semibold pr-2">Unit:</span>{medicines?.medicineunits}</div>
-                              <div key={index} className="mt-2 text-sm text-gray-500"><span className="font-sarif text-md font-semibold pr-2">Quantity:</span>{medicines?.medicinequantity}</div>
-                            </div>
-                            ))}
-                        </div>
-                        <div className="sm:px-2 lg:px-20 mt-10">
-                          <button onClick ={()=> TrackOrder(item)}className="cursor:alias -mt-4 ml-1 mb-8 bg-blue-600 hover:bg-blue-700 text-white font-normal font-sarif py-2 px-2 border-transparent rounded">TrackOrder</button>
-                        <button onClick={()=>openDailog(item)} className="bg-blue-600 mt-4 hover:bg-blue-700 text-white font-normal py-2 px-2 border border-transparent rounded">UpdateOrder</button>
-                        </div>
-                    </div> */}
                                         <div className="flex flex-row w-full justify-between">
                                             <div className="w-full">
                                                 <div className="sm:px-2 lg:px-10">
                                                     <div className="font-sans text-xl">Patient Information</div>
                                                     <div className="">
-                                                        {/* <div key={index}
-                                                            className="mt-1 text-sm font-normal text-gray-600"><span className="text-gray-900 font-sarif text-md">Name: </span>{item?.patientInfo?.title} {item?.patientInfo?.firstName} {item?.patientInfo?.lastname}
-                                                        </div> */}
                                                         <div
                                                             className="mt-1 text-sm font-normal text-gray-600"><span className="text-gray-900 font-sarif text-md">Patient-Id: </span>{item?.patientInfo?.patientId}</div>
                                                         <div
@@ -305,9 +327,6 @@ const Mainbody = () => {
                                                     <div className="font-sans text-xl pt-1">Address</div>
                                                     <div className="">
                                                         <div
-                                                            className="mt-1 text-sm text-gray-500"><span className="text-gray-900 font-sarif text-md">Location-Id: </span>{item?.location?.locationId}
-                                                        </div>
-                                                        <div
                                                             className="mt-1 text-sm text-gray-500"><span className="text-gray-900 font-sarif text-md">Location Name: </span>{item?.location?.locationName}
                                                         </div>
                                                     </div>
@@ -315,9 +334,6 @@ const Mainbody = () => {
                                                 <div className="sm:px-2 lg:px-10 pb-1">
                                                     <div className="font-sans text-xl pt-1">Item Details</div>
                                                     <div className="">
-                                                        <div
-                                                            className="mt-1 text-sm text-gray-500"><span className="text-gray-900 font-sarif text-md">Item-Id: </span>{item?.itemDetails?.itemDetailsId}
-                                                        </div>
                                                         <div
                                                             className="mt-1 text-sm text-gray-500"><span className="text-gray-900 font-sarif text-md">Item-Name: </span>{item?.itemDetails?.itemDetailsName}
                                                         </div>
@@ -340,57 +356,8 @@ const Mainbody = () => {
                                                         </div>
                                                     </div>
                                                 </div>
-                                                {/* <div className="sm:px-2 lg:px-10 pb-1">
-                                <div className="font-sans text-xl pt-1">Order Status</div>
-                                {item?.statusLog?.map((status:any, index:number) => (
-                                    <div key={index} className="mt-1 text-md text-gray-500"><span className="font-sans text-gray-700 text-lg pt-1">Order Status: </span>{status?.status}</div>
-                                ))}
-                              </div> */}
-                                                {/* <div className="ml-8 mt-2 pb-4">
-                                                    <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
-                                                        <div
-                                                            className="inline-block w-full py-2 align-middle md:px-6 lg:px-8">
-                                                            <div
-                                                                className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
-                                                                <table className="w-full divide-y divide-gray-300 ">
-                                                                    <thead className="bg-gray-50">
-                                                                    <tr>
-                                                                        <th scope="col"
-                                                                            className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
-                                                                            Medicine Name
-                                                                        </th>
-                                                                        <th scope="col"
-                                                                            className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                                            Strength
-                                                                        </th>
-                                                                        <th scope="col"
-                                                                            className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                                            Units
-                                                                        </th>
-                                                                        <th scope="col"
-                                                                            className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                                            Quantity
-                                                                        </th>
-                                                                    </tr>
-                                                                    </thead>
-                                                                    <tbody
-                                                                        className="divide-y divide-gray-200 bg-white">
-                                                                    {item?.medicine?.map((medicines: any, index: number) => (
-                                                                        <tr key={index}>
-                                                                            <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">{medicines?.medicinename}</td>
-                                                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{medicines?.medicinestrength}</td>
-                                                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{medicines?.medicineunits}</td>
-                                                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{medicines?.medicinequantity}</td>
-                                                                        </tr>
-                                                                    ))}
-                                                                    </tbody>
-                                                                </table>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div> */}
                                             </div>
-                                            <div className="lg:mt-32 lg:ml-40">
+                                            <div className="lg:mt-20 lg:ml-40">
                                                 <button onClick={() => TrackOrder(item)}
                                                     className="cursor:alias mb-8 bg-blue-600 hover:bg-blue-700 text-white font-normal font-sarif py-2 px-2 w-40 border-transparent rounded">Track
                                                     Order
@@ -482,12 +449,10 @@ const Mainbody = () => {
       focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
                                                 aria-label="Default select example">
                                                 <option selected>choose Status</option>
-                                                <option value="CREATED"> Created</option>
-                                                <option value="PLACED">Placed</option>
-                                                <option value="PACKED">Packed</option>
-                                                <option value="SHIPPED">Shipped</option>
-                                                <option value="DELIVERED">Deivered</option>
-                                                <option value="COMPLETED">Completed</option>
+                                                <option value="CREATED">Created</option>
+                                                <option value="PLACED">Confirmed</option>
+                                                <option value="PACKED">In Progress</option>
+                                                <option value="SHIPPED">Fulfilled</option>
                                             </select>
                                             <div className="mt-5 sm:mt-6">
                                                 <button
