@@ -5,19 +5,21 @@ class PAYMENTS {
     paymentsConfig = configService.payments();
     constructor() { }
 
-    getComOrders(params: any){
+    getComOrders(params = {}){
         return axios({
             method: HTTP_METHODS.GET,
             url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.com.listOrders}`,
             params
         });
     }
+
     getComOrdersUpdate(){
         return axios({
             method: HTTP_METHODS.GET,
             url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.com.orderUpdate}`,
         });
     }
+
     getComOrderTrack(orderId:string){
         return axios({
             method: HTTP_METHODS.GET,
@@ -30,6 +32,14 @@ class PAYMENTS {
             method: HTTP_METHODS.POST,
             url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.com.createOrder}`,
             data
+        });
+    }
+
+    getComOrdersStatusCounts(params = {}){
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.com.getOrdersStatusCounts}`,
+            params
         });
     }
 }

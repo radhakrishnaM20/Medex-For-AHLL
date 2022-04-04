@@ -22,29 +22,27 @@ function classNames(...classes: any) {
 }
 
 const Mainbody = () => {
-    let newData: any = {}
-    const [open, setOpen] = useState<any>(false)
+    const [open, setOpen] = useState<boolean>(false)
     const [dailogData, setDailogData] = useState<any>()
     const [SelectedValue, setSelectedValue] = useState<any>()
-    const [orders, setOrders] = useState<any>()
-    const [from, setFrom] = useState<any>()
-    const [to, setTo] = useState<any>()
-    const [totalOrders, setTotalOrders] = useState<any>()
-
-
+    const [orders, setOrders] = useState<Array<any>>([])
+    const [totalOrders, setTotalOrders] = useState<number>(0);
+    const [statusCounts, setStatusCounts] = useState<any>({
+        created: 0, confirmed: 0, inProgress: 0,fulfilled: 0
+    });
+    const [dateFilters, setDateFilters] = useState<any>({})
     const count = useRef(1);
     let itemsPerPage = 10;
-    let orderedData: any = [];
     const setSelectDate = (e: any) => {
         let dateRange = e.target.value;
         console.log("daterange", dateRange)
         if (dateRange) {
-            orderedData = [];
-            const params = { from: moment(dateRange[0]).unix(), to: moment(dateRange[1]).add(24, "hours").unix() };
-            setFrom(moment(dateRange[0]).unix())
-            setTo(moment(dateRange[1]).add(24, "hours").unix())
-            console.log('from && to', from, to)
-            listOrders('firstPage',params)
+            const dateFilters = { from: moment(dateRange[0]).unix(), to: moment(dateRange[1]).add(24, "hours").unix() };
+            setDateFilters(dateFilters)
+            listOrders('firstPage',dateFilters, dateFilters)
+        }else {
+            setDateFilters({})
+            listOrders('firstPage');
         }
     }
 
@@ -52,7 +50,7 @@ const Mainbody = () => {
         listOrders('firstPage');
     }, [])
 
-    const listOrders = (action: any, params: any = {}) => {
+    const listOrders = (action: any, params: any = {}, statusCountsParams: any = {}) => {
         if (action === "firstPage") {
             count.current = 1;
         }
@@ -71,40 +69,22 @@ const Mainbody = () => {
         }
         params['skip'] = (count.current - 1) * itemsPerPage;
         params['limit'] = itemsPerPage;
-        if (from && to) {
-            params['from'] = from
-            params['to'] = to
-        }
         // const params = { from: 1646649323, to: Math.floor(Date.now() / 1000) , skip:pageIndex*limit , limit:10};
-        paymentsService.getComOrders(params).then((response: any) => {
-            console.log("com orders response1", response);
-            setOrders(response?.data?.orders ?? [])
-            setTotalOrders(response?.data?.totalDocs)
-            console.log("order data1", orders)
-            let created = 0, confirmed = 0, inprogress = 0, fulfilled = 0;
-            for (let record of orders?.data) {
-                if (record.status === "created") created++
-                if (record.status === "confirmed") confirmed++
-                if (record.status === "inprogress") inprogress++
-                if (record.status === "fulfilled") fulfilled++
-            }
-
-            const statuses = { created, confirmed, inprogress, fulfilled }
-            // data.created = created
-            // data.placed = placed
-            // data.packed = packed
-            // data.shipped = shipped
-            // data.delivered = delivered
-            // data.completed = completed
-
-            newData = orders;
-            orderedData = orders;
-
+        Promise.all([
+            paymentsService.getComOrders(params),
+            paymentsService.getComOrdersStatusCounts(statusCountsParams)
+        ]).then(([ordersReponse, statusCountsReponse]: any)=>{
+            console.log('com orders response',ordersReponse)
+            console.log('com orders status counts response', statusCountsReponse)
+            
+            setOrders(ordersReponse?.data?.orders ?? [])
+            setTotalOrders(ordersReponse?.data?.totalDocs)
+            setStatusCounts(statusCountsReponse?.data?.statusCounts);
         }).catch(err => {
             const message = `Error Fetching com orders`;
             console.log(message, err);
-            // toast.error(message);
-        })
+            toast.error(message);
+        });
     }
 
 
@@ -144,7 +124,7 @@ const Mainbody = () => {
                                 <div className="w-6 bg-gray-500 -mb-2"></div>
                                 <div className="px-4 py-3">
                                     <div className="font-medium text-4xl mb-2">
-                                        {orders?.created}
+                                        {statusCounts.created}
                                     </div>
                                     <div className="font-sarif text-md pt-2 pb-4">Created</div>
                                 </div>
@@ -156,7 +136,7 @@ const Mainbody = () => {
                             <div className="flex flex-row">
                                 <div className="w-6 bg-green-600 -mb-2"></div>
                                 <div className="px-4 py-2">
-                                    <div className="font-medium text-4xl mb-2">{newData?.data?.placed}</div>
+                                    <div className="font-medium text-4xl mb-2">{statusCounts.confirmed}</div>
                                     <div className="font-sarif text-md pt-2 pb-4">Confirmed</div>
                                 </div>
                             </div>
@@ -175,7 +155,7 @@ const Mainbody = () => {
                                     </style>
                                 </div>
                                 <div className="px-4 py-2">
-                                    <div className="font-medium text-4xl mb-2">{newData?.data?.packed}</div>
+                                    <div className="font-medium text-4xl mb-2">{statusCounts.inProgress}</div>
                                     <div className="font-sans text-md pt-2 pb-4">In Progress</div>
                                 </div>
                             </div>
@@ -186,7 +166,7 @@ const Mainbody = () => {
                             <div className="flex flex-row">
                                 <div className="w-6 bg-blue-700 -mb-2"></div>
                                 <div className="px-4 py-2">
-                                    <div className="font-medium text-4xl mb-2">{newData?.data?.shipped}</div>
+                                    <div className="font-medium text-4xl mb-2">{statusCounts.fulfilled}</div>
                                     <div className="font-sans text-md pt-2 pb-4">Fulfilled</div>
                                 </div>
                             </div>
@@ -215,7 +195,7 @@ const Mainbody = () => {
                             <a
                                 href="#"
                                 className="py-2 w-24 text-sm flex flex-row items-center justify-center font-medium rounded-md hover- text-decoration:  underline text-indigo-900 hover:text-gray-500 "
-                                onClick={() => listOrders("firstPage")}
+                                onClick={() => listOrders("firstPage",dateFilters,dateFilters)}
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
@@ -226,7 +206,7 @@ const Mainbody = () => {
                             <a
                                 href="#"
                                 className="relative inline-flex items-center py-1 px-1 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-200"
-                                onClick={() => listOrders("previousPage")}
+                                onClick={() => listOrders("previousPage",dateFilters,dateFilters)}
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
@@ -236,7 +216,7 @@ const Mainbody = () => {
                             <a
                                 href="#"
                                 className="ml-2 relative inline-flex items-center py-1 px-1 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-200"
-                                onClick={() => listOrders("nextPage")}
+                                onClick={() => listOrders("nextPage",dateFilters,dateFilters)}
                             >
 
                                 Next
@@ -247,7 +227,7 @@ const Mainbody = () => {
                             <a
                                 href="#"
                                 className="py-1 w-24 text-sm flex flex-row items-center justify-center font-medium rounded-md hover- text-decoration:  underline text-indigo-900 hover:text-gray-500 "
-                                onClick={() => listOrders("lastPage")}
+                                onClick={() => listOrders("lastPage",dateFilters,dateFilters)}
                             >
                                 Last Page
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
