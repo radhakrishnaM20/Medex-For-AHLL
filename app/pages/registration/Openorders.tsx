@@ -112,8 +112,7 @@ const Openorders: NextPage = () => {
                                     {console.log(Orderslist)}
                                         {Orderslist?.map((OpenOrdersData: any, idx: any) => (
                                             <tr key={idx}>
-                                                {OpenOrdersData?.status === "open" ?
-                                                    (openorders++,
+                                              
                                                         <>
                                                             <td className="px-6 py-4 text-sm font-medium text-gray-900">
                                                                 {idx + 1}
@@ -137,15 +136,12 @@ const Openorders: NextPage = () => {
                                                                 </button>
                                                             </td>
                                                         </>
-                                                    ) : (
-                                                        ""
-                                                    )
-                                                }
+                                              
                                             </tr>
                                         ))
                                         
                                         }
-                                        {openorders === 0 ? (<tr> <td className="px-6 py-4 text-sm font-medium text-500 text-center" colSpan={6} >No Open Orders</td>  </tr>) : ("")}
+                                       {Orderslist.length === 0 ? (<tr> <td className="px-6 py-4 text-sm font-medium text-500 text-center" colSpan={6} >No Orders</td>  </tr>) : ("")}
                                     </tbody>
                                 </table>
                             </div>
