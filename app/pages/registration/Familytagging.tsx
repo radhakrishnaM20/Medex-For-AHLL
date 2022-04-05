@@ -3,7 +3,7 @@ import React, { Fragment, useEffect, useState } from "react";
 import iamService from "../../services/iam.service";
 const Familytagging: NextPage = () => {
     const [filteredResults, setFilteredResults] = useState([]);
-    const searchItems = async () => {
+    const searchItems = async (e:any) => {
         // alert("hi");
         const searchResult = await iamService.searchUserByPhoneNumber("9052056622");
         //   const searchResult = await iamService.searchUserByPhoneNumber(
@@ -16,15 +16,15 @@ const Familytagging: NextPage = () => {
     };
 
     useEffect(() => {
-        searchItems();
+        searchItems("e:any");
     }, []);
     return (
         <>
             <div className="overflow-hidden">
                 <div className="px-2 py-5 sm:px-3">
                 <h1 className="text-lg font-medium text-gray-900 mb-4">
-            Family Information
-          </h1>
+                       Family Information
+               </h1>
 
                     <div className="-my-2 overflow-x-auto bg-white p-3 rounded-md">
                         <div className="inline-block min-w-full py-2 align-middle md:px-1">
@@ -157,3 +157,5 @@ const Familytagging: NextPage = () => {
 
 }
 export default Familytagging
+
+

@@ -170,12 +170,13 @@ export default function SearchPatient() {
                             }
                           >
                             <div className="w-full text-center  p-3 space-x-3">
-                              <div className="text-center mb-2">
-                                {" "}
+                              <div className="text-center mb-2">                              
                                 <img
                                   className="w-14 h-14 bg-gray-300 rounded-full flex-shrink-0 m-auto"
                                   src={item.appUserInfo.capturePicture}
-                                  alt=""
+                                  onError={(e:any) => {
+                                    e.target.src = "images/df.png"                                   
+                                 }}
                                 />
                               </div>
 
