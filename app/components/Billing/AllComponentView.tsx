@@ -31,6 +31,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [facilityID, setFacilityID] = useState("");
   const [visitId, setVisitId] = useState();
   const [finalizedDate, setFinalizedDate] = useState();
+  const [searchValue, setSearchValue] = useState();
   // console.log(getStatus, "status");
   const itemsDataList: any = [];
 

@@ -299,11 +299,10 @@ function BillReciept() {
                           1
                         </td>
                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                          700.00
+                          {billRecieptData?.paymentsv2TotalPrice}
                         </td>
                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                          {" "}
-                          700.00
+                          {billRecieptData?.paymentsv2TotalPrice}
                         </td>
                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                           0.00
