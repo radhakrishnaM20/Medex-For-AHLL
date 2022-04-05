@@ -487,7 +487,7 @@ export default function PatientNewvisit({ color }: any) {
                       <img
                         className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 m-auto"
                         src={userdata?.capturePicture}
-                        alt=""
+                        alt="" onError={(e:any)=>{e.target.onerror = null; e.target.src="../images/df.png"}}
                       />
                       <h3 className="text-lg font-semibold mb-1">
                         {userdata?.name}
@@ -805,7 +805,7 @@ export default function PatientNewvisit({ color }: any) {
                         <img
                           className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 shadow-md"
                           src={userdata?.capturePicture}
-                          alt=""
+                          alt=""  onError={(e:any)=>{e.target.onerror = null; e.target.src="../images/df.png"}}
                         />
                       </div>
 
