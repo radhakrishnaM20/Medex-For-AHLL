@@ -21,65 +21,82 @@ function classNames(...classes: any) {
     return classes.filter(Boolean).join(' ')
 }
 
+class Constants {
+    static FIRSTPAGE = 'firstPage'
+    static NEXTPAGE = 'nextPage'
+    static PREVIOUSPAGE = 'previousPage'
+    static LASTPAGE = 'lastPage'
+    static ITEMS_PER_PAGE = 10;
+}
 const Mainbody = () => {
     const [open, setOpen] = useState<boolean>(false)
     const [dailogData, setDailogData] = useState<any>()
-    const [SelectedValue, setSelectedValue] = useState<any>()
+    const [selectedValue, setSelectedValue] = useState<any>()
     const [orders, setOrders] = useState<Array<any>>([])
     const [totalOrders, setTotalOrders] = useState<number>(0);
+    const [statusOrders, setstatusOrders] = useState<Array<any>>([])
     const [statusCounts, setStatusCounts] = useState<any>({
-        created: 0, confirmed: 0, inProgress: 0,fulfilled: 0
+        created: 0, confirmed: 0, inProgress: 0, fulfilled: 0
     });
     const [dateFilters, setDateFilters] = useState<any>({})
     const count = useRef(1);
-    let itemsPerPage = 10;
+    // let itemsperpage = 10;
     const setSelectDate = (e: any) => {
         let dateRange = e.target.value;
-        console.log("daterange", dateRange)
         if (dateRange) {
             const dateFilters = { from: moment(dateRange[0]).unix(), to: moment(dateRange[1]).add(24, "hours").unix() };
             setDateFilters(dateFilters)
-            listOrders('firstPage',dateFilters, dateFilters)
-        }else {
+            listOrders(Constants.FIRSTPAGE, dateFilters, dateFilters)
+        } else {
             setDateFilters({})
-            listOrders('firstPage');
+            listOrders(Constants.FIRSTPAGE);
         }
+    }
+    const setSelectedStatus = (e:any) => {
+        setOrders([])
+        let selectStatus = e.target.value;
+        const statusFilterOrders= statusOrders.filter((data:any) => 
+            data.status == selectStatus)
+            setOrders(statusFilterOrders)
+            console.log("orders",statusOrders, statusFilterOrders)
     }
 
     useEffect(() => {
-        listOrders('firstPage');
+        listOrders(Constants.FIRSTPAGE);
     }, [])
 
     const listOrders = (action: any, params: any = {}, statusCountsParams: any = {}) => {
-        if (action === "firstPage") {
+        if (action === Constants.FIRSTPAGE) {
             count.current = 1;
         }
-        else if (action === "lastPage") {
-            count.current = totalOrders % itemsPerPage == 0 ? Math.floor((totalOrders / itemsPerPage)) : Math.floor((totalOrders / itemsPerPage)) + 1;
+        else if (action === Constants.LASTPAGE) {
+            count.current = totalOrders % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) : Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) + 1;
         }
-        else if (action === "nextPage") {
-            const endPage = Math.floor(totalOrders / itemsPerPage);
+        else if (action === Constants.NEXTPAGE) {
+            const endPage = Math.floor(totalOrders / Constants.ITEMS_PER_PAGE);
 
-            (count.current == (totalOrders % itemsPerPage == 0 ? endPage : endPage + 1)) ?
-                (totalOrders % itemsPerPage == 0 ? endPage : endPage + 1) :
+            (count.current == (totalOrders % Constants.ITEMS_PER_PAGE == 0 ? endPage : endPage + 1)) ?
+                (totalOrders % Constants.ITEMS_PER_PAGE == 0 ? endPage : endPage + 1) :
                 count.current = count.current + 1;
+            console.log('count', count.current)
         }
         else {
             count.current == 1 ? 1 : count.current = count.current - 1;
         }
-        params['skip'] = (count.current - 1) * itemsPerPage;
-        params['limit'] = itemsPerPage;
+        params['skip'] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
+        params['limit'] = Constants.ITEMS_PER_PAGE;
         // const params = { from: 1646649323, to: Math.floor(Date.now() / 1000) , skip:pageIndex*limit , limit:10};
         Promise.all([
             paymentsService.getComOrders(params),
             paymentsService.getComOrdersStatusCounts(statusCountsParams)
-        ]).then(([ordersReponse, statusCountsReponse]: any)=>{
-            console.log('com orders response',ordersReponse)
+        ]).then(([ordersReponse, statusCountsReponse]: any) => {
+            console.log('com orders response', ordersReponse)
             console.log('com orders status counts response', statusCountsReponse)
-            
             setOrders(ordersReponse?.data?.orders ?? [])
+            setstatusOrders(ordersReponse?.data?.orders ?? [])
             setTotalOrders(ordersReponse?.data?.totalDocs)
             setStatusCounts(statusCountsReponse?.data?.statusCounts);
+            console.log("status counts", statusCounts)
         }).catch(err => {
             const message = `Error Fetching com orders`;
             console.log(message, err);
@@ -92,7 +109,7 @@ const Mainbody = () => {
         const data = {
             medexOrderId: dailogData?.medexOrderId,
             update: {
-                status: SelectedValue
+                status: selectedValue
             }
         }
         paymentsService.getComOrdersUpdate().then((response: any) => {
@@ -134,7 +151,7 @@ const Mainbody = () => {
                     <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md ml-4">
                         <div>
                             <div className="flex flex-row">
-                                <div className="w-6 bg-green-600 -mb-2"></div>
+                                <div className="w-6 bg-blue-400 -mb-2"></div>
                                 <div className="px-4 py-2">
                                     <div className="font-medium text-4xl mb-2">{statusCounts.confirmed}</div>
                                     <div className="font-sarif text-md pt-2 pb-4">Confirmed</div>
@@ -146,13 +163,13 @@ const Mainbody = () => {
                         <div>
                             <div className="flex flex-row">
                                 <div className="background w-6 bg-green-300 -mb-2">
-                                    <style>
+                                    {/* <style>
                                         {`
                                         .background {
                                         background-color:#7fd1b9;
                                          }
                                        `}
-                                    </style>
+                                    </style> */}
                                 </div>
                                 <div className="px-4 py-2">
                                     <div className="font-medium text-4xl mb-2">{statusCounts.inProgress}</div>
@@ -164,7 +181,7 @@ const Mainbody = () => {
                     <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md ml-4 mr-8">
                         <div>
                             <div className="flex flex-row">
-                                <div className="w-6 bg-blue-700 -mb-2"></div>
+                                <div className="w-6 bg-green-600 -mb-2"></div>
                                 <div className="px-4 py-2">
                                     <div className="font-medium text-4xl mb-2">{statusCounts.fulfilled}</div>
                                     <div className="font-sans text-md pt-2 pb-4">Fulfilled</div>
@@ -178,6 +195,19 @@ const Mainbody = () => {
                 <div className="lg:w-60 ml-2">
                     <DateRangePickerComponent placeholder='Select a range' onChange={setSelectDate} />
                 </div>
+                <div className="">
+                    <div className="lg:w-60 flex flex-col">
+                        <select
+                        onChange={setSelectedStatus}
+                            className="form-select appearance-none block w-full px-3 py-8 font-sarif py-1.5 text-base font-normal text-gray-700 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none w-full" aria-label="Default select example">
+                            <option selected>choose status</option>
+                            <option value="created">Created</option>
+                            <option value="confirmed">Confirmed</option>
+                            <option value="inProgress">In Progress</option>
+                            <option value="fulfilled">Fulfilled</option>
+                        </select>
+                    </div>
+                </div>
                 <div className="flex flex-col">
                     <div
                         className="flex items-center justify-between"
@@ -186,64 +216,54 @@ const Mainbody = () => {
                         <div className="hidden sm:block">
                         </div>
                         <div className="flex-1 flex justify-between sm:justify-end">
-                            <p className="text-sm text-gray-700 py-2 mr-2">
+                            <p className="text-md text-gray-700 py-2 mr-3">
                                 Showing {' '}
-                                <span className="font-medium">{(count.current - 1) * itemsPerPage + 1}</span> to {' '}
-                                <span className="font-medium">{count.current * itemsPerPage > totalOrders ? totalOrders : count.current * itemsPerPage}</span> of{' '}
+                                <span className="font-medium">{totalOrders == 0 ? 0 : (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}</span> to {' '}
+                                <span className="font-medium">{count.current * Constants.ITEMS_PER_PAGE > totalOrders ? totalOrders : count.current * Constants.ITEMS_PER_PAGE}</span> of{' '}
                                 <span className="font-medium">{totalOrders}</span> results
                             </p>
-                            <a
-                                href="#"
-                                className="py-2 w-24 text-sm flex flex-row items-center justify-center font-medium rounded-md hover- text-decoration:  underline text-indigo-900 hover:text-gray-500 "
-                                onClick={() => listOrders("firstPage",dateFilters,dateFilters)}
+                            <button
+                                disabled={count.current == 1 ? true : false}
+                                className={`mr-2 inline-flex items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${count.current == 1 ? 'text-gray-500' : 'hover:bg-gray-100 text-gray-700'}`}
+                                onClick={() => listOrders(Constants.FIRSTPAGE, dateFilters, dateFilters)}
+                            >
+                                {/* <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+                                </svg> */}
+
+                                First Page
+                            </button>
+                            <button
+                                disabled={count.current == 1 ? true : false}
+                                className={`mr-2 inline-flex items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${count.current == 1 ? 'text-gray-500' : 'hover:bg-gray-100 text-gray-700'}`}
+                                onClick={() => listOrders(Constants.PREVIOUSPAGE, dateFilters, dateFilters)}
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
                                 </svg>
 
-                                First Page
-                            </a>
-                            <a
-                                href="#"
-                                className="relative inline-flex items-center py-1 px-1 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-200"
-                                onClick={() => listOrders("previousPage",dateFilters,dateFilters)}
+                            </button>
+                            <button
+                                disabled={totalOrders == 0 || count.current == (totalOrders % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) : Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) + 1) ? true : false}
+                                className={`mr-2 inline-flex items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${totalOrders == 0 || count.current == (totalOrders % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) : Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) + 1) ? 'text-gray-500' : 'hover:bg-gray-100 text-gray-700'}`}
+                                onClick={() => listOrders(Constants.NEXTPAGE, dateFilters, dateFilters)}
                             >
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
-                                </svg>
-                                Previous
-                            </a>
-                            <a
-                                href="#"
-                                className="ml-2 relative inline-flex items-center py-1 px-1 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-200"
-                                onClick={() => listOrders("nextPage",dateFilters,dateFilters)}
-                            >
-
-                                Next
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-                                </svg>
-                            </a>
-                            <a
-                                href="#"
-                                className="py-1 w-24 text-sm flex flex-row items-center justify-center font-medium rounded-md hover- text-decoration:  underline text-indigo-900 hover:text-gray-500 "
-                                onClick={() => listOrders("lastPage",dateFilters,dateFilters)}
-                            >
-                                Last Page
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
                                 </svg>
-                            </a>
+                            </button>
+                            <button
+                                disabled={totalOrders == 0 || count.current == (totalOrders % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) : Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) + 1) ? true : false}
+                                className={`inline-flex items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${totalOrders == 0 || count.current == (totalOrders % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) : Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) + 1) ? 'text-gray-500' : 'hover:bg-gray-100 text-gray-700'}`}
+                                onClick={() => listOrders(Constants.LASTPAGE, dateFilters, dateFilters)}
+                            >
+                                Last Page
+                                {/* <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+                                </svg> */}
+                            </button>
                         </div>
                     </div>
-                    {/* <div className="pt-4 flex items-center justify-center">
-                        <p className="text-sm text-gray-700">
-                            Showing {' '}
-                            <span className="font-medium">{(count.current - 1) * itemsPerPage + 1}</span> to {' '}
-                        <span className="font-medium">{count.current * itemsPerPage > totalOrders ? totalOrders : count.current * itemsPerPage}</span> of{' '}
-                        <span className="font-medium">{totalOrders}</span> results
-                        </p>
-                    </div> */}
                 </div>
             </div>
             <>
