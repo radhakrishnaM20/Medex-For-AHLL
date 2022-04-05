@@ -230,12 +230,11 @@ export default function PatientNewvisit({ color }: any) {
     }
   };
   const showLocationDetails = async (e: any) => {
-    // alert("Location Details : " + e);
     setLocationData([]);
-    SetPincode(e.split("|")[4]);
     SetCity(e.split("|")[2]);
     SetState(e.split("|")[3]);
-    SetArea(e.split("|")[0]);
+    SetPincode(e.split("|")[4]);
+    SetArea(e.split("|")[0]); 
   };
 
   //End Locatoin Search
@@ -1091,15 +1090,18 @@ export default function PatientNewvisit({ color }: any) {
                             htmlFor="Area"
                             className="block text-sm font-medium text-gray-700"
                           >
-                            Area
+                            Area {Area}  
                           </label>
                           <input
                             type="text"
                             id="area"
                             name="area"
-                            autoComplete="Area"
-                            defaultValue={Area}
+                            
+                            defaultValue={Area}  
+                            
                             onChange={searchLocation}
+                           
+                            
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             required
                           />
