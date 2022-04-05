@@ -16,8 +16,11 @@ const Openorders: NextPage = () => {
         };
         const ordersResult = await OPOrdersInfo.Getordersbyid(data);
         //const idresult = ordersResult; 
-        console.log(ordersResult.data.ahllPaymentsV2);
-        setOrderslist(ordersResult.data.ahllPaymentsV2);
+        //console.log(ordersResult.data.ahllPaymentsV2);
+       
+        setOrderslist(ordersResult.data.ahllPaymentsV2.sort((a:any, b:any) => b.status.localeCompare(a.status)));
+
+        //setOrderslist(ordersResult.data.ahllPaymentsV2);
     };
     useEffect(() => {
         Ordersbyid();
@@ -115,6 +118,7 @@ const Openorders: NextPage = () => {
                                         </tr>
                                     </thead>
                                     <tbody>
+                                       
                                     {console.log("Sorted Data : "+JSON.stringify(Orderslist.sort()))}
                                         {Orderslist.sort()?.map((OpenOrdersData: any, idx: any) => (
                                             <tr key={idx}>

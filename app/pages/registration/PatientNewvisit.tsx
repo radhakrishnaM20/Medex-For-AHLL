@@ -463,7 +463,8 @@ export default function PatientNewvisit({ color }: any) {
 
 
   const Familytagging = async () => {
-    Router.push("/registration/Familytagging");
+    //alert(userdata.mobileNumber);
+    Router.push("/registration/Familytagging?mobileno="+userdata.mobileNumber);
   };
 
   return (
