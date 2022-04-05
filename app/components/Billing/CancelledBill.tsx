@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import Pagination from "./Pagination";
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
+
 function CancelledBill() {
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState(10);
   const [gettingData, setGettingData] = useState<any>([]);
@@ -13,30 +14,36 @@ function CancelledBill() {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+
   const getData = async () => {
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     try {
       setLoading(true);
+
       const GettingAxios = await AHLLBilling.getOrderByStatus(
-        "open",
-        facilityID
+        "cancelled",
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId
       ).then((response) => {
         const responseData = JSON.parse(JSON.stringify(response.data));
-        console.log(responseData);
-        console.log(responseData.ahllOrder);
-        setGettingData(responseData.ahllOrder);
+        setGettingData(responseData.ahllPaymentsV2);
       });
+
       setLoading(false);
     } catch (error: any) {
       console.log(error.message);
     }
   };
+
   const paginationOrder = (e: any) => {
     let val = e.target.value;
     setPostPerPage(val);
   };
+
+  // let orderDateFromApi = null;
+  console.log(gettingData, "gettingData");
+  console.log(facilityID, "facility id in open");
+
   const mapOrderDate = (orderDate: any) => {
-    console.log(`orderDate:${orderDate}`);
     let ts: any = orderDate;
 
     let ts_ms = ts * 1000;
@@ -55,11 +62,10 @@ function CancelledBill() {
   useEffect(() => {
     getData();
   }, [setGettingData]);
-  const indexOfLastPost = currentPage * postPerPage;
-  const indexOfFirstPost = indexOfLastPost - postPerPage;
-  const currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
+  let indexOfLastPost = currentPage * postPerPage;
+  let indexOfFirstPost = indexOfLastPost - postPerPage;
+  let currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
-
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading</p>}
@@ -115,7 +121,7 @@ function CancelledBill() {
                     </th>
                     <th
                       colSpan={2}
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
                       Actions
                     </th>
@@ -129,10 +135,10 @@ function CancelledBill() {
                             {(currentPage - 1) * postPerPage + (idx + 1)}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderId}
+                            {contest?.paymentsv2Id}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {mapOrderDate(contest?.orderDate)}
+                            {mapOrderDate(contest?.paymentsv2Date)}
                           </td>
 
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
@@ -142,13 +148,13 @@ function CancelledBill() {
                             {contest?.patientDetails[0]?.mobileNo}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderPrice}
+                            {contest?.paymentsv2TotalPrice}
                           </td>
                           <td
                             onClick={() => {
                               Router.push({
                                 pathname: "/billing/AllComponentViewPage",
-                                query: { orderId: contest?.orderId },
+                                query: { orderId: contest?.paymentsv2Id },
                               });
                             }}
                             className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
@@ -165,7 +171,7 @@ function CancelledBill() {
                             onClick={() => {
                               Router.push({
                                 pathname: "/billing/viewBills",
-                                query: { orderId: contest?.orderId },
+                                query: { orderId: contest?.paymentsv2Id },
                               });
                             }}
                           >
