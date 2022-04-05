@@ -189,6 +189,7 @@ export default function PatientNewvisit({ color }: any) {
   const [docname, SetDocName] = useState<any>("");
   const [docspec, SetDocSpec] = useState("");
   const [docfee, SetDocFee] = useState("");
+  const [LocationData, setLocationData] = useState([]);
   //Convert Date into epoch
   //alert(Dob)
   const pedob = new Date(Dob).valueOf() / 1000;
@@ -214,126 +215,29 @@ export default function PatientNewvisit({ color }: any) {
     }
   };
 
-  //Search Location
   //Location Search
-  const SuggestionsList = (props: {
-    suggestions: any;
-    inputValue: any;
-    onSelectSuggestion: any;
-    displaySuggestions: any;
-    selectedSuggestion: any;
-  }) => {
-    const {
-      suggestions,
-      inputValue,
-      onSelectSuggestion,
-      displaySuggestions,
-      selectedSuggestion,
-    } = props;
+  const searchLocation = async (e: any) => {
+    e.preventDefault();
+    setLocationData([]);
+    if (e.target.value !== "" && e.target.value.length >= 1) {
+      const searchResult = await searchloc.searchlocName(e.target.value);
 
-    if (inputValue && displaySuggestions) {
-      if (suggestions.length > 0) {
-        return (
-          <ul className="suggestions-list shadow">
-            {suggestions.map((suggestion: any, index: any) => {
-              const isSelected = selectedSuggestion === index;
-              const classname = `suggestion ${isSelected ? "selected" : ""}`;
-              return (
-                <li
-                  key={index}
-                  className={classname}
-                  onClick={() => onSelectSuggestion(index)}
-                >
-                  {suggestion}
-                </li>
-              );
-            })}
-          </ul>
-        );
-      } else {
-        return <div>No suggestions available...</div>;
+      const result = JSON.parse(JSON.stringify(searchResult));
+      if (result.data.postal_locations.length > 0) {
+        setLocationData([]);
+        setLocationData(result.data.postal_locations);
       }
     }
-    return <></>;
+  };
+  const showLocationDetails = async (e: any) => {
+    // alert("Location Details : " + e);
+    setLocationData([]);
+    SetPincode(e.split("|")[4]);
+    SetCity(e.split("|")[2]);
+    SetState(e.split("|")[3]);
+    SetArea(e.split("|")[0]);
   };
 
-  const Autocomplete = () => {
-    const [inputValue, setInputValue] = React.useState<any>("");
-    const [filteredSuggestions, setFilteredSuggestions] = React.useState<any>(
-      []
-    );
-    const [selectedSuggestion, setSelectedSuggestion] = React.useState<any>(0);
-    const [selectedCategory, setSelectedCategory] = React.useState<any>(0);
-    const [displaySuggestions, setDisplaySuggestions] =
-      React.useState<any>(false);
-    const [testname, Setradtestname] = useState("[]");
-    const [locdata, setlocdata] = useState([]);
-
-    const locationnames: any[] = [];
-
-    //Location Search function
-
-    const SearchByLocation = async (loc: any, id: any) => {
-      const value = loc;
-      setInputValue(value);
-      //alert(id);
-      const locresult = await searchloc.searchlocName(loc);
-      setlocdata(locresult.data.postal_locations);
-      locdata.map((item: any, idx: any) =>
-        locationnames.push(
-          item.localityName +
-          "," +
-          item.subDistrict +
-          "," +
-          item.district +
-          "," +
-          item.state +
-          "," +
-          item.pincode
-        )
-      );
-      // alert("path:" + pathtestnames);
-      const filteredSuggestions = locationnames.filter((suggestion) =>
-        suggestion.toLowerCase().includes(value.toLowerCase())
-      );
-
-      setFilteredSuggestions(filteredSuggestions);
-      setDisplaySuggestions(true);
-      //alert(filteredSuggestions);
-    };
-    const onSelectSuggestion = (index: string | number) => {
-      setSelectedSuggestion(index);
-      SetArea(filteredSuggestions[index].split(",")[0]);
-      SetCity(
-        filteredSuggestions[index].split(",")[1] +
-        ", " +
-        filteredSuggestions[index].split(",")[2]
-      );
-      SetState(filteredSuggestions[index].split(",")[3]);
-      SetPincode(filteredSuggestions[index].split(",")[4]);
-      setInputValue(filteredSuggestions[index]);
-      setFilteredSuggestions([]);
-      setDisplaySuggestions(false);
-    };
-
-    return (
-      <>
-        <input
-          className="user-input mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-          type="text"
-          onChange={(e) => SearchByLocation(e.target.value, 1)}
-          defaultValue={inputValue.split(",")[0] || Area}
-        />
-        <SuggestionsList
-          inputValue={inputValue}
-          selectedSuggestion={selectedSuggestion}
-          onSelectSuggestion={onSelectSuggestion}
-          displaySuggestions={displaySuggestions}
-          suggestions={filteredSuggestions}
-        />
-      </>
-    );
-  };
   //End Locatoin Search
 
   //Update Patient Information code
@@ -461,10 +365,10 @@ export default function PatientNewvisit({ color }: any) {
     );
   };
 
-
   const Familytagging = async () => {
-
-    Router.push("/registration/Familytagging?mobileno="+userdata.mobileNumber);
+    Router.push(
+      "/registration/Familytagging?mobileno=" + userdata.mobileNumber
+    );
   };
 
   return (
@@ -487,7 +391,11 @@ export default function PatientNewvisit({ color }: any) {
                       <img
                         className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 m-auto"
                         src={userdata?.capturePicture}
-                        alt="" onError={(e:any)=>{e.target.onerror = null; e.target.src="../images/df.png"}}
+                        alt=""
+                        onError={(e: any) => {
+                          e.target.onerror = null;
+                          e.target.src = "../images/df.png";
+                        }}
                       />
                       <h3 className="text-lg font-semibold mb-1">
                         {userdata?.name}
@@ -602,20 +510,23 @@ export default function PatientNewvisit({ color }: any) {
                           <p className="text-base font-medium text-slate-400">
                             Bloodgroup
                           </p>
-                          <p className="text-md font-semibold">  {userdata?.bloodGroup}</p>
+                          <p className="text-md font-semibold">
+                            {" "}
+                            {userdata?.bloodGroup}
+                          </p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
                           <p className="text-base font-medium text-slate-400">
                             Marital Status
                           </p>
-                          <p className="text-md font-semibold"> {userdata?.personalInfo?.maritalStatus}</p>
+                          <p className="text-md font-semibold">
+                            {" "}
+                            {userdata?.personalInfo?.maritalStatus}
+                          </p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
                           <button
-                                onClick={(e) =>
-                                  Familytagging() 
-                                }
-
+                            onClick={(e) => Familytagging()}
                             type="button"
                             className="inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                           >
@@ -678,70 +589,65 @@ export default function PatientNewvisit({ color }: any) {
             </div>
             <div className="col-span-12 sm:col-span-12 lg:col-span-3">
               <div className="bg-white shadow rounded-md">
-                <div className="py-2 px-4 text-left" style={{ minHeight: "350px" }}>
+                <div
+                  className="py-2 px-4 text-left"
+                  style={{ minHeight: "350px" }}
+                >
                   <p className="mb-3">Visits</p>
                   <div className="mb-3 relative rounded-lg border border-gray-300 bg-white px-2 py-2 shadow-sm  hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
-                  
-                   <div className="flex justify-between items-center mb-2">
-                   <p className="text-sm font-medium text-gray-900">
-                      Visit Id
-                    </p>
-                    <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                      V123456
-                    </span>
-                   </div>
-                   <div className="flex justify-between items-center mb-2">
-                   <p className="text-sm font-medium text-gray-900">
-                      Date
-                    </p>
-                    <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                      01-01-2022
-                    </span>
-                   </div>
-                   <div className="flex justify-between items-center mb-2">
-                   <p className="text-sm font-medium text-gray-900">
-                     Reason
-                    </p>
-                    <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                         Reason
-                    </span>
-                   </div>
-
-                   <div className="text-right"><a className="text-xs text-indigo-800">View All</a></div>
-                  </div>
-                
-                  <div className="mb-3 relative rounded-lg border border-gray-300 bg-white px-2 py-2 shadow-sm  hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
-                  
-                  <div className="flex justify-between items-center mb-2">
-                  <p className="text-sm font-medium text-gray-900">
-                     Visit Id
-                   </p>
-                   <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                     V123456
-                   </span>
-                  </div>
-
-                  <div className="flex justify-between items-center mb-2">
-                  <p className="text-sm font-medium text-gray-900">
-                     Date
-                   </p>
-                   <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                     01-01-2022
-                   </span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                  <p className="text-sm font-medium text-gray-900">
-                    Reason
-                   </p>
-                   <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                    <div className="flex justify-between items-center mb-2">
+                      <p className="text-sm font-medium text-gray-900">
+                        Visit Id
+                      </p>
+                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                        V123456
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center mb-2">
+                      <p className="text-sm font-medium text-gray-900">Date</p>
+                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                        01-01-2022
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center mb-2">
+                      <p className="text-sm font-medium text-gray-900">
                         Reason
-                   </span>
+                      </p>
+                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                        Reason
+                      </span>
+                    </div>
+
+                    <div className="text-right">
+                      <a className="text-xs text-indigo-800">View All</a>
+                    </div>
                   </div>
-                 </div>
 
-                
+                  <div className="mb-3 relative rounded-lg border border-gray-300 bg-white px-2 py-2 shadow-sm  hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
+                    <div className="flex justify-between items-center mb-2">
+                      <p className="text-sm font-medium text-gray-900">
+                        Visit Id
+                      </p>
+                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                        V123456
+                      </span>
+                    </div>
 
-
+                    <div className="flex justify-between items-center mb-2">
+                      <p className="text-sm font-medium text-gray-900">Date</p>
+                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                        01-01-2022
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <p className="text-sm font-medium text-gray-900">
+                        Reason
+                      </p>
+                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                        Reason
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -805,7 +711,11 @@ export default function PatientNewvisit({ color }: any) {
                         <img
                           className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 shadow-md"
                           src={userdata?.capturePicture}
-                          alt=""  onError={(e:any)=>{e.target.onerror = null; e.target.src="../images/df.png"}}
+                          alt=""
+                          onError={(e: any) => {
+                            e.target.onerror = null;
+                            e.target.src = "../images/df.png";
+                          }}
                         />
                       </div>
 
@@ -825,8 +735,9 @@ export default function PatientNewvisit({ color }: any) {
                               required: "Select Title",
                             })}
                             onChange={(e) => SetPTitle(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.title ? "in-valid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.title ? "in-valid" : ""
+                            }`}
                           >
                             <option value="">Select</option>
                             {data.patregMasterData.Titles.map(
@@ -859,8 +770,9 @@ export default function PatientNewvisit({ color }: any) {
                               },
                             })}
                             onChange={(e) => SetFname(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.firstname ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.firstname ? "is-invalid" : ""
+                            }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.firstname?.message}
@@ -901,8 +813,9 @@ export default function PatientNewvisit({ color }: any) {
                               required: "Enter Last Name",
                             })}
                             onChange={(e) => SetLname(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.lname ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.lname ? "is-invalid" : ""
+                            }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.lname?.message}
@@ -926,8 +839,9 @@ export default function PatientNewvisit({ color }: any) {
                               required: "Select Date Of Birth",
                             })}
                             onChange={(e) => editPatientdob(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.dob ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.dob ? "is-invalid" : ""
+                            }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.dob?.message}
@@ -992,8 +906,9 @@ export default function PatientNewvisit({ color }: any) {
                               required: "Select Gender",
                             })}
                             onChange={(e) => SetGender(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.gender ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.gender ? "is-invalid" : ""
+                            }`}
                           >
                             <option value="">Select</option>
                             {data.patregMasterData.Gender.map(
@@ -1030,8 +945,9 @@ export default function PatientNewvisit({ color }: any) {
                             }}
                             maxLength={10}
                             onChange={(e) => SetMnumber(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.mobilenumber ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.mobilenumber ? "is-invalid" : ""
+                            }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.mobilenumber?.message}
@@ -1160,8 +1076,9 @@ export default function PatientNewvisit({ color }: any) {
                               required: "Enter Address",
                             })}
                             onChange={(e) => SetAddress(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.location ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.location ? "is-invalid" : ""
+                            }`}
                           ></textarea>
                           <div className="invalid-feedback text-red-500">
                             {errors.location?.message}
@@ -1176,7 +1093,58 @@ export default function PatientNewvisit({ color }: any) {
                           >
                             Area
                           </label>
-                          <Autocomplete />
+                          <input
+                            type="text"
+                            id="area"
+                            name="area"
+                            autoComplete="Area"
+                            defaultValue={Area}
+                            onChange={searchLocation}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            required
+                          />
+
+                          {
+                            <>
+                              <ul
+                                role="list"
+                                className="suggestions-list  absolute top-30"
+                              >
+                                {LocationData?.map((item: any, index) => {
+                                  return (
+                                    <>
+                                      <li
+                                        key={item.index}
+                                        onClick={(e) =>
+                                          showLocationDetails(
+                                            item?.localityName +
+                                              "|" +
+                                              item?.subDistrict +
+                                              "|" +
+                                              item?.district +
+                                              "|" +
+                                              item?.state +
+                                              "|" +
+                                              item?.pincode
+                                          )
+                                        }
+                                      >
+                                        {item?.localityName +
+                                          "," +
+                                          item?.subDistrict +
+                                          "," +
+                                          item?.district +
+                                          "," +
+                                          item?.state +
+                                          "," +
+                                          item?.pincode}
+                                      </li>
+                                    </>
+                                  );
+                                })}
+                              </ul>
+                            </>
+                          }
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4 relative">
                           <label
@@ -1201,8 +1169,9 @@ export default function PatientNewvisit({ color }: any) {
                             value={Pincode}
                             // onChange={(e) => SearchLocation(e.target.value)}
                             onChange={(e) => SetPincode(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.pincode ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.pincode ? "is-invalid" : ""
+                            }`}
                           />
                         </div>
                       </div>
@@ -1223,8 +1192,9 @@ export default function PatientNewvisit({ color }: any) {
                             // })}
                             value={City}
                             onChange={(e) => SetCity(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.city ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.city ? "is-invalid" : ""
+                            }`}
                           />
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
@@ -1243,8 +1213,9 @@ export default function PatientNewvisit({ color }: any) {
                             // })}
                             value={State}
                             onChange={(e) => SetState(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.state ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.state ? "is-invalid" : ""
+                            }`}
                           />
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
@@ -1263,8 +1234,9 @@ export default function PatientNewvisit({ color }: any) {
                             value={Country}
                             autoComplete="Country"
                             onChange={(e) => SetCountry(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.country ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.country ? "is-invalid" : ""
+                            }`}
                           />
                         </div>
                       </div>
@@ -1429,8 +1401,9 @@ export default function PatientNewvisit({ color }: any) {
                               },
                             })}
                             onChange={(e) => SetEmailid(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.emailaddress ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.emailaddress ? "is-invalid" : ""
+                            }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.emailaddress?.message}
