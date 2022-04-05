@@ -18,9 +18,9 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
   const [itemDetailsId, setItemDetailsId] = useState("");
   const [isActive, setIsActive] = useState(false);
   const [itemStatus, setItemStatus] = useState(false);
-  const [serviceTy, setServiceTy] = useState();
+  const [serviceTy, setServiceTy] = useState([]);
   const [serviceValue, setServiceValue] = useState();
-  const [doctorDetails, setDoctorDetails] = useState();
+  const [doctorDetails, setDoctorDetails] = useState([]);
   const [diagnostics, setDiagnostics] = useState();
 
   const serviceData = async () => {
@@ -49,6 +49,8 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
   useEffect(() => {
     getData();
   }, []);
+
+  function CheckValue(e:any){}
 
   const getDoctors = async () => {
     try {
@@ -247,11 +249,11 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                   // required={true}
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base bor  der-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
-                  {status2 ? (
+                  {/* {status2 ? (
                     <option>{itemsArray?.serviceType?.serviceTypeName}</option>
                   ) : (
                     <option>---select one---</option>
-                  )}
+                  )} */}
 
                   {serviceTy ? (
                     serviceTy.map((res: any, idx: any) => {
