@@ -175,7 +175,7 @@ export default function SearchPatient() {
                                   className="w-14 h-14 bg-gray-300 rounded-full flex-shrink-0 m-auto"
                                   src={item.appUserInfo.capturePicture}
                                   onError={(e:any) => {
-                                    e.target.src = "images/df.png"                                   
+                                    e.target.src = "../images/df.png"                                   
                                  }}
                                 />
                               </div>

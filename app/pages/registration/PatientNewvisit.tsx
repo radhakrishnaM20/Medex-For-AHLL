@@ -463,7 +463,7 @@ export default function PatientNewvisit({ color }: any) {
 
 
   const Familytagging = async () => {
-    //alert(userdata.mobileNumber);
+
     Router.push("/registration/Familytagging?mobileno="+userdata.mobileNumber);
   };
 
@@ -488,6 +488,10 @@ export default function PatientNewvisit({ color }: any) {
                         className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 m-auto"
                         src={userdata?.capturePicture}
                         alt=""
+                        onError={(e:any) => {
+                          e.target.src = "../images/df.png"                                   
+                       }}
+                        
                       />
                       <h3 className="text-lg font-semibold mb-1">
                         {userdata?.name}

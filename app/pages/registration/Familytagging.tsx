@@ -4,11 +4,11 @@ import iamService from "../../services/iam.service";
 import Router,{useRouter} from "next/router";
 
 const Familytagging: NextPage = () => {
-    const [filteredResults, setFilteredResults] = useState([]);
+    const [filteredFamilyResults, setfilteredFamilyResults] = useState([]);
     const displayFamilyDetails = async (req:any) => {
         const familyResult = await iamService.searchUserByPhoneNumber(req);        
         const result = JSON.parse(JSON.stringify(familyResult.data.users));
-        setFilteredResults(result);
+        setfilteredFamilyResults(result);
     };
 
     const BackToPatientView = async () =>  
@@ -80,7 +80,7 @@ const Familytagging: NextPage = () => {
                                     </thead>
                                     <tbody className="divide-y divide-gray-200 bg-white">
 
-                                        {filteredResults.map((familydata: any, idx) => (
+                                        {filteredFamilyResults.map((familydata: any, idx) => (
                                             <tr key={idx} className={idx % 2 === 0 ? undefined : 'bg-gray-50'}>
                                                 <td className="px-6 py-1 text-sm font-medium text-gray-900">
                                                     {idx + 1}
