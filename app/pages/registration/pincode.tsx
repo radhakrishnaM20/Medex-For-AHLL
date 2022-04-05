@@ -7,7 +7,7 @@ export default function pincode() {
   const [LocationData, setLocationData] = useState([]);
   const loggedInUser: any =useAppSelector(state => state.loggedInUserInfo);
   
-  const searchItems = async (e: any) => {
+  const searchLocation = async (e: any) => {
     
     e.preventDefault();
     setLocationData([]);
@@ -70,7 +70,7 @@ export default function pincode() {
                     </div>
                     <input
                       type="text"
-                      onChange={searchItems}
+                      onChange={searchLocation}
                       name="search"
                       id="search"
                       className="block w-full py-2 px-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
