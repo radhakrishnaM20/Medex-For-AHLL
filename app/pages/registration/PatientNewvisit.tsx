@@ -461,6 +461,11 @@ export default function PatientNewvisit({ color }: any) {
     );
   };
 
+
+  const Familytagging = async () => {
+    Router.push("/registration/Familytagging");
+  };
+
   return (
     <>
       <div className="bg-fa h-full">
@@ -606,6 +611,10 @@ export default function PatientNewvisit({ color }: any) {
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
                           <button
+                                onClick={(e) =>
+                                  Familytagging() 
+                                }
+
                             type="button"
                             className="inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                           >
