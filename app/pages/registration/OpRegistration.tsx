@@ -327,6 +327,7 @@ export default function OpRegistration({ color }: any) {
                       className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 m-auto"
                       src={patientphotosrc}
                       alt=""
+                      onError={(e:any)=>{e.target.onerror = null; e.target.src="../images/df.png"}}
                     />
                     <button
                       type="button"
