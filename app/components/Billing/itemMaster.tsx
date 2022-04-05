@@ -18,9 +18,9 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
   const [itemDetailsId, setItemDetailsId] = useState("");
   const [isActive, setIsActive] = useState(false);
   const [itemStatus, setItemStatus] = useState(false);
-  const [serviceTy, setServiceTy] = useState();
+  const [serviceTy, setServiceTy] = useState([]);
   const [serviceValue, setServiceValue] = useState();
-  const [doctorDetails, setDoctorDetails] = useState();
+  const [doctorDetails, setDoctorDetails] = useState([]);
   const [diagnostics, setDiagnostics] = useState();
 
   const serviceData = async () => {

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useState } from "react";
 
@@ -15,7 +15,32 @@ function RateCard() {
   const [facilityId, setFacilityId] = useState();
   const [dateFrom, setDateFrom] = useState();
   const [dateTo, setDateTo] = useState();
+  const [price, setPrice] = useState();
   const name = "nitesh";
+
+  const rateCardObj = [
+    {
+      "id":1,
+      "serviceTypeGroup":"Service Test Group",
+      "serviceTypeSubGroup":"Service Sub Test",
+      "fecility":"Test Fecility",
+      "itemDetails" :"test Item Details",
+      "itemSecification" : "Item Test Spec",
+      "price":300,
+      "quantity":2
+    },
+    {
+      "id":2,
+      "serviceTypeGroup":"Service Test Group",
+      "serviceTypeSubGroup":"Service Sub Test",
+      "fecility":"Test Fecility",
+      "itemDetails" :"test Item Details",
+      "itemSecification" : "Item Test Spec",
+      "price":400,
+      "quantity":1
+    }
+  ]
+
 
   const getFacilities = (e: any) => {
     let facilityName = e.target.options[e.target.options.selectedIndex].text;
@@ -27,7 +52,7 @@ function RateCard() {
   return (
     <div>
       <form onSubmit={handleSubmit(onSubmit)}>
-        <div className="content-start">
+        <div className="content-start grid grid-cols-4  p-5 mt-3 bg-white rounded-lg border  shadow-md dark:bg-white-800 ">
           <div className="md:flex md:items mb-6">
             <div className="md:w-1/3">
               <label className="block text-gray-500 font-bold md:text-right mb-1 md:mb-0 pr-4">
@@ -126,8 +151,42 @@ function RateCard() {
           </div>
         </div>
 
-        <div className="shadow m-auto overflow-hidden border-b border-gray-200 sm:rounded-lg w-3/4">
-          <table className="min-w-full divide-y divide-gray-200">
+      
+        <div className="flex justify-end mb-5">
+          <div className="flex items-center ml-8">
+            <div className="">
+              <div className="flex m-4 items-center">
+                <input
+                  id="Active"
+                  name="Active"
+                  type="checkbox"
+                  //   disabled={true}
+                  defaultChecked={true}
+                  className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                />
+                <label
+                  htmlFor="Active"
+                  className="ml-2 block text-sm text-gray-900"
+                >
+                  Active
+                </label>
+              </div>
+            </div>
+            <div>
+              <button
+                type="submit"
+                className=" flex m-4  py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              >
+                Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+
+
+      <div className="shadow m-auto overflow-hidden border-b border-gray-200 sm:rounded-lg w-full">
+          <table className="w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
                 <th
@@ -163,98 +222,24 @@ function RateCard() {
               </tr>
             </thead>
             <tbody className="bg-white divide-y  divide-gray-200">
-              <tr>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  Doctor
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  Doctor
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  Doctor
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  Doctor
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  Doctor
-                </td>
-              </tr>
-              <tr>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  Doctor
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  Doctor
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  Doctor
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  Doctor
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  Doctor
-                </td>
-              </tr>
-              <tr>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  Doctor
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  Doctor
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  Doctor
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  Doctor
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  Doctor
-                </td>
-              </tr>
+                {rateCardObj.map((context:any)=>{
+                  return(
+                    <tr key={context.id}>
+
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"> {context.serviceTypeGroup}</td>
+                    {/* <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"> {context.serviceTypeSubGroup}</td> */}
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"> {context.fecility}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"> {context.itemDetails}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"> 
+                      <input type="text" className="w-20 py-1 px-2 rounded-lg " onChange={(e:any)=>setPrice(e.target.value) } />
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"> {context.quantity}</td>
+                    </tr>
+                  ) 
+                })}
             </tbody>
           </table>
         </div>
-        <div className="flex">
-          {/* <div className="md:flex md:items-center ">
-    <div className="md:w-1/3"></div>
-    <label className="md:w-2/3 block text-gray-500 font-bold">
-      <input className="mr-2 leading-tight" type="checkbox" />
-      <span className="text-sm">Send me your newsletter!</span>
-    </label>
-  </div> */}
-          <div className="flex items-center ml-8">
-            <div>
-              <div className="flex m-4 items-center">
-                <input
-                  id="Active"
-                  name="Active"
-                  type="checkbox"
-                  //   disabled={true}
-                  defaultChecked={true}
-                  className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
-                />
-                <label
-                  htmlFor="Active"
-                  className="ml-2 block text-sm text-gray-900"
-                >
-                  Active
-                </label>
-              </div>
-            </div>
-            <div>
-              <button
-                type="submit"
-                className=" flex m-4  py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-              >
-                Submit
-              </button>
-            </div>
-          </div>
-        </div>
-      </form>
     </div>
   );
 }
