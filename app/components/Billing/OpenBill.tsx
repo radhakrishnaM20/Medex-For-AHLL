@@ -44,12 +44,7 @@ function OpenBill() {
     setPostPerPage(val);
   };
 
-  // let orderDateFromApi = null;
-  console.log(gettingData, "gettingData");
-  console.log(facilityID, "facility id in open");
-
   const mapOrderDate = (orderDate: any) => {
-    // console.log(`orderDate:${orderDate}`);
     let ts: any = orderDate;
 
     let ts_ms = ts * 1000;
@@ -72,7 +67,6 @@ function OpenBill() {
   let indexOfFirstPost = indexOfLastPost - postPerPage;
   let currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
-  // console.log(currentPost, "currentpost");
 
   return (
     <>

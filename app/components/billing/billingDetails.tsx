@@ -27,6 +27,7 @@ const BillingDetails = ({
   refferdName,
   setPlanName,
   setPlanNameId,
+  setFinalizedDate,
 }: any) => {
   const BillStatus = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
@@ -59,6 +60,7 @@ const BillingDetails = ({
   let currentDate1 = ("0" + current.getDate()).slice(-2);
   let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
   const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
+  setFinalizedDate(currentDate);
 
   // console.log(ApiData.status, "api status from cancelled ");
   const getPlanNameId = (e: any) => {
@@ -255,7 +257,9 @@ const BillingDetails = ({
                     autoComplete="payment-status"
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
-                    <option hidden>{ApiData?.paymentMode}</option>
+                    <option hidden>
+                      {ApiData?.paymentMode ? ApiData?.paymentMode : "unpaid"}
+                    </option>
                     <option>unpaid</option>
                     <option>paid</option>
                   </select>
@@ -380,7 +384,9 @@ const BillingDetails = ({
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
                     <option hidden>
-                      {ApiData?.planType?.planType?.planType?.planType}
+                      {ApiData?.planType?.planType?.planType?.planType
+                        ? ApiData?.planType?.planType?.planType?.planType
+                        : "select one"}
                     </option>
                     <option>Cash</option>
                     <option>Credit</option>

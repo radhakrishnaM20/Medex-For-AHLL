@@ -12,10 +12,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  // console.log(
-  //   loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-  //   "loggedin user"
-  // );
   const [apiData, setApiData] = useState<any>([]);
   const [tableItemData, setTableItemData] = useState([]);
   const [getStatus, setGetStatus] = useState();
@@ -34,6 +30,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [refferdDoctorId, setRefferdDocorId] = useState("");
   const [facilityID, setFacilityID] = useState("");
   const [visitId, setVisitId] = useState();
+  const [finalizedDate, setFinalizedDate] = useState();
   // console.log(getStatus, "status");
   const itemsDataList: any = [];
 
@@ -43,18 +40,10 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   const queryId: any = router.query?.visitId;
   let vistId: any;
-  //let facilityId = "552211";
-  // console.log(facilityID, "facilityID");
-
-  // console.log(router.query.orderId, "requestquery");
   const getData = async () => {
-    // setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     try {
       let GettingAxios;
       let objOrderId: any = router.query.orderId;
-      // console.log(
-      //   `GettingAxios1:${objOrderId},${loggedInUser?.decodedTokenInfo?.facility?.facilityId}`
-      // );
       if (router.query.orderId) {
         GettingAxios = await AHLLBilling.getOrdersByOrderId(
           objOrderId,
@@ -119,25 +108,13 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   };
 
   useEffect(() => {}, []);
-  // useEffect(() => {
-  //   setGetStatus(apiData?.status);
-  // }, [getData]); // console.log(planType, "plan type and idd");
-  // console.log(getStatus, "api data in all components");
-  // useEffect(() => {
-  //   getData();
-  // }, []);
+
   useEffect(() => {
     getData();
     setGetStatus(apiData?.status);
     setPlanType(apiData?.planType);
     setRefferdName(apiData?.referredBy);
   }, [loggedInUser]);
-  // console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId, "apiData");
-  // console.log(getStatus, "getStatus");
-
-  // console.log(refferdName, getStatus, "reffered by");
-  // console.log(getStatus, "status api data");
-  // console.log(paymentMode, "status on on change in parent ////////");
   console.log(
     paymentMode,
     getStatus,
@@ -147,7 +124,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     "all state values"
   );
   console.log(apiData, "apiData");
-  // console.log(tableItemData, "tableItem Data api schema");
 
   const apiSchema = {
     patientId: apiData?.patientId,
@@ -180,7 +156,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     paymentsv2Id: queryId ? null : orderId,
     cancelReason: "",
     reOpenReason: "",
-    finalizedDate: "",
+    finalizedDate: finalizedDate,
     visitId: apiData?.visitId,
     facilityId: facilityID
       ? facilityID
@@ -224,7 +200,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     });
   };
 
-  // console.log(itemPrice, "item list data");
   return (
     <div className="overflow-x-hidden">
       <div>
@@ -247,6 +222,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           setPlanName={setPlanName}
           setPlanNameId={setPlanNameId}
           refferdName={refferdName}
+          setFinalizedDate={setFinalizedDate}
         />
       </div>
       <div className="mb-4">
