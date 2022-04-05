@@ -1,31 +1,27 @@
 import Router, { useRouter } from "next/router";
 import React, { Fragment, useRef, useState } from "react";
-import { useAppSelector } from '../../redux/hooks';
+import { useAppSelector } from "../../redux/hooks";
 import searchloc from "../../services/locationsearch.service";
 export default function pincode() {
-
   const [LocationData, setLocationData] = useState([]);
-  const loggedInUser: any =useAppSelector(state => state.loggedInUserInfo);
-  
+  const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
+
   const searchLocation = async (e: any) => {
-    
     e.preventDefault();
     setLocationData([]);
     if (e.target.value !== "" && e.target.value.length >= 1) {
-     
       const searchResult = await searchloc.searchlocName(e.target.value);
 
       const result = JSON.parse(JSON.stringify(searchResult));
-      if(result.data.postal_locations.length>0)
-      {
+      if (result.data.postal_locations.length > 0) {
         setLocationData([]);
         setLocationData(result.data.postal_locations);
       }
-    } 
+    }
   };
- 
-  const showLocationDetails = async (e:any) => {
-    alert("Location Details : "+e);
+
+  const showLocationDetails = async (e: any) => {
+    alert("Location Details : " + e);
     setLocationData([]);
   };
 
@@ -42,8 +38,6 @@ export default function pincode() {
             </h3>
             <div className="bg-white px-4 py-4 shadow rounded-lg mb-4">
               <div className="flex place-items-end">
-               
-
                 <div className="px-3">
                   <label htmlFor="search" className="sr-only">
                     Search
@@ -75,37 +69,57 @@ export default function pincode() {
                       id="search"
                       className="block w-full py-2 px-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                       placeholder="Enter Mobile Number"
-                     
                       maxLength={12}
                     />
                   </div>
 
                   {
-              <>
-                <ul
-                  role="list"
-                  className="suggestions-list shadow absolute top-30"
-                >
-                         {LocationData?.map((item: any, index) => {
-                             return (
-                             <> 
-                             <li key={item.index } onClick = {(e)=>showLocationDetails(item?.localityName+"|"+item?.subDistrict+"|"+item?.district+"|"+item?.state+"|"+item?.pincode)}>                           
-                            {item?.localityName+","+item?.subDistrict+","+item?.district+","+item?.state+","+item?.pincode}
-                           </li> 
+                    <>
+                      <ul
+                        role="list"
+                        className="suggestions-list shadow absolute top-30"
+                      >
+                        {LocationData?.map((item: any, index) => {
+                          return (
+                            <>
+                              <li
+                                key={item.index}
+                                onClick={(e) =>
+                                  showLocationDetails(
+                                    item?.localityName +
+                                      "|" +
+                                      item?.subDistrict +
+                                      "|" +
+                                      item?.district +
+                                      "|" +
+                                      item?.state +
+                                      "|" +
+                                      item?.pincode
+                                  )
+                                }
+                              >
+                                {item?.localityName +
+                                  "," +
+                                  item?.subDistrict +
+                                  "," +
+                                  item?.district +
+                                  "," +
+                                  item?.state +
+                                  "," +
+                                  item?.pincode}
+                              </li>
                             </>
-                             )
-                         }
-                           )
-                        }
-                    </ul>  
+                          );
+                        })}
+                      </ul>
                     </>
-            }   
+                  }
                 </div>
               </div>
-            </div>                                      
+            </div>
           </div>
         </div>
-      </div>      
+      </div>
     </>
   );
 }

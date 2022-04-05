@@ -61,6 +61,7 @@ export default function OpRegistration({ color }: any) {
   const webcamRef = React.useRef<any>(null);
   const [picture, setPicture] = useState(false);
   const [image, setImage] = useState<any>(undefined);
+  const [LocationData, setLocationData] = useState([]);
   //  camera code
   const capture = React.useCallback(() => {
     const imageSrc = webcamRef.current.getScreenshot();
@@ -146,132 +147,30 @@ export default function OpRegistration({ color }: any) {
     setFileList(event.target.files);
     setIsSelected(true);
   };
-
   //Location Search
-  const SuggestionsList = (props: {
-    suggestions: any;
-    inputValue: any;
-    onSelectSuggestion: any;
-    displaySuggestions: any;
-    selectedSuggestion: any;
-  }) => {
-    const {
-      suggestions,
-      inputValue,
-      onSelectSuggestion,
-      displaySuggestions,
-      selectedSuggestion,
-    } = props;
+  const searchLocation = async (e: any) => {
+    e.preventDefault();
+    setLocationData([]);
+    if (e.target.value !== "" && e.target.value.length >= 1) {
+      const searchResult = await searchloc.searchlocName(e.target.value);
 
-    if (inputValue && displaySuggestions) {
-      if (suggestions.length > 0) {
-        return (
-          <ul className="suggestions-list shadow">
-            {suggestions.map((suggestion: any, index: any) => {
-              const isSelected = selectedSuggestion === index;
-              const classname = `suggestion ${isSelected ? "selected" : ""}`;
-              return (
-                <li
-                  key={index}
-                  className={classname}
-                  onClick={() => onSelectSuggestion(index)}
-                >
-                  {suggestion}
-                </li>
-              );
-            })}
-          </ul>
-        );
-      } else {
-        return <div>No suggestions available...</div>;
+      const result = JSON.parse(JSON.stringify(searchResult));
+      if (result.data.postal_locations.length > 0) {
+        setLocationData([]);
+        setLocationData(result.data.postal_locations);
       }
     }
-    return <></>;
   };
-
-  const Autocomplete = () => {
-    const [inputValue, setInputValue] = React.useState<any>("");
-    const [filteredSuggestions, setFilteredSuggestions] = React.useState<any>(
-      []
-    );
-    const [selectedSuggestion, setSelectedSuggestion] = React.useState<any>(0);
-    const [selectedCategory, setSelectedCategory] = React.useState<any>(0);
-    const [displaySuggestions, setDisplaySuggestions] =
-      React.useState<any>(false);
-    const [testname, Setradtestname] = useState("[]");
-    const [locdata, setlocdata] = useState([]);
-
-    const locationnames: any[] = [];
-
-    //Location Search function
-
-    const SearchByLocation = async (loc: any, id: any) => {
-      const value = loc;
-
-      setInputValue(value);
-      //alert(id);
-      const locresult = await searchloc.searchlocName(loc);
-      setlocdata(locresult.data.postal_locations);
-      locdata.map((item: any, idx: any) =>
-        locationnames.push(
-          item.localityName +
-            "," +
-            item.subDistrict +
-            "," +
-            item.district +
-            "," +
-            item.state +
-            "," +
-            item.pincode
-        )
-      );
-      // alert("path:" + pathtestnames);
-      const filteredSuggestions = locationnames.filter((suggestion) =>
-        suggestion.toLowerCase().includes(value.toLowerCase())
-      );
-
-      setFilteredSuggestions(filteredSuggestions);
-      setDisplaySuggestions(true);
-      //alert(filteredSuggestions);
-    };
-    const onSelectSuggestion = (index: string | number) => {
-      setSelectedSuggestion(index);
-      SetArea(filteredSuggestions[index].split(",")[0]);
-      SetCity(
-        filteredSuggestions[index].split(",")[1] +
-          ", " +
-          filteredSuggestions[index].split(",")[2]
-      );
-      SetState(filteredSuggestions[index].split(",")[3]);
-      SetPincode(filteredSuggestions[index].split(",")[4]);
-      //alert(`filteredSuggestions : ${filteredSuggestions[index]}`);
-      setInputValue(filteredSuggestions[index]);
-      setInputValue1(filteredSuggestions[index]);
-      setFilteredSuggestions([]);
-      setDisplaySuggestions(false);
-    };
-
-    return (
-      <>
-        <input
-          className="user-input mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-          type="text"
-          onChange={(e) => SearchByLocation(e.target.value, 1)}
-          defaultValue={inputValue.split(",")[0] || Area}
-        />
-
-        <SuggestionsList
-          inputValue={inputValue}
-          selectedSuggestion={selectedSuggestion}
-          onSelectSuggestion={onSelectSuggestion}
-          displaySuggestions={displaySuggestions}
-          suggestions={filteredSuggestions}
-        />
-      </>
-    );
+  const showLocationDetails = async (e: any) => {
+    // alert("Location Details : " + e);
+    setLocationData([]);
+    SetPincode(e.split("|")[4]);
+    SetCity(e.split("|")[2]);
+    SetState(e.split("|")[3]);
+    SetArea(e.split("|")[0]);
   };
   //End Locatoin Search
-  console.log("mnths:" + Months);
+  //console.log("mnths:" + Months);
   //saveRegistration Function
   const saveRegistration = async () => {
     let object = {
@@ -801,15 +700,67 @@ export default function OpRegistration({ color }: any) {
                       </div>
                     </div>
                     <div className="grid grid-cols-12 gap-6 mb-3">
-                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6 relative">
                         <label
                           htmlFor="Area"
                           className="block text-sm font-medium text-gray-700"
                         >
                           Area
                         </label>
-                        <Autocomplete />
+                        <input
+                          type="text"
+                          id="area"
+                          name="area"
+                          autoComplete="Area"
+                          defaultValue={Area}
+                          onChange={searchLocation}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                        />
+
+                        {
+                          <>
+                            <ul
+                              role="list"
+                              className="suggestions-list  absolute top-30"
+                            >
+                              {LocationData?.map((item: any, index) => {
+                                return (
+                                  <>
+                                    <li
+                                      key={item.index}
+                                      onClick={(e) =>
+                                        showLocationDetails(
+                                          item?.localityName +
+                                            "|" +
+                                            item?.subDistrict +
+                                            "|" +
+                                            item?.district +
+                                            "|" +
+                                            item?.state +
+                                            "|" +
+                                            item?.pincode
+                                        )
+                                      }
+                                    >
+                                      {item?.localityName +
+                                        "," +
+                                        item?.subDistrict +
+                                        "," +
+                                        item?.district +
+                                        "," +
+                                        item?.state +
+                                        "," +
+                                        item?.pincode}
+                                    </li>
+                                  </>
+                                );
+                              })}
+                            </ul>
+                          </>
+                        }
                       </div>
+
                       <div className="col-span-6 sm:col-span-3 lg:col-span-4 relative">
                         <label
                           htmlFor="Pincode"

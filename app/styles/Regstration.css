@@ -53,17 +53,18 @@ ul.suggestions-list {
   position: absolute;
   max-height: 150px;
   overflow: auto;
-  background: #fff;
-  padding: 10px;
+  padding: 0;
   width: auto;
 }
 ul.suggestions-list li {
   cursor: pointer;
-  padding: 5px;
+  padding: 5px 10px;
   font-size: 14px;
+  background: #fff;
 }
 ul.suggestions-list li:hover {
   background: rgb(107 173 185 / 50%);
+  padding: 5px 10px;
 }
 
 
