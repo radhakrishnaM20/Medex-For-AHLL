@@ -638,7 +638,7 @@ export default function PatientNewvisit({ color }: any) {
                     <Tabs>
                       <div className="flex justify-between items-center">
                         <TabList>
-                          <Tab>Open Orders</Tab>
+                          <Tab>Orders</Tab>
                           {/* <Tab>Closed Orders</Tab> */}
                           <Tab>Appointments</Tab>
                         </TabList>

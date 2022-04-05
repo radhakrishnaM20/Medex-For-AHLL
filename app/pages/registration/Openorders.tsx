@@ -69,12 +69,12 @@ const Openorders: NextPage = () => {
                                             >
                                                 Sno
                                             </th>
-                                            <th
+                                            {/* <th
                                                 scope="col"
                                                 className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                             >
                                                 Visit ID
-                                            </th>
+                                            </th> */}
                                             <th
                                                 scope="col"
                                                 className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -92,13 +92,13 @@ const Openorders: NextPage = () => {
                                                 scope="col"
                                                 className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                             >
-                                                Description
+                                                Service Type
                                             </th>
                                             <th
                                                 scope="col"
                                                 className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                             >
-                                                Amount
+                                                Amount (in Rs.)
                                             </th>
                                             <th
                                                 scope="col"
@@ -110,22 +110,22 @@ const Openorders: NextPage = () => {
                                                 scope="col"
                                                 className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                             >
-                                               Action
+                                               Actions
                                             </th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                    {console.log(Orderslist)}
-                                        {Orderslist?.map((OpenOrdersData: any, idx: any) => (
+                                    {console.log("Sorted Data : "+JSON.stringify(Orderslist.sort()))}
+                                        {Orderslist.sort()?.map((OpenOrdersData: any, idx: any) => (
                                             <tr key={idx}>
                                               
                                                         <>
                                                             <td className="px-6 py-4 text-sm font-medium text-gray-900">
                                                                 {idx + 1}
                                                             </td>
-                                                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                                                            {/* <td className="px-6 py-4 text-sm font-medium text-gray-900">
                                                                 {OpenOrdersData?.visitId}
-                                                            </td>
+                                                            </td> */}
                                                             <td className="px-6 py-4 text-sm font-medium text-gray-900">
                                                                 {OpenOrdersData?.paymentsv2Id}
                                                             </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
@@ -152,7 +152,7 @@ const Openorders: NextPage = () => {
                                         ))
                                         
                                         }
-                                       {Orderslist.length === 0 ? (<tr> <td className="px-6 py-4 text-sm font-medium text-500 text-center" colSpan={8} >No Orders</td>  </tr>) : ("")}
+                                       {Orderslist.length === 0 ? (<tr> <td className="px-6 py-4 text-sm font-medium text-500 text-center" colSpan={8} >No Orders Found</td>  </tr>) : ("")}
                                     </tbody>
                                 </table>
                             </div>
