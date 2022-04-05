@@ -16,7 +16,7 @@ function RateCard() {
   const [dateFrom, setDateFrom] = useState();
   const [dateTo, setDateTo] = useState();
   const [price, setPrice] = useState();
-  const name = "nitesh";
+  const [qty, setQty] = useState();
 
   const rateCardObj = [
     {
