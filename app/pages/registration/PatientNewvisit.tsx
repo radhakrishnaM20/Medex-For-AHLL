@@ -282,14 +282,14 @@ export default function PatientNewvisit({ color }: any) {
       locdata.map((item: any, idx: any) =>
         locationnames.push(
           item.localityName +
-            "," +
-            item.subDistrict +
-            "," +
-            item.district +
-            "," +
-            item.state +
-            "," +
-            item.pincode
+          "," +
+          item.subDistrict +
+          "," +
+          item.district +
+          "," +
+          item.state +
+          "," +
+          item.pincode
         )
       );
       // alert("path:" + pathtestnames);
@@ -306,8 +306,8 @@ export default function PatientNewvisit({ color }: any) {
       SetArea(filteredSuggestions[index].split(",")[0]);
       SetCity(
         filteredSuggestions[index].split(",")[1] +
-          ", " +
-          filteredSuggestions[index].split(",")[2]
+        ", " +
+        filteredSuggestions[index].split(",")[2]
       );
       SetState(filteredSuggestions[index].split(",")[3]);
       SetPincode(filteredSuggestions[index].split(",")[4]);
@@ -594,13 +594,13 @@ export default function PatientNewvisit({ color }: any) {
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
                           <p className="text-base font-medium text-slate-400">
-                          Bloodgroup
+                            Bloodgroup
                           </p>
                           <p className="text-md font-semibold">  {userdata?.bloodGroup}</p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
                           <p className="text-base font-medium text-slate-400">
-                          Marital Status
+                            Marital Status
                           </p>
                           <p className="text-md font-semibold"> {userdata?.personalInfo?.maritalStatus}</p>
                         </div>
@@ -668,10 +668,70 @@ export default function PatientNewvisit({ color }: any) {
             </div>
             <div className="col-span-12 sm:col-span-12 lg:col-span-3">
               <div className="bg-white shadow rounded-md">
-                <div className="p-2 text-left" style={{ minHeight: "350px" }}>
-                  <p className="mb-1 pl-2">Visits</p>
+                <div className="py-2 px-4 text-left" style={{ minHeight: "350px" }}>
+                  <p className="mb-3">Visits</p>
+                  <div className="mb-3 relative rounded-lg border border-gray-300 bg-white px-2 py-2 shadow-sm  hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
+                  
+                   <div className="flex justify-between items-center mb-2">
+                   <p className="text-sm font-medium text-gray-900">
+                      Visit Id
+                    </p>
+                    <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                      V123456
+                    </span>
+                   </div>
+                   <div className="flex justify-between items-center mb-2">
+                   <p className="text-sm font-medium text-gray-900">
+                      Date
+                    </p>
+                    <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                      01-01-2022
+                    </span>
+                   </div>
+                   <div className="flex justify-between items-center mb-2">
+                   <p className="text-sm font-medium text-gray-900">
+                     Reason
+                    </p>
+                    <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                         Reason
+                    </span>
+                   </div>
 
-                  <PatientAppointments />
+                   <div className="text-right"><a className="text-xs text-indigo-800">View All</a></div>
+                  </div>
+                
+                  <div className="mb-3 relative rounded-lg border border-gray-300 bg-white px-2 py-2 shadow-sm  hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
+                  
+                  <div className="flex justify-between items-center mb-2">
+                  <p className="text-sm font-medium text-gray-900">
+                     Visit Id
+                   </p>
+                   <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                     V123456
+                   </span>
+                  </div>
+
+                  <div className="flex justify-between items-center mb-2">
+                  <p className="text-sm font-medium text-gray-900">
+                     Date
+                   </p>
+                   <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                     01-01-2022
+                   </span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                  <p className="text-sm font-medium text-gray-900">
+                    Reason
+                   </p>
+                   <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                        Reason
+                   </span>
+                  </div>
+                 </div>
+
+                
+
+
                 </div>
               </div>
             </div>
@@ -755,9 +815,8 @@ export default function PatientNewvisit({ color }: any) {
                               required: "Select Title",
                             })}
                             onChange={(e) => SetPTitle(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.title ? "in-valid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.title ? "in-valid" : ""
+                              }`}
                           >
                             <option value="">Select</option>
                             {data.patregMasterData.Titles.map(
@@ -790,9 +849,8 @@ export default function PatientNewvisit({ color }: any) {
                               },
                             })}
                             onChange={(e) => SetFname(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.firstname ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.firstname ? "is-invalid" : ""
+                              }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.firstname?.message}
@@ -833,9 +891,8 @@ export default function PatientNewvisit({ color }: any) {
                               required: "Enter Last Name",
                             })}
                             onChange={(e) => SetLname(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.lname ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.lname ? "is-invalid" : ""
+                              }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.lname?.message}
@@ -859,9 +916,8 @@ export default function PatientNewvisit({ color }: any) {
                               required: "Select Date Of Birth",
                             })}
                             onChange={(e) => editPatientdob(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.dob ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.dob ? "is-invalid" : ""
+                              }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.dob?.message}
@@ -926,9 +982,8 @@ export default function PatientNewvisit({ color }: any) {
                               required: "Select Gender",
                             })}
                             onChange={(e) => SetGender(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.gender ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.gender ? "is-invalid" : ""
+                              }`}
                           >
                             <option value="">Select</option>
                             {data.patregMasterData.Gender.map(
@@ -965,9 +1020,8 @@ export default function PatientNewvisit({ color }: any) {
                             }}
                             maxLength={10}
                             onChange={(e) => SetMnumber(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.mobilenumber ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.mobilenumber ? "is-invalid" : ""
+                              }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.mobilenumber?.message}
@@ -1096,9 +1150,8 @@ export default function PatientNewvisit({ color }: any) {
                               required: "Enter Address",
                             })}
                             onChange={(e) => SetAddress(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.location ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.location ? "is-invalid" : ""
+                              }`}
                           ></textarea>
                           <div className="invalid-feedback text-red-500">
                             {errors.location?.message}
@@ -1138,9 +1191,8 @@ export default function PatientNewvisit({ color }: any) {
                             value={Pincode}
                             // onChange={(e) => SearchLocation(e.target.value)}
                             onChange={(e) => SetPincode(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.pincode ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.pincode ? "is-invalid" : ""
+                              }`}
                           />
                         </div>
                       </div>
@@ -1161,9 +1213,8 @@ export default function PatientNewvisit({ color }: any) {
                             // })}
                             value={City}
                             onChange={(e) => SetCity(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.city ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.city ? "is-invalid" : ""
+                              }`}
                           />
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
@@ -1182,9 +1233,8 @@ export default function PatientNewvisit({ color }: any) {
                             // })}
                             value={State}
                             onChange={(e) => SetState(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.state ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.state ? "is-invalid" : ""
+                              }`}
                           />
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
@@ -1203,9 +1253,8 @@ export default function PatientNewvisit({ color }: any) {
                             value={Country}
                             autoComplete="Country"
                             onChange={(e) => SetCountry(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.country ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.country ? "is-invalid" : ""
+                              }`}
                           />
                         </div>
                       </div>
@@ -1370,9 +1419,8 @@ export default function PatientNewvisit({ color }: any) {
                               },
                             })}
                             onChange={(e) => SetEmailid(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.emailaddress ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.emailaddress ? "is-invalid" : ""
+                              }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.emailaddress?.message}
