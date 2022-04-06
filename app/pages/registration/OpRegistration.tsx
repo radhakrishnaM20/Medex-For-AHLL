@@ -165,6 +165,11 @@ export default function OpRegistration({ color }: any) {
   const showLocationDetails = async (e: any) => {
     // alert("Location Details : " + e);
     setLocationData([]);
+    SetPincode("");
+    SetCity("");
+    SetState("");
+    SetArea("");
+
     SetPincode(e.split("|")[4]);
     SetCity(e.split("|")[2]);
     SetState(e.split("|")[3]);
@@ -191,6 +196,10 @@ export default function OpRegistration({ color }: any) {
   const showPincodeDetails = async (e: any) => {
     //alert("Location Details : " + e);
     setPincodeData([]);
+    SetPincode("");
+    SetCity("");
+    SetState("");
+    SetArea("");
 
     SetPincode(e.split("|")[4]);
     SetCity(e.split("|")[2]);
