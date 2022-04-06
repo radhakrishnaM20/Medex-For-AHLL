@@ -229,8 +229,6 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                 </label>
 
                 <select
-                  value={itemsArray?.serviceType?.serviceTypeName}
-                  defaultValue={itemsArray?.serviceType?.serviceTypeName}
                   {...register("serviceType.serviceTypeName", {
                     required: true,
                   })}
@@ -241,9 +239,7 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base bor  der-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
                   {status2 ? (
-                    <option value={itemsArray?.serviceType?.serviceTypeId}>
-                      {itemsArray?.serviceType?.serviceTypeName}
-                    </option>
+                    <option>{itemsArray?.serviceType?.serviceTypeName}</option>
                   ) : (
                     <option value="">---select one---</option>
                   )}
@@ -377,7 +373,9 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
                   {status2 ? (
-                    <option>{itemsArray?.location?.locationName}</option>
+                    <option value={locationId}>
+                      {itemsArray?.location?.locationName}
+                    </option>
                   ) : (
                     <option value="">---select one---</option>
                   )}

@@ -57,6 +57,7 @@ const navigation = [
     current: false,
     children: [
       { name: "Item Service", href: "/itemService" },
+      { name: "Item Service List", href: "/itemServiceList" },
       { name: "Rate Card", href: "../../billing/rateCard" },
       { name: "Rate Card List", href: "../../billing/ratecardlist" },
     ],
