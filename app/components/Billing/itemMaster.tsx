@@ -47,7 +47,6 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
       console.log(error.message);
     }
   };
-  
 
   const getDoctors = async () => {
     try {
@@ -67,7 +66,6 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
     } catch (error: any) {}
   };
 
-  
   const getDiagnostics = async () => {
     try {
       const GettingDoctors = await itemMaster.getDiagnostics();
@@ -91,7 +89,6 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
     if (ItemId == item?.itemId) itemsArray = item;
   });
 
-
   useEffect(() => {
     setServiceName(itemsArray?.serviceType?.serviceTypeName);
     setItemDetails(itemsArray?.itemDetails?.itemDetailsName);
@@ -101,18 +98,14 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
     setLocationId(itemsArray?.location?.locationId);
     setServiceId(itemsArray?.serviceType?.serviceTypeId);
     setItemStatus(itemsArray?.active);
-    setItemCode(itemsArray?.itemCode)
+    setItemCode(itemsArray?.itemCode);
   }, [itemsArray]);
-
-
 
   const { register, handleSubmit, formState } = useForm({
     defaultValues: itemsArray,
   });
   const { errors, isDirty, touchedFields } = formState;
   const [itemArrayData, setitemArrayData] = useState([itemsArray]);
-
-
 
   let itemSchema: any;
   if (ItemId) {
@@ -155,7 +148,6 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
       active: isActive,
     };
   }
-
 
   const OnServiceType = async (e: any) => {
     let val = e.target.options[e.target.options.selectedIndex].text;
@@ -207,7 +199,6 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
     }
   };
 
-
   const activehandler = (e: any) => {
     let isChecked = e.target.checked;
     setIsActive(isChecked);
@@ -238,11 +229,11 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                 </label>
 
                 <select
-                 value={itemsArray?.serviceType?.serviceTypeName}
-                 defaultValue={itemsArray?.serviceType?.serviceTypeName}
-                 {...register("serviceType.serviceTypeName", {
-                   required: true,
-                 })}
+                  value={itemsArray?.serviceType?.serviceTypeName}
+                  defaultValue={itemsArray?.serviceType?.serviceTypeName}
+                  {...register("serviceType.serviceTypeName", {
+                    required: true,
+                  })}
                   id="serviceType"
                   disabled={status}
                   onChange={(e) => OnServiceType(e)}
@@ -250,7 +241,9 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base bor  der-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
                   {status2 ? (
-                    <option value={itemsArray?.serviceType?.serviceTypeId}>{itemsArray?.serviceType?.serviceTypeName}</option>
+                    <option value={itemsArray?.serviceType?.serviceTypeId}>
+                      {itemsArray?.serviceType?.serviceTypeName}
+                    </option>
                   ) : (
                     <option value="">---select one---</option>
                   )}
@@ -268,13 +261,12 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                   )}
                 </select>
                 {status2
-                      ? errors.defaultValue
-                      : 
-                      errors.serviceType?.serviceTypeName && (
-                          <span className="invalid-feedback text-red-500">
-                            select one
-                          </span>
-                        )}
+                  ? errors.defaultValue
+                  : errors.serviceType?.serviceTypeName && (
+                      <span className="invalid-feedback text-red-500">
+                        select one
+                      </span>
+                    )}
               </div>
               <div>
                 <label
@@ -286,11 +278,11 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
 
                 {serviceName === "others" ? (
                   <input
-                  value={itemDetails}
-                  defaultValue={itemDetails}
-                  {...register("itemDetails.itemDetailsName", {
-                    required: true,
-                  })}
+                    value={itemDetails}
+                    defaultValue={itemDetails}
+                    {...register("itemDetails.itemDetailsName", {
+                      required: true,
+                    })}
                     disabled={status}
                     onChange={(e) => setItemDetails(e.target.value)}
                     type="text"
@@ -300,46 +292,44 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                   />
                 ) : (
                   <select
-                  {...register("itemDetails.itemDetailsName", {
-                    required: "Please Select item Type",
-                  })}
-                  disabled={status}
-                  onChange={(e) => onItemDetailsHandler(e)}
-                  id="itemDetailsName"
-                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                >
-                  {status2 ? (
-                    <option>{itemsArray?.itemDetails?.itemDetailsName}</option>
-                  ) : (
-                    <option value="">---select one---</option>
-                  )}
-                  {doctorDetails ? (
-                    doctorDetails.map((res: any, idx: any) => {
-                      return res?.itemName == "" ? (
-                        ""
-                      ) : (
-                        <option value={res?.itemId} key={idx}>
-                          {res?.itemName}
-                        </option>
-                      );
-                    })
-                  ) : (
-                    <option value="">---select two---</option>
-                  )}
-                </select>
+                    {...register("itemDetails.itemDetailsName", {
+                      required: "Please Select item Type",
+                    })}
+                    disabled={status}
+                    onChange={(e) => onItemDetailsHandler(e)}
+                    id="itemDetailsName"
+                    className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                  >
+                    {status2 ? (
+                      <option>
+                        {itemsArray?.itemDetails?.itemDetailsName}
+                      </option>
+                    ) : (
+                      <option value="">---select one---</option>
+                    )}
+                    {doctorDetails ? (
+                      doctorDetails.map((res: any, idx: any) => {
+                        return res?.itemName == "" ? (
+                          ""
+                        ) : (
+                          <option value={res?.itemId} key={idx}>
+                            {res?.itemName}
+                          </option>
+                        );
+                      })
+                    ) : (
+                      <option value="">---select two---</option>
+                    )}
+                  </select>
                 )}
 
-                
-
-               
-
-                  {status2
-                      ? errors.defaultValue
-                      : errors.itemDetails?.itemDetailsName && (
-                          <span className="invalid-feedback text-red-500">
-                            select one
-                          </span>
-                        )}
+                {status2
+                  ? errors.defaultValue
+                  : errors.itemDetails?.itemDetailsName && (
+                      <span className="invalid-feedback text-red-500">
+                        select one
+                      </span>
+                    )}
               </div>
               <div>
                 <label
@@ -354,21 +344,19 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                     defaultValue={itemCode}
                     disabled={status}
                     type="text"
-                    
                     {...register("itemCode", { required: true })}
                     onChange={(e) => setItemCode(e.target.value)}
                     name="itemCode"
                     className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                   />
                   {status2
-                        ? errors.defaultValue
-                        : errors.itemCode && (
-                            <span className="invalid-feedback text-red-500">
-                              Enter Item Code
-                            </span>
-                          )}
+                    ? errors.defaultValue
+                    : errors.itemCode && (
+                        <span className="invalid-feedback text-red-500">
+                          Enter Item Code
+                        </span>
+                      )}
                 </div>
-                
               </div>
               <div>
                 <label
@@ -398,12 +386,12 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                   <option value="Id3">Facility3</option>
                 </select>
                 {status2
-                      ? errors.defaultValue
-                      : errors.location?.locationName && (
-                          <span className="invalid-feedback text-red-500">
-                            select one
-                          </span>
-                        )}
+                  ? errors.defaultValue
+                  : errors.location?.locationName && (
+                      <span className="invalid-feedback text-red-500">
+                        select one
+                      </span>
+                    )}
               </div>
 
               <div>
@@ -415,27 +403,26 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                 </label>
                 <div className="mt-1">
                   <input
-                     value={price}
-                     defaultValue={price}
-                     disabled={status}
-                     type="text"
-                     {...register("price", {
-                       required: true,
-                     })}
+                    value={price}
+                    defaultValue={price}
+                    disabled={status}
+                    type="text"
+                    {...register("price", {
+                      required: true,
+                    })}
                     onChange={(e) => setPrice(e.target.value)}
                     name="price"
-                    placeholder='enter price'
+                    placeholder="enter price"
                     className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                   />
                   {status2
-                        ? errors.defaultValue
-                        : errors.price && (
-                            <span className="invalid-feedback text-red-500">
-                              Enter Price
-                            </span>
-                          )}
+                    ? errors.defaultValue
+                    : errors.price && (
+                        <span className="invalid-feedback text-red-500">
+                          Enter Price
+                        </span>
+                      )}
                 </div>
-               
               </div>
 
               <div className="flex items-center justify-between">
