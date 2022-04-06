@@ -215,8 +215,7 @@ export default function PatientNewvisit({ color }: any) {
       SetMonths("Years");
     }
   };
-
-  //Location Search
+  //================Search Location  Function Starts ===============//
   const searchLocation = async (e: any) => {
     e.preventDefault();
     setLocationData([]);
@@ -237,10 +236,8 @@ export default function PatientNewvisit({ color }: any) {
     SetPincode(e.split("|")[4]);
     SetArea(e.split("|")[0]);
   };
-
-  //End Locatoin Search
-
-  // Search Pincode
+  //================Search Location Function End ===============//
+  //================Search Pincode Function Starts ===============//
   const searchpincode = async (e: any) => {
     //alert("ok");
     e.preventDefault();
@@ -269,8 +266,8 @@ export default function PatientNewvisit({ color }: any) {
     SetState(e.split("|")[3]);
     SetArea(e.split("|")[0]);
   };
-
-  //Update Patient Information code
+  //================Search Pincode Function End ===============//
+  //================Update Patient Information Function Starts ===============//
   const updatePatientinfo = async () => {
     let object = {
       appUserId: appuserid || "{}",
@@ -331,13 +328,14 @@ export default function PatientNewvisit({ color }: any) {
         capturePicture: userdata?.capturePicture,
       },
     };
-    //console.log("obj:" + JSON.stringify(object));
+    //=======Calling Update Patient Inforamtion API=======//
     const res = await iamService.updateUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
     alert(result.message);
     Router.push("/registration");
   };
-  //code for getordersbypatient id
+  //================Update Patient Information Function End ===============//
+  //=======code for getordersbypatient id======//
   const Ordersbyid = async () => {
     let data = {
       patientId: appuserid,
