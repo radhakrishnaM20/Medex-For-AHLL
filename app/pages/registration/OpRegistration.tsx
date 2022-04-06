@@ -742,15 +742,10 @@ export default function OpRegistration({ color }: any) {
                           Area
                         </label>
                         <input
-                          //defaultValue={Area ? Area : ""}
-
                           type="text"
                           id="area"
-                          name="area"
                           value={Area ? Area : ""}
                           onChange={searchLocation}
-                          // autoComplete="Area"
-
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         />
 
@@ -805,12 +800,10 @@ export default function OpRegistration({ color }: any) {
                           Pincode
                         </label>
                         <input
-                          //defaultValue={pincode}
                           type="text"
                           id="pincode"
                           autoComplete="pincode"
                           maxLength={6}
-                          //defaultValue={pincode}
                           onKeyPress={(event) => {
                             if (!/[0-9]/.test(event.key)) {
                               event.preventDefault();
