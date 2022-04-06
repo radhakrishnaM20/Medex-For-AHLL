@@ -148,7 +148,7 @@ export default function OpRegistration({ color }: any) {
     setFileList(event.target.files);
     setIsSelected(true);
   };
-  // Search Location
+  //================Search Location Function Starts ===============//
   const searchLocation = async (e: any) => {
     e.preventDefault();
     setLocationData([]);
@@ -175,9 +175,9 @@ export default function OpRegistration({ color }: any) {
     SetState(e.split("|")[3]);
     SetArea(e.split("|")[0]);
   };
-  //End Locatoin Search
+  //================Search Location Function End ===============//
 
-  // Search Pincode
+  //================Search Pincode Function Starts ===============//
   const searchpincode = async (e: any) => {
     //alert("ok");
     e.preventDefault();
@@ -207,7 +207,9 @@ export default function OpRegistration({ color }: any) {
     SetArea(e.split("|")[0]);
   };
 
-  //saveRegistration Function
+  //================Search Pincode Function End ===============//
+
+  //================Save Registration Function Starts ===============//
   const saveRegistration = async () => {
     let object = {
       appUserInfo: {
@@ -267,8 +269,9 @@ export default function OpRegistration({ color }: any) {
         capturePicture: patientphotosrc,
       },
     };
+
     //console.log(JSON.stringify(object));
-    // upload multiple Documents
+    //======== upload multiple Documents Starts======//
     for (let i = 0; i < fileList.length; i++) {
       var formData = new FormData();
       formData.append("file", fileList[i]);
@@ -284,7 +287,8 @@ export default function OpRegistration({ color }: any) {
       setSrcDoc(result1.data.data.blobUrl);
       // alert(result1.data.data.blobUrl + i);
     }
-    // upload multiple  Documents End
+    //======= upload multiple  Documents End=======//
+
     const res = await iamService.addUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
     // console.log("New Registration Details : "+result);
@@ -346,7 +350,8 @@ export default function OpRegistration({ color }: any) {
     //now redirecting the new order(visit) page
     router.push("/registration/PatientNewvisit");
   };
-  // Save Registartion Function End
+
+  //================Save Registartion Function End ===============//
   return (
     <>
       <form onSubmit={handleSubmit(saveRegistration)}>
