@@ -150,11 +150,7 @@ function RateCard() {
             </div>
           </div>
         </div>
-
-      
-        <div className="flex justify-end mb-5">
-          <div className="flex items-center ml-8">
-            <div className="">
+ <div className="flex justify-end">
               <div className="flex m-4 items-center">
                 <input
                   id="Active"
@@ -172,20 +168,9 @@ function RateCard() {
                 </label>
               </div>
             </div>
-            <div>
-              <button
-                type="submit"
-                className=" flex m-4  py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-              >
-                Submit
-              </button>
-            </div>
-          </div>
-        </div>
-      </form>
-
-
-      <div className="shadow m-auto overflow-hidden border-b border-gray-200 sm:rounded-lg w-full">
+      
+       
+        <div className="shadow m-auto overflow-hidden border-b border-gray-200 sm:rounded-lg w-full">
           <table className="w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
@@ -240,6 +225,22 @@ function RateCard() {
             </tbody>
           </table>
         </div>
+        <div className="flex justify-end mb-5">
+          <div className="flex items-center ml-8">
+            <div>
+              <button
+                type="submit"
+                className=" flex m-4  py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              >
+                Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+
+
+      
     </div>
   );
 }
