@@ -37,8 +37,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   // console.log(getStatus, paymentMode, "payment mode ");
 
-  console.log(tableItemData, "item data from filter");
-
   const queryId: any = router.query?.visitId;
   let vistId: any;
   const getData = async () => {
@@ -107,24 +105,15 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       console.log(error.message);
     }
   };
-
-  useEffect(() => {}, []);
-
+  console.log(getStatus, "status");
   useEffect(() => {
     getData();
+  }, [loggedInUser]);
+  useEffect(() => {
     setGetStatus(apiData?.status);
     setPlanType(apiData?.planType);
     setRefferdName(apiData?.referredBy);
-  }, [loggedInUser]);
-  console.log(
-    paymentMode,
-    getStatus,
-    planName,
-    planType,
-    refferdName,
-    "all state values"
-  );
-  console.log(apiData, "apiData");
+  }, [getData]);
 
   const apiSchema = {
     patientId: apiData?.patientId,

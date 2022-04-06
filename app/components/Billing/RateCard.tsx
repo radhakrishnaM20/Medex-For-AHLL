@@ -20,27 +20,26 @@ function RateCard() {
 
   const rateCardObj = [
     {
-      "id": 1,
-      "serviceTypeGroup": "Service Test Group",
-      "serviceTypeSubGroup": "Service Sub Test",
-      "fecility": "Test Fecility",
-      "itemDetails": "test Item Details",
-      "itemSecification": "Item Test Spec",
-      "price": 300,
-      "quantity": 2
+      id: 1,
+      serviceTypeGroup: "Service Test Group",
+      serviceTypeSubGroup: "Service Sub Test",
+      fecility: "Test Fecility",
+      itemDetails: "test Item Details",
+      itemSecification: "Item Test Spec",
+      price: 300,
+      quantity: 1,
     },
     {
-      "id": 2,
-      "serviceTypeGroup": "Service Test Group",
-      "serviceTypeSubGroup": "Service Sub Test",
-      "fecility": "Test Fecility",
-      "itemDetails": "test Item Details",
-      "itemSecification": "Item Test Spec",
-      "price": 400,
-      "quantity": 1
-    }
-  ]
-
+      id: 2,
+      serviceTypeGroup: "Service Test Group",
+      serviceTypeSubGroup: "Service Sub Test",
+      fecility: "Test Fecility",
+      itemDetails: "test Item Details",
+      itemSecification: "Item Test Spec",
+      price: 400,
+      quantity: 5,
+    },
+  ];
 
   const getFacilities = (e: any) => {
     let facilityName = e.target.options[e.target.options.selectedIndex].text;
@@ -49,12 +48,21 @@ function RateCard() {
     setFacilityId(facilityId);
   };
 
+  const setQuantity = (e: any, idx: any) => {
+    setQty(e.target.value);
+    if (e.target.value == 0) {
+      alert("value cannot be zero");
+      e.target.value = rateCardObj[idx]?.quantity;
+    }
+    return;
+  };
+
+  console.log(qty, "qty");
+
   return (
     <div>
       <form onSubmit={handleSubmit(onSubmit)}>
         <div className="content-start bg-white p-5 my-5 ">
-
-
           <div className="grid grid-cols-6 gap-4 mb-5">
             <div className="col-span-3 flex items-center">
               <div className="md:w-1/3">
@@ -63,7 +71,6 @@ function RateCard() {
                 </label>
               </div>
               <div className="md:w-2/3">
-
                 <input
                   className=" appearance-none border-2 border-gray-200 rounded w-100 py-2 px-4 text-gray-700 leading-tight focus:outline-none focus:bg-white focus:border-purple-500"
                   id="inline-full-name"
@@ -74,11 +81,12 @@ function RateCard() {
                   })}
                   onChange={(e) => setCardName(e.target.value)}
                 />
-                {errors.rateCardName && errors.rateCardName.type === "required" && (
-                  <p role="alert" className="text-red-500">
-                    This is required
-                  </p>
-                )}
+                {errors.rateCardName &&
+                  errors.rateCardName.type === "required" && (
+                    <p role="alert" className="text-red-500">
+                      This is required
+                    </p>
+                  )}
               </div>
             </div>
             <div className="col-span-3 flex items-center">
@@ -177,7 +185,6 @@ function RateCard() {
           </div>
         </div>
 
-
         <div className="shadow m-auto overflow-hidden border-b border-gray-200 sm:rounded-lg w-full">
           <table className="w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
@@ -215,20 +222,39 @@ function RateCard() {
               </tr>
             </thead>
             <tbody className="bg-white divide-y  divide-gray-200">
-              {rateCardObj.map((context: any) => {
+              {rateCardObj.map((context: any, idx: any) => {
                 return (
                   <tr key={context.id}>
-
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"> {context.serviceTypeGroup}</td>
-                    {/* <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"> {context.serviceTypeSubGroup}</td> */}
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"> {context.fecility}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"> {context.itemDetails}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <input type="text" className="w-20 py-1 px-2 rounded-lg " onChange={(e: any) => setPrice(e.target.value)} />
+                      {" "}
+                      {context.serviceTypeGroup}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"> {context.quantity}</td>
+                    {/* <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"> {context.serviceTypeSubGroup}</td> */}
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {" "}
+                      {context.fecility}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {" "}
+                      {context.itemDetails}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <input
+                        type="text"
+                        className="w-20 py-1 px-2 rounded-lg "
+                        onChange={(e: any) => setPrice(e.target.value)}
+                      />
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <input
+                        type="number"
+                        defaultValue={context?.quantity}
+                        className="w-20 py-1 px-2 rounded-lg"
+                        onChange={(e: any) => setQuantity(e, idx)}
+                      />
+                    </td>
                   </tr>
-                )
+                );
               })}
             </tbody>
           </table>
@@ -246,9 +272,6 @@ function RateCard() {
           </div>
         </div>
       </form>
-
-
-
     </div>
   );
 }
