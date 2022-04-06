@@ -62,6 +62,7 @@ export default function OpRegistration({ color }: any) {
   const [picture, setPicture] = useState(false);
   const [image, setImage] = useState<any>(undefined);
   const [LocationData, setLocationData] = useState([]);
+  const [PincodeData, setPincodeData] = useState([]);
   //  camera code
   const capture = React.useCallback(() => {
     const imageSrc = webcamRef.current.getScreenshot();
@@ -147,7 +148,7 @@ export default function OpRegistration({ color }: any) {
     setFileList(event.target.files);
     setIsSelected(true);
   };
-  //Location Search
+  // Search Location
   const searchLocation = async (e: any) => {
     e.preventDefault();
     setLocationData([]);
@@ -170,7 +171,33 @@ export default function OpRegistration({ color }: any) {
     SetArea(e.split("|")[0]);
   };
   //End Locatoin Search
-  //console.log("mnths:" + Months);
+
+  // Search Pincode
+  const searchpincode = async (e: any) => {
+    //alert("ok");
+    e.preventDefault();
+    setPincodeData([]);
+    if (e.target.value !== "" && e.target.value.length >= 1) {
+      const searchpResult = await searchloc.searchlocName(e.target.value);
+
+      const presult = JSON.parse(JSON.stringify(searchpResult));
+
+      if (presult.data.postal_locations.length > 0) {
+        setPincodeData([]);
+        setPincodeData(presult.data.postal_locations);
+      }
+    }
+  };
+  const showPincodeDetails = async (e: any) => {
+    //alert("Location Details : " + e);
+    setPincodeData([]);
+
+    SetPincode(e.split("|")[4]);
+    SetCity(e.split("|")[2]);
+    SetState(e.split("|")[3]);
+    SetArea(e.split("|")[0]);
+  };
+
   //saveRegistration Function
   const saveRegistration = async () => {
     let object = {
@@ -327,7 +354,10 @@ export default function OpRegistration({ color }: any) {
                       className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 m-auto"
                       src={patientphotosrc}
                       alt=""
-                      onError={(e:any)=>{e.target.onerror = null; e.target.src="../images/df.png"}}
+                      onError={(e: any) => {
+                        e.target.onerror = null;
+                        e.target.src = "../images/df.png";
+                      }}
                     />
                     <button
                       type="button"
@@ -716,7 +746,6 @@ export default function OpRegistration({ color }: any) {
                           defaultValue={Area}
                           onChange={searchLocation}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          required
                         />
 
                         {
@@ -762,7 +791,7 @@ export default function OpRegistration({ color }: any) {
                         }
                       </div>
 
-                      <div className="col-span-6 sm:col-span-3 lg:col-span-4 relative">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6 relative">
                         <label
                           htmlFor="Pincode"
                           className="block text-sm font-medium text-gray-700"
@@ -775,7 +804,7 @@ export default function OpRegistration({ color }: any) {
                           id="pincode"
                           autoComplete="pincode"
                           maxLength={6}
-                          value={pincode}
+                          defaultValue={pincode}
                           onKeyPress={(event) => {
                             if (!/[0-9]/.test(event.key)) {
                               event.preventDefault();
@@ -784,14 +813,51 @@ export default function OpRegistration({ color }: any) {
                           // {...register("pincode", {
                           //   required: "Enter Pincode",
                           // })}
-                          onChange={(e) => SetPincode(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                            errors.pincode ? "is-invalid" : ""
-                          }`}
+                          onChange={searchpincode}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         />
-                        <div className="invalid-feedback text-red-500">
-                          {errors.pincode?.message}
-                        </div>
+
+                        {
+                          <>
+                            <ul
+                              role="list"
+                              className="suggestions-list  absolute top-30"
+                            >
+                              {PincodeData?.map((pitem: any, index) => {
+                                return (
+                                  <>
+                                    <li
+                                      key={pitem.index}
+                                      onClick={(e) =>
+                                        showPincodeDetails(
+                                          pitem?.localityName +
+                                            "|" +
+                                            pitem?.subDistrict +
+                                            "|" +
+                                            pitem?.district +
+                                            "|" +
+                                            pitem?.state +
+                                            "|" +
+                                            pitem?.pincode
+                                        )
+                                      }
+                                    >
+                                      {pitem?.localityName +
+                                        "," +
+                                        pitem?.subDistrict +
+                                        "," +
+                                        pitem?.district +
+                                        "," +
+                                        pitem?.state +
+                                        "," +
+                                        pitem?.pincode}
+                                    </li>
+                                  </>
+                                );
+                              })}
+                            </ul>
+                          </>
+                        }
                       </div>
                     </div>
                     {
