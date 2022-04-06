@@ -190,6 +190,7 @@ export default function PatientNewvisit({ color }: any) {
   const [docspec, SetDocSpec] = useState("");
   const [docfee, SetDocFee] = useState("");
   const [LocationData, setLocationData] = useState([]);
+  const [PincodeData, setPincodeData] = useState([]);
   //Convert Date into epoch
   //alert(Dob)
   const pedob = new Date(Dob).valueOf() / 1000;
@@ -234,10 +235,40 @@ export default function PatientNewvisit({ color }: any) {
     SetCity(e.split("|")[2]);
     SetState(e.split("|")[3]);
     SetPincode(e.split("|")[4]);
-    SetArea(e.split("|")[0]); 
+    SetArea(e.split("|")[0]);
   };
 
   //End Locatoin Search
+
+  // Search Pincode
+  const searchpincode = async (e: any) => {
+    //alert("ok");
+    e.preventDefault();
+    setPincodeData([]);
+    if (e.target.value !== "" && e.target.value.length >= 1) {
+      const searchpResult = await searchloc.searchlocName(e.target.value);
+
+      const presult = JSON.parse(JSON.stringify(searchpResult));
+
+      if (presult.data.postal_locations.length > 0) {
+        setPincodeData([]);
+        setPincodeData(presult.data.postal_locations);
+      }
+    }
+  };
+  const showPincodeDetails = async (e: any) => {
+    //alert("Location Details : " + e);
+    setPincodeData([]);
+    SetPincode("");
+    SetCity("");
+    SetState("");
+    SetArea("");
+
+    SetPincode(e.split("|")[4]);
+    SetCity(e.split("|")[2]);
+    SetState(e.split("|")[3]);
+    SetArea(e.split("|")[0]);
+  };
 
   //Update Patient Information code
   const updatePatientinfo = async () => {
@@ -1090,18 +1121,14 @@ export default function PatientNewvisit({ color }: any) {
                             htmlFor="Area"
                             className="block text-sm font-medium text-gray-700"
                           >
-                            Area {Area}  
+                            Area {Area}
                           </label>
                           <input
                             type="text"
                             id="area"
                             name="area"
-                            
-                            defaultValue={Area}  
-                            
+                            defaultValue={Area}
                             onChange={searchLocation}
-                           
-                            
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             required
                           />
@@ -1148,7 +1175,7 @@ export default function PatientNewvisit({ color }: any) {
                             </>
                           }
                         </div>
-                        <div className="col-span-6 sm:col-span-3 lg:col-span-4 relative">
+                        <div className="col-span-6 sm:col-span-3 lg:col-span-6 relative">
                           <label
                             htmlFor="Pincode"
                             className="block text-sm font-medium text-gray-700"
@@ -1156,25 +1183,65 @@ export default function PatientNewvisit({ color }: any) {
                             Pincode
                           </label>
                           <input
+                            //defaultValue={pincode}
                             type="text"
-                            // id="pincode"
-                            // {...register("pincode", {
-                            //   required: "Enter Pincode",
-                            // })}
-                            autoComplete="Pincode"
+                            id="pincode"
+                            autoComplete="pincode"
                             maxLength={6}
+                            defaultValue={Pincode}
                             onKeyPress={(event) => {
                               if (!/[0-9]/.test(event.key)) {
                                 event.preventDefault();
                               }
                             }}
-                            value={Pincode}
-                            // onChange={(e) => SearchLocation(e.target.value)}
-                            onChange={(e) => SetPincode(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.pincode ? "is-invalid" : ""
-                            }`}
+                            // {...register("pincode", {
+                            //   required: "Enter Pincode",
+                            // })}
+                            onChange={searchpincode}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           />
+
+                          {
+                            <>
+                              <ul
+                                role="list"
+                                className="suggestions-list  absolute top-30"
+                              >
+                                {PincodeData?.map((pitem: any, index) => {
+                                  return (
+                                    <>
+                                      <li
+                                        key={pitem.index}
+                                        onClick={(e) =>
+                                          showPincodeDetails(
+                                            pitem?.localityName +
+                                              "|" +
+                                              pitem?.subDistrict +
+                                              "|" +
+                                              pitem?.district +
+                                              "|" +
+                                              pitem?.state +
+                                              "|" +
+                                              pitem?.pincode
+                                          )
+                                        }
+                                      >
+                                        {pitem?.localityName +
+                                          "," +
+                                          pitem?.subDistrict +
+                                          "," +
+                                          pitem?.district +
+                                          "," +
+                                          pitem?.state +
+                                          "," +
+                                          pitem?.pincode}
+                                      </li>
+                                    </>
+                                  );
+                                })}
+                              </ul>
+                            </>
+                          }
                         </div>
                       </div>
                       <div className="grid grid-cols-12 gap-6 mb-3">
