@@ -155,9 +155,9 @@ const Mainbody = () => {
         setOpen(true)
     }
     return (
-        <div>
+        <div className="-mt-6 bg-gray-100 h-screen">
             <div className="">
-                <div className="mt-6 flex flex-row m-4 sm:w-full">
+                <div className="pt-6 flex flex-row m-4 sm:w-full">
                     <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md">
                         <div>
                             <div className="flex flex-row">
@@ -239,7 +239,7 @@ const Mainbody = () => {
                     >
                         <div className="hidden sm:block">
                         </div>
-                        <div className="flex-1 flex justify-between sm:justify-end">
+                        <div className="flex-1 flex justify-between sm:justify-end lg:mr-2">
                             <p className="text-md text-gray-700 py-2 mr-3">
                                 Showing {' '}
                                 <span className="font-medium">{totalOrders == 0 ? 0 : (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}</span> to {' '}
@@ -248,7 +248,7 @@ const Mainbody = () => {
                             </p>
                             <button
                                 disabled={count.current == 1 ? true : false}
-                                className={`mr-2 inline-flex items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${count.current == 1 ? 'text-gray-500' : 'hover:bg-gray-100 text-gray-700'}`}
+                                className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${count.current == 1 ? 'text-gray-400' : 'hover:bg-gray-100 text-gray-700'}`}
                                 onClick={() => listOrders(Constants.FIRSTPAGE)}
                             >
                                 {/* <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -259,7 +259,7 @@ const Mainbody = () => {
                             </button>
                             <button
                                 disabled={count.current == 1 ? true : false}
-                                className={`mr-2 inline-flex items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${count.current == 1 ? 'text-gray-500' : 'hover:bg-gray-100 text-gray-700'}`}
+                                className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${count.current == 1 ? 'text-gray-400' : 'hover:bg-gray-100 text-gray-700'}`}
                                 onClick={() => listOrders(Constants.PREVIOUSPAGE)}
                                 title='Previous'
                             >
@@ -270,7 +270,7 @@ const Mainbody = () => {
                             </button>
                             <button
                                 disabled={totalOrders == 0 || count.current == (totalOrders % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) : Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) + 1) ? true : false}
-                                className={`mr-2 inline-flex items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${totalOrders == 0 || count.current == (totalOrders % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) : Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) + 1) ? 'text-gray-500' : 'hover:bg-gray-100 text-gray-700'}`}
+                                className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${totalOrders == 0 || count.current == (totalOrders % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) : Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) + 1) ? 'text-gray-400' : 'hover:bg-gray-100 text-gray-700'}`}
                                 onClick={() => listOrders(Constants.NEXTPAGE)}
                                 title='Next'
                             >
@@ -280,7 +280,7 @@ const Mainbody = () => {
                             </button>
                             <button
                                 disabled={totalOrders == 0 || count.current == (totalOrders % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) : Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) + 1) ? true : false}
-                                className={`inline-flex items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${totalOrders == 0 || count.current == (totalOrders % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) : Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) + 1) ? 'text-gray-500' : 'hover:bg-gray-100 text-gray-700'}`}
+                                className={`inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${totalOrders == 0 || count.current == (totalOrders % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) : Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) + 1) ? 'text-gray-400' : 'hover:bg-gray-100 text-gray-700'}`}
                                 onClick={() => listOrders(Constants.LASTPAGE)}
                             >
                                 Last Page
@@ -296,39 +296,48 @@ const Mainbody = () => {
                 <dl className="space-y-6">
                     {orders?.map((item: any, index: number) => (
                         <Disclosure as="div" key={index}
-                            className="w-full pt-6 bg-white border shadow-md rounded-md space-y-6 mt-8 m-4">
+                            className="w-100 pt-6 bg-white shadow-lg rounded-lg space-y-6 mt-8 m-4">
                             {({ open }) => (
                                 <>
                                     <dt className="text-lg">
                                         <Disclosure.Button
                                             className="text-left w-full flex justify-between font-semibold items-start text-gray-900">
-                                            <div className="flex justify-between flex-row">
-                                                <div className="sm:px-2 lg:px-10 py-2">
-                                                    <div className="font-sarif text-lg font-normal pt-2 pb-1">Order
-                                                        Date
+                                            <div className="ml-3 grid grid-cols-5 gap-6 w-full">
+                                                <div className="">
+                                                    <div
+                                                        className="text-lg text-gray-700 pt-2 pb-1">Order
+                                                        Name
                                                     </div>
+
                                                     <div
-                                                        className="font-sans text-md font-extralight pt-1 pb-2">{moment.unix(item?.metaInfo?.createdAt).format('lll')}</div>
+                                                        className="text-md text-gray-600 font-normal pt-1 pb-4">{item?.orderCategoryInfo?.orderCategoryName}</div>
+
                                                 </div>
-                                                <div className="lg:px-12 sm:px-2 py-2">
+                                                <div className="lg:ml-6">
                                                     <div
-                                                        className="font-sarif text-lg font-normaltext-md pt-2 pb-1">User
+                                                        className="text-lg text-gray-700 pt-2 pb-1">User
                                                         Name
                                                     </div>
                                                     <div
-                                                        className="font-sans text-md font-extralight pt-1 pb-4">{item?.patientInfo?.firstName}{item?.patientInfo?.lastname}</div>
+                                                        className="text-md text-gray-600 font-normal pt-1 pb-4">{item?.patientInfo?.firstName}{item?.patientInfo?.lastname}</div>
                                                 </div>
-                                                <div className="lg:px-12 sm:px-2 py-2">
+                                                <div className="pl-10">
+                                                    <div className="text-lg text-gray-700 pt-2 pb-1">Order
+                                                        Date
+                                                    </div>
                                                     <div
-                                                        className="font-sarif text-lg font-normal text-md pt-2 pb-1">Order
-                                                        Id
+                                                        className="text-md text-gray-600 font-normal pt-1 pb-2">{moment.unix(item?.metaInfo?.createdAt).format('DD-MM-YYYY')}</div>
+                                                </div>
+                                                <div className="lg:ml-20">
+                                                    <div
+                                                        className="text-lg text-gray-700 pt-2 pb-1"> Order Status
                                                     </div>
 
                                                     <div
-                                                        className="font-sans text-md font-extralight pt-1 pb-4">{item.medexOrderId}</div>
+                                                        className="text-md text-gray-600 font-normal pt-1 pb-4">{item?.status}</div>
 
                                                 </div>
-                                                <div className="lg:mt-6 lg:ml-6 lg:mr-4 sm:mt-6">
+                                                <div className="pt-4 lg:ml-24">
                                                     <ChevronDownIcon
                                                         className={classNames(open ? '-rotate-180' : 'rotate-0', 'h-6 w-6 transform')}
                                                         aria-hidden="true"
@@ -338,7 +347,7 @@ const Mainbody = () => {
                                         </Disclosure.Button>
                                     </dt>
                                     <Disclosure.Panel as="dd" className="pr-12">
-                                        <div className="flex flex-row w-full justify-between">
+                                        {/* <div className="flex flex-row w-full justify-between">
                                             <div className="w-full">
                                                 <div className="sm:px-2 lg:px-10">
                                                     <div className="font-sans text-xl">Patient Information</div>
@@ -393,6 +402,36 @@ const Mainbody = () => {
                                                     Order
                                                 </button>
                                             </div>
+                                        </div> */}
+                                        {/* <hr className="w-full ml-3 border-gray-300"/> */}
+                                        <div className="grid grid-cols-4 gap-4 ml-3 pb-4">
+                                            <div>
+                                                <div className="text-gray-700 text-lg font-medium">Patient Information</div>
+                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Name: </span>{item?.patientInfo?.title} {item?.patientInfo?.firstName} {item?.patientInfo?.lastname}</div>
+                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Date-of-birth: </span>{moment.unix(item?.metaInfo?.createdAt).format('DD-MM-YYYY')}</div>
+                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Email: </span>{item?.patientInfo?.email} </div>
+                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Phone: </span>{item?.patientInfo?.phone} </div>
+                                            </div>
+                                            <div className="lg:ml-10">
+                                                <div className="text-gray-700 text-lg font-medium">Item Details</div>
+                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Item Name: </span>{item?.itemDetails?.itemDetailsName}</div>
+                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Item Specification: </span>{item?.itemDetails?.itemDetailsSpecification}</div>
+                                            </div>
+                                            <div className="lg:ml-10">
+                                                <div className="text-gray-700 text-lg font-medium">Address</div>
+                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Item Specification: </span>{item?.location?.locationName}</div>
+
+                                            </div>
+                                            <div className="lg:ml-10 lg:mt-3">
+                                                <button onClick={() => TrackOrder(item)}
+                                                    className="cursor:alias mb-4 bg-blue-600 hover:bg-blue-700 text-white font-normal font-sarif py-2 px-2 w-40 border-transparent rounded">Track
+                                                    Order
+                                                </button>
+                                                <button onClick={() => openDailog(item)}
+                                                    className="bg-blue-600 mt-2 hover:bg-blue-700 text-white font-normal py-2 px-2 border border-transparent w-40 rounded">Update
+                                                    Order
+                                                </button>
+                                            </div>
                                         </div>
                                     </Disclosure.Panel>
                                 </>
@@ -436,55 +475,48 @@ const Mainbody = () => {
                                         className="relative inline-block align-bottom bg-white rounded-lg px-20 pt-5 pb-4 text-left overflow-hidden shadow-xl sm:my-8 sm:align-middle sm:max-w-sm sm:w-full sm:p-6">
                                         <div className="">
                                             <div className="space-y-3">
-                                                <div
+                                                {/* <div
                                                     className="font-sarif font-normal text-gray-500 text-sm tracking-wide">
                                                     <span
                                                         className="font-sarif font-normal text-gray-700 text-sm pr-1 tracking-wide">Order-Id:</span>{dailogData?.medexOrderId}
+                                                </div> */}
+                                                <div className="flex flex-row justify-between">
+                                                    <div
+                                                        className="-flex flex-col font-normal text-gray-600 text-md tracking-wide">
+                                                        <span
+                                                            className="font-normal text-gray-700 text-md tracking-wide">Created At : </span>{moment.unix(dailogData?.metaInfo?.createdAt).format('lll')}
+                                                    </div>
+                                                    <div className="flex flex-col">
+                                                        <button onClick ={() => setOpen(false)}>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                                            <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                                                        </svg>
+                                                        </button>
+                                                    </div>
                                                 </div>
                                                 <div
-                                                    className="font-sarif font-normal text-gray-500 text-sm tracking-wide">
+                                                    className="font-normal text-gray-500 text-md tracking-wide">
                                                     <span
-                                                        className="font-sarif font-normal text-gray-700 text-sm tracking-wide">Order Created At:</span>{moment.unix(dailogData?.metaInfo?.createdAt).format('lll')}
+                                                        className="font-normal text-gray-800 text-md tracking-wide">Order Status : </span>{dailogData?.status}
                                                 </div>
-                                                <div
-                                                    className="font-sarif font-normal text-gray-500 text-sm tracking-wide">
-                                                    <span
-                                                        className="font-sarif font-normal text-gray-700 text-sm tracking-wide">Order Status:</span>{dailogData?.status}
+                                                <div className="space-y-3 font-sarif font-normal font-lg mt-3 mb-1">Update
+                                                    Your Status Below :
                                                 </div>
-                                            </div>
-                                            <div className="space-y-3 font-sarif font-normal font-lg mt-3 mb-1">Updated
-                                                Your Status Below:
-                                            </div>
-                                            <select
-                                                // value={selectedValue}
-                                                onChange={e => setSelectedValue(e.target.value)}
-                                                className="form-select appearance-none
-      block
-      w-full
-      px-3
-      py-1.5
-      text-base
-      font-normal
-      text-gray-700
-      bg-white bg-clip-padding bg-no-repeat
-      border border-solid border-gray-300
-      rounded
-      transition
-      ease-in-out
-      mt-3
-      focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
-                                                aria-label="Default select example">
-                                                <option selected>choose Status</option>
-                                                <option value="CREATED">Created</option>
-                                                <option value="PLACED">Confirmed</option>
-                                                <option value="PACKED">In Progress</option>
-                                                <option value="SHIPPED">Fulfilled</option>
-                                            </select>
-                                            <div className="mt-5 sm:mt-6">
+                                                <select
+                                                    // value={selectedValue}
+                                                    onChange={e => setSelectedValue(e.target.value)}
+                                                    className="form-select appearance-none block w-full px-3 py-1.5 text-base font-normal text-gray-700 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
+                                                    aria-label="Default select example">
+                                                    <option selected>choose Status</option>
+                                                    <option value="CREATED">Created</option>
+                                                    <option value="PLACED">Confirmed</option>
+                                                    <option value="PACKED">In Progress</option>
+                                                    <option value="SHIPPED">Fulfilled</option>
+                                                </select>
                                                 <button
                                                     type="button"
                                                     onClick={UpdateOrder}
-                                                    className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-1 border border-blue-500 hover:border-transparent inline-flex justify-center w-full rounded-md"
+                                                    className="mt-5 sm:mt-6 bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-1 border border-blue-500 hover:border-transparent inline-flex justify-center w-full rounded-md"
                                                 >
                                                     Update
                                                 </button>
