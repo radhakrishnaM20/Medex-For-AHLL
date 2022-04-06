@@ -44,6 +44,18 @@ const navigation = [
     children: [
       { name: "ItemMaster", href: "/itemmaster" },
       { name: " ItemMasterList", href: "/itemListMaster" },
+      
+    ],
+  },
+  {
+    name: "Item Service",
+    href: "/",
+    icon: ClockIcon,
+    current: false,
+    children: [
+      { name: "Item Service", href: "/itemService" },
+      { name: "Rate Card", href: "../../billing/rateCard" },
+      
     ],
   },
 ];
