@@ -28,6 +28,15 @@ class Constants {
     static LASTPAGE = 'lastPage'
     static ITEMS_PER_PAGE = 10;
 }
+
+class Status {
+    static DEFAULT = "default";
+    static CREATED = "created";
+    static CONFIRMED = "confirmed";
+    static IN_PROGRESS = "inProgress";
+    static FULFILLED = "fulfilled";
+}
+
 const Mainbody = () => {
     const [open, setOpen] = useState<boolean>(false)
     const [dailogData, setDailogData] = useState<any>()
@@ -39,33 +48,10 @@ const Mainbody = () => {
         created: 0, confirmed: 0, inProgress: 0, fulfilled: 0
     });
     const [dateFilters, setDateFilters] = useState<any>({})
+    const [statusFilter, setStatusFilter] = useState<any>(null)
     const count = useRef(1);
-    // let itemsperpage = 10;
-    const setSelectDate = (e: any) => {
-        let dateRange = e.target.value;
-        if (dateRange) {
-            const dateFilters = { from: moment(dateRange[0]).unix(), to: moment(dateRange[1]).add(24, "hours").unix() };
-            setDateFilters(dateFilters)
-            listOrders(Constants.FIRSTPAGE, dateFilters, dateFilters)
-        } else {
-            setDateFilters({})
-            listOrders(Constants.FIRSTPAGE);
-        }
-    }
-    const setSelectedStatus = (e:any) => {
-        setOrders([])
-        let selectStatus = e.target.value;
-        const statusFilterOrders= statusOrders.filter((data:any) => 
-            data.status == selectStatus)
-            setOrders(statusFilterOrders)
-            console.log("orders",statusOrders, statusFilterOrders)
-    }
 
-    useEffect(() => {
-        listOrders(Constants.FIRSTPAGE);
-    }, [])
-
-    const listOrders = (action: any, params: any = {}, statusCountsParams: any = {}) => {
+    function getRequiredPageNumber(action: string) {
         if (action === Constants.FIRSTPAGE) {
             count.current = 1;
         }
@@ -83,12 +69,49 @@ const Mainbody = () => {
         else {
             count.current == 1 ? 1 : count.current = count.current - 1;
         }
-        params['skip'] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
-        params['limit'] = Constants.ITEMS_PER_PAGE;
-        // const params = { from: 1646649323, to: Math.floor(Date.now() / 1000) , skip:pageIndex*limit , limit:10};
+    }
+
+    const addStatusFilter = (e: any) => {
+        let status = e.target.value
+        if (status != Status.DEFAULT) {
+            setStatusFilter(status);
+        }
+        else {
+            setStatusFilter(null)
+        }
+    }
+
+    const addDateFilter = (e: any) => {
+        let dateRange = e.target.value;
+        if (dateRange) {
+            const dateFilters = { from: moment(dateRange[0]).unix(), to: moment(dateRange[1]).add(24, "hours").unix() };
+            setDateFilters(dateFilters)
+        } else {
+            setDateFilters({})
+        }
+    }
+
+    useEffect(() => {
+        listOrders(Constants.FIRSTPAGE);
+    }, [statusFilter, dateFilters])
+
+    const listOrders = (action: any) => {
+        getRequiredPageNumber(action)
+
+        let filters: any = {};
+        filters['skip'] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
+        filters['limit'] = Constants.ITEMS_PER_PAGE;
+        if (dateFilters.from) Object.assign(filters, dateFilters)
+        if (statusFilter) filters['status'] = statusFilter;
+
+        const statusCountFilters: any = { ...filters };
+        ['status', 'skip', 'limit'].forEach(param => delete statusCountFilters[param])
+
+        console.log({ filters, statusCountFilters });
+
         Promise.all([
-            paymentsService.getComOrders(params),
-            paymentsService.getComOrdersStatusCounts(statusCountsParams)
+            paymentsService.getComOrders(filters),
+            paymentsService.getComOrdersStatusCounts(statusCountFilters)
         ]).then(([ordersReponse, statusCountsReponse]: any) => {
             console.log('com orders response', ordersReponse)
             console.log('com orders status counts response', statusCountsReponse)
@@ -193,14 +216,15 @@ const Mainbody = () => {
             </div>
             <div className="flex flex-row justify-between m-2 pt-6">
                 <div className="lg:w-60 ml-2">
-                    <DateRangePickerComponent placeholder='Select a range' onChange={setSelectDate} />
+                    <DateRangePickerComponent placeholder='Select a range' onChange={addDateFilter}
+                    />
                 </div>
                 <div className="">
                     <div className="lg:w-60 flex flex-col">
                         <select
-                        onChange={setSelectedStatus}
-                            className="form-select appearance-none block w-full px-3 py-8 font-sarif py-1.5 text-base font-normal text-gray-700 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none w-full" aria-label="Default select example">
-                            <option selected>choose status</option>
+                            onChange={addStatusFilter}
+                            className="form-select appearance-none block w-full px-3  font-sarif py-1.5 text-base font-normal text-gray-700 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none" aria-label="Default select example">
+                            <option value="default">Choose Status</option>
                             <option value="created">Created</option>
                             <option value="confirmed">Confirmed</option>
                             <option value="inProgress">In Progress</option>
@@ -225,7 +249,7 @@ const Mainbody = () => {
                             <button
                                 disabled={count.current == 1 ? true : false}
                                 className={`mr-2 inline-flex items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${count.current == 1 ? 'text-gray-500' : 'hover:bg-gray-100 text-gray-700'}`}
-                                onClick={() => listOrders(Constants.FIRSTPAGE, dateFilters, dateFilters)}
+                                onClick={() => listOrders(Constants.FIRSTPAGE)}
                             >
                                 {/* <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
@@ -236,26 +260,28 @@ const Mainbody = () => {
                             <button
                                 disabled={count.current == 1 ? true : false}
                                 className={`mr-2 inline-flex items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${count.current == 1 ? 'text-gray-500' : 'hover:bg-gray-100 text-gray-700'}`}
-                                onClick={() => listOrders(Constants.PREVIOUSPAGE, dateFilters, dateFilters)}
+                                onClick={() => listOrders(Constants.PREVIOUSPAGE)}
+                                title='Previous'
                             >
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
                                 </svg>
 
                             </button>
                             <button
                                 disabled={totalOrders == 0 || count.current == (totalOrders % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) : Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) + 1) ? true : false}
                                 className={`mr-2 inline-flex items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${totalOrders == 0 || count.current == (totalOrders % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) : Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) + 1) ? 'text-gray-500' : 'hover:bg-gray-100 text-gray-700'}`}
-                                onClick={() => listOrders(Constants.NEXTPAGE, dateFilters, dateFilters)}
+                                onClick={() => listOrders(Constants.NEXTPAGE)}
+                                title='Next'
                             >
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
                                 </svg>
                             </button>
                             <button
                                 disabled={totalOrders == 0 || count.current == (totalOrders % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) : Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) + 1) ? true : false}
                                 className={`inline-flex items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${totalOrders == 0 || count.current == (totalOrders % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) : Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) + 1) ? 'text-gray-500' : 'hover:bg-gray-100 text-gray-700'}`}
-                                onClick={() => listOrders(Constants.LASTPAGE, dateFilters, dateFilters)}
+                                onClick={() => listOrders(Constants.LASTPAGE)}
                             >
                                 Last Page
                                 {/* <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -286,7 +312,7 @@ const Mainbody = () => {
                                                 </div>
                                                 <div className="lg:px-12 sm:px-2 py-2">
                                                     <div
-                                                        className="font-sarif text-lg font-normal text-lg font-normal text-md pt-2 pb-1">User
+                                                        className="font-sarif text-lg font-normaltext-md pt-2 pb-1">User
                                                         Name
                                                     </div>
                                                     <div
@@ -458,7 +484,7 @@ const Mainbody = () => {
                                                 <button
                                                     type="button"
                                                     onClick={UpdateOrder}
-                                                    className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-1 border border-blue-500 hover:border-transparent inline-flex justify-center w-full rounded-md border"
+                                                    className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-1 border border-blue-500 hover:border-transparent inline-flex justify-center w-full rounded-md"
                                                 >
                                                     Update
                                                 </button>
