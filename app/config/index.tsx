@@ -58,7 +58,7 @@ class CONFIG {
             com: {
                 listOrders: "com/orders/list",
                 createOrder: "com/orders/create",
-                orderUpdate: "com/orders/update",
+                orderUpdate: "com/orders",
                 orderTrack: "com/orders/get",
                 getOrdersStatusCounts: "com/orders/statusCounts"
             }

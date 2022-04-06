@@ -13,10 +13,11 @@ class PAYMENTS {
         });
     }
 
-    getComOrdersUpdate(){
+    getComOrdersUpdate(orderId:string, data: any){
         return axios({
-            method: HTTP_METHODS.GET,
-            url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.com.orderUpdate}`,
+            method: HTTP_METHODS.PUT,
+            url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.com.orderUpdate}/${orderId}`,
+            data
         });
     }
 
