@@ -39,8 +39,8 @@ class Conetnt {
     searchItemData(data: any){
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.SearchItem}?serviceId=${data.serviceId}&LocationId=${data.locationId}&itemDetailsName=${data.searchText}`,
-            data
+            url: `${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.SearchItem}?serviceId=${data.serviceId}&LocationId=${data.locationId}&itemDetailsName=${data.searchText}`
+            //data
         });
     }
 
