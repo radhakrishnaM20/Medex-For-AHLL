@@ -217,6 +217,7 @@ export default function PatientNewvisit({ color }: any) {
   };
   //================Search Location  Function Starts ===============//
   const searchLocation = async (e: any) => {
+    SetArea(e.target.value);
     e.preventDefault();
     setLocationData([]);
     if (e.target.value !== "" && e.target.value.length >= 1) {
@@ -231,7 +232,7 @@ export default function PatientNewvisit({ color }: any) {
   };
   const showLocationDetails = async (e: any) => {
     setLocationData([]);
-    SetCity(e.split("|")[2]);
+    SetCity(e.split("|")[1]);
     SetState(e.split("|")[3]);
     SetPincode(e.split("|")[4]);
     SetArea(e.split("|")[0]);
@@ -240,6 +241,7 @@ export default function PatientNewvisit({ color }: any) {
   //================Search Pincode Function Starts ===============//
   const searchpincode = async (e: any) => {
     //alert("ok");
+    SetPincode(e.target.value);
     e.preventDefault();
     setPincodeData([]);
     if (e.target.value !== "" && e.target.value.length >= 1) {
@@ -256,13 +258,8 @@ export default function PatientNewvisit({ color }: any) {
   const showPincodeDetails = async (e: any) => {
     //alert("Location Details : " + e);
     setPincodeData([]);
-    SetPincode("");
-    SetCity("");
-    SetState("");
-    SetArea("");
-
     SetPincode(e.split("|")[4]);
-    SetCity(e.split("|")[2]);
+    SetCity(e.split("|")[1]);
     SetState(e.split("|")[3]);
     SetArea(e.split("|")[0]);
   };
@@ -1125,7 +1122,7 @@ export default function PatientNewvisit({ color }: any) {
                             type="text"
                             id="area"
                             name="area"
-                            defaultValue={Area}
+                            value={Area ? Area : ""}
                             onChange={searchLocation}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             required
@@ -1186,15 +1183,13 @@ export default function PatientNewvisit({ color }: any) {
                             id="pincode"
                             autoComplete="pincode"
                             maxLength={6}
-                            defaultValue={Pincode}
+                            // defaultValue={Pincode}
                             onKeyPress={(event) => {
                               if (!/[0-9]/.test(event.key)) {
                                 event.preventDefault();
                               }
                             }}
-                            // {...register("pincode", {
-                            //   required: "Enter Pincode",
-                            // })}
+                            value={Pincode ? Pincode : ""}
                             onChange={searchpincode}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           />
