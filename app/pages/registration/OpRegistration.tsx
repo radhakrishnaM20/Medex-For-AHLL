@@ -76,7 +76,7 @@ export default function OpRegistration({ color }: any) {
     setIsSelected(true);
   };
 
-  //Code for uploading the captured webcam image file to blob server
+  //===Code for uploading the captured webcam image file to blob server===//
   const handlePicture = async () => {
     let base64 = await fetch(image);
     let blob = await base64.blob();
@@ -95,7 +95,7 @@ export default function OpRegistration({ color }: any) {
     setSrc(result.data.data.blobUrl);
     setPicture(false);
   };
-  //Code for uploading the selected attachment image file to blob server
+  //===Code for uploading the selected attachment image file to blob server===//
   const handleSubmission = async () => {
     const formData = new FormData();
     formData.append("file", selectedFile);
@@ -113,7 +113,7 @@ export default function OpRegistration({ color }: any) {
     setPicture(false);
   };
 
-  //calculating  Age Based on selected Date
+  //===calculating  Age Based on selected Date===//
   const calculateAge = async (dob: any) => {
     //alert(dob);
     SetDob(dob);
@@ -121,7 +121,7 @@ export default function OpRegistration({ color }: any) {
     const newStartDate = new Date(dob);
     const newEndDate = new Date(today);
     let result = moment(newEndDate).diff(newStartDate, "days");
-    //days calculation
+    //===days calculation==//
     if (result < 30) {
       SetAge(Math.floor(result));
       SetMonths("Day's");
@@ -135,20 +135,19 @@ export default function OpRegistration({ color }: any) {
       SetMonths("Years");
     }
   };
-  //Cancel Button Function
+  //===Cancel Button Function===//
   const cancelClick = async () => {
     router.push("/");
   };
-  //Convert Date into epoch
+  //===Convert Date into epoch===//
   const pdob = new Date(Dob).valueOf() / 1000;
-  // console.log("date1:"+Dob);
-  //console.log("Age:" + Age);
-  //Document Upload Handle Change Function
+
+  //====Document Upload Handle Change Function===//
   const handleChangeFiles = (event: any) => {
     setFileList(event.target.files);
     setIsSelected(true);
   };
-  // Search Location
+  //================Search Location Function Starts ===============//
   const searchLocation = async (e: any) => {
     e.preventDefault();
     setLocationData([]);
@@ -165,14 +164,19 @@ export default function OpRegistration({ color }: any) {
   const showLocationDetails = async (e: any) => {
     // alert("Location Details : " + e);
     setLocationData([]);
+    SetPincode("");
+    SetCity("");
+    SetState("");
+    SetArea("");
+
     SetPincode(e.split("|")[4]);
     SetCity(e.split("|")[2]);
     SetState(e.split("|")[3]);
     SetArea(e.split("|")[0]);
   };
-  //End Locatoin Search
+  //================Search Location Function End ===============//
 
-  // Search Pincode
+  //================Search Pincode Function Starts ===============//
   const searchpincode = async (e: any) => {
     //alert("ok");
     e.preventDefault();
@@ -191,14 +195,19 @@ export default function OpRegistration({ color }: any) {
   const showPincodeDetails = async (e: any) => {
     //alert("Location Details : " + e);
     setPincodeData([]);
+    SetPincode("");
+    SetCity("");
+    SetState("");
+    SetArea("");
 
     SetPincode(e.split("|")[4]);
     SetCity(e.split("|")[2]);
     SetState(e.split("|")[3]);
     SetArea(e.split("|")[0]);
   };
+  //================Search Pincode Function End ===============//
 
-  //saveRegistration Function
+  //================Save Registration Function Starts ===============//
   const saveRegistration = async () => {
     let object = {
       appUserInfo: {
@@ -258,8 +267,8 @@ export default function OpRegistration({ color }: any) {
         capturePicture: patientphotosrc,
       },
     };
-    //console.log(JSON.stringify(object));
-    // upload multiple Documents
+
+    //======== upload multiple Documents Starts======//
     for (let i = 0; i < fileList.length; i++) {
       var formData = new FormData();
       formData.append("file", fileList[i]);
@@ -275,11 +284,12 @@ export default function OpRegistration({ color }: any) {
       setSrcDoc(result1.data.data.blobUrl);
       // alert(result1.data.data.blobUrl + i);
     }
-    // upload multiple  Documents End
+    //======= upload multiple  Documents End=======//
+    //=======Calling Patient Registration  API=======//
     const res = await iamService.addUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
-    // console.log("New Registration Details : "+result);
-    //now performing the collection of OP Registration Fee
+
+    //====now performing the collection of OP Registration Fee===//
     let billingObject = {
       // patientId: result.user.appUserId,
       itemList: [
@@ -320,7 +330,7 @@ export default function OpRegistration({ color }: any) {
       status: "Open",
     };
 
-    //calling registration fee collection method
+    //=====calling registration fee collection method====//
     const billingres = await OPOrdersInfo.OPRegistrationFee(billingObject);
     //alert("AHLL Order Id : " + billingres.data.ahllOrderId);
     const searchResult = await iamService.searchUserByPhoneNumber(Mnumber);
@@ -337,7 +347,7 @@ export default function OpRegistration({ color }: any) {
     //now redirecting the new order(visit) page
     router.push("/registration/PatientNewvisit");
   };
-  // Save Registartion Function End
+  //================Save Registartion Function End ===============//
   return (
     <>
       <form onSubmit={handleSubmit(saveRegistration)}>
