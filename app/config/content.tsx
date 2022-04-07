@@ -21,7 +21,9 @@ class CONFIG {
               ahllItems: {
                  createItem: "Item/ahll/createItem",
                  getItem: "Item/ahll/getItem",
-                 SearchItem: "Item/ahll/itemSearch"
+                 SearchItem: "Item/ahll/itemSearch",
+                 itemsByFacility: "ahll/itemsByFacility"
+                 
               },              
             }
         }

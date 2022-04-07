@@ -40,10 +40,10 @@ export default function OpRegistration({ color }: any) {
   // Additional Patient Information
   const [Address, SetAddress] = useState("");
   const [Area, SetArea] = useState("");
-  const [City, SetCity] = useState("");
+  const [city, SetCity] = useState("");
   const [State, SetState] = useState("");
   const [Country, SetCountry] = useState("India");
-  const [Pincode, SetPincode] = useState("");
+  const [pincode, SetPincode] = useState("");
   const [Bloodgroup, SetBloodgroup] = useState("");
   const [Mstatus, SetMstatus] = useState("");
   const [Religion, SetReligion] = useState("");
@@ -55,12 +55,14 @@ export default function OpRegistration({ color }: any) {
   const [attchDoc, setSrcDoc] = useState("");
   const [isFilePicked, setIsSelected] = useState<any>("false");
   let orderdate = Math.round(new Date().getTime() / 1000).toString();
-
+  const [inputValue1, setInputValue1] = React.useState<any>("");
   //picture popup
   const [openTab, setOpenTab] = React.useState(1);
   const webcamRef = React.useRef<any>(null);
   const [picture, setPicture] = useState(false);
   const [image, setImage] = useState<any>(undefined);
+  const [LocationData, setLocationData] = useState([]);
+  const [PincodeData, setPincodeData] = useState([]);
   //  camera code
   const capture = React.useCallback(() => {
     const imageSrc = webcamRef.current.getScreenshot();
@@ -146,134 +148,56 @@ export default function OpRegistration({ color }: any) {
     setFileList(event.target.files);
     setIsSelected(true);
   };
+  // Search Location
+  const searchLocation = async (e: any) => {
+    e.preventDefault();
+    setLocationData([]);
+    if (e.target.value !== "" && e.target.value.length >= 1) {
+      const searchResult = await searchloc.searchlocName(e.target.value);
 
-  //Location Search
-  const SuggestionsList = (props: {
-    suggestions: any;
-    inputValue: any;
-    onSelectSuggestion: any;
-    displaySuggestions: any;
-    selectedSuggestion: any;
-  }) => {
-    const {
-      suggestions,
-      inputValue,
-      onSelectSuggestion,
-      displaySuggestions,
-      selectedSuggestion,
-    } = props;
-
-    if (inputValue && displaySuggestions) {
-      if (suggestions.length > 0) {
-        return (
-          <ul className="suggestions-list shadow">
-            {suggestions.map((suggestion: any, index: any) => {
-              const isSelected = selectedSuggestion === index;
-              const classname = `suggestion ${isSelected ? "selected" : ""}`;
-              return (
-                <li
-                  key={index}
-                  className={classname}
-                  onClick={() => onSelectSuggestion(index)}
-                >
-                  {suggestion}
-                </li>
-              );
-            })}
-          </ul>
-        );
-      } else {
-        return <div>No suggestions available...</div>;
+      const result = JSON.parse(JSON.stringify(searchResult));
+      if (result.data.postal_locations.length > 0) {
+        setLocationData([]);
+        setLocationData(result.data.postal_locations);
       }
     }
-    return <></>;
   };
-
-  const Autocomplete = () => {
-    const [inputValue, setInputValue] = React.useState<any>("");
-    const [filteredSuggestions, setFilteredSuggestions] = React.useState<any>(
-      []
-    );
-    const [selectedSuggestion, setSelectedSuggestion] = React.useState<any>(0);
-    const [selectedCategory, setSelectedCategory] = React.useState<any>(0);
-    const [displaySuggestions, setDisplaySuggestions] =
-      React.useState<any>(false);
-    const [testname, Setradtestname] = useState("[]");
-    const [locdata, setlocdata] = useState([]);
-
-    const locationnames: any[] = [];
-
-    //Location Search function
-
-    const SearchByLocation = async (loc: any, id: any) => {
-      const value = loc;
-      setInputValue(value);
-      //alert(id);
-      const locresult = await searchloc.searchlocName(loc);
-      setlocdata(locresult.data.postal_locations);
-      locdata.map((item: any, idx: any) =>
-        locationnames.push(
-          item.localityName +
-            "," +
-            item.subDistrict +
-            "," +
-            item.district +
-            "," +
-            item.state +
-            "," +
-            item.pincode
-        )
-      );
-      // alert("path:" + pathtestnames);
-      const filteredSuggestions = locationnames.filter((suggestion) =>
-        suggestion.toLowerCase().includes(value.toLowerCase())
-      );
-
-      setFilteredSuggestions(filteredSuggestions);
-      setDisplaySuggestions(true);
-      //alert(filteredSuggestions);
-    };
-    const onSelectSuggestion = (index: string | number) => {
-      setSelectedSuggestion(index);
-      SetArea(filteredSuggestions[index].split(",")[0]);
-      SetCity(
-        filteredSuggestions[index].split(",")[1] +
-          ", " +
-          filteredSuggestions[index].split(",")[2]
-      );
-      SetState(filteredSuggestions[index].split(",")[3]);
-      SetPincode(filteredSuggestions[index].split(",")[4]);
-      setInputValue(filteredSuggestions[index]);
-      setFilteredSuggestions([]);
-      setDisplaySuggestions(false);
-    };
-
-    return (
-      <>
-        <input
-          className="user-input mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-          type="text"
-          {...register("area", {
-            required: "Enter Area",
-          })}
-          onChange={(e) => SearchByLocation(e.target.value, 1)}
-          defaultValue={inputValue.split(",")[0] || Area}
-        />
-        <div className="invalid-feedback text-red-500">
-          {errors.area?.message}
-        </div>
-        <SuggestionsList
-          inputValue={inputValue}
-          selectedSuggestion={selectedSuggestion}
-          onSelectSuggestion={onSelectSuggestion}
-          displaySuggestions={displaySuggestions}
-          suggestions={filteredSuggestions}
-        />
-      </>
-    );
+  const showLocationDetails = async (e: any) => {
+    // alert("Location Details : " + e);
+    setLocationData([]);
+    SetPincode(e.split("|")[4]);
+    SetCity(e.split("|")[2]);
+    SetState(e.split("|")[3]);
+    SetArea(e.split("|")[0]);
   };
   //End Locatoin Search
-  console.log("mnths:" + Months);
+
+  // Search Pincode
+  const searchpincode = async (e: any) => {
+    //alert("ok");
+    e.preventDefault();
+    setPincodeData([]);
+    if (e.target.value !== "" && e.target.value.length >= 1) {
+      const searchpResult = await searchloc.searchlocName(e.target.value);
+
+      const presult = JSON.parse(JSON.stringify(searchpResult));
+
+      if (presult.data.postal_locations.length > 0) {
+        setPincodeData([]);
+        setPincodeData(presult.data.postal_locations);
+      }
+    }
+  };
+  const showPincodeDetails = async (e: any) => {
+    //alert("Location Details : " + e);
+    setPincodeData([]);
+
+    SetPincode(e.split("|")[4]);
+    SetCity(e.split("|")[2]);
+    SetState(e.split("|")[3]);
+    SetArea(e.split("|")[0]);
+  };
+
   //saveRegistration Function
   const saveRegistration = async () => {
     let object = {
@@ -286,8 +210,8 @@ export default function OpRegistration({ color }: any) {
         mobileNumber: Mnumber,
         alternativeMobileNumber: Altnumber,
         age: Age + " " + Months,
-        zipcode: Pincode,
-        city: City,
+        zipcode: pincode,
+        city: city,
         title: PTitle,
         dobInEpoch: pdob,
         gender: Gender,
@@ -311,7 +235,7 @@ export default function OpRegistration({ color }: any) {
           address: Address,
           address1: Area,
           state: State,
-          pincode: Pincode,
+          pincode: pincode,
           nationality: "N/A",
           country: Country,
         },
@@ -319,7 +243,7 @@ export default function OpRegistration({ color }: any) {
           address: Address,
           address1: Area,
           state: State,
-          pincode: Pincode,
+          pincode: pincode,
           nationality: "N/A",
           country: Country,
         },
@@ -353,8 +277,8 @@ export default function OpRegistration({ color }: any) {
     }
     // upload multiple  Documents End
     const res = await iamService.addUser(object);
-    //console.log(object);
     const result = JSON.parse(JSON.stringify(res.data));
+    // console.log("New Registration Details : "+result);
     //now performing the collection of OP Registration Fee
     let billingObject = {
       // patientId: result.user.appUserId,
@@ -401,12 +325,15 @@ export default function OpRegistration({ color }: any) {
     //alert("AHLL Order Id : " + billingres.data.ahllOrderId);
     const searchResult = await iamService.searchUserByPhoneNumber(Mnumber);
     const pregdetails = JSON.parse(JSON.stringify(searchResult.data.users));
-
+    //alert("No of Users : "+pregdetails.length);
     localStorage.setItem(
       "pdetails",
-      JSON.stringify(pregdetails[0].appUserInfo)
+      JSON.stringify(pregdetails[pregdetails.length - 1].appUserInfo)
     );
-    localStorage.setItem("appuserid", pregdetails[0].appUserId);
+    localStorage.setItem(
+      "appuserid",
+      pregdetails[pregdetails.length - 1].appUserId
+    );
     //now redirecting the new order(visit) page
     router.push("/registration/PatientNewvisit");
   };
@@ -427,6 +354,10 @@ export default function OpRegistration({ color }: any) {
                       className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 m-auto"
                       src={patientphotosrc}
                       alt=""
+                      onError={(e: any) => {
+                        e.target.onerror = null;
+                        e.target.src = "../images/df.png";
+                      }}
                     />
                     <button
                       type="button"
@@ -486,10 +417,10 @@ export default function OpRegistration({ color }: any) {
                           autoComplete="address-level1"
                           {...register("firstname", {
                             required: "Enter Fristname",
-                            pattern: {
-                              value: /^[A-Za-z]+$/i,
-                              message: "Enter  Valid Name",
-                            },
+                            // pattern: {
+                            //   value: /^[A-Za-z]+$/i,
+                            //   message: "Enter  Valid Name",
+                            // },
                           })}
                           onChange={(e) => SetFname(e.target.value)}
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
@@ -660,6 +591,8 @@ export default function OpRegistration({ color }: any) {
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                             errors.mobilenumber ? "is-invalid" : ""
                           }`}
+                          defaultValue={router.query.mobileno}
+
                         />
                         <div className="invalid-feedback text-red-500">
                           {errors.mobilenumber?.message}
@@ -683,6 +616,7 @@ export default function OpRegistration({ color }: any) {
                               event.preventDefault();
                             }
                           }}
+                          maxLength={10}
                           onChange={(e) => SetAltnumber(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           //required
@@ -764,6 +698,7 @@ export default function OpRegistration({ color }: any) {
                               event.preventDefault();
                             }
                           }}
+                          maxLength={10}
                           onChange={(e) => SetKinpno(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           // required
@@ -798,16 +733,67 @@ export default function OpRegistration({ color }: any) {
                       </div>
                     </div>
                     <div className="grid grid-cols-12 gap-6 mb-3">
-                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6 relative">
                         <label
                           htmlFor="Area"
                           className="block text-sm font-medium text-gray-700"
                         >
                           Area
                         </label>
-                        <Autocomplete />
+                        <input
+                          type="text"
+                          id="area"
+                          name="area"
+                          autoComplete="Area"
+                          defaultValue={Area}
+                          onChange={searchLocation}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                        />
+
+                        {
+                          <>
+                            <ul
+                              role="list"
+                              className="suggestions-list  absolute top-30"
+                            >
+                              {LocationData?.map((item: any, index) => {
+                                return (
+                                  <>
+                                    <li
+                                      key={item.index}
+                                      onClick={(e) =>
+                                        showLocationDetails(
+                                          item?.localityName +
+                                            "|" +
+                                            item?.subDistrict +
+                                            "|" +
+                                            item?.district +
+                                            "|" +
+                                            item?.state +
+                                            "|" +
+                                            item?.pincode
+                                        )
+                                      }
+                                    >
+                                      {item?.localityName +
+                                        "," +
+                                        item?.subDistrict +
+                                        "," +
+                                        item?.district +
+                                        "," +
+                                        item?.state +
+                                        "," +
+                                        item?.pincode}
+                                    </li>
+                                  </>
+                                );
+                              })}
+                            </ul>
+                          </>
+                        }
                       </div>
-                      <div className="col-span-6 sm:col-span-3 lg:col-span-4 relative">
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6 relative">
                         <label
                           htmlFor="Pincode"
                           className="block text-sm font-medium text-gray-700"
@@ -815,28 +801,65 @@ export default function OpRegistration({ color }: any) {
                           Pincode
                         </label>
                         <input
+                          //defaultValue={pincode}
                           type="text"
                           id="pincode"
-                          autoComplete="Pincode"
+                          autoComplete="pincode"
                           maxLength={6}
+                          defaultValue={pincode}
                           onKeyPress={(event) => {
                             if (!/[0-9]/.test(event.key)) {
                               event.preventDefault();
                             }
                           }}
-                          value={Pincode}
-                          {...register("pincode", {
-                            required: "Enter Pincode",
-                          })}
-                          // onChange={(e) => SearchLocation(e.target.value)}
-                          onChange={(e) => SetPincode(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                            errors.pincode ? "is-invalid" : ""
-                          }`}
+                          // {...register("pincode", {
+                          //   required: "Enter Pincode",
+                          // })}
+                          onChange={searchpincode}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         />
-                        <div className="invalid-feedback text-red-500">
-                          {errors.pincode?.message}
-                        </div>
+
+                        {
+                          <>
+                            <ul
+                              role="list"
+                              className="suggestions-list  absolute top-30"
+                            >
+                              {PincodeData?.map((pitem: any, index) => {
+                                return (
+                                  <>
+                                    <li
+                                      key={pitem.index}
+                                      onClick={(e) =>
+                                        showPincodeDetails(
+                                          pitem?.localityName +
+                                            "|" +
+                                            pitem?.subDistrict +
+                                            "|" +
+                                            pitem?.district +
+                                            "|" +
+                                            pitem?.state +
+                                            "|" +
+                                            pitem?.pincode
+                                        )
+                                      }
+                                    >
+                                      {pitem?.localityName +
+                                        "," +
+                                        pitem?.subDistrict +
+                                        "," +
+                                        pitem?.district +
+                                        "," +
+                                        pitem?.state +
+                                        "," +
+                                        pitem?.pincode}
+                                    </li>
+                                  </>
+                                );
+                              })}
+                            </ul>
+                          </>
+                        }
                       </div>
                     </div>
                     {
@@ -853,11 +876,11 @@ export default function OpRegistration({ color }: any) {
                           <input
                             type="text"
                             id="city"
-                            autoComplete="City"
-                            {...register("city", {
-                              required: "Select City",
-                            })}
-                            value={City}
+                            autoComplete="city"
+                            // {...register("city", {
+                            //   required: "Select City",
+                            // })}
+                            value={city}
                             onChange={(e) => SetCity(e.target.value)}
                             className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                               errors.city ? "is-invalid" : ""
@@ -878,10 +901,10 @@ export default function OpRegistration({ color }: any) {
                           <input
                             type="text"
                             id="state"
-                            autoComplete="State"
-                            {...register("state", {
-                              required: "Select State",
-                            })}
+                            // autoComplete="State"
+                            // {...register("state", {
+                            //   required: "Select State",
+                            // })}
                             value={State}
                             onChange={(e) => SetState(e.target.value)}
                             className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
@@ -1293,7 +1316,4 @@ export default function OpRegistration({ color }: any) {
       </Transition.Root>
     </>
   );
-}
-function setOpenTab(arg0: number) {
-  throw new Error("Function not implemented.");
 }

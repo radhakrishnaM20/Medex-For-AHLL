@@ -35,29 +35,32 @@ class AHLLBilling {
   }
 
   updateOrdersData(data: any) {
+    console.log(`API Post:${JSON.stringify(data)}`);
     return axios({
       method: HTTP_METHODS.POST,
       url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.createOrder}`,
       data,
     });
   }
-  getOrdersByOrderId(orderId: string) {
+  getOrdersByOrderId(paymentId: string, facilityId: string) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrderByorderId}?orderId=${orderId}`,
+
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrder}?facilityId=${facilityId}&paymentv2Id=${paymentId}`,
+      // url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrderByorderId}?orderId=${orderId}`,
     });
   }
-  getOrderByStatus(orderStatus: string) {
+  getOrderByStatus(orderStatus: string, facilityId: string) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrderByStatus}?status=${orderStatus}`,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrderByStatus}?status=${orderStatus}&facilityId=${facilityId}`,
     });
   }
-  getPDetailsByVisit(visitId:any){
+  getPDetailsByVisit(visitId: any, facilityID: any) {
     return axios({
-      method:HTTP_METHODS.GET,
-      url:`${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getPDetailsByVisitId}?visitId=${visitId}`
-    })
+      method: HTTP_METHODS.GET,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getPDetailsByVisitId}?visitId=${visitId}&facilityId=${facilityID}`,
+    });
   }
 }
 
