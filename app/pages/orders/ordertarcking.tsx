@@ -3,18 +3,10 @@ import moment from 'moment';
 import { useEffect, useState } from 'react';
 import paymentsService from '../../services/payments.service';
 import { useRouter } from 'next/router'
-
+import { Status } from './model';
 
 function classNames(...classes: any) {
     return classes.filter(Boolean).join(' ')
-}
-
-class Status {
-    static DEFAULT = "default";
-    static CREATED = "created";
-    static CONFIRMED = "confirmed";
-    static IN_PROGRESS = "inProgress";
-    static FULFILLED = "fulfilled";
 }
 
 const Track = () => {
@@ -30,7 +22,7 @@ const Track = () => {
     
     const trackOrder = () => {
         paymentsService.getComOrderTrack(orderId).then((response: any) => {
-            const data = response?.data?.data?.statusLog ?? [];
+            const data = response?.data?.order?.statusLog ?? [];
             setStatusLog(data)
             console.log("StatusLog", data)
         })

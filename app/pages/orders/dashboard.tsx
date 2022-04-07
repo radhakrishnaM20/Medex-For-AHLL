@@ -15,7 +15,7 @@ import "/node_modules/@syncfusion/ej2-popups/styles/material.css";
 import "/node_modules/@syncfusion/ej2-react-calendars/styles/material.css";
 import paymentsService from '../../services/payments.service';
 import { toast } from 'react-toastify';
-
+import { Status } from './model';
 
 function classNames(...classes: any) {
     return classes.filter(Boolean).join(' ')
@@ -29,13 +29,6 @@ class Constants {
     static ITEMS_PER_PAGE = 10;
 }
 
-class Status {
-    static DEFAULT = "default";
-    static CREATED = "created";
-    static CONFIRMED = "confirmed";
-    static IN_PROGRESS = "inProgress";
-    static FULFILLED = "fulfilled";
-}
 
 const Mainbody = () => {
     const [open, setOpen] = useState<boolean>(false)
@@ -132,10 +125,15 @@ const Mainbody = () => {
         const body = {
             status: selectedValue
         }
-        paymentsService.getComOrdersUpdate(dailogData?.medexOrderId, body).then((response: any) => {
-            console.log('next response', response)
-        }
-        )
+        paymentsService.getComOrdersUpdate(dailogData?.medexOrderId, body)
+            .then((response: any) => {
+                console.log('next response', response)
+                toast.success(response?.data?.message);
+            }).catch(err => {
+                const message = `Error Updating order status`;
+                console.log(message, err);
+                toast.error(message);
+            })
         setOpen(false)
     }
 
@@ -221,11 +219,11 @@ const Mainbody = () => {
                         <select
                             onChange={addStatusFilter}
                             className="form-select appearance-none block w-full px-3  font-sarif py-1.5 text-base font-normal text-gray-700 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none" aria-label="Default select example">
-                            <option value="default">Choose Status</option>
-                            <option value="created">Created</option>
-                            <option value="confirmed">Confirmed</option>
-                            <option value="inProgress">In Progress</option>
-                            <option value="fulfilled">Fulfilled</option>
+                            <option value={Status.DEFAULT}>Choose Status</option>
+                            <option value={Status.CREATED}>Created</option>
+                            <option value={Status.CONFIRMED}>Confirmed</option>
+                            <option value={Status.IN_PROGRESS}>In Progress</option>
+                            <option value={Status.FULFILLED}>Fulfilled</option>
                         </select>
                     </div>
                 </div>
@@ -505,10 +503,10 @@ const Mainbody = () => {
                                                     className="form-select appearance-none block w-full px-3 py-1.5 text-base font-normal text-gray-700 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
                                                     aria-label="Default select example">
                                                     <option selected>choose Status</option>
-                                                    <option value="CREATED">Created</option>
-                                                    <option value="PLACED">Confirmed</option>
-                                                    <option value="PACKED">In Progress</option>
-                                                    <option value="SHIPPED">Fulfilled</option>
+                                                    <option value={Status.CREATED}>Created</option>
+                                                    <option value={Status.CONFIRMED}>Confirmed</option>
+                                                    <option value={Status.IN_PROGRESS}>In Progress</option>
+                                                    <option value={Status.FULFILLED}>Fulfilled</option>
                                                 </select>
                                                 <button
                                                     type="button"
