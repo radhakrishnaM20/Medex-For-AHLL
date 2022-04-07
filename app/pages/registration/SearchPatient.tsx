@@ -17,26 +17,23 @@ export default function SearchPatient() {
   const [APIData, setAPIData] = useState(data);
   const [filteredResults, setFilteredResults] = useState([]);
   const [dataFound, setdataFound] = useState("");
+  const [SearchMno, setSearchMno] = useState("");
   const loggedInUser: any =useAppSelector(state => state.loggedInUserInfo);
   console.log("loggedInUser : "+loggedInUser?.decodedTokenInfo?.facility.facilityId);
-  const searchItems = async (e: any) => {
-    
+  const searchItems = async (e: any) => {    
     e.preventDefault();
     setdataFound("Yes");
     if (e.target.value !== "" && e.target.value.length >= 10) {
      // alert("hi");
       // const searchResult = await iamService.searchUserByPhoneNumber("7337349648");
-      const searchResult = await iamService.searchUserByPhoneNumber(
-        e.target.value
-      );
-
+      const searchResult = await iamService.searchUserByPhoneNumber(e.target.value);
+      setSearchMno(e.target.value);
       const result = JSON.parse(JSON.stringify(searchResult.data.users));
       console.log("result :"+result);
-
       setFilteredResults(result);
+      let searchno = e.target.value;
       if (result.length == 1) setdataFound("Yes");
-      if (result.length == 0) setdataFound("No");
-        
+      if (result.length == 0) setdataFound("No");        
     } else {
       setFilteredResults([]);
      // setdataFound("No");
@@ -55,8 +52,8 @@ export default function SearchPatient() {
     Router.push("/registration/PatientNewvisit");
   };
 
-  const addnewpatient = async () => {
-    Router.push("/registration/OpRegistration");
+  const addnewpatient = async (e:any) => {
+    Router.push("/registration/OpRegistration?mobileno=" + SearchMno);
   };
   return (
     <>
