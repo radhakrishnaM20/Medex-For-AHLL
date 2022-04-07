@@ -2,18 +2,20 @@ import React from "react";
 import Link from "next/link";
 import Router from "next/router";
 import { useState, useEffect } from "react";
-import conetnt from '../../services/content.service'
+import Pagination from "./Pagination";
+import conetnt from "../../services/content.service";
 
 function ItemListMaster() {
   const [disablePost, setDisablePost] = useState(false);
   const [itemData, setItemData] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [postPerPage, setPostPerPage] = useState(10);
   const [filter, setFilter] = useState("");
   const getData = async () => {
     try {
-      const GettingAxios = await conetnt.getItemsData()
-      console.log(GettingAxios.data.ahllItems ,"Item Master Data");
+      const GettingAxios = await conetnt.getItemsData();
+      console.log(GettingAxios.data.ahllItems, "Item Master Data");
       setItemData(GettingAxios.data.ahllItems);
-        
     } catch (error: any) {
       console.log(error.message);
     }
@@ -25,6 +27,14 @@ function ItemListMaster() {
   const router = () => {
     setDisablePost(true);
   };
+  const paginationOrder = (e: any) => {
+    let val = e.target.value;
+    setPostPerPage(val);
+  };
+  let indexOfLastPost = currentPage * postPerPage;
+  let indexOfFirstPost = indexOfLastPost - postPerPage;
+  let currentPost = itemData.slice(indexOfFirstPost, indexOfLastPost);
+  const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
   return (
     <div>
       <div className="flex flex-col min-w-full mt-4">
@@ -72,7 +82,6 @@ function ItemListMaster() {
                     >
                       Price
                     </th>
-                    
 
                     <th
                       colSpan={2}
@@ -88,67 +97,90 @@ function ItemListMaster() {
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {itemData.map((item: any, idx: any) => (
-                    <tr key={idx}>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {idx + 1}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.serviceType?.serviceTypeName}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.itemDetails?.itemDetailsName}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.itemCode}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.location?.locationName}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item.price}
-                      </td>
-                      
-                      <td
-                        className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
-                        onClick={() => {
-                          console.log("Data Query",item?.itemCode);
-                          Router.push({
-                            pathname: "/edititems",
-                            query: { ItemId: item?.itemId },
-                          });
-                        }}
-                      >
-                        <a
-                          href="#"
-                          className="text-indigo-600 hover:text-indigo-900"
-                        >
-                          Edit
-                        </a>
-                      </td>
-                      <td
-                        className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
-                        onClick={() => {
-                          Router.push({
-                            pathname: "/viewItem",
-                            query: { ItemId:item?.itemId },
-                          });
-                        }}
-                      >
-                        <a
-                          className="text-indigo-600 hover:text-indigo-900"
-                          href="#"
-                        >
-                          View
-                        </a>
-                      </td>
-                    </tr>
-                  ))}
+                  {currentPost
+                    ? currentPost.map((item: any, idx: any) => (
+                        <tr key={idx}>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {(currentPage - 1) * postPerPage + (idx + 1)}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {item?.serviceType?.serviceTypeName}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {item?.itemDetails?.itemDetailsName}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {item?.itemCode}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {item?.location?.locationName}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {item.price}
+                          </td>
+
+                          <td
+                            className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
+                            onClick={() => {
+                              console.log("Data Query", item?.itemCode);
+                              Router.push({
+                                pathname: "/edititems",
+                                query: { ItemId: item?.itemId },
+                              });
+                            }}
+                          >
+                            <a
+                              href="#"
+                              className="text-indigo-600 hover:text-indigo-900"
+                            >
+                              Edit
+                            </a>
+                          </td>
+                          <td
+                            className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
+                            onClick={() => {
+                              Router.push({
+                                pathname: "/viewItem",
+                                query: { ItemId: item?.itemId },
+                              });
+                            }}
+                          >
+                            <a
+                              className="text-indigo-600 hover:text-indigo-900"
+                              href="#"
+                            >
+                              View
+                            </a>
+                          </td>
+                        </tr>
+                      ))
+                    : ""}
                 </tbody>
               </table>
             </div>
           </div>
         </div>
+      </div>
+      <div className="flex justify-center ">
+        <Pagination
+          postPerPage={postPerPage}
+          totalPosts={itemData.length}
+          paginate={paginate}
+        />
+        {itemData.length >= 15 ? (
+          <select
+            onChange={(e) => {
+              paginationOrder(e);
+            }}
+            className="mt-2 block z-10 dropdown-toggle cursor-pointer bg-indigo-50 ml-8 justify-end  m-2  relative  items-center px-4  border text-sm font-medium pl-3 pr-10 py-2  bor  der-gray-300 focus:outline-none  sm:text-sm rounded-md"
+          >
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+          </select>
+        ) : (
+          ""
+        )}
       </div>
     </div>
   );

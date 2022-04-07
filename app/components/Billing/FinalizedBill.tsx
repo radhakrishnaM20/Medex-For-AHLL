@@ -1,42 +1,49 @@
 import React from "react";
-import axios from "axios";
-import Link from "next/link";
-// import { env } from "process";
 import Router from "next/router";
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Pagination from "./Pagination";
-import { number } from "yup";
 import AHLLBilling from "../../services/ahllbilling.service";
+import { useAppSelector } from "../../redux/hooks";
 
 function FinalizedBill() {
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState(10);
   const [gettingData, setGettingData] = useState<any>([]);
+  const [facilityID, setFacilityID] = useState("");
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+
   const getData = async () => {
+    setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     try {
       setLoading(true);
-      const GettingAxios = await AHLLBilling.getOrderByStatus("finalized").then(
-        (response) => {
-          const responseData = JSON.parse(JSON.stringify(response.data));
-          // console.log(responseData, "res data in finalized");
-          console.log(responseData.ahllOrder, "data in finalized");
-          // const ahllOrdersData = responseData.data.ahllOrder;
-          setGettingData(responseData.ahllOrder);
-        }
-      );
+
+      const GettingAxios = await AHLLBilling.getOrderByStatus(
+        "finalized",
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      ).then((response) => {
+        const responseData = JSON.parse(JSON.stringify(response.data));
+        setGettingData(responseData.ahllPaymentsV2);
+      });
+
       setLoading(false);
     } catch (error: any) {
-      setLoading(false);
       console.log(error.message);
     }
   };
+
   const paginationOrder = (e: any) => {
     let val = e.target.value;
     setPostPerPage(val);
   };
+
+  // let orderDateFromApi = null;
+  console.log(gettingData, "gettingData");
+  console.log(facilityID, "facility id in open");
+
   const mapOrderDate = (orderDate: any) => {
-    console.log(`orderDate:${orderDate}`);
     let ts: any = orderDate;
 
     let ts_ms = ts * 1000;
@@ -55,10 +62,9 @@ function FinalizedBill() {
   useEffect(() => {
     getData();
   }, [setGettingData]);
-
-  const indexOfLastPost = currentPage * postPerPage;
-  const indexOfFirstPost = indexOfLastPost - postPerPage;
-  const currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
+  let indexOfLastPost = currentPage * postPerPage;
+  let indexOfFirstPost = indexOfLastPost - postPerPage;
+  let currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
   return (
     <>
@@ -129,10 +135,10 @@ function FinalizedBill() {
                             {(currentPage - 1) * postPerPage + (idx + 1)}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderId}
+                            {contest?.paymentv2Id}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {mapOrderDate(contest?.orderDate)}
+                            {mapOrderDate(contest?.paymentsv2Date)}
                           </td>
 
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
@@ -142,14 +148,14 @@ function FinalizedBill() {
                             {contest?.patientDetails[0]?.mobileNo}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderTotalPrice}
+                            {contest?.paymentsv2TotalPrice}
                           </td>
 
                           <td
                             onClick={() => {
                               Router.push({
                                 pathname: "/billing/AllComponentViewPage",
-                                query: { orderId: contest?.orderId },
+                                query: { orderId: contest?.paymentsv2Id },
                               });
                             }}
                             className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
@@ -166,7 +172,7 @@ function FinalizedBill() {
                             onClick={() => {
                               Router.push({
                                 pathname: "/billing/viewBills",
-                                query: { orderId: contest?.orderId },
+                                query: { orderId: contest?.paymentsv2Id },
                               });
                             }}
                           >
@@ -212,3 +218,4 @@ function FinalizedBill() {
 }
 
 export default FinalizedBill;
+// finalized

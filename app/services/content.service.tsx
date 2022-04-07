@@ -39,8 +39,8 @@ class Conetnt {
     searchItemData(data: any){
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.SearchItem}?serviceId=${data.serviceId}&LocationId=${data.locationId}&itemDetailsName=${data.searchText}`,
-            data
+            url: `${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.SearchItem}?serviceId=${data.serviceId}&LocationId=${data.locationId}&itemDetailsName=${data.searchText}`
+            //data
         });
     }
 
@@ -57,6 +57,21 @@ class Conetnt {
             url: `${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.itemsByFacility}?LocationId=${facilityId}`            
         });
     }
+    getDoctors(){
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.itemMasterConfig.url}/${this.serviceTypeConfig.path.ahllItems.getDoctors}`            
+        });
+    }
+
+    getDiagnostics(){
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.itemMasterConfig.url}/${this.serviceTypeConfig.path.ahllItems.getDiagnostics}`            
+        });
+    }
+
+    
 }
 
 

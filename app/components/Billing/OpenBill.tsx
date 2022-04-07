@@ -6,26 +6,32 @@ import Router from "next/router";
 import { useEffect, useState } from "react";
 import Pagination from "./Pagination";
 import AHLLBilling from "../../services/ahllbilling.service";
-
+import { useAppSelector } from "../../redux/hooks";
 function OpenBill() {
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState(10);
   const [gettingData, setGettingData] = useState<any>([]);
+  const [facilityID, setFacilityID] = useState("");
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
 
   const getData = async () => {
+    setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     try {
       setLoading(true);
 
-      const GettingAxios = await AHLLBilling.getOrderByStatus("open").then(
-        (response) => {
-          const responseData = JSON.parse(JSON.stringify(response.data));
-          console.log(responseData, "Response Data in OpenBill");
-          console.log(responseData.ahllOrder, "Ahllorder data in OpenBill");
-          // const ahllOrdersData = responseData.data.ahllOrder;
-          setGettingData(responseData.ahllOrder);
-        }
-      );
+      const GettingAxios = await AHLLBilling.getOrderByStatus(
+        "open",
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      ).then((response) => {
+        const responseData = JSON.parse(JSON.stringify(response.data));
+        // console.log(responseData, "Response Data in OpenBill");
+        // console.log(responseData.ahllOrder, "Ahllorder data in OpenBill");
+        // const ahllOrdersData = responseData.data.ahllOrder;
+        setGettingData(responseData.ahllPaymentsV2);
+      });
 
       setLoading(false);
     } catch (error: any) {
@@ -38,13 +44,7 @@ function OpenBill() {
     setPostPerPage(val);
   };
 
-
-
-  // let orderDateFromApi = null;
-  // console.log(gettingData, "gettingData");
-
   const mapOrderDate = (orderDate: any) => {
-    // console.log(`orderDate:${orderDate}`);
     let ts: any = orderDate;
 
     let ts_ms = ts * 1000;
@@ -62,15 +62,12 @@ function OpenBill() {
   };
   useEffect(() => {
     getData();
-    
   }, [setGettingData]);
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;
   let currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
-  // console.log(currentPost, "currentpost");
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
 
- 
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
@@ -152,10 +149,10 @@ function OpenBill() {
                             {(currentPage - 1) * postPerPage + (idx + 1)}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderId}
+                            {contest?.paymentsv2Id}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {mapOrderDate(contest?.orderDate)}
+                            {mapOrderDate(contest?.paymentsv2Date)}
                           </td>
 
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
@@ -165,7 +162,7 @@ function OpenBill() {
                             {contest?.patientDetails[0]?.mobileNo}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
-                            {contest?.orderTotalPrice}
+                            {contest?.paymentsv2TotalPrice}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-medium text-gray-900">
                             {contest?.discountAmount}
@@ -176,7 +173,7 @@ function OpenBill() {
                             onClick={() => {
                               Router.push({
                                 pathname: "/billing/AllComponentViewPage",
-                                query: { orderId: contest?.orderId },
+                                query: { orderId: contest?.paymentsv2Id },
                               });
                             }}
                           >
@@ -192,7 +189,7 @@ function OpenBill() {
                             onClick={() => {
                               Router.push({
                                 pathname: "/billing/viewBills",
-                                query: { orderId: contest?.orderId },
+                                query: { orderId: contest?.paymentsv2Id },
                               });
                             }}
                           >

@@ -10,7 +10,7 @@ const UserProfile: NextPage = () => {
   const [showFacilityModal, setShowFacilityModal] = useState(false);
   const [showRoleModal, setShowRoleModal] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
-  
+
   // console.log({ loggedInUserInProfile: loggedInUser });
 
   return (
@@ -90,18 +90,20 @@ const UserProfile: NextPage = () => {
               </div>
             </dd>
           </div>
-          
-          {showFacilityModal && <FacilityDialogModal 
-                showModal={showFacilityModal}
-                setShowModal={setShowFacilityModal}
-                modalTitle="Change Facility"
-                dropdownOptionsList={loggedInUser?.facilities ?? []}
-                defaultSelectedOption={loggedInUser?.decodedTokenInfo?.facility}
-                type="facility"
+
+          {showFacilityModal && (
+            <FacilityDialogModal
+              showModal={showFacilityModal}
+              setShowModal={setShowFacilityModal}
+              modalTitle="Change Facility"
+              dropdownOptionsList={loggedInUser?.facilities ?? []}
+              defaultSelectedOption={loggedInUser?.decodedTokenInfo?.facility}
+              type="facility"
             />
-          }
-          
-          {showRoleModal && <FacilityDialogModal
+          )}
+
+          {showRoleModal && (
+            <FacilityDialogModal
               showModal={showRoleModal}
               setShowModal={setShowRoleModal}
               modalTitle="Change Role"
@@ -109,11 +111,13 @@ const UserProfile: NextPage = () => {
               defaultSelectedOption={loggedInUser?.decodedTokenInfo?.role}
               type="role"
             />
-          }
-          {showPasswordModal && <ChangePasswordDialogModalComponent
-            showModal={showPasswordModal}
-            setShowModal={setShowPasswordModal}
-          />}
+          )}
+          {showPasswordModal && (
+            <ChangePasswordDialogModalComponent
+              showModal={showPasswordModal}
+              setShowModal={setShowPasswordModal}
+            />
+          )}
         </dl>
       </div>
     </div>

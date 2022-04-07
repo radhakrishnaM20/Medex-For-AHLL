@@ -18,9 +18,10 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
   const [itemDetailsId, setItemDetailsId] = useState("");
   const [isActive, setIsActive] = useState(false);
   const [itemStatus, setItemStatus] = useState(false);
-  const [serviceTy, setServiceTy] = useState();
+  const [serviceTy, setServiceTy] = useState([]);
   const [serviceValue, setServiceValue] = useState();
-  const [itemdDetailsValue, setItemDetailsValue] = useState("");
+  const [doctorDetails, setDoctorDetails] = useState([]);
+  const [diagnostics, setDiagnostics] = useState();
 
   const serviceData = async () => {
     const itemService: any = await itemMaster.getServiceType();
@@ -31,10 +32,12 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
     setServiceTy(itemService?.data?.serviceTypes);
   };
 
+  const itemDetailsList: any = [];
+
   useEffect(() => {
     serviceData();
+    getData();
   }, []);
-  console.log(serviceTy, "mapService");
   const getData = async () => {
     try {
       const GettingAxios = await itemMaster.getItemsData();
@@ -44,9 +47,41 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
       console.log(error.message);
     }
   };
-  useEffect(() => {
-    getData();
-  }, []);
+
+  const getDoctors = async () => {
+    try {
+      const GettingDoctors = await itemMaster.getDoctors();
+      console.log(GettingDoctors.data.doctors);
+      GettingDoctors.data.doctors.map((contest: any, idx: any) => {
+        let servicetypescema = {
+          itemId: contest?.doctorId,
+          itemName: contest?.fullName,
+          itemSpecification: " ",
+        };
+        itemDetailsList.push(servicetypescema);
+      });
+
+      setDoctorDetails(itemDetailsList);
+      console.log(`doctorDetails :${JSON.stringify(itemDetailsList)}`);
+    } catch (error: any) {}
+  };
+
+  const getDiagnostics = async () => {
+    try {
+      const GettingDoctors = await itemMaster.getDiagnostics();
+      console.log(GettingDoctors.data.diagnostics, `diagnostics`);
+      // setDiagnostics(GettingDoctors?.data?.diagnostics)
+      GettingDoctors.data.diagnostics.map((contest: any, idx: any) => {
+        let servicetypescema = {
+          itemId: contest?.diagnosticsId,
+          itemName: contest?.test_id,
+          itemSpecification: " ",
+        };
+        itemDetailsList.push(servicetypescema);
+      });
+      setDoctorDetails(itemDetailsList);
+    } catch (error: any) {}
+  };
 
   let itemsArray: any = "";
 
@@ -63,6 +98,7 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
     setLocationId(itemsArray?.location?.locationId);
     setServiceId(itemsArray?.serviceType?.serviceTypeId);
     setItemStatus(itemsArray?.active);
+    setItemCode(itemsArray?.itemCode);
   }, [itemsArray]);
 
   const { register, handleSubmit, formState } = useForm({
@@ -71,32 +107,60 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
   const { errors, isDirty, touchedFields } = formState;
   const [itemArrayData, setitemArrayData] = useState([itemsArray]);
 
-  const itemSchema = {
-    itemId: ItemId,
-    itemCode: itemCode,
-    serviceType: {
-      serviceTypeId: serviceId,
-      serviceTypeName: serviceName,
-    },
-    itemDetails: {
-      itemDetailsId: itemDetailsId,
-      itemDetailsName: itemDetails,
-      itemDetailsSpecification: "Test",
-    },
-    location: {
-      locationId: locationId,
-      locationName: location,
-    },
-    price: price,
-    active: isActive,
-  };
+  let itemSchema: any;
+  if (ItemId) {
+    itemSchema = {
+      itemId: ItemId,
+      itemCode: itemCode,
+      serviceType: {
+        serviceTypeId: serviceId,
+        serviceTypeName: serviceName,
+      },
+      itemDetails: {
+        itemDetailsId: serviceName === "others" ? serviceId : itemDetailsId,
+        itemDetailsName: itemDetails,
+        itemDetailsSpecification: "Test",
+      },
+      location: {
+        locationId: locationId,
+        locationName: location,
+      },
+      price: price,
+      active: isActive,
+    };
+  } else {
+    itemSchema = {
+      itemCode: itemCode,
+      serviceType: {
+        serviceTypeId: serviceId,
+        serviceTypeName: serviceName,
+      },
+      itemDetails: {
+        itemDetailsId: serviceName === "others" ? serviceId : itemDetailsId,
+        itemDetailsName: itemDetails,
+        itemDetailsSpecification: "Test",
+      },
+      location: {
+        locationId: locationId,
+        locationName: location,
+      },
+      price: price,
+      active: isActive,
+    };
+  }
+
   const OnServiceType = async (e: any) => {
     let val = e.target.options[e.target.options.selectedIndex].text;
     let serviceTypeVal = e.target.value;
+    let inx = e.target.options[e.target.options.selectedIndex].index;
+    if (inx === 1) {
+      getDoctors();
+    }
+    if (inx === 2) {
+      getDiagnostics();
+    }
     setServiceId(serviceTypeVal);
     setServiceName(val);
-    console.log(serviceTypeVal, "serviceTypeVal");
-    setServiceValue(serviceTypeVal);
   };
   const onItemDetailsHandler = async (e: any) => {
     let val = e.target.options[e.target.options.selectedIndex].text;
@@ -116,9 +180,9 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
 
   const onFormSubmit = async (e: any) => {
     // e.preventDefault();
-    const objConirm = confirm("Are you sure want to update ........");
+    const objConirm = confirm("Are you sure want to continue ........");
 
-    console.log(`ItemSchema`, itemSchema);
+    // console.log(`ItemSchema`, itemSchema);
     if (objConirm) {
       try {
         await conetnt.createItemData(itemSchema).then((res) => {
@@ -134,8 +198,6 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
       }
     }
   };
-
-  console.log(itemdDetailsValue, "itemsArray");
 
   const activehandler = (e: any) => {
     let isChecked = e.target.checked;
@@ -168,7 +230,7 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
 
                 <select
                   {...register("serviceType.serviceTypeName", {
-                    required: "Please Select Service Type",
+                    required: true,
                   })}
                   id="serviceType"
                   disabled={status}
@@ -181,28 +243,47 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                   ) : (
                     <option value="">---select one---</option>
                   )}
-                  <option value="123">consultation</option>
-                  <option value="234">testbooking</option>
-                  <option value="568">package</option>
+
+                  {serviceTy ? (
+                    serviceTy.map((res: any, idx: any) => {
+                      return (
+                        <option value={res?.serviceTypeId} key={idx}>
+                          {res?.serviceType}
+                        </option>
+                      );
+                    })
+                  ) : (
+                    <option value="">---select two---</option>
+                  )}
                 </select>
-                {touchedFields && (
-                  <div className="invalid-feedback text-red-500">
-                    {errors.serviceTypeName?.message}
-                  </div>
-                )}
+                {status2
+                  ? errors.defaultValue
+                  : errors.serviceType?.serviceTypeName && (
+                      <span className="invalid-feedback text-red-500">
+                        select one
+                      </span>
+                    )}
               </div>
               <div>
                 <label
-                  htmlFor="serviceType"
+                  htmlFor="itemDetails"
                   className="block text-sm font-medium text-gray-700"
                 >
                   Item Details
                 </label>
-                {serviceValue === "Others" ? (
+
+                {serviceName === "others" ? (
                   <input
+                    value={itemDetails}
+                    defaultValue={itemDetails}
+                    {...register("itemDetails.itemDetailsName", {
+                      required: true,
+                    })}
                     disabled={status}
-                    onChange={(e) => setItemDetailsValue(e.target.value)}
+                    onChange={(e) => setItemDetails(e.target.value)}
                     type="text"
+                    placeholder={itemsArray?.itemDetails?.itemDetailsName}
+                    // value={serviceId}
                     className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                   />
                 ) : (
@@ -222,36 +303,55 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                     ) : (
                       <option value="">---select one---</option>
                     )}
-                    <option value="12">{setItemDetails}</option>
+                    {doctorDetails ? (
+                      doctorDetails.map((res: any, idx: any) => {
+                        return res?.itemName == "" ? (
+                          ""
+                        ) : (
+                          <option value={res?.itemId} key={idx}>
+                            {res?.itemName}
+                          </option>
+                        );
+                      })
+                    ) : (
+                      <option value="">---select two---</option>
+                    )}
                   </select>
                 )}
 
-                <div className="invalid-feedback text-red-500">
-                  {touchedFields && errors.itemDetailsName?.message}
-                </div>
+                {status2
+                  ? errors.defaultValue
+                  : errors.itemDetails?.itemDetailsName && (
+                      <span className="invalid-feedback text-red-500">
+                        select one
+                      </span>
+                    )}
               </div>
               <div>
                 <label
-                  htmlFor="price"
+                  htmlFor="itemCode"
                   className="block text-sm font-medium text-gray-700"
                 >
                   Item Code
                 </label>
                 <div className="mt-1">
                   <input
+                    value={itemCode}
+                    defaultValue={itemCode}
                     disabled={status}
                     type="text"
-                    {...register("itemCode", {
-                      required: "Please itemcode",
-                    })}
+                    {...register("itemCode", { required: true })}
                     onChange={(e) => setItemCode(e.target.value)}
-                    id="itemCode"
-                    placeholder={itemsArray.itemCode}
+                    name="itemCode"
                     className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                   />
-                </div>
-                <div className="invalid-feedback text-red-500">
-                  {touchedFields && errors.itemCode?.message}
+                  {status2
+                    ? errors.defaultValue
+                    : errors.itemCode && (
+                        <span className="invalid-feedback text-red-500">
+                          Enter Item Code
+                        </span>
+                      )}
                 </div>
               </div>
               <div>
@@ -262,16 +362,20 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                   Location
                 </label>
                 <select
+                  value={location}
+                  defaultValue={location}
                   id="location"
                   {...register("location.locationName", {
-                    required: "Please Select location",
+                    required: true,
                   })}
                   onChange={(e) => locationHandler(e)}
                   disabled={status}
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
                   {status2 ? (
-                    <option>{itemsArray?.location?.locationName}</option>
+                    <option value={locationId}>
+                      {itemsArray?.location?.locationName}
+                    </option>
                   ) : (
                     <option value="">---select one---</option>
                   )}
@@ -279,9 +383,13 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                   <option value="Id2">Facility2</option>
                   <option value="Id3">Facility3</option>
                 </select>
-                <div className="invalid-feedback text-red-500">
-                  {touchedFields && errors.location?.message}
-                </div>
+                {status2
+                  ? errors.defaultValue
+                  : errors.location?.locationName && (
+                      <span className="invalid-feedback text-red-500">
+                        select one
+                      </span>
+                    )}
               </div>
 
               <div>
@@ -293,19 +401,25 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                 </label>
                 <div className="mt-1">
                   <input
+                    value={price}
+                    defaultValue={price}
                     disabled={status}
-                    type="number"
-                    id="price"
+                    type="text"
                     {...register("price", {
-                      required: "Please Set Price",
+                      required: true,
                     })}
                     onChange={(e) => setPrice(e.target.value)}
-                    placeholder={itemsArray?.price}
+                    name="price"
+                    placeholder="enter price"
                     className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                   />
-                </div>
-                <div className="invalid-feedback text-red-500">
-                  {touchedFields && errors.price?.message}
+                  {status2
+                    ? errors.defaultValue
+                    : errors.price && (
+                        <span className="invalid-feedback text-red-500">
+                          Enter Price
+                        </span>
+                      )}
                 </div>
               </div>
 
@@ -315,7 +429,10 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                     disabled={status}
                     id="remember-me"
                     type="checkbox"
-                    defaultChecked={itemsArray.active}
+                    {...register("active", {
+                      required: "Please Set active",
+                    })}
+                    defaultChecked={true}
                     value={itemsArray.active == true ? "checked" : "unchecked"}
                     onChange={(e) => activehandler(e)}
                     className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"

@@ -40,10 +40,10 @@ export default function OpRegistration({ color }: any) {
   // Additional Patient Information
   const [Address, SetAddress] = useState("");
   const [Area, SetArea] = useState("");
-  const [City, SetCity] = useState("");
+  const [city, SetCity] = useState("");
   const [State, SetState] = useState("");
   const [Country, SetCountry] = useState("India");
-  const [Pincode, SetPincode] = useState("");
+  const [pincode, SetPincode] = useState("");
   const [Bloodgroup, SetBloodgroup] = useState("");
   const [Mstatus, SetMstatus] = useState("");
   const [Religion, SetReligion] = useState("");
@@ -55,7 +55,7 @@ export default function OpRegistration({ color }: any) {
   const [attchDoc, setSrcDoc] = useState("");
   const [isFilePicked, setIsSelected] = useState<any>("false");
   let orderdate = Math.round(new Date().getTime() / 1000).toString();
-
+  const [inputValue1, setInputValue1] = React.useState<any>("");
   //picture popup
   const [openTab, setOpenTab] = React.useState(1);
   const webcamRef = React.useRef<any>(null);
@@ -207,6 +207,7 @@ export default function OpRegistration({ color }: any) {
 
     const SearchByLocation = async (loc: any, id: any) => {
       const value = loc;
+
       setInputValue(value);
       //alert(id);
       const locresult = await searchloc.searchlocName(loc);
@@ -243,7 +244,9 @@ export default function OpRegistration({ color }: any) {
       );
       SetState(filteredSuggestions[index].split(",")[3]);
       SetPincode(filteredSuggestions[index].split(",")[4]);
+      //alert(`filteredSuggestions : ${filteredSuggestions[index]}`);
       setInputValue(filteredSuggestions[index]);
+      setInputValue1(filteredSuggestions[index]);
       setFilteredSuggestions([]);
       setDisplaySuggestions(false);
     };
@@ -253,15 +256,10 @@ export default function OpRegistration({ color }: any) {
         <input
           className="user-input mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
           type="text"
-          {...register("area", {
-            required: "Enter Area",
-          })}
           onChange={(e) => SearchByLocation(e.target.value, 1)}
           defaultValue={inputValue.split(",")[0] || Area}
         />
-        <div className="invalid-feedback text-red-500">
-          {errors.area?.message}
-        </div>
+
         <SuggestionsList
           inputValue={inputValue}
           selectedSuggestion={selectedSuggestion}
@@ -286,8 +284,8 @@ export default function OpRegistration({ color }: any) {
         mobileNumber: Mnumber,
         alternativeMobileNumber: Altnumber,
         age: Age + " " + Months,
-        zipcode: Pincode,
-        city: City,
+        zipcode: pincode,
+        city: city,
         title: PTitle,
         dobInEpoch: pdob,
         gender: Gender,
@@ -311,7 +309,7 @@ export default function OpRegistration({ color }: any) {
           address: Address,
           address1: Area,
           state: State,
-          pincode: Pincode,
+          pincode: pincode,
           nationality: "N/A",
           country: Country,
         },
@@ -319,7 +317,7 @@ export default function OpRegistration({ color }: any) {
           address: Address,
           address1: Area,
           state: State,
-          pincode: Pincode,
+          pincode: pincode,
           nationality: "N/A",
           country: Country,
         },
@@ -683,7 +681,8 @@ export default function OpRegistration({ color }: any) {
                               event.preventDefault();
                             }
                           }}
-                          onChange={(e) => SetAltnumber(e.target.value)}
+                          maxLength={10}
+                          //onChange={(e) => SetAltnumber(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           //required
                         />
@@ -764,6 +763,7 @@ export default function OpRegistration({ color }: any) {
                               event.preventDefault();
                             }
                           }}
+                          maxLength={10}
                           onChange={(e) => SetKinpno(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           // required
@@ -815,20 +815,20 @@ export default function OpRegistration({ color }: any) {
                           Pincode
                         </label>
                         <input
+                          value={pincode}
+                          //defaultValue={pincode}
+                          {...register("pincode", {
+                            required: "Enter Pincode",
+                          })}
                           type="text"
                           id="pincode"
-                          autoComplete="Pincode"
+                          autoComplete="pincode"
                           maxLength={6}
                           onKeyPress={(event) => {
                             if (!/[0-9]/.test(event.key)) {
                               event.preventDefault();
                             }
                           }}
-                          value={Pincode}
-                          {...register("pincode", {
-                            required: "Enter Pincode",
-                          })}
-                          // onChange={(e) => SearchLocation(e.target.value)}
                           onChange={(e) => SetPincode(e.target.value)}
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                             errors.pincode ? "is-invalid" : ""
@@ -853,11 +853,11 @@ export default function OpRegistration({ color }: any) {
                           <input
                             type="text"
                             id="city"
-                            autoComplete="City"
-                            {...register("city", {
-                              required: "Select City",
-                            })}
-                            value={City}
+                            autoComplete="city"
+                            // {...register("city", {
+                            //   required: "Select City",
+                            // })}
+                            value={city}
                             onChange={(e) => SetCity(e.target.value)}
                             className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                               errors.city ? "is-invalid" : ""
@@ -878,10 +878,10 @@ export default function OpRegistration({ color }: any) {
                           <input
                             type="text"
                             id="state"
-                            autoComplete="State"
-                            {...register("state", {
-                              required: "Select State",
-                            })}
+                            // autoComplete="State"
+                            // {...register("state", {
+                            //   required: "Select State",
+                            // })}
                             value={State}
                             onChange={(e) => SetState(e.target.value)}
                             className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
@@ -1293,7 +1293,4 @@ export default function OpRegistration({ color }: any) {
       </Transition.Root>
     </>
   );
-}
-function setOpenTab(arg0: number) {
-  throw new Error("Function not implemented.");
 }
