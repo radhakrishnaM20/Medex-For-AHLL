@@ -319,7 +319,7 @@ const Mainbody = () => {
                                                         Name
                                                     </div>
                                                     <div
-                                                        className="text-md text-gray-600 font-normal pt-1 pb-4">{item?.patientInfo?.firstName}{item?.patientInfo?.lastname}</div>
+                                                        className="text-md text-gray-600 font-normal pt-1 pb-4">{item?.patientInfo?.firstName} {item?.patientInfo?.lastname}</div>
                                                 </div>
                                                 <div className="pl-10">
                                                     <div className="text-lg text-gray-700 pt-2 pb-1">Order
@@ -419,7 +419,7 @@ const Mainbody = () => {
                                             </div>
                                             <div className="lg:ml-10">
                                                 <div className="text-gray-700 text-lg font-medium">Address</div>
-                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Item Specification: </span>{item?.location?.locationName}</div>
+                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Location: </span>{item?.location?.locationName}</div>
 
                                             </div>
                                             <div className="lg:ml-10 lg:mt-3">
