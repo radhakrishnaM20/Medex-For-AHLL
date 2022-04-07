@@ -5,7 +5,7 @@ import Router from 'next/router'
 import moment from "moment";
 import { Disclosure } from '@headlessui/react'
 import { ChevronDownIcon } from '@heroicons/react/outline'
-import axios from "axios";
+import NProgress from "nprogress";
 import { DateRangePickerComponent } from '@syncfusion/ej2-react-calendars';
 import "/node_modules/@syncfusion/ej2-base/styles/material.css";
 import "/node_modules/@syncfusion/ej2-buttons/styles/material.css";
@@ -101,11 +101,12 @@ const Mainbody = () => {
         ['status', 'skip', 'limit'].forEach(param => delete statusCountFilters[param])
 
         console.log({ filters, statusCountFilters });
-
+        NProgress.start();
         Promise.all([
             paymentsService.getComOrders(filters),
             paymentsService.getComOrdersStatusCounts(statusCountFilters)
         ]).then(([ordersReponse, statusCountsReponse]: any) => {
+            NProgress.done();
             console.log('com orders response', ordersReponse)
             console.log('com orders status counts response', statusCountsReponse)
             setOrders(ordersReponse?.data?.orders ?? [])
@@ -114,6 +115,7 @@ const Mainbody = () => {
             setStatusCounts(statusCountsReponse?.data?.statusCounts);
             console.log("status counts", statusCounts)
         }).catch(err => {
+            NProgress.done();
             const message = `Error Fetching com orders`;
             console.log(message, err);
             toast.error(message);
@@ -125,11 +127,14 @@ const Mainbody = () => {
         const body = {
             status: selectedValue
         }
+        NProgress.start();
         paymentsService.getComOrdersUpdate(dailogData?.medexOrderId, body)
             .then((response: any) => {
+                NProgress.done();
                 console.log('next response', response)
                 toast.success(response?.data?.message);
             }).catch(err => {
+                NProgress.done();
                 const message = `Error Updating order status`;
                 console.log(message, err);
                 toast.error(message);

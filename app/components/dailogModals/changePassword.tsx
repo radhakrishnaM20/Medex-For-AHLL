@@ -4,6 +4,7 @@ import { useAppSelector } from '../../redux/hooks';
 import axios from 'axios';
 import { HTTP_METHODS } from '../../constants';
 import { toast } from 'react-toastify';
+import NProgress from "nprogress";
 
 
 function ChangePasswordDialogModalComponent({ 
@@ -32,11 +33,13 @@ function ChangePasswordDialogModalComponent({
     }
     // console.log('change password method called',data)
     try{
+      NProgress.start();
       const changePasswordResponse = await axios({
         method: HTTP_METHODS.POST,
         url: `https://${process.env.NEXT_PUBLIC_AUTH0_DOMAIN}/dbconnections/change_password`,
         data
       });
+      NProgress.done();
       console.log({changePasswordResponse})
       if(changePasswordResponse.status === 200){
         // We've just sent you an email to reset your password.
@@ -44,6 +47,7 @@ function ChangePasswordDialogModalComponent({
         setIsEmailSent(true);
       }
     }catch(err){
+      NProgress.done();
       const message = 'Error while sending link to email address';
       console.log(message,err);
       toast.error(message);

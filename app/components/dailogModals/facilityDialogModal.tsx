@@ -3,6 +3,7 @@ import { Listbox, Transition, Dialog } from '@headlessui/react'
 import { CheckIcon, SelectorIcon } from '@heroicons/react/solid'
 import withAuthHoc from '../hoc/authHoc';
 import { toast } from 'react-toastify';
+import NProgress from "nprogress";
 import { useAppSelector } from '../../redux/hooks';
 
 
@@ -68,6 +69,7 @@ function FacilityDialogModalComponent({
     // console.log('getting new exchange token')
     // Update exchange token with selected facility/role
     try{
+      NProgress.start();
       switch(type){
         case 'facility': await localLogin({
           facilityId: selected?.facilityId, 
@@ -78,9 +80,11 @@ function FacilityDialogModalComponent({
           facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId
         });break;;
       }
+      NProgress.done();
       toast.success(`${type} updated successfully`);
       setShowModal(false);
     }catch(err){
+      NProgress.done();
       const message = `Error updating ${type}`;
       console.log(message,err);
       toast.error(message);
