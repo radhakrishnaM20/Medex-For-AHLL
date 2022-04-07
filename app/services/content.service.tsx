@@ -51,7 +51,12 @@ class Conetnt {
         });
     }
 
-    
+    listAllItems(facilityId: string) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.itemsByFacility}?LocationId=${facilityId}`            
+        });
+    }
 }
 
 

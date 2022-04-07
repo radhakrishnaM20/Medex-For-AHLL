@@ -1,9 +1,8 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import Products from "../../components/facility/products"
 import Services from "../../components/facility/services"
 import LabTests from "../../components/facility/labTests"
 import ContactInfo from "../../components/facility/contactInfo"
-import iamService from "../../services/iam.service"
 import { useAppSelector } from "../../redux/hooks"
 
 
@@ -19,32 +18,11 @@ function classNames(...classes: any) {
     return classes.filter(Boolean).join(' ')
 }
 
-export default function TabsHome(data: any) {
-    // console.log(data)
-    const [index, setIndex] = useState(0)
-    const [isFacilityUpdated, setIsFacilityUpdated] = useState<any>(true);
-    const [facilityDetails, setFacilityDetails] = useState<any>(null)
+export default function TabsHome() {
+    const [index, setIndex] = useState(0);
 
     const loggedInUser: any = useAppSelector(state => state.loggedInUserInfo)
     console.log({ manageFacilityComponent: loggedInUser })
-
-
-    useEffect(() => {
-        (async () => {
-            try {
-                if (!loggedInUser?.decodedTokenInfo?.facility.facilityId || !isFacilityUpdated)
-                    return
-                // console.log("facilityId:", loggedInUser?.decodedTokenInfo?.facility.facilityId)
-                const res = await iamService.getFacilityDetails(loggedInUser?.decodedTokenInfo?.facility?.facilityId)
-                setFacilityDetails(res.data.facility)
-                setIsFacilityUpdated(false)
-
-                console.log("Facility Details:", res.data)
-            } catch (e) {
-                console.error(e);
-            }
-        })();
-    }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, isFacilityUpdated]);
 
     const handler = (id: any) => {
         setIndex(id)
@@ -52,8 +30,8 @@ export default function TabsHome(data: any) {
 
     return (
         <div className="mb-3">
-            <div className="sticky top-0 z-1 bg-gray-50">
-                <div className="text-2xl m-4">
+            <div className="sticky top-0 z-20 bg-gray-50">
+                <div className="text-2xl font-medium m-4">
                     Facility Information:
                 </div>
                 <div>
@@ -96,12 +74,12 @@ export default function TabsHome(data: any) {
             </div>
             <div>
                 {
-                    index == 0 ? <ContactInfo {...facilityDetails} setIsFacilityUpdated={setIsFacilityUpdated}/> : null
+                    index == 0 ? <ContactInfo /> : null
                 }
             </div>
             <div>
                 {
-                    index == 1 ? <LabTests {...facilityDetails} /> : null
+                    index == 1 ? <LabTests /> : null
                 }
             </div>
             <div>
