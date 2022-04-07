@@ -129,13 +129,10 @@ const Mainbody = () => {
 
 
     const UpdateOrder = () => {
-        const data = {
-            medexOrderId: dailogData?.medexOrderId,
-            update: {
-                status: selectedValue
-            }
+        const body = {
+            status: selectedValue
         }
-        paymentsService.getComOrdersUpdate().then((response: any) => {
+        paymentsService.getComOrdersUpdate(dailogData?.medexOrderId, body).then((response: any) => {
             console.log('next response', response)
         }
         )
