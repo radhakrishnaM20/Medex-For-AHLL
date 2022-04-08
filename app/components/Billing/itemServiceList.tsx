@@ -74,7 +74,7 @@ function ItemServiceList() {
               {serviceData?
               serviceData.map((item:any, idx:any) =>(
                 <tr key={idx} >
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"> </td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"> {idx + 1} </td>
 
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"> {item?.serviceGroup?.serviceGroupName}</td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">  {item?.serviceSubGroup?.serviceSubGroupName}</td>
