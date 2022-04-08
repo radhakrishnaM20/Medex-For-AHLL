@@ -1,7 +1,7 @@
 class CONFIG {
-    constructor(){}
-    getAudience(){
-        switch(process.env.NEXT_PUBLIC_MEDE_ENV){
+    constructor() { }
+    getAudience() {
+        switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
             case 'play':
                 return "https://play.medeintegra.dev"
             case 'test':
@@ -13,26 +13,54 @@ class CONFIG {
         }
     }
 
-    itemmaster(){
+    itemservice() {
         const configObj = {
             url: "https://content.play.medeintegra.dev",
             path: {
-              exchangeToken: "ahll/token/exchange",
-              ahllItems: {
-                 createItem: "Item/ahll/createItem",
-                 getItem: "Item/ahll/getItem",
-                 SearchItem: "Item/ahll/itemSearch",
-                 itemsByFacility: "ahll/itemsByFacility",
-                 getRateCard:"/Item/ahll/getRateCard",
-                 createRateCard:"/Item/ahll/createRateCard",
-                 getRateCardById:"Item/ahll/getRateCardByRateCardId",
-                 getItemService:"/Item/ahll/getItemService",
-                 createItemService:"/Item/ahll/createItemService",
-                 getItemServiceById:"/Item/ahll/getItemServiceByItemId",
-              },              
+                exchangeToken: "ahll/token/exchange",
+                ahllItems: {
+                    getItemService: "/Item/ahll/getItemService",
+                    createItemService: "/Item/ahll/createItemService",
+                    getItemServiceById: "/Item/ahll/getItemServiceByItemId",
+                },
             }
         }
-        switch(process.env.NEXT_PUBLIC_MEDE_ENV){
+        this.getAudience();
+        return configObj;
+    }
+
+
+    ratecard() {
+        const configObj = {
+            url: "https://content.play.medeintegra.dev",
+            path: {
+                exchangeToken: "ahll/token/exchange",
+                ahllItems: {
+                    getRateCard: "/Item/ahll/getRateCard",
+                    createRateCard: "/Item/ahll/createRateCard",
+                    getRateCardById: "Item/ahll/getRateCardByRateCardId",
+                },
+            }
+        }
+       this.getAudience();
+        return configObj;
+    }
+
+
+    itemmaster() {
+        const configObj = {
+            url: "https://content.play.medeintegra.dev",
+            path: {
+                exchangeToken: "ahll/token/exchange",
+                ahllItems: {
+                    createItem: "Item/ahll/createItem",
+                    getItem: "Item/ahll/getItem",
+                    SearchItem: "Item/ahll/itemSearch",
+                    itemsByFacility: "ahll/itemsByFacility",
+                },
+            }
+        }
+        switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
             case 'play':
                 configObj.url = "https://content.play.medeintegra.dev"; break;
             case 'test':
@@ -45,20 +73,20 @@ class CONFIG {
         return configObj;
     }
 
-    serviceType(){
+    serviceType() {
         const configObj = {
             url: "https://content.play.medeintegra.dev",
             path: {
-              exchangeToken: "ahll/token/exchange",
-              ahllItems: {
-                 createServiceType: "content/servicetype",
-                 getServiceType: "content/servicetype",
-                 getDoctors: "content/doctors",
-                 getDiagnostics: "content/diagnostics"
-              },              
+                exchangeToken: "ahll/token/exchange",
+                ahllItems: {
+                    createServiceType: "content/servicetype",
+                    getServiceType: "content/servicetype",
+                    getDoctors: "content/doctors",
+                    getDiagnostics: "content/diagnostics"
+                },
             }
         }
-        switch(process.env.NEXT_PUBLIC_MEDE_ENV){
+        switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
             case 'play':
                 configObj.url = "https://content.play.medeintegra.dev"; break;
             case 'test':
