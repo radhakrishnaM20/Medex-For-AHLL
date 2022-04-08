@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 export default function ItemService() {
   const [serviceData, setServiceData] = useState("");
   const [serviceGroup, setServiceGroup] = useState("");
-  const [serviceGroupId, setServiceGroupId] = useState("");
+  const [serviceGroupId, setServiceGroupId] = useState('');
   const [serviceSubGroup, setServiceSubGroup] = useState("");
   const [serviceSubGroupId, setServiceSubGroupId] = useState("");
   const [facility, setFacility] = useState("");
@@ -17,7 +17,6 @@ export default function ItemService() {
 
   const { errors } = formState;
 
-  const onSubmit = (data: any) => console.log(data);
 
   let Schema: any = {
     serviceGroup: {
@@ -40,15 +39,38 @@ export default function ItemService() {
     active: true,
   };
 
-  const OnServiceType = async (e: any) => {
+  
+  const onSubmit = async (e: any) => console.log(Schema);
+
+
+  const OnServiceGroup = async (e: any) => {
     let val = e.target.options[e.target.options.selectedIndex].text;
     let serviceTypeVal = e.target.value;
-    
     setServiceGroupId(serviceTypeVal);
-    setServiceGroup(val);
+    setServiceGroup(val); 
   };
 
-  console.log(serviceGroup)
+  const OnSubGroup = async (e: any) => {
+    let val = e.target.options[e.target.options.selectedIndex].text;
+    let subGroupVal = e.target.value;
+    setServiceSubGroupId(subGroupVal);
+    setServiceSubGroup(val);  
+  };
+
+  const OnFacility = async (e: any) => {
+    let val = e.target.options[e.target.options.selectedIndex].text;
+    let subGroupVal = e.target.value;
+    setFacilityId(subGroupVal);
+    setFacility(val);   
+  };
+
+  const OnItemDetails = async (e: any) => {
+    let val = e.target.options[e.target.options.selectedIndex].text;
+    let subGroupVal = e.target.value;
+    setItemDetailsId(subGroupVal);
+    setItemDetails(val);   
+  };
+
 
   return (
     <>
@@ -69,11 +91,12 @@ export default function ItemService() {
                 ></label>
                 ServiceType Group
                 <select
+                  // defaultValue={serviceGroupId}
                   id="serviceType"
                   {...register("serviceType.serviceName", {
                     required: true,
                   })}
-                  onChange={(e) => OnServiceType(e)}
+                  onChange={(e) => OnServiceGroup(e)}
 
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
@@ -99,6 +122,8 @@ export default function ItemService() {
                   {...register("serviceType.subGroup", {
                     required: true,
                   })}
+                  onChange={(e) => OnSubGroup(e)}
+
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
                   <option value="">select one</option>
@@ -124,6 +149,8 @@ export default function ItemService() {
                   {...register("facility", {
                     required: true,
                   })}
+                  onChange={(e) => OnFacility(e)}
+
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
                   <option value="">select one</option>
@@ -149,6 +176,8 @@ export default function ItemService() {
                   {...register("itemDetails", {
                     required: true,
                   })}
+                  onChange={(e) => OnItemDetails(e)}
+
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
                   <option value="">select one</option>
@@ -176,6 +205,8 @@ export default function ItemService() {
                     {...register("itemSpecification", {
                       required: true,
                     })}
+                    onChange={(e) => setItemSpecification(e.target.value)}
+
                     placeholder="Item Specification"
                     type="Text"
                     className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
