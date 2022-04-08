@@ -136,15 +136,15 @@ export default function OpRegistration({ color }: any) {
   const cancelClick = async () => {
     router.push("/");
   };
-  //****Convert Date into epoch****//
+  //**** Convert Date into epoch ****//
   const pdob = new Date(Dob).valueOf() / 1000;
 
-  //*****Document Upload Handle Change Function****//
+  //***** Document Upload Handle Change Function ****//
   const handleChangeFiles = (event: any) => {
     setFileList(event.target.files);
     setIsSelected(true);
   };
-  //************Search Location Function Starts ***********//
+  //************ Search Location Function Starts ***********//
   const searchLocation = async (e: any) => {
     SetArea(e.target.value);
     e.preventDefault();
@@ -407,6 +407,9 @@ export default function OpRegistration({ color }: any) {
                           {...register("firstname", {
                             required: "Enter Fristname",
                           })}
+                          onKeyPress={(e) => {
+                            e.key === "Enter" && e.preventDefault();
+                          }}
                           onChange={(e) => SetFname(e.target.value)}
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                             errors.firstname ? "is-invalid" : ""
@@ -426,6 +429,9 @@ export default function OpRegistration({ color }: any) {
                         <input
                           type="text"
                           id="mname"
+                          onKeyPress={(e) => {
+                            e.key === "Enter" && e.preventDefault();
+                          }}
                           onChange={(e) => SetMname(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         />
@@ -444,6 +450,9 @@ export default function OpRegistration({ color }: any) {
                           {...register("lname", {
                             required: "Enter Last Name",
                           })}
+                          onKeyPress={(e) => {
+                            e.key === "Enter" && e.preventDefault();
+                          }}
                           onChange={(e) => SetLname(e.target.value)}
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                             errors.lname ? "is-invalid" : ""
@@ -469,6 +478,9 @@ export default function OpRegistration({ color }: any) {
                           {...register("dob", {
                             required: "Select Date Of Birth",
                           })}
+                          onKeyPress={(e) => {
+                            e.key === "Enter" && e.preventDefault();
+                          }}
                           onChange={(e) => calculateAge(e.target.value)}
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                             errors.dob ? "is-invalid" : ""
@@ -619,6 +631,9 @@ export default function OpRegistration({ color }: any) {
                           name="kinname"
                           id="kinname"
                           autoComplete="Next of Kin - Name"
+                          onKeyPress={(e) => {
+                            e.key === "Enter" && e.preventDefault();
+                          }}
                           onChange={(e) => SetKinname(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         />
@@ -635,6 +650,9 @@ export default function OpRegistration({ color }: any) {
                           name="kinrelation"
                           id="kinrelation"
                           autoComplete="Next of Kin - Relation"
+                          onKeyPress={(e) => {
+                            e.key === "Enter" && e.preventDefault();
+                          }}
                           onChange={(e) => SetKinrelation(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         />
@@ -720,6 +738,9 @@ export default function OpRegistration({ color }: any) {
                           type="text"
                           id="area"
                           value={Area ? Area : ""}
+                          onKeyPress={(e) => {
+                            e.key === "Enter" && e.preventDefault();
+                          }}
                           onChange={searchLocation}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         />
@@ -848,15 +869,12 @@ export default function OpRegistration({ color }: any) {
                             id="city"
                             autoComplete="city"
                             value={city}
+                            onKeyPress={(e) => {
+                              e.key === "Enter" && e.preventDefault();
+                            }}
                             onChange={(e) => SetCity(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.city ? "is-invalid" : ""
-                            }`}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           />
-
-                          <div className="invalid-feedback text-red-500">
-                            {errors.city?.message}
-                          </div>
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -869,15 +887,12 @@ export default function OpRegistration({ color }: any) {
                             type="text"
                             id="state"
                             value={State}
+                            onKeyPress={(e) => {
+                              e.key === "Enter" && e.preventDefault();
+                            }}
                             onChange={(e) => SetState(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.state ? "is-invalid" : ""
-                            }`}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           />
-
-                          <div className="invalid-feedback text-red-500">
-                            {errors.state?.message}
-                          </div>
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -889,20 +904,14 @@ export default function OpRegistration({ color }: any) {
                           <input
                             type="text"
                             id="country"
-                            {...register("country", {
-                              required: "Select Country",
-                            })}
                             value={Country}
                             autoComplete="Country"
+                            onKeyPress={(e) => {
+                              e.key === "Enter" && e.preventDefault();
+                            }}
                             onChange={(e) => SetCountry(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.country ? "is-invalid" : ""
-                            }`}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           />
-
-                          <div className="invalid-feedback text-red-500">
-                            {errors.country?.message}
-                          </div>
                         </div>
                       </div>
                     }
@@ -1061,6 +1070,9 @@ export default function OpRegistration({ color }: any) {
                               message: "Enter  Valid Email",
                             },
                           })}
+                          onKeyPress={(e) => {
+                            e.key === "Enter" && e.preventDefault();
+                          }}
                           onChange={(e) => SetEmailid(e.target.value)}
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                             errors.emailaddress ? "is-invalid" : ""
