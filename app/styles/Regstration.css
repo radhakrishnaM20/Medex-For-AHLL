@@ -7,23 +7,23 @@ body {
 div#__next {
   height: 100%;
 }
-.bg-webclinic {
+/* .bg-webclinic {
   background: #009efb;
-}
+} */
 .bg-fa {
   background: #fafafa;
 }
 .text-webclinic {
   color: #009efb;
 }
-.btn-web,
+/* .btn-web,
 .btn-web:hover,
 .bg-cyan-600,
 .bg-cyan-600:hover {
   border-color: transparent;
   background-color: #009efb;
-}
-
+} */
+/* 
 .react-multiple-carousel__arrow--left {
   left: calc(1% + 1px) !important;
 }
@@ -47,21 +47,58 @@ div#__next {
 .react-multiple-carousel__arrow {
   min-width: 25px !important;
   min-height: 25px !important;
-}
+} */
 
 ul.suggestions-list {
   position: absolute;
   max-height: 150px;
   overflow: auto;
-  background: #fff;
-  padding: 10px;
+  padding: 0;
   width: auto;
 }
 ul.suggestions-list li {
   cursor: pointer;
-  padding: 5px;
+  padding: 5px 10px;
   font-size: 14px;
+  background: #fff;
 }
 ul.suggestions-list li:hover {
   background: rgb(107 173 185 / 50%);
+  padding: 5px 10px;
+}
+
+
+
+.react-tabs__tab-list {
+  border-bottom: 0 !important;
+  margin: 0px !important;
+  padding: 5px !important;
+  background: #f3f4f6 !important;
+  display: inline-block;
+  border-radius: 5px;
+}
+
+.react-tabs__tab {
+  display: inline-block;
+  border: 0px !important; 
+  bottom: 0 !important; 
+  padding: 5px 55px !important; 
+  font-size: 14px !important;
+  color: #aaa !important;
+  font-weight: 600 !important;
+}
+
+.react-tabs__tab--selected {
+  background: #fff;
+  border-color: transparent !important;
+  color: #06b6d4 !important;
+  border-radius: 5px !important;
+  border: 0 !important;
+  font-weight: 600 !important;
+
+}
+.react-tabs__tab-panel {
+  background: #f3f4f6;
+  border-radius: 5px;
+  margin-top: 10px;
 }

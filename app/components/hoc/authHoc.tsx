@@ -9,11 +9,11 @@ import {
 } from "../../redux/slices/loggedInUser";
 import configService from "../../config";
 import MedeXLoadingOverlay from "../medex_loading_overlay";
-import LoginPage from '../../pages/login';
+import LoginPage from "../../pages/login";
 
 export default function withAuthHoc(WrappedComponent: any) {
-  console.log("Auth hoc rendered")
-  
+  console.log("Auth hoc rendered");
+
   return (props: any) => {
     const {
       isAuthenticated,
@@ -25,7 +25,7 @@ export default function withAuthHoc(WrappedComponent: any) {
     const dispatch = useAppDispatch();
 
     const localLogin = useCallback(
-      async ({facilityId = undefined, role = undefined}) => {
+      async ({ facilityId = undefined, role = undefined }) => {
         /*
         const accessToken = await getAccessTokenSilently({
           audience: configService.getAudience(),
@@ -47,29 +47,31 @@ export default function withAuthHoc(WrappedComponent: any) {
       []
     );
 
-    const clearLocalStorage = useCallback(()=>{
-        localStorage.removeItem("exchangeToken");
-    },[])
+    const clearLocalStorage = useCallback(() => {
+      localStorage.removeItem("exchangeToken");
+    }, []);
 
     const localLogout = useCallback(() => {
-      clearLocalStorage()
+      clearLocalStorage();
       // Logout from Auth0 and redirect back to application
       logout();
     }, []);
 
-    if (isLoading) return <MedeXLoadingOverlay/>;
-    
-    if(!isAuthenticated){
-        return <LoginPage/>
+    if (isLoading) return <MedeXLoadingOverlay />;
+
+    if (!isAuthenticated) {
+      return <LoginPage />;
     }
 
-    return isAuthenticated && (
-      <WrappedComponent
-        localLogin={localLogin}
-        localLogout={localLogout}
-        clearLocalStorage={clearLocalStorage}
-        {...props}
-      />
+    return (
+      isAuthenticated && (
+        <WrappedComponent
+          localLogin={localLogin}
+          localLogout={localLogout}
+          clearLocalStorage={clearLocalStorage}
+          {...props}
+        />
+      )
     );
   };
 }

@@ -13,7 +13,6 @@ const ItemsList = ({
   const [qty, setQty] = useState(0);
   const [editModal, setEditModal] = useState(false);
 
-
   const editmodal = async () => {
     setEditModal(true);
   };
@@ -38,25 +37,26 @@ const ItemsList = ({
           }, 0)
         );
       }
-    }
-    else {
-      alert('you can not delete all items...!');
+    } else {
+      alert("you can not delete all items...!");
     }
   };
 
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
-    console.log(`itemId:${itemId} and tableItemData:${JSON.stringify(tableItemData[idx])}`);
+    console.log(
+      `itemId:${itemId} and tableItemData:${JSON.stringify(tableItemData[idx])}`
+    );
     if (itemId === tableItemData[idx].itemId) {
       console.log(`itemId:${itemId} and Index:${idx}`);
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
       // setQty(tableItemData[idx]?.quantity);
       setItemPrice(
         tableItemData.reduce(function (accumulator: any, item: any) {
-          return (Number(accumulator) + (Number(item?.price) * item?.quantity));
+          return Number(accumulator) + Number(item?.price) * item?.quantity;
         }, 0)
       );
     }
-  }
+  };
 
   const quantityDecrementhanler = async (idx: any) => {
     if (tableItemData[idx].quantity > 1) {
@@ -65,10 +65,10 @@ const ItemsList = ({
     }
     setItemPrice(
       tableItemData.reduce(function (accumulator: any, item: any) {
-        return (Number(accumulator) + (Number(item?.price * item?.quantity)));
+        return Number(accumulator) + Number(item?.price * item?.quantity);
       }, 0)
     );
-  }
+  };
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
@@ -136,7 +136,6 @@ const ItemsList = ({
                         onClick={openmodal}
                         className="mr-3"
                         disabled={disablePost}
-
                       >
                         <a>
                           <svg
@@ -157,8 +156,8 @@ const ItemsList = ({
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {tableItemData && tableItemData?.length
-                    ? tableItemData.map((contest: any, idx: any) => {
+                  {tableItemData && tableItemData?.length ? (
+                    tableItemData.map((contest: any, idx: any) => {
                       return (
                         <tr key={idx}>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -181,28 +180,33 @@ const ItemsList = ({
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             <button
-                              type="button" onClick={() => quantityDecrementhanler(idx)}
+                              type="button"
+                              onClick={() => quantityDecrementhanler(idx)}
                               className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             >
                               -
                             </button>
                             {tableItemData[idx].quantity}
                             <button
-                              type="button" onClick={() => quantityIncrementhanler(idx, contest?.itemId)}
+                              type="button"
+                              onClick={() =>
+                                quantityIncrementhanler(idx, contest?.itemId)
+                              }
                               className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             >
                               +
                             </button>
                           </td>
 
-                          <td className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 " colSpan={3}>
+                          <td
+                            className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
+                            colSpan={3}
+                          >
                             <button
                               onClick={() => deleteItems(contest?.itemId)}
                               style={{
                                 // backgroundColor: disablePost ? "#6B7AA1" : "",
-                                pointerEvents: disablePost
-                                  ? "none"
-                                  : "initial",
+                                pointerEvents: disablePost ? "none" : "initial",
                               }}
                             >
                               <a href="#">
@@ -221,11 +225,12 @@ const ItemsList = ({
                               </a>
                             </button>
                           </td>
-
                         </tr>
                       );
                     })
-                    : <p>No data Found</p>}
+                  ) : (
+                    <p>No data Found</p>
+                  )}
                 </tbody>
               </table>
             </div>
