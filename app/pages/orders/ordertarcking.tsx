@@ -51,8 +51,11 @@ const Track = () => {
     }
 
     return (
-        <div className="h-full lg:ml-28 lg:mt-28">
-            <ol role="list" className="overflow-hidden align-items: center mb-20">
+        <div>
+            <div className="flex justify-center pt-16 -ml-16 items-center text-2xl font-medium">
+                Track Your Order
+            </div>
+            <ol role="list" className="h-full lg:ml-28 lg:mt-10 overflow-hidden align-items: center mb-20">
                 <li className='relative pb-16'>
                     <div
                         className={statusesArray?.created?.length > 0 ? "-ml-px absolute mt-0.5 top-4 left-5 w-0.5 h-full bg-indigo-600" : "-ml-px absolute mt-0.5 top-4 left-5 w-0.5 h-full bg-gray-300"}
