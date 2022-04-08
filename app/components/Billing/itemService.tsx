@@ -1,7 +1,14 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
+import itemService from "../../services/content.service";
+import router from "next/router";
+import {useRouter} from "next/router";
+import conetnt from "../../services/content.service";
 
-export default function ItemService() {
+
+
+export default function ItemService( ) {
+  const [itemStatus,setItemStatus] = useState(false);
   const [serviceData, setServiceData] = useState("");
   const [serviceGroup, setServiceGroup] = useState("");
   const [serviceGroupId, setServiceGroupId] = useState('');
@@ -12,11 +19,42 @@ export default function ItemService() {
   const [itemDetails, setItemDetails] = useState("");
   const [itemDetailsId, setItemDetailsId] = useState("");
   const [itemSpecification, setItemSpecification] = useState("");
+  const [isActive, setIsActive] = useState("");
+  const [serviceDataById, SetServiceDataById] = useState("");
+  const router = useRouter()
+
+  const itemId: any = router.query?.itemId;
+
+  console.log("ItemID", itemId)
+  let filterSchema = {
+    itemId: itemId
+    
+  }
+
+  const getItemData =  async () => {
+   const ItemData =  await conetnt.getItemServiceById(filterSchema);
+  //  console.log(ItemData, `data from byId`)
+    SetServiceDataById(ItemData?.data?.serviceItem)
+
+  }
+
+
+  useEffect(() => {
+    getItemData()
+
+  }, [])
+console.log(serviceDataById, `serviceDataby id`)
+  
 
   const { register, handleSubmit, formState } = useForm();
 
   const { errors } = formState;
 
+
+
+  
+
+console.log(serviceData, `service`)
 
   let Schema: any = {
     serviceGroup: {
@@ -40,8 +78,26 @@ export default function ItemService() {
   };
 
   
-  const onSubmit = async (e: any) => console.log(Schema);
+  const onSubmit = async (e: any) => {
+    // e.preventDefault();
+    const objConirm = confirm("Are you sure want to continue ........");
 
+    // console.log(`ItemSchema`, itemSchema);
+    if (objConirm) {
+      try {
+        await conetnt.createItemService(Schema).then((res) => {
+          if (res.data.status === "Success" && res.data.message === "ok") {
+            setItemStatus(true);
+            setTimeout(() => {
+              Router.push("../itemServiceList");
+            }, 1000); 
+          }
+        });
+      } catch (err) {
+        console.log(err);
+      }
+    }
+  };
 
   const OnServiceGroup = async (e: any) => {
     let val = e.target.options[e.target.options.selectedIndex].text;
@@ -69,6 +125,11 @@ export default function ItemService() {
     let subGroupVal = e.target.value;
     setItemDetailsId(subGroupVal);
     setItemDetails(val);   
+  };
+
+  const activehandler = (e: any) => {
+    let isChecked = e.target.checked;
+    setIsActive(isChecked);
   };
 
 
@@ -227,6 +288,8 @@ export default function ItemService() {
                     type="checkbox"
                     disabled
                     defaultChecked={true}
+                    onChange={(e) => activehandler(e)}
+
                     className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
                   />
                   <label
