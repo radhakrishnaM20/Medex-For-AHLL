@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react"
 const axios = require('axios');
-import { v4 as uuidv4 } from 'uuid';
+import { uuid } from "uuidv4";
 import paymentsService from "../../services/payments.service";
 
 const Pharmacy = () => {
@@ -41,7 +41,7 @@ const Pharmacy = () => {
     const medcineSubmit = (e: any) => {
         e.preventDefault()
         const medcineValue = {
-            'id':uuidv4(),
+            'id':uuid(),
             'medicinename': medicineame,
             'medicinestrength': strength,
             'medicineunits': unit,
