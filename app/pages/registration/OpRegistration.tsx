@@ -136,15 +136,15 @@ export default function OpRegistration({ color }: any) {
   const cancelClick = async () => {
     router.push("/");
   };
-  //****Convert Date into epoch****//
+  //**** Convert Date into epoch ****//
   const pdob = new Date(Dob).valueOf() / 1000;
 
-  //*****Document Upload Handle Change Function****//
+  //***** Document Upload Handle Change Function ****//
   const handleChangeFiles = (event: any) => {
     setFileList(event.target.files);
     setIsSelected(true);
   };
-  //************Search Location Function Starts ***********//
+  //************ Search Location Function Starts ***********//
   const searchLocation = async (e: any) => {
     SetArea(e.target.value);
     e.preventDefault();
@@ -847,14 +847,8 @@ export default function OpRegistration({ color }: any) {
                             autoComplete="city"
                             value={city}
                             onChange={(e) => SetCity(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.city ? "is-invalid" : ""
-                            }`}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           />
-
-                          <div className="invalid-feedback text-red-500">
-                            {errors.city?.message}
-                          </div>
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -868,14 +862,8 @@ export default function OpRegistration({ color }: any) {
                             id="state"
                             value={State}
                             onChange={(e) => SetState(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.state ? "is-invalid" : ""
-                            }`}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           />
-
-                          <div className="invalid-feedback text-red-500">
-                            {errors.state?.message}
-                          </div>
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -887,20 +875,11 @@ export default function OpRegistration({ color }: any) {
                           <input
                             type="text"
                             id="country"
-                            {...register("country", {
-                              required: "Select Country",
-                            })}
                             value={Country}
                             autoComplete="Country"
                             onChange={(e) => SetCountry(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.country ? "is-invalid" : ""
-                            }`}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           />
-
-                          <div className="invalid-feedback text-red-500">
-                            {errors.country?.message}
-                          </div>
                         </div>
                       </div>
                     }
