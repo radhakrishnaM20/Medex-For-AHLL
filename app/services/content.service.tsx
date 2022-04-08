@@ -102,10 +102,11 @@ class Conetnt {
       data,
     });
   }
-  getItemServiceById(itemServiceId: any) {
+  getItemServiceById(data: any) {
     return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.itemServiceConfig.url}/${this.itemServiceConfig.path.ahllItems.getItemServiceById}?itemId=${itemServiceId}`,
+      method: HTTP_METHODS.POST,
+      url: `${this.itemServiceConfig.url}/${this.itemServiceConfig.path.ahllItems.getItemServiceById}`,
+      data,
     });
   }
 
