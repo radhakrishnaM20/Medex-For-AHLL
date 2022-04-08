@@ -3,112 +3,114 @@ import configService from "../config/content";
 import { HTTP_METHODS } from "../constants";
 
 class Conetnt {
-    itemMasterConfig = configService.itemmaster();
-    serviceTypeConfig = configService.serviceType();
+  itemMasterConfig = configService.itemmaster();
+  itemServiceConfig = configService.itemservice();
+  rateCardConfig = configService.ratecard();
+  serviceTypeConfig = configService.serviceType();
 
-    constructor(){}
+  constructor() {}
 
-    getExchangeToken(auth0IdToken: string){
-        return axios({
-            method: HTTP_METHODS.POST,
-            url: `${this.itemMasterConfig.url}/${this.itemMasterConfig.path.exchangeToken}`,
-            data: {
-                auth0IdToken
-            },
-            headers: {
-                'Authorization': `None`, 
-            }
-        });
-    }   
+  getExchangeToken(auth0IdToken: string) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.itemMasterConfig.url}/${this.itemMasterConfig.path.exchangeToken}`,
+      data: {
+        auth0IdToken,
+      },
+      headers: {
+        Authorization: `None`,
+      },
+    });
+  }
 
-    getItemsData(){
-        return axios({
-            method: HTTP_METHODS.GET,
-            url: `${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.getItem}`            
-        });
-    }
+  getItemsData() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.getItem}`,
+    });
+  }
 
-    createItemData(data: any){
-        return axios({
-            method: HTTP_METHODS.POST,
-            url: `${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.createItem}`,
-            data
-        });
-    }
+  createItemData(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.createItem}`,
+      data,
+    });
+  }
 
-    searchItemData(data: any){
-        return axios({
-            method: HTTP_METHODS.GET,
-            url: `${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.SearchItem}?serviceId=${data.serviceId}&LocationId=${data.locationId}&itemDetailsName=${data.searchText}`
-            //data
-        });
-    }
+  searchItemData(data: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.SearchItem}?serviceId=${data.serviceId}&LocationId=${data.locationId}&itemDetailsName=${data.searchText}`,
+      //data
+    });
+  }
 
-    getServiceType(){
-        return axios({
-            method: HTTP_METHODS.GET,
-            url: `${this.itemMasterConfig.url}/${this.serviceTypeConfig.path.ahllItems.getServiceType}`            
-        });
-    }
+  getServiceType() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.itemMasterConfig.url}/${this.serviceTypeConfig.path.ahllItems.getServiceType}`,
+    });
+  }
 
-    getDoctors(){
-        return axios({
-            method: HTTP_METHODS.GET,
-            url: `${this.itemMasterConfig.url}/${this.serviceTypeConfig.path.ahllItems.getDoctors}`            
-        });
-    }
+  getDoctors() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.itemMasterConfig.url}/${this.serviceTypeConfig.path.ahllItems.getDoctors}`,
+    });
+  }
 
-    getDiagnostics(){
-        return axios({
-            method: HTTP_METHODS.GET,
-            url: `${this.itemMasterConfig.url}/${this.serviceTypeConfig.path.ahllItems.getDiagnostics}`            
-        });
-    }
+  getDiagnostics() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.itemMasterConfig.url}/${this.serviceTypeConfig.path.ahllItems.getDiagnostics}`,
+    });
+  }
 
-///===============Item Service and Rate Card Service Calls START ==============///
+  ///===============Item Service and Rate Card Service Calls START ==============///
 
-    getRateCard(){
-        return axios({
-            method:HTTP_METHODS.GET,
-            url:`${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.getRateCard}`
-        })
-    }
-    createRateCard(data:any){
-        return axios({
-            method:HTTP_METHODS.POST,
-            url:`${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.createRateCard}`,data
-        })
-    }
-    getRateCardById(rateCardID:any){
-        return axios({
-            method:HTTP_METHODS.GET,
-            url:`${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.getRateCardById}?rateCardId=${rateCardID}`
-        })
-    }
-    getItemService(){
-        return axios({
-            method:HTTP_METHODS.GET,
-            url:`${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.getItemService}`
-        })
-    }
-    createItemService(data:any){
-        return axios({
-            method:HTTP_METHODS.POST,
-            url:`${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.createItemService}`,data
-        })
-    }
-    getItemServiceById(itemServiceId:any){
-        return axios({
-            method:HTTP_METHODS.GET,
-            url:`${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.getItemServiceById}?itemId=${itemServiceId}`
-        })
-    }
+  getRateCard() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.getRateCard}`,
+    });
+  }
+  createRateCard(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.createRateCard}`,
+      data,
+    });
+  }
+  getRateCardById(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.getRateCardById}`,
+      data,
+    });
+  }
+  getItemService() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.itemServiceConfig.url}/${this.itemServiceConfig.path.ahllItems.getItemService}`,
+    });
+  }
+  createItemService(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.itemServiceConfig.url}/${this.itemServiceConfig.path.ahllItems.createItemService}`,
+      data,
+    });
+  }
+  getItemServiceById(itemServiceId: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.itemServiceConfig.url}/${this.itemServiceConfig.path.ahllItems.getItemServiceById}?itemId=${itemServiceId}`,
+    });
+  }
 
-    ///===============Item Service and Rate Card Service Calls END ==============///
-
-    
+  ///===============Item Service and Rate Card Service Calls END ==============///
 }
-
 
 const conetnt = new Conetnt();
 export default conetnt;

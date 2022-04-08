@@ -1,14 +1,68 @@
 import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useState } from "react";
+import { useAppSelector } from "../../redux/hooks";
+import conetnt from "../../services/content.service";
+import { useRouter } from "next/router";
 
 function RateCard() {
+  const [cardData, setCardData] = useState();
+  const router = useRouter();
+  const rateCardId = router.query?.rateCardId;
+  console.log(rateCardId, "ratecardId");
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+  console.log(
+    loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    "facility id"
+  );
+
+  //   const getRateCardById = async () => {
+  //     const cardData = await itemMaster.getRateCardById(
+  //       "3fece4a9-944e-4585-a568-03dac7697567"
+  //     );
+  //     console.log(cardData, "cardDAta in rate card");
+  //   };
+  let rateCardIdSchema = {
+    rateCardId: rateCardId,
+  };
+
+  const getCardDataById = async () => {
+    const cardData = await conetnt.getRateCardById(rateCardIdSchema);
+    setCardData(cardData?.data?.rateCard);
+    console.log(cardData?.data?.rateCard, "service DAta");
+  };
+
+  //   const getItemServiceById = async () => {
+  //     const getServiceData=await conetnt.getItemServiceById()
+  //   };
+  useEffect(() => {
+    // getRateCardById();
+    getCardDataById();
+  }, []);
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm();
-  const onSubmit = (data: any) => console.log(data);
+  const onSubmit = async (e: any) => {
+    // e.preventDefault();
+
+    console.log(`ItemSchema`, rateCardSchema);
+    try {
+      await conetnt.createRateCard(rateCardSchema).then((res) => {
+        if (res.data.status === "Success" && res.data.message === "ok") {
+          setTimeout(() => {
+            Router.push("../billing/ratecardlist");
+          }, 1000);
+        }
+      });
+    } catch (err) {
+      console.log(err);
+    }
+  };
+  console.log(cardData?.rateCardName, "card Dataaaaa");
 
   const [cardName, setCardName] = useState("");
   const [facilities, setFacilities] = useState("");
@@ -28,16 +82,6 @@ function RateCard() {
       itemSecification: "Item Test Spec",
       price: 300,
       quantity: 1,
-    },
-    {
-      id: 2,
-      serviceTypeGroup: "Service Test Group",
-      serviceTypeSubGroup: "Service Sub Test",
-      fecility: "Test Fecility",
-      itemDetails: "test Item Details",
-      itemSecification: "Item Test Spec",
-      price: 400,
-      quantity: 5,
     },
   ];
 
@@ -59,6 +103,31 @@ function RateCard() {
 
   console.log(qty, "qty");
 
+  const rateCardSchema = {
+    rateCardName: cardName,
+    itemList: [
+      {
+        itemId: "1541f48d-bbea-4167-a17d-56130d211be5",
+        itemPrice: price,
+        itemQuantity: qty,
+        itemDetails: {
+          itemDetailsId: "4036e469-1385-46f5-ac3b-d77aabd9abea",
+          itemDetailsName: "x-ray",
+        },
+      },
+    ],
+    effectiveFrom: dateFrom,
+    effectiveTo: dateTo,
+    active: true,
+    createdBy: "45032424-9b5b-475f-97ec-41439c23e804",
+    facility: {
+      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      facilityName: facilities,
+    },
+  };
+
+  //   const postRateCardData = () => itemMaster.createRateCard(rateCardSchema);
+
   return (
     <div>
       <form onSubmit={handleSubmit(onSubmit)}>
@@ -75,6 +144,7 @@ function RateCard() {
                   className=" appearance-none border-2 border-gray-200 rounded w-100 py-2 px-4 text-gray-700 leading-tight focus:outline-none focus:bg-white focus:border-purple-500"
                   id="inline-full-name"
                   type="text"
+                  defaultValue={cardData?.rateCardName}
                   {...register("rateCardName", {
                     required: true,
                     maxLength: 30,
@@ -106,6 +176,8 @@ function RateCard() {
                     getFacilities(e);
                   }}
                 >
+                  {" "}
+                  <option hidden>{cardData?.facility?.facilityName}</option>
                   <option value={1}>New Mexico</option>
                   <option value={2}>Missouri</option>
                   <option value={3}>Texas</option>
@@ -130,6 +202,7 @@ function RateCard() {
                   {...register("fromDate", {
                     required: true,
                   })}
+                  defaultValue={cardData?.effectiveFrom}
                   onChange={(e: any) => setDateFrom(e.target.value)}
                   type="date"
                   className=" focus:ring-indigo-500  focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
@@ -152,6 +225,7 @@ function RateCard() {
                   {...register("toDate", {
                     required: true,
                   })}
+                  defaultValue={cardData?.effectiveTo}
                   onChange={(e: any) => setDateTo(e.target.value)}
                   type="date"
                   className=" focus:ring-indigo-500 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
@@ -245,13 +319,14 @@ function RateCard() {
                         onChange={(e: any) => setPrice(e.target.value)}
                       />
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"></td>{" "}
-                    <input
-                      type="number"
-                      defaultValue={context?.quantity}
-                      className="w-20 py-1 px-2 rounded-lg"
-                      onChange={(e: any) => setQuantity(e, idx)}
-                    />
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <input
+                        type="number"
+                        defaultValue={context?.quantity}
+                        className="w-20 py-1 px-2 rounded-lg"
+                        onChange={(e: any) => setQuantity(e, idx)}
+                      />
+                    </td>
                   </tr>
                 );
               })}
