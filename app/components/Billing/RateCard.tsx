@@ -245,14 +245,13 @@ function RateCard() {
                         onChange={(e: any) => setPrice(e.target.value)}
                       />
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <input
-                        type="number"
-                        defaultValue={context?.quantity}
-                        className="w-20 py-1 px-2 rounded-lg"
-                        onChange={(e: any) => setQuantity(e, idx)}
-                      />
-                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"></td>{" "}
+                    <input
+                      type="number"
+                      defaultValue={context?.quantity}
+                      className="w-20 py-1 px-2 rounded-lg"
+                      onChange={(e: any) => setQuantity(e, idx)}
+                    />
                   </tr>
                 );
               })}
