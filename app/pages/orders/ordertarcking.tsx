@@ -13,112 +13,162 @@ const Track = () => {
     const router = useRouter()
     const { orderId }: any = router.query
     console.log("object", { orderId })
-    const [statusLog, setStatusLog] = useState<any>()
-
+    const [statusesArray, setStatusesArray] = useState<any>();
 
     useEffect(() => {
         trackOrder();
-    },[])
-    
+    }, [])
+
     const trackOrder = () => {
         paymentsService.getComOrderTrack(orderId).then((response: any) => {
             const data = response?.data?.order?.statusLog ?? [];
-            setStatusLog(data)
-            console.log("StatusLog", data)
+
+
+            let statusesObj: any = {
+                created: [],
+                confirmed: [],
+                inProgress: [],
+                fulfilled: []
+            };
+            data?.forEach((logObj: any) => {
+                if (logObj?.status === Status.CREATED) {
+                    statusesObj.created.push(logObj)
+                }
+                else if (logObj?.status === Status.CONFIRMED) {
+                    statusesObj.confirmed.push(logObj)
+                }
+                else if (logObj?.status === Status.IN_PROGRESS) {
+                    statusesObj.inProgress.push(logObj)
+                }
+                else if (logObj?.status === Status.FULFILLED) {
+                    statusesObj.fulfilled.push(logObj)
+                }
+            });
+
+            setStatusesArray(statusesObj);
+            console.log("StatusLog", statusesObj)
         })
     }
-    
+
     return (
-        <div>
-            {(() => {
-                // console.log("return track",orderTrack)
-            })()}
-            <div className="h-full lg:ml-28 lg:mt-28">
-                <nav aria-label="Progress">
-                    <ol role="list" className="overflow-hidden align-items: center mb-20">
-                        <li className='relative pb-16'>
-                            <>
-                                <div
-                                    className={statusLog?.length>0 && statusLog[0] && statusLog[0]?.status===Status.CREATED ? "-ml-px absolute mt-0.5 top-4 left-5 w-0.5 h-full bg-indigo-600" : "-ml-px absolute mt-0.5 top-4 left-5 w-0.5 h-full bg-gray-300"}
-                                    aria-hidden="true"></div>
-                                <a className="relative flex items-start group">
-                                    <span className="h-10 flex items-center">
+        <div className="h-full lg:ml-28 lg:mt-28">
+            <ol role="list" className="overflow-hidden align-items: center mb-20">
+                <li className='relative pb-16'>
+                    <div
+                        className={statusesArray?.created?.length > 0 ? "-ml-px absolute mt-0.5 top-4 left-5 w-0.5 h-full bg-indigo-600" : "-ml-px absolute mt-0.5 top-4 left-5 w-0.5 h-full bg-gray-300"}
+                        aria-hidden="true">
+                    </div>
+                    <a className="relative flex items-start group">
+                        <span
+                            className={statusesArray?.created?.length > 0 ? 'relative z-10 w-10 h-10 flex items-center justify-center bg-indigo-600 rounded-full hover:bg-indigo-800' : 'relative z-10 w-10 h-10 flex items-center justify-center bg-white border-2 border-gray-300 rounded-full'}>
+                            <CheckIcon className="w-5 h-5 text-white" aria-hidden="true" />
+                        </span>
+                        <span className="ml-4 min-w-0 flex flex-col">
+                            <span className="text-md font-semibold tracking-wide capitalize">created</span>
+                            {
+                                statusesArray?.created?.length > 0
+                                    ?
+                                    statusesArray?.created?.map((statusLog: any) => (
                                         <span
-                                            className={statusLog?.length>0 && statusLog[0] && statusLog[0]?.status===Status.CREATED ? 'relative z-10 w-10 h-10 flex items-center justify-center bg-indigo-600 rounded-full hover:bg-indigo-800' : 'relative z-10 w-10 h-10 flex items-center justify-center bg-white border-2 border-gray-300 rounded-full'}>
-                                            <CheckIcon className="w-5 h-5 text-white" aria-hidden="true" />
+                                            className="text-md text-gray-500">{moment.unix(statusLog?.updatedAt).format('lll')}
                                         </span>
-                                    </span>
-                                    <span className="ml-4 min-w-0 flex flex-col">
-                                        <span className="text-xs font-semibold tracking-wide uppercase">created</span>
+                                    ))
+                                    :
+                                    null
+                            }
+
+                        </span>
+                    </a>
+                </li>
+                <li className='relative pb-16'>
+                    <div
+                        className={statusesArray?.confirmed?.length > 0 ? "-ml-px absolute mt-0.5 top-4 left-5 w-0.5 h-full bg-indigo-600" : "-ml-px absolute mt-0.5 top-4 left-5 w-0.5 h-full bg-gray-300"}
+                        aria-hidden="true">
+                    </div>
+                    <a className="relative flex items-start group">
+                        <span
+                            className={statusesArray?.confirmed?.length > 0 ? 'relative z-10 w-10 h-10 flex items-center justify-center bg-indigo-600 rounded-full hover:bg-indigo-800' : 'relative z-10 w-10 h-10 flex items-center justify-center bg-white border-2 border-gray-300 rounded-full'}>
+                            <CheckIcon className="w-5 h-5 text-white" aria-hidden="true" />
+                        </span>
+                        <span className="ml-4 min-w-0 flex flex-col">
+                            <span className="text-md font-semibold tracking-wide capitalize">confirmed</span>
+                            {
+                                statusesArray?.confirmed?.length > 0
+                                    ?
+                                    statusesArray?.confirmed?.map((statusLog: any) => (
                                         <span
-                                            className="text-sm text-gray-500">{statusLog?.length>0 && statusLog[0] && statusLog[0]?.status===Status.CREATED ? moment.unix(statusLog[0]?.updatedAt).format('lll') : ''}</span>
-                                    </span>
-                                </a>
-                            </>
-                        </li>
-                        <li className='relative pb-16'>
-                            <>
-                                <div
-                                    className={statusLog?.length>1 && statusLog[1] && statusLog[1]?.status===Status.CONFIRMED ? "-ml-px absolute mt-0.5 top-4 left-5 w-0.5 h-full bg-indigo-600" : "-ml-px absolute mt-0.5 top-4 left-5 w-0.5 h-full bg-gray-300"}
-                                    aria-hidden="true" />
-                                <a className="relative flex items-start group">
-                                    <span className="h-10 flex items-center">
-                                        <span
-                                            className={statusLog?.length>1 && statusLog[1] && statusLog[1]?.status===Status.CONFIRMED ? 'relative z-10 w-10 h-10 flex items-center justify-center bg-indigo-600 rounded-full group-hover:bg-indigo-800' : 'relative z-10 w-10 h-10 flex items-center justify-center bg-white border-2 border-gray-300 rounded-full group-hover:border-gray-400'}>
-                                            <CheckIcon className="w-5 h-5 text-white" aria-hidden="true" />
+                                            className="text-md text-gray-500">{moment.unix(statusLog?.updatedAt).format('lll')}
                                         </span>
-                                    </span>
-                                    <span className="ml-4 min-w-0 flex flex-col">
-                                        <span className="text-xs font-semibold tracking-wide uppercase">Confirmed</span>
+                                    ))
+                                    :
+                                    null
+                            }
+
+                        </span>
+                    </a>
+                </li>
+                <li className='relative pb-5'>
+                    <div
+                        className={statusesArray?.inProgress?.length > 0 ? "-ml-px absolute mt-0.5 top-4 left-5 w-0.5 h-full bg-indigo-600" : "-ml-px absolute mt-0.5 top-4 left-5 w-0.5 h-full bg-gray-300"}
+                        aria-hidden="true">
+                    </div>
+                    <a className="relative flex items-start group">
+                        <span
+                            className={statusesArray?.inProgress?.length > 0 ? 'relative z-10 w-10 h-10 flex items-center justify-center bg-indigo-600 rounded-full hover:bg-indigo-800' : 'relative z-10 w-10 h-10 flex items-center justify-center bg-white border-2 border-gray-300 rounded-full'}>
+                            <CheckIcon className="w-5 h-5 text-white" aria-hidden="true" />
+                        </span>
+                        <span className="ml-4 min-w-0 flex flex-col">
+                            <span className="text-md pt-3 font-semibold tracking-wide capitalize">In Progress</span>
+                            {
+                                statusesArray?.inProgress?.length > 0
+                                    ?
+                                    statusesArray?.inProgress?.map((statusLog: any) => (
+                                        <div className='flex pt-5 space-x-2'>
+                                            <span
+                                                className={statusesArray?.inProgress?.length > 0 ? 'relative flex flex-col z-10 -ml-11 w-4 h-4  items-center justify-center bg-indigo-600 rounded-full hover:bg-indigo-600' : 'relative z-10 w-10 h-10 flex items-center justify-center bg-white border-2 border-gray-300 rounded-full'}>
+                                                <CheckIcon className="w-5 h-5 text-indigo-600" aria-hidden="true" />
+                                            </span>
+                                            <span
+                                                className="text-md -mt-1 flex flex-col text-gray-500">{statusLog?.subStatus + ", " + moment.unix(statusLog?.updatedAt).format('lll')}
+                                            </span>
+                                        </div>
+
+                                    ))
+                                    :
+                                    null
+                            }
+
+                        </span>
+                    </a>
+                </li>
+                <li className='relative'>
+                    <div
+                        className={statusesArray?.fulfilled?.length > 0 ? "-ml-px absolute mt-0.5 top-4 left-5 w-0.5 h-full bg-indigo-600" : "-ml-px absolute mt-0.5 top-4 left-5 w-0.5 h-full bg-gray-300"}
+                        aria-hidden="true">
+                    </div>
+                    <a className="relative flex items-start group">
+                        <span
+                            className={statusesArray?.fulfilled?.length > 0 ? 'relative z-10 w-10 h-10 flex items-center justify-center bg-indigo-600 rounded-full hover:bg-indigo-800' : 'relative z-10 w-10 h-10 flex items-center justify-center bg-white border-2 border-gray-300 rounded-full'}>
+                            <CheckIcon className="w-5 h-5 text-white" aria-hidden="true" />
+                        </span>
+                        <span className="ml-4 min-w-0 flex flex-col">
+                            <span className="text-md font-semibold tracking-wide capitalize">fulfilled</span>
+                            {
+                                statusesArray?.fulfilled?.length > 0
+                                    ?
+                                    statusesArray?.fulfilled?.map((statusLog: any) => (
                                         <span
-                                            className="text-sm text-gray-500">{statusLog?.length>1 && statusLog[1] && statusLog[1]?.status===Status.CONFIRMED ? moment.unix(statusLog[1]?.updatedAt).format('lll') : ''}</span>
-                                    </span>
-                                </a>
-                            </>
-                        </li>
-                        <li className='relative pb-16'>
-                            <>
-                                <div
-                                    className={statusLog?.length>2 && statusLog[2] && statusLog[2]?.status===Status.IN_PROGRESS ? "-ml-px absolute mt-0.5 top-4 left-5 w-0.5 h-full bg-indigo-600" : "-ml-px absolute mt-0.5 top-4 left-5 w-0.5 h-full bg-gray-300"}
-                                    aria-hidden="true" />
-                                <a className="relative flex items-start group">
-                                    <span className="h-9 flex items-center">
-                                        <span
-                                            className={statusLog?.length>2 && statusLog[2] && statusLog[2]?.status===Status.IN_PROGRESS ? 'relative z-10 w-10 h-10 flex items-center justify-center bg-indigo-600 rounded-full group-hover:bg-indigo-800' : 'relative z-10 w-10 h-10 flex items-center justify-center bg-white border-2 border-gray-300 rounded-full group-hover:border-gray-400'}>
-                                            <CheckIcon className="w-5 h-5 text-white" aria-hidden="true" />
+                                            className="text-md text-gray-500">{moment.unix(statusLog?.updatedAt).format('lll')}
                                         </span>
-                                    </span>
-                                    <span className="ml-4 min-w-0 flex flex-col">
-                                        <span className="text-xs font-semibold tracking-wide uppercase">in progress</span>
-                                        <span
-                                            className="text-sm text-gray-500">{statusLog?.length>2 && statusLog[2] && statusLog[2]?.status===Status.IN_PROGRESS ? moment.unix(statusLog[2]?.updatedAt).format('lll') : ''}</span>
-                                    </span>
-                                </a>
-                            </>
-                        </li>
-                        <li className='relative'>
-                            <>
-                                <div
-                                    className={statusLog?.length>3 && statusLog[3] && statusLog[3]?.status===Status.FULFILLED ? "-ml-px absolute mt-0.5 top-4 left-4 w-0.5 h-full bg-indigo-600" : "-ml-px absolute mt-0.5 top-4 left-4 w-0.5 h-full bg-gray-300"}
-                                    aria-hidden="true" />
-                                <a className="relative flex items-start group">
-                                    <span className="h-10 flex items-center">
-                                        <span
-                                            className={statusLog?.length>3 && statusLog[3] && statusLog[3]?.status===Status.FULFILLED ? 'relative z-10 w-10 h-10 flex items-center justify-center bg-indigo-600 rounded-full group-hover:bg-indigo-800' : 'relative z-10 w-10 h-10 flex items-center justify-center bg-white border-2 border-gray-300 rounded-full group-hover:border-gray-400'}>
-                                            <CheckIcon className="w-5 h-5 text-white" aria-hidden="true" />
-                                        </span>
-                                    </span>
-                                    <span className="ml-4 min-w-0 flex flex-col">
-                                        <span className="text-xs font-semibold tracking-wide uppercase">fulfilled</span>
-                                        <span
-                                            className="text-sm text-gray-500">{statusLog?.length>3 && statusLog[3] && statusLog[3]?.status===Status.FULFILLED ? moment.unix(statusLog[3]?.updatedAt).format('lll') : ''}</span>
-                                    </span>
-                                </a>
-                            </>
-                        </li>
-                    </ol>
-                </nav>
-            </div>
+                                    ))
+                                    :
+                                    null
+                            }
+                        </span>
+                    </a>
+                </li>
+
+            </ol>
         </div>
     )
 
