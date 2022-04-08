@@ -128,7 +128,7 @@ const Mainbody = () => {
             status: selectedValue
         }
         NProgress.start();
-        paymentsService.getComOrdersUpdate(dailogData?.medexOrderId, body)
+        paymentsService.updateComOrderStatus(dailogData?.medexOrderId, body)
             .then((response: any) => {
                 NProgress.done();
                 console.log('next response', response)
@@ -503,11 +503,11 @@ const Mainbody = () => {
                                                     Your Status Below :
                                                 </div>
                                                 <select
-                                                    // value={selectedValue}
+                                                    defaultValue={Status.DEFAULT}
                                                     onChange={e => setSelectedValue(e.target.value)}
                                                     className="form-select appearance-none block w-full px-3 py-1.5 text-base font-normal text-gray-700 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
                                                     aria-label="Default select example">
-                                                    <option selected>choose Status</option>
+                                                    <option value={Status.DEFAULT}>choose Status</option>
                                                     <option value={Status.CREATED}>Created</option>
                                                     <option value={Status.CONFIRMED}>Confirmed</option>
                                                     <option value={Status.IN_PROGRESS}>In Progress</option>

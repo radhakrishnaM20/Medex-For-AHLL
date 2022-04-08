@@ -13,7 +13,7 @@ class PAYMENTS {
         });
     }
 
-    getComOrdersUpdate(orderId:string, data: any){
+    updateComOrderStatus(orderId:string, data: any){
         return axios({
             method: HTTP_METHODS.PUT,
             url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.com.orderUpdate}/${orderId}`,
