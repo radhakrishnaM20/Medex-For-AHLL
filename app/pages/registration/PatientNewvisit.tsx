@@ -146,14 +146,13 @@ export default function PatientNewvisit({ color }: any) {
   const appuserid = localStorage.getItem("appuserid");
   console.log(JSON.stringify(userdata));
   const page = userdata?.age?.toString().split(" ");
-  //dobInEpoch convert into Date
+  //****dobInEpoch convert into Date Formate****//
   const myDate = new Date(userdata.dobInEpoch * 1000);
   const pedate = moment(myDate).utc(true).format("YYYY-MM-DD");
   const docapp_create = moment().format("DD-MM-YYYY hh:mm");
   const [open, setOpen] = useState(false);
   const [copen, csetOpen] = useState(false);
   const [Pincode, SetPincode] = useState(userdata?.permanentAddress?.pincode);
-  // const [List, setApplist] = useState<any>([]);
   const [Orderslist, setOrderslist] = useState<any>([]);
   const [PTitle, SetPTitle] = useState(userdata?.title);
   const [FName, SetFname] = useState(userdata?.firstName);
@@ -190,17 +189,17 @@ export default function PatientNewvisit({ color }: any) {
   const [docspec, SetDocSpec] = useState("");
   const [docfee, SetDocFee] = useState("");
   const [LocationData, setLocationData] = useState([]);
-  //Convert Date into epoch
-  //alert(Dob)
+  const [PincodeData, setPincodeData] = useState([]);
+  //****Convert Date into epoch***//
   const pedob = new Date(Dob).valueOf() / 1000;
 
-  //Calculating Patient Age
+  //***Calculating Patient Age****//
   const editPatientdob = async (dob: any) => {
     const today = new Date();
     const newStartDate = new Date(dob);
     const newEndDate = new Date(today);
     let result = moment(newEndDate).diff(newStartDate, "days");
-    //days calculation
+    //****days calculation****//
     if (result < 30) {
       SetAge(Math.floor(result));
       SetMonths("Day's");
@@ -214,9 +213,9 @@ export default function PatientNewvisit({ color }: any) {
       SetMonths("Years");
     }
   };
-
-  //Location Search
+  //************** Search Location  Function Starts ***********//
   const searchLocation = async (e: any) => {
+    SetArea(e.target.value);
     e.preventDefault();
     setLocationData([]);
     if (e.target.value !== "" && e.target.value.length >= 1) {
@@ -231,15 +230,37 @@ export default function PatientNewvisit({ color }: any) {
   };
   const showLocationDetails = async (e: any) => {
     setLocationData([]);
-    SetCity(e.split("|")[2]);
+    SetCity(e.split("|")[1]);
     SetState(e.split("|")[3]);
     SetPincode(e.split("|")[4]);
-    SetArea(e.split("|")[0]); 
+    SetArea(e.split("|")[0]);
   };
+  //********** Search Location Function End ***********//
+  //********* Search Pincode Function Starts **********//
+  const searchpincode = async (e: any) => {
+    SetPincode(e.target.value);
+    e.preventDefault();
+    setPincodeData([]);
+    if (e.target.value !== "" && e.target.value.length >= 1) {
+      const searchpResult = await searchloc.searchlocName(e.target.value);
 
-  //End Locatoin Search
+      const presult = JSON.parse(JSON.stringify(searchpResult));
 
-  //Update Patient Information code
+      if (presult.data.postal_locations.length > 0) {
+        setPincodeData([]);
+        setPincodeData(presult.data.postal_locations);
+      }
+    }
+  };
+  const showPincodeDetails = async (e: any) => {
+    setPincodeData([]);
+    SetPincode(e.split("|")[4]);
+    SetCity(e.split("|")[1]);
+    SetState(e.split("|")[3]);
+    SetArea(e.split("|")[0]);
+  };
+  //********** Search Pincode Function End ************//
+  //********** Update Patient Information Function Starts **********//
   const updatePatientinfo = async () => {
     let object = {
       appUserId: appuserid || "{}",
@@ -300,37 +321,29 @@ export default function PatientNewvisit({ color }: any) {
         capturePicture: userdata?.capturePicture,
       },
     };
-    //console.log("obj:" + JSON.stringify(object));
+    //****** Calling Update Patient Inforamtion API ******//
     const res = await iamService.updateUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
     alert(result.message);
     Router.push("/registration");
   };
-  //code for getordersbypatient id
+  //********* Update Patient Information Function End *******//
+  //********* code for getordersbypatient id ******//
   const Ordersbyid = async () => {
     let data = {
       patientId: appuserid,
     };
     const ordersResult = await OPOrdersInfo.Getordersbyid(data);
-    const idresult = ordersResult; //JSON.parse(JSON.stringify(appointmentListResult));
+    const idresult = ordersResult;
     console.log(idresult.data.ahllOrder);
     setOrderslist(idresult.data.ahllOrder);
   };
   useEffect(() => {
     Ordersbyid();
   }, []);
-
-  // placeorder
-
   const Placeorder = async () => {
-    //const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");
     let billingObject = {
       patientId: localStorage.getItem("appuserid"),
-      // itemList: null,
-      // orderTotalPrice: "0",
-      // orderDate: orderdate,
-      // discountAmount: "0",
-      // couponDetails: "0",
       patientDetails: [
         {
           patientName:
@@ -353,10 +366,8 @@ export default function PatientNewvisit({ color }: any) {
             userdata?.permanentAddress?.pincode,
         },
       ],
-      // status: "Open",
       facilityId: localStorage.getItem("facilityId"),
     };
-    //calling new visit method
     const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
     alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
     Router.push(
@@ -763,11 +774,10 @@ export default function PatientNewvisit({ color }: any) {
                             autoComplete="address-level1"
                             {...register("firstname", {
                               required: "Enter Frist Name",
-                              pattern: {
-                                value: /^[A-Za-z]+$/i,
-                                message: "Enter  Valid Name",
-                              },
                             })}
+                            onKeyPress={(e) => {
+                              e.key === "Enter" && e.preventDefault();
+                            }}
                             onChange={(e) => SetFname(e.target.value)}
                             className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                               errors.firstname ? "is-invalid" : ""
@@ -788,10 +798,9 @@ export default function PatientNewvisit({ color }: any) {
                             type="text"
                             id="mname"
                             defaultValue={userdata.middleName}
-                            // autoComplete="address-level2"
-                            // {...register("mname", {
-                            //   required: "Enter Middle Name",
-                            // })}
+                            onKeyPress={(e) => {
+                              e.key === "Enter" && e.preventDefault();
+                            }}
                             onChange={(e) => SetMname(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           />
@@ -812,6 +821,9 @@ export default function PatientNewvisit({ color }: any) {
                               required: "Enter Last Name",
                             })}
                             onChange={(e) => SetLname(e.target.value)}
+                            onKeyPress={(e) => {
+                              e.key === "Enter" && e.preventDefault();
+                            }}
                             className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                               errors.lname ? "is-invalid" : ""
                             }`}
@@ -838,6 +850,9 @@ export default function PatientNewvisit({ color }: any) {
                               required: "Select Date Of Birth",
                             })}
                             onChange={(e) => editPatientdob(e.target.value)}
+                            onKeyPress={(e) => {
+                              e.key === "Enter" && e.preventDefault();
+                            }}
                             className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                               errors.dob ? "is-invalid" : ""
                             }`}
@@ -993,6 +1008,9 @@ export default function PatientNewvisit({ color }: any) {
                             id="kinname"
                             autoComplete="Next of Kin - Name"
                             defaultValue={userdata?.personalInfo?.relativeName}
+                            onKeyPress={(e) => {
+                              e.key === "Enter" && e.preventDefault();
+                            }}
                             onChange={(e) => SetKinname(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           />
@@ -1010,6 +1028,9 @@ export default function PatientNewvisit({ color }: any) {
                             id="kinrelation"
                             autoComplete="Next of Kin - Relation"
                             defaultValue={userdata?.personalInfo?.relationType}
+                            onKeyPress={(e) => {
+                              e.key === "Enter" && e.preventDefault();
+                            }}
                             onChange={(e) => SetKinrelation(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           />
@@ -1026,6 +1047,9 @@ export default function PatientNewvisit({ color }: any) {
                           <textarea
                             name="kinaddress"
                             id="kinaddress"
+                            onKeyPress={(e) => {
+                              e.key === "Enter" && e.preventDefault();
+                            }}
                             onChange={(e) => SetKinadd(e.target.value)}
                             autoComplete="Next of Kin - Address"
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
@@ -1090,18 +1114,17 @@ export default function PatientNewvisit({ color }: any) {
                             htmlFor="Area"
                             className="block text-sm font-medium text-gray-700"
                           >
-                            Area {Area}  
+                            Area
                           </label>
                           <input
                             type="text"
                             id="area"
                             name="area"
-                            
-                            defaultValue={Area}  
-                            
+                            value={Area ? Area : ""}
+                            onKeyPress={(e) => {
+                              e.key === "Enter" && e.preventDefault();
+                            }}
                             onChange={searchLocation}
-                           
-                            
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             required
                           />
@@ -1148,7 +1171,7 @@ export default function PatientNewvisit({ color }: any) {
                             </>
                           }
                         </div>
-                        <div className="col-span-6 sm:col-span-3 lg:col-span-4 relative">
+                        <div className="col-span-6 sm:col-span-3 lg:col-span-6 relative">
                           <label
                             htmlFor="Pincode"
                             className="block text-sm font-medium text-gray-700"
@@ -1157,24 +1180,60 @@ export default function PatientNewvisit({ color }: any) {
                           </label>
                           <input
                             type="text"
-                            // id="pincode"
-                            // {...register("pincode", {
-                            //   required: "Enter Pincode",
-                            // })}
-                            autoComplete="Pincode"
+                            id="pincode"
+                            autoComplete="pincode"
                             maxLength={6}
                             onKeyPress={(event) => {
                               if (!/[0-9]/.test(event.key)) {
                                 event.preventDefault();
                               }
                             }}
-                            value={Pincode}
-                            // onChange={(e) => SearchLocation(e.target.value)}
-                            onChange={(e) => SetPincode(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.pincode ? "is-invalid" : ""
-                            }`}
+                            value={Pincode ? Pincode : ""}
+                            onChange={searchpincode}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           />
+
+                          {
+                            <>
+                              <ul
+                                role="list"
+                                className="suggestions-list  absolute top-30"
+                              >
+                                {PincodeData?.map((pitem: any, index) => {
+                                  return (
+                                    <>
+                                      <li
+                                        key={pitem.index}
+                                        onClick={(e) =>
+                                          showPincodeDetails(
+                                            pitem?.localityName +
+                                              "|" +
+                                              pitem?.subDistrict +
+                                              "|" +
+                                              pitem?.district +
+                                              "|" +
+                                              pitem?.state +
+                                              "|" +
+                                              pitem?.pincode
+                                          )
+                                        }
+                                      >
+                                        {pitem?.localityName +
+                                          "," +
+                                          pitem?.subDistrict +
+                                          "," +
+                                          pitem?.district +
+                                          "," +
+                                          pitem?.state +
+                                          "," +
+                                          pitem?.pincode}
+                                      </li>
+                                    </>
+                                  );
+                                })}
+                              </ul>
+                            </>
+                          }
                         </div>
                       </div>
                       <div className="grid grid-cols-12 gap-6 mb-3">
@@ -1188,15 +1247,12 @@ export default function PatientNewvisit({ color }: any) {
                           <input
                             type="text"
                             id="city"
-                            // autoComplete="City"
-                            // {...register("city", {
-                            //   required: "Select City",
-                            // })}
                             value={City}
+                            onKeyPress={(e) => {
+                              e.key === "Enter" && e.preventDefault();
+                            }}
                             onChange={(e) => SetCity(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.city ? "is-invalid" : ""
-                            }`}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           />
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
@@ -1209,15 +1265,12 @@ export default function PatientNewvisit({ color }: any) {
                           <input
                             type="text"
                             id="state"
-                            // autoComplete="State"
-                            // {...register("state", {
-                            //   required: "Select State",
-                            // })}
                             value={State}
+                            onKeyPress={(e) => {
+                              e.key === "Enter" && e.preventDefault();
+                            }}
                             onChange={(e) => SetState(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.state ? "is-invalid" : ""
-                            }`}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           />
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
@@ -1230,15 +1283,13 @@ export default function PatientNewvisit({ color }: any) {
                           <input
                             type="text"
                             id="country"
-                            // {...register("country", {
-                            //   required: "Select Country",
-                            // })}
                             value={Country}
                             autoComplete="Country"
+                            onKeyPress={(e) => {
+                              e.key === "Enter" && e.preventDefault();
+                            }}
                             onChange={(e) => SetCountry(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.country ? "is-invalid" : ""
-                            }`}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           />
                         </div>
                       </div>
@@ -1402,6 +1453,9 @@ export default function PatientNewvisit({ color }: any) {
                                 message: "Enter  Valid Email",
                               },
                             })}
+                            onKeyPress={(e) => {
+                              e.key === "Enter" && e.preventDefault();
+                            }}
                             onChange={(e) => SetEmailid(e.target.value)}
                             className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                               errors.emailaddress ? "is-invalid" : ""
@@ -1425,7 +1479,6 @@ export default function PatientNewvisit({ color }: any) {
                     {/* edit process               */}
                     <button
                       type="submit"
-                      //onClick={updatePatientinfo}
                       className="bg-cyan-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500"
                     >
                       Save

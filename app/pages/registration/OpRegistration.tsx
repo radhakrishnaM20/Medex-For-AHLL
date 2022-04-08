@@ -39,7 +39,7 @@ export default function OpRegistration({ color }: any) {
   const [Kinpno, SetKinpno] = useState("");
   // Additional Patient Information
   const [Address, SetAddress] = useState("");
-  const [Area, SetArea] = useState("");
+  const [Area, SetArea] = useState<any>("");
   const [city, SetCity] = useState("");
   const [State, SetState] = useState("");
   const [Country, SetCountry] = useState("India");
@@ -76,7 +76,7 @@ export default function OpRegistration({ color }: any) {
     setIsSelected(true);
   };
 
-  //Code for uploading the captured webcam image file to blob server
+  //*****Code for uploading the captured webcam image file to blob server****//
   const handlePicture = async () => {
     let base64 = await fetch(image);
     let blob = await base64.blob();
@@ -91,11 +91,10 @@ export default function OpRegistration({ color }: any) {
     };
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
-    //    console.log(result);
     setSrc(result.data.data.blobUrl);
     setPicture(false);
   };
-  //Code for uploading the selected attachment image file to blob server
+  //***Code for uploading the selected attachment image file to blob server****//
   const handleSubmission = async () => {
     const formData = new FormData();
     formData.append("file", selectedFile);
@@ -108,20 +107,18 @@ export default function OpRegistration({ color }: any) {
     };
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
-    //console.log(result);
     setSrc(result.data.data.blobUrl);
     setPicture(false);
   };
 
-  //calculating  Age Based on selected Date
+  //****calculating  Age Based on selected Date****//
   const calculateAge = async (dob: any) => {
-    //alert(dob);
     SetDob(dob);
     const today = new Date();
     const newStartDate = new Date(dob);
     const newEndDate = new Date(today);
     let result = moment(newEndDate).diff(newStartDate, "days");
-    //days calculation
+    //===days calculation==//
     if (result < 30) {
       SetAge(Math.floor(result));
       SetMonths("Day's");
@@ -135,21 +132,21 @@ export default function OpRegistration({ color }: any) {
       SetMonths("Years");
     }
   };
-  //Cancel Button Function
+  //****Cancel Button Function****//
   const cancelClick = async () => {
     router.push("/");
   };
-  //Convert Date into epoch
+  //**** Convert Date into epoch ****//
   const pdob = new Date(Dob).valueOf() / 1000;
-  // console.log("date1:"+Dob);
-  //console.log("Age:" + Age);
-  //Document Upload Handle Change Function
+
+  //***** Document Upload Handle Change Function ****//
   const handleChangeFiles = (event: any) => {
     setFileList(event.target.files);
     setIsSelected(true);
   };
-  // Search Location
+  //************ Search Location Function Starts ***********//
   const searchLocation = async (e: any) => {
+    SetArea(e.target.value);
     e.preventDefault();
     setLocationData([]);
     if (e.target.value !== "" && e.target.value.length >= 1) {
@@ -163,25 +160,22 @@ export default function OpRegistration({ color }: any) {
     }
   };
   const showLocationDetails = async (e: any) => {
-    // alert("Location Details : " + e);
     setLocationData([]);
     SetPincode(e.split("|")[4]);
-    SetCity(e.split("|")[2]);
+    SetCity(e.split("|")[1]);
     SetState(e.split("|")[3]);
     SetArea(e.split("|")[0]);
   };
-  //End Locatoin Search
+  //************Search Location Function End**************//
 
-  // Search Pincode
+  //************Search Pincode Function Starts************//
   const searchpincode = async (e: any) => {
-    //alert("ok");
+    SetPincode(e.target.value);
     e.preventDefault();
     setPincodeData([]);
     if (e.target.value !== "" && e.target.value.length >= 1) {
       const searchpResult = await searchloc.searchlocName(e.target.value);
-
       const presult = JSON.parse(JSON.stringify(searchpResult));
-
       if (presult.data.postal_locations.length > 0) {
         setPincodeData([]);
         setPincodeData(presult.data.postal_locations);
@@ -189,16 +183,15 @@ export default function OpRegistration({ color }: any) {
     }
   };
   const showPincodeDetails = async (e: any) => {
-    //alert("Location Details : " + e);
     setPincodeData([]);
-
     SetPincode(e.split("|")[4]);
-    SetCity(e.split("|")[2]);
+    SetCity(e.split("|")[1]);
     SetState(e.split("|")[3]);
     SetArea(e.split("|")[0]);
   };
+  //*********** Search Pincode Function End ***************//
 
-  //saveRegistration Function
+  //*********** Save Registration Function Starts *************//
   const saveRegistration = async () => {
     let object = {
       appUserInfo: {
@@ -258,8 +251,8 @@ export default function OpRegistration({ color }: any) {
         capturePicture: patientphotosrc,
       },
     };
-    //console.log(JSON.stringify(object));
-    // upload multiple Documents
+
+    //********* upload multiple Documents Starts *********//
     for (let i = 0; i < fileList.length; i++) {
       var formData = new FormData();
       formData.append("file", fileList[i]);
@@ -272,16 +265,15 @@ export default function OpRegistration({ color }: any) {
       };
       const imguploadresult = await blobservice.uploadBlob(data);
       const result1 = JSON.parse(JSON.stringify(imguploadresult));
-      setSrcDoc(result1.data.data.blobUrl);
-      // alert(result1.data.data.blobUrl + i);
     }
-    // upload multiple  Documents End
+    //********** upload multiple  Documents End ********//
+
+    //********** Calling Patient Registration API *******//
     const res = await iamService.addUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
-    // console.log("New Registration Details : "+result);
-    //now performing the collection of OP Registration Fee
+
+    //******** now performing the collection of OP Registration Fee *****//
     let billingObject = {
-      // patientId: result.user.appUserId,
       itemList: [
         {
           itemId: "69911134-68a8-42ef-9d63-6d4ea1afd7c8",
@@ -320,12 +312,10 @@ export default function OpRegistration({ color }: any) {
       status: "Open",
     };
 
-    //calling registration fee collection method
+    //******** calling registration fee collection API *******//
     const billingres = await OPOrdersInfo.OPRegistrationFee(billingObject);
-    //alert("AHLL Order Id : " + billingres.data.ahllOrderId);
     const searchResult = await iamService.searchUserByPhoneNumber(Mnumber);
     const pregdetails = JSON.parse(JSON.stringify(searchResult.data.users));
-    //alert("No of Users : "+pregdetails.length);
     localStorage.setItem(
       "pdetails",
       JSON.stringify(pregdetails[pregdetails.length - 1].appUserInfo)
@@ -334,10 +324,9 @@ export default function OpRegistration({ color }: any) {
       "appuserid",
       pregdetails[pregdetails.length - 1].appUserId
     );
-    //now redirecting the new order(visit) page
     router.push("/registration/PatientNewvisit");
   };
-  // Save Registartion Function End
+  //*********** Save Registartion Function End ************//
   return (
     <>
       <form onSubmit={handleSubmit(saveRegistration)}>
@@ -417,11 +406,10 @@ export default function OpRegistration({ color }: any) {
                           autoComplete="address-level1"
                           {...register("firstname", {
                             required: "Enter Fristname",
-                            // pattern: {
-                            //   value: /^[A-Za-z]+$/i,
-                            //   message: "Enter  Valid Name",
-                            // },
                           })}
+                          onKeyPress={(e) => {
+                            e.key === "Enter" && e.preventDefault();
+                          }}
                           onChange={(e) => SetFname(e.target.value)}
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                             errors.firstname ? "is-invalid" : ""
@@ -441,10 +429,9 @@ export default function OpRegistration({ color }: any) {
                         <input
                           type="text"
                           id="mname"
-                          // autoComplete="address-level2"
-                          // {...register("mname", {
-                          //   required: "Enter Middle Name",
-                          // })}
+                          onKeyPress={(e) => {
+                            e.key === "Enter" && e.preventDefault();
+                          }}
                           onChange={(e) => SetMname(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         />
@@ -463,6 +450,9 @@ export default function OpRegistration({ color }: any) {
                           {...register("lname", {
                             required: "Enter Last Name",
                           })}
+                          onKeyPress={(e) => {
+                            e.key === "Enter" && e.preventDefault();
+                          }}
                           onChange={(e) => SetLname(e.target.value)}
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                             errors.lname ? "is-invalid" : ""
@@ -488,6 +478,9 @@ export default function OpRegistration({ color }: any) {
                           {...register("dob", {
                             required: "Select Date Of Birth",
                           })}
+                          onKeyPress={(e) => {
+                            e.key === "Enter" && e.preventDefault();
+                          }}
                           onChange={(e) => calculateAge(e.target.value)}
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                             errors.dob ? "is-invalid" : ""
@@ -619,7 +612,6 @@ export default function OpRegistration({ color }: any) {
                           maxLength={10}
                           onChange={(e) => SetAltnumber(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          //required
                         />
                       </div>
                     </div>
@@ -639,9 +631,11 @@ export default function OpRegistration({ color }: any) {
                           name="kinname"
                           id="kinname"
                           autoComplete="Next of Kin - Name"
+                          onKeyPress={(e) => {
+                            e.key === "Enter" && e.preventDefault();
+                          }}
                           onChange={(e) => SetKinname(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          //required
                         />
                       </div>
                       <div className="col-span-6 sm:col-span-3 lg:col-span-6">
@@ -656,9 +650,11 @@ export default function OpRegistration({ color }: any) {
                           name="kinrelation"
                           id="kinrelation"
                           autoComplete="Next of Kin - Relation"
+                          onKeyPress={(e) => {
+                            e.key === "Enter" && e.preventDefault();
+                          }}
                           onChange={(e) => SetKinrelation(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          //required
                         />
                       </div>
                     </div>
@@ -676,7 +672,6 @@ export default function OpRegistration({ color }: any) {
                           onChange={(e) => SetKinadd(e.target.value)}
                           autoComplete="Next of Kin - Address"
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          //required
                         ></textarea>
                       </div>
                     </div>
@@ -701,7 +696,6 @@ export default function OpRegistration({ color }: any) {
                           maxLength={10}
                           onChange={(e) => SetKinpno(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          // required
                         />
                       </div>
                     </div>
@@ -743,14 +737,16 @@ export default function OpRegistration({ color }: any) {
                         <input
                           type="text"
                           id="area"
-                          name="area"
-                          autoComplete="Area"
-                          defaultValue={Area}
+                          value={Area ? Area : ""}
+                          onKeyPress={(e) => {
+                            e.key === "Enter" && e.preventDefault();
+                          }}
                           onChange={searchLocation}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         />
 
                         {
+                          //***** Binding Search Location API Data to Area textbox ********//
                           <>
                             <ul
                               role="list"
@@ -801,25 +797,22 @@ export default function OpRegistration({ color }: any) {
                           Pincode
                         </label>
                         <input
-                          //defaultValue={pincode}
                           type="text"
                           id="pincode"
                           autoComplete="pincode"
                           maxLength={6}
-                          defaultValue={pincode}
                           onKeyPress={(event) => {
                             if (!/[0-9]/.test(event.key)) {
                               event.preventDefault();
                             }
                           }}
-                          // {...register("pincode", {
-                          //   required: "Enter Pincode",
-                          // })}
+                          value={pincode ? pincode : ""}
                           onChange={searchpincode}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         />
 
                         {
+                          //***** Binding Search Pincode API Data to  Pincode textbox ********//
                           <>
                             <ul
                               role="list"
@@ -863,8 +856,6 @@ export default function OpRegistration({ color }: any) {
                       </div>
                     </div>
                     {
-                      //locdata.map((sdata: any, index: any) => {
-                      //console.log(sdata.localityName);
                       <div className="grid grid-cols-12 gap-6 mb-3">
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -877,19 +868,13 @@ export default function OpRegistration({ color }: any) {
                             type="text"
                             id="city"
                             autoComplete="city"
-                            // {...register("city", {
-                            //   required: "Select City",
-                            // })}
                             value={city}
+                            onKeyPress={(e) => {
+                              e.key === "Enter" && e.preventDefault();
+                            }}
                             onChange={(e) => SetCity(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.city ? "is-invalid" : ""
-                            }`}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           />
-
-                          <div className="invalid-feedback text-red-500">
-                            {errors.city?.message}
-                          </div>
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -901,20 +886,13 @@ export default function OpRegistration({ color }: any) {
                           <input
                             type="text"
                             id="state"
-                            // autoComplete="State"
-                            // {...register("state", {
-                            //   required: "Select State",
-                            // })}
                             value={State}
+                            onKeyPress={(e) => {
+                              e.key === "Enter" && e.preventDefault();
+                            }}
                             onChange={(e) => SetState(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.state ? "is-invalid" : ""
-                            }`}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           />
-
-                          <div className="invalid-feedback text-red-500">
-                            {errors.state?.message}
-                          </div>
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -926,23 +904,16 @@ export default function OpRegistration({ color }: any) {
                           <input
                             type="text"
                             id="country"
-                            {...register("country", {
-                              required: "Select Country",
-                            })}
                             value={Country}
                             autoComplete="Country"
+                            onKeyPress={(e) => {
+                              e.key === "Enter" && e.preventDefault();
+                            }}
                             onChange={(e) => SetCountry(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.country ? "is-invalid" : ""
-                            }`}
+                            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           />
-
-                          <div className="invalid-feedback text-red-500">
-                            {errors.country?.message}
-                          </div>
                         </div>
                       </div>
-                      //)}
                     }
                     <div className="grid grid-cols-12 gap-6 mb-3">
                       <div className="col-span-6 sm:col-span-3 lg:col-span-4">
@@ -958,7 +929,6 @@ export default function OpRegistration({ color }: any) {
                           autoComplete="Blood Group"
                           onChange={(e) => SetBloodgroup(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          //required
                         >
                           <option value="">Select</option>
                           {regdata.patregMasterData.BloodGroups.map(
@@ -981,7 +951,6 @@ export default function OpRegistration({ color }: any) {
                           autoComplete="Marital Status"
                           onChange={(e) => SetMstatus(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          //required
                         >
                           <option value="">Select</option>
                           {regdata.patregMasterData.Maritalstatus.map(
@@ -1004,7 +973,6 @@ export default function OpRegistration({ color }: any) {
                           autoComplete="Religion"
                           onChange={(e) => SetReligion(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          //required
                         >
                           <option value="">Select</option>
                           {regdata.patregMasterData.Religion.map(
@@ -1049,7 +1017,6 @@ export default function OpRegistration({ color }: any) {
                           autoComplete="Identification Type"
                           onChange={(e) => SetMembershiptype(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          //required
                         >
                           <option value="">Select</option>
                           {regdata.patregMasterData.MembershipTypes.map(
@@ -1077,7 +1044,6 @@ export default function OpRegistration({ color }: any) {
                           autoComplete="Preferred Language"
                           onChange={(e) => SetLang(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          //required
                         >
                           <option value="">Select</option>
                           {regdata.patregMasterData.PreferredLanguage.map(
@@ -1104,6 +1070,9 @@ export default function OpRegistration({ color }: any) {
                               message: "Enter  Valid Email",
                             },
                           })}
+                          onKeyPress={(e) => {
+                            e.key === "Enter" && e.preventDefault();
+                          }}
                           onChange={(e) => SetEmailid(e.target.value)}
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                             errors.emailaddress ? "is-invalid" : ""
@@ -1126,7 +1095,6 @@ export default function OpRegistration({ color }: any) {
                       Cancel
                     </button>
                     <button
-                      //onClick={saveRegistration}
                       type="submit"
                       className="bg-cyan-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500  shadow-lg shadow-cyan-500/50"
                     >
