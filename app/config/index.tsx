@@ -15,6 +15,19 @@ class CONFIG {
         }
     }
 
+    getAuth0Connection() {
+      switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+        case "play":
+            return "MEDEX-PLAY-AHLL";
+        case "test":
+            return "MEDEX-TEST-AHLL";
+        case "demo":
+            return "MEDEX-DEMO-AHLL";
+        case "prod":
+            return "MEDEX-AHLL";
+      }
+    }
+
 
     iam() {
         const configObj = {

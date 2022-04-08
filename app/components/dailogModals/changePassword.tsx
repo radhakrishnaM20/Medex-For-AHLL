@@ -5,6 +5,7 @@ import axios from 'axios';
 import { HTTP_METHODS } from '../../constants';
 import { toast } from 'react-toastify';
 import NProgress from "nprogress";
+import configService from '../../config';
 
 
 function ChangePasswordDialogModalComponent({ 
@@ -29,7 +30,7 @@ function ChangePasswordDialogModalComponent({
     const data = {
       "client_id": process.env.NEXT_PUBLIC_AUTH0_CLIENT_ID,
       "email": loggedInUser?.email,
-      "connection": "MEDEX-PLAY-AHLL",
+      "connection": configService.getAuth0Connection()
     }
     // console.log('change password method called',data)
     try{
