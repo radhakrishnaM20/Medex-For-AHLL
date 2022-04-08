@@ -4,6 +4,8 @@ import { HTTP_METHODS } from "../constants";
 
 class Conetnt {
     itemMasterConfig = configService.itemmaster();
+    itemServiceConfig = configService.itemservice();
+    rateCardConfig = configService.ratecard();
     serviceTypeConfig = configService.serviceType();
 
     constructor(){}
@@ -70,37 +72,37 @@ class Conetnt {
     getRateCard(){
         return axios({
             method:HTTP_METHODS.GET,
-            url:`${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.getRateCard}`
+            url:`${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.getRateCard}`
         })
     }
     createRateCard(data:any){
         return axios({
             method:HTTP_METHODS.POST,
-            url:`${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.createRateCard}`,data
+            url:`${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.createRateCard}`,data
         })
     }
     getRateCardById(rateCardID:any){
         return axios({
             method:HTTP_METHODS.GET,
-            url:`${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.getRateCardById}?rateCardId=${rateCardID}`
+            url:`${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.getRateCardById}?rateCardId=${rateCardID}`
         })
     }
     getItemService(){
         return axios({
             method:HTTP_METHODS.GET,
-            url:`${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.getItemService}`
+            url:`${this.itemServiceConfig.url}/${this.itemServiceConfig.path.ahllItems.getItemService}`
         })
     }
     createItemService(data:any){
         return axios({
             method:HTTP_METHODS.POST,
-            url:`${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.createItemService}`,data
+            url:`${this.itemServiceConfig.url}/${this.itemServiceConfig.path.ahllItems.createItemService}`,data
         })
     }
     getItemServiceById(itemServiceId:any){
         return axios({
             method:HTTP_METHODS.GET,
-            url:`${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.getItemServiceById}?itemId=${itemServiceId}`
+            url:`${this.itemServiceConfig.url}/${this.itemServiceConfig.path.ahllItems.getItemServiceById}?itemId=${itemServiceId}`
         })
     }
 
