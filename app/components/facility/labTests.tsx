@@ -6,11 +6,24 @@ import { useAppSelector } from '../../redux/hooks';
 import contentService from '../../services/content.service';
 import { toast } from 'react-toastify';
 
+class Constants {
+    static DIAGNOSTICS = "diagnostics"
+}
+
+
 const LabTests: NextPage = () => {
     const loggedInUser: any = useAppSelector(state => state.loggedInUserInfo)
-    
+
+    const [serviceType, setServiceType] = useState<any>(null);
+    const [diagnostics, setDiagnostics] = useState<any>();
     const [itemsMasters, setItemMasters] = useState<any>()
     const [searchTerm, setSearchTerm] = useState("");
+    const [deleteOrActivateDialog, setDeleteOrActivateDialog] = useState(false);
+    const [editOrAddTestDialog, setEditOrAddTestDialog] = useState(false)
+    const cancelButtonRef = useRef(null)
+    const [selectedDiagnostic, setSelectedDiagnostic] = useState<any>();
+    const [itemCode, setItemCode] = useState<any>("");
+    const [active, setActive] = useState<any>();
     const [selectedTest, setSelectedTest] = useState<any>({
         itemId: "",
         serviceType: {
@@ -29,28 +42,48 @@ const LabTests: NextPage = () => {
         price: "",
         itemCode: "",
         active: null,
-    })
-    const [deleteOrActivateDialog, setDeleteOrActivateDialog] = useState(false);
-    const [editOrAddTestDialog, setEditOrAddTestDialog] = useState(false)
-    const cancelButtonRef = useRef(null)
+    });
+
+
 
     useEffect(() => {
         (async () => {
-            try {
-                if (!loggedInUser?.decodedTokenInfo?.facility.facilityId)
-                    return
-                
-                const itemDetails: any = await contentService.listAllItems(loggedInUser?.decodedTokenInfo?.facility?.facilityId)
-                setItemMasters(itemDetails?.data)
-                console.log("ItemMastesrs", itemDetails?.data?.ahllItems)
-            } catch (e) {
-                const message = `Error Fetching details`;
-                console.error(e);
-                toast.error(message);
+            if (!loggedInUser?.decodedTokenInfo?.facility.facilityId)
+                return
+
+            if (!editOrAddTestDialog && !deleteOrActivateDialog) {
+                try {
+                    const itemDetails: any = await contentService.listAllItems(loggedInUser?.decodedTokenInfo?.facility?.facilityId)
+                    setItemMasters(itemDetails?.data ?? {})
+                    console.log("ItemMastesrs", itemDetails?.data?.ahllItems)
+                } catch (e) {
+                    const message = `Error Fetching details`;
+                    console.error(e);
+                    toast.error(message);
+                }
+            }
+            else if (editOrAddTestDialog) {
+                Promise.all([
+                    contentService.getServiceType(),
+                    contentService.getDiagnostics()
+                ]).then(([serviceTypesResponse, diagnosticsResponse]: any) => {
+                    console.log('service types response', serviceTypesResponse)
+                    console.log('diagnostics response', diagnosticsResponse)
+                    const diagnosticService = serviceTypesResponse?.data?.serviceTypes?.find((service: any) => service?.serviceType === Constants.DIAGNOSTICS)
+                    setServiceType({
+                        serviceTypeId: diagnosticService?.serviceTypeId,
+                        serviceTypeName: diagnosticService?.serviceType
+                    });
+                    setDiagnostics(diagnosticsResponse?.data?.diagnostics ?? []);
+                }).catch(err => {
+                    const message = `Error Fetching com orders`;
+                    console.log(message, err);
+                    toast.error(message);
+                });
             }
         })();
+    }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, editOrAddTestDialog, deleteOrActivateDialog]);
 
-    }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
     function activateTest() {
         console.log("Activation Test", selectedTest)
@@ -79,10 +112,9 @@ const LabTests: NextPage = () => {
         })
     }
 
-    function addOrEditTest() {
-        console.log("Add Test", selectedTest)
-        setSelectedTest({ ...selectedTest, testId: 1 })
-        console.log(selectedTest)
+    function addTest() {
+        console.log("ttttt")
+        console.log({serviceType, selectedDiagnostic, itemCode, active})
     }
 
     return (
@@ -108,7 +140,7 @@ const LabTests: NextPage = () => {
                         </div>
 
                         <div className='flex items-center justify-end'>
-                            <button className='bg-blue-500 p-2 text-white rounded-md'
+                            <button className='inline-flex items-center  justify-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none'
                                 onClick={() => {
                                     setEditOrAddTestDialog(true)
                                     setSelectedTest({ isTestEditing: false })
@@ -359,8 +391,141 @@ const LabTests: NextPage = () => {
                                 leaveFrom="opacity-100 translate-y-0 sm:scale-100"
                                 leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
                             >
-                                <div className="relative inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full sm:p-6">
-                                    {selectedTest?.isTestEditing ? "Edit Test" : "Add test"}
+                                <div className="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle w-4/12 ">
+                                    <form className=" flex flex-col items-center justify-center  space-y-8 divide-y divide-gray-200 ">
+                                        <div className="space-y-8 divide-y divide-gray-200 w-full">
+                                            <div className="">
+                                                <div className=" sm:ml-10 sm:mt-6 sm:mr-8 sm:mb-2">
+                                                    <div className="flex justify-center items-center ">
+                                                        <h3 className="text-2xl leading-6 font-medium text-gray-900">{selectedTest?.isTestEditing ? "Update Lab Test" : "New Lab Test"}</h3>
+                                                    </div>
+
+                                                </div>
+                                                {/* <hr className="border border-gray-400 ml-10 mr-10" /> */}
+                                                <div className="mt-6 w-full gap-y-6 gap-x-4 sm:grid-cols-4 sm:mr-10 sm:ml-10 sm:mb-10 space-y-3">
+                                                    <div>
+                                                        <label htmlFor="location" className="block text-sm font-medium text-gray-700">
+                                                            Service Type
+                                                        </label>
+                                                        <select
+                                                            disabled
+                                                            id="location"
+                                                            name="location"
+                                                            className="mt-1 w-10/12 block pl-3 pr-10 py-2 text-base capitalize text-gray-400 border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                                                            defaultValue="Canada"
+                                                        >
+                                                            <option key={serviceType?.serviceTypeId} value="">{serviceType?.serviceTypeName ?? "NA"}</option>
+                                                        </select>
+                                                    </div>
+                                                    <div>
+                                                        <label htmlFor="location" className="block text-sm font-medium text-gray-700">
+                                                            Test Name<span className="text-red-700 text-base">*</span>
+                                                        </label>
+                                                        <select
+                                                            id="location"
+                                                            name="location"
+                                                            className="mt-1 w-10/12 block pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                                                            onChange={(e) => setSelectedDiagnostic(e.target.value)}
+                                                        >
+                                                            <option>Please Select</option>
+                                                            {diagnostics?.map((diagnostic: any) => (
+                                                                <option key={diagnostic?.diagnosticsId} value={diagnostic}>{diagnostic["Test Name"]}</option>
+                                                            ))}
+                                                        </select>
+                                                    </div>
+                                                    <div className="sm:col-span-4">
+                                                        <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+                                                            Test Code<span className="text-red-700 text-base">*</span>
+                                                        </label>
+                                                        <input
+                                                            id="itemcode"
+                                                            name="itemcode"
+                                                            type="text"
+                                                            autoComplete="itemcode"
+                                                            value={itemCode}
+                                                            onChange={(e) => setItemCode(e.target.value)}
+                                                            className="shadow-sm w-10/12 mt-1 focus:ring-indigo-500 focus:border-indigo-500 block sm:text-sm border-gray-300 rounded-md"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label htmlFor="location" className="block text-sm font-medium text-gray-700">
+                                                            Location
+                                                        </label>
+                                                        <select
+                                                            disabled
+                                                            id="location"
+                                                            name="location"
+                                                            className="mt-1 block w-10/12 pl-3 pr-10 py-2 text-base capitalize text-gray-400 border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                                                        >
+                                                            <option key={loggedInUser?.decodedTokenInfo?.facility?.facilityId}>{loggedInUser?.decodedTokenInfo?.facility?.facilityName ?? "NA"}</option>
+                                                        </select>
+                                                    </div>
+                                                    <div className="space-y-4 pt-4 sm:flex sm:items-center sm:space-y-0 sm:space-x-6">
+                                                        <label htmlFor="location" className="block text-sm font-medium text-gray-700">
+                                                            Status:
+                                                        </label>
+                                                        <div className="flex items-center">
+                                                            <input
+                                                                id="1"
+                                                                name="notification-method"
+                                                                type="radio"
+                                                                defaultChecked
+                                                                // onLoad={() => setActive(true)}
+                                                                onClick={() => setActive(true)}
+                                                                className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300"
+                                                            />
+                                                            <label htmlFor="1" className="ml-3 block text-sm font-medium text-gray-700">
+                                                                Active
+                                                            </label>
+                                                        </div>
+                                                        <div className="flex items-center">
+                                                            <input
+                                                                id="2"
+                                                                name="notification-method"
+                                                                type="radio"
+                                                                onClick={() => setActive(false)}
+                                                                className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300"
+                                                            />
+                                                            <label htmlFor="2" className="ml-3 block text-sm font-medium text-gray-700">
+                                                                Inactive
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                    {/* <div className="w-10/12 pt-6 flex space-x-3 ">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setEditOrAddTestDialog(false)}
+                                                            className="inline-flex items-center w-3/12 px-4 py-2 border border-gray-300 shadow-sm text-base font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                                        >
+                                                            Cancel
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className="inline-flex items-center w-10/12 justify-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                                        >
+                                                            Add
+                                                        </button>
+                                                    </div> */}
+                                                    <div className="w-10/12 pt-6 flex space-x-3 ">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setEditOrAddTestDialog(false)}
+                                                            className="inline-flex items-center justify-center w-1/2 px-4 py-2 border border-gray-300 shadow-sm text-base font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                                        >
+                                                            Cancel
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => addTest()}
+                                                            className="inline-flex items-center w-1/2 justify-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                                        >
+                                                            Add
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
                                 </div>
                             </Transition.Child>
                         </div>

@@ -29,7 +29,7 @@ const ContactInfo = () => {
                 if (!loggedInUser?.decodedTokenInfo?.facility.facilityId)
                     return
                 const res = await iamService.getFacilityDetails(loggedInUser?.decodedTokenInfo?.facility?.facilityId)
-                setFacilityDetails(res.data.facility)
+                setFacilityDetails(res.data.facility ?? {})
                 console.log("Facility Details:", res?.data)
             } catch (e) {
                 const message = `Error Fetching details`;
@@ -133,7 +133,7 @@ const ContactInfo = () => {
                     <h3 className="text-lg leading-6 font-medium text-gray-900 flex items-center justify-start">Facility Details</h3>
                     {/* <p className="mt-1 max-w-2xl text-sm text-gray-500">Personal details and application.</p> */}
                     <div className='flex items-center justify-end'>
-                        <button className='bg-blue-500 p-2 text-white rounded-md hover:bg-blue-600 focus:outline-none focus:ring-1 focus:ring-offset-1 focus:ring-indigo-200' onClick={() => setAutoPopulateValuesForFacilityUpdate()} >Update Info</button>
+                        <button className=' p-2 text-white rounded-md bg-indigo-600 hover:bg-indigo-700 focus:outline-none' onClick={() => setAutoPopulateValuesForFacilityUpdate()} >Update Info</button>
                     </div>
                 </div>
             </div>
@@ -226,13 +226,13 @@ const ContactInfo = () => {
                                 leaveFrom="opacity-100 translate-y-0 sm:scale-100"
                                 leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
                             >
-                                <div className="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:w-1/2 ">
+                                <div className="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:w-2/5 ">
                                     <form className=" flex flex-col items-center justify-center  space-y-8 divide-y divide-gray-200 ">
                                         <div className="space-y-8 divide-y divide-gray-200 w-full">
                                             <div className="">
                                                 <div className="grid grid-cols-2 sm:ml-10 sm:mt-6 sm:mr-8 sm:mb-2">
                                                     <div className="flex items-center ">
-                                                        <h3 className="text-2xl leading-6 font-medium text-gray-900">Update Contact Info:</h3>
+                                                        <h3 className="text-2xl leading-6 font-medium text-gray-900">Update Contact Info</h3>
                                                     </div>
                                                     <div className="w-full">
                                                         <div className="flex justify-end">
