@@ -19,9 +19,9 @@ class CONFIG {
             path: {
                 exchangeToken: "ahll/token/exchange",
                 ahllItems: {
-                    getItemService: "/Item/ahll/getItemService",
-                    createItemService: "/Item/ahll/createItemService",
-                    getItemServiceById: "/Item/ahll/getItemServiceByItemId",
+                    getItemService: "Item/ahll/getItemService",
+                    createItemService: "Item/ahll/createItemService",
+                    getItemServiceById: "Item/ahll/getItemServiceByItemId",
                 },
             }
         }
@@ -36,8 +36,8 @@ class CONFIG {
             path: {
                 exchangeToken: "ahll/token/exchange",
                 ahllItems: {
-                    getRateCard: "/Item/ahll/getRateCard",
-                    createRateCard: "/Item/ahll/createRateCard",
+                    getRateCard: "Item/ahll/getRateCard",
+                    createRateCard: "Item/ahll/createRateCard",
                     getRateCardById: "Item/ahll/getRateCardByRateCardId",
                 },
             }
@@ -45,8 +45,6 @@ class CONFIG {
        this.getAudience();
         return configObj;
     }
-
-
     itemmaster() {
         const configObj = {
             url: "https://content.play.medeintegra.dev",

@@ -81,11 +81,11 @@ class Conetnt {
             url:`${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.createRateCard}`,data
         })
     }
-    getRateCardById(rateCardID:any){
-        return axios({
-            method:HTTP_METHODS.GET,
-            url:`${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.getRateCardById}?rateCardId=${rateCardID}`
-        })
+    getRateCardById(data:any){
+       return axios({
+           method:HTTP_METHODS.POST,
+           url:`${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.getRateCardById}`,data
+       })
     }
     getItemService(){
         return axios({
@@ -99,10 +99,10 @@ class Conetnt {
             url:`${this.itemServiceConfig.url}/${this.itemServiceConfig.path.ahllItems.createItemService}`,data
         })
     }
-    getItemServiceById(itemServiceId:any){
+    getItemServiceById(data:any){
         return axios({
-            method:HTTP_METHODS.GET,
-            url:`${this.itemServiceConfig.url}/${this.itemServiceConfig.path.ahllItems.getItemServiceById}?itemId=${itemServiceId}`
+            method:HTTP_METHODS.POST,
+            url:`${this.itemServiceConfig.url}/${this.itemServiceConfig.path.ahllItems.getItemServiceById}`,data
         })
     }
 
