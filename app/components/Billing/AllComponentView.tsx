@@ -37,6 +37,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   // console.log(getStatus, paymentMode, "payment mode ");
 
+  console.log(planName, planNameId, planType, planTypeId, " details of plan");
+
   const queryId: any = router.query?.visitId;
   let vistId: any;
   const getData = async () => {
@@ -100,11 +102,13 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           }, 0)
         );
       }
-      console.log(apiData, "apiData");
     } catch (error: any) {
       console.log(error.message);
     }
   };
+  console.log(apiData, "apiData");
+
+  console.log(router.query.orderId, "orderId");
   console.log(getStatus, "status");
   useEffect(() => {
     getData();
@@ -112,7 +116,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   useEffect(() => {
     setGetStatus(apiData?.status);
     setPlanType(apiData?.planType);
-    setRefferdName(apiData?.referredBy);
   }, [getData]);
 
   const apiSchema = {
@@ -142,12 +145,12 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         address: patientDetails?.address,
       },
     ],
-    status: getStatus,
+    status: getStatus ? getStatus : "open",
     paymentsv2Id: queryId ? null : orderId,
     cancelReason: "",
     reOpenReason: "",
     finalizedDate: finalizedDate,
-    visitId: apiData?.visitId,
+    visitId: apiData?.visitId ? apiData?.visitId : queryId,
     facilityId: facilityID
       ? facilityID
       : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
