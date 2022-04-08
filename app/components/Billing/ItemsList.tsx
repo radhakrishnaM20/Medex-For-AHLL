@@ -58,6 +58,20 @@ const ItemsList = ({
     }
   };
 
+  const setQuantity = (e: any, idx: any) => {
+    if (e.target.value == 0) {
+      alert("value cannot be zero");
+      e.target.value = tableItemData[idx]?.quantity;
+    } else {
+      tableItemData[idx].quantity = e.target.value;
+      setItemPrice(
+        tableItemData.reduce(function (accumulator: any, item: any) {
+          return Number(accumulator) + Number(item?.price) * e.target.value;
+        }, 0)
+      );
+    }
+  };
+
   const quantityDecrementhanler = async (idx: any) => {
     if (tableItemData[idx].quantity > 1) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity - 1;
@@ -179,15 +193,21 @@ const ItemsList = ({
                             {contest?.price}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            <button
+                            {/* <button
                               type="button"
                               onClick={() => quantityDecrementhanler(idx)}
                               className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             >
                               -
                             </button>
-                            {tableItemData[idx].quantity}
-                            <button
+                            {tableItemData[idx].quantity} */}
+                            <input
+                              type="number"
+                              defaultValue={tableItemData[idx].quantity}
+                              className="w-20 py-1 px-2 rounded-lg"
+                              onChange={(e: any) => setQuantity(e, idx)}
+                            />
+                            {/* <button
                               type="button"
                               onClick={() =>
                                 quantityIncrementhanler(idx, contest?.itemId)
@@ -195,7 +215,7 @@ const ItemsList = ({
                               className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             >
                               +
-                            </button>
+                            </button> */}
                           </td>
 
                           <td

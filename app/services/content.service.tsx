@@ -65,6 +65,47 @@ class Conetnt {
         });
     }
 
+///===============Item Service and Rate Card Service Calls START ==============///
+
+    getRateCard(){
+        return axios({
+            method:HTTP_METHODS.GET,
+            url:`${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.getRateCard}`
+        })
+    }
+    createRateCard(data:any){
+        return axios({
+            method:HTTP_METHODS.POST,
+            url:`${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.createRateCard}`,data
+        })
+    }
+    getRateCardById(rateCardID:any){
+        return axios({
+            method:HTTP_METHODS.GET,
+            url:`${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.getRateCardById}?rateCardId=${rateCardID}`
+        })
+    }
+    getItemService(){
+        return axios({
+            method:HTTP_METHODS.GET,
+            url:`${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.getItemService}`
+        })
+    }
+    createItemService(data:any){
+        return axios({
+            method:HTTP_METHODS.POST,
+            url:`${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.createItemService}`,data
+        })
+    }
+    getItemServiceById(itemServiceId:any){
+        return axios({
+            method:HTTP_METHODS.GET,
+            url:`${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.getItemServiceById}?itemId=${itemServiceId}`
+        })
+    }
+
+    ///===============Item Service and Rate Card Service Calls END ==============///
+
     
 }
 

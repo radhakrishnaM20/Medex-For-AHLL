@@ -22,8 +22,13 @@ class CONFIG {
                  createItem: "Item/ahll/createItem",
                  getItem: "Item/ahll/getItem",
                  SearchItem: "Item/ahll/itemSearch",
-                 itemsByFacility: "ahll/itemsByFacility"
-                 
+                 itemsByFacility: "ahll/itemsByFacility",
+                 getRateCard:"/Item/ahll/getRateCard",
+                 createRateCard:"/Item/ahll/createRateCard",
+                 getRateCardById:"Item/ahll/getRateCardByRateCardId",
+                 getItemService:"/Item/ahll/getItemService",
+                 createItemService:"/Item/ahll/createItemService",
+                 getItemServiceById:"/Item/ahll/getItemServiceByItemId",
               },              
             }
         }
@@ -50,8 +55,6 @@ class CONFIG {
                  getServiceType: "content/servicetype",
                  getDoctors: "content/doctors",
                  getDiagnostics: "content/diagnostics"
-
-
               },              
             }
         }
