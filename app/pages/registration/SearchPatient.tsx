@@ -9,7 +9,7 @@ import iamService from "../../services/iam.service";
 import Advancedsearch from "./AdvancedSearch";
 import moment from "moment";
 import OpRegistration from "./OpRegistration";
-import { useAppSelector } from '../../redux/hooks';
+import { useAppSelector } from "../../redux/hooks";
 
 export default function SearchPatient() {
   const [open, setOpen] = useState(false);
@@ -18,25 +18,29 @@ export default function SearchPatient() {
   const [filteredResults, setFilteredResults] = useState([]);
   const [dataFound, setdataFound] = useState("");
   const [SearchMno, setSearchMno] = useState("");
-  const loggedInUser: any =useAppSelector(state => state.loggedInUserInfo);
-  console.log("loggedInUser : "+loggedInUser?.decodedTokenInfo?.facility.facilityId);
-  const searchItems = async (e: any) => {    
+  const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
+  console.log(
+    "loggedInUser : " + loggedInUser?.decodedTokenInfo?.facility.facilityId
+  );
+  const searchItems = async (e: any) => {
     e.preventDefault();
     setdataFound("Yes");
     if (e.target.value !== "" && e.target.value.length >= 10) {
-     // alert("hi");
+      // alert("hi");
       // const searchResult = await iamService.searchUserByPhoneNumber("7337349648");
-      const searchResult = await iamService.searchUserByPhoneNumber(e.target.value);
+      const searchResult = await iamService.searchUserByPhoneNumber(
+        e.target.value
+      );
       setSearchMno(e.target.value);
       const result = JSON.parse(JSON.stringify(searchResult.data.users));
-      console.log("result :"+result);
+      console.log("result :" + result);
       setFilteredResults(result);
       let searchno = e.target.value;
       if (result.length == 1) setdataFound("Yes");
-      if (result.length == 0) setdataFound("No");        
+      if (result.length == 0) setdataFound("No");
     } else {
       setFilteredResults([]);
-     // setdataFound("No");
+      // setdataFound("No");
     }
     // alert("dataFound"+dataFound)
   };
@@ -48,11 +52,14 @@ export default function SearchPatient() {
     localStorage.removeItem("appuserid");
     localStorage.setItem("pdetails", JSON.stringify(pdetails));
     localStorage.setItem("appuserid", userid);
-    localStorage.setItem("facilityId", loggedInUser?.decodedTokenInfo?.facility.facilityId);
+    localStorage.setItem(
+      "facilityId",
+      loggedInUser?.decodedTokenInfo?.facility.facilityId
+    );
     Router.push("/registration/PatientNewvisit");
   };
 
-  const addnewpatient = async (e:any) => {
+  const addnewpatient = async (e: any) => {
     Router.push("/registration/OpRegistration?mobileno=" + SearchMno);
   };
   return (
@@ -167,17 +174,24 @@ export default function SearchPatient() {
                             }
                           >
                             <div className="w-full text-center  p-3 space-x-3">
-                              <div className="text-center mb-2">                              
+                              <div className="text-center mb-2">
                                 <img
                                   className="w-14 h-14 bg-gray-300 rounded-full flex-shrink-0 m-auto"
                                   src={item.appUserInfo.capturePicture}
-                                  onError={(e:any)=>{e.target.onerror = null; e.target.src="../images/df.png"}} alt=""
+                                  onError={(e: any) => {
+                                    e.target.onerror = null;
+                                    e.target.src = "../images/df.png";
+                                  }}
+                                  alt=""
                                 />
                               </div>
 
                               <div className="flex-1 truncate">
                                 <h3 className="text-gray-900 text-sm font-medium truncate">
-                                  {item.appUserInfo.name}
+                                  {item?.appUserInfo?.fullName ||
+                                    item?.appUserInfo?.firstName +
+                                      " " +
+                                      item?.appUserInfo?.lastName}
                                 </h3>
 
                                 <span className="flex-shrink-0 inline-block px-2 py-0.5 text-green-800 text-xs font-medium bg-green-100 rounded-full">
@@ -198,87 +212,72 @@ export default function SearchPatient() {
                             </div>
                           </a>
                         </li>
-
-
-                        
                       </>
                     );
-                  }
-                 
-                  )}
+                  })}
                   {filteredResults?.length ? (
-                  <li>
-                         
-                         <div className="bg-white px-2 py-2 shadow rounded-lg flex items-center justify-center" style={{ minHeight: "180px" }}>
-                   <button
-                     type="button"
-                     onClick={addnewpatient}
-                     className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                   >
-                     <svg
-                       className="-ml-1 mr-2 h-5 w-5"
-                       x-description="Heroicon name: solid/plus"
-                       xmlns="http://www.w3.org/2000/svg"
-                       viewBox="0 0 20 20"
-                       fill="currentColor"
-                       aria-hidden="true"
-                     >
-                       <path
-                         fill-rule="evenodd"
-                         d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                         clip-rule="evenodd"
-                       ></path>
-                     </svg>
-                     Add New Patient
-                   </button>
-             </div>
- 
-                         </li>
-                  ): ("")
-                
-                }
-                  
-                
-
+                    <li>
+                      <div
+                        className="bg-white px-2 py-2 shadow rounded-lg flex items-center justify-center"
+                        style={{ minHeight: "180px" }}
+                      >
+                        <button
+                          type="button"
+                          onClick={addnewpatient}
+                          className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                        >
+                          <svg
+                            className="-ml-1 mr-2 h-5 w-5"
+                            x-description="Heroicon name: solid/plus"
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <path
+                              fill-rule="evenodd"
+                              d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                              clip-rule="evenodd"
+                            ></path>
+                          </svg>
+                          Add New Patient
+                        </button>
+                      </div>
+                    </li>
+                  ) : (
+                    ""
+                  )}
                 </ul>
                 {dataFound === "No" ? (
                   <div>
-                
-                    
                     <div className="bg-white px-2 py-4 shadow rounded-lg">
-              <div className="text-center">
-              No Details Found With Given Search Data
-                
-                <div className="mt-6">
-                  
-                  <button
-                    type="button"
-                    onClick={addnewpatient}
-                    className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                  >
-                    <svg
-                      className="-ml-1 mr-2 h-5 w-5"
-                      x-description="Heroicon name: solid/plus"
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
-                      aria-hidden="true"
-                    >
-                      <path
-                        fill-rule="evenodd"
-                        d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                        clip-rule="evenodd"
-                      ></path>
-                    </svg>
-                    Add New Patient
-                  </button>
-                </div>
-
-              
-              </div>
-            </div>
-
-
+                      <div className="text-center">
+                        No Details Found With Given Search Data
+                        <div className="mt-6">
+                          <button
+                            type="button"
+                            onClick={addnewpatient}
+                            className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                          >
+                            <svg
+                              className="-ml-1 mr-2 h-5 w-5"
+                              x-description="Heroicon name: solid/plus"
+                              xmlns="http://www.w3.org/2000/svg"
+                              viewBox="0 0 20 20"
+                              fill="currentColor"
+                              aria-hidden="true"
+                            >
+                              <path
+                                fill-rule="evenodd"
+                                d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                clip-rule="evenodd"
+                              ></path>
+                            </svg>
+                            Add New Patient
+                          </button>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 ) : (
                   ""
@@ -290,11 +289,11 @@ export default function SearchPatient() {
       </div>
 
       <Transition.Root show={open} as={Fragment}>
-        <Dialog 
+        <Dialog
           as="div"
           className="fixed z-10 inset-0 overflow-y-auto"
           initialFocus={cancelButtonRef}
-          onClose={setOpen} 
+          onClose={setOpen}
         >
           <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
             <Transition.Child
