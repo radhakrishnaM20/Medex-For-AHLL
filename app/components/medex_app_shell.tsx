@@ -20,7 +20,8 @@ const navigation = [
     icon: ViewListIcon,
     current: false,
     children: [
-      { name: "Search", href: "/registration" }
+      { name: "Search", href: "/registration" },
+      { name: "Pre Registration", href: "/registration/Preregistration"},   
     ],
   },
   {
