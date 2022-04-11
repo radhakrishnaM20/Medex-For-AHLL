@@ -45,18 +45,19 @@ export default function SearchPatient() {
     // alert("dataFound"+dataFound)
   };
   // alert("here"+dataSearched)
-  const setPatientJSONData = async (pdetails: any, userid: any) => {
+  const setPatientJSONData = async (medxid: any, userid: any) => {
+    //pdetails: any
     // alert(userid);
-    //alert(localStorage.getItem("facilityId"));
-    localStorage.removeItem("pdetails");
-    localStorage.removeItem("appuserid");
-    localStorage.setItem("pdetails", JSON.stringify(pdetails));
-    localStorage.setItem("appuserid", userid);
+    // alert(localStorage.getItem("facilityId"));
+    // localStorage.removeItem("pdetails");
+    // localStorage.removeItem("appuserid");
+    // localStorage.setItem("pdetails", JSON.stringify(pdetails));
+    // localStorage.setItem("appuserid", userid);
     localStorage.setItem(
       "facilityId",
       loggedInUser?.decodedTokenInfo?.facility.facilityId
     );
-    Router.push("/registration/PatientNewvisit");
+    Router.push(`/registration/PatientNewvisit?medxid=${medxid}`);
   };
 
   const addnewpatient = async (e: any) => {
@@ -167,10 +168,7 @@ export default function SearchPatient() {
                           <a
                             href="#"
                             onClick={(e) =>
-                              setPatientJSONData(
-                                item.appUserInfo,
-                                item.appUserId
-                              )
+                              setPatientJSONData(item.medexUID, item.appUserId)
                             }
                           >
                             <div className="w-full text-center  p-3 space-x-3">
