@@ -57,7 +57,7 @@ export default function SearchPatient() {
       "facilityId",
       loggedInUser?.decodedTokenInfo?.facility.facilityId
     );
-    Router.push(`/registration/PatientNewvisit?medxid=${medxid}`);
+    Router.push(`/registration/PatientNewvisit?appuserid=${userid}`);
   };
 
   const addnewpatient = async (e: any) => {
