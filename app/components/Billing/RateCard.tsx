@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import conetnt from "../../services/content.service";
 import { useRouter } from "next/router";
+import Router from "next/router";
 
 function RateCard() {
   const [cardData, setCardData] = useState();
@@ -62,7 +63,7 @@ function RateCard() {
       console.log(err);
     }
   };
-  console.log(cardData?.rateCardName, "card Dataaaaa");
+  //   console.log(cardData?.rateCardName, "card Dataaaaa");
 
   const [cardName, setCardName] = useState("");
   const [facilities, setFacilities] = useState("");
