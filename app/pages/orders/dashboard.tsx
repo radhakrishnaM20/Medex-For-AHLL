@@ -16,6 +16,7 @@ import "/node_modules/@syncfusion/ej2-react-calendars/styles/material.css";
 import paymentsService from '../../services/payments.service';
 import { toast } from 'react-toastify';
 import { Status } from './model';
+import { set } from 'react-hook-form';
 
 function classNames(...classes: any) {
     return classes.filter(Boolean).join(' ')
@@ -42,6 +43,7 @@ const Mainbody = () => {
     });
     const [dateFilters, setDateFilters] = useState<any>({})
     const [statusFilter, setStatusFilter] = useState<any>(null)
+    const [content, setContent] = useState<any>(false)
     const count = useRef(1);
 
     function getRequiredPageNumber(action: string) {
@@ -123,6 +125,7 @@ const Mainbody = () => {
     }
 
 
+
     const UpdateOrder = () => {
         const body = {
             status: selectedValue
@@ -153,6 +156,13 @@ const Mainbody = () => {
     const openDailog = (data: any) => {
         setDailogData(data)
         setOpen(true)
+    }
+    const contentBox = () => {
+        if (content == false) {
+            setContent(true)
+        }
+        else setContent(false)
+        console.log("hsagdhags")
     }
     return (
         <div className="-mt-6 bg-gray-100 h-screen">
@@ -220,7 +230,7 @@ const Mainbody = () => {
                     />
                 </div>
                 <div className="">
-                    <div className="lg:w-60 flex flex-col">
+                    {/* <div className="lg:w-60 flex flex-col">
                         <select
                             onChange={addStatusFilter}
                             className="form-select appearance-none block w-full px-3  font-sarif py-1.5 text-base font-normal text-gray-700 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none" aria-label="Default select example">
@@ -230,22 +240,23 @@ const Mainbody = () => {
                             <option value={Status.IN_PROGRESS}>In Progress</option>
                             <option value={Status.FULFILLED}>Fulfilled</option>
                         </select>
-                    </div>
+                    </div> */}
+                    <button onClick={contentBox} title='filters' className="bg-white py-1 lg:-ml-64 flex hover:bg-gray-100 border border-gray-400 rounded shadow text-gray-800 font-semibold px-4">
+                        {/* <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-600 mt-1 mr-2 -ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg> */}
+                        <svg className="h-5 w-6 text-gray-500 mt-1 mr-2 -ml-1"xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24"><path d="M0 0h24v24H0V0z" fill="none"></path><path d="M11 18h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM3 7c0 .55.45 1 1 1h16c.55 0 1-.45 1-1s-.45-1-1-1H4c-.55 0-1 .45-1 1zm4 6h10c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1z"></path></svg>
+                        filters <ChevronDownIcon
+                            className={classNames(open ? '-rotate-180' : 'rotate-0', 'h-4 w-4 transform ml-3 mt-1')}
+                            aria-hidden="true"
+                        /></button>
                 </div>
                 <div className="flex flex-col">
                     <div
                         className="flex items-center justify-between"
                         aria-label="Pagination"
                     >
-                        <div className="hidden sm:block">
-                        </div>
                         <div className="flex-1 flex justify-between sm:justify-end lg:mr-2">
-                            <p className="text-md text-gray-700 py-2 mr-3">
-                                Showing {' '}
-                                <span className="font-medium">{totalOrders == 0 ? 0 : (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}</span> to {' '}
-                                <span className="font-medium">{count.current * Constants.ITEMS_PER_PAGE > totalOrders ? totalOrders : count.current * Constants.ITEMS_PER_PAGE}</span> of{' '}
-                                <span className="font-medium">{totalOrders}</span> results
-                            </p>
                             <button
                                 disabled={count.current == 1 ? true : false}
                                 className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${count.current == 1 ? 'text-gray-400' : 'hover:bg-gray-100 text-gray-700'}`}
@@ -290,10 +301,37 @@ const Mainbody = () => {
                             </button>
                         </div>
                     </div>
+                    <p className="text-lg text-gray-700 py-2 lg:ml-4 mr-3 mt-2">
+                        Showing {' '}
+                        <span className="font-medium">{totalOrders == 0 ? 0 : (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}</span> to {' '}
+                        <span className="font-medium">{count.current * Constants.ITEMS_PER_PAGE > totalOrders ? totalOrders : count.current * Constants.ITEMS_PER_PAGE}</span> of{' '}
+                        <span className="font-medium">{totalOrders}</span> results
+                    </p>
                 </div>
             </div>
             <>
-                <dl className="space-y-6">
+                {content ? <div className="w-100 bg-white py-1 shadow-lg rounded-lg space-y-6 m-4">
+                    <div className="flex space-x-20 m-3">
+                        <div className='flex border-b border-gray-500'>
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mt-3" viewBox="0 0 20 20">
+                                <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
+                            </svg>
+                            <input className="appearance-none bg-transparent border-none w-full text-gray-700 mr-3 px-2 leading-tight focus:outline-none" type="text" placeholder="Search By Patient Name" />
+                        </div>
+                        <div className='flex border-b border-gray-500'>
+                            <select
+                                onChange={addStatusFilter}
+                                className="form-select -pl-3 appearance-none block border-none text-base font-normal text-gray-700 bg-white bg-clip-padding transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:outline-none" aria-label="Default select example">
+                                <option value={Status.DEFAULT}>Filter By Status</option>
+                                <option value={Status.CREATED}>Created</option>
+                                <option value={Status.CONFIRMED}>Confirmed</option>
+                                <option value={Status.IN_PROGRESS}>In Progress</option>
+                                <option value={Status.FULFILLED}>Fulfilled</option>
+                            </select>
+                        </div>
+                    </div>
+                </div> : null}
+                <dl className="space-y-3">
                     {orders?.map((item: any, index: number) => (
                         <Disclosure as="div" key={index}
                             className="w-100 pt-6 bg-white shadow-lg rounded-lg space-y-6 mt-8 m-4">
@@ -487,10 +525,10 @@ const Mainbody = () => {
                                                             className="font-normal text-gray-700 text-md tracking-wide">Created At : </span>{moment.unix(dailogData?.metaInfo?.createdAt).format('lll')}
                                                     </div>
                                                     <div className="flex flex-col">
-                                                        <button onClick ={() => setOpen(false)}>
-                                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                                            <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-                                                        </svg>
+                                                        <button onClick={() => setOpen(false)}>
+                                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                                                <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                                                            </svg>
                                                         </button>
                                                     </div>
                                                 </div>

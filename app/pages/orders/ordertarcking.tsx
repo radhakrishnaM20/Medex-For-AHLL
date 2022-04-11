@@ -56,7 +56,7 @@ const Track = () => {
                 Track Your Order
             </div>
             <ol role="list" className="h-full lg:ml-28 lg:mt-10 overflow-hidden align-items: center mb-20">
-                <li className='relative pb-16'>
+            <li className='relative pb-16'>
                     <div
                         className={statusesArray?.created?.length > 0 ? "-ml-px absolute mt-0.5 top-4 left-5 w-0.5 h-full bg-indigo-600" : "-ml-px absolute mt-0.5 top-4 left-5 w-0.5 h-full bg-gray-300"}
                         aria-hidden="true">
@@ -67,14 +67,21 @@ const Track = () => {
                             <CheckIcon className="w-5 h-5 text-white" aria-hidden="true" />
                         </span>
                         <span className="ml-4 min-w-0 flex flex-col">
-                            <span className="text-md font-semibold tracking-wide capitalize">created</span>
+                            <span className="text-md pt-3 font-semibold tracking-wide capitalize">created</span>
                             {
                                 statusesArray?.created?.length > 0
                                     ?
                                     statusesArray?.created?.map((statusLog: any) => (
-                                        <span
-                                            className="text-md text-gray-500">{moment.unix(statusLog?.updatedAt).format('lll')}
-                                        </span>
+                                        <div className='flex pt-5 space-x-2'>
+                                            <span
+                                                className={statusesArray?.created?.length > 0 ? 'relative flex flex-col z-10 -ml-11 w-4 h-4  items-center justify-center bg-indigo-600 rounded-full hover:bg-indigo-600' : 'relative z-10 w-10 h-10 flex items-center justify-center bg-white border-2 border-gray-300 rounded-full'}>
+                                                <CheckIcon className="w-5 h-5 text-indigo-600" aria-hidden="true" />
+                                            </span>
+                                            <span
+                                                className="text-md -mt-1 flex flex-col text-gray-500">{statusLog?.subStatus + ", " + moment.unix(statusLog?.updatedAt).format('lll')}
+                                            </span>
+                                        </div>
+
                                     ))
                                     :
                                     null
