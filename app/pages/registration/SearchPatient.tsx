@@ -48,7 +48,7 @@ export default function SearchPatient() {
   const setPatientJSONData = async (medxid: any, userid: any) => {
     //pdetails: any
     // alert(userid);
-    //alert(localStorage.getItem("facilityId"));
+    // alert(localStorage.getItem("facilityId"));
     // localStorage.removeItem("pdetails");
     // localStorage.removeItem("appuserid");
     // localStorage.setItem("pdetails", JSON.stringify(pdetails));
