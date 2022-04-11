@@ -79,7 +79,7 @@ function RateCardList() {
                     ? cardApiData.map((contest: any, idx: any) => (
                         <tr key={idx}>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {slNo + 1}
+                            {idx + 1}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.rateCardName}

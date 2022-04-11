@@ -4,8 +4,7 @@ import itemService from "../../services/content.service";
 import router from "next/router";
 import {useRouter} from "next/router";
 import conetnt from "../../services/content.service";
-
-
+import Router from 'next/router';
 
 export default function ItemService( ) {
   const [itemStatus,setItemStatus] = useState(false);
