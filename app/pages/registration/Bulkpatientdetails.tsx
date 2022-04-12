@@ -26,6 +26,20 @@ const Bulkpatientdetails: NextPage = () => {
                                             >
                                                 Sno
                                             </th>
+
+                                            <th
+                                                scope="col"
+                                                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                            >
+                                              Is Valid
+                                            </th>
+                                            <th
+                                                scope="col"
+                                                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                            >
+                                               Upload Remarks
+                                            </th>
+
                                             <th
                                                 scope="col"
                                                 className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -132,6 +146,13 @@ const Bulkpatientdetails: NextPage = () => {
 
                                       
                                             <tr>
+                                                <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                                 #
+                                                </td>
+
+                                                <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                                  #
+                                                </td>
                                                 <td className="px-6 py-1 text-sm font-medium text-gray-900">
                                                  #
                                                 </td>
