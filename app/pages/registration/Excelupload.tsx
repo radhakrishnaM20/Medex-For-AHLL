@@ -175,8 +175,9 @@ useEffect(() => {
           </tr>
         </thead>
         {/* ))} */}
-        {data?.map((item:any) => (
+       
           <tbody className="divide-y divide-gray-200 bg-white">
+          {data?.map((item:any) => (
             <tr>
               <td className="px-6 py-1 text-sm font-medium text-gray-900">{item?.title}</td>
               <td className="px-6 py-1 text-sm font-medium text-gray-900">{item?.fname}</td>
@@ -197,8 +198,9 @@ useEffect(() => {
               <td className="px-6 py-1 text-sm font-medium text-gray-900">{item?.pincode}</td>
            
             </tr>
-          </tbody>
+      
         ))}
+            </tbody>
                                 </table>
                             </div>
                         </div>
