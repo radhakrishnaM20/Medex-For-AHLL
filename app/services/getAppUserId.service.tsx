@@ -2,7 +2,7 @@ import axios from "axios";
 import configService from "../config";
 import { HTTP_METHODS } from "../constants";
 class AppiUserId {
-  appidConfig = configService.getAppuserId();
+  appidConfig = configService.getAppUserInfo();
 
   constructor() {}
 
@@ -19,8 +19,8 @@ class AppiUserId {
     });
   }
 
-  getAppuserId(id: any) {
-    // alert("dat:" + data);
+  getAppUserInfo(id: any) {
+     //alert("dat:" + id);
     let url1 = `${this.appidConfig.url}/${this.appidConfig.path.getuserid.getappuserid}/${id}`;
     //alert(url1);
     return axios({

@@ -182,13 +182,13 @@ class CONFIG {
     }
     return configObj;
   }
-  getAppuserId() {
+  getAppUserInfo() {
     const configObj = {
       url: "https://iam.play.medeintegra.dev",
       path: {
         exchangeToken: "ahll/token/exchange",
         getuserid: {
-          getappuserid: "users/get",
+          getappuserid: "users/get/appuser/",
         },
       },
     };

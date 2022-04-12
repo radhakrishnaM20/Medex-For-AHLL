@@ -53,6 +53,7 @@ export default function SearchPatient() {
     // localStorage.removeItem("appuserid");
     // localStorage.setItem("pdetails", JSON.stringify(pdetails));
     // localStorage.setItem("appuserid", userid);
+    //alert("userid : "+userid);
     localStorage.setItem(
       "facilityId",
       loggedInUser?.decodedTokenInfo?.facility.facilityId

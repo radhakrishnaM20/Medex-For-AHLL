@@ -10,13 +10,11 @@ const Familytagging: NextPage = () => {
         const result = JSON.parse(JSON.stringify(familyResult.data.users));
         setfilteredFamilyResults(result);
     };
-
+    const router = useRouter();
     const BackToPatientView = async () =>  
     {
-        Router.push("/registration/PatientNewvisit");
+        Router.push("/registration/PatientNewvisit?appuserid="+router.query.appuserid);
     }
-
-    const router = useRouter();
     useEffect(() => {        
         displayFamilyDetails(router.query.mobileno);
     }, []);

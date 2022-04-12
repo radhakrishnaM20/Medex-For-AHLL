@@ -1,7 +1,7 @@
 import { Dialog, Transition } from "@headlessui/react";
 import Router, { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
-import directAppointment from "../../services/doctorappointment.sevice";
+import userinfo from "../../services/getAppUserId.service";
 import OPOrdersInfo from "../../services/OPordersinfo.service";
 import iamService from "../../services/iam.service";
 import moment from "moment";
@@ -12,6 +12,7 @@ import PatientAppointments from "./AppointmentsList";
 import searchloc from "../../services/locationsearch.service";
 import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
 import "react-tabs/style/react-tabs.css";
+import { route } from "next/dist/server/router";
 const data = {
   patregMasterData: {
     Titles: ["Baby", "Master", "Miss", "Mr", "Mrs", "Dr", "M/s"],
@@ -139,66 +140,95 @@ const data = {
     Nationality: ["Indian", "Foreigner", "Others"],
   },
 };
-export default function PatientNewvisit({ color }: any) {
+export default function PatientNewvisit({ color }: any,e:any) {
   const { register, handleSubmit, formState } = useForm();
   const { errors } = formState;
-  const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");
-  const appuserid = localStorage.getItem("appuserid");
-  console.log(JSON.stringify(userdata));
-  const page = userdata?.age?.toString().split(" ");
+  const [userdatafull, setUserData] = useState<any>("");
+  const router = useRouter();
+  //console.log("app user id : " + router.query.appuserid);  
+  const displayuserDetails = async () => {
+    const userInfo = await userinfo.getAppUserInfo(router.query.appuserid);            
+  //   console.log("dafa"+JSON.stringify(userInfo.data.user));
+    setUserData(userInfo.data.user);
+};
+//   const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");
+  const userdata1 = JSON.parse(JSON.stringify(userdatafull));   
+  const page = userdata1?.appUserInfo?.age?.toString().split(",");
+  const [Age, SetAge] = useState(page?.[0]);
+  //const appuserid = localStorage.getItem("appuserid");
+  const appuserid = userdata1?.appUserId;
+    
   //****dobInEpoch convert into Date Formate****//
-  const myDate = new Date(userdata.dobInEpoch * 1000);
+  const myDate = new Date(userdata1?.appUserInfo?.dobInEpoch * 1000);  
   const pedate = moment(myDate).utc(true).format("YYYY-MM-DD");
   const docapp_create = moment().format("DD-MM-YYYY hh:mm");
   const [open, setOpen] = useState(false);
   const [copen, csetOpen] = useState(false);
-  const [Pincode, SetPincode] = useState(userdata?.permanentAddress?.pincode);
-  const [Orderslist, setOrderslist] = useState<any>([]);
-  const [PTitle, SetPTitle] = useState(userdata?.title);
-  const [FName, SetFname] = useState(userdata?.firstName);
-  const [MName, SetMname] = useState(userdata?.middleName);
-  const [LName, SetLname] = useState(userdata?.lastName);
-  const [Mnumber, SetMnumber] = useState(userdata?.mobileNumber);
-  const [Altnumber, SetAltnumber] = useState(userdata?.alternativeMobileNumber);
-  const [Emailid, SetEmailid] = useState(userdata.email);
+  const [attcheddoc, SetDocattach] = useState("");
+  const [Pincode, SetPincode] = useState("");
+  
+  
+  const [PTitle, SetPTitle] = useState(userdata1?.appUserInfo?.title);
+  //alert("Fname : "+userdata1?.appUserInfo?.title);
+  let f= userdata1?.appUserInfo?.capturePicture
+  //alert(f);
+  console.log("User Info : ",userdata1);
+  
+  const [FName, SetFname] = useState<any>(userdata1?.appUserInfo?.firstName ?? "");
+  console.log("First Name :",userdata1?.appUserInfo?.firstName);
+  console.log("FName :",FName);
+  const [MName, SetMname] = useState(userdata1?.appUserInfo?.middleName);
+  const [LName, SetLname] = useState(userdata1?.appUserInfo?.lastName);
+  const [Mnumber, SetMnumber] = useState(userdata1?.appUserInfo?.mobileNumber);
+  const [Altnumber, SetAltnumber] = useState(userdata1?.appUserInfo?.alternativeMobileNumber);
+  
+  const [Emailid, SetEmailid] = useState(userdata1?.appUserInfo?.email);
   const [Dob, SetDob] = useState<any>(pedate);
-  const [Age, SetAge] = useState(page?.[0]);
-  const [Gender, SetGender] = useState(userdata?.gender);
-  const [Bloodgroup, SetBloodgroup] = useState(userdata?.bloodGroup);
-  const [Religion, SetReligion] = useState(userdata?.personalInfo?.religion);
-  const [Kinname, SetKinname] = useState(userdata?.personalInfo?.relativeName);
+  
+  const [Gender, SetGender] = useState(userdata1?.appUserInfo?.gender);
+  const [Bloodgroup, SetBloodgroup] = useState(userdata1?.appUserInfo?.bloodGroup);
+  const [Religion, SetReligion] = useState(userdata1?.appUserInfo?.personalInfo?.religion);
+  const [Kinname, SetKinname] = useState(userdata1?.appUserInfo?.personalInfo?.relativeName);
+  
   const [Kinrelation, SetKinrelation] = useState(
-    userdata?.personalInfo?.relationType
+    userdata1?.appUserInfo?.personalInfo?.relationType
   );
-  const [Address, SetAddress] = useState(userdata?.permanentAddress?.address);
-  const [Area, SetArea] = useState(userdata?.permanentAddress?.address1);
-  const [City, SetCity] = useState(userdata?.city);
+  const [Address, SetAddress] = useState(userdata1?.appUserInfo?.permanentAddress?.address);
+  const [Area, SetArea] = useState(userdata1?.appUserInfo?.permanentAddress?.address1);
+  const [City, SetCity] = useState(userdata1?.appUserInfo?.city);
   const [Months, SetMonths] = useState(page?.[1]);
   const [kinaddress, SetKinadd] = useState("");
   const [kinphno, SetKinpno] = useState("");
-  const [Mstatus, SetMstatus] = useState(userdata?.personalInfo?.maritalStatus);
-  const [State, SetState] = useState(userdata?.permanentAddress?.state);
-  const [attcheddoc, SetDocattach] = useState("");
+  const [Mstatus, SetMstatus] = useState(userdata1?.personalInfo?.maritalStatus);
+  const [State, SetState] = useState(userdata1?.appUserInfo?.permanentAddress?.state);
   const [membertype, SetMembershiptype] = useState("");
   const [Country, SetCountry] = useState(
-    userdata?.permanentAddress?.country || "India"
+    userdata1?.permanentAddress?.country || "India"
   );
-  const [Lang, SetLang] = useState(userdata?.communication);
-  const [docid, SetDocId] = useState("");
-  const [docname, SetDocName] = useState<any>("");
-  const [docspec, SetDocSpec] = useState("");
-  const [docfee, SetDocFee] = useState("");
+  const [Lang, SetLang] = useState(userdata1?.appUserInfo?.communication);
+  const [patientphotosrc, setSrc] = useState("");
+  const [attchDoc, setSrcDoc] = useState("");
+  const [isFilePicked, setIsSelected] = useState<any>("false");
+  let orderdate = Math.round(new Date().getTime() / 1000).toString();
+  const [inputValue1, setInputValue1] = React.useState<any>("");
+  //picture popup
+  const [openTab, setOpenTab] = React.useState(1);
+  const webcamRef = React.useRef<any>(null);
+  const [picture, setPicture] = useState(false);
+  const [image, setImage] = useState<any>(undefined);
   const [LocationData, setLocationData] = useState([]);
   const [PincodeData, setPincodeData] = useState([]);
   //****Convert Date into epoch***//
   const pedob = new Date(Dob).valueOf() / 1000;
-
+  console.log("PTitle :"+userdata1?.appUserInfo?.title);
+  console.log("address1 :"+userdata1?.appUserInfo?.permanentAddress?.address1);
   //***Calculating Patient Age****//
   const editPatientdob = async (dob: any) => {
     const today = new Date();
     const newStartDate = new Date(dob);
     const newEndDate = new Date(today);
     let result = moment(newEndDate).diff(newStartDate, "days");
+    
     //****days calculation****//
     if (result < 30) {
       SetAge(Math.floor(result));
@@ -220,7 +250,6 @@ export default function PatientNewvisit({ color }: any) {
     setLocationData([]);
     if (e.target.value !== "" && e.target.value.length >= 1) {
       const searchResult = await searchloc.searchlocName(e.target.value);
-
       const result = JSON.parse(JSON.stringify(searchResult));
       if (result.data.postal_locations.length > 0) {
         setLocationData([]);
@@ -243,9 +272,7 @@ export default function PatientNewvisit({ color }: any) {
     setPincodeData([]);
     if (e.target.value !== "" && e.target.value.length >= 1) {
       const searchpResult = await searchloc.searchlocName(e.target.value);
-
       const presult = JSON.parse(JSON.stringify(searchpResult));
-
       if (presult.data.postal_locations.length > 0) {
         setPincodeData([]);
         setPincodeData(presult.data.postal_locations);
@@ -259,10 +286,14 @@ export default function PatientNewvisit({ color }: any) {
     SetState(e.split("|")[3]);
     SetArea(e.split("|")[0]);
   };
+  
   //********** Search Pincode Function End ************//
   //********** Update Patient Information Function Starts **********//
   const updatePatientinfo = async () => {
+
+    
     let object = {
+      
       appUserId: appuserid || "{}",
       appUserInfo: {
         name: PTitle + "." + FName + " " + MName + " " + LName,
@@ -278,7 +309,7 @@ export default function PatientNewvisit({ color }: any) {
         title: PTitle,
         dobInEpoch: pedob,
         gender: Gender,
-        dp: userdata?.capturePicture,
+        dp: userdata1?.appUserInfo?.capturePicture,
         centerId: "10",
         personalInfo: {
           maritalStatus: Mstatus,
@@ -318,52 +349,43 @@ export default function PatientNewvisit({ color }: any) {
         communication: Lang,
         employment: true,
         isPriorityCase: true,
-        capturePicture: userdata?.capturePicture,
+        capturePicture: userdata1?.appUserInfo?.capturePicture,
       },
     };
+    alert("appuserid : "+JSON.stringify(object));
     //****** Calling Update Patient Inforamtion API ******//
-    const res = await iamService.updateUser(object);
-    const result = JSON.parse(JSON.stringify(res.data));
-    alert(result.message);
-    Router.push("/registration");
+    // const res = await iamService.updateUser(object);
+    // const result = JSON.parse(JSON.stringify(res.data));
+    // alert(result.message);
+    // Router.push("/registration");
   };
   //********* Update Patient Information Function End *******//
-  //********* code for getordersbypatient id ******//
-  const Ordersbyid = async () => {
-    let data = {
-      patientId: appuserid,
-    };
-    const ordersResult = await OPOrdersInfo.Getordersbyid(data);
-    const idresult = ordersResult;
-    console.log(idresult.data.ahllOrder);
-    setOrderslist(idresult.data.ahllOrder);
-  };
   useEffect(() => {
-    Ordersbyid();
+    displayuserDetails();
   }, []);
   const Placeorder = async () => {
     let billingObject = {
-      patientId: localStorage.getItem("appuserid"),
+      patientId: appuserid,
       patientDetails: [
         {
           patientName:
-            userdata?.firstName +
+          userdata1?.appUserInfo?.firstName +
             "." +
-            userdata?.middleName +
+            userdata1?.appUserInfo?.middleName +
             " " +
-            userdata?.lastName,
-          mobileNo: userdata?.mobileNumber,
-          emailId: userdata?.email,
+            userdata1?.appUserInfo?.lastName,
+          mobileNo: userdata1?.appUserInfo?.mobileNumber,
+          emailId: userdata1?.appUserInfo?.email,
           address:
-            userdata?.permanentAddress?.address +
+          userdata1?.appUserInfo?.permanentAddress?.address +
             ", " +
-            userdata?.permanentAddress?.address1 +
+            userdata1?.appUserInfo?.permanentAddress?.address1 +
             ", " +
-            userdata?.permanentAddress?.state +
+            userdata1?.appUserInfo?.permanentAddress?.state +
             ", " +
-            userdata?.permanentAddress?.country +
+            userdata1?.appUserInfo?.permanentAddress?.country +
             ", " +
-            userdata?.permanentAddress?.pincode,
+            userdata1?.appUserInfo?.permanentAddress?.pincode,
         },
       ],
       facilityId: localStorage.getItem("facilityId"),
@@ -377,7 +399,7 @@ export default function PatientNewvisit({ color }: any) {
 
   const Familytagging = async () => {
     Router.push(
-      "/registration/Familytagging?mobileno=" + userdata.mobileNumber
+      "/registration/Familytagging?mobileno=" + userdata1?.appUserInfo?.mobileNumber+ "&appuserid=" + appuserid
     );
   };
 
@@ -400,7 +422,7 @@ export default function PatientNewvisit({ color }: any) {
                     >
                       <img
                         className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 m-auto"
-                        src={userdata?.capturePicture}
+                        src={userdata1?.appUserInfo?.capturePicture}
                         alt=""
                         onError={(e: any) => {
                           e.target.onerror = null;
@@ -408,9 +430,9 @@ export default function PatientNewvisit({ color }: any) {
                         }}
                       />
                       <h3 className="text-lg font-semibold mb-1">
-                        {userdata?.name}
+                        {userdata1?.appUserInfo?.name}
                       </h3>
-                      <p className="mb-2 font-semibold">{userdata?.email}</p>
+                      <p className="mb-2 font-semibold">{userdata1?.appUserInfo?.email}</p>
 
                       <button
                         type="button"
@@ -471,7 +493,7 @@ export default function PatientNewvisit({ color }: any) {
                           </p>
                           <p className="text-md font-semibold">
                             {" "}
-                            {userdata?.gender}
+                            {userdata1?.appUserInfo?.gender}
                           </p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b pb-2 mr-4">
@@ -486,7 +508,7 @@ export default function PatientNewvisit({ color }: any) {
                           </p>
                           <p className="text-md font-semibold">
                             {" "}
-                            {userdata?.mobileNumber}
+                            {userdata1?.appUserInfo?.mobileNumber}
                           </p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b py-4 mr-4">
@@ -495,7 +517,7 @@ export default function PatientNewvisit({ color }: any) {
                           </p>
                           <p className="text-md font-semibold">
                             {" "}
-                            {userdata?.permanentAddress?.address}
+                            {userdata1?.appUserInfo?.permanentAddress?.address}
                           </p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b py-4 mr-4">
@@ -504,7 +526,7 @@ export default function PatientNewvisit({ color }: any) {
                           </p>
                           <p className="text-md font-semibold">
                             {" "}
-                            {userdata?.city}
+                            {userdata1?.appUserInfo?.city}
                           </p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b py-4">
@@ -513,7 +535,7 @@ export default function PatientNewvisit({ color }: any) {
                           </p>
                           <p className="text-md font-semibold">
                             {" "}
-                            {userdata?.permanentAddress?.pincode}
+                            {userdata1?.appUserInfo?.permanentAddress?.pincode}
                           </p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
@@ -522,7 +544,7 @@ export default function PatientNewvisit({ color }: any) {
                           </p>
                           <p className="text-md font-semibold">
                             {" "}
-                            {userdata?.bloodGroup}
+                            {userdata1?.appUserInfo?.bloodGroup}
                           </p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
@@ -531,7 +553,7 @@ export default function PatientNewvisit({ color }: any) {
                           </p>
                           <p className="text-md font-semibold">
                             {" "}
-                            {userdata?.personalInfo?.maritalStatus}
+                            {userdata1?.appUserInfo?.personalInfo?.maritalStatus}
                           </p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
@@ -714,13 +736,13 @@ export default function PatientNewvisit({ color }: any) {
                   <div className="bg-white shadow overflow-hidden sm:rounded-lg">
                     <div className="px-4 py-5 sm:px-6">
                       <h5 className="leading-6 font-medium text-gray-900 mb-3">
-                        Basic Information
+                        Basic Information kiran {FName}
                       </h5>
 
                       <div className="flex justify-end my-3">
                         <img
                           className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 shadow-md"
-                          src={userdata?.capturePicture}
+                          src={userdata1?.appUserInfo?.capturePicture}
                           alt=""
                           onError={(e: any) => {
                             e.target.onerror = null;
@@ -740,14 +762,13 @@ export default function PatientNewvisit({ color }: any) {
                           <select
                             id="title"
                             autoComplete="title"
-                            defaultValue={userdata.title}
+                            defaultValue={userdata1?.appUserInfo?.title}
                             {...register("title", {
                               required: "Select Title",
                             })}
                             onChange={(e) => SetPTitle(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.title ? "in-valid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.title ? "in-valid" : ""
+                              }`}
                           >
                             <option value="">Select</option>
                             {data.patregMasterData.Titles.map(
@@ -770,18 +791,17 @@ export default function PatientNewvisit({ color }: any) {
                           <input
                             type="text"
                             id="fullname"
-                            defaultValue={userdata.firstName}
+                            defaultValue={FName}
                             autoComplete="address-level1"
                             {...register("firstname", {
                               required: "Enter Frist Name",
                             })}
                             onKeyPress={(e) => {
                               e.key === "Enter" && e.preventDefault();
-                            }}
+                            }}                            
                             onChange={(e) => SetFname(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.firstname ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.firstname ? "is-invalid" : ""
+                              }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.firstname?.message}
@@ -797,7 +817,7 @@ export default function PatientNewvisit({ color }: any) {
                           <input
                             type="text"
                             id="mname"
-                            defaultValue={userdata.middleName}
+                            defaultValue={userdata1?.appUserInfo?.middleName}
                             onKeyPress={(e) => {
                               e.key === "Enter" && e.preventDefault();
                             }}
@@ -815,7 +835,8 @@ export default function PatientNewvisit({ color }: any) {
                           <input
                             type="text"
                             id="lname"
-                            defaultValue={userdata.lastName}
+                            defaultValue={userdata1?.appUserInfo?.lastName}
+                            
                             autoComplete="address-level3"
                             {...register("lname", {
                               required: "Enter Last Name",
@@ -824,9 +845,8 @@ export default function PatientNewvisit({ color }: any) {
                             onKeyPress={(e) => {
                               e.key === "Enter" && e.preventDefault();
                             }}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.lname ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.lname ? "is-invalid" : ""
+                              }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.lname?.message}
@@ -853,9 +873,8 @@ export default function PatientNewvisit({ color }: any) {
                             onKeyPress={(e) => {
                               e.key === "Enter" && e.preventDefault();
                             }}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.dob ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.dob ? "is-invalid" : ""
+                              }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.dob?.message}
@@ -915,14 +934,13 @@ export default function PatientNewvisit({ color }: any) {
                           <select
                             id="gender"
                             autoComplete="Gender"
-                            defaultValue={userdata.gender}
+                            defaultValue={userdata1?.appUserInfo?.gender}
                             {...register("gender", {
                               required: "Select Gender",
                             })}
                             onChange={(e) => SetGender(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.gender ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.gender ? "is-invalid" : ""
+                              }`}
                           >
                             <option value="">Select</option>
                             {data.patregMasterData.Gender.map(
@@ -948,7 +966,7 @@ export default function PatientNewvisit({ color }: any) {
                             type="text"
                             id="mobilenumber"
                             autoComplete="Mobile Number"
-                            defaultValue={userdata?.mobileNumber}
+                            defaultValue={userdata1?.appUserInfo?.mobileNumber}
                             {...register("mobilenumber", {
                               required: "Enter Mobile Number",
                             })}
@@ -959,9 +977,8 @@ export default function PatientNewvisit({ color }: any) {
                             }}
                             maxLength={10}
                             onChange={(e) => SetMnumber(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.mobilenumber ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.mobilenumber ? "is-invalid" : ""
+                              }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.mobilenumber?.message}
@@ -978,7 +995,7 @@ export default function PatientNewvisit({ color }: any) {
                             type="text"
                             name="alternatenumber"
                             id="alternatenumber"
-                            defaultValue={userdata.alternativeMobileNumber}
+                            defaultValue={userdata1?.appUserInfo?.alternativeMobileNumber}
                             autoComplete="Alternate Number"
                             onKeyPress={(event) => {
                               if (!/[0-9]/.test(event.key)) {
@@ -1007,7 +1024,7 @@ export default function PatientNewvisit({ color }: any) {
                             name="kinname"
                             id="kinname"
                             autoComplete="Next of Kin - Name"
-                            defaultValue={userdata?.personalInfo?.relativeName}
+                            defaultValue={userdata1?.appUserInfo?.personalInfo?.relativeName}
                             onKeyPress={(e) => {
                               e.key === "Enter" && e.preventDefault();
                             }}
@@ -1027,7 +1044,7 @@ export default function PatientNewvisit({ color }: any) {
                             name="kinrelation"
                             id="kinrelation"
                             autoComplete="Next of Kin - Relation"
-                            defaultValue={userdata?.personalInfo?.relationType}
+                            defaultValue={userdata1?.appUserInfo?.personalInfo?.relationType}
                             onKeyPress={(e) => {
                               e.key === "Enter" && e.preventDefault();
                             }}
@@ -1094,14 +1111,13 @@ export default function PatientNewvisit({ color }: any) {
                           <textarea
                             id="location"
                             autoComplete="Location"
-                            defaultValue={userdata?.permanentAddress?.address}
+                            defaultValue={userdata1?.appUserInfo?.permanentAddress?.address}
                             {...register("location", {
                               required: "Enter Address",
                             })}
                             onChange={(e) => SetAddress(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.location ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.location ? "is-invalid" : ""
+                              }`}
                           ></textarea>
                           <div className="invalid-feedback text-red-500">
                             {errors.location?.message}
@@ -1143,14 +1159,14 @@ export default function PatientNewvisit({ color }: any) {
                                         onClick={(e) =>
                                           showLocationDetails(
                                             item?.localityName +
-                                              "|" +
-                                              item?.subDistrict +
-                                              "|" +
-                                              item?.district +
-                                              "|" +
-                                              item?.state +
-                                              "|" +
-                                              item?.pincode
+                                            "|" +
+                                            item?.subDistrict +
+                                            "|" +
+                                            item?.district +
+                                            "|" +
+                                            item?.state +
+                                            "|" +
+                                            item?.pincode
                                           )
                                         }
                                       >
@@ -1207,14 +1223,14 @@ export default function PatientNewvisit({ color }: any) {
                                         onClick={(e) =>
                                           showPincodeDetails(
                                             pitem?.localityName +
-                                              "|" +
-                                              pitem?.subDistrict +
-                                              "|" +
-                                              pitem?.district +
-                                              "|" +
-                                              pitem?.state +
-                                              "|" +
-                                              pitem?.pincode
+                                            "|" +
+                                            pitem?.subDistrict +
+                                            "|" +
+                                            pitem?.district +
+                                            "|" +
+                                            pitem?.state +
+                                            "|" +
+                                            pitem?.pincode
                                           )
                                         }
                                       >
@@ -1305,7 +1321,7 @@ export default function PatientNewvisit({ color }: any) {
                             name="bloodgroup"
                             id="bloodgroup"
                             autoComplete="Blood Group"
-                            defaultValue={userdata.bloodGroup}
+                            defaultValue={userdata1?.appUserInfo?.bloodGroup}
                             onChange={(e) => SetBloodgroup(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           >
@@ -1328,7 +1344,7 @@ export default function PatientNewvisit({ color }: any) {
                             id="maritalstatus"
                             name="maritalstatus"
                             autoComplete="Marital Status"
-                            defaultValue={userdata?.personalInfo?.maritalStatus}
+                            defaultValue={userdata1?.appUserInfo?.personalInfo?.maritalStatus}
                             onChange={(e) => SetMstatus(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           >
@@ -1352,7 +1368,7 @@ export default function PatientNewvisit({ color }: any) {
                             id="religion"
                             autoComplete="Religion"
                             onChange={(e) => SetReligion(e.target.value)}
-                            defaultValue={userdata?.personalInfo?.religion}
+                            defaultValue={userdata1?.appUserInfo?.personalInfo?.religion}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           >
                             <option value="">Select</option>
@@ -1422,7 +1438,7 @@ export default function PatientNewvisit({ color }: any) {
                             id="planguage"
                             name="planguage"
                             autoComplete="Preferred Language"
-                            defaultValue={userdata.communication}
+                            defaultValue={userdata1?.appUserInfo?.communication}
                             onChange={(e) => SetLang(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           >
@@ -1445,7 +1461,7 @@ export default function PatientNewvisit({ color }: any) {
                             type="text"
                             id="emailaddress"
                             autoComplete="email-address"
-                            defaultValue={userdata.email}
+                            defaultValue={userdata1?.appUserInfo?.email}
                             {...register("emailaddress", {
                               pattern: {
                                 value:
@@ -1457,9 +1473,8 @@ export default function PatientNewvisit({ color }: any) {
                               e.key === "Enter" && e.preventDefault();
                             }}
                             onChange={(e) => SetEmailid(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.emailaddress ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.emailaddress ? "is-invalid" : ""
+                              }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.emailaddress?.message}
