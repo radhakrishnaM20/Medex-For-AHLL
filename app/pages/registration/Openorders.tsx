@@ -5,10 +5,12 @@ import React, { Fragment, useEffect, useState } from "react";
 import Router, { useRouter } from "next/router";
 const Openorders: NextPage = () => {
     const [Orderslist, setOrderslist] = useState<any>([]);
+    const router = useRouter();
+   
     //code for getordersbypatient id
     const Ordersbyid = async () => {
         let data = {
-            patientId: localStorage.getItem("appuserid"),
+            patientId: router.query.appuserid,
             facilityId: localStorage.getItem("facilityId"),
         };
         const ordersResult = await OPOrdersInfo.Getordersbyid(data);

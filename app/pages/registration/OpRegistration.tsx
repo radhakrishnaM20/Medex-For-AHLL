@@ -271,7 +271,8 @@ export default function OpRegistration({ color }: any) {
     //********** Calling Patient Registration API *******//
     const res = await iamService.addUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
-
+    let appUserId=res.data.user.appUserId
+  //  console.log("appUserId : "+appUserId);
     //******** now performing the collection of OP Registration Fee *****//
     let billingObject = {
       itemList: [
@@ -314,17 +315,16 @@ export default function OpRegistration({ color }: any) {
 
     //******** calling registration fee collection API *******//
     const billingres = await OPOrdersInfo.OPRegistrationFee(billingObject);
-    const searchResult = await iamService.searchUserByPhoneNumber(Mnumber);
-    const pregdetails = JSON.parse(JSON.stringify(searchResult.data.users));
-    localStorage.setItem(
-      "pdetails",
-      JSON.stringify(pregdetails[pregdetails.length - 1].appUserInfo)
-    );
-    localStorage.setItem(
-      "appuserid",
-      pregdetails[pregdetails.length - 1].appUserId
-    );
-    router.push("/registration/PatientNewvisit");
+    
+    // localStorage.setItem(
+    //   "pdetails",
+    //   JSON.stringify(pregdetails[pregdetails.length - 1].appUserInfo)
+    // );
+    // localStorage.setItem(
+    //   "appuserid",
+    //   pregdetails[pregdetails.length - 1].appUserId
+    // );
+     router.push("/registration/PatientNewvisit?appuserid="+appUserId);
   };
   //*********** Save Registartion Function End ************//
   return (
