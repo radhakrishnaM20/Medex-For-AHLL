@@ -22,8 +22,10 @@ const Track = () => {
     const trackOrder = () => {
         paymentsService.getComOrderTrack(orderId).then((response: any) => {
             const data = response?.data?.order?.statusLog ?? [];
-
-
+            data?.forEach((logObj:any) => {
+                logObj.subStatus = 'reached hyderabad';
+                  logObj.updatedBy = 'some user';              
+            });
             let statusesObj: any = {
                 created: [],
                 confirmed: [],
@@ -56,7 +58,7 @@ const Track = () => {
                 Track Your Order
             </div>
             <ol role="list" className="h-full lg:ml-28 lg:mt-10 overflow-hidden align-items: center mb-20">
-            <li className='relative pb-16'>
+            <li className={statusesArray?.created?.length > 0 ? 'relative pb-12': 'relative pb-16'}>
                     <div
                         className={statusesArray?.created?.length > 0 ? "-ml-px absolute mt-0.5 top-4 left-5 w-0.5 h-full bg-indigo-600" : "-ml-px absolute mt-0.5 top-4 left-5 w-0.5 h-full bg-gray-300"}
                         aria-hidden="true">
@@ -72,7 +74,7 @@ const Track = () => {
                                 statusesArray?.created?.length > 0
                                     ?
                                     statusesArray?.created?.map((statusLog: any) => (
-                                        <div className='flex pt-5 space-x-2'>
+                                        <div className='flex lg:pt-5 space-x-2'>
                                             <span
                                                 className={statusesArray?.created?.length > 0 ? 'relative flex flex-col z-10 -ml-11 w-4 h-4  items-center justify-center bg-indigo-600 rounded-full hover:bg-indigo-600' : 'relative z-10 w-10 h-10 flex items-center justify-center bg-white border-2 border-gray-300 rounded-full'}>
                                                 <CheckIcon className="w-5 h-5 text-indigo-600" aria-hidden="true" />
@@ -81,12 +83,10 @@ const Track = () => {
                                                 className="text-md -mt-1 flex flex-col text-gray-500">{statusLog?.subStatus + ", " + moment.unix(statusLog?.updatedAt).format('lll')}
                                             </span>
                                         </div>
-
                                     ))
                                     :
                                     null
                             }
-
                         </span>
                     </a>
                 </li>
@@ -102,6 +102,7 @@ const Track = () => {
                         </span>
                         <span className="ml-4 min-w-0 flex flex-col">
                             <span className="text-md font-semibold tracking-wide capitalize">confirmed</span>
+                            
                             {
                                 statusesArray?.confirmed?.length > 0
                                     ?
@@ -117,7 +118,7 @@ const Track = () => {
                         </span>
                     </a>
                 </li>
-                <li className='relative pb-5'>
+                <li className={statusesArray?.inProgress?.length > 0 ? 'relative pb-12': 'relative pb-16'}>
                     <div
                         className={statusesArray?.inProgress?.length > 0 ? "-ml-px absolute mt-0.5 top-4 left-5 w-0.5 h-full bg-indigo-600" : "-ml-px absolute mt-0.5 top-4 left-5 w-0.5 h-full bg-gray-300"}
                         aria-hidden="true">
@@ -127,15 +128,15 @@ const Track = () => {
                             className={statusesArray?.inProgress?.length > 0 ? 'relative z-10 w-10 h-10 flex items-center justify-center bg-indigo-600 rounded-full hover:bg-indigo-800' : 'relative z-10 w-10 h-10 flex items-center justify-center bg-white border-2 border-gray-300 rounded-full'}>
                             <CheckIcon className="w-5 h-5 text-white" aria-hidden="true" />
                         </span>
-                        <span className="ml-4 min-w-0 flex flex-col">
-                            <span className="text-md pt-3 font-semibold tracking-wide capitalize">In Progress</span>
+                        <span className="ml-4 -mb-10 min-w-0 flex flex-col">
+                            <span className="text-md pt-2 font-semibold tracking-wide capitalize">In Progress</span>
                             {
                                 statusesArray?.inProgress?.length > 0
                                     ?
                                     statusesArray?.inProgress?.map((statusLog: any) => (
-                                        <div className='flex pt-5 space-x-2'>
+                                        <div className='flex pt-4 space-x-2'>
                                             <span
-                                                className={statusesArray?.inProgress?.length > 0 ? 'relative flex flex-col z-10 -ml-11 w-4 h-4  items-center justify-center bg-indigo-600 rounded-full hover:bg-indigo-600' : 'relative z-10 w-10 h-10 flex items-center justify-center bg-white border-2 border-gray-300 rounded-full'}>
+                                                className={statusesArray?.inProgress?.length > 0 ? 'relative flex flex-col z-10 -ml-11 w-4 h-4 items-center justify-center bg-indigo-600 rounded-full hover:bg-indigo-600' : 'relative z-10 w-10 h-10 flex items-center justify-center bg-white border-2 border-gray-300 rounded-full'}>
                                                 <CheckIcon className="w-5 h-5 text-indigo-600" aria-hidden="true" />
                                             </span>
                                             <span

@@ -153,6 +153,13 @@ const Mainbody = () => {
         })
     }
 
+    // const ViewOrder = (data:any) => {
+    //     Router.push({
+    //         pathname: './orderDetails',
+    //         query: { orderId: data?.medexOrderId }
+    //     }) 
+    // }
+
     const openDailog = (data: any) => {
         setDailogData(data)
         setOpen(true)
@@ -380,6 +387,10 @@ const Mainbody = () => {
                                                         className={classNames(open ? '-rotate-180' : 'rotate-0', 'h-6 w-6 transform')}
                                                         aria-hidden="true"
                                                     />
+                                                    {/* <button onClick={() => ViewOrder(item)}
+                                                    className="cursor:alias -ml-10 bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded">View
+                                                    Order
+                                                </button> */}
                                                 </div>
                                             </div>
                                         </Disclosure.Button>
