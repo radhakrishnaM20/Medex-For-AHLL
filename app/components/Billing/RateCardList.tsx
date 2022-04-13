@@ -7,7 +7,7 @@ import Router from "next/router";
 
 function RateCardList() {
   const [cardApiData, setCardApiData] = useState([]);
-  const [slNo, setSlNo] = useState(0);
+  let [slNo, setSlNo] = useState(1);
   const getRateCardData = async () => {
     const apiData = await itemMaster.getRateCard();
     console.log(apiData?.data?.rateCard, "apidata in ratecad");
@@ -79,7 +79,7 @@ function RateCardList() {
                     ? cardApiData.map((contest: any, idx: any) => (
                         <tr key={idx}>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {idx + 1}
+                            {slNo++}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.rateCardName}
