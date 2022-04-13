@@ -27,9 +27,7 @@ export default function Quickregistration() {
   const [Country, SetCountry] = useState("India");
   const [pincode, SetPincode] = useState("");
   const [Emailid, SetEmailid] = useState("");
-
-  let orderdate = Math.round(new Date().getTime() / 1000).toString();
-  
+  let orderdate = Math.round(new Date().getTime() / 1000).toString();  
   const [LocationData, setLocationData] = useState([]);
   const [PincodeData, setPincodeData] = useState([]);
   //****calculating  Age Based on selected Date****//
@@ -163,9 +161,7 @@ export default function Quickregistration() {
         isPriorityCase: true,
         capturePicture:"NO",
       },
-    };
-
-  
+    };  
     //********** upload multiple  Documents End ********//
 
     //********** Calling Patient Registration API *******//
@@ -212,18 +208,8 @@ export default function Quickregistration() {
       ],
       status: "Open",
     };
-
     //******** calling registration fee collection API *******//
-    const billingres = await OPOrdersInfo.OPRegistrationFee(billingObject);
-    
-    // localStorage.setItem(
-    //   "pdetails",
-    //   JSON.stringify(pregdetails[pregdetails.length - 1].appUserInfo)
-    // );
-    // localStorage.setItem(
-    //   "appuserid",
-    //   pregdetails[pregdetails.length - 1].appUserId
-    // );
+    const billingres = await OPOrdersInfo.OPRegistrationFee(billingObject); 
      router.push("/registration/PatientNewvisit?appuserid="+appUserId);
   };
   //*********** Save Registartion Function End ************//
@@ -240,8 +226,7 @@ export default function Quickregistration() {
                   </h3>                
                 </div>
                 <div className="bg-white  overflow-hidden sm:rounded-lg">
-                  <div className="px-4 py-5 sm:px-6">
-                    
+                  <div className="px-4 py-5 sm:px-6">                    
                     <div className="grid grid-cols-12 gap-6 mb-3">
                       <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                         <label
@@ -502,8 +487,6 @@ export default function Quickregistration() {
                         </div>
                       </div>
                     </div>
-                  
-                
                
                     <div className="grid grid-cols-12 gap-6 mb-3">
                       <div className="col-span-12 sm:col-span-3 lg:col-span-12">
@@ -717,8 +700,7 @@ export default function Quickregistration() {
                           />
                         </div>
                       </div>
-                    }
-               
+                    }              
                  
                <div className="pt-5">
                   <div className="flex justify-end">
@@ -737,18 +719,13 @@ export default function Quickregistration() {
                     </button>
                   </div>
                 </div>
-
-
                   </div>
-                </div>
-              
+                </div>              
               </div>
             </div>
           </div>
         </div>
-      </form>
-
-  
+      </form>  
     </>
   );
 }
