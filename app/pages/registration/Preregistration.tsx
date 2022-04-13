@@ -4,8 +4,11 @@ import Router, { useRouter } from "next/router";
 import * as XLSX from "xlsx";
 
 const Preregistration: NextPage = () => {
+    
     const [value2, setValue2] = useState("indv");
     const [ExcelData, SetExcelData] = useState<any>([]);
+    let validReg='';
+    let uploadRemarks='';
     const onChange = (e: any) => {
         const [file] = e.target.files;
         const reader = new FileReader();
@@ -205,17 +208,26 @@ const Preregistration: NextPage = () => {
                                                         </thead>
 
                                                         <tbody className="divide-y divide-gray-200 bg-white">
-                                                            {
+                                                            {                                                                                                                                                 
                                                                 ExcelData.map((exldata: any, idx: any) => (
-
-                                                                    exldata.length > 0 && idx > 0 ? (
+                                                                  
+                                                                    exldata.length > 0 && idx > 0 ? (                                                                                                                                               
                                                                         <>
                                                                             <tr key={idx} className={idx % 2 === 0 ? undefined : 'bg-gray-50'}>
                                                                                 <td className="px-6 py-1 text-sm font-medium text-gray-900">
                                                                                     {idx}
                                                                                 </td>
-                                                                                <td className="px-6 py-1 text-sm font-medium text-gray-900">#</td>
-                                                                                <td className="px-6 py-1 text-sm font-medium text-gray-900">#</td>
+                                                                                <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                                                                {                                                                           
+                                                                         (exldata[6]=== undefined || exldata[6]=== null || exldata[6]=== 0 || exldata[9]=== undefined || exldata[9]=== null) ? (validReg='No'):(validReg='Yes')
+                                                                        }
+                                                                                </td>
+                                                                                <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                                                                {
+                                                                         (exldata[6]=== undefined || exldata[6]=== null || exldata[6]=== 0 || exldata[9]=== undefined || exldata[9]=== null) ?(uploadRemarks='Data Problem Age Or Mobile No'):(uploadRemarks='N/A')
+                                                                        }
+
+                                                                                </td>
                                                                                 <td className="px-6 py-1 text-sm font-medium text-gray-900">
                                                                                     {exldata[0]}
                                                                                 </td>

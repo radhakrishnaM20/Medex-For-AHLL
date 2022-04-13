@@ -147,7 +147,10 @@ export default function ReadExcel() {
               {
                 ExcelData.map((exldata: any, idx: any) => (
 
+                    
+                    
                   exldata.length > 0 && idx > 0 ? (
+                    
                     <>
                       <tr key={idx} className={idx % 2 === 0 ? undefined : 'bg-gray-50'}>
                         <td className="px-6 py-1 text-sm font-medium text-gray-900">
