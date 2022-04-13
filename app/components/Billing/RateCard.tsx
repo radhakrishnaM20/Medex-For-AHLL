@@ -71,6 +71,7 @@ function RateCard() {
   //     );
   //     console.log(itemServiceData, "data of item service");
   //   }, [cardData]);
+  console.log(cardData, "card Data");
 
   useEffect(() => {
     // getRateCardById();
@@ -387,6 +388,7 @@ function RateCard() {
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         <input
                           type="text"
+                          defaultValue={cardData?.itemList?.[0]?.itemPrice}
                           className="w-20 py-1 px-2 rounded-lg "
                           onChange={(e: any) => setPrice(e.target.value)}
                         />
@@ -394,7 +396,7 @@ function RateCard() {
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         <input
                           type="number"
-                          defaultValue={context?.quantity}
+                          defaultValue={cardData?.itemList?.[0]?.itemQuantity}
                           className="w-20 py-1 px-2 rounded-lg"
                           onChange={(e: any) => setQuantity(e, idx)}
                         />
