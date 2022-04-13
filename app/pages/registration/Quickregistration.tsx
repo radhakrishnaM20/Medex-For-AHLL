@@ -14,11 +14,11 @@ export default function Quickregistration() {
   const [FName, SetFname] = useState("");
   const [MName, SetMname] = useState("");
   const [LName, SetLname] = useState("");
-  const [Mnumber, SetMnumber] = useState(""); 
+  const [Mnumber, SetMnumber] = useState("");
   const [Dob, SetDob] = useState<any>("");
   const [Age, SetAge] = useState<any>("");
   const [Months, SetMonths] = useState("");
-  const [Gender, SetGender] = useState(""); 
+  const [Gender, SetGender] = useState("");
   // Additional Patient Information
   const [Address, SetAddress] = useState("");
   const [Area, SetArea] = useState<any>("");
@@ -27,30 +27,26 @@ export default function Quickregistration() {
   const [Country, SetCountry] = useState("India");
   const [pincode, SetPincode] = useState("");
   const [Emailid, SetEmailid] = useState("");
-  let orderdate = Math.round(new Date().getTime() / 1000).toString();  
+  let orderdate = Math.round(new Date().getTime() / 1000).toString();
   const [LocationData, setLocationData] = useState([]);
   const [PincodeData, setPincodeData] = useState([]);
 
-  
-  const CalculateDOB = async (patientage: any,agetype:any) => {
-    let diffdays="" as any;
+  const CalculateDOB = async (patientage: any, agetype: any) => {
+    let diffdays = "" as any;
     let newdob = "" as any;
-    let finaldob ="" as any;
+    let finaldob = "" as any;
     SetMonths(agetype);
-    if(agetype==="Years")
-    {
-      diffdays=patientage.Age*365; //computing in days
-     newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));    
+    if (agetype === "Years") {
+      diffdays = patientage.Age * 365; //computing in days
+      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
     }
-    if(agetype==="Months")
-    {
-     diffdays=patientage.Age*30; //computing in days
-     newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));    
+    if (agetype === "Months") {
+      diffdays = patientage.Age * 30; //computing in days
+      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
     }
-    if(agetype==="Day's")
-    {
-     diffdays=patientage.Age; //computing in days
-     newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));    
+    if (agetype === "Day's") {
+      diffdays = patientage.Age; //computing in days
+      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
     }
     finaldob = moment(newdob).format("yyyy-MM-DD");
     SetDob(finaldob);
@@ -82,7 +78,7 @@ export default function Quickregistration() {
     router.push("/");
   };
   //**** Convert Date into epoch ****//
-  const pdob = new Date(Dob).valueOf() / 1000; 
+  const pdob = new Date(Dob).valueOf() / 1000;
   //************ Search Location Function Starts ***********//
   const searchLocation = async (e: any) => {
     SetArea(e.target.value);
@@ -185,16 +181,16 @@ export default function Quickregistration() {
         communication: "N/A",
         employment: true,
         isPriorityCase: true,
-        capturePicture:"NO",
+        capturePicture: "NO",
       },
-    };  
+    };
     //********** upload multiple  Documents End ********//
 
     //********** Calling Patient Registration API *******//
     const res = await iamService.addUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
-    let appUserId=res.data.user.appUserId
-  //  console.log("appUserId : "+appUserId);
+    let appUserId = res.data.user.appUserId;
+    //  console.log("appUserId : "+appUserId);
     //******** now performing the collection of OP Registration Fee *****//
     let billingObject = {
       itemList: [
@@ -235,8 +231,8 @@ export default function Quickregistration() {
       status: "Open",
     };
     //******** calling registration fee collection API *******//
-    const billingres = await OPOrdersInfo.OPRegistrationFee(billingObject); 
-     router.push("/registration/PatientNewvisit?appuserid="+appUserId);
+    const billingres = await OPOrdersInfo.OPRegistrationFee(billingObject);
+    router.push("/registration/PatientNewvisit?appuserid=" + appUserId);
   };
   //*********** Save Registartion Function End ************//
   return (
@@ -248,11 +244,11 @@ export default function Quickregistration() {
               <div className="max-full mx-auto">
                 <div className="flex item-center justify-between">
                   <h3 className="text-lg leading-6 font-medium text-gray-900 mb-3 sm:px-6">
-                   Quick Registration
-                  </h3>                
+                    Quick Registration
+                  </h3>
                 </div>
                 <div className="bg-white  overflow-hidden sm:rounded-lg">
-                  <div className="px-4 py-5 sm:px-6">                    
+                  <div className="px-4 py-5 sm:px-6">
                     <div className="grid grid-cols-12 gap-6 mb-3">
                       <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                         <label
@@ -369,7 +365,7 @@ export default function Quickregistration() {
                           {...register("dob", {
                             required: "Select Date Of Birth",
                           })}
-                          defaultValue={Dob}
+                          defaultValue={Dob ? Dob : ""}
                           onKeyPress={(e) => {
                             e.key === "Enter" && e.preventDefault();
                           }}
@@ -377,7 +373,6 @@ export default function Quickregistration() {
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                             errors.dob ? "is-invalid" : ""
                           }`}
-                          
                         />
                         <div className="invalid-feedback text-red-500">
                           {errors.dob?.message}
@@ -404,9 +399,7 @@ export default function Quickregistration() {
                                 event.preventDefault();
                               }
                             }}
-                          //  onBlur={(e) => CalculateDOB(e.target.value,{Months})}
                             onChange={(e) => SetAge(e.target.value)}
-                           // onChange={(e) => CalculateDOB({Age},e.target.value)}
                           />
                           <div className="absolute inset-y-0 right-0 flex items-center">
                             <select
@@ -414,8 +407,10 @@ export default function Quickregistration() {
                               name="months"
                               autoComplete="months"
                               value={Months}
-                              onChange={(e) => CalculateDOB({Age},e.target.value)}
-                             // onChange={(e) => SetMonths(e.target.value)}
+                              onChange={(e) =>
+                                CalculateDOB({ Age }, e.target.value)
+                              }
+                              // onChange={(e) => SetMonths(e.target.value)}
                               className="focus:ring-indigo-500 focus:border-indigo-500 h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             >
                               <option value="Years">Years</option>
@@ -481,7 +476,6 @@ export default function Quickregistration() {
                             errors.mobilenumber ? "is-invalid" : ""
                           }`}
                           defaultValue={router.query.mobileno}
-
                         />
                         <div className="invalid-feedback text-red-500">
                           {errors.mobilenumber?.message}
@@ -518,7 +512,7 @@ export default function Quickregistration() {
                         </div>
                       </div>
                     </div>
-               
+
                     <div className="grid grid-cols-12 gap-6 mb-3">
                       <div className="col-span-12 sm:col-span-3 lg:col-span-12">
                         <label
@@ -731,32 +725,32 @@ export default function Quickregistration() {
                           />
                         </div>
                       </div>
-                    }              
-                 
-               <div className="pt-5">
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      onClick={cancelClick}
-                      className="inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:col-start-1 sm:text-sm mr-2"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      className="bg-cyan-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500  shadow-lg shadow-cyan-500/50"
-                    >
-                      Save
-                    </button>
+                    }
+
+                    <div className="pt-5">
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={cancelClick}
+                          className="inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:col-start-1 sm:text-sm mr-2"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          className="bg-cyan-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500  shadow-lg shadow-cyan-500/50"
+                        >
+                          Save
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </div>
-                  </div>
-                </div>              
               </div>
             </div>
           </div>
         </div>
-      </form>  
+      </form>
     </>
   );
 }

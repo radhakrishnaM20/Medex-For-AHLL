@@ -113,23 +113,6 @@ export default function OpRegistration({ color }: any) {
 
   //**** calculating DOB By using Age****//
 
-  const calculatedob = async (e: any) => {
-    alert("Months:" + e);
-    let today = new Date();
-
-    const page = Age;
-    if (e === "Day's") {
-      const age = page * 31556926000; //in Millis
-      //const age = page * 365;
-      alert("page:" + age);
-
-      const dateOfBirth = new Date(new Date().getTime() - age);
-      const dateString = moment(dateOfBirth).format("YYYY-MM-DD");
-      SetDob(dateString);
-      alert(dateString);
-    }
-  };
-
   //****calculating  Age Based on selected Date****//
   const calculateAge = async (dob: any) => {
     //alert(dob);
@@ -534,8 +517,8 @@ export default function OpRegistration({ color }: any) {
                               name="months"
                               autoComplete="months"
                               defaultValue={Months}
-                              //onChange={(e) => SetMonths(e.target.value)}
-                              onChange={(e) => calculatedob(e.target.value)}
+                              onChange={(e) => SetMonths(e.target.value)}
+                              //onChange={(e) => calculatedob(e.target.value)}
                               className="focus:ring-indigo-500 focus:border-indigo-500 h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             >
                               <option value="Years">Years</option>
