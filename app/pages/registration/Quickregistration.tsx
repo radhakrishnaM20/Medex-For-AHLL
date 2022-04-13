@@ -1,13 +1,11 @@
-import axios from "axios";
 import iamService from "../../services/iam.service";
 import OPOrdersInfo from "../../services/OPordersinfo.service";
 import regdata from "../../public/data/registration_masters.json";
 import moment from "moment";
 import { useForm } from "react-hook-form";
 import Router, { useRouter } from "next/router";
-import React, { Fragment, useEffect, useState } from "react";
+import React, { useState } from "react";
 import searchloc from "../../services/locationsearch.service";
-
 export default function Quickregistration() {
   const { register, handleSubmit, formState } = useForm();
   const { errors } = formState;
