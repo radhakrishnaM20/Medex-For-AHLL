@@ -22,7 +22,8 @@ const navigation = [
     children: [
       { name: "Search", href: "/registration" },
       { name: "Pre Registration", href: "/registration/Preregistration"},
-      { name: "Quick Registration", href: "/registration/Quickregistration"},   
+      { name: "Quick Registration", href: "/registration/Quickregistration"},  
+      { name: "Qr Code Registration", href: "/registration/Qrscanner"},    
     ],
   },
   {
