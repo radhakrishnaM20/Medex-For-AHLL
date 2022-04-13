@@ -103,7 +103,7 @@ export default function Quickregistration() {
   //*********** Search Pincode Function End ***************//
 
   //*********** Save Registration Function Starts *************//
-  const saveRegistration = async () => {
+  const saveQuickRegistration = async () => {
     let object = {
       appUserInfo: {
         name: PTitle + "." + FName + " " + MName + " " + LName,
@@ -215,7 +215,7 @@ export default function Quickregistration() {
   //*********** Save Registartion Function End ************//
   return (
     <>
-      <form onSubmit={handleSubmit(saveRegistration)}>
+      <form onSubmit={handleSubmit(saveQuickRegistration)}>
         <div className="bg-white">
           <div className="mx-auto py-6">
             <div className="mx-auto">
