@@ -1,8 +1,10 @@
 import React from "react";
 import { Fragment } from "react";
-import { useRouter } from "next/router";
+import { useRouter } from "next/router"
+import conetnt from "../../app/services/content.service";
+;
 
-import ItemService from "../components/Billing/itemService";
+import EditItem from "../components/Billing/editItemService";
 
 const EditItemService = () => {
 
@@ -13,9 +15,19 @@ const EditItemService = () => {
     
 
     <Fragment>
-      <ItemService ItemId={ItemId} FacilityId={FacilityId} />
+      <EditItem />
     </Fragment>
   );
 }
 
 export default EditItemService;
+
+// export async function getServerSideProps(context:any) {
+//   console.log("serverside ", context?.query);
+//   // Fetch data from external API
+//   //const res = await conetnt.createItemService(context);
+
+//   // Pass data to the page via props
+//   return { props: { context} }
+// }
+
