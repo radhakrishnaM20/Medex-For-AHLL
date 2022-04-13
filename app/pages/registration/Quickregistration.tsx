@@ -30,6 +30,32 @@ export default function Quickregistration() {
   let orderdate = Math.round(new Date().getTime() / 1000).toString();  
   const [LocationData, setLocationData] = useState([]);
   const [PincodeData, setPincodeData] = useState([]);
+
+  
+  const CalculateDOB = async (patientage: any,agetype:any) => {
+    let diffdays="" as any;
+    let newdob = "" as any;
+    let finaldob ="" as any;
+    SetMonths(agetype);
+    if(agetype==="Years")
+    {
+      diffdays=patientage.Age*365; //computing in days
+     newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));    
+    }
+    if(agetype==="Months")
+    {
+     diffdays=patientage.Age*30; //computing in days
+     newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));    
+    }
+    if(agetype==="Day's")
+    {
+     diffdays=patientage.Age; //computing in days
+     newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));    
+    }
+    finaldob = moment(newdob).format("yyyy-MM-DD");
+    SetDob(finaldob);
+  };
+
   //****calculating  Age Based on selected Date****//
   const calculateAge = async (dob: any) => {
     SetDob(dob);
@@ -343,6 +369,7 @@ export default function Quickregistration() {
                           {...register("dob", {
                             required: "Select Date Of Birth",
                           })}
+                          defaultValue={Dob}
                           onKeyPress={(e) => {
                             e.key === "Enter" && e.preventDefault();
                           }}
@@ -350,6 +377,7 @@ export default function Quickregistration() {
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                             errors.dob ? "is-invalid" : ""
                           }`}
+                          
                         />
                         <div className="invalid-feedback text-red-500">
                           {errors.dob?.message}
@@ -376,7 +404,9 @@ export default function Quickregistration() {
                                 event.preventDefault();
                               }
                             }}
+                          //  onBlur={(e) => CalculateDOB(e.target.value,{Months})}
                             onChange={(e) => SetAge(e.target.value)}
+                           // onChange={(e) => CalculateDOB({Age},e.target.value)}
                           />
                           <div className="absolute inset-y-0 right-0 flex items-center">
                             <select
@@ -384,7 +414,8 @@ export default function Quickregistration() {
                               name="months"
                               autoComplete="months"
                               value={Months}
-                              onChange={(e) => SetMonths(e.target.value)}
+                              onChange={(e) => CalculateDOB({Age},e.target.value)}
+                             // onChange={(e) => SetMonths(e.target.value)}
                               className="focus:ring-indigo-500 focus:border-indigo-500 h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             >
                               <option value="Years">Years</option>
