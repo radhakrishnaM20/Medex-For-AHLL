@@ -30,7 +30,7 @@ export default function OpRegistration({ color }: any) {
   const [Altnumber, SetAltnumber] = useState("");
   const [Dob, SetDob] = useState<any>("");
   const [Age, SetAge] = useState<any>("");
-  const [Months, SetMonths] = useState("");
+  const [Months, SetMonths] = useState<any>("");
   const [Gender, SetGender] = useState("");
   // kin states
   const [Kinname, SetKinname] = useState("");
@@ -111,8 +111,28 @@ export default function OpRegistration({ color }: any) {
     setPicture(false);
   };
 
+  //**** calculating DOB By using Age****//
+
+  const calculatedob = async (e: any) => {
+    alert("Months:" + e);
+    let today = new Date();
+
+    const page = Age;
+    if (e === "Day's") {
+      const age = page * 31556926000; //in Millis
+      //const age = page * 365;
+      alert("page:" + age);
+
+      const dateOfBirth = new Date(new Date().getTime() - age);
+      const dateString = moment(dateOfBirth).format("YYYY-MM-DD");
+      SetDob(dateString);
+      alert(dateString);
+    }
+  };
+
   //****calculating  Age Based on selected Date****//
   const calculateAge = async (dob: any) => {
+    //alert(dob);
     SetDob(dob);
     const today = new Date();
     const newStartDate = new Date(dob);
@@ -190,7 +210,7 @@ export default function OpRegistration({ color }: any) {
     SetArea(e.split("|")[0]);
   };
   //*********** Search Pincode Function End ***************//
-  console.log("MNumber : : "+Mnumber);
+  console.log("MNumber : : " + Mnumber);
   //*********** Save Registration Function Starts *************//
   const saveRegistration = async () => {
     let object = {
@@ -269,11 +289,11 @@ export default function OpRegistration({ color }: any) {
     //********** upload multiple  Documents End ********//
 
     //********** Calling Patient Registration API *******//
-    alert("object"+JSON.stringify(object));
+    alert("object" + JSON.stringify(object));
     const res = await iamService.addUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
-    let appUserId=res.data.user.appUserId
-  //  console.log("appUserId : "+appUserId);
+    let appUserId = res.data.user.appUserId;
+    //  console.log("appUserId : "+appUserId);
     //******** now performing the collection of OP Registration Fee *****//
     let billingObject = {
       itemList: [
@@ -316,8 +336,8 @@ export default function OpRegistration({ color }: any) {
 
     //******** calling registration fee collection API *******//
     const billingres = await OPOrdersInfo.OPRegistrationFee(billingObject);
-    alert("/registration/PatientNewvisit?appuserid="+appUserId);
-     router.push("/registration/PatientNewvisit?appuserid="+appUserId);
+    alert("/registration/PatientNewvisit?appuserid=" + appUserId);
+    router.push("/registration/PatientNewvisit?appuserid=" + appUserId);
   };
   //*********** Save Registartion Function End ************//
   return (
@@ -474,6 +494,7 @@ export default function OpRegistration({ color }: any) {
                           onKeyPress={(e) => {
                             e.key === "Enter" && e.preventDefault();
                           }}
+                          defaultValue={Dob}
                           onChange={(e) => calculateAge(e.target.value)}
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                             errors.dob ? "is-invalid" : ""
@@ -496,7 +517,7 @@ export default function OpRegistration({ color }: any) {
                             name="age"
                             id="age"
                             autoComplete="Age"
-                            value={Age}
+                            defaultValue={Age}
                             className="block w-full border pl-3 border-gray-300 bg-white rounded-md shadow-sm py-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             placeholder="Enter Age"
                             onKeyPress={(event) => {
@@ -505,14 +526,16 @@ export default function OpRegistration({ color }: any) {
                               }
                             }}
                             onChange={(e) => SetAge(e.target.value)}
+                            //onChange={(e) => calculatedob(e.target.value)}
                           />
                           <div className="absolute inset-y-0 right-0 flex items-center">
                             <select
                               id="months"
                               name="months"
                               autoComplete="months"
-                              value={Months}
-                              onChange={(e) => SetMonths(e.target.value)}
+                              defaultValue={Months}
+                              //onChange={(e) => SetMonths(e.target.value)}
+                              onChange={(e) => calculatedob(e.target.value)}
                               className="focus:ring-indigo-500 focus:border-indigo-500 h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             >
                               <option value="Years">Years</option>
@@ -578,7 +601,6 @@ export default function OpRegistration({ color }: any) {
                             errors.mobilenumber ? "is-invalid" : ""
                           }`}
                           defaultValue={router.query.mobileno}
-
                         />
                         <div className="invalid-feedback text-red-500">
                           {errors.mobilenumber?.message}
