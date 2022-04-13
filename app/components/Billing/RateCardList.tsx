@@ -1,6 +1,29 @@
 import React from "react";
+import itemMaster from "../../services/content.service";
+import { useState } from "react";
+import { useEffect } from "react";
+import { useAppSelector } from "../../redux/hooks";
+import Router from "next/router";
 
 function RateCardList() {
+  const [cardApiData, setCardApiData] = useState([]);
+  const [slNo, setSlNo] = useState(0);
+  const getRateCardData = async () => {
+    const apiData = await itemMaster.getRateCard();
+    console.log(apiData?.data?.rateCard, "apidata in ratecad");
+    setCardApiData(apiData?.data?.rateCard);
+  };
+
+  useEffect(() => {
+    getRateCardData();
+  }, []);
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+  console.log(
+    loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    "facility id"
+  );
   return (
     <div>
       <div className="flex flex-col min-w-full mt-4">
@@ -42,8 +65,70 @@ function RateCardList() {
                     >
                       Effective Date To
                     </th>
+                    <th
+                      scope="col"
+                      colSpan={2}
+                      className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Actions
+                    </th>
                   </tr>
                 </thead>
+                <tbody>
+                  {cardApiData
+                    ? cardApiData.map((contest: any, idx: any) => (
+                        <tr key={idx}>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {slNo + 1}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.rateCardName}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.facility?.facilityName}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.effectiveFrom}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.effectiveTo}
+                          </td>
+                          <td
+                            onClick={() => {
+                              Router.push({
+                                pathname: "/billing/rateCard",
+                                query: { rateCardId: contest?.rateCardId },
+                              });
+                            }}
+                            className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                          >
+                            <a
+                              href="#"
+                              className="text-indigo-600 hover:text-indigo-900"
+                            >
+                              Edit
+                            </a>
+                          </td>
+                          <td
+                            onClick={() => {
+                              Router.push({
+                                pathname: "/billing/rateCard",
+                                query: { rateCardId: contest?.rateCardId },
+                              });
+                            }}
+                            className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                          >
+                            <a
+                              href="#"
+                              className="text-indigo-600 hover:text-indigo-900"
+                            >
+                              View
+                            </a>
+                          </td>
+                        </tr>
+                      ))
+                    : ""}
+                </tbody>
               </table>
             </div>
           </div>

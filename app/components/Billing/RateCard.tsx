@@ -1,23 +1,90 @@
-import React, { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import React, { useEffect, useCallback } from "react";
+import { useForm, Controller } from "react-hook-form";
 import { useState } from "react";
+import { useAppSelector } from "../../redux/hooks";
+import conetnt from "../../services/content.service";
+import { useRouter } from "next/router";
+import Router from "next/router";
 
 function RateCard() {
   const {
-    register,
     handleSubmit,
+    control,
+    reset,
     formState: { errors },
   } = useForm();
-  const onSubmit = (data: any) => console.log(data);
+  const [cardData, setCardData] = useState(null);
+  const [qty, setQty] = useState(1);
+  const router = useRouter();
 
-  const [cardName, setCardName] = useState("");
-  const [facilities, setFacilities] = useState("");
-  const [facilityId, setFacilityId] = useState();
-  const [dateFrom, setDateFrom] = useState();
-  const [dateTo, setDateTo] = useState();
-  const [price, setPrice] = useState();
-  const [qty, setQty] = useState();
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+  //   console.log(loggedInUser, "facility id in loggedinuser");
 
+  const getCardDataById = useCallback(async () => {
+    let rateCardId = router.query?.rateCardId;
+    if (rateCardId) {
+      const rateCardIdSchema = {
+        rateCardId: rateCardId,
+      };
+      console.log(rateCardId, "query id");
+      const cardData = await conetnt.getRateCardById(rateCardIdSchema);
+      reset({
+        rateCardName: cardData?.data?.rateCard?.rateCardName,
+        facilities: cardData?.data?.rateCard?.facility?.facilityName,
+        fromDate: cardData?.data?.rateCard?.effectiveFrom,
+        toDate: cardData?.data?.rateCard?.effectiveTo,
+      });
+      setCardData(cardData?.data?.rateCard);
+    }
+  }, [setCardData, router.query?.rateCardId]);
+  console.log(cardData, "card Data");
+  useEffect(() => {
+    // getRateCardById();
+    getCardDataById();
+  }, [getCardDataById]);
+
+  const onSubmit = async (e: any) => {
+    const rateCardSchema = {
+      rateCardId: cardData?.rateCardId,
+      rateCardName: e.rateCardName,
+      itemList: [
+        {
+          itemId: cardData?.itemList?.[0]?.itemId,
+          itemPrice: cardData?.itemList?.[0]?.itemPrice,
+          itemQuantity: cardData?.itemList?.[0]?.itemQuantity,
+          itemDetails: {
+            itemDetailsId: cardData?.itemList?.[0]?.itemDetails?.itemDetailsId,
+            itemDetailsName:
+              cardData?.itemList?.[0]?.itemDetails?.itemDetailsName,
+          },
+        },
+      ],
+      effectiveFrom: e.fromDate,
+      effectiveTo: e.toDate,
+      active: true,
+      createdBy: cardData?.createdBy,
+      facility: {
+        facilityId: "medex_facility|b1963db5-d48a-4206-9b0c-3b584198edc2",
+        facilityName: e.facilities,
+      },
+    };
+    console.log(e, cardData, "data in e");
+    console.log(cardData?.itemList?.[0]?.itemId, "item id from cardData");
+    try {
+      await conetnt.createRateCard(rateCardSchema).then((res) => {
+        if (res.data.status === "Success" && res.data.message === "ok") {
+          setTimeout(() => {
+            // Router.push("../billing/ratecardlist");
+          }, 1000);
+        }
+      });
+    } catch (err) {
+      console.log(err);
+    }
+  };
+  console.log(cardData);
   const rateCardObj = [
     {
       id: 1,
@@ -29,28 +96,19 @@ function RateCard() {
       price: 300,
       quantity: 1,
     },
-    {
-      id: 2,
-      serviceTypeGroup: "Service Test Group",
-      serviceTypeSubGroup: "Service Sub Test",
-      fecility: "Test Fecility",
-      itemDetails: "test Item Details",
-      itemSecification: "Item Test Spec",
-      price: 400,
-      quantity: 5,
-    },
   ];
 
-  const getFacilities = (e: any) => {
-    let facilityName = e.target.options[e.target.options.selectedIndex].text;
-    let facilityId = e.target.value;
-    setFacilities(facilityName);
-    setFacilityId(facilityId);
-  };
+  //   const getFacilities = (e: any) => {
+  //     let facilityName = e.target.options[e.target.options.selectedIndex].text;
+  //     let facilityId = e.target.value;
+  //     setFacilities(facilityName);
+  //     setFacilityId(facilityId);
+  //   };
 
   const setQuantity = (e: any, idx: any) => {
     setQty(e.target.value);
     if (e.target.value == 0) {
+      setQty(rateCardObj[idx]?.quantity);
       alert("value cannot be zero");
       e.target.value = rateCardObj[idx]?.quantity;
     }
@@ -71,16 +129,19 @@ function RateCard() {
                 </label>
               </div>
               <div className="md:w-2/3">
-                <input
-                  className=" appearance-none border-2 border-gray-200 rounded w-100 py-2 px-4 text-gray-700 leading-tight focus:outline-none focus:bg-white focus:border-purple-500"
-                  id="inline-full-name"
-                  type="text"
-                  {...register("rateCardName", {
-                    required: true,
-                    maxLength: 30,
-                  })}
-                  onChange={(e) => setCardName(e.target.value)}
+                <Controller
+                  render={({ field }) => (
+                    <input
+                      {...field}
+                      className=" appearance-none border-2 border-gray-200 rounded w-100 py-2 px-4 text-gray-700 leading-tight focus:outline-none focus:bg-white focus:border-purple-500"
+                      value={field.value}
+                    />
+                  )}
+                  name="rateCardName"
+                  control={control}
+                  rules={{ required: true }}
                 />
+
                 {errors.rateCardName &&
                   errors.rateCardName.type === "required" && (
                     <p role="alert" className="text-red-500">
@@ -96,20 +157,25 @@ function RateCard() {
                 </label>
               </div>
               <div className="relative md:w-2/3 ">
-                <select
-                  className="block  py-2 px-4 cursor-pointer appearance-none w-100  border border-gray-200 text-gray-700  pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                  id="grid-state"
-                  {...register("facilities", {
-                    required: true,
-                  })}
-                  onChange={(e) => {
-                    getFacilities(e);
-                  }}
-                >
-                  <option value={1}>New Mexico</option>
-                  <option value={2}>Missouri</option>
-                  <option value={3}>Texas</option>
-                </select>
+                <Controller
+                  render={({ field }) => (
+                    <select
+                      {...field}
+                      className="block  py-2 px-4 cursor-pointer appearance-none w-100  border border-gray-200 text-gray-700  pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                    >
+                      <option value="none" selected disabled hidden>
+                        Select an Option
+                      </option>
+                      <option value={1}>New Mexico</option>
+                      <option value={2}>Missouri</option>
+                      <option value={3}>Texas</option>
+                    </select>
+                  )}
+                  name="facilities"
+                  control={control}
+                  rules={{ required: true }}
+                />
+
                 {errors.facilities && errors.facilities.type === "required" && (
                   <p role="alert" className="text-red-500">
                     This is required
@@ -126,14 +192,19 @@ function RateCard() {
                 </label>
               </div>
               <div className="md:w-2/3">
-                <input
-                  {...register("fromDate", {
-                    required: true,
-                  })}
-                  onChange={(e: any) => setDateFrom(e.target.value)}
-                  type="date"
-                  className=" focus:ring-indigo-500  focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                <Controller
+                  render={({ field }) => (
+                    <input
+                      {...field}
+                      type="date"
+                      className=" focus:ring-indigo-500  focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                    />
+                  )}
+                  name="fromDate"
+                  control={control}
+                  rules={{ required: true }}
                 />
+
                 {errors.fromDate && errors.fromDate.type === "required" && (
                   <p role="alert" className="text-red-500">
                     This is required
@@ -148,14 +219,19 @@ function RateCard() {
                 </label>
               </div>
               <div className="md:w-2/3">
-                <input
-                  {...register("toDate", {
-                    required: true,
-                  })}
-                  onChange={(e: any) => setDateTo(e.target.value)}
-                  type="date"
-                  className=" focus:ring-indigo-500 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                <Controller
+                  render={({ field }) => (
+                    <input
+                      {...field}
+                      type="date"
+                      className=" focus:ring-indigo-500 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                    />
+                  )}
+                  name="toDate"
+                  control={control}
+                  rules={{ required: true }}
                 />
+
                 {errors.toDate && errors.toDate.type === "required" && (
                   <p role="alert" className="text-red-500">
                     This is required
@@ -245,13 +321,14 @@ function RateCard() {
                         onChange={(e: any) => setPrice(e.target.value)}
                       />
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{" "}
-                    <input
-                      type="number"
-                      defaultValue={context?.quantity}
-                      className="w-20 py-1 px-2 rounded-lg"
-                      onChange={(e: any) => setQuantity(e, idx)}
-                    /></td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <input
+                        type="number"
+                        defaultValue={context?.quantity}
+                        className="w-20 py-1 px-2 rounded-lg"
+                        onChange={(e: any) => setQuantity(e, idx)}
+                      />
+                    </td>
                   </tr>
                 );
               })}
