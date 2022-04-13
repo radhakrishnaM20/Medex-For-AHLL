@@ -2,15 +2,18 @@ import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import itemService from "../../services/content.service";
 import router from "next/router";
-import { useRouter } from "next/router";
-import conetnt from "../../services/content.service";
 import Router from "next/router";
 
-export default function ItemService() {
-  const [itemStatus, setItemStatus] = useState(false);
+import {useRouter} from "next/router";
+import conetnt from "../../services/content.service";
+
+
+
+export default function ItemService( ) {
+  const [itemStatus,setItemStatus] = useState(false);
   const [serviceData, setServiceData] = useState("");
   const [serviceGroup, setServiceGroup] = useState("");
-  const [serviceGroupId, setServiceGroupId] = useState("");
+  const [serviceGroupId, setServiceGroupId] = useState('');
   const [serviceSubGroup, setServiceSubGroup] = useState("");
   const [serviceSubGroupId, setServiceSubGroupId] = useState("");
   const [facility, setFacility] = useState("");
@@ -20,31 +23,40 @@ export default function ItemService() {
   const [itemSpecification, setItemSpecification] = useState("");
   const [isActive, setIsActive] = useState("");
   const [serviceDataById, SetServiceDataById] = useState("");
-  const router = useRouter();
+  const router = useRouter()
 
   const itemId: any = router.query?.itemId;
 
-  console.log("ItemID", itemId);
+  console.log("ItemID", itemId)
   let filterSchema = {
-    itemId: itemId,
-  };
+    itemId: itemId
+    
+  }
 
-  const getItemData = async () => {
-    const ItemData = await conetnt.getItemServiceById(filterSchema);
-    //  console.log(ItemData, `data from byId`)
-    SetServiceDataById(ItemData?.data?.serviceItem);
-  };
+//   const getItemData =  async () => {
+//    const ItemData =  await conetnt.getItemServiceById(filterSchema);
+//   //  console.log(ItemData, `data from byId`)
+//     SetServiceDataById(ItemData?.data?.serviceItem)
 
-  useEffect(() => {
-    getItemData();
-  }, []);
-  console.log(serviceDataById, `serviceDataby id`);
+//   }
+
+
+//   useEffect(() => {
+//     getItemData()
+
+//   }, [])
+// console.log(serviceDataById, `serviceDataby id`)
+  
 
   const { register, handleSubmit, formState } = useForm();
 
   const { errors } = formState;
 
-  console.log(serviceData, `service`);
+
+
+  
+
+console.log(serviceData, `service`)
 
   let Schema: any = {
     serviceGroup: {
@@ -67,59 +79,61 @@ export default function ItemService() {
     active: true,
   };
 
+  
   const onSubmit = async (e: any) => {
     // e.preventDefault();
     const objConirm = confirm("Are you sure want to continue ........");
 
-    // console.log(`ItemSchema`, itemSchema);
-    if (objConirm) {
-      try {
-        await conetnt.createItemService(Schema).then((res) => {
-          if (res.data.status === "Success" && res.data.message === "ok") {
-            setItemStatus(true);
-            setTimeout(() => {
-              Router.push("../itemServiceList");
-            }, 1000);
-          }
-        });
-      } catch (err) {
-        console.log(err);
-      }
-    }
+    console.log(`ItemSchema`, Schema);
+    // if (objConirm) {
+    //   try {
+    //     await conetnt.createItemService(Schema).then((res) => {
+    //       if (res.data.status === "Success" && res.data.message === "ok") {
+    //         setItemStatus(true);
+    //         setTimeout(() => {
+    //           Router.push("../itemServiceList");
+    //         }, 1000); 
+    //       }
+    //     });
+    //   } catch (err) {
+    //     console.log(err);
+    //   }
+    // }
   };
 
   const OnServiceGroup = async (e: any) => {
     let val = e.target.options[e.target.options.selectedIndex].text;
     let serviceTypeVal = e.target.value;
     setServiceGroupId(serviceTypeVal);
-    setServiceGroup(val);
+    setServiceGroup(val); 
   };
 
   const OnSubGroup = async (e: any) => {
     let val = e.target.options[e.target.options.selectedIndex].text;
     let subGroupVal = e.target.value;
     setServiceSubGroupId(subGroupVal);
-    setServiceSubGroup(val);
+    setServiceSubGroup(val);  
   };
 
   const OnFacility = async (e: any) => {
     let val = e.target.options[e.target.options.selectedIndex].text;
     let subGroupVal = e.target.value;
     setFacilityId(subGroupVal);
-    setFacility(val);
+    setFacility(val);   
   };
 
   const OnItemDetails = async (e: any) => {
     let val = e.target.options[e.target.options.selectedIndex].text;
     let subGroupVal = e.target.value;
     setItemDetailsId(subGroupVal);
-    setItemDetails(val);
+    setItemDetails(val);   
   };
 
   const activehandler = (e: any) => {
     let isChecked = e.target.checked;
     setIsActive(isChecked);
   };
+
 
   return (
     <>
@@ -140,12 +154,14 @@ export default function ItemService() {
                 ></label>
                 ServiceType Group
                 <select
-                  // defaultValue={serviceGroupId}
+                  // defaultValue={serviceGroupId}\
+                  
                   id="serviceType"
                   {...register("serviceType.serviceName", {
                     required: true,
                   })}
                   onChange={(e) => OnServiceGroup(e)}
+
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
                   <option value="">Select one</option>
@@ -171,6 +187,7 @@ export default function ItemService() {
                     required: true,
                   })}
                   onChange={(e) => OnSubGroup(e)}
+
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
                   <option value="">select one</option>
@@ -197,6 +214,7 @@ export default function ItemService() {
                     required: true,
                   })}
                   onChange={(e) => OnFacility(e)}
+
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
                   <option value="">select one</option>
@@ -223,6 +241,7 @@ export default function ItemService() {
                     required: true,
                   })}
                   onChange={(e) => OnItemDetails(e)}
+
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
                   <option value="">select one</option>
@@ -251,6 +270,7 @@ export default function ItemService() {
                       required: true,
                     })}
                     onChange={(e) => setItemSpecification(e.target.value)}
+
                     placeholder="Item Specification"
                     type="Text"
                     className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
@@ -272,6 +292,7 @@ export default function ItemService() {
                     disabled
                     defaultChecked={true}
                     onChange={(e) => activehandler(e)}
+
                     className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
                   />
                   <label
