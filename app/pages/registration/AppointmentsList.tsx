@@ -2,13 +2,15 @@ import { NextPage } from "next";
 import directAppointment from "../../services/doctorappointment.sevice";
 import moment from "moment";
 import React, { Fragment, useEffect, useState } from "react";
+import Router, { useRouter } from "next/router";
 const AppointmentsList: NextPage = () => {
     const [AppntList, setApplist] = useState<any>([]);
+    const router = useRouter();
     //code for fetching booked appointments list
     const AppointmentsList = async () => {
         let data = {
             startDate: 1646118912,
-            patientId: localStorage.getItem("appuserid"),
+            patientId: router.query.appuserid,
         };
         const appointmentListResult = await directAppointment.listAppointments(
             data

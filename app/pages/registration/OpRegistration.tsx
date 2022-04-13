@@ -26,7 +26,7 @@ export default function OpRegistration({ color }: any) {
   const [FName, SetFname] = useState("");
   const [MName, SetMname] = useState("");
   const [LName, SetLname] = useState("");
-  const [Mnumber, SetMnumber] = useState("");
+  const [Mnumber, SetMnumber] = useState<any>(router.query.mobileno);
   const [Altnumber, SetAltnumber] = useState("");
   const [Dob, SetDob] = useState<any>("");
   const [Age, SetAge] = useState<any>("");
@@ -190,7 +190,7 @@ export default function OpRegistration({ color }: any) {
     SetArea(e.split("|")[0]);
   };
   //*********** Search Pincode Function End ***************//
-
+  console.log("MNumber : : "+Mnumber);
   //*********** Save Registration Function Starts *************//
   const saveRegistration = async () => {
     let object = {
@@ -202,7 +202,7 @@ export default function OpRegistration({ color }: any) {
         email: Emailid,
         mobileNumber: Mnumber,
         alternativeMobileNumber: Altnumber,
-        age: Age + " " + Months,
+        age: Age + "," + Months,
         zipcode: pincode,
         city: city,
         title: PTitle,
@@ -269,9 +269,11 @@ export default function OpRegistration({ color }: any) {
     //********** upload multiple  Documents End ********//
 
     //********** Calling Patient Registration API *******//
+    alert("object"+JSON.stringify(object));
     const res = await iamService.addUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
-
+    let appUserId=res.data.user.appUserId
+  //  console.log("appUserId : "+appUserId);
     //******** now performing the collection of OP Registration Fee *****//
     let billingObject = {
       itemList: [
@@ -314,17 +316,8 @@ export default function OpRegistration({ color }: any) {
 
     //******** calling registration fee collection API *******//
     const billingres = await OPOrdersInfo.OPRegistrationFee(billingObject);
-    const searchResult = await iamService.searchUserByPhoneNumber(Mnumber);
-    const pregdetails = JSON.parse(JSON.stringify(searchResult.data.users));
-    localStorage.setItem(
-      "pdetails",
-      JSON.stringify(pregdetails[pregdetails.length - 1].appUserInfo)
-    );
-    localStorage.setItem(
-      "appuserid",
-      pregdetails[pregdetails.length - 1].appUserId
-    );
-    router.push("/registration/PatientNewvisit");
+    alert("/registration/PatientNewvisit?appuserid="+appUserId);
+     router.push("/registration/PatientNewvisit?appuserid="+appUserId);
   };
   //*********** Save Registartion Function End ************//
   return (
