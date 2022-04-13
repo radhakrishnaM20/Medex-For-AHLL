@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import autoComplete from "../../pages/";
 
 import itemMaster from "../../services/content.service";
+import { useAppSelector } from "../../redux/hooks";
+
 
 import "react-datepicker/dist/react-datepicker.css";
 
@@ -34,11 +36,16 @@ const BillingDetails = ({
   const [status, setStatus] = useState(BillStatus);
   const [data, setData] = useState([]);
   const arrayOfData: any = [];
+  const [flag, setFlag] = useState(false);
   // console.log(BillStatus, "bill status from api");
   // console.log(status, "bill status after change");
   // console.log(cancelReason, "reason for cancel");
   // console.log(reOpenReason, "reason for reOpen");
   // console.log(reOpenStatus, "reOpenStatus");
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+  console.log(loggedInUser,"LOG USER")
   let ts = ApiData?.paymentsv2Date;
 
   let ts_ms = ts * 1000;
@@ -115,6 +122,10 @@ const BillingDetails = ({
       console.log(arrayOfData, "Array of data ");
     });
   };
+  const checkedhandler = (e: any) => {
+    let isChecked = e.target.checked;
+    setFlag(isChecked);
+  }
 
   // console.log(arrayOfData,"arrayOfData")
   // console.log(doctorName ,"hello")
@@ -179,21 +190,23 @@ const BillingDetails = ({
       setFilteredSuggestions([]);
       setDisplaySuggestions(false);
     };
+
+
     return (
       <>
         {/* <form> */}
-          <div className="search-ber">
-            <input
-              className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-              id="reset-this-parent"
-              type="text"
-              name="q"
-              placeholder="Search the web..."
-              onChange={onChange}
-              value={inputValue}
-              autoComplete="off"
-            />
-          </div>
+        <div className="search-ber">
+          <input
+            className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+            id="reset-this-parent"
+            type="text"
+            name="q"
+            placeholder="Search the web..."
+            onChange={onChange}
+            value={inputValue}
+            autoComplete="off"
+          />
+        </div>
         {/* </form> */}
         <SuggestionsList
           inputValue={inputValue}
@@ -209,16 +222,16 @@ const BillingDetails = ({
   return (
     <div>
       <div className="flex">
-        <div className="relative top-5 border border-gray-300 px-3 py-2 shadow-sm focus-within:ring-1 focus-within:ring-indigo-600 focus-within:border-indigo-600">
+        <div className="relative w-full top-5 border border-gray-300 px-3 py-2 shadow-sm focus-within:ring-1 focus-within:ring-indigo-600 focus-within:border-indigo-600">
           <label
             htmlFor="name"
             className="absolute -top-2 left-2 -mt-px inline-block px-1 bg-white text-xs font-medium text-gray-900"
           >
             bill detalis
           </label>
-          <div className="flex ">
+          <div className="flex  justify-around">
             <div className=" inline-block">
-              <div className="sm:grid sm:grid-cols-1  sm:items-start  sm:pt-4">
+              <div className="sm:grid sm:grid-cols-1 px-14  sm:items-start  sm:pt-4">
                 <p className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2">
                   Bill No: <b>CKON-OCR-93421(Bill Now)</b>
                 </p>
@@ -312,9 +325,27 @@ const BillingDetails = ({
                   </select>
                 </div>
               </div>
+              <div className="relative flex items-start mx-12 px-5 py-5 my-5">
+                <div className="flex items-center h-5">
+                  <input
+                    id="comments"
+                    aria-describedby="comments-description"
+                    name="comments"
+                    type="checkbox"
+                    onChange={(e) => checkedhandler(e)}
+                    className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded"
+                  />
+                </div>
+                <div className="ml-3 text-sm">
+                  <label htmlFor="comments" className="font-medium text-gray-700">
+                    Is Corporate
+                  </label>
+
+                </div>
+              </div>
             </div>
 
-            <div className="inline">
+            <div className="inline ">
               <br></br>
               <br></br>
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
@@ -457,9 +488,74 @@ const BillingDetails = ({
               )}
             </div>
           </div>
+          <div className="bg-white px-4 py-5 border-b border-gray-200 sm:px-6">
+            <div className="-ml-4 -mt-2 flex items-center justify-between flex-wrap sm:flex-nowrap">
+              <div className="ml-4 mt-2">
+                <h3 className="text-lg leading-6 font-medium text-gray-900">Rate Card</h3>
+              </div>
+
+            </div>
+
+            {flag ? (
+              <div >
+                <div className="flex my-5  ">
+                  <label
+                    htmlFor="ServiceType"
+                    className="block text-sm font-medium text-gray-700  align-baseline"
+                  >                  Corporate :
+                  </label>
+                  <select
+                    id="serviceType"
+                    className="mt-1 block w-100 pl-3 m-5 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                  >
+                    <option value="">Select one</option>
+                    <option value="12">ServiceType-1</option>
+                    <option value="23">ServiceType-2</option>
+                    <option value="34">ServiceType-3</option>
+                  </select>
+                </div>
+                <div className="flex  ">
+                  <label
+                    htmlFor="ServiceType"
+                    className="block text-sm font-medium text-gray-700  align-baseline"
+                  >                  Rate Card :
+                  </label>
+                  <select
+                    id="serviceType"
+                    className="mt-1 block w-100 pl-3 m-5 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                  >
+                  
+                        <option value={loggedInUser?.decodedTokenInfo?.facility?.facilityId}>{loggedInUser?.decodedTokenInfo?.facility?.facilityName}</option>
+                  </select>
+                </div>
+              </div>
+            ) : (
+
+              <div className="flex my-5  ">
+                <label
+                  htmlFor="ServiceType"
+                  className="block text-sm font-medium text-gray-700  align-baseline"
+                >                Rate Card :
+                </label>
+                <select
+                  id="serviceType"
+                  className="mt-1 block w-100 pl-3 m-5 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                >
+                                          <option value={loggedInUser?.decodedTokenInfo?.facility?.facilityId}>{loggedInUser?.decodedTokenInfo?.facility?.facilityName}</option>
+
+                </select>
+              </div>
+
+            )}
+
+
+          </div>
         </div>
+
       </div>
+
     </div>
+
   );
 };
 
