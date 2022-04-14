@@ -383,14 +383,14 @@ const Mainbody = () => {
 
                                                 </div>
                                                 <div className="pt-4 lg:ml-24">
-                                                    {/* <ChevronDownIcon
+                                                    <ChevronDownIcon
                                                         className={classNames(open ? '-rotate-180' : 'rotate-0', 'h-6 w-6 transform')}
                                                         aria-hidden="true"
-                                                    /> */}
-                                                    <button onClick={() => ViewOrder(item)}
+                                                    />
+                                                    {/* <button onClick={() => ViewOrder(item)}
                                                     className="cursor:alias -ml-10 bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded">View
                                                     Order
-                                                </button>
+                                                </button> */}
                                                 </div>
                                             </div>
                                         </Disclosure.Button>
