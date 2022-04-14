@@ -153,12 +153,12 @@ const Mainbody = () => {
         })
     }
 
-    // const ViewOrder = (data:any) => {
-    //     Router.push({
-    //         pathname: './orderDetails',
-    //         query: { orderId: data?.medexOrderId }
-    //     }) 
-    // }
+    const ViewOrder = (data:any) => {
+        Router.push({
+            pathname: './orderDetails',
+            query: { orderId: data?.medexOrderId }
+        }) 
+    }
 
     const openDailog = (data: any) => {
         setDailogData(data)
@@ -253,7 +253,7 @@ const Mainbody = () => {
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                         </svg> */}
                         <svg className="h-5 w-6 text-gray-500 mt-1 mr-2 -ml-1"xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24"><path d="M0 0h24v24H0V0z" fill="none"></path><path d="M11 18h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM3 7c0 .55.45 1 1 1h16c.55 0 1-.45 1-1s-.45-1-1-1H4c-.55 0-1 .45-1 1zm4 6h10c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1z"></path></svg>
-                        filters <ChevronDownIcon
+                        Filters <ChevronDownIcon
                             className={classNames(open ? '-rotate-180' : 'rotate-0', 'h-4 w-4 transform ml-3 mt-1')}
                             aria-hidden="true"
                         /></button>
@@ -308,7 +308,7 @@ const Mainbody = () => {
                             </button>
                         </div>
                     </div>
-                    <p className="text-lg text-gray-700 py-2 lg:ml-4 mr-3 mt-2">
+                    <p className="text-md text-gray-700 py-2 lg:ml-4 mr-3 mt-2">
                         Showing {' '}
                         <span className="font-medium">{totalOrders == 0 ? 0 : (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}</span> to {' '}
                         <span className="font-medium">{count.current * Constants.ITEMS_PER_PAGE > totalOrders ? totalOrders : count.current * Constants.ITEMS_PER_PAGE}</span> of{' '}
@@ -323,12 +323,12 @@ const Mainbody = () => {
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mt-3" viewBox="0 0 20 20">
                                 <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
                             </svg>
-                            <input className="appearance-none bg-transparent border-none w-full text-gray-700 mr-3 px-2 leading-tight focus:outline-none" type="text" placeholder="Search By Patient Name" />
+                            <input className="appearance-none bg-transparent border-none w-full text-gray-700 mr-3 px-2 leading-tight focus:outline-none" placeholder="Search By Patient Name" />
                         </div>
                         <div className='flex border-b border-gray-500'>
                             <select
                                 onChange={addStatusFilter}
-                                className="form-select -pl-3 appearance-none block border-none text-base font-normal text-gray-700 bg-white bg-clip-padding transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:outline-none" aria-label="Default select example">
+                                className="form-select -pl-3 appearance-none block border-none text-base font-normal text-gray-700 bg-white bg-clip-padding transition ease-in-out m-0 focus:text-gray-700 focus:bg-white  focus:outline-none" aria-label="Default select example">
                                 <option value={Status.DEFAULT}>Filter By Status</option>
                                 <option value={Status.CREATED}>Created</option>
                                 <option value={Status.CONFIRMED}>Confirmed</option>
@@ -379,18 +379,18 @@ const Mainbody = () => {
                                                     </div>
 
                                                     <div
-                                                        className="text-md text-gray-600 font-normal pt-1 pb-4">{item?.status}</div>
+                                                        className="text-md text-gray-600 font-normal pt-1 pb-4 capitalize">{item?.status === Status.IN_PROGRESS ? "In Progress" : item?.status}</div>
 
                                                 </div>
                                                 <div className="pt-4 lg:ml-24">
-                                                    <ChevronDownIcon
+                                                    {/* <ChevronDownIcon
                                                         className={classNames(open ? '-rotate-180' : 'rotate-0', 'h-6 w-6 transform')}
                                                         aria-hidden="true"
-                                                    />
-                                                    {/* <button onClick={() => ViewOrder(item)}
+                                                    /> */}
+                                                    <button onClick={() => ViewOrder(item)}
                                                     className="cursor:alias -ml-10 bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded">View
                                                     Order
-                                                </button> */}
+                                                </button>
                                                 </div>
                                             </div>
                                         </Disclosure.Button>
