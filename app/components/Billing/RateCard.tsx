@@ -4,16 +4,22 @@ import { useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import conetnt from "../../services/content.service";
 import { useRouter } from "next/router";
-import Router from "next/router";
 
 function RateCard() {
   const {
     handleSubmit,
+    setValue,
     control,
     reset,
     formState: { errors },
   } = useForm();
   const [cardData, setCardData] = useState(null);
+  const [facility, setFacility] = useState([]);
+  const [price, setPrice] = useState();
+  const [selectedFacility, setSelectedFacility] = useState({
+    label: null,
+    value: null,
+  });
   const [qty, setQty] = useState(1);
   const router = useRouter();
 
@@ -21,14 +27,23 @@ function RateCard() {
     (state: any) => state.loggedInUserInfo
   );
   //   console.log(loggedInUser, "facility id in loggedinuser");
+  console.log(
+    selectedFacility.label,
+    selectedFacility.value,
+    "value and label"
+  );
 
+  const getFacilities = async () => {
+    const facilites = await conetnt.getItemService();
+    setFacility(facilites?.data?.serviceItem);
+  };
+  //   console.log(facility, "facility in data");
   const getCardDataById = useCallback(async () => {
     let rateCardId = router.query?.rateCardId;
     if (rateCardId) {
       const rateCardIdSchema = {
         rateCardId: rateCardId,
       };
-      console.log(rateCardId, "query id");
       const cardData = await conetnt.getRateCardById(rateCardIdSchema);
       reset({
         rateCardName: cardData?.data?.rateCard?.rateCardName,
@@ -36,19 +51,49 @@ function RateCard() {
         fromDate: cardData?.data?.rateCard?.effectiveFrom,
         toDate: cardData?.data?.rateCard?.effectiveTo,
       });
+      //   console.log(
+      //     `ItemId : ${cardData?.data?.rateCard?.itemList?.[0]?.itemId}`
+      //   );
+      const itemServiceData = await conetnt.getItemServiceById(
+        cardData?.data?.rateCard?.itemList?.[0]?.itemId
+      );
+      //   console.log(itemServiceData, "item service data");
       setCardData(cardData?.data?.rateCard);
     }
   }, [setCardData, router.query?.rateCardId]);
+
+  //   console.log(cardData, "card Data");
+  //   console.log(control, "control");
+
+  //   const serviceData = useCallback(async () => {
+  //     const itemServiceData = await conetnt.getItemServiceById(
+  //       cardData?.itemList?.itemId
+  //     );
+  //     console.log(itemServiceData, "data of item service");
+  //   }, [cardData]);
   console.log(cardData, "card Data");
+
   useEffect(() => {
     // getRateCardById();
+    getFacilities();
     getCardDataById();
   }, [getCardDataById]);
+
+  useEffect(() => {
+    checkFacility();
+  }, [getFacilities]);
 
   const onSubmit = async (e: any) => {
     const rateCardSchema = {
       rateCardId: cardData?.rateCardId,
       rateCardName: e.rateCardName,
+      effectiveFrom: e.fromDate,
+      effectiveTo: e.toDate,
+      active: true,
+      facility: {
+        facilityId: selectedFacility.value,
+        facilityName: selectedFacility.label,
+      },
       itemList: [
         {
           itemId: cardData?.itemList?.[0]?.itemId,
@@ -61,28 +106,24 @@ function RateCard() {
           },
         },
       ],
-      effectiveFrom: e.fromDate,
-      effectiveTo: e.toDate,
-      active: true,
+
       createdBy: cardData?.createdBy,
-      facility: {
-        facilityId: "medex_facility|b1963db5-d48a-4206-9b0c-3b584198edc2",
-        facilityName: e.facilities,
-      },
     };
-    console.log(e, cardData, "data in e");
-    console.log(cardData?.itemList?.[0]?.itemId, "item id from cardData");
-    try {
-      await conetnt.createRateCard(rateCardSchema).then((res) => {
-        if (res.data.status === "Success" && res.data.message === "ok") {
-          setTimeout(() => {
-            // Router.push("../billing/ratecardlist");
-          }, 1000);
-        }
-      });
-    } catch (err) {
-      console.log(err);
-    }
+    console.log(e, "e data in post");
+
+    // console.log(e, cardData, "data in e");
+    console.log(rateCardSchema, price, qty, "item id from cardData");
+    // try {
+    //   await conetnt.createRateCard(rateCardSchema).then((res) => {
+    //     if (res.data.status === "Success" && res.data.message === "ok") {
+    //       setTimeout(() => {
+    //         // Router.push("../billing/ratecardlist");
+    //       }, 1000);
+    //     }
+    //   });
+    // } catch (err) {
+    //   console.log(err);
+    // }
   };
   console.log(cardData);
   const rateCardObj = [
@@ -116,6 +157,14 @@ function RateCard() {
   };
 
   console.log(qty, "qty");
+
+  const checkFacility = () => {
+    facility.map((res: any) => {
+      if (selectedFacility === res?.facility?.facilityId) {
+        console.log(res?.facility, "res?.facility");
+      }
+    });
+  };
 
   return (
     <div>
@@ -162,13 +211,34 @@ function RateCard() {
                     <select
                       {...field}
                       className="block  py-2 px-4 cursor-pointer appearance-none w-100  border border-gray-200 text-gray-700  pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                      onChange={(e: any) => {
+                        setSelectedFacility({
+                          label:
+                            e.target.options[e.target.options.selectedIndex]
+                              .text,
+                          value: e.target.value,
+                        });
+                        setValue("facilities", e.target.value);
+                      }}
                     >
                       <option value="none" selected disabled hidden>
                         Select an Option
                       </option>
-                      <option value={1}>New Mexico</option>
-                      <option value={2}>Missouri</option>
-                      <option value={3}>Texas</option>
+                      {facility
+                        ? facility.map((contest): any => {
+                            return (
+                              <option value={contest?.facility?.facilityId}>
+                                {contest?.facility?.facilityName}
+                              </option>
+                            );
+                          })
+                        : ""}
+                      {/* <option value="none" selected disabled hidden>
+                        Select an Option
+                      </option>
+                      <option value={123}>New Mexico</option>
+                      <option value={112}>Missouri</option>
+                      <option value={113}>Texas</option> */}
                     </select>
                   )}
                   name="facilities"
@@ -298,39 +368,41 @@ function RateCard() {
               </tr>
             </thead>
             <tbody className="bg-white divide-y  divide-gray-200">
-              {rateCardObj.map((context: any, idx: any) => {
-                return (
-                  <tr key={context.id}>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {" "}
-                      {context.serviceTypeGroup}
-                    </td>
-                    {/* <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"> {context.serviceTypeSubGroup}</td> */}
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {" "}
-                      {context.fecility}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {" "}
-                      {context.itemDetails}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <input
-                        type="text"
-                        className="w-20 py-1 px-2 rounded-lg "
-                        onChange={(e: any) => setPrice(e.target.value)}
-                      />
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <input
-                        type="number"
-                        defaultValue={context?.quantity}
-                        className="w-20 py-1 px-2 rounded-lg"
-                        onChange={(e: any) => setQuantity(e, idx)}
-                      />
-                    </td>
-                  </tr>
-                );
+              {facility.map((context: any, idx: any) => {
+                if (selectedFacility.value === context?.facility?.facilityId)
+                  return (
+                    <tr key={context.id}>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {" "}
+                        {context?.serviceGroup?.serviceGroupName}
+                      </td>
+                      {/* <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"> {context.serviceTypeSubGroup}</td> */}
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {" "}
+                        {context?.serviceSubGroup?.serviceSubGroupName}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {" "}
+                        {context?.itemDetails?.itemDetailsName}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <input
+                          type="text"
+                          defaultValue={cardData?.itemList?.[0]?.itemPrice}
+                          className="w-20 py-1 px-2 rounded-lg "
+                          onChange={(e: any) => setPrice(e.target.value)}
+                        />
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <input
+                          type="number"
+                          defaultValue={cardData?.itemList?.[0]?.itemQuantity}
+                          className="w-20 py-1 px-2 rounded-lg"
+                          onChange={(e: any) => setQuantity(e, idx)}
+                        />
+                      </td>
+                    </tr>
+                  );
               })}
             </tbody>
           </table>
