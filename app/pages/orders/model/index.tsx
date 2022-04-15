@@ -4,4 +4,6 @@ export class Status {
     static CONFIRMED = "confirmed";
     static IN_PROGRESS = "inProgress";
     static FULFILLED = "fulfilled";
+    static CANCELLED = "cancelled";
+    static RETURNED = "returned";
 }
