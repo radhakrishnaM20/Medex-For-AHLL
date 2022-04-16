@@ -3,6 +3,8 @@ import { useState, useEffect, useCallback } from "react";
 import Filter from "./Filter";
 
 const ItemsList = ({
+  rateCardId,
+  setRateCardId,
   disablePost,
   tableItemData,
   setTableItemData,
@@ -20,6 +22,8 @@ const ItemsList = ({
     setShowModal(true);
   };
 
+console.log(tableItemData, `tableItemData ....`)
+console.log(rateCardId,"rate Card id in Item list Component")
   const deleteItems = async (index: any) => {
     if (tableItemData.length > 1) {
       const delconfirm = confirm("Are you sure want to delete...!");
@@ -261,6 +265,8 @@ const ItemsList = ({
               show={showModal}
             >
               <Filter
+              rateCardId ={rateCardId}
+              setRateCardId={setRateCardId}
                 setItemPrice={setItemPrice}
                 tableItemData={tableItemData}
                 setTableItemData={setTableItemData}
