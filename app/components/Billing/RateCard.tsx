@@ -32,13 +32,20 @@ function RateCard() {
     rateCardId: rateCardId,
   };
 
+  const current = new Date();
+  let currentDate1 = ("0" + current.getDate()).slice(-2);
+  let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
+  const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
+
   const getSkuData = async () => {
     if (rateCardId) {
       const getSku = await conetnt.getRateCardByFilter(rateCardIdSchema);
       setSkuValu(getSku?.data?.rateCard);
       console.log(getSku, "sku value");
       reset({
-        rateCardName: getSku?.data?.rateCard?.[0]?.rateCardName,
+        rateCardName: rateCardId
+          ? getSku?.data?.rateCard?.[0]?.rateCardName
+          : currentDate,
         fromDate: getSku?.data?.rateCard?.[0]?.effectiveFrom,
         toDate: getSku?.data?.rateCard?.[0]?.effectiveTo,
       });
@@ -91,6 +98,7 @@ function RateCard() {
     const passValues = selectedList.map((list: any) => {
       return {
         rateCardName: e.rateCardName,
+        rateCardId: rateCardId ? skuValue[0]?.rateCardId : "",
         item: {
           itemId: list?._id,
           itemName: list?.TestName,
@@ -113,19 +121,19 @@ function RateCard() {
     //
     console.log(e, "e data in post");
 
-    try {
-      await conetnt
-        .createRateCard({ ratecards: passValues, rateCardId: null })
-        .then((res) => {
-          if (res.data.status === "Success" && res.data.message === "ok") {
-            setTimeout(() => {
-              Router.push("../billing/ratecardlist");
-            }, 1000);
-          }
-        });
-    } catch (err) {
-      console.log(err);
-    }
+    // try {
+    //   await conetnt
+    //     .createRateCard({ ratecards: passValues, rateCardId: null })
+    //     .then((res) => {
+    //       if (res.data.status === "Success" && res.data.message === "ok") {
+    //         setTimeout(() => {
+    //           Router.push("../billing/ratecardlist");
+    //         }, 1000);
+    //       }
+    //     });
+    // } catch (err) {
+    //   console.log(err);
+    // }
   };
   console.log(cardData);
 
@@ -211,6 +219,7 @@ function RateCard() {
                   render={({ field }) => (
                     <input
                       {...field}
+                      defaultValue={currentDate}
                       type="date"
                       className=" focus:ring-indigo-500  focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                       disabled={isViewMode}
@@ -242,6 +251,7 @@ function RateCard() {
                   render={({ field }) => (
                     <input
                       {...field}
+                      defaultValue={currentDate}
                       type="date"
                       className=" focus:ring-indigo-500 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                       disabled={isViewMode}
@@ -309,13 +319,13 @@ function RateCard() {
                   scope="col"
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                 >
-                  Test Name
+                  Service Type Name
                 </th>
                 <th
                   scope="col"
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                 >
-                  Service Type Name
+                  Test Name
                 </th>
 
                 <th
@@ -360,19 +370,21 @@ function RateCard() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {" "}
-                      {context?.TestName}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {" "}
                       {context?.ServiceSubGroupName
                         ? context?.ServiceSubGroupName
                         : context?.item?.serviceSubGroup?.serviceSubGroupName}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {" "}
+                      {context?.TestName
+                        ? context?.TestName
+                        : context?.item?.itemName}
                     </td>
 
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       <input
                         type="text"
-                        defaultValue={context?.UnitCharge}
+                        defaultValue={context?.item?.itemPrice}
                         className="w-20 py-1 px-2 rounded-lg "
                         onChange={(e: any) => passingPrice(e, idx)}
                       />
@@ -380,7 +392,9 @@ function RateCard() {
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       <input
                         type="number"
-                        defaultValue={cardData?.itemList?.[0]?.itemQuantity}
+                        defaultValue={
+                          cardData ? cardData?.itemList?.[0]?.itemQuantity : 1
+                        }
                         className="w-20 py-1 px-2 rounded-lg"
                         onChange={(e: any) => setQuantity(e, idx)}
                       />
