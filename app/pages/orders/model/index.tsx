@@ -5,5 +5,6 @@ export class Status {
     static IN_PROGRESS = "inProgress";
     static FULFILLED = "fulfilled";
     static CANCELLED = "cancelled";
-    static RETURNED = "returned";
+    // static RETURNED = "returned";
+    static REFUND = "refund";
 }

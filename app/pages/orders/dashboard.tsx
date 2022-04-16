@@ -169,7 +169,6 @@ const Mainbody = () => {
             setContent(true)
         }
         else setContent(false)
-        console.log("hsagdhags")
     }
     return (
         <div className="-mt-6 bg-gray-100 h-screen">
@@ -331,9 +330,11 @@ const Mainbody = () => {
                                 className="form-select -pl-3 appearance-none block border-none text-base font-normal text-gray-700 bg-white bg-clip-padding transition ease-in-out m-0 focus:text-gray-700 focus:bg-white  focus:outline-none" aria-label="Default select example">
                                 <option value={Status.DEFAULT}>Filter By Status</option>
                                 <option value={Status.CREATED}>Created</option>
-                                <option value={Status.CONFIRMED}>Confirmed</option>
+                                {/* <option value={Status.CONFIRMED}>Confirmed</option> */}
                                 <option value={Status.IN_PROGRESS}>In Progress</option>
                                 <option value={Status.FULFILLED}>Fulfilled</option>
+                                <option value={Status.CANCELLED}>Cancelled</option>
+                                <option value={Status.REFUND}>Refund</option>
                             </select>
                         </div>
                     </div>
@@ -383,14 +384,14 @@ const Mainbody = () => {
 
                                                 </div>
                                                 <div className="pt-4 lg:ml-24">
-                                                    <ChevronDownIcon
+                                                    {/* <ChevronDownIcon
                                                         className={classNames(open ? '-rotate-180' : 'rotate-0', 'h-6 w-6 transform')}
                                                         aria-hidden="true"
-                                                    />
-                                                    {/* <button onClick={() => ViewOrder(item)}
+                                                    /> */}
+                                                    <button onClick={() => ViewOrder(item)}
                                                     className="cursor:alias -ml-10 bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded">View
                                                     Order
-                                                </button> */}
+                                                </button>
                                                 </div>
                                             </div>
                                         </Disclosure.Button>
@@ -556,11 +557,13 @@ const Mainbody = () => {
                                                     onChange={e => setSelectedValue(e.target.value)}
                                                     className="form-select appearance-none block w-full px-3 py-1.5 text-base font-normal text-gray-700 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
                                                     aria-label="Default select example">
-                                                    <option value={Status.DEFAULT}>choose Status</option>
+                                                    <option value={Status.DEFAULT}>Choose Status</option>
                                                     <option value={Status.CREATED}>Created</option>
-                                                    <option value={Status.CONFIRMED}>Confirmed</option>
+                                                    {/* <option value={Status.CONFIRMED}>Confirmed</option> */}
                                                     <option value={Status.IN_PROGRESS}>In Progress</option>
                                                     <option value={Status.FULFILLED}>Fulfilled</option>
+                                                    <option value={Status.CANCELLED}>Cancelled</option>
+                                                    <option value={Status.REFUND}>Refund</option>
                                                 </select>
                                                 <button
                                                     type="button"
