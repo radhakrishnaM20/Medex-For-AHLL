@@ -33,6 +33,7 @@ const OrderDetails = () => {
         });
     }
     const openDailog = () => {
+       
         setOpen(true)
     }
     const UpdateOrder = () => {
@@ -164,9 +165,10 @@ const OrderDetails = () => {
             </div>
             <div className='relative top-0 right-0'>
                     <Transition.Root show={open} as={Fragment}>
-                        <Dialog as="div" className="fixed z-10 inset-0 overflow-y-auto" onClose={setOpen}>
-                            <div
-                                className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                        <Dialog as="div" className="fixed z-30 inset-0 overflow-y-auto"
+                            onClose={setOpen}
+                        >
+                            <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
                                 <Transition.Child
                                     as={Fragment}
                                     enter="ease-out duration-300"
@@ -176,15 +178,13 @@ const OrderDetails = () => {
                                     leaveFrom="opacity-100"
                                     leaveTo="opacity-0"
                                 >
-                                    <Dialog.Overlay
-                                        className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+                                    <Dialog.Overlay className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
                                 </Transition.Child>
 
                                 {/* This element is to trick the browser into centering the modal contents. */}
                                 <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">
                                     &#8203;
                                 </span>
-
                                 <Transition.Child
                                     as={Fragment}
                                     enter="ease-out duration-300"
@@ -194,64 +194,89 @@ const OrderDetails = () => {
                                     leaveFrom="opacity-100 translate-y-0 sm:scale-100"
                                     leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
                                 >
-                                    <div
-                                        className="relative inline-block align-bottom bg-white rounded-lg px-20 pt-5 pb-4 text-left overflow-hidden shadow-xl sm:my-8 sm:align-middle sm:max-w-sm sm:w-full sm:p-6">
-                                        <div className="">
-                                            <div className="space-y-3">
-                                                {/* <div
-                                                    className="font-sarif font-normal text-gray-500 text-sm tracking-wide">
-                                                    <span
-                                                        className="font-sarif font-normal text-gray-700 text-sm pr-1 tracking-wide">Order-Id:</span>{dailogData?.medexOrderId}
-                                                </div> */}
-                                                <div className="flex flex-row justify-between">
-                                                    <div
-                                                        className="-flex flex-col font-normal text-gray-600 text-md tracking-wide">
-                                                        <span
-                                                            className="font-normal text-gray-700 text-md tracking-wide">Created At : </span>{moment.unix(order?.metaInfo?.createdAt).format('lll')}
-                                                    </div>
-                                                    <div className="flex flex-col">
-                                                        <button onClick={() => setOpen(false)}>
-                                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                                                <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-                                                            </svg>
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                                <div
-                                                    className="font-normal text-gray-500 text-md tracking-wide">
-                                                    <span
-                                                        className="font-normal text-gray-800 text-md tracking-wide">Order Status : </span>{order?.status}
-                                                </div>
-                                                <div className="space-y-3 font-sarif font-normal font-lg mt-3 mb-1">Update
-                                                    Your Status Below :
-                                                </div>
+                                    <div className="relative inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                                        <div className="flex items-start justify-between p-5 border-b border-solid border-blueGray-200 rounded-t">
+                                            <div className='text-xl items-center ml-1 justify-center font-medium leading-normal text-gray-800'>
+                                                Update Order Status
+                                            </div>
+                                            <button
+                                                type="button"
+                                                className="btn-close box-content mr-5 w-4 h-4 p-1 text-black border-none rounded-none opacity-50 focus:shadow-none focus:outline-none focus:opacity-100 hover:text-black hover:opacity-75 hover:no-underline"
+                                                onClick={() => setOpen(false)}
+                                            >
+                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                        <div className='grid grid-cols-2 gap-3 p-6'>
+                                            <div className="font-normal text-gray-800 text-md tracking-wide capitalize">
+                                                Order Status:
+                                            </div>
+                                            <div className="font-normal text-gray-600 -ml-20 capitalize text-md tracking-wide">
+                                            {order?.status}
+                                            </div>
+                                            {
+                                                order?.statusLog?.length > 0
+                                                    ?
+                                                    <>
+                                                        <div className="font-normal text-gray-800 text-md tracking-wide capitalize">
+                                                            Sub Status:
+                                                        </div>
+                                                        <div className="font-normal flex flex-col text-gray-600 -ml-20 capitalize text-md tracking-wide">
+                                                            <div>
+                                                                {order?.statusLog?.length > 0 && order?.statusLog[order?.statusLog?.length - 1].subStatus ? `${order?.statusLog[order?.statusLog?.length - 1].subStatus}` : null}
+                                                            </div>
+                                                            <div>
+                                                                {order?.statusLog?.length > 0 && order?.statusLog[order?.statusLog?.length - 1].updatedAt ? `${moment.unix(order?.statusLog[order?.statusLog?.length - 1].updatedAt).format('lll')}` : ""}
+                                                            </div>
+
+                                                        </div></>
+                                                    :
+                                                    null
+                                            }
+                                            <div className="space-y-3 font-sarif text-gray-800 font-normal font-lg mt-3 mb-1">
+                                                Change Status:
+                                            </div>
+                                            <div>
                                                 <select
                                                     defaultValue={Status.DEFAULT}
                                                     onChange={e => setSelectedValue(e.target.value)}
-                                                    className="form-select appearance-none block w-full px-3 py-1.5 text-base font-normal text-gray-700 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
+                                                    className="form-select appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
                                                     aria-label="Default select example">
-                                                    <option value={Status.DEFAULT}>choose Status</option>
+                                                    <option value={Status.DEFAULT}>Choose Status</option>
                                                     <option value={Status.CREATED}>Created</option>
-                                                    {/* <option value={Status.CONFIRMED}>Confirmed</option> */}
                                                     <option value={Status.IN_PROGRESS}>In Progress</option>
                                                     <option value={Status.FULFILLED}>Fulfilled</option>
                                                     <option value={Status.CANCELLED}>Cancelled</option>
                                                     <option value={Status.REFUND}>Refund</option>
                                                 </select>
-                                                <button
-                                                    type="button"
-                                                    onClick={UpdateOrder}
-                                                    className="mt-5 sm:mt-6 bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-1 border border-blue-500 hover:border-transparent inline-flex justify-center w-full rounded-md"
-                                                >
-                                                    Update
-                                                </button>
                                             </div>
+                                        </div>
+                                        <div className="bg-gray-50 p-4  sm:px-6 sm:flex sm:flex-row-reverse">
+                                            <button
+                                                type="button"
+                                                className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm"
+                                                onClick={UpdateOrder}
+                                            >
+                                                Update
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
+                                                onClick={() => {
+                                                    setOpen(false)
+                                                }}
+                                            >
+                                                Cancel
+                                            </button>
                                         </div>
                                     </div>
                                 </Transition.Child>
                             </div>
                         </Dialog>
-                    </Transition.Root>
+                    </Transition.Root >
                 </div>
         </div>
     )
