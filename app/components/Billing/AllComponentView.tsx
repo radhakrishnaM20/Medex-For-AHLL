@@ -32,13 +32,13 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [visitId, setVisitId] = useState();
   const [finalizedDate, setFinalizedDate] = useState();
   const [searchValue, setSearchValue] = useState();
+  const [rateCardId, setRateCardId] = useState();
   // console.log(getStatus, "status");
   const itemsDataList: any = [];
 
-  // console.log(getStatus, paymentMode, "payment mode ");
 
   console.log(planName, planNameId, planType, planTypeId, " details of plan");
-
+console.log(rateCardId ,"rateCard In Parent Component");
   const queryId: any = router.query?.visitId;
   let vistId: any;
   const getData = async () => {
@@ -216,12 +216,16 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           setPlanNameId={setPlanNameId}
           refferdName={refferdName}
           setFinalizedDate={setFinalizedDate}
+          rateCardId={rateCardId}
+          setRateCardId ={setRateCardId}
         />
       </div>
       <div className="mb-4">
         <ItemsList
           disablePost={disablePost}
           ApiData={apiData}
+          rateCardId={rateCardId}
+          setRateCardId={setRateCardId}
           setTableItemData={setTableItemData}
           tableItemData={tableItemData}
           setItemList={setItemList}

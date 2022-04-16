@@ -5,15 +5,18 @@ import autoComplete from "../../pages/";
 
 import itemMaster from "../../services/content.service";
 import { useAppSelector } from "../../redux/hooks";
-
+import iam from '../../services/iam.service';
 
 import "react-datepicker/dist/react-datepicker.css";
+import conetnt from "../../services/content.service";
 
 interface Props {
   disablePost?: boolean;
 }
 
 const BillingDetails = ({
+  setRateCardId,
+  rateCardId,
   disablePost,
   ApiData,
   setGetStatus,
@@ -37,15 +40,23 @@ const BillingDetails = ({
   const [data, setData] = useState([]);
   const arrayOfData: any = [];
   const [flag, setFlag] = useState(false);
+  const [rateCard, setRateCard] = useState([]);
+  const [loggedUserFacilityId, setLoggedUserFacilityId] = useState()
   // console.log(BillStatus, "bill status from api");
   // console.log(status, "bill status after change");
   // console.log(cancelReason, "reason for cancel");
   // console.log(reOpenReason, "reason for reOpen");
-  // console.log(reOpenStatus, "reOpenStatus");
+  console.log(rateCardId, "RateCard In BillDetails");
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(loggedInUser,"LOG USER")
+  console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId, "LOG USER");
+
+  const testAxios = async()=>{
+    const dataGet = await iam.getFacilityByFacilityId(loggedInUser);
+    console.log("getting User In Billing details", dataGet);
+  }
+
   let ts = ApiData?.paymentsv2Date;
 
   let ts_ms = ts * 1000;
@@ -106,22 +117,38 @@ const BillingDetails = ({
     });
   }
   console.log(arrayOfData, "Array of data ");
+  const cardDataHandler = async () => {
+    const facilityIdFromLoggedInUser = await iam.getFacilityByFacilityId(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+    
+    // const cardDetails = await conetnt.getRateCard();
+    setRateCard(facilityIdFromLoggedInUser?.data?.facility?.rateCards);
+    console.log(facilityIdFromLoggedInUser?.data?.facility?.rateCards, "getting rate Card in billing details ");
+  }
 
+  const rateCardHandler =(e:any)=>{
+    let cardTypeText = e.target.options[e.target.options.selectedIndex].text;
+    let cardTypeValue = e.target.value;
+    setRateCardId(cardTypeValue);
+    console.log(cardTypeText , cardTypeValue , "Card Options Values and text")
+
+  }
+  // console.log(rateCardId,`ratecard...`)
   useEffect(() => {
     callItemMasterAPI();
-    // getDoctorName();
+    cardDataHandler();
+    testAxios();
   }, []);
 
-  const getDoctorName = () => {
-    console.log(JSON.stringify(data), "doctor_search1");
-    data.map((doctors: any, i: any) => {
-      console.log(doctors?.itemDetails?.itemDetailsName, "doctor_search");
-      let doctorName = doctors?.itemDetails?.itemDetailsName;
-      console.log(doctorName, "docName");
-      arrayOfData.push(doctorName);
-      console.log(arrayOfData, "Array of data ");
-    });
-  };
+  // const getDoctorName = () => {
+  //   // console.log(JSON.stringify(data), "doctor_search1")
+  //   data.map((doctors: any, i: any) => {
+  //     // console.log(doctors?.itemDetails?.itemDetailsName, "doctor_search");
+  //     let doctorName = doctors?.itemDetails?.itemDetailsName;
+  //     // console.log(doctorName, "docName");
+  //     arrayOfData.push(doctorName);
+  //     // console.log(arrayOfData, "Array of data ");
+  //   });
+  // };
   const checkedhandler = (e: any) => {
     let isChecked = e.target.checked;
     setFlag(isChecked);
@@ -325,8 +352,12 @@ const BillingDetails = ({
                   </select>
                 </div>
               </div>
-              <div className="relative flex items-start mx-12 px-5 py-5 my-5">
-                <div className="flex items-center h-5">
+
+
+
+
+              <div className="relative flex items-start mx-6 px-5 py-5 my-2 align-center">
+                <div className="flex items-center h-5 mt-3">
                   <input
                     id="comments"
                     aria-describedby="comments-description"
@@ -336,14 +367,30 @@ const BillingDetails = ({
                     className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded"
                   />
                 </div>
-                <div className="ml-3 text-sm">
-                  <label htmlFor="comments" className="font-medium text-gray-700">
-                    Is Corporate
+                <div className="ml-2 text-sm flex justify-center">
+                  <label htmlFor="comments" className="font-medium text-gray-700 mt-3">
+                    Is Corporate:
                   </label>
-
                 </div>
+                {flag ? (
+                  <div className="corporate">
+                    <select
+                      id="serviceType"
+                      className=" m-2 block w-100 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                    >
+                      <option value="">Select one</option>
+                      <option value="12">ServiceType-1</option>
+                      <option value="23">ServiceType-2</option>
+                      <option value="34">ServiceType-3</option>
+                    </select>
+                  </div>
+                ) : ""}
               </div>
             </div>
+
+
+
+
 
             <div className="inline ">
               <br></br>
@@ -488,67 +535,29 @@ const BillingDetails = ({
               )}
             </div>
           </div>
-          <div className="bg-white px-4 py-5 border-b border-gray-200 sm:px-6">
-            <div className="-ml-4 -mt-2 flex items-center justify-between flex-wrap sm:flex-nowrap">
-              <div className="ml-4 mt-2">
-                <h3 className="text-lg leading-6 font-medium text-gray-900">Rate Card</h3>
-              </div>
+          <div className=" px-5  ml-48 border-b border-gray-200 sm:px-6">
+            <div className="flex   ">
+              <label
+                htmlFor="ServiceType"
+                className="block text-sm font-medium text-gray-700 mt-2  align-baseline"
+              >                Rate Card :
+              </label>
 
+              <select
+                id="serviceType"
+                className=" block w-100 pl-3 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                onChange={(e:any)=> rateCardHandler(e)}
+              >
+                <option value="" hidden>SelectOne</option>
+                {rateCard ? rateCard.map((context: any ,idx:any) => {
+                  return(
+                    
+                    <option value={context?.rateCardId} key={idx}>{context?.rateCardName}</option>
+                  )
+                }) : ""}
+
+              </select>
             </div>
-
-            {flag ? (
-              <div >
-                <div className="flex my-5  ">
-                  <label
-                    htmlFor="ServiceType"
-                    className="block text-sm font-medium text-gray-700  align-baseline"
-                  >                  Corporate :
-                  </label>
-                  <select
-                    id="serviceType"
-                    className="mt-1 block w-100 pl-3 m-5 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                  >
-                    <option value="">Select one</option>
-                    <option value="12">ServiceType-1</option>
-                    <option value="23">ServiceType-2</option>
-                    <option value="34">ServiceType-3</option>
-                  </select>
-                </div>
-                <div className="flex  ">
-                  <label
-                    htmlFor="ServiceType"
-                    className="block text-sm font-medium text-gray-700  align-baseline"
-                  >                  Rate Card :
-                  </label>
-                  <select
-                    id="serviceType"
-                    className="mt-1 block w-100 pl-3 m-5 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                  >
-                  
-                        <option value={loggedInUser?.decodedTokenInfo?.facility?.facilityId}>{loggedInUser?.decodedTokenInfo?.facility?.facilityName}</option>
-                  </select>
-                </div>
-              </div>
-            ) : (
-
-              <div className="flex my-5  ">
-                <label
-                  htmlFor="ServiceType"
-                  className="block text-sm font-medium text-gray-700  align-baseline"
-                >                Rate Card :
-                </label>
-                <select
-                  id="serviceType"
-                  className="mt-1 block w-100 pl-3 m-5 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                >
-                                          <option value={loggedInUser?.decodedTokenInfo?.facility?.facilityId}>{loggedInUser?.decodedTokenInfo?.facility?.facilityName}</option>
-
-                </select>
-              </div>
-
-            )}
-
-
           </div>
         </div>
 

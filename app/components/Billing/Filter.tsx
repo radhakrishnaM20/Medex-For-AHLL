@@ -3,6 +3,8 @@ import { useState, useEffect } from "react";
 import conetnt from "../../services/content.service";
 
 const Filter = ({
+  rateCardId,
+  setRateCardId,
   tableItemData,
   setTableItemData,
   setItemPrice,
@@ -11,11 +13,11 @@ const Filter = ({
   serviceTypeData,
 }: any) => {
   const [data, setData] = useState([]);
-  const [filterData, setFilterData] = useState("");
+  const [filterData, setFilterData] = useState([]);
   const [packageBooking, setPackageBooking] = useState(false);
   const [dataFetch, setDatFetch] = useState([]);
   const [dropDownData, setDropDownData] = useState();
-
+console.log(rateCardId, `ratecardid .........`)
   const OnServiceType = async (e: any) => {
     let val: any = e.target.value;
     setDropDownData(val);
@@ -24,23 +26,18 @@ const Filter = ({
   const searchItems = async (e: any) => {
     e.preventDefault();
     if (e.target.value.length > 0) {
-      let contentData = {
-        serviceId: dropDownData,
-        locationId:
-          dropDownData === "d14aa47c-50c0-49fe-977b-c2c3ba7e5bc6"
-            ? "medex_facility|b1963db5-d48a-4206-9b0c-3b584198edc2"
-            : "93dc406e-fe05-44a5-bbef-6e8af1fa7c57",
-        searchText: e.target.value,
+      let contentData:any = {
+        "rateCardId": rateCardId,
+        "item.itemName":{ $regex: `.*${e.target.value}.*`, $options: 'i' } 
       };
-      console.log("b", contentData);
-      const searchResult = await conetnt.searchItemData(contentData);
-      setData(searchResult.data.ahllItems);
-      console.log(`search Data:${searchResult.data.ahllItems}`);
+      const searchResult:any = await conetnt.getRateCardByFilter(contentData);
+     console.log(searchResult?.data?.rateCard, `searchresults`);
+     setFilterData(searchResult?.data?.rateCard);
     } else {
-      setData([]);
+      setFilterData([]);
     }
   };
-
+console.log(data,"Data")
   async function serviceTypes() {
     const serviceTypeData = await conetnt.getServiceType();
     setDatFetch(serviceTypeData.data.serviceTypes);
@@ -127,23 +124,6 @@ const Filter = ({
   return (
     <div>
       <form>
-        <select
-          id="serviceType"
-          onChange={(e) => OnServiceType(e)}
-          className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-        >
-          <option value="-1">Select One</option>
-          {dataFetch.map((contest: any, idx: any) => {
-            return (
-              <option
-                key={contest?.serviceTypeId}
-                value={contest?.serviceTypeId}
-              >
-                {contest?.serviceType}
-              </option>
-            );
-          })}
-        </select>
         <input
           type="text"
           onKeyUp={(e) => filterFun(e)}
@@ -171,8 +151,8 @@ const Filter = ({
         role="list"
         className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
       >
-        {data
-          ? data.map((eachitems: any) => {
+        {filterData
+          ? filterData.map((eachitems: any) => {
               return (
                 <li
                   key={eachitems.itemId}
@@ -185,10 +165,10 @@ const Filter = ({
                     <div className="flex-1 truncate">
                       <div className="flex items-center space-x-3">
                         <h3 className="text-gray-900 text-sm font-medium truncate">
-                          {eachitems?.itemDetails?.itemDetailsName}
+                          {eachitems?.rateCardName}
                         </h3>
                         <p className="flex-shrink-0 inline-block px-2 py-0.5 text-green-800 text-xs font-medium bg-green-100 rounded-full">
-                          {eachitems?.itemDetails?.itemDetailsSpecification}
+                          {eachitems?.item?.itemName}
                         </p>
                       </div>
                     </div>

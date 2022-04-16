@@ -29,7 +29,8 @@ class CONFIG {
                 facilities: {
                     addOrUpdateFacility: "facilities/add",
                     getFacilities: "facilities",
-                    getFacilityDetails: "facilities"
+                    getFacilityDetails: "facilities",
+                    getFacilityByFacilityId : "facilities/get"
                 }
             }
         }

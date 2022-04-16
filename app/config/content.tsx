@@ -37,7 +37,7 @@ class CONFIG {
         ahllItems: {
           getRateCard: "Item/ahll/getRateCard",
           createRateCard: "Item/ahll/createRateCard",
-          getRateCardById: "Item/ahll/getRateCardByRateCardId",
+          getRateCardByFilter: "Item/ahll/getRateCardByFilter",
         },
       },
     };

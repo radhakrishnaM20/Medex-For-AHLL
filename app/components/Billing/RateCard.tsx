@@ -44,7 +44,7 @@ function RateCard() {
       const rateCardIdSchema = {
         rateCardId: rateCardId,
       };
-      const cardData = await conetnt.getRateCardById(rateCardIdSchema);
+      const cardData = await conetnt.getRateCardByFilter(rateCardIdSchema);
       reset({
         rateCardName: cardData?.data?.rateCard?.rateCardName,
         facilities: cardData?.data?.rateCard?.facility?.facilityName,
@@ -85,29 +85,29 @@ function RateCard() {
 
   const onSubmit = async (e: any) => {
     const rateCardSchema = {
-      rateCardId: cardData?.rateCardId,
-      rateCardName: e.rateCardName,
-      effectiveFrom: e.fromDate,
-      effectiveTo: e.toDate,
-      active: true,
-      facility: {
-        facilityId: selectedFacility.value,
-        facilityName: selectedFacility.label,
-      },
-      itemList: [
-        {
-          itemId: cardData?.itemList?.[0]?.itemId,
-          itemPrice: cardData?.itemList?.[0]?.itemPrice,
-          itemQuantity: cardData?.itemList?.[0]?.itemQuantity,
-          itemDetails: {
-            itemDetailsId: cardData?.itemList?.[0]?.itemDetails?.itemDetailsId,
-            itemDetailsName:
-              cardData?.itemList?.[0]?.itemDetails?.itemDetailsName,
-          },
-        },
-      ],
+      // rateCardId: cardData?.rateCardId,
+      // rateCardName: e.rateCardName,
+      // effectiveFrom: e.fromDate,
+      // effectiveTo: e.toDate,
+      // active: true,
+      // facility: {
+      //   facilityId: selectedFacility.value,
+      //   facilityName: selectedFacility.label,
+      // },
+      // itemList: [
+      //   {
+      //     itemId: cardData?.itemList?.[0]?.itemId,
+      //     itemPrice: cardData?.itemList?.[0]?.itemPrice,
+      //     itemQuantity: cardData?.itemList?.[0]?.itemQuantity,
+      //     itemDetails: {
+      //       itemDetailsId: cardData?.itemList?.[0]?.itemDetails?.itemDetailsId,
+      //       itemDetailsName:
+      //         cardData?.itemList?.[0]?.itemDetails?.itemDetailsName,
+      //     },
+      //   },
+      // ],
 
-      createdBy: cardData?.createdBy,
+      //createdBy: cardData?.createdBy,
     };
     console.log(e, "e data in post");
 
@@ -233,12 +233,7 @@ function RateCard() {
                             );
                           })
                         : ""}
-                      {/* <option value="none" selected disabled hidden>
-                        Select an Option
-                      </option>
-                      <option value={123}>New Mexico</option>
-                      <option value={112}>Missouri</option>
-                      <option value={113}>Texas</option> */}
+                      
                     </select>
                   )}
                   name="facilities"
