@@ -75,6 +75,12 @@ class Conetnt {
       url: `${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.getRateCard}`,
     });
   }
+  getSkuByFilter() {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.getSku}`,
+    });
+  }
   createRateCard(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
@@ -82,10 +88,10 @@ class Conetnt {
       data,
     });
   }
-  getRateCardById(data: any) {
+  getRateCardByFilter(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
-      url: `${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.getRateCardById}`,
+      url: `${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.getRateCardByFilter}`,
       data,
     });
   }
