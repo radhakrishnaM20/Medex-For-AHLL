@@ -78,44 +78,62 @@ const OrderDetails = () => {
                 <div className="mt-2 space-y-2">
                     <h3 className="text-lg leading-6 font-medium text-gray-900">Order Details</h3>
                     <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start">
-                        <span>Order Id</span>
+                        {order ?
+                        <>
+                         <span>Order Id</span>
                         <div className="sm:col-span-2">
                             <span>{order?.medexOrderId}</span>
-                        </div>
+                        </div> 
+                        </>: null}
+                        {order?.itemDetails ?
+                        <>
                         <span>Order Name</span>
                         <div className="sm:mt-0 sm:col-span-2">
                             <span className="-mt-4">{order?.itemDetails?.itemDetailsName}</span>
-                        </div>
+                        </div> </> :null}
+                        {order?.orderCategoryInfo ?
+                        <>
                         <span>Order Category</span>
                         <div className="sm:mt-0 sm:col-span-2">
                             <span>{order?.orderCategoryInfo?.orderCategoryName}</span>
-                        </div>
+                        </div> </> :null}
+                        {order?.itemDetails ?
+                        <>
                         <span>Order Specification</span>
                         <div className="sm:mt-0 sm:col-span-2">
                             <span>{order?.itemDetails?.itemDetailsSpecification}</span>
-                        </div>
+                        </div> </> :null}
+                        {order ?
+                        <>
                         <span>Order Status</span>
                         <div className="sm:mt-0 sm:col-span-2">
                             <span>{order?.status}</span>
                         </div>
+                        </> :null}
+                        {order?.price ?
+                        <>
                         <span>Price</span>
                         <div className="sm:mt-0 sm:col-span-2">
                             <span>{order?.price}</span>
-                        </div>
+                        </div> </> :null}
                     </div>
                 </div>
                 <div className="sm:border-t sm:border-gray-200 mt-4">
                     <h3 className="text-lg leading-6 font-medium text-gray-900 pt-4 ">Patient Details</h3>
                     <div className="mt-2 space-y-2">
                         <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start">
+                        {order?.patientInfo?.patientId ?
+                            <>
                             <span>Patient Id</span>
                             <div className="sm:col-span-2">
                                 <span>{order?.patientInfo?.patientId}</span>
-                            </div>
+                            </div> </> : null}
+                            {order?.patientInfo ?
+                            <>
                             <span>Patient Name</span>
                             <div className="sm:col-span-2">
                                 <span className="-mt-2">{order?.patientInfo?.title} {order?.patientInfo?.firstName} {order?.patientInfo?.lastname}</span>
-                            </div>
+                            </div> 
                             <span>Email</span>
                             <div className="sm:col-span-2">
                                 <span className="-mt-2">{order?.patientInfo?.email}</span>
@@ -127,10 +145,11 @@ const OrderDetails = () => {
                             <span>Gender</span>
                             <div className="sm:col-span-2">
                                 <span className="-mt-2">{order?.patientInfo?.gender}</span>
-                            </div>
+                            </div> </> : null}
                         </div>
                     </div>
                 </div>
+                {order?.location ?
                 <div className="sm:border-t sm:border-gray-200 mt-4">
                     <div className="space-y-2">
                         <h3 className="text-lg leading-6 font-medium text-gray-900 pt-4 ">Location</h3>
@@ -140,8 +159,8 @@ const OrderDetails = () => {
                                 <span>{order?.location?.locationName}</span>
                             </div>
                         </div>
-                    </div>
-                </div>
+                    </div> 
+                </div> :null}
             </div>
             <div className='relative top-0 right-0'>
                     <Transition.Root show={open} as={Fragment}>
@@ -213,9 +232,11 @@ const OrderDetails = () => {
                                                     aria-label="Default select example">
                                                     <option value={Status.DEFAULT}>choose Status</option>
                                                     <option value={Status.CREATED}>Created</option>
-                                                    <option value={Status.CONFIRMED}>Confirmed</option>
+                                                    {/* <option value={Status.CONFIRMED}>Confirmed</option> */}
                                                     <option value={Status.IN_PROGRESS}>In Progress</option>
                                                     <option value={Status.FULFILLED}>Fulfilled</option>
+                                                    <option value={Status.CANCELLED}>Cancelled</option>
+                                                    <option value={Status.REFUND}>Refund</option>
                                                 </select>
                                                 <button
                                                     type="button"
