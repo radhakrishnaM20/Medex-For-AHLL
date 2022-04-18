@@ -163,7 +163,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
   const [Area, SetArea] = useState<string>();
   const [Pincode, SetPincode] = useState<string>("");
   const [City, SetCity] = useState<string>();
-  const [State, SetState] = useState<string>();  
+  const [State, SetState] = useState<string>();
   const [Country, SetCountry] = useState<string>();
   const [Bloodgroup, SetBloodgroup] = useState<string>();
   const [Mstatus, SetMstatus] = useState<string>();
@@ -175,15 +175,37 @@ export default function PatientNewvisit({ color }: any, e: any) {
   const [Emailid, SetEmailid] = useState<string>();
   const [LocationData, setLocationData] = useState([]);
   const [PincodeData, setPincodeData] = useState([]);
-  
-  
+
+  //**** calculating DOB Based on Age***//
+  const CalculateDOB = async (patientage: any, agetype: any) => {
+    //alert("ok");
+    let diffdays = "" as any;
+    let newdob = "" as any;
+    let finaldob = "" as any;
+    SetMonths(agetype);
+    if (agetype === "Years") {
+      diffdays = patientage.Age * 365; //computing in days
+      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
+    }
+    if (agetype === "Months") {
+      diffdays = patientage.Age * 30; //computing in days
+      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
+    }
+    if (agetype === "Day's") {
+      diffdays = patientage.Age; //computing in days
+      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
+    }
+    finaldob = moment(newdob).format("yyyy-MM-DD");
+    SetDob(finaldob);
+  };
+
   //***Calculating Patient Age****//
   const editPatientdob = async (dob: any) => {
     const today = new Date();
     const newStartDate = new Date(dob);
     const newEndDate = new Date(today);
     let result = moment(newEndDate).diff(newStartDate, "days");
-   // alert(result);
+    // alert(result);
     //****days calculation****//
     if (result < 30) {
       SetAge(Math.floor(result));
@@ -198,21 +220,21 @@ export default function PatientNewvisit({ color }: any, e: any) {
       SetMonths("Years");
     }
     const pedob = new Date(dob).valueOf() / 1000;
-   // alert("Months : "+Months)
+    // alert("Months : "+Months)
     SetDob(pedob);
   };
   const router = useRouter();
   const displayuserDetails = async () => {
-    const userInfo = await userinfo.getAppUserInfo(router.query.appuserid);    
+    const userInfo = await userinfo.getAppUserInfo(router.query.appuserid);
     const userdata11 = JSON.parse(JSON.stringify(userInfo));
     //console.log("dafdf",userdata11?.data.user.appUserId);
-    SetAppUserId(userdata11?.data.user.appUserId);  
+    SetAppUserId(userdata11?.data.user.appUserId);
     SetPTitle(userdata11.data.user.appUserInfo.title);
     SetFname(userdata11.data.user.appUserInfo.firstName);
     SetMname(userdata11.data.user.appUserInfo.middleName);
     SetLname(userdata11.data.user.appUserInfo.lastName);
     SetDob(userdata11.data.user.appUserInfo.dobInEpoch);
-    SetGender(userdata11.data.user.appUserInfo.gender);    
+    SetGender(userdata11.data.user.appUserInfo.gender);
     SetMnumber(userdata11.data.user.appUserInfo.mobileNumber);
     SetAltnumber(userdata11.data.user.appUserInfo.alternativeMobileNumber);
     SetKinname(userdata11.data.user.appUserInfo.personalInfo.relativeName);
@@ -227,16 +249,22 @@ export default function PatientNewvisit({ color }: any, e: any) {
     SetMstatus(userdata11.data.user.appUserInfo.personalInfo.maritalStatus);
     SetReligion(userdata11.data.user.appUserInfo.personalInfo.religion);
     SetLanguage(userdata11.data.user.appUserInfo.communication);
-    SetEmailid(userdata11.data.user.appUserInfo.email);   
-    SetDpPhoto( userdata11?.data.user.appUserInfo?.capturePicture || userdata11?.data.user.appUserInfo?.capturePicture);
-    console.log("Set DpPhoto capturePicture :: "+ userdata11?.data.user.appUserInfo?.dp);
+    SetEmailid(userdata11.data.user.appUserInfo.email);
+    SetDpPhoto(
+      userdata11?.data.user.appUserInfo?.capturePicture ||
+        userdata11?.data.user.appUserInfo?.capturePicture
+    );
+    console.log(
+      "Set DpPhoto capturePicture :: " + userdata11?.data.user.appUserInfo?.dp
+    );
     const patage = userdata11.data.user.appUserInfo.age.toString().split(",");
-      SetAge(patage[0]);
-      SetMonths(patage[1]);
+    SetAge(patage[0]);
+    console.log("age:" + Age);
+    SetMonths(patage[1]);
     // setUserData
     // (userInfo.data.user);
   };
-  console.log("Set DpPhoto :: "+DpPhoto);
+  console.log("Set DpPhoto :: " + DpPhoto);
   // console.log("Set SetPTitle :: "+PTitle);
   // console.log("Set Fname1 :: "+FName);
   // console.log("Set MName :: "+MName);
@@ -245,7 +273,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
   // console.log("Set Altnumber :: "+Altnumber);
   // console.log("Set Dob :: "+Dob);
   // console.log("Set Age :: "+Age);
-  
+
   const [open, setOpen] = useState(false);
   const [copen, csetOpen] = useState(false);
   //picture popup
@@ -357,10 +385,10 @@ export default function PatientNewvisit({ color }: any, e: any) {
         capturePicture: DpPhoto,
       },
     };
-//    alert("appuserid : " + JSON.stringify(object));
+    //    alert("appuserid : " + JSON.stringify(object));
     //****** Calling Update Patient Inforamtion API ******//
     const res = await iamService.updateUser(object);
-   // alert(JSON.stringify(object));
+    // alert(JSON.stringify(object));
     const result = JSON.parse(JSON.stringify(res.data));
     alert(result.message);
     Router.push("/registration");
@@ -374,10 +402,21 @@ export default function PatientNewvisit({ color }: any, e: any) {
       patientId: AppUserId,
       patientDetails: [
         {
-          patientName:PTitle + "." + FName + " " + MName + " " + LName,
+          patientName: PTitle + "." + FName + " " + MName + " " + LName,
           mobileNo: Mnumber,
           emailId: Emailid,
-          address:Address+", " +Area+", " +State+", " +City+", " +Country+", " +Pincode,
+          address:
+            Address +
+            ", " +
+            Area +
+            ", " +
+            State +
+            ", " +
+            City +
+            ", " +
+            Country +
+            ", " +
+            Pincode,
         },
       ],
       facilityId: localStorage.getItem("facilityId"),
@@ -391,7 +430,10 @@ export default function PatientNewvisit({ color }: any, e: any) {
 
   const Familytagging = async () => {
     Router.push(
-      "/registration/Familytagging?mobileno=" + Mnumber + "&appuserid=" + AppUserId
+      "/registration/Familytagging?mobileno=" +
+        Mnumber +
+        "&appuserid=" +
+        AppUserId
     );
   };
   const myDate = new Date(Dob * 1000);
@@ -484,10 +526,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                           <p className="text-base font-medium text-slate-400">
                             Gender
                           </p>
-                          <p className="text-md font-semibold">
-                            {" "}
-                            {Gender}
-                          </p>
+                          <p className="text-md font-semibold"> {Gender}</p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b pb-2 mr-4">
                           <p className="text-base font-medium text-slate-400">
@@ -499,55 +538,37 @@ export default function PatientNewvisit({ color }: any, e: any) {
                           <p className="text-base font-medium text-slate-400">
                             Mobile No
                           </p>
-                          <p className="text-md font-semibold">
-                            {" "}
-                            {Mnumber}
-                          </p>
+                          <p className="text-md font-semibold"> {Mnumber}</p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b py-4 mr-4">
                           <p className="text-base font-medium text-slate-400">
                             Address
                           </p>
-                          <p className="text-md font-semibold">
-                            {" "}
-                            {Address}
-                          </p>
+                          <p className="text-md font-semibold"> {Address}</p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b py-4 mr-4">
                           <p className="text-base font-medium text-slate-400">
                             City
                           </p>
-                          <p className="text-md font-semibold">
-                            {" "}
-                            {City}
-                          </p>
+                          <p className="text-md font-semibold"> {City}</p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b py-4">
                           <p className="text-base font-medium text-slate-400">
                             Pincode
                           </p>
-                          <p className="text-md font-semibold">
-                            {" "}
-                            {Pincode}
-                          </p>
+                          <p className="text-md font-semibold"> {Pincode}</p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
                           <p className="text-base font-medium text-slate-400">
                             Bloodgroup
                           </p>
-                          <p className="text-md font-semibold">
-                            {" "}
-                            {Bloodgroup}
-                          </p>
+                          <p className="text-md font-semibold"> {Bloodgroup}</p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
                           <p className="text-base font-medium text-slate-400">
                             Marital Status
                           </p>
-                          <p className="text-md font-semibold">
-                            {" "}
-                            {Mstatus}
-                          </p>
+                          <p className="text-md font-semibold"> {Mstatus}</p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
                           <button
@@ -729,7 +750,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                   <div className="bg-white shadow overflow-hidden sm:rounded-lg">
                     <div className="px-4 py-5 sm:px-6">
                       <h5 className="leading-6 font-medium text-gray-900 mb-3">
-                        Basic Information :: {FName}{MName}{LName}
+                        Basic Information :
                       </h5>
 
                       <div className="flex justify-end my-3">
@@ -760,8 +781,9 @@ export default function PatientNewvisit({ color }: any, e: any) {
                               required: "Select Title",
                             })}
                             onChange={(e) => SetPTitle(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.title ? "in-valid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.title ? "in-valid" : ""
+                            }`}
                           >
                             <option value="">Select</option>
                             {data.patregMasterData.Titles.map(
@@ -793,8 +815,9 @@ export default function PatientNewvisit({ color }: any, e: any) {
                               e.key === "Enter" && e.preventDefault();
                             }}
                             onChange={(e) => SetFname(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.firstname ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.firstname ? "is-invalid" : ""
+                            }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.firstname?.message}
@@ -829,7 +852,6 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             type="text"
                             id="lname"
                             defaultValue={LName}
-
                             autoComplete="address-level3"
                             {...register("lname", {
                               required: "Enter Last Name",
@@ -838,8 +860,9 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             onKeyPress={(e) => {
                               e.key === "Enter" && e.preventDefault();
                             }}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.lname ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.lname ? "is-invalid" : ""
+                            }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.lname?.message}
@@ -866,8 +889,9 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             onKeyPress={(e) => {
                               e.key === "Enter" && e.preventDefault();
                             }}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.dob ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.dob ? "is-invalid" : ""
+                            }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.dob?.message}
@@ -894,7 +918,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                                 }
                               }}
                               defaultValue={Age}
-                              value={Age}
+                              //value={Age}
                               onChange={(e) => SetAge(e.target.value)}
                             />
                             <div className="absolute inset-y-0 right-0 flex items-center">
@@ -932,8 +956,9 @@ export default function PatientNewvisit({ color }: any, e: any) {
                               required: "Select Gender",
                             })}
                             onChange={(e) => SetGender(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.gender ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.gender ? "is-invalid" : ""
+                            }`}
                           >
                             <option value="">Select</option>
                             {data.patregMasterData.Gender.map(
@@ -970,8 +995,9 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             }}
                             maxLength={10}
                             onChange={(e) => SetMnumber(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.mobilenumber ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.mobilenumber ? "is-invalid" : ""
+                            }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.mobilenumber?.message}
@@ -1109,8 +1135,9 @@ export default function PatientNewvisit({ color }: any, e: any) {
                               required: "Enter Address",
                             })}
                             onChange={(e) => SetAddress(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.location ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.location ? "is-invalid" : ""
+                            }`}
                           ></textarea>
                           <div className="invalid-feedback text-red-500">
                             {errors.location?.message}
@@ -1152,14 +1179,14 @@ export default function PatientNewvisit({ color }: any, e: any) {
                                         onClick={(e) =>
                                           showLocationDetails(
                                             item?.localityName +
-                                            "|" +
-                                            item?.subDistrict +
-                                            "|" +
-                                            item?.district +
-                                            "|" +
-                                            item?.state +
-                                            "|" +
-                                            item?.pincode
+                                              "|" +
+                                              item?.subDistrict +
+                                              "|" +
+                                              item?.district +
+                                              "|" +
+                                              item?.state +
+                                              "|" +
+                                              item?.pincode
                                           )
                                         }
                                       >
@@ -1216,14 +1243,14 @@ export default function PatientNewvisit({ color }: any, e: any) {
                                         onClick={(e) =>
                                           showPincodeDetails(
                                             pitem?.localityName +
-                                            "|" +
-                                            pitem?.subDistrict +
-                                            "|" +
-                                            pitem?.district +
-                                            "|" +
-                                            pitem?.state +
-                                            "|" +
-                                            pitem?.pincode
+                                              "|" +
+                                              pitem?.subDistrict +
+                                              "|" +
+                                              pitem?.district +
+                                              "|" +
+                                              pitem?.state +
+                                              "|" +
+                                              pitem?.pincode
                                           )
                                         }
                                       >
@@ -1466,8 +1493,9 @@ export default function PatientNewvisit({ color }: any, e: any) {
                               e.key === "Enter" && e.preventDefault();
                             }}
                             onChange={(e) => SetEmailid(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.emailaddress ? "is-invalid" : ""
-                              }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.emailaddress ? "is-invalid" : ""
+                            }`}
                           />
                           <div className="invalid-feedback text-red-500">
                             {errors.emailaddress?.message}

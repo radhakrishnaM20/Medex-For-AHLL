@@ -30,7 +30,7 @@ export default function Quickregistration() {
   let orderdate = Math.round(new Date().getTime() / 1000).toString();
   const [LocationData, setLocationData] = useState([]);
   const [PincodeData, setPincodeData] = useState([]);
-
+  // calculating DOB Based on Age
   const CalculateDOB = async (patientage: any, agetype: any) => {
     let diffdays = "" as any;
     let newdob = "" as any;

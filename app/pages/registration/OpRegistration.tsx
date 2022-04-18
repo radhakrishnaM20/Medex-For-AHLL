@@ -110,6 +110,27 @@ export default function OpRegistration({ color }: any) {
     setSrc(result.data.data.blobUrl);
     setPicture(false);
   };
+  //**** calculating DOB Based on Age***//
+  const CalculateDOB = async (patientage: any, agetype: any) => {
+    let diffdays = "" as any;
+    let newdob = "" as any;
+    let finaldob = "" as any;
+    SetMonths(agetype);
+    if (agetype === "Years") {
+      diffdays = patientage.Age * 365; //computing in days
+      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
+    }
+    if (agetype === "Months") {
+      diffdays = patientage.Age * 30; //computing in days
+      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
+    }
+    if (agetype === "Day's") {
+      diffdays = patientage.Age; //computing in days
+      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
+    }
+    finaldob = moment(newdob).format("yyyy-MM-DD");
+    SetDob(finaldob);
+  };
 
   //**** calculating DOB By using Age****//
 
@@ -319,7 +340,7 @@ export default function OpRegistration({ color }: any) {
 
     //******** calling registration fee collection API *******//
     const billingres = await OPOrdersInfo.OPRegistrationFee(billingObject);
-    alert("/registration/PatientNewvisit?appuserid=" + appUserId);
+    //alert("/registration/PatientNewvisit?appuserid=" + appUserId);
     router.push("/registration/PatientNewvisit?appuserid=" + appUserId);
   };
   //*********** Save Registartion Function End ************//
@@ -500,7 +521,7 @@ export default function OpRegistration({ color }: any) {
                             name="age"
                             id="age"
                             autoComplete="Age"
-                            defaultValue={Age}
+                            value={Age}
                             className="block w-full border pl-3 border-gray-300 bg-white rounded-md shadow-sm py-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             placeholder="Enter Age"
                             onKeyPress={(event) => {
@@ -517,8 +538,10 @@ export default function OpRegistration({ color }: any) {
                               name="months"
                               autoComplete="months"
                               defaultValue={Months}
-                              onChange={(e) => SetMonths(e.target.value)}
-                              //onChange={(e) => calculatedob(e.target.value)}
+                              //onChange={(e) => SetMonths(e.target.value)}
+                              onChange={(e) =>
+                                CalculateDOB({ Age }, e.target.value)
+                              }
                               className="focus:ring-indigo-500 focus:border-indigo-500 h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             >
                               <option value="Years">Years</option>
