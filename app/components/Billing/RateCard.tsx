@@ -6,6 +6,7 @@ import conetnt from "../../services/content.service";
 import { useRouter } from "next/router";
 import Router from "next/router";
 import Item from "antd/lib/list/Item";
+import { json } from "stream/consumers";
 
 function RateCard() {
   const {
@@ -44,7 +45,7 @@ function RateCard() {
       setSkuValu(getSku?.data?.rateCard);
       console.log(getSku, "sku value from id");
       const allSku: any = await conetnt.getSkuByFilter();
-      setAllSku(allSku);
+      setAllSku(allSku?.data?.sku);
       console.log(allSku?.data?.sku, "all sku value by id");
       reset({
         rateCardName: getSku?.data?.rateCard?.[0]?.rateCardName,
@@ -82,6 +83,7 @@ function RateCard() {
   useEffect(() => {
     // getRateCardById();
     getSkuData();
+
     // getCardDataById();
   }, []);
   useEffect(() => {
@@ -89,6 +91,9 @@ function RateCard() {
       setIsViewMode(router.query?.view);
     }
   }, [router.query?.view]);
+  useEffect(() => {
+    filterId();
+  }, [allSku]);
   console.log(cardData, "card data from query");
 
   const passingPrice = (e: any, idx: any) => {
@@ -123,7 +128,7 @@ function RateCard() {
         rateCardName: e.rateCardName,
         rateCardId: rateCardId ? skuValue[0]?.rateCardId : "",
         item: {
-          itemId: list?._id,
+          itemId: list?.skuId,
           itemName: list?.TestName,
           itemPrice: list?.UnitCharge,
           itemQuantity: list?.itemQuantity,
@@ -143,22 +148,22 @@ function RateCard() {
     });
     //
     console.log(e, "e data in post");
-    alert("updated");
-
-    // try {
-    //   await conetnt
-    //     .createRateCard({ ratecards: passValues, rateCardId: null })
-    //     .then((res) => {
-    //       if (res.data.status === "Success" && res.data.message === "ok") {
-    //         setTimeout(() => {
-    //           Router.push("../billing/ratecardlist");
-    //         }, 1000);
-    //       }
-    //     });
-    // } catch (err) {
-    //   console.log(err);
-    // }
+    try {
+      await conetnt
+        .createRateCard({ ratecards: passValues, rateCardId: null })
+        .then((res) => {
+          if (res.data.status === "Success" && res.data.message === "ok") {
+            setTimeout(() => {
+              Router.push("../billing/ratecardlist");
+            });
+          }
+        });
+    } catch (err) {
+      console.log(err);
+    }
+    console.log("updated");
   };
+
   console.log(cardData);
 
   const onMasterChecked = (e: any) => {
@@ -175,6 +180,7 @@ function RateCard() {
       if (user._id === item._id) {
         user.checked = e.target.checked;
       }
+      console.log(e, "e value in input");
       return user;
     });
     const totalItems = skuValue.length;
@@ -196,8 +202,23 @@ function RateCard() {
   console.log(selectedList, "selectedList ");
 
   console.log(qty, "qty");
-  console.log(skuValue, "sku value");
+  let mappedAllSku = allSku ? allSku.map((item) => item?.skuId) : null;
+  let mappedSku = skuValue ? skuValue.map((item) => item?.item?.itemId) : null;
+  // console.log(mappedAllSku, "mappedAllSku");
+  const filterId = () => {
+    const comparedId: any = allSku
+      .map((item) => item)
+      .filter((item) =>
+        skuValue
+          .map((contest) => contest?.item)
+          .some((contest) => contest?.itemId == item?.skuId)
+      );
+    setSelectedList(comparedId);
+    console.log("function running");
+  };
+  console.log(selectedList, "selected list from comparedId");
 
+  console.log(mappedSku, mappedAllSku, "mappedSku skuId");
   return (
     <div>
       <form onSubmit={handleSubmit(onSubmit)}>
