@@ -5,6 +5,7 @@ import Filter from "./Filter";
 const ItemsList = ({
   rateCardId,
   setRateCardId,
+  rateCardName,
   disablePost,
   tableItemData,
   setTableItemData,
@@ -23,7 +24,7 @@ const ItemsList = ({
   };
 
 console.log(tableItemData, `tableItemData ....`)
-console.log(rateCardId,"rate Card id in Item list Component")
+console.log(rateCardName,"rate Card id in Item list Component")
   const deleteItems = async (index: any) => {
     if (tableItemData.length > 1) {
       const delconfirm = confirm("Are you sure want to delete...!");

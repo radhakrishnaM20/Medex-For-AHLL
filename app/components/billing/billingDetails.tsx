@@ -41,6 +41,8 @@ const BillingDetails = ({
   const arrayOfData: any = [];
   const [flag, setFlag] = useState(false);
   const [rateCard, setRateCard] = useState([]);
+  const [rateCardName, setRateCardName] = useState('');
+
   const [loggedUserFacilityId, setLoggedUserFacilityId] = useState()
   // console.log(BillStatus, "bill status from api");
   // console.log(status, "bill status after change");
@@ -129,15 +131,21 @@ const BillingDetails = ({
     let cardTypeText = e.target.options[e.target.options.selectedIndex].text;
     let cardTypeValue = e.target.value;
     setRateCardId(cardTypeValue);
+    setRateCardName(cardTypeText)
+
     console.log(cardTypeText , cardTypeValue , "Card Options Values and text")
 
   }
-  // console.log(rateCardId,`ratecard...`)
+   console.log(rateCardId ,rateCardName,`ratecard...`)
+
   useEffect(() => {
     callItemMasterAPI();
-    cardDataHandler();
     testAxios();
   }, []);
+  useEffect(() => {
+    cardDataHandler();
+
+  }, [data])
 
   // const getDoctorName = () => {
   //   // console.log(JSON.stringify(data), "doctor_search1")
@@ -462,8 +470,8 @@ const BillingDetails = ({
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
                     <option hidden>
-                      {ApiData?.planType?.planType?.planType?.planType
-                        ? ApiData?.planType?.planType?.planType?.planType
+                      {ApiData
+                        ? ApiData?.planType?.planTypeId
                         : "select one"}
                     </option>
                     <option>Cash</option>
