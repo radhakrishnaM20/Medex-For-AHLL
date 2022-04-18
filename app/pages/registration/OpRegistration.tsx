@@ -293,7 +293,7 @@ export default function OpRegistration({ color }: any) {
     //********** upload multiple  Documents End ********//
 
     //********** Calling Patient Registration API *******//
-    alert("object" + JSON.stringify(object));
+    //alert("object" + JSON.stringify(object));
     const res = await iamService.addUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
     let appUserId = res.data.user.appUserId;
@@ -399,7 +399,7 @@ export default function OpRegistration({ color }: any) {
                           onChange={(e) => SetPTitle(e.target.value)}
                         >
                           <option value="">Select</option>
-                          {regdata.patregMasterData.Titles.map(
+                          {regdata?.patregMasterData?.Titles.map(
                             (item: any, idx: any) => (
                               <option value={item}>{item}</option>
                             )
@@ -570,7 +570,7 @@ export default function OpRegistration({ color }: any) {
                           }`}
                         >
                           <option value="">Select</option>
-                          {regdata.patregMasterData.Gender.map(
+                          {regdata?.patregMasterData?.Gender.map(
                             (item: any, idx: any) => (
                               <option value={item}>{item}</option>
                             )
@@ -895,7 +895,7 @@ export default function OpRegistration({ color }: any) {
                             }}
                             onChange={(e) => SetCity(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          />
+                         disabled />
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -913,7 +913,7 @@ export default function OpRegistration({ color }: any) {
                             }}
                             onChange={(e) => SetState(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          />
+                         disabled />
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -932,7 +932,7 @@ export default function OpRegistration({ color }: any) {
                             }}
                             onChange={(e) => SetCountry(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          />
+                         disabled />
                         </div>
                       </div>
                     }
@@ -952,7 +952,7 @@ export default function OpRegistration({ color }: any) {
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         >
                           <option value="">Select</option>
-                          {regdata.patregMasterData.BloodGroups.map(
+                          {regdata?.patregMasterData?.BloodGroups.map(
                             (item: any, idx: any) => (
                               <option value={item}>{item}</option>
                             )
@@ -974,7 +974,7 @@ export default function OpRegistration({ color }: any) {
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         >
                           <option value="">Select</option>
-                          {regdata.patregMasterData.Maritalstatus.map(
+                          {regdata?.patregMasterData?.Maritalstatus.map(
                             (item: any, idx: any) => (
                               <option value={item}>{item}</option>
                             )
@@ -996,7 +996,7 @@ export default function OpRegistration({ color }: any) {
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         >
                           <option value="">Select</option>
-                          {regdata.patregMasterData.Religion.map(
+                          {regdata?.patregMasterData?.Religion.map(
                             (item: any, idx: any) => (
                               <option value={item}>{item}</option>
                             )
@@ -1040,7 +1040,7 @@ export default function OpRegistration({ color }: any) {
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         >
                           <option value="">Select</option>
-                          {regdata.patregMasterData.MembershipTypes.map(
+                          {regdata?.patregMasterData?.MembershipTypes.map(
                             (item: any, idx: any) => (
                               <option value={item}>{item}</option>
                             )
@@ -1067,7 +1067,7 @@ export default function OpRegistration({ color }: any) {
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         >
                           <option value="">Select</option>
-                          {regdata.patregMasterData.PreferredLanguage.map(
+                          {regdata?.patregMasterData?.PreferredLanguage.map(
                             (item: any, idx: any) => (
                               <option value={item}>{item}</option>
                             )

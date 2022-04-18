@@ -2,6 +2,7 @@ import { Dialog, Transition } from "@headlessui/react";
 import Router, { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
 import userinfo from "../../services/getAppUserId.service";
+import regdata from "../../public/data/registration_masters.json";
 import OPOrdersInfo from "../../services/OPordersinfo.service";
 import iamService from "../../services/iam.service";
 import moment from "moment";
@@ -13,133 +14,133 @@ import searchloc from "../../services/locationsearch.service";
 import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
 import "react-tabs/style/react-tabs.css";
 import { route } from "next/dist/server/router";
-const data = {
-  patregMasterData: {
-    Titles: ["Baby", "Master", "Miss", "Mr", "Mrs", "Dr", "M/s"],
-    BloodGroups: [
-      "A+ve",
-      "A-ve",
-      "B+ve",
-      "B-ve",
-      "AB+ve",
-      "AB-ve",
-      "O+ve",
-      "O-ve",
-    ],
-    Gender: ["Male", "Female", "Transgender", "Others"],
-    Maritalstatus: [
-      "Single",
-      "Married",
-      "Unmarried",
-      "Unknown",
-      "Divorced",
-      "Widowed",
-      "Annuled",
-      "Legally Separated",
-      "Living Together",
-      "Interlocutory",
-      "Separated",
-    ],
-    Religion: [
-      "Agnostic",
-      "Atheist",
-      "Baha'i",
-      "Buddhist",
-      "Chinese Folk Religionist",
-      "Christian",
-      "Confucian",
-      "Ethnic Religionist",
-      "Hindu",
-      "Islam",
-      "Jain",
-      "Jewish",
-      "Muslim",
-      "Other",
-      "Parsi",
-      "Shintoist",
-      "Sikh",
-      "Spiritist",
-      "Unknown",
-    ],
-    Race: [
-      "American Indian or Alaska Native",
-      "Asian",
-      "Black or African American",
-      "Native Hawaiian or Other Pacific Islander",
-      "Other Race",
-      "White",
-    ],
-    DocumentTypes: [
-      "Aadhaar",
-      "Passport",
-      "Pancard",
-      "Driving License",
-      "Voter Id",
-      "Others",
-    ],
-    MembershipTypes: ["Apollo Mitr", "Privilege Card", "Others"],
-    PreferredLanguage: [
-      "Afar",
-      "Abkhazian",
-      "Avestan",
-      "Afrikaans",
-      "Akan",
-      "Amharic",
-      "Aragonese",
-      "Arabic / العربية",
-      "Assamese",
-      "Avaric",
-      "Aymara",
-      "Azerbaijani",
-      "Bashkir",
-      "Belarusian / беларускі",
-      "Bulgarian / български",
-      "Bihari",
-      "Bislama",
-      "Bambara",
-      "Bengali",
-      "Tibetan",
-      "Breton",
-      "Bosnian",
-      "Catalan / català",
-      "Chechen",
-      "English",
-    ],
-    SourceOfAwareness: [
-      "Ask Apollo App",
-      "Camp",
-      "Campaign",
-      "Corporate Client",
-      "Coupons",
-      "Credihealth",
-      "Digital (Google+website+FB)",
-      "Doctor Referral",
-      "FM/Radio",
-      "Family And Friends",
-      "Flyers/Broadsheet/Print Ad",
-      "GP Case",
-      "HCF",
-      "HCF-Doctor Driven",
-      "Hoarding/Banner/Signage",
-      "Just Dial",
-      "On-Site Camp",
-      "Pharmacy Cover",
-      "Practo",
-      "SMS/Email",
-      "Stays Near Center",
-      "VC Case",
-      "Walk-in",
-      "Word Of Mouth",
-    ],
-    PatientEmployerType: [
-      "Corporate - PSU",
-      "Corporate - Private",
-      "Home-Maker",
-      "Not Applicable",
-    ],
-    Nationality: ["Indian", "Foreigner", "Others"],
-  },
-};
+// const data = {
+//   patregMasterData: {
+//     Titles: ["Baby", "Master", "Miss", "Mr", "Mrs", "Dr", "M/s"],
+//     BloodGroups: [
+//       "A+ve",
+//       "A-ve",
+//       "B+ve",
+//       "B-ve",
+//       "AB+ve",
+//       "AB-ve",
+//       "O+ve",
+//       "O-ve",
+//     ],
+//     Gender: ["Male", "Female", "Transgender", "Others"],
+//     Maritalstatus: [
+//       "Single",
+//       "Married",
+//       "Unmarried",
+//       "Unknown",
+//       "Divorced",
+//       "Widowed",
+//       "Annuled",
+//       "Legally Separated",
+//       "Living Together",
+//       "Interlocutory",
+//       "Separated",
+//     ],
+//     Religion: [
+//       "Agnostic",
+//       "Atheist",
+//       "Baha'i",
+//       "Buddhist",
+//       "Chinese Folk Religionist",
+//       "Christian",
+//       "Confucian",
+//       "Ethnic Religionist",
+//       "Hindu",
+//       "Islam",
+//       "Jain",
+//       "Jewish",
+//       "Muslim",
+//       "Other",
+//       "Parsi",
+//       "Shintoist",
+//       "Sikh",
+//       "Spiritist",
+//       "Unknown",
+//     ],
+//     Race: [
+//       "American Indian or Alaska Native",
+//       "Asian",
+//       "Black or African American",
+//       "Native Hawaiian or Other Pacific Islander",
+//       "Other Race",
+//       "White",
+//     ],
+//     DocumentTypes: [
+//       "Aadhaar",
+//       "Passport",
+//       "Pancard",
+//       "Driving License",
+//       "Voter Id",
+//       "Others",
+//     ],
+//     MembershipTypes: ["Apollo Mitr", "Privilege Card", "Others"],
+//     PreferredLanguage: [
+//       "Afar",
+//       "Abkhazian",
+//       "Avestan",
+//       "Afrikaans",
+//       "Akan",
+//       "Amharic",
+//       "Aragonese",
+//       "Arabic / العربية",
+//       "Assamese",
+//       "Avaric",
+//       "Aymara",
+//       "Azerbaijani",
+//       "Bashkir",
+//       "Belarusian / беларускі",
+//       "Bulgarian / български",
+//       "Bihari",
+//       "Bislama",
+//       "Bambara",
+//       "Bengali",
+//       "Tibetan",
+//       "Breton",
+//       "Bosnian",
+//       "Catalan / català",
+//       "Chechen",
+//       "English",
+//     ],
+//     SourceOfAwareness: [
+//       "Ask Apollo App",
+//       "Camp",
+//       "Campaign",
+//       "Corporate Client",
+//       "Coupons",
+//       "Credihealth",
+//       "Digital (Google+website+FB)",
+//       "Doctor Referral",
+//       "FM/Radio",
+//       "Family And Friends",
+//       "Flyers/Broadsheet/Print Ad",
+//       "GP Case",
+//       "HCF",
+//       "HCF-Doctor Driven",
+//       "Hoarding/Banner/Signage",
+//       "Just Dial",
+//       "On-Site Camp",
+//       "Pharmacy Cover",
+//       "Practo",
+//       "SMS/Email",
+//       "Stays Near Center",
+//       "VC Case",
+//       "Walk-in",
+//       "Word Of Mouth",
+//     ],
+//     PatientEmployerType: [
+//       "Corporate - PSU",
+//       "Corporate - Private",
+//       "Home-Maker",
+//       "Not Applicable",
+//     ],
+//     Nationality: ["Indian", "Foreigner", "Others"],
+//   },
+// };
 export default function PatientNewvisit({ color }: any, e: any) {
   const { register, handleSubmit, formState } = useForm();
   const { errors } = formState;
@@ -226,38 +227,34 @@ export default function PatientNewvisit({ color }: any, e: any) {
   const router = useRouter();
   const displayuserDetails = async () => {
     const userInfo = await userinfo.getAppUserInfo(router.query.appuserid);
-    const userdata11 = JSON.parse(JSON.stringify(userInfo));
-    //console.log("dafdf",userdata11?.data.user.appUserId);
-    SetAppUserId(userdata11?.data.user.appUserId);
-    SetPTitle(userdata11.data.user.appUserInfo.title);
-    SetFname(userdata11.data.user.appUserInfo.firstName);
-    SetMname(userdata11.data.user.appUserInfo.middleName);
-    SetLname(userdata11.data.user.appUserInfo.lastName);
-    SetDob(userdata11.data.user.appUserInfo.dobInEpoch);
-    SetGender(userdata11.data.user.appUserInfo.gender);
-    SetMnumber(userdata11.data.user.appUserInfo.mobileNumber);
-    SetAltnumber(userdata11.data.user.appUserInfo.alternativeMobileNumber);
-    SetKinname(userdata11.data.user.appUserInfo.personalInfo.relativeName);
-    SetKinrelation(userdata11.data.user.appUserInfo.personalInfo.relationType);
-    SetAddress(userdata11.data.user.appUserInfo.permanentAddress.address);
-    SetArea(userdata11.data.user.appUserInfo.permanentAddress.address1);
-    SetPincode(userdata11.data.user.appUserInfo.permanentAddress.pincode);
-    SetCity(userdata11.data.user.appUserInfo.city);
-    SetState(userdata11.data.user.appUserInfo.permanentAddress.state);
-    SetCountry(userdata11.data.user.appUserInfo.permanentAddress.country);
-    SetBloodgroup(userdata11.data.user.appUserInfo.bloodGroup);
-    SetMstatus(userdata11.data.user.appUserInfo.personalInfo.maritalStatus);
-    SetReligion(userdata11.data.user.appUserInfo.personalInfo.religion);
-    SetLanguage(userdata11.data.user.appUserInfo.communication);
-    SetEmailid(userdata11.data.user.appUserInfo.email);
+    const patientData = JSON.parse(JSON.stringify(userInfo));
+    SetAppUserId(patientData?.data?.user?.appUserId);
+    SetPTitle(patientData?.data?.user?.appUserInfo?.title);
+    SetFname(patientData?.data?.user?.appUserInfo?.firstName);
+    SetMname(patientData?.data?.user?.appUserInfo?.middleName);
+    SetLname(patientData?.data?.user?.appUserInfo?.lastName);
+    SetDob(patientData?.data?.user?.appUserInfo?.dobInEpoch);
+    SetGender(patientData?.data?.user?.appUserInfo?.gender);
+    SetMnumber(patientData?.data?.user?.appUserInfo?.mobileNumber);
+    SetAltnumber(patientData?.data?.user?.appUserInfo?.alternativeMobileNumber);
+    SetKinname(patientData?.data?.user?.appUserInfo?.personalInfo?.relativeName);
+    SetKinrelation(patientData?.data?.user?.appUserInfo?.personalInfo?.relationType);
+    SetAddress(patientData?.data?.user?.appUserInfo?.permanentAddress?.address);
+    SetArea(patientData?.data?.user?.appUserInfo?.permanentAddress?.address1);
+    SetPincode(patientData?.data?.user?.appUserInfo?.permanentAddress?.pincode);
+    SetCity(patientData?.data?.user?.appUserInfo?.city);
+    SetState(patientData?.data?.user?.appUserInfo?.permanentAddress?.state);
+    SetCountry(patientData?.data?.user?.appUserInfo?.permanentAddress?.country);
+    SetBloodgroup(patientData?.data?.user?.appUserInfo?.bloodGroup);
+    SetMstatus(patientData?.data?.user?.appUserInfo?.personalInfo?.maritalStatus);
+    SetReligion(patientData?.data?.user?.appUserInfo?.personalInfo?.religion);
+    SetLanguage(patientData?.data?.user?.appUserInfo?.communication);
+    SetEmailid(patientData?.data?.user?.appUserInfo?.email);
     SetDpPhoto(
-      userdata11?.data.user.appUserInfo?.capturePicture ||
-        userdata11?.data.user.appUserInfo?.capturePicture
+      patientData?.data?.user?.appUserInfo?.dp ||
+        patientData?.data?.user?.appUserInfo?.capturePicture
     );
-    console.log(
-      "Set DpPhoto capturePicture :: " + userdata11?.data.user.appUserInfo?.dp
-    );
-    const patage = userdata11.data.user.appUserInfo.age.toString().split(",");
+    const patage = patientData?.data?.user?.appUserInfo?.age.toString().split(",");
     SetAge(patage[0]);
     console.log("age:" + Age);
     SetMonths(patage[1]);
@@ -265,15 +262,6 @@ export default function PatientNewvisit({ color }: any, e: any) {
     // (userInfo.data.user);
   };
   console.log("Set DpPhoto :: " + DpPhoto);
-  // console.log("Set SetPTitle :: "+PTitle);
-  // console.log("Set Fname1 :: "+FName);
-  // console.log("Set MName :: "+MName);
-  // console.log("Set LName :: "+LName);
-  // console.log("Set mobileno :: "+Mnumber);
-  // console.log("Set Altnumber :: "+Altnumber);
-  // console.log("Set Dob :: "+Dob);
-  // console.log("Set Age :: "+Age);
-
   const [open, setOpen] = useState(false);
   const [copen, csetOpen] = useState(false);
   //picture popup
@@ -391,7 +379,8 @@ export default function PatientNewvisit({ color }: any, e: any) {
     // alert(JSON.stringify(object));
     const result = JSON.parse(JSON.stringify(res.data));
     alert(result.message);
-    Router.push("/registration");
+    Router.push("/registration/PatientNewvisit?appuserid="+AppUserId);
+    setOpen(false)
   };
   //********* Update Patient Information Function End *******//
   useEffect(() => {
@@ -530,9 +519,9 @@ export default function PatientNewvisit({ color }: any, e: any) {
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b pb-2 mr-4">
                           <p className="text-base font-medium text-slate-400">
-                            Birthday
+                           Date of Birth
                           </p>
-                          <p className="text-md font-semibold"> {pedate}</p>
+                          <p className="text-md font-semibold"> {moment(pedate).format("DD-MM-YYYY")}</p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b pb-2">
                           <p className="text-base font-medium text-slate-400">
@@ -750,7 +739,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                   <div className="bg-white shadow overflow-hidden sm:rounded-lg">
                     <div className="px-4 py-5 sm:px-6">
                       <h5 className="leading-6 font-medium text-gray-900 mb-3">
-                        Basic Information :
+                        Basic Information : {PTitle + "." + FName + " " + MName + " " + LName}
                       </h5>
 
                       <div className="flex justify-end my-3">
@@ -786,7 +775,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             }`}
                           >
                             <option value="">Select</option>
-                            {data.patregMasterData.Titles.map(
+                            {regdata?.patregMasterData?.Titles.map(
                               (item: any, idx: any) => (
                                 <option value={item}>{item}</option>
                               )
@@ -964,7 +953,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             }`}
                           >
                             <option value="">Select</option>
-                            {data.patregMasterData.Gender.map(
+                            {regdata?.patregMasterData?.Gender.map(
                               (item: any, idx: any) => (
                                 <option value={item}>{item}</option>
                               )
@@ -1292,7 +1281,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             }}
                             onChange={(e) => SetCity(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          />
+                         disabled />
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -1310,7 +1299,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             }}
                             onChange={(e) => SetState(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          />
+                            disabled />
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -1329,7 +1318,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             }}
                             onChange={(e) => SetCountry(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          />
+                            disabled  />
                         </div>
                       </div>
                       <div className="grid grid-cols-12 gap-6 mb-3">
@@ -1349,7 +1338,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           >
                             <option value="">Select</option>
-                            {data.patregMasterData.BloodGroups.map(
+                            {regdata?.patregMasterData?.BloodGroups.map(
                               (item: any, idx: any) => (
                                 <option value={item}>{item}</option>
                               )
@@ -1372,7 +1361,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           >
                             <option value="">Select</option>
-                            {data.patregMasterData.Maritalstatus.map(
+                            {regdata?.patregMasterData?.Maritalstatus.map(
                               (item: any, idx: any) => (
                                 <option value={item}>{item}</option>
                               )
@@ -1395,7 +1384,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           >
                             <option value="">Select</option>
-                            {data.patregMasterData.Religion.map(
+                            {regdata?.patregMasterData?.Religion.map(
                               (item: any, idx: any) => (
                                 <option value={item}>{item}</option>
                               )
@@ -1438,7 +1427,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           >
                             <option value="">Select</option>
-                            {data.patregMasterData.MembershipTypes.map(
+                            {regdata?.patregMasterData?.MembershipTypes.map(
                               (item: any, idx: any) => (
                                 <option value={item}>{item}</option>
                               )
@@ -1466,7 +1455,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           >
                             <option value="">Select</option>
-                            {data.patregMasterData.PreferredLanguage.map(
+                            {regdata?.patregMasterData?.PreferredLanguage.map(
                               (item: any, idx: any) => (
                                 <option value={item}>{item}</option>
                               )

@@ -2,13 +2,11 @@ import { NextPage } from "next";
 import React, { Fragment, useEffect, useState } from "react";
 import Router, { useRouter } from "next/router";
 import * as XLSX from "xlsx";
-
 const Preregistration: NextPage = () => {
-    
     const [value2, setValue2] = useState("indv");
     const [ExcelData, SetExcelData] = useState<any>([]);
-    let validReg='';
-    let uploadRemarks='';
+    let validReg = '';
+    let uploadRemarks = '';
     const onChange = (e: any) => {
         const [file] = e.target.files;
         const reader = new FileReader();
@@ -61,7 +59,6 @@ const Preregistration: NextPage = () => {
                     </div>
                 </div>
             </div>
-
             {value2 === "Bulk" && (
                 <div className="mx-auto py-2 sm:px-6 lg:px-8 h-full">
                     <div className="mx-auto h-full">
@@ -91,6 +88,12 @@ const Preregistration: NextPage = () => {
                                                                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                                                 >
                                                                     Is Valid
+                                                                </th>
+                                                                <th
+                                                                    scope="col"
+                                                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                                                >
+                                                                    Is Duplicate
                                                                 </th>
                                                                 <th
                                                                     scope="col"
@@ -208,24 +211,29 @@ const Preregistration: NextPage = () => {
                                                         </thead>
 
                                                         <tbody className="divide-y divide-gray-200 bg-white">
-                                                            {                                                                                                                                                 
-                                                                ExcelData.map((exldata: any, idx: any) => (
-                                                                  
-                                                                    exldata.length > 0 && idx > 0 ? (                                                                                                                                               
+                                                            {
+                                                                ExcelData?.map((exldata: any, idx: any) => (
+
+                                                                    exldata.length > 0 && idx > 0 ? (
                                                                         <>
                                                                             <tr key={idx} className={idx % 2 === 0 ? undefined : 'bg-gray-50'}>
                                                                                 <td className="px-6 py-1 text-sm font-medium text-gray-900">
                                                                                     {idx}
                                                                                 </td>
                                                                                 <td className="px-6 py-1 text-sm font-medium text-gray-900">
-                                                                                {                                                                           
-                                                                         (exldata[6]=== undefined || exldata[6]=== null || exldata[6]=== 0 || exldata[9]=== undefined || exldata[9]=== null) ? (validReg='No'):(validReg='Yes')
-                                                                        }
+                                                                                    {
+                                                                                        (exldata[6] === undefined || exldata[6] === null || exldata[6] === 0 || exldata[9] === undefined || exldata[9] === null) ? (validReg = 'No') : (validReg = 'Yes')
+                                                                                    }
                                                                                 </td>
                                                                                 <td className="px-6 py-1 text-sm font-medium text-gray-900">
-                                                                                {
-                                                                         (exldata[6]=== undefined || exldata[6]=== null || exldata[6]=== 0 || exldata[9]=== undefined || exldata[9]=== null) ?(uploadRemarks='Data Problem Age Or Mobile No'):(uploadRemarks='N/A')
-                                                                        }
+                                                                                    {
+                                                                                        (exldata[6] === undefined || exldata[6] === null || exldata[6] === 0 || exldata[9] === undefined || exldata[9] === null) ? (validReg = 'No') : (validReg = 'Yes')
+                                                                                    }
+                                                                                </td>
+                                                                                <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                                                                    {
+                                                                                        (exldata[6] === undefined || exldata[6] === null || exldata[6] === 0 || exldata[9] === undefined || exldata[9] === null) ? (uploadRemarks = 'Data Problem Age Or Mobile No') : (uploadRemarks = 'N/A')
+                                                                                    }
 
                                                                                 </td>
                                                                                 <td className="px-6 py-1 text-sm font-medium text-gray-900">
@@ -284,43 +292,34 @@ const Preregistration: NextPage = () => {
                                                                     ) : (
                                                                         ""
                                                                     )
-
                                                                 ))
                                                             }
                                                         </tbody>
-
                                                     </table>
                                                 </div>
                                             </div>
-
                                         </div>
                                     </div>
                                 </div>
-
                                 <div className="text-right py-4">
                                     <button
                                         type="button"
                                         className="mr-2 inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500 sm:mt-0 sm:col-start-1 sm:text-sm"
-
                                     >
                                         Cancel
                                     </button>
-
                                     <button
                                         type="submit"
-
                                         className="bg-indigo-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                                     >
                                         Submit
                                     </button>
                                 </div>
-
                             </div>
                         </div>
                     </div>
                 </div>
             )}
-
             {value2 === "indv" && (
                 <div className="mx-auto py-2 sm:px-6 lg:px-8 h-full">
                     <div className="mx-auto h-full">
@@ -342,6 +341,5 @@ const Preregistration: NextPage = () => {
             )}
         </>
     )
-
 }
 export default Preregistration

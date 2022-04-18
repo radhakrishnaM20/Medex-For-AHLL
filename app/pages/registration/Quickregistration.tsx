@@ -135,7 +135,7 @@ export default function Quickregistration() {
         email: Emailid,
         mobileNumber: Mnumber,
         alternativeMobileNumber: "N/A",
-        age: Age + " " + Months,
+        age: Age + "," + Months,
         zipcode: pincode,
         city: city,
         title: PTitle,
@@ -263,13 +263,12 @@ export default function Quickregistration() {
                           {...register("title", {
                             required: "Select Title",
                           })}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                            errors.title ? "in-valid" : ""
-                          }`}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.title ? "in-valid" : ""
+                            }`}
                           onChange={(e) => SetPTitle(e.target.value)}
                         >
                           <option value="">Select</option>
-                          {regdata.patregMasterData.Titles.map(
+                          {regdata?.patregMasterData?.Titles.map(
                             (item: any, idx: any) => (
                               <option value={item}>{item}</option>
                             )
@@ -298,9 +297,8 @@ export default function Quickregistration() {
                             e.key === "Enter" && e.preventDefault();
                           }}
                           onChange={(e) => SetFname(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                            errors.firstname ? "is-invalid" : ""
-                          }`}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.firstname ? "is-invalid" : ""
+                            }`}
                         />
                         <div className="invalid-feedback text-red-500">
                           {errors.firstname?.message}
@@ -341,9 +339,8 @@ export default function Quickregistration() {
                             e.key === "Enter" && e.preventDefault();
                           }}
                           onChange={(e) => SetLname(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                            errors.lname ? "is-invalid" : ""
-                          }`}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.lname ? "is-invalid" : ""
+                            }`}
                         />
                         <div className="invalid-feedback text-red-500">
                           {errors.lname?.message}
@@ -370,9 +367,8 @@ export default function Quickregistration() {
                             e.key === "Enter" && e.preventDefault();
                           }}
                           onChange={(e) => calculateAge(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                            errors.dob ? "is-invalid" : ""
-                          }`}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.dob ? "is-invalid" : ""
+                            }`}
                         />
                         <div className="invalid-feedback text-red-500">
                           {errors.dob?.message}
@@ -434,12 +430,11 @@ export default function Quickregistration() {
                             required: "Select Gender",
                           })}
                           onChange={(e) => SetGender(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                            errors.gender ? "is-invalid" : ""
-                          }`}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.gender ? "is-invalid" : ""
+                            }`}
                         >
                           <option value="">Select</option>
-                          {regdata.patregMasterData.Gender.map(
+                          {regdata?.patregMasterData?.Gender.map(
                             (item: any, idx: any) => (
                               <option value={item}>{item}</option>
                             )
@@ -472,16 +467,14 @@ export default function Quickregistration() {
                           }}
                           maxLength={10}
                           onChange={(e) => SetMnumber(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                            errors.mobilenumber ? "is-invalid" : ""
-                          }`}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.mobilenumber ? "is-invalid" : ""
+                            }`}
                           defaultValue={router.query.mobileno}
                         />
                         <div className="invalid-feedback text-red-500">
                           {errors.mobilenumber?.message}
                         </div>
                       </div>
-
                       <div className="col-span-6 sm:col-span-3 lg:col-span-6">
                         <label
                           htmlFor="email-address"
@@ -503,16 +496,14 @@ export default function Quickregistration() {
                             e.key === "Enter" && e.preventDefault();
                           }}
                           onChange={(e) => SetEmailid(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                            errors.emailaddress ? "is-invalid" : ""
-                          }`}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.emailaddress ? "is-invalid" : ""
+                            }`}
                         />
                         <div className="invalid-feedback text-red-500">
                           {errors.emailaddress?.message}
                         </div>
                       </div>
                     </div>
-
                     <div className="grid grid-cols-12 gap-6 mb-3">
                       <div className="col-span-12 sm:col-span-3 lg:col-span-12">
                         <label
@@ -528,9 +519,8 @@ export default function Quickregistration() {
                             required: "Enter Address",
                           })}
                           onChange={(e) => SetAddress(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                            errors.location ? "is-invalid" : ""
-                          }`}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.location ? "is-invalid" : ""
+                            }`}
                         ></textarea>
                         <div className="invalid-feedback text-red-500">
                           {errors.location?.message}
@@ -555,7 +545,6 @@ export default function Quickregistration() {
                           onChange={searchLocation}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         />
-
                         {
                           //***** Binding Search Location API Data to Area textbox ********//
                           <>
@@ -571,14 +560,14 @@ export default function Quickregistration() {
                                       onClick={(e) =>
                                         showLocationDetails(
                                           item?.localityName +
-                                            "|" +
-                                            item?.subDistrict +
-                                            "|" +
-                                            item?.district +
-                                            "|" +
-                                            item?.state +
-                                            "|" +
-                                            item?.pincode
+                                          "|" +
+                                          item?.subDistrict +
+                                          "|" +
+                                          item?.district +
+                                          "|" +
+                                          item?.state +
+                                          "|" +
+                                          item?.pincode
                                         )
                                       }
                                     >
@@ -599,7 +588,6 @@ export default function Quickregistration() {
                           </>
                         }
                       </div>
-
                       <div className="col-span-6 sm:col-span-3 lg:col-span-6 relative">
                         <label
                           htmlFor="Pincode"
@@ -621,7 +609,6 @@ export default function Quickregistration() {
                           onChange={searchpincode}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         />
-
                         {
                           //***** Binding Search Pincode API Data to  Pincode textbox ********//
                           <>
@@ -637,14 +624,14 @@ export default function Quickregistration() {
                                       onClick={(e) =>
                                         showPincodeDetails(
                                           pitem?.localityName +
-                                            "|" +
-                                            pitem?.subDistrict +
-                                            "|" +
-                                            pitem?.district +
-                                            "|" +
-                                            pitem?.state +
-                                            "|" +
-                                            pitem?.pincode
+                                          "|" +
+                                          pitem?.subDistrict +
+                                          "|" +
+                                          pitem?.district +
+                                          "|" +
+                                          pitem?.state +
+                                          "|" +
+                                          pitem?.pincode
                                         )
                                       }
                                     >
@@ -685,7 +672,7 @@ export default function Quickregistration() {
                             }}
                             onChange={(e) => SetCity(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          />
+                            disabled />
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -703,7 +690,7 @@ export default function Quickregistration() {
                             }}
                             onChange={(e) => SetState(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          />
+                            disabled />
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -722,11 +709,10 @@ export default function Quickregistration() {
                             }}
                             onChange={(e) => SetCountry(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          />
+                            disabled />
                         </div>
                       </div>
                     }
-
                     <div className="pt-5">
                       <div className="flex justify-end">
                         <button
