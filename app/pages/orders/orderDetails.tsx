@@ -287,15 +287,16 @@ const OrderDetails = () => {
                                                     <div className="font-normal text-gray-800 text-md tracking-wide capitalize">
                                                         Sub Status:
                                                     </div>
-                                                    {order?.statusLog?.subStatus ?
+                                                    {order?.statusLog[order?.statusLog?.length - 1].subStatus ?
                                                     <div className="font-normal flex flex-col text-gray-600 -ml-20 capitalize text-md tracking-wide">
                                                         <div>
-                                                            {order?.statusLog?.length > 0 && order?.statusLog[order?.statusLog?.length - 1].subStatus ? `${order?.statusLog[order?.statusLog?.length - 1].subStatus}` : null}
+                                                            {order?.statusLog[order?.statusLog?.length - 1].subStatus ? `${order?.statusLog[order?.statusLog?.length - 1].subStatus}` : null}
                                                         </div>
                                                         <div>
-                                                            {order?.statusLog?.length > 0 && order?.statusLog[order?.statusLog?.length - 1].updatedAt ? `${moment.unix(order?.statusLog[order?.statusLog?.length - 1].updatedAt).format('lll')}` : ""}
+                                                            {order?.statusLog[order?.statusLog?.length - 1].updatedAt ? `${moment.unix(order?.statusLog[order?.statusLog?.length - 1].updatedAt).format('lll')}` : ""}
                                                         </div>
-                                                    </div> : "-"}
+                                                    </div> : <div className="-ml-20">
+                                                    -</div>}
                                                     </>
                                                 :
                                                 null

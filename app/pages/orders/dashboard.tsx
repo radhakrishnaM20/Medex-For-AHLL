@@ -40,7 +40,7 @@ const Mainbody = () => {
     const [totalOrders, setTotalOrders] = useState<number>(0);
     const [statusOrders, setstatusOrders] = useState<Array<any>>([])
     const [statusCounts, setStatusCounts] = useState<any>({
-        created: 0, confirmed: 0, inProgress: 0, fulfilled: 0
+        created: 0, confirmed: 0, "in progress": 0, fulfilled: 0
     });
     const [dateFilters, setDateFilters] = useState<any>({})
     const [statusFilter, setStatusFilter] = useState<any>(null)
@@ -213,7 +213,7 @@ const Mainbody = () => {
                                     </style> */}
                                 </div>
                                 <div className="px-4 py-2">
-                                    <div className="font-medium text-4xl mb-2">{statusCounts.inProgress}</div>
+                                    <div className="font-medium text-4xl mb-2">{statusCounts["in progress"]}</div>
                                     <div className="font-sans text-md pt-2 pb-4">In Progress</div>
                                 </div>
                             </div>

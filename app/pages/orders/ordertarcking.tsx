@@ -104,16 +104,16 @@ const Track = () => {
                                         <span className="absolute  top-4 left-4 -ml-px w-0.5 h-full z-0 bg-indigo-500" aria-hidden="true" />
                                         <div className="absolute flex space-x-3 items-center justify-center">
 
-                                            {eventIdx === statusesArray?.created?.length - 1 && statusesArray?.confirmed?.length === 0 ? <span className=' ml-2.5 mt-2 h-3 w-3 z-10  bg-indigo-500 rounded-full'></span> : null}
+                                            {eventIdx === statusesArray?.created?.length - 1 && statusesArray?.inProgress?.length === 0 ? <span className=' ml-2.5 mt-2 h-3 w-3 z-10  bg-indigo-500 rounded-full'></span> : null}
 
                                             <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
-                                                <p className={eventIdx === statusesArray?.created?.length - 1 && statusesArray?.confirmed?.length == 0 ? "text-sm text-gray-500 capitalize" : "text-sm ml-10 text-gray-500 capitalize"}>
+                                                <p className={eventIdx === statusesArray?.created?.length - 1 && statusesArray?.inProgress?.length == 0 ? "text-sm text-gray-500 capitalize" : "text-sm ml-10 text-gray-500 capitalize"}>
                                                 {event?.subStatus + ', ' + moment.unix(event?.updatedAt).format('lll')}
                                             </p>
                                             </div>
                                         </div>
                                     </div>
-                                    : null
+                                    : <div><span className="absolute  top-4 left-4 -ml-px w-0.5 h-full z-0 bg-indigo-500" aria-hidden="true" /></div>
                                 }
                             </div>
                         </li>
@@ -135,7 +135,7 @@ const Track = () => {
                                 </div>
                                 <div className="min-w-0 flex-1  flex justify-between space-x-4">
                                     <div>
-                                        <p className="text-sm text-gray-500">
+                                        <p className="text-md text-gray-500">
                                             Created
                                         </p>
                                     </div>
@@ -213,7 +213,7 @@ const Track = () => {
                                 <span className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true" />
                                 {eventIdx == 0 ? <div className="relative flex space-x-3 z-40">
                                     <div>
-                                        {event?.status == Status.CONFIRMED ? <span className="absolute mt-4 top-4 left-4 -ml-px w-0.5 h-16 z-0 bg-indigo-500" aria-hidden="true" /> : null}
+                                        {event?.status == Status.CREATED ? <span className="absolute mt-4 top-4 left-4 -ml-px w-0.5 h-16 z-0 bg-indigo-500" aria-hidden="true" /> : null}
                                         <span className={event?.status == Status.IN_PROGRESS ? 'h-8 w-8 bg-indigo-500 rounded-full flex items-center justify-center ' : 'h-8 w-8 bg-gray-300 rounded-full flex items-center justify-center '}>
                                             {event?.status == Status.IN_PROGRESS ? <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
@@ -254,7 +254,7 @@ const Track = () => {
                                         <span className='h-8 w-8 bg-gray-300 rounded-full flex items-center justify-center '></span>
                                     </div>
                                     <div className="min-w-0 flex-1  flex justify-between space-x-4">
-                                        <p className="text-sm text-gray-500">
+                                        <p className="text-md text-gray-500">
 
                                             In Progress
                                         </p>
@@ -329,7 +329,7 @@ const Track = () => {
                                             {/* circle */}
                                             <span className='h-8 w-8 bg-gray-300 rounded-full flex items-center justify-center  '></span>
                                             <div className="min-w-0 flex-1  flex justify-between space-x-4">
-                                                <p className="text-sm text-gray-500">
+                                                <p className="text-md text-gray-500">
                                                     Fulfilled
                                                 </p>
                                             </div>
@@ -389,8 +389,8 @@ const Track = () => {
                                             </span>
                                         </div>
                                         <div className="min-w-0 flex-1  flex justify-between space-x-4">
-                                            <p className="text-sm text-gray-500">
-                                                cancelled
+                                            <p className="text-md text-gray-500">
+                                                Cancelled
                                             </p>
                                         </div>
                                     </div>
@@ -447,8 +447,8 @@ const Track = () => {
                                             </span>
                                         </div>
                                         <div className="min-w-0 flex-1  flex justify-between space-x-4">
-                                            <p className="text-sm text-gray-500">
-                                                refund
+                                            <p className="text-md text-gray-500">
+                                                Refund
                                             </p>
                                         </div>
                                     </div>
