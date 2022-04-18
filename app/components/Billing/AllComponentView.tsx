@@ -120,7 +120,7 @@ console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId,"rateCard In Pa
   useEffect(() => {
     setGetStatus(apiData?.status);
     setPlanType(apiData?.planType);
-  }, [getData]);
+  }, [apiData]);
 
   const apiSchema = {
     patientId: apiData?.patientId,
