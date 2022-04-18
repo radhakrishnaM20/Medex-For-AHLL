@@ -4,6 +4,7 @@ import Router, { useRouter } from "next/router";
 import * as XLSX from "xlsx";
 import iamService from "../../services/iam.service";
 import moment from "moment";
+import router from "next/router";
 const Preregistration: NextPage = () => {
     const [value2, setValue2] = useState("indv");
     const [ExcelData, SetExcelData] = useState<any>([]);
@@ -111,8 +112,13 @@ const Preregistration: NextPage = () => {
     const result = JSON.parse(JSON.stringify(res.data));
     let appUserId = res.data.user.appUserId;
     alert("appUserId :: "+appUserId);
+
+
             }
           })
+
+
+          router.push("/registration/Thankyou?noofrecords="+(validRegData.length-1));
     }
     return (
         <>
