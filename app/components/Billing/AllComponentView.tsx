@@ -5,17 +5,12 @@ import BillTotal from "./BillTotal";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
-
 import { useAppSelector } from "../../redux/hooks";
 
 const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const router = useRouter();
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
-  );
-  console.log(
-    loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    "loggedin user"
   );
   const [apiData, setApiData] = useState<any>([]);
   const [tableItemData, setTableItemData] = useState([]);
@@ -25,7 +20,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [itemPrice, setItemPrice] = useState(-1);
   const [itemList, setItemList] = useState([]);
   const [paymentMode, setPaymentMode] = useState("unpaid");
-  const [planType, setPlanType] = useState("");
+  const [getPlanType, setPlanType] = useState("");
   const [planTypeId, setPlanId] = useState("");
   const [planName, setPlanName] = useState("");
   const [planNameId, setPlanNameId] = useState("");
@@ -35,26 +30,32 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [refferdDoctorId, setRefferdDocorId] = useState("");
   const [facilityID, setFacilityID] = useState("");
   const [visitId, setVisitId] = useState();
+  const [finalizedDate, setFinalizedDate] = useState();
+  const [searchValue, setSearchValue] = useState();
+  const [rateCardId, setRateCardId] = useState();
+   const [rateCardName, setRateCardName] = useState('');
+
   // console.log(getStatus, "status");
   const itemsDataList: any = [];
 
-  // console.log(getStatus, paymentMode, "payment mode ");
 
-   console.log(tableItemData, "item data from filter");
+  console.log(planName, planNameId, getPlanType, planTypeId, " details of plan");
+console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId,"rateCard In Parent Component");
+
   const queryId: any = router.query?.visitId;
   let vistId: any;
-  //let facilityId = "552211";
-  console.log(facilityID, "facilityID");
   const getData = async () => {
-    // setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     try {
       let GettingAxios;
-      if (orderId) {
+      let objOrderId: any = router.query.orderId;
+      if (router.query.orderId) {
         GettingAxios = await AHLLBilling.getOrdersByOrderId(
-          orderId,
+          objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
+        console.log(`GettingAxios:${JSON.stringify(GettingAxios)}`);
         setApiData(GettingAxios.data.ahllPaymentsV2);
+        console.log(`GettingAxiosdataahllPaymentsV2 : ${GettingAxios.data.ahllPaymentsV2}`)
         setVisitId(GettingAxios.data.ahllPaymentsV2.vistId);
         let apiDataItemList = GettingAxios.data.ahllPaymentsV2.itemList;
         setTableItemData(apiDataItemList ? apiDataItemList : []);
@@ -62,7 +63,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           itemsDataList.push(tableItemData[i]);
         }
 
-        let apiDataPtientDetais = GettingAxios.data.ahllPaymentsV2.patientDetails;
+        let apiDataPtientDetais =
+          GettingAxios.data.ahllPaymentsV2.patientDetails;
         setItemList(apiDataItemList);
         apiDataPtientDetais.map((patientDetails: any, idx: any) => {
           console.log(patientDetails, "apiDataPtientDetais");
@@ -104,59 +106,21 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           }, 0)
         );
       }
-      console.log(apiData, "apiData");
     } catch (error: any) {
       console.log(error.message);
     }
   };
+  console.log(apiData, "apiData");
 
+  console.log(router.query.orderId, "orderId");
+  console.log(getStatus, "status");
   useEffect(() => {
     getData();
-  }, []);
-  // useEffect(() => {
-  //   setGetStatus(apiData?.status);
-  // }, [getData]); // console.log(planType, "plan type and idd");
-  // console.log(getStatus, "api data in all components");
-  // useEffect(() => {
-  //   getData();
-  // }, []);
+  }, [loggedInUser]);
   useEffect(() => {
     setGetStatus(apiData?.status);
     setPlanType(apiData?.planType);
-    setRefferdName(apiData?.referredBy);
-  }, [apiData]);
-  console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId, "apiData");
-  // console.log(getStatus, "getStatus");
-
-  // console.log(refferdName, getStatus, "reffered by");
-  // console.log(getStatus, "status api data");
-  // console.log(paymentMode, "status on on change in parent ////////");
-
-  // console.log(tableItemData, "tableItem Data api schema");
-  // const apiSchema = {
-  //   patientId: apiData?.patientId,
-  //   itemList: tableItemData,
-
-  //   orderTotalPrice: itemPrice?itemPrice:apiData?.orderTotalPrice,
-  //   orderDate: apiData?.orderDate,
-  //   discountAmount: apiData?.discountAmount,
-  //   couponDetails: "0",
-  //   patientDetails: [
-  //     {
-  //       patientName: patientDetails?.patientName,
-  //       mobileNo: patientDetails?.mobileNo,
-  //       emailId: patientDetails?.emailId,
-  //       address: patientDetails?.address,
-  //     },
-  //   ],
-  //   status: getStatus,
-  //   orderId: apiData.orderId,
-  //   paymentMode: "",
-  //   cancelReason: cancelReason,
-  //   reopenReason: "",
-  //   finalizedDate: "",
-  //   paymentstatus: paymentMode,
-  // };
+  }, [getData]);
 
   const apiSchema = {
     patientId: apiData?.patientId,
@@ -169,13 +133,13 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     },
     planType: {
       planTypeId: planTypeId,
-      planType: planType,
+      planType: getPlanType,
       planNameId: planNameId,
       planName: planName,
     },
     paymentsv2TotalPrice: itemPrice ? itemPrice : apiData?.paymentsv2TotalPrice,
     paymentsv2Date: apiData?.paymentsv2Date,
-    discountAmount: apiData?.discountAmount?apiData?.discountAmount:0,
+    discountAmount: apiData?.discountAmount ? apiData?.discountAmount : 0,
     couponDetails: "0",
     patientDetails: [
       {
@@ -185,12 +149,12 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         address: patientDetails?.address,
       },
     ],
-    status: "open",
-    paymentsv2Id: queryId?null: orderId,
+    status: getStatus ? getStatus : "open",
+    paymentsv2Id: queryId ? null : orderId,
     cancelReason: "",
     reOpenReason: "",
-    finalizedDate: "",
-    visitId: apiData?.visitId,
+    finalizedDate: finalizedDate,
+    visitId: apiData?.visitId ? apiData?.visitId : queryId,
     facilityId: facilityID
       ? facilityID
       : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -206,11 +170,11 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       alert("bill amount cant be zero");
       return;
     }
-    if (tableItemData!==null && tableItemData.length === 0) {
+    if (tableItemData !== null && tableItemData.length === 0) {
       alert("Please add Service(s) against the order ...!");
       return;
     }
-    if (tableItemData===null ) {
+    if (tableItemData === null) {
       alert("Please add Service(s) against the order ...!");
       return;
     }
@@ -232,8 +196,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       }
     });
   };
-
-  // console.log(itemPrice, "item list data");
+console.log(apiData, `apidataddd`)
   return (
     <div className="overflow-x-hidden">
       <div>
@@ -256,12 +219,20 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           setPlanName={setPlanName}
           setPlanNameId={setPlanNameId}
           refferdName={refferdName}
+          setFinalizedDate={setFinalizedDate}
+          rateCardId={rateCardId}
+          rateCardName={rateCardName}
+
+          setRateCardId ={setRateCardId}
         />
       </div>
       <div className="mb-4">
         <ItemsList
           disablePost={disablePost}
           ApiData={apiData}
+          rateCardId={rateCardId}
+          rateCardName={rateCardName}
+          setRateCardId={setRateCardId}
           setTableItemData={setTableItemData}
           tableItemData={tableItemData}
           setItemList={setItemList}
