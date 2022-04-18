@@ -255,9 +255,9 @@ export default function PatientNewvisit({ color }: any, e: any) {
         patientData?.data?.user?.appUserInfo?.capturePicture
     );
     const patage = patientData?.data?.user?.appUserInfo?.age.toString().split(",");
-    SetAge(patage[0]);
+    SetAge("0" || patage[0]);
     console.log("age:" + Age);
-    SetMonths(patage[1]);
+    SetMonths("Years" || patage[1]);
     // setUserData
     // (userInfo.data.user);
   };
