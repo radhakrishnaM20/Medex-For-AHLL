@@ -4,7 +4,7 @@ import { HTTP_METHODS } from "../constants";
 
 class AHLLBilling {
   ahllbillingConfig = configService.ahllbilling();
-  constructor() {}
+  constructor() { }
 
   getExchangeToken(auth0IdToken: string) {
     return axios({
@@ -26,6 +26,7 @@ class AHLLBilling {
     });
   }
 
+
   createOrdersData(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
@@ -35,7 +36,6 @@ class AHLLBilling {
   }
 
   updateOrdersData(data: any) {
-    console.log(`API Post:${JSON.stringify(data)}`);
     return axios({
       method: HTTP_METHODS.POST,
       url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.createOrder}`,
@@ -45,9 +45,7 @@ class AHLLBilling {
   getOrdersByOrderId(paymentId: string, facilityId: string) {
     return axios({
       method: HTTP_METHODS.GET,
-
       url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrder}?facilityId=${facilityId}&paymentv2Id=${paymentId}`,
-      // url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrderByorderId}?orderId=${orderId}`,
     });
   }
   getOrderByStatus(orderStatus: string, facilityId: string) {

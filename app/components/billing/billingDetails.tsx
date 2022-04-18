@@ -1,15 +1,22 @@
 import axios from "axios";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
+import { useEffect } from "react";
+import autoComplete from "../../pages/";
+
 import itemMaster from "../../services/content.service";
+import { useAppSelector } from "../../redux/hooks";
+import iam from '../../services/iam.service';
 
 import "react-datepicker/dist/react-datepicker.css";
-import { ArrowRight } from "heroicons-react";
+import conetnt from "../../services/content.service";
 
 interface Props {
   disablePost?: boolean;
 }
 
 const BillingDetails = ({
+  setRateCardId,
+  rateCardId,
   disablePost,
   ApiData,
   setGetStatus,
@@ -25,19 +32,34 @@ const BillingDetails = ({
   refferdName,
   setPlanName,
   setPlanNameId,
+  setFinalizedDate,
 }: any) => {
   const BillStatus = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
-  const [data, setData] = useState([]);
-  const [dropDownData, setDropDownData] = useState([]);
-  const [inputSearch, setInputSearch] = useState("");
-  const [cardValue, setCardValue] = useState();
   const [status, setStatus] = useState(BillStatus);
-  const [filterData, setFilterData] = useState(data);
-  const [flag, setFlag] = useState('');
-  const [doctorName, setDoctorName]=useState([])
+  const [data, setData] = useState([]);
+  const arrayOfData: any = [];
+  const [flag, setFlag] = useState(false);
+  const [rateCard, setRateCard] = useState([]);
+  const [rateCardName, setRateCardName] = useState('');
 
-  let ts = ApiData?.orderDate;
+  const [loggedUserFacilityId, setLoggedUserFacilityId] = useState()
+  // console.log(BillStatus, "bill status from api");
+  // console.log(status, "bill status after change");
+  // console.log(cancelReason, "reason for cancel");
+  // console.log(reOpenReason, "reason for reOpen");
+  console.log(rateCardId, "RateCard In BillDetails");
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+  console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId, "LOG USER");
+
+  const testAxios = async()=>{
+    const dataGet = await iam.getFacilityByFacilityId(loggedInUser);
+    console.log("getting User In Billing details", dataGet);
+  }
+
+  let ts = ApiData?.paymentsv2Date;
 
   let ts_ms = ts * 1000;
 
@@ -58,43 +80,97 @@ const BillingDetails = ({
   let currentDate1 = ("0" + current.getDate()).slice(-2);
   let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
   const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
+  setFinalizedDate(currentDate);
 
+  // console.log(ApiData.status, "api status from cancelled ");
+  const getPlanNameId = (e: any) => {
+    let planName = e.target.options[e.target.options.selectedIndex].text;
+    let planNameId = e.target.value;
+    setPlanName(planName);
+    setPlanNameId(planNameId);
+  };
+  const getPlanTypneId = (e: any) => {
+    let planType = e.target.options[e.target.options.selectedIndex].text;
+    let planId = e.target.value;
+    setPlanType(planType);
+    setPlanId(planId);
+  };
+  const getRefferdIdName = (e: any) => {
+    let refferedName = e.target.options[e.target.options.selectedIndex].text;
+    let refferedId = e.target.value;
+    setRefferdName(refferedName);
+    setRefferdId(refferedId);
+  };
+  const getDoctorIdName = (e: any) => {
+    let Docotr = e.target.options[e.target.options.selectedIndex].text;
+    let DoctorId = e.target.value;
+    setRefferdDocor(Docotr);
+    setRefferdDocorId(DoctorId);
+  };
 
-  //================Search Filter Function Starts ===============//
-
-  useEffect(() => {
-    async function callApi() {
-      const GettingAxios = await itemMaster.getItemsData();
-      setData(GettingAxios.data.ahllItems);
-      console.log(GettingAxios.data.ahllItems, "Effet Data==");
-    }
-    callApi();
-  }, [])
-  const arrayOfData:any=[]
-
-  
-  const getDoctorName=()=>{
-    data.map((doctors: any,i:any) => {
-      console.log(doctors?.itemDetails?.itemDetailsName,"Doc");
-      let doctorName=doctors?.itemDetails?.itemDetailsName;
-      // setDoctorName(doctors?.[i]?.itemDetails?.itemDetailsName)
-      console.log(doctorName,"docName")
+  async function callItemMasterAPI() {
+    const GettingAxios = await itemMaster.getItemsData();
+    setData(GettingAxios.data.ahllItems);
+    GettingAxios.data.ahllItems.map((doctors: any, i: any) => {
+      console.log(doctors?.itemDetails?.itemDetailsName, "doctor_search");
+      let doctorName = doctors?.itemDetails?.itemDetailsName;
+      console.log(doctorName, "docName");
       arrayOfData.push(doctorName);
-      console.log(arrayOfData,"Array of data ")
-    setDropDownData(doctors?.itemDetails?.itemDetailsName)
-  })}
+    });
+  }
+  console.log(arrayOfData, "Array of data ");
+  const cardDataHandler = async () => {
+    const facilityIdFromLoggedInUser = await iam.getFacilityByFacilityId(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+    
+    // const cardDetails = await conetnt.getRateCard();
+    setRateCard(facilityIdFromLoggedInUser?.data?.facility?.rateCards);
+    console.log(facilityIdFromLoggedInUser?.data?.facility?.rateCards, "getting rate Card in billing details ");
+  }
+
+  const rateCardHandler =(e:any)=>{
+    let cardTypeText = e.target.options[e.target.options.selectedIndex].text;
+    let cardTypeValue = e.target.value;
+    setRateCardId(cardTypeValue);
+    setRateCardName(cardTypeText)
+
+    console.log(cardTypeText , cardTypeValue , "Card Options Values and text")
+
+  }
+   console.log(rateCardId ,rateCardName,`ratecard...`)
+
   useEffect(() => {
-    getDoctorName()
+    callItemMasterAPI();
+    testAxios();
+  }, []);
+  useEffect(() => {
+    cardDataHandler();
+
   }, [data])
-  console.log(arrayOfData,"arrayOfData")
-  console.log(doctorName ,"hello")
+
+  // const getDoctorName = () => {
+  //   // console.log(JSON.stringify(data), "doctor_search1")
+  //   data.map((doctors: any, i: any) => {
+  //     // console.log(doctors?.itemDetails?.itemDetailsName, "doctor_search");
+  //     let doctorName = doctors?.itemDetails?.itemDetailsName;
+  //     // console.log(doctorName, "docName");
+  //     arrayOfData.push(doctorName);
+  //     // console.log(arrayOfData, "Array of data ");
+  //   });
+  // };
+  const checkedhandler = (e: any) => {
+    let isChecked = e.target.checked;
+    setFlag(isChecked);
+  }
+
+  // console.log(arrayOfData,"arrayOfData")
+  // console.log(doctorName ,"hello")
   const SuggestionsList = (props: any) => {
     const {
       suggestions,
       inputValue,
       onSelectSuggestion,
       displaySuggestions,
-      selectedSuggestion
+      selectedSuggestion,
     } = props;
 
     if (inputValue && displaySuggestions) {
@@ -120,29 +196,27 @@ const BillingDetails = ({
     }
     return <></>;
   };
-
   const Autocomplete = () => {
     const [inputValue, setInputValue] = React.useState("");
     const [filteredSuggestions, setFilteredSuggestions] = React.useState([]);
     const [selectedSuggestion, setSelectedSuggestion] = React.useState(0);
     const [displaySuggestions, setDisplaySuggestions] = React.useState(false);
 
-
-
-    const suggestions: any = ["google","usegoogle"];
-
-    console.log(dropDownData, "Data Console")
+    const suggestions: any = ["google", "usegoogle"];
 
     const onChange = (event: any) => {
       const value = event.target.value;
       setInputValue(value);
 
-      const filteredSuggestions: any = arrayOfData.filter((suggestion: any) =>
-        suggestion.toLowerCase().includes(value.toLowerCase())
-      );
-
+      // console.log(`arrayOfData :${JSON.stringify(data)}`);
+      const filteredSuggestions: any = data
+        .map((contest: any, idx: any) => contest.itemDetails?.itemDetailsName)
+        .filter((suggestion: any) =>
+          suggestion.toLowerCase().includes(value.toLowerCase())
+        );
       setFilteredSuggestions(filteredSuggestions);
       setDisplaySuggestions(true);
+      console.log(filteredSuggestions, "ilteredSuggestions");
     };
 
     const onSelectSuggestion = (index: any) => {
@@ -152,22 +226,23 @@ const BillingDetails = ({
       setDisplaySuggestions(false);
     };
 
+
     return (
       <>
-        <form >
-          <div className="search-ber">
-            <input
-              className="user-input"
-              id="reset-this-parent"
-              type="text"
-              name="q"
-              placeholder="Search the web..."
-              onChange={onChange}
-              value={inputValue}
-              autoComplete="off"
-            />
-          </div>
-        </form>
+        {/* <form> */}
+        <div className="search-ber">
+          <input
+            className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+            id="reset-this-parent"
+            type="text"
+            name="q"
+            placeholder="Search the web..."
+            onChange={onChange}
+            value={inputValue}
+            autoComplete="off"
+          />
+        </div>
+        {/* </form> */}
         <SuggestionsList
           inputValue={inputValue}
           selectedSuggestion={selectedSuggestion}
@@ -179,77 +254,19 @@ const BillingDetails = ({
     );
   };
 
-  const getItemsData = async (e: any) => {
-    const searchinp = (e.target.value).toLocaleLowerCase();
-    setInputSearch(searchinp);
-
-    if (e.target.value.length > 0) {
-      const getFilterData = data.filter((context, idx) => {
-        const items = context?.itemDetails;
-        return items?.itemDetailsName.toLocaleLowerCase().includes(searchinp)
-      });
-      setFilterData(getFilterData);
-    }
-    else {
-      setFilterData([]);
-    }
-  }
-
-  const getinputSearchFilter = (e: any) => {
-    const outerText = e.target.outerText;
-    setCardValue(outerText);
-    console.log(inputSearch, "INP search")
-    setFilterData([]);
-
-  }
-
-
-  function clearInputhandler() {
-    setFlag("");
-    setInputSearch("");
-
-  }
-
-  const getPlanNameId = (e: any) => {
-    let planName = e.target.options[e.target.options.selectedIndex].text;
-    let planNameId = e.target.value;
-    setPlanName(planName);
-    setPlanNameId(planNameId);
-  };
-  const getPlanTypneId = (e: any) => {
-    let planType = e.target.options[e.target.options.selectedIndex].text;
-    let planId = e.target.value;
-    setPlanType(planType);
-    setPlanId(planId);
-  };
-  const getRefferdIdName = (e: any) => {
-    let refferedName = e.target.options[e.target.options.selectedIndex].text;
-    let refferedId = e.target.value;
-    setRefferdName(refferedName);
-    setRefferdId(refferedId);
-  };
-  const getDoctorIdName = (e: any) => {
-    let Docotr = e.target.options[e.target.options.selectedIndex].text;
-    let DoctorId = e.target.value;
-    setRefferdDocor(Docotr);
-    setRefferdDocorId(DoctorId);
-  };
-  console.log(refferdName, "Reff Name");
-  console.log(cardValue, "Card Value");
-
   return (
     <div>
       <div className="flex">
-        <div className="relative top-5 border border-gray-300 px-3 py-2 shadow-sm focus-within:ring-1 focus-within:ring-indigo-600 focus-within:border-indigo-600">
+        <div className="relative w-full top-5 border border-gray-300 px-3 py-2 shadow-sm focus-within:ring-1 focus-within:ring-indigo-600 focus-within:border-indigo-600">
           <label
             htmlFor="name"
             className="absolute -top-2 left-2 -mt-px inline-block px-1 bg-white text-xs font-medium text-gray-900"
           >
             bill detalis
           </label>
-          <div className="flex ">
+          <div className="flex  justify-around">
             <div className=" inline-block">
-              <div className="sm:grid sm:grid-cols-1  sm:items-start  sm:pt-4">
+              <div className="sm:grid sm:grid-cols-1 px-14  sm:items-start  sm:pt-4">
                 <p className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2">
                   Bill No: <b>CKON-OCR-93421(Bill Now)</b>
                 </p>
@@ -288,34 +305,11 @@ const BillingDetails = ({
                     autoComplete="payment-status"
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
-                    <option hidden>{ApiData?.paymentMode}</option>
+                    <option hidden>
+                      {ApiData?.paymentMode ? ApiData?.paymentMode : "unpaid"}
+                    </option>
                     <option>unpaid</option>
                     <option>paid</option>
-                  </select>
-                </div>
-              </div>
-
-
-              <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
-                <label
-                  htmlFor="payment status"
-                  className="text-sm text-right font-small text-gray-700 sm:mt-px "
-                >
-                  Referred By:
-                </label>
-                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                  <select
-                    onChange={(e) => {
-                      setPaymentMode(e.target.value);
-                    }}
-                    disabled={disablePost}
-                    id="payment"
-                    name="payment"
-                    autoComplete="payment-status"
-                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  >
-                    <option>Self</option>
-                    <option>Doctor</option>
                   </select>
                 </div>
               </div>
@@ -343,9 +337,70 @@ const BillingDetails = ({
                   </select>
                 </div>
               </div>
+              <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+                <label
+                  htmlFor="payment status"
+                  className="text-sm text-right font-small text-gray-700 sm:mt-px "
+                >
+                  Referred By:
+                </label>
+                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                  <select
+                    onChange={(e) => {
+                      getRefferdIdName(e);
+                    }}
+                    disabled={disablePost}
+                    id="payment"
+                    name="payment"
+                    autoComplete="payment-status"
+                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  >
+                    <option value={1}>Self</option>
+                    <option value={2}>Doctor</option>
+                  </select>
+                </div>
+              </div>
+
+
+
+
+              <div className="relative flex items-start mx-6 px-5 py-5 my-2 align-center">
+                <div className="flex items-center h-5 mt-3">
+                  <input
+                    id="comments"
+                    aria-describedby="comments-description"
+                    name="comments"
+                    type="checkbox"
+                    onChange={(e) => checkedhandler(e)}
+                    className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded"
+                  />
+                </div>
+                <div className="ml-2 text-sm flex justify-center">
+                  <label htmlFor="comments" className="font-medium text-gray-700 mt-3">
+                    Is Corporate:
+                  </label>
+                </div>
+                {flag ? (
+                  <div className="corporate">
+                    <select
+                      id="serviceType"
+                      className=" m-2 block w-100 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                    >
+                      <option value="">Select one</option>
+                      <option value="12">ServiceType-1</option>
+                      <option value="23">ServiceType-2</option>
+                      <option value="34">ServiceType-3</option>
+                    </select>
+                  </div>
+                ) : ""}
+              </div>
             </div>
 
-            <div className="inline">
+
+
+
+
+            <div className="inline ">
               <br></br>
               <br></br>
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
@@ -365,7 +420,6 @@ const BillingDetails = ({
                   />
                 </div>
               </div>
-
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="Bill status"
@@ -376,7 +430,8 @@ const BillingDetails = ({
                 <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
                   <select
                     onChange={(e) => {
-                      getRefferdIdName(e);
+                      setStatus(e.target.value);
+                      setGetStatus(e.target.value);
                     }}
                     disabled={disablePost}
                     id="billStatus"
@@ -386,58 +441,16 @@ const BillingDetails = ({
                     // placeholder={ApiData.status}
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
-                    <option value={1}>open</option>
-                    <option value={2}>closed</option>
+                    <option hidden>
+                      {ApiData?.status ? ApiData?.status : "open"}
+                    </option>
+                    <option>open</option>
+                    <option>closed</option>
+                    <option>finalized</option>
+                    <option>cancelled</option>
                   </select>
                 </div>
               </div>
-              <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
-                <label
-                  htmlFor="payment status"
-                  className="text-sm text-right font-small text-gray-700 sm:mt-px "
-                >
-                  Doctor :
-                </label>
-                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                  <Autocomplete />
-                  {/* <input 
-                    onChange={(e: any) => getItemsData(e)}
-                    onKeyUp={(e:any)=> setFlag(e.target.value)}
-                    type="text"
-                    value={cardValue}
-                    className="form-control
-        block
-        w-full
-        px-3
-        py-1
-        text-base
-        font-normal
-        text-gray-700
-        bg-white bg-clip-padding
-        border border-solid border-gray-300
-        rounded
-        transition
-        ease-in-out
-        my-0
-        ml-0
-        focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
-
-                  /> */}
-                  {/* 
-                  {filterData.length !== 0 &&
-                    <div>
-                      {
-                        filterData?.map((context: any) => {
-                          return <p key={context?.location?.locationId} className="col-span-1 bg-white rounded-lg p-3 my-2 cursor-pointer shadow divide-y divide-gray-200" onClick={(e: any) => getinputSearchFilter(e)}>{context?.itemDetails?.itemDetailsName}</p>
-                        })
-                      }
-                    </div>
-                  } */}
-                </div>
-                <button onClick={clearInputhandler}>Clear</button>
-              </div>
-
-
               <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="payment status"
@@ -456,12 +469,18 @@ const BillingDetails = ({
                     autoComplete="payment-status"
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
+                    <option hidden>
+                      {ApiData
+                        ? ApiData?.planType?.planTypeId
+                        : "select one"}
+                    </option>
                     <option>Cash</option>
                     <option>Credit</option>
                     <option>Partial</option>
                   </select>
                 </div>
               </div>
+
               {refferdName === "Doctor" ? (
                 <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                   <label
@@ -471,20 +490,7 @@ const BillingDetails = ({
                     Doctor :
                   </label>
                   <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                    <select
-                      onChange={(e) => {
-                        getDoctorIdName(e);
-                      }}
-                      disabled={disablePost}
-                      id="payment"
-                      name="payment"
-                      autoComplete="payment-status"
-                      className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                    >
-                      <option value={1}>Doctor </option>
-                      <option value={2}>Plan Name</option>
-                      <option value={3}>Plan Name</option>
-                    </select>
+                    <Autocomplete />
                   </div>
                 </div>
               ) : (
@@ -531,21 +537,50 @@ const BillingDetails = ({
                       id="country"
                       name=""
                       className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                    />
-
+                    ></input>
                   </div>
                 </div>
               )}
             </div>
           </div>
+          <div className=" px-5  ml-48 border-b border-gray-200 sm:px-6">
+            <div className="flex   ">
+              <label
+                htmlFor="ServiceType"
+                className="block text-sm font-medium text-gray-700 mt-2  align-baseline"
+              >                Rate Card :
+              </label>
 
+              <select
+                id="serviceType"
+                className=" block w-100 pl-3 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                onChange={(e:any)=> rateCardHandler(e)}
+              >
+                <option value="" hidden>SelectOne</option>
+                {rateCard ? rateCard.map((context: any ,idx:any) => {
+                  return(
+                    
+                    <option value={context?.rateCardId} key={idx}>{context?.rateCardName}</option>
+                  )
+                }) : ""}
+
+              </select>
+            </div>
+          </div>
         </div>
+
       </div>
 
-
     </div>
+
   );
 };
 
 export default BillingDetails;
-
+// onChange={(e) => {
+//   getDoctorIdName(e);
+// }}
+// disabled={disablePost}
+// id="payment"
+// name="payment"
+// autoComplete="payment-status"
