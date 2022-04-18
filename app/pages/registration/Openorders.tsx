@@ -60,7 +60,7 @@ const Openorders: NextPage = () => {
                                                 scope="col"
                                                 className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                             >
-                                                Service Type
+                                                Service Group
                                             </th>
                                             <th
                                                 scope="col"
@@ -97,7 +97,7 @@ const Openorders: NextPage = () => {
                                                     </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
                                                         {moment(new Date(OpenOrdersData?.paymentsv2Date * 1000)).utc(true).format("YYYY-MM-DD hh:mm:ss")}
                                                     </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                        {OpenOrdersData?.itemList?.[0].serviceType?.serviceTypeName}
+                                                        {OpenOrdersData?.itemList?.[0].serviceGroup?.serviceGroupName}
                                                     </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
                                                         {OpenOrdersData?.paymentsv2TotalPrice}
                                                     </td>

@@ -87,7 +87,7 @@ const Familytagging: NextPage = () => {
                                                     {familydata?.appUserInfo?.gender}
                                                 </td>
                                                 <td className="px-6 py-1 text-sm font-medium text-gray-900">
-                                                    {familydata?.appUserInfo?.age.replace(","," ")}
+                                                    {familydata?.appUserInfo?.age?.replace(","," ")}
                                                 </td>
                                                 <td className="px-6 py-1 text-sm font-medium text-gray-900">
                                                     {familydata?.appUserInfo?.city}
