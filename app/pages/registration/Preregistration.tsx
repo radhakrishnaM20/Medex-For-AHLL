@@ -2,6 +2,8 @@ import { NextPage } from "next";
 import React, { Fragment, useEffect, useState } from "react";
 import Router, { useRouter } from "next/router";
 import * as XLSX from "xlsx";
+import iamService from "../../services/iam.service";
+import moment from "moment";
 const Preregistration: NextPage = () => {
     const [value2, setValue2] = useState("indv");
     const [ExcelData, SetExcelData] = useState<any>([]);
@@ -13,6 +15,7 @@ const Preregistration: NextPage = () => {
     let totalrecords = 0;
     let insertData='';
     let uploadRemarks = '';
+  
     const validRegData=[''];
     const onChange = (e: any) => {
         const [file] = e.target.files;
@@ -33,8 +36,83 @@ const Preregistration: NextPage = () => {
     };
     const saveBulkData = async()=>
     {
-        alert("Insert Data :: "+validRegData);
-        alert("No of users :: "+validRegData.length);
+        let pdob;
+       // alert("Insert Data :: "+validRegData);
+       // alert("No of users :: "+validRegData.length);
+        validRegData.forEach(async (regdata) => {
+            if(regdata!='')
+            {
+                let data=regdata.split("|")
+            //    alert("Title :: "+data[0]);
+            pdob = new Date(moment(data[5]).format("YYYY-MM-DD")).valueOf() / 1000;
+                let bulkregobject = {
+                    appUserInfo: {
+                      name: data[0] + "." + data[1] + " " + data[2] + " " + data[3],
+                      firstName: data[1],
+                      middleName: data[2],
+                      lastName: data[3],
+                      email: data[8],
+                      mobileNumber: data[9],
+                      alternativeMobileNumber: "N/A",
+                      age: data[6] + "," + data[7],
+                      zipcode: data[15],
+                      city: data[12],
+                      title: data[0],
+                      dobInEpoch:pdob,
+                      gender: data[4],
+                      dp: "N/A",
+                      centerId: "10",
+                      personalInfo: {
+                        relationType: "N/A",
+                        relativeName: "N/A",
+                        mothersMaidenName: "N/A",
+                        religion: "N/A",
+                        maritalStatus: "N/A",
+                      },
+                      identificationDetails: {
+                        aadharNumber: "N/A",
+                        addressProof: "N/A",
+                      },
+                      personalIdentificationMarks: "N/A",
+                      incomeGroup: "N/A",
+                      citizenship: "N/A",
+                      permanentAddress: {
+                        address: data[11],
+                        address1: data[10],
+                        state: data[13],
+                        pincode: data[15],
+                        nationality: "N/A",
+                        country: data[14],
+                      },
+                      temporaryAddress: {
+                        address: data[11],
+                        address1: data[10],
+                        state: data[13],
+                        pincode: data[15],
+                        nationality: "N/A",
+                        country: data[14],
+                      },
+                      isCurrentAddressPermanent: false,
+                      heightInCm: "N/A",
+                      weightInKg: "N/A",
+                      bmi: 0,
+                      bloodGroup: "N/A",
+                      communication: "N/A",
+                      employment: true,
+                      isPriorityCase: true,
+                      capturePicture: "NO",
+                    },
+                  };
+
+                 //alert(JSON.stringify(bulkregobject));
+                 console.log(pdob);
+                     //********** Calling Patient Registration API *******//
+    const res = await iamService.addUser(bulkregobject);
+    const result = JSON.parse(JSON.stringify(res.data));
+    let appUserId = res.data.user.appUserId;
+    alert("appUserId :: "+appUserId);
+            }
+          })
     }
     return (
         <>
