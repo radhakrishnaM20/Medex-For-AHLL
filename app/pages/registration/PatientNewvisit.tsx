@@ -1,7 +1,8 @@
 import { Dialog, Transition } from "@headlessui/react";
 import Router, { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
-import directAppointment from "../../services/doctorappointment.sevice";
+import userinfo from "../../services/getAppUserId.service";
+import regdata from "../../public/data/registration_masters.json";
 import OPOrdersInfo from "../../services/OPordersinfo.service";
 import iamService from "../../services/iam.service";
 import moment from "moment";
@@ -12,186 +13,192 @@ import PatientAppointments from "./AppointmentsList";
 import searchloc from "../../services/locationsearch.service";
 import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
 import "react-tabs/style/react-tabs.css";
-const data = {
-  patregMasterData: {
-    Titles: ["Baby", "Master", "Miss", "Mr", "Mrs", "Dr", "M/s"],
-    BloodGroups: [
-      "A+ve",
-      "A-ve",
-      "B+ve",
-      "B-ve",
-      "AB+ve",
-      "AB-ve",
-      "O+ve",
-      "O-ve",
-    ],
-    Gender: ["Male", "Female", "Transgender", "Others"],
-    Maritalstatus: [
-      "Single",
-      "Married",
-      "Unmarried",
-      "Unknown",
-      "Divorced",
-      "Widowed",
-      "Annuled",
-      "Legally Separated",
-      "Living Together",
-      "Interlocutory",
-      "Separated",
-    ],
-    Religion: [
-      "Agnostic",
-      "Atheist",
-      "Baha'i",
-      "Buddhist",
-      "Chinese Folk Religionist",
-      "Christian",
-      "Confucian",
-      "Ethnic Religionist",
-      "Hindu",
-      "Islam",
-      "Jain",
-      "Jewish",
-      "Muslim",
-      "Other",
-      "Parsi",
-      "Shintoist",
-      "Sikh",
-      "Spiritist",
-      "Unknown",
-    ],
-    Race: [
-      "American Indian or Alaska Native",
-      "Asian",
-      "Black or African American",
-      "Native Hawaiian or Other Pacific Islander",
-      "Other Race",
-      "White",
-    ],
-    DocumentTypes: [
-      "Aadhaar",
-      "Passport",
-      "Pancard",
-      "Driving License",
-      "Voter Id",
-      "Others",
-    ],
-    MembershipTypes: ["Apollo Mitr", "Privilege Card", "Others"],
-    PreferredLanguage: [
-      "Afar",
-      "Abkhazian",
-      "Avestan",
-      "Afrikaans",
-      "Akan",
-      "Amharic",
-      "Aragonese",
-      "Arabic / العربية",
-      "Assamese",
-      "Avaric",
-      "Aymara",
-      "Azerbaijani",
-      "Bashkir",
-      "Belarusian / беларускі",
-      "Bulgarian / български",
-      "Bihari",
-      "Bislama",
-      "Bambara",
-      "Bengali",
-      "Tibetan",
-      "Breton",
-      "Bosnian",
-      "Catalan / català",
-      "Chechen",
-      "English",
-    ],
-    SourceOfAwareness: [
-      "Ask Apollo App",
-      "Camp",
-      "Campaign",
-      "Corporate Client",
-      "Coupons",
-      "Credihealth",
-      "Digital (Google+website+FB)",
-      "Doctor Referral",
-      "FM/Radio",
-      "Family And Friends",
-      "Flyers/Broadsheet/Print Ad",
-      "GP Case",
-      "HCF",
-      "HCF-Doctor Driven",
-      "Hoarding/Banner/Signage",
-      "Just Dial",
-      "On-Site Camp",
-      "Pharmacy Cover",
-      "Practo",
-      "SMS/Email",
-      "Stays Near Center",
-      "VC Case",
-      "Walk-in",
-      "Word Of Mouth",
-    ],
-    PatientEmployerType: [
-      "Corporate - PSU",
-      "Corporate - Private",
-      "Home-Maker",
-      "Not Applicable",
-    ],
-    Nationality: ["Indian", "Foreigner", "Others"],
-  },
-};
-export default function PatientNewvisit({ color }: any) {
+import { route } from "next/dist/server/router";
+// const data = {
+//   patregMasterData: {
+//     Titles: ["Baby", "Master", "Miss", "Mr", "Mrs", "Dr", "M/s"],
+//     BloodGroups: [
+//       "A+ve",
+//       "A-ve",
+//       "B+ve",
+//       "B-ve",
+//       "AB+ve",
+//       "AB-ve",
+//       "O+ve",
+//       "O-ve",
+//     ],
+//     Gender: ["Male", "Female", "Transgender", "Others"],
+//     Maritalstatus: [
+//       "Single",
+//       "Married",
+//       "Unmarried",
+//       "Unknown",
+//       "Divorced",
+//       "Widowed",
+//       "Annuled",
+//       "Legally Separated",
+//       "Living Together",
+//       "Interlocutory",
+//       "Separated",
+//     ],
+//     Religion: [
+//       "Agnostic",
+//       "Atheist",
+//       "Baha'i",
+//       "Buddhist",
+//       "Chinese Folk Religionist",
+//       "Christian",
+//       "Confucian",
+//       "Ethnic Religionist",
+//       "Hindu",
+//       "Islam",
+//       "Jain",
+//       "Jewish",
+//       "Muslim",
+//       "Other",
+//       "Parsi",
+//       "Shintoist",
+//       "Sikh",
+//       "Spiritist",
+//       "Unknown",
+//     ],
+//     Race: [
+//       "American Indian or Alaska Native",
+//       "Asian",
+//       "Black or African American",
+//       "Native Hawaiian or Other Pacific Islander",
+//       "Other Race",
+//       "White",
+//     ],
+//     DocumentTypes: [
+//       "Aadhaar",
+//       "Passport",
+//       "Pancard",
+//       "Driving License",
+//       "Voter Id",
+//       "Others",
+//     ],
+//     MembershipTypes: ["Apollo Mitr", "Privilege Card", "Others"],
+//     PreferredLanguage: [
+//       "Afar",
+//       "Abkhazian",
+//       "Avestan",
+//       "Afrikaans",
+//       "Akan",
+//       "Amharic",
+//       "Aragonese",
+//       "Arabic / العربية",
+//       "Assamese",
+//       "Avaric",
+//       "Aymara",
+//       "Azerbaijani",
+//       "Bashkir",
+//       "Belarusian / беларускі",
+//       "Bulgarian / български",
+//       "Bihari",
+//       "Bislama",
+//       "Bambara",
+//       "Bengali",
+//       "Tibetan",
+//       "Breton",
+//       "Bosnian",
+//       "Catalan / català",
+//       "Chechen",
+//       "English",
+//     ],
+//     SourceOfAwareness: [
+//       "Ask Apollo App",
+//       "Camp",
+//       "Campaign",
+//       "Corporate Client",
+//       "Coupons",
+//       "Credihealth",
+//       "Digital (Google+website+FB)",
+//       "Doctor Referral",
+//       "FM/Radio",
+//       "Family And Friends",
+//       "Flyers/Broadsheet/Print Ad",
+//       "GP Case",
+//       "HCF",
+//       "HCF-Doctor Driven",
+//       "Hoarding/Banner/Signage",
+//       "Just Dial",
+//       "On-Site Camp",
+//       "Pharmacy Cover",
+//       "Practo",
+//       "SMS/Email",
+//       "Stays Near Center",
+//       "VC Case",
+//       "Walk-in",
+//       "Word Of Mouth",
+//     ],
+//     PatientEmployerType: [
+//       "Corporate - PSU",
+//       "Corporate - Private",
+//       "Home-Maker",
+//       "Not Applicable",
+//     ],
+//     Nationality: ["Indian", "Foreigner", "Others"],
+//   },
+// };
+export default function PatientNewvisit({ color }: any, e: any) {
   const { register, handleSubmit, formState } = useForm();
   const { errors } = formState;
-  const userdata = JSON.parse(localStorage.getItem("pdetails") || "{}");
-  const appuserid = localStorage.getItem("appuserid");
-  console.log(JSON.stringify(userdata));
-  const page = userdata?.age?.toString().split(" ");
-  //****dobInEpoch convert into Date Formate****//
-  const myDate = new Date(userdata.dobInEpoch * 1000);
-  const pedate = moment(myDate).utc(true).format("YYYY-MM-DD");
-  const docapp_create = moment().format("DD-MM-YYYY hh:mm");
-  const [open, setOpen] = useState(false);
-  const [copen, csetOpen] = useState(false);
-  const [Pincode, SetPincode] = useState(userdata?.permanentAddress?.pincode);
-  const [Orderslist, setOrderslist] = useState<any>([]);
-  const [PTitle, SetPTitle] = useState(userdata?.title);
-  const [FName, SetFname] = useState(userdata?.firstName);
-  const [MName, SetMname] = useState(userdata?.middleName);
-  const [LName, SetLname] = useState(userdata?.lastName);
-  const [Mnumber, SetMnumber] = useState(userdata?.mobileNumber);
-  const [Altnumber, SetAltnumber] = useState(userdata?.alternativeMobileNumber);
-  const [Emailid, SetEmailid] = useState(userdata.email);
-  const [Dob, SetDob] = useState<any>(pedate);
-  const [Age, SetAge] = useState(page?.[0]);
-  const [Gender, SetGender] = useState(userdata?.gender);
-  const [Bloodgroup, SetBloodgroup] = useState(userdata?.bloodGroup);
-  const [Religion, SetReligion] = useState(userdata?.personalInfo?.religion);
-  const [Kinname, SetKinname] = useState(userdata?.personalInfo?.relativeName);
-  const [Kinrelation, SetKinrelation] = useState(
-    userdata?.personalInfo?.relationType
-  );
-  const [Address, SetAddress] = useState(userdata?.permanentAddress?.address);
-  const [Area, SetArea] = useState(userdata?.permanentAddress?.address1);
-  const [City, SetCity] = useState(userdata?.city);
-  const [Months, SetMonths] = useState(page?.[1]);
-  const [kinaddress, SetKinadd] = useState("");
-  const [kinphno, SetKinpno] = useState("");
-  const [Mstatus, SetMstatus] = useState(userdata?.personalInfo?.maritalStatus);
-  const [State, SetState] = useState(userdata?.permanentAddress?.state);
-  const [attcheddoc, SetDocattach] = useState("");
-  const [membertype, SetMembershiptype] = useState("");
-  const [Country, SetCountry] = useState(
-    userdata?.permanentAddress?.country || "India"
-  );
-  const [Lang, SetLang] = useState(userdata?.communication);
-  const [docid, SetDocId] = useState("");
-  const [docname, SetDocName] = useState<any>("");
-  const [docspec, SetDocSpec] = useState("");
-  const [docfee, SetDocFee] = useState("");
+  const [userdatafull, setUserData] = useState<any>("");
+  const [AppUserId, SetAppUserId] = useState<string>();
+  const [PTitle, SetPTitle] = useState<string>();
+  const [FName, SetFname] = useState<string>();
+  const [MName, SetMname] = useState<string>();
+  const [LName, SetLname] = useState<string>();
+  const [Dob, SetDob] = useState<any>();
+  const [Age, SetAge] = useState<any>();
+  const [Months, SetMonths] = useState<string>();
+  const [Gender, SetGender] = useState<string>();
+  const [Mnumber, SetMnumber] = useState<string>();
+  const [Altnumber, SetAltnumber] = useState<string>();
+  const [Kinname, SetKinname] = useState<string>();
+  const [Kinrelation, SetKinrelation] = useState<string>();
+  const [kinaddress, SetKinadd] = useState<string>("");
+  const [kinphno, SetKinpno] = useState<string>("");
+  const [Address, SetAddress] = useState<string>();
+  const [Area, SetArea] = useState<string>();
+  const [Pincode, SetPincode] = useState<string>("");
+  const [City, SetCity] = useState<string>();
+  const [State, SetState] = useState<string>();
+  const [Country, SetCountry] = useState<string>();
+  const [Bloodgroup, SetBloodgroup] = useState<string>();
+  const [Mstatus, SetMstatus] = useState<string>();
+  const [Religion, SetReligion] = useState<string>();
+  const [attcheddoc, SetDocattach] = useState<string>("");
+  const [membertype, SetMembershiptype] = useState<string>("");
+  const [DpPhoto, SetDpPhoto] = useState<string>("");
+  const [Lang, SetLanguage] = useState<string>();
+  const [Emailid, SetEmailid] = useState<string>();
   const [LocationData, setLocationData] = useState([]);
   const [PincodeData, setPincodeData] = useState([]);
-  //****Convert Date into epoch***//
-  const pedob = new Date(Dob).valueOf() / 1000;
+
+  //**** calculating DOB Based on Age***//
+  const CalculateDOB = async (patientage: any, agetype: any) => {
+    //alert("ok");
+    let diffdays = "" as any;
+    let newdob = "" as any;
+    let finaldob = "" as any;
+    SetMonths(agetype);
+    if (agetype === "Years") {
+      diffdays = patientage.Age * 365; //computing in days
+      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
+    }
+    if (agetype === "Months") {
+      diffdays = patientage.Age * 30; //computing in days
+      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
+    }
+    if (agetype === "Day's") {
+      diffdays = patientage.Age; //computing in days
+      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
+    }
+    finaldob = moment(newdob).format("yyyy-MM-DD");
+    SetDob(finaldob);
+  };
 
   //***Calculating Patient Age****//
   const editPatientdob = async (dob: any) => {
@@ -199,6 +206,7 @@ export default function PatientNewvisit({ color }: any) {
     const newStartDate = new Date(dob);
     const newEndDate = new Date(today);
     let result = moment(newEndDate).diff(newStartDate, "days");
+    // alert(result);
     //****days calculation****//
     if (result < 30) {
       SetAge(Math.floor(result));
@@ -212,7 +220,53 @@ export default function PatientNewvisit({ color }: any) {
       SetAge(Math.floor(result / 365));
       SetMonths("Years");
     }
+    const pedob = new Date(dob).valueOf() / 1000;
+    // alert("Months : "+Months)
+    SetDob(pedob);
   };
+  const router = useRouter();
+  const displayuserDetails = async () => {
+    const userInfo = await userinfo.getAppUserInfo(router.query.appuserid);
+    const patientData = JSON.parse(JSON.stringify(userInfo));
+    SetAppUserId(patientData?.data?.user?.appUserId);
+    SetPTitle(patientData?.data?.user?.appUserInfo?.title);
+    SetFname(patientData?.data?.user?.appUserInfo?.firstName);
+    SetMname(patientData?.data?.user?.appUserInfo?.middleName);
+    SetLname(patientData?.data?.user?.appUserInfo?.lastName);
+    SetDob(patientData?.data?.user?.appUserInfo?.dobInEpoch);
+    SetGender(patientData?.data?.user?.appUserInfo?.gender);
+    SetMnumber(patientData?.data?.user?.appUserInfo?.mobileNumber);
+    SetAltnumber(patientData?.data?.user?.appUserInfo?.alternativeMobileNumber);
+    SetKinname(patientData?.data?.user?.appUserInfo?.personalInfo?.relativeName);
+    SetKinrelation(patientData?.data?.user?.appUserInfo?.personalInfo?.relationType);
+    SetAddress(patientData?.data?.user?.appUserInfo?.permanentAddress?.address);
+    SetArea(patientData?.data?.user?.appUserInfo?.permanentAddress?.address1);
+    SetPincode(patientData?.data?.user?.appUserInfo?.permanentAddress?.pincode);
+    SetCity(patientData?.data?.user?.appUserInfo?.city);
+    SetState(patientData?.data?.user?.appUserInfo?.permanentAddress?.state);
+    SetCountry(patientData?.data?.user?.appUserInfo?.permanentAddress?.country);
+    SetBloodgroup(patientData?.data?.user?.appUserInfo?.bloodGroup);
+    SetMstatus(patientData?.data?.user?.appUserInfo?.personalInfo?.maritalStatus);
+    SetReligion(patientData?.data?.user?.appUserInfo?.personalInfo?.religion);
+    SetLanguage(patientData?.data?.user?.appUserInfo?.communication);
+    SetEmailid(patientData?.data?.user?.appUserInfo?.email);
+    SetDpPhoto(
+      patientData?.data?.user?.appUserInfo?.dp ||
+        patientData?.data?.user?.appUserInfo?.capturePicture
+    );
+    const patage = patientData?.data?.user?.appUserInfo?.age.toString().split(",");
+    SetAge(patage[0]);
+    console.log("age:" + Age);
+    SetMonths(patage[1]);
+    // setUserData
+    // (userInfo.data.user);
+  };
+  console.log("Set DpPhoto :: " + DpPhoto);
+  const [open, setOpen] = useState(false);
+  const [copen, csetOpen] = useState(false);
+  //picture popup
+  //****Convert Date into epoch***//
+
   //************** Search Location  Function Starts ***********//
   const searchLocation = async (e: any) => {
     SetArea(e.target.value);
@@ -220,7 +274,6 @@ export default function PatientNewvisit({ color }: any) {
     setLocationData([]);
     if (e.target.value !== "" && e.target.value.length >= 1) {
       const searchResult = await searchloc.searchlocName(e.target.value);
-
       const result = JSON.parse(JSON.stringify(searchResult));
       if (result.data.postal_locations.length > 0) {
         setLocationData([]);
@@ -243,9 +296,7 @@ export default function PatientNewvisit({ color }: any) {
     setPincodeData([]);
     if (e.target.value !== "" && e.target.value.length >= 1) {
       const searchpResult = await searchloc.searchlocName(e.target.value);
-
       const presult = JSON.parse(JSON.stringify(searchpResult));
-
       if (presult.data.postal_locations.length > 0) {
         setPincodeData([]);
         setPincodeData(presult.data.postal_locations);
@@ -259,11 +310,12 @@ export default function PatientNewvisit({ color }: any) {
     SetState(e.split("|")[3]);
     SetArea(e.split("|")[0]);
   };
+
   //********** Search Pincode Function End ************//
   //********** Update Patient Information Function Starts **********//
   const updatePatientinfo = async () => {
     let object = {
-      appUserId: appuserid || "{}",
+      appUserId: AppUserId || "{}",
       appUserInfo: {
         name: PTitle + "." + FName + " " + MName + " " + LName,
         firstName: FName,
@@ -272,13 +324,13 @@ export default function PatientNewvisit({ color }: any) {
         email: Emailid,
         mobileNumber: Mnumber,
         alternativeMobileNumber: Altnumber,
-        age: Age + " " + Months,
+        age: Age + "," + Months,
         zipcode: Pincode,
         city: City,
         title: PTitle,
-        dobInEpoch: pedob,
+        dobInEpoch: Dob,
         gender: Gender,
-        dp: userdata?.capturePicture,
+        dp: DpPhoto,
         centerId: "10",
         personalInfo: {
           maritalStatus: Mstatus,
@@ -318,52 +370,42 @@ export default function PatientNewvisit({ color }: any) {
         communication: Lang,
         employment: true,
         isPriorityCase: true,
-        capturePicture: userdata?.capturePicture,
+        capturePicture: DpPhoto,
       },
     };
+    //    alert("appuserid : " + JSON.stringify(object));
     //****** Calling Update Patient Inforamtion API ******//
     const res = await iamService.updateUser(object);
+    // alert(JSON.stringify(object));
     const result = JSON.parse(JSON.stringify(res.data));
     alert(result.message);
-    Router.push("/registration");
+    Router.push("/registration/PatientNewvisit?appuserid="+AppUserId);
+    setOpen(false)
   };
   //********* Update Patient Information Function End *******//
-  //********* code for getordersbypatient id ******//
-  const Ordersbyid = async () => {
-    let data = {
-      patientId: appuserid,
-    };
-    const ordersResult = await OPOrdersInfo.Getordersbyid(data);
-    const idresult = ordersResult;
-    console.log(idresult.data.ahllOrder);
-    setOrderslist(idresult.data.ahllOrder);
-  };
   useEffect(() => {
-    Ordersbyid();
+    displayuserDetails();
   }, []);
   const Placeorder = async () => {
     let billingObject = {
-      patientId: localStorage.getItem("appuserid"),
+      patientId: AppUserId,
       patientDetails: [
         {
-          patientName:
-            userdata?.firstName +
-            "." +
-            userdata?.middleName +
-            " " +
-            userdata?.lastName,
-          mobileNo: userdata?.mobileNumber,
-          emailId: userdata?.email,
+          patientName: PTitle + "." + FName + " " + MName + " " + LName,
+          mobileNo: Mnumber,
+          emailId: Emailid,
           address:
-            userdata?.permanentAddress?.address +
+            Address +
             ", " +
-            userdata?.permanentAddress?.address1 +
+            Area +
             ", " +
-            userdata?.permanentAddress?.state +
+            State +
             ", " +
-            userdata?.permanentAddress?.country +
+            City +
             ", " +
-            userdata?.permanentAddress?.pincode,
+            Country +
+            ", " +
+            Pincode,
         },
       ],
       facilityId: localStorage.getItem("facilityId"),
@@ -377,10 +419,14 @@ export default function PatientNewvisit({ color }: any) {
 
   const Familytagging = async () => {
     Router.push(
-      "/registration/Familytagging?mobileno=" + userdata.mobileNumber
+      "/registration/Familytagging?mobileno=" +
+        Mnumber +
+        "&appuserid=" +
+        AppUserId
     );
   };
-
+  const myDate = new Date(Dob * 1000);
+  const pedate = moment(myDate).utc(true).format("YYYY-MM-DD");
   return (
     <>
       <div className="bg-fa h-full">
@@ -400,7 +446,7 @@ export default function PatientNewvisit({ color }: any) {
                     >
                       <img
                         className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 m-auto"
-                        src={userdata?.capturePicture}
+                        src={DpPhoto}
                         alt=""
                         onError={(e: any) => {
                           e.target.onerror = null;
@@ -408,9 +454,9 @@ export default function PatientNewvisit({ color }: any) {
                         }}
                       />
                       <h3 className="text-lg font-semibold mb-1">
-                        {userdata?.name}
+                        {PTitle + "." + FName + " " + MName + " " + LName}
                       </h3>
-                      <p className="mb-2 font-semibold">{userdata?.email}</p>
+                      <p className="mb-2 font-semibold">{Emailid}</p>
 
                       <button
                         type="button"
@@ -469,70 +515,49 @@ export default function PatientNewvisit({ color }: any) {
                           <p className="text-base font-medium text-slate-400">
                             Gender
                           </p>
-                          <p className="text-md font-semibold">
-                            {" "}
-                            {userdata?.gender}
-                          </p>
+                          <p className="text-md font-semibold"> {Gender}</p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b pb-2 mr-4">
                           <p className="text-base font-medium text-slate-400">
-                            Birthday
+                           Date of Birth
                           </p>
-                          <p className="text-md font-semibold"> {pedate}</p>
+                          <p className="text-md font-semibold"> {moment(pedate).format("DD-MM-YYYY")}</p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b pb-2">
                           <p className="text-base font-medium text-slate-400">
                             Mobile No
                           </p>
-                          <p className="text-md font-semibold">
-                            {" "}
-                            {userdata?.mobileNumber}
-                          </p>
+                          <p className="text-md font-semibold"> {Mnumber}</p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b py-4 mr-4">
                           <p className="text-base font-medium text-slate-400">
                             Address
                           </p>
-                          <p className="text-md font-semibold">
-                            {" "}
-                            {userdata?.permanentAddress?.address}
-                          </p>
+                          <p className="text-md font-semibold"> {Address}</p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b py-4 mr-4">
                           <p className="text-base font-medium text-slate-400">
                             City
                           </p>
-                          <p className="text-md font-semibold">
-                            {" "}
-                            {userdata?.city}
-                          </p>
+                          <p className="text-md font-semibold"> {City}</p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b py-4">
                           <p className="text-base font-medium text-slate-400">
                             Pincode
                           </p>
-                          <p className="text-md font-semibold">
-                            {" "}
-                            {userdata?.permanentAddress?.pincode}
-                          </p>
+                          <p className="text-md font-semibold"> {Pincode}</p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
                           <p className="text-base font-medium text-slate-400">
                             Bloodgroup
                           </p>
-                          <p className="text-md font-semibold">
-                            {" "}
-                            {userdata?.bloodGroup}
-                          </p>
+                          <p className="text-md font-semibold"> {Bloodgroup}</p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
                           <p className="text-base font-medium text-slate-400">
                             Marital Status
                           </p>
-                          <p className="text-md font-semibold">
-                            {" "}
-                            {userdata?.personalInfo?.maritalStatus}
-                          </p>
+                          <p className="text-md font-semibold"> {Mstatus}</p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
                           <button
@@ -714,13 +739,13 @@ export default function PatientNewvisit({ color }: any) {
                   <div className="bg-white shadow overflow-hidden sm:rounded-lg">
                     <div className="px-4 py-5 sm:px-6">
                       <h5 className="leading-6 font-medium text-gray-900 mb-3">
-                        Basic Information
+                        Basic Information : {PTitle + "." + FName + " " + MName + " " + LName}
                       </h5>
 
                       <div className="flex justify-end my-3">
                         <img
                           className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 shadow-md"
-                          src={userdata?.capturePicture}
+                          src={DpPhoto}
                           alt=""
                           onError={(e: any) => {
                             e.target.onerror = null;
@@ -740,7 +765,7 @@ export default function PatientNewvisit({ color }: any) {
                           <select
                             id="title"
                             autoComplete="title"
-                            defaultValue={userdata.title}
+                            defaultValue={PTitle}
                             {...register("title", {
                               required: "Select Title",
                             })}
@@ -750,7 +775,7 @@ export default function PatientNewvisit({ color }: any) {
                             }`}
                           >
                             <option value="">Select</option>
-                            {data.patregMasterData.Titles.map(
+                            {regdata?.patregMasterData?.Titles.map(
                               (item: any, idx: any) => (
                                 <option value={item}>{item}</option>
                               )
@@ -770,7 +795,7 @@ export default function PatientNewvisit({ color }: any) {
                           <input
                             type="text"
                             id="fullname"
-                            defaultValue={userdata.firstName}
+                            defaultValue={FName}
                             autoComplete="address-level1"
                             {...register("firstname", {
                               required: "Enter Frist Name",
@@ -797,7 +822,7 @@ export default function PatientNewvisit({ color }: any) {
                           <input
                             type="text"
                             id="mname"
-                            defaultValue={userdata.middleName}
+                            defaultValue={MName}
                             onKeyPress={(e) => {
                               e.key === "Enter" && e.preventDefault();
                             }}
@@ -815,7 +840,7 @@ export default function PatientNewvisit({ color }: any) {
                           <input
                             type="text"
                             id="lname"
-                            defaultValue={userdata.lastName}
+                            defaultValue={LName}
                             autoComplete="address-level3"
                             {...register("lname", {
                               required: "Enter Last Name",
@@ -881,8 +906,8 @@ export default function PatientNewvisit({ color }: any) {
                                   event.preventDefault();
                                 }
                               }}
-                              defaultValue={page?.[0]}
                               value={Age}
+                              //value={Age}
                               onChange={(e) => SetAge(e.target.value)}
                             />
                             <div className="absolute inset-y-0 right-0 flex items-center">
@@ -893,9 +918,12 @@ export default function PatientNewvisit({ color }: any) {
                                 id="months"
                                 name="months"
                                 autoComplete="months"
-                                defaultValue={page?.[1]}
+                                defaultValue={Months}
                                 value={Months}
-                                onChange={(e) => SetMonths(e.target.value)}
+                                // onChange={(e) => SetMonths(e.target.value)}
+                                onChange={(e) =>
+                                  CalculateDOB({ Age }, e.target.value)
+                                }
                                 className="focus:ring-indigo-500 focus:border-indigo-500 h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                               >
                                 <option value="Years">Years</option>
@@ -915,7 +943,7 @@ export default function PatientNewvisit({ color }: any) {
                           <select
                             id="gender"
                             autoComplete="Gender"
-                            defaultValue={userdata.gender}
+                            defaultValue={Gender}
                             {...register("gender", {
                               required: "Select Gender",
                             })}
@@ -925,7 +953,7 @@ export default function PatientNewvisit({ color }: any) {
                             }`}
                           >
                             <option value="">Select</option>
-                            {data.patregMasterData.Gender.map(
+                            {regdata?.patregMasterData?.Gender.map(
                               (item: any, idx: any) => (
                                 <option value={item}>{item}</option>
                               )
@@ -948,7 +976,7 @@ export default function PatientNewvisit({ color }: any) {
                             type="text"
                             id="mobilenumber"
                             autoComplete="Mobile Number"
-                            defaultValue={userdata?.mobileNumber}
+                            defaultValue={Mnumber}
                             {...register("mobilenumber", {
                               required: "Enter Mobile Number",
                             })}
@@ -978,7 +1006,7 @@ export default function PatientNewvisit({ color }: any) {
                             type="text"
                             name="alternatenumber"
                             id="alternatenumber"
-                            defaultValue={userdata.alternativeMobileNumber}
+                            defaultValue={Altnumber}
                             autoComplete="Alternate Number"
                             onKeyPress={(event) => {
                               if (!/[0-9]/.test(event.key)) {
@@ -1007,7 +1035,7 @@ export default function PatientNewvisit({ color }: any) {
                             name="kinname"
                             id="kinname"
                             autoComplete="Next of Kin - Name"
-                            defaultValue={userdata?.personalInfo?.relativeName}
+                            defaultValue={Kinname}
                             onKeyPress={(e) => {
                               e.key === "Enter" && e.preventDefault();
                             }}
@@ -1027,7 +1055,7 @@ export default function PatientNewvisit({ color }: any) {
                             name="kinrelation"
                             id="kinrelation"
                             autoComplete="Next of Kin - Relation"
-                            defaultValue={userdata?.personalInfo?.relationType}
+                            defaultValue={Kinrelation}
                             onKeyPress={(e) => {
                               e.key === "Enter" && e.preventDefault();
                             }}
@@ -1094,7 +1122,7 @@ export default function PatientNewvisit({ color }: any) {
                           <textarea
                             id="location"
                             autoComplete="Location"
-                            defaultValue={userdata?.permanentAddress?.address}
+                            defaultValue={Address}
                             {...register("location", {
                               required: "Enter Address",
                             })}
@@ -1253,7 +1281,7 @@ export default function PatientNewvisit({ color }: any) {
                             }}
                             onChange={(e) => SetCity(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          />
+                         disabled />
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -1271,7 +1299,7 @@ export default function PatientNewvisit({ color }: any) {
                             }}
                             onChange={(e) => SetState(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          />
+                            disabled />
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -1290,7 +1318,7 @@ export default function PatientNewvisit({ color }: any) {
                             }}
                             onChange={(e) => SetCountry(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          />
+                            disabled  />
                         </div>
                       </div>
                       <div className="grid grid-cols-12 gap-6 mb-3">
@@ -1305,12 +1333,12 @@ export default function PatientNewvisit({ color }: any) {
                             name="bloodgroup"
                             id="bloodgroup"
                             autoComplete="Blood Group"
-                            defaultValue={userdata.bloodGroup}
+                            defaultValue={Bloodgroup}
                             onChange={(e) => SetBloodgroup(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           >
                             <option value="">Select</option>
-                            {data.patregMasterData.BloodGroups.map(
+                            {regdata?.patregMasterData?.BloodGroups.map(
                               (item: any, idx: any) => (
                                 <option value={item}>{item}</option>
                               )
@@ -1328,12 +1356,12 @@ export default function PatientNewvisit({ color }: any) {
                             id="maritalstatus"
                             name="maritalstatus"
                             autoComplete="Marital Status"
-                            defaultValue={userdata?.personalInfo?.maritalStatus}
+                            defaultValue={Mstatus}
                             onChange={(e) => SetMstatus(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           >
                             <option value="">Select</option>
-                            {data.patregMasterData.Maritalstatus.map(
+                            {regdata?.patregMasterData?.Maritalstatus.map(
                               (item: any, idx: any) => (
                                 <option value={item}>{item}</option>
                               )
@@ -1352,11 +1380,11 @@ export default function PatientNewvisit({ color }: any) {
                             id="religion"
                             autoComplete="Religion"
                             onChange={(e) => SetReligion(e.target.value)}
-                            defaultValue={userdata?.personalInfo?.religion}
+                            defaultValue={Religion}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           >
                             <option value="">Select</option>
-                            {data.patregMasterData.Religion.map(
+                            {regdata?.patregMasterData?.Religion.map(
                               (item: any, idx: any) => (
                                 <option value={item}>{item}</option>
                               )
@@ -1399,7 +1427,7 @@ export default function PatientNewvisit({ color }: any) {
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           >
                             <option value="">Select</option>
-                            {data.patregMasterData.MembershipTypes.map(
+                            {regdata?.patregMasterData?.MembershipTypes.map(
                               (item: any, idx: any) => (
                                 <option value={item}>{item}</option>
                               )
@@ -1422,12 +1450,12 @@ export default function PatientNewvisit({ color }: any) {
                             id="planguage"
                             name="planguage"
                             autoComplete="Preferred Language"
-                            defaultValue={userdata.communication}
-                            onChange={(e) => SetLang(e.target.value)}
+                            defaultValue={Lang}
+                            onChange={(e) => SetLanguage(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           >
                             <option value="">Select</option>
-                            {data.patregMasterData.PreferredLanguage.map(
+                            {regdata?.patregMasterData?.PreferredLanguage.map(
                               (item: any, idx: any) => (
                                 <option value={item}>{item}</option>
                               )
@@ -1445,7 +1473,7 @@ export default function PatientNewvisit({ color }: any) {
                             type="text"
                             id="emailaddress"
                             autoComplete="email-address"
-                            defaultValue={userdata.email}
+                            defaultValue={Emailid}
                             {...register("emailaddress", {
                               pattern: {
                                 value:

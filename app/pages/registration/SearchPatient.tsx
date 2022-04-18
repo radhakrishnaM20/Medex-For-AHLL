@@ -1,64 +1,42 @@
 import { Dialog, Transition } from "@headlessui/react";
-import axios from "axios";
-import { iteratorSymbol } from "immer/dist/internal";
-//import { Link } from "heroicons-react";
 import Router, { useRouter } from "next/router";
 import React, { Fragment, useRef, useState } from "react";
-import data from "../../public/data/sample_patients.json";
 import iamService from "../../services/iam.service";
 import Advancedsearch from "./AdvancedSearch";
 import moment from "moment";
-import OpRegistration from "./OpRegistration";
 import { useAppSelector } from "../../redux/hooks";
 
 export default function SearchPatient() {
   const [open, setOpen] = useState(false);
   const cancelButtonRef = useRef(null);
-  const [APIData, setAPIData] = useState(data);
   const [filteredResults, setFilteredResults] = useState([]);
   const [dataFound, setdataFound] = useState("");
   const [SearchMno, setSearchMno] = useState("");
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
-  console.log(
-    "loggedInUser : " + loggedInUser?.decodedTokenInfo?.facility.facilityId
-  );
   const searchItems = async (e: any) => {
     e.preventDefault();
     setdataFound("Yes");
     if (e.target.value !== "" && e.target.value.length >= 10) {
-      // alert("hi");
-      // const searchResult = await iamService.searchUserByPhoneNumber("7337349648");
       const searchResult = await iamService.searchUserByPhoneNumber(
         e.target.value
       );
       setSearchMno(e.target.value);
       const result = JSON.parse(JSON.stringify(searchResult.data.users));
-      console.log("result :" + result);
       setFilteredResults(result);
       let searchno = e.target.value;
       if (result.length == 1) setdataFound("Yes");
       if (result.length == 0) setdataFound("No");
     } else {
       setFilteredResults([]);
-      // setdataFound("No");
     }
-    // alert("dataFound"+dataFound)
   };
-  // alert("here"+dataSearched)
-  const setPatientJSONData = async (pdetails: any, userid: any) => {
-    // alert(userid);
-    //alert(localStorage.getItem("facilityId"));
-    localStorage.removeItem("pdetails");
-    localStorage.removeItem("appuserid");
-    localStorage.setItem("pdetails", JSON.stringify(pdetails));
-    localStorage.setItem("appuserid", userid);
+  const setPatientJSONData = async (medxid: any, userid: any) => {
     localStorage.setItem(
       "facilityId",
       loggedInUser?.decodedTokenInfo?.facility.facilityId
     );
-    Router.push("/registration/PatientNewvisit");
+    Router.push(`/registration/PatientNewvisit?appuserid=${userid}`);
   };
-
   const addnewpatient = async (e: any) => {
     Router.push("/registration/OpRegistration?mobileno=" + SearchMno);
   };
@@ -72,20 +50,6 @@ export default function SearchPatient() {
             </h3>
             <div className="bg-white px-4 py-4 shadow rounded-lg mb-4">
               <div className="flex place-items-end">
-                {/* <div className="w-full max-w-xs">
-                  <label
-                    htmlFor="currency"
-                    className="block text-base font-medium text-gray-500"
-                  >
-                    Filter
-                  </label>
-                  <div className="mt-1.5 relative">
-                    <select className="block w-full bg-none bg-white border border-gray-300 rounded-md pl-3 pr-10 py-2 text-base text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                      <option>Today OP Patient's</option>
-                    </select>
-                  </div>
-                </div> */}
-
                 <div className="px-3">
                   <label htmlFor="search" className="sr-only">
                     Search
@@ -134,14 +98,6 @@ export default function SearchPatient() {
                 >
                   Advanced Search
                 </button>
-
-                {/* <button
-                  onClick={addnewpatient}
-                  type="submit"
-                  className="ml-4 flex-shrink-0 px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-cyan-600 hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500"
-                >
-                  Add New patient
-                </button> */}
               </div>
             </div>
 
@@ -153,31 +109,25 @@ export default function SearchPatient() {
                 >
                   {filteredResults.map((item: any, index) => {
                     //dobInEpoch convert into Date
-                    const myDate = new Date(item.appUserInfo.dobInEpoch * 1000);
+                    const myDate = new Date(item?.appUserInfo?.dobInEpoch * 1000);
                     const pdate = moment(myDate).utc(true).format("YYYY-MM-DD");
-                    console.log(filteredResults[index]);
-                    console.log(filteredResults.length);
-
                     return (
                       <>
                         <li
                           className="col-span-1 bg-white rounded-lg shadow divide-y divide-gray-200"
-                          key={item.appId}
+                          key={item?.appId}
                         >
                           <a
                             href="#"
                             onClick={(e) =>
-                              setPatientJSONData(
-                                item.appUserInfo,
-                                item.appUserId
-                              )
+                              setPatientJSONData(item?.medexUID, item?.appUserId)
                             }
                           >
                             <div className="w-full text-center  p-3 space-x-3">
                               <div className="text-center mb-2">
                                 <img
                                   className="w-14 h-14 bg-gray-300 rounded-full flex-shrink-0 m-auto"
-                                  src={item.appUserInfo.capturePicture}
+                                  src={item?.appUserInfo?.capturePicture}
                                   onError={(e: any) => {
                                     e.target.onerror = null;
                                     e.target.src = "../images/df.png";
@@ -188,6 +138,7 @@ export default function SearchPatient() {
 
                               <div className="flex-1 truncate">
                                 <h3 className="text-gray-900 text-sm font-medium truncate">
+                                {item?.appUserInfo?.title+"."}
                                   {item?.appUserInfo?.fullName ||
                                     item?.appUserInfo?.firstName +
                                       " " +
@@ -195,19 +146,16 @@ export default function SearchPatient() {
                                 </h3>
 
                                 <span className="flex-shrink-0 inline-block px-2 py-0.5 text-green-800 text-xs font-medium bg-green-100 rounded-full">
-                                  {item.appUserInfo.age +
-                                    " " +
-                                    item.appUserInfo.gender}
+                                  {item?.appUserInfo?.age?.replace(","," ")+
+                                    " / " +
+                                    item?.appUserInfo?.gender}
                                 </span>
                                 <p className="mt-1 text-gray-500 text-sm truncate">
-                                  {pdate}
+                                  {moment(pdate).format("DD-MM-YYYY")}
                                 </p>
                                 <p className="mt-1 text-gray-500 text-sm truncate">
-                                  {item.appUserInfo.city}
-                                </p>
-                                {/* <p className="mt-1 text-gray-500 text-sm truncate">
-                                  0 Visits
-                                </p> */}
+                                  {item?.appUserInfo?.city}
+                                </p>                               
                               </div>
                             </div>
                           </a>

@@ -26,11 +26,11 @@ export default function OpRegistration({ color }: any) {
   const [FName, SetFname] = useState("");
   const [MName, SetMname] = useState("");
   const [LName, SetLname] = useState("");
-  const [Mnumber, SetMnumber] = useState("");
+  const [Mnumber, SetMnumber] = useState<any>(router.query.mobileno);
   const [Altnumber, SetAltnumber] = useState("");
   const [Dob, SetDob] = useState<any>("");
   const [Age, SetAge] = useState<any>("");
-  const [Months, SetMonths] = useState("");
+  const [Months, SetMonths] = useState<any>("");
   const [Gender, SetGender] = useState("");
   // kin states
   const [Kinname, SetKinname] = useState("");
@@ -110,9 +110,33 @@ export default function OpRegistration({ color }: any) {
     setSrc(result.data.data.blobUrl);
     setPicture(false);
   };
+  //**** calculating DOB Based on Age***//
+  const CalculateDOB = async (patientage: any, agetype: any) => {
+    let diffdays = "" as any;
+    let newdob = "" as any;
+    let finaldob = "" as any;
+    SetMonths(agetype);
+    if (agetype === "Years") {
+      diffdays = patientage.Age * 365; //computing in days
+      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
+    }
+    if (agetype === "Months") {
+      diffdays = patientage.Age * 30; //computing in days
+      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
+    }
+    if (agetype === "Day's") {
+      diffdays = patientage.Age; //computing in days
+      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
+    }
+    finaldob = moment(newdob).format("yyyy-MM-DD");
+    SetDob(finaldob);
+  };
+
+  //**** calculating DOB By using Age****//
 
   //****calculating  Age Based on selected Date****//
   const calculateAge = async (dob: any) => {
+    //alert(dob);
     SetDob(dob);
     const today = new Date();
     const newStartDate = new Date(dob);
@@ -190,7 +214,7 @@ export default function OpRegistration({ color }: any) {
     SetArea(e.split("|")[0]);
   };
   //*********** Search Pincode Function End ***************//
-
+  console.log("MNumber : : " + Mnumber);
   //*********** Save Registration Function Starts *************//
   const saveRegistration = async () => {
     let object = {
@@ -202,7 +226,7 @@ export default function OpRegistration({ color }: any) {
         email: Emailid,
         mobileNumber: Mnumber,
         alternativeMobileNumber: Altnumber,
-        age: Age + " " + Months,
+        age: Age + "," + Months,
         zipcode: pincode,
         city: city,
         title: PTitle,
@@ -269,9 +293,11 @@ export default function OpRegistration({ color }: any) {
     //********** upload multiple  Documents End ********//
 
     //********** Calling Patient Registration API *******//
+    //alert("object" + JSON.stringify(object));
     const res = await iamService.addUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
-
+    let appUserId = res.data.user.appUserId;
+    //  console.log("appUserId : "+appUserId);
     //******** now performing the collection of OP Registration Fee *****//
     let billingObject = {
       itemList: [
@@ -314,17 +340,8 @@ export default function OpRegistration({ color }: any) {
 
     //******** calling registration fee collection API *******//
     const billingres = await OPOrdersInfo.OPRegistrationFee(billingObject);
-    const searchResult = await iamService.searchUserByPhoneNumber(Mnumber);
-    const pregdetails = JSON.parse(JSON.stringify(searchResult.data.users));
-    localStorage.setItem(
-      "pdetails",
-      JSON.stringify(pregdetails[pregdetails.length - 1].appUserInfo)
-    );
-    localStorage.setItem(
-      "appuserid",
-      pregdetails[pregdetails.length - 1].appUserId
-    );
-    router.push("/registration/PatientNewvisit");
+    //alert("/registration/PatientNewvisit?appuserid=" + appUserId);
+    router.push("/registration/PatientNewvisit?appuserid=" + appUserId);
   };
   //*********** Save Registartion Function End ************//
   return (
@@ -382,7 +399,7 @@ export default function OpRegistration({ color }: any) {
                           onChange={(e) => SetPTitle(e.target.value)}
                         >
                           <option value="">Select</option>
-                          {regdata.patregMasterData.Titles.map(
+                          {regdata?.patregMasterData?.Titles.map(
                             (item: any, idx: any) => (
                               <option value={item}>{item}</option>
                             )
@@ -481,6 +498,7 @@ export default function OpRegistration({ color }: any) {
                           onKeyPress={(e) => {
                             e.key === "Enter" && e.preventDefault();
                           }}
+                          defaultValue={Dob}
                           onChange={(e) => calculateAge(e.target.value)}
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                             errors.dob ? "is-invalid" : ""
@@ -512,14 +530,18 @@ export default function OpRegistration({ color }: any) {
                               }
                             }}
                             onChange={(e) => SetAge(e.target.value)}
+                            //onChange={(e) => calculatedob(e.target.value)}
                           />
                           <div className="absolute inset-y-0 right-0 flex items-center">
                             <select
                               id="months"
                               name="months"
                               autoComplete="months"
-                              value={Months}
-                              onChange={(e) => SetMonths(e.target.value)}
+                              defaultValue={Months}
+                              //onChange={(e) => SetMonths(e.target.value)}
+                              onChange={(e) =>
+                                CalculateDOB({ Age }, e.target.value)
+                              }
                               className="focus:ring-indigo-500 focus:border-indigo-500 h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             >
                               <option value="Years">Years</option>
@@ -548,7 +570,7 @@ export default function OpRegistration({ color }: any) {
                           }`}
                         >
                           <option value="">Select</option>
-                          {regdata.patregMasterData.Gender.map(
+                          {regdata?.patregMasterData?.Gender.map(
                             (item: any, idx: any) => (
                               <option value={item}>{item}</option>
                             )
@@ -585,7 +607,6 @@ export default function OpRegistration({ color }: any) {
                             errors.mobilenumber ? "is-invalid" : ""
                           }`}
                           defaultValue={router.query.mobileno}
-
                         />
                         <div className="invalid-feedback text-red-500">
                           {errors.mobilenumber?.message}
@@ -874,7 +895,7 @@ export default function OpRegistration({ color }: any) {
                             }}
                             onChange={(e) => SetCity(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          />
+                         disabled />
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -892,7 +913,7 @@ export default function OpRegistration({ color }: any) {
                             }}
                             onChange={(e) => SetState(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          />
+                         disabled />
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -911,7 +932,7 @@ export default function OpRegistration({ color }: any) {
                             }}
                             onChange={(e) => SetCountry(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          />
+                         disabled />
                         </div>
                       </div>
                     }
@@ -931,7 +952,7 @@ export default function OpRegistration({ color }: any) {
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         >
                           <option value="">Select</option>
-                          {regdata.patregMasterData.BloodGroups.map(
+                          {regdata?.patregMasterData?.BloodGroups.map(
                             (item: any, idx: any) => (
                               <option value={item}>{item}</option>
                             )
@@ -953,7 +974,7 @@ export default function OpRegistration({ color }: any) {
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         >
                           <option value="">Select</option>
-                          {regdata.patregMasterData.Maritalstatus.map(
+                          {regdata?.patregMasterData?.Maritalstatus.map(
                             (item: any, idx: any) => (
                               <option value={item}>{item}</option>
                             )
@@ -975,7 +996,7 @@ export default function OpRegistration({ color }: any) {
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         >
                           <option value="">Select</option>
-                          {regdata.patregMasterData.Religion.map(
+                          {regdata?.patregMasterData?.Religion.map(
                             (item: any, idx: any) => (
                               <option value={item}>{item}</option>
                             )
@@ -1019,7 +1040,7 @@ export default function OpRegistration({ color }: any) {
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         >
                           <option value="">Select</option>
-                          {regdata.patregMasterData.MembershipTypes.map(
+                          {regdata?.patregMasterData?.MembershipTypes.map(
                             (item: any, idx: any) => (
                               <option value={item}>{item}</option>
                             )
@@ -1046,7 +1067,7 @@ export default function OpRegistration({ color }: any) {
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         >
                           <option value="">Select</option>
-                          {regdata.patregMasterData.PreferredLanguage.map(
+                          {regdata?.patregMasterData?.PreferredLanguage.map(
                             (item: any, idx: any) => (
                               <option value={item}>{item}</option>
                             )
