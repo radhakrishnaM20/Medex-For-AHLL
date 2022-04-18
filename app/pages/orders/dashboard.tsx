@@ -350,48 +350,27 @@ const Mainbody = () => {
                                             className="text-left w-full flex justify-between font-semibold items-start text-gray-900">
                                             <div className="ml-3 grid grid-cols-5 gap-6 w-full">
                                                 <div className="">
-                                                    <div
-                                                        className="text-lg text-gray-700 pt-2 pb-1">Order
-                                                        Name
-                                                    </div>
-
-                                                    <div
-                                                        className="text-md text-gray-600 font-normal pt-1 pb-4">{item?.orderCategoryInfo?.orderCategoryName}</div>
-
+                                                    <div className="text-lg text-gray-700 pt-2 pb-1">Order Name</div>
+                                                    <div className="text-md text-gray-600 font-normal pt-1 pb-4">{item?.orderCategoryInfo?.orderCategoryName}</div>
                                                 </div>
                                                 <div className="lg:ml-6">
-                                                    <div
-                                                        className="text-lg text-gray-700 pt-2 pb-1">User
-                                                        Name
-                                                    </div>
-                                                    <div
-                                                        className="text-md text-gray-600 font-normal pt-1 pb-4">{item?.patientInfo?.firstName} {item?.patientInfo?.lastname}</div>
+                                                    <div className="text-lg text-gray-700 pt-2 pb-1">User Name</div>
+                                                    <div className="text-md text-gray-600 font-normal pt-1 pb-4">{item?.patientInfo?.firstName} {item?.patientInfo?.lastname}</div>
                                                 </div>
                                                 <div className="pl-10">
-                                                    <div className="text-lg text-gray-700 pt-2 pb-1">Order
-                                                        Date
-                                                    </div>
-                                                    <div
-                                                        className="text-md text-gray-600 font-normal pt-1 pb-2">{moment.unix(item?.metaInfo?.createdAt).format('DD-MM-YYYY')}</div>
+                                                    <div className="text-lg text-gray-700 pt-2 pb-1">Order Date</div>
+                                                    <div className="text-md text-gray-600 font-normal pt-1 pb-2">{moment.unix(item?.metaInfo?.createdAt).format('DD-MM-YYYY')}</div>
                                                 </div>
                                                 <div className="lg:ml-20">
-                                                    <div
-                                                        className="text-lg text-gray-700 pt-2 pb-1"> Order Status
-                                                    </div>
-
-                                                    <div
-                                                        className="text-md text-gray-600 font-normal pt-1 pb-4 capitalize">{item?.status === Status.IN_PROGRESS ? "In Progress" : item?.status}</div>
-
+                                                    <div className="text-lg text-gray-700 pt-2 pb-1"> Order Status</div>
+                                                    <div className="text-md text-gray-600 font-normal pt-1 pb-4 capitalize">{item?.status === Status.IN_PROGRESS ? "In Progress" : item?.status}</div>
                                                 </div>
                                                 <div className="pt-4 lg:ml-24">
                                                     {/* <ChevronDownIcon
                                                         className={classNames(open ? '-rotate-180' : 'rotate-0', 'h-6 w-6 transform')}
                                                         aria-hidden="true"
                                                     /> */}
-                                                    <button onClick={() => ViewOrder(item)}
-                                                        className="cursor:alias -ml-10 bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded">View
-                                                        Order
-                                                    </button>
+                                                    <button onClick={() => ViewOrder(item)} className="cursor:alias -ml-10 bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded">View Order</button>
                                                 </div>
                                             </div>
                                         </Disclosure.Button>
@@ -407,23 +386,19 @@ const Mainbody = () => {
                                             </div>
                                             <div className="lg:ml-10">
                                                 <div className="text-gray-700 text-lg font-medium">Item Details</div>
-                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Item Name: </span>{item?.itemDetails?.itemDetailsName}</div>
-                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Item Specification: </span>{item?.itemDetails?.itemDetailsSpecification}</div>
+                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Item Name: </span>{item?.itemInfo?.itemName}</div>
+                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Item Price: </span>{item?.itemInfo?.itemPrice}</div>
+                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Item Quantity: </span>{item?.itemInfo?.itemQuantity}</div>
+                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Service Group: </span>{item?.itemInfo?.serviceGroup?.serviceGroupName}</div>
+                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Service SubGroup: </span>{item?.itemInfo?.serviceSubGroup?.serviceSubGroupName}</div>
                                             </div>
                                             <div className="lg:ml-10">
                                                 <div className="text-gray-700 text-lg font-medium">Address</div>
                                                 <div className="text-gray-500 pt-1"><span className="text-gray-700">Location: </span>{item?.location?.locationName}</div>
-
                                             </div>
                                             <div className="lg:ml-10 lg:mt-3">
-                                                <button onClick={() => TrackOrder(item)}
-                                                    className="cursor:alias mb-4 bg-blue-600 hover:bg-blue-700 text-white font-normal font-sarif py-2 px-2 w-40 border-transparent rounded">Track
-                                                    Order
-                                                </button>
-                                                <button onClick={() => openDailog(item)}
-                                                    className="bg-blue-600 mt-2 hover:bg-blue-700 text-white font-normal py-2 px-2 border border-transparent w-40 rounded">Update
-                                                    Order
-                                                </button>
+                                                <button onClick={() => TrackOrder(item)} className="cursor:alias mb-4 bg-blue-600 hover:bg-blue-700 text-white font-normal font-sarif py-2 px-2 w-40 border-transparent rounded">Track Order</button>
+                                                <button onClick={() => openDailog(item)} className="bg-blue-600 mt-2 hover:bg-blue-700 text-white font-normal py-2 px-2 border border-transparent w-40 rounded">Update Order</button>
                                             </div>
                                         </div>
                                     </Disclosure.Panel>

@@ -32,8 +32,6 @@ const Track = () => {
                 refund: []
             };
             data?.forEach((logObj: any) => {
-                logObj.subStatus = 'reached hyderabad';
-                logObj.updatedBy = 'some user';
                 if (logObj?.status === Status.CREATED) {
                     statusesObj.created.push(logObj)
                 }
@@ -68,9 +66,9 @@ const Track = () => {
             </div>
             <div className="grid grid-cols-2 gap-4 lg:ml-36 lg:mt-10">
                 {orderData?.medexOrderId ? <div className="text-md text-gray-600"><span className="text-md font-semibold">Order Id: </span>{orderData?.medexOrderId}</div> : null}
-                {orderData?.patientInfo ? <div className="text-md text-gray-600"><span className="text-md ml-4 font-semibold">Patient Name: </span>{orderData?.patientInfo?.title} {orderData?.patientInfo?.firstName} {orderData?.patientInfo?.lastname}</div> : null}
+                {orderData?.patientInfo ? <div className="text-md text-gray-600"><span className="text-md font-semibold">Patient Name: </span>{orderData?.patientInfo?.title} {orderData?.patientInfo?.firstName} {orderData?.patientInfo?.lastname}</div> : null}
                 {orderData?.orderCategoryInfo ? <div className="text-md text-gray-600"><span className="text-md font-semibold">Order Name: </span>{orderData?.orderCategoryInfo?.orderCategoryName}</div> : null}
-                {orderData?.location ? <div className="text-md text-gray-600"><span className="text-md ml-4 font-semibold">Location: </span>{orderData?.location?.locationName}</div> : null}
+                {orderData?.location ? <div className="text-md text-gray-600"><span className="text-md font-semibold">Location: </span>{orderData?.location?.locationName}</div> : null}
             </div>
             <div className="flow-root mt-12 lg:ml-40">
                 <ul role="list" className="-mb-8">
@@ -106,12 +104,12 @@ const Track = () => {
                                         <span className="absolute  top-4 left-4 -ml-px w-0.5 h-full z-0 bg-indigo-500" aria-hidden="true" />
                                         <div className="absolute flex space-x-3 items-center justify-center">
 
-                                            {/* {eventIdx === statusesArray?.created?.length - 1 && statusesArray?.confirmed?.length === 0 ? <span className=' ml-2.5 mt-2 h-3 w-3 z-10  bg-indigo-500 rounded-full'></span> : null} */}
+                                            {eventIdx === statusesArray?.created?.length - 1 && statusesArray?.confirmed?.length === 0 ? <span className=' ml-2.5 mt-2 h-3 w-3 z-10  bg-indigo-500 rounded-full'></span> : null}
 
                                             <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
-                                                {/* <p className={eventIdx === statusesArray?.created?.length - 1 && statusesArray?.confirmed?.length == 0 ? "text-sm text-gray-500 capitalize" : "text-sm ml-10 text-gray-500 capitalize"}>
-                                                {event?.subStatus}
-                                            </p> */}
+                                                <p className={eventIdx === statusesArray?.created?.length - 1 && statusesArray?.confirmed?.length == 0 ? "text-sm text-gray-500 capitalize" : "text-sm ml-10 text-gray-500 capitalize"}>
+                                                {event?.subStatus + ', ' + moment.unix(event?.updatedAt).format('lll')}
+                                            </p>
                                             </div>
                                         </div>
                                     </div>
