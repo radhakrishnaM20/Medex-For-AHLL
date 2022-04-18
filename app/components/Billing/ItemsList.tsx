@@ -45,6 +45,7 @@ console.log(rateCardId,"rate Card id in Item list Component")
       alert("you can not delete all items...!");
     }
   };
+  
 
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
     console.log(
@@ -107,26 +108,19 @@ console.log(rateCardId,"rate Card id in Item list Component")
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      SERVICE TYPE
+                      Service Group Name
                     </th>
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      ITEM DETAILS
+                      Service Sub Group Name
                     </th>
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      ITEM CODE
-                    </th>
-
-                    <th
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      LOCATION
+                      ITEM Details
                     </th>
                     <th
                       scope="col"
@@ -182,16 +176,13 @@ console.log(rateCardId,"rate Card id in Item list Component")
                             {idx + 1}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.serviceType?.serviceTypeName}
+                            {contest?.serviceGroup?.serviceGroupName}
+                          </td>
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.serviceSubGroup?.serviceSubGroupName}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.itemDetails?.itemDetailsName}
-                          </td>
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.itemId}
-                          </td>
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.location?.locationName}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.price}

@@ -17,7 +17,10 @@ const Filter = ({
   const [packageBooking, setPackageBooking] = useState(false);
   const [dataFetch, setDatFetch] = useState([]);
   const [dropDownData, setDropDownData] = useState();
+
 console.log(rateCardId, `ratecardid .........`)
+console.log(tableItemData, `tableItemData .........`)
+
   const OnServiceType = async (e: any) => {
     let val: any = e.target.value;
     setDropDownData(val);
@@ -37,7 +40,7 @@ console.log(rateCardId, `ratecardid .........`)
       setFilterData([]);
     }
   };
-console.log(data,"Data")
+console.log(filterData,"filterData")
   async function serviceTypes() {
     const serviceTypeData = await conetnt.getServiceType();
     setDatFetch(serviceTypeData.data.serviceTypes);
@@ -57,7 +60,7 @@ console.log(data,"Data")
     searchItems(e);
   }
   console.log(dataFetch, "Datafetch");
-  const addFilteredItems = async (items: any) => {
+  const addFilteredItems = async ( items:any) => {
     let compareId: any;
     let indx = 0;
     let itemStatus: boolean = false;
@@ -65,11 +68,11 @@ console.log(data,"Data")
       ? tableItemData.map((res: any, idx: any) => {
           compareId = res?.itemDetails?.itemDetailsId;
           console.log(
-            `comparedId:${compareId} and itemsId:${items?.itemDetails?.itemDetailsId}`
+            `comparedId:${compareId} and itemsId:${items?.item?.itemId}`
           );
           if (
             res?.itemDetails?.itemDetailsId ===
-            items?.itemDetails?.itemDetailsId
+            items?.item?.itemId
           ) {
             itemStatus = true;
             const delconfirm = confirm("Are you sure want to Add Another ...!");
@@ -83,29 +86,28 @@ console.log(data,"Data")
 
     if (!itemStatus) {
       let newItem = {
-        itemId: items?.itemId,
-        serviceType: {
-          serviceTypeId: items?.serviceType?.serviceTypeId,
-          serviceTypeName: items?.serviceType?.serviceTypeName,
+        itemId: items?.item?.itemId,
+        serviceGroup: {
+          serviceGroupId: items?.item?.serviceGroup?.serviceGroupId,
+          serviceGroupName: items?.item?.serviceGroup?.serviceGroupName,
         },
         itemDetails: {
-          itemDetailsId: items?.itemDetails?.itemDetailsId,
-          itemDetailsName: items?.itemDetails?.itemDetailsName,
-          itemDetailsSpecification:
-            items?.itemDetails?.itemDetailsSpecification,
+          itemDetailsId: items?.item?.itemId,
+          itemDetailsName: items?.item?.itemName,
+          
         },
-        location: {
-          locationId: items?.location?.locationId,
-          locationName: items?.location?.locationName,
+        serviceSubGroup: {
+          serviceSubGroupId: items?.item?.serviceSubGroup?.serviceSubGroupId,
+          serviceSubGroupName: items?.item?.serviceSubGroup?.serviceSubGroupName
         },
-        price: items?.price,
+        price: items?.item?.itemPrice,
         quantity: 1,
         isPaymentRequired: "true",
         isRemoved: "false",
         others: "",
       };
 
-      console.log(`new item:${newItem}`);
+      console.log(`new item`, newItem);
 
       tableItemData.push(newItem);
     }
@@ -119,7 +121,7 @@ console.log(data,"Data")
     setTableItemData(tableItemData);
     return tableItemData;
   };
-  console.log(tableItemData, "table ite mdata");
+  console.log(tableItemData, "table item data");
 
   return (
     <div>
