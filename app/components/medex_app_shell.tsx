@@ -44,7 +44,12 @@ const navigation = [
       { name: "Cancelled Bills", href: "../../billing/cancelledBill" },
     ],
   },
-  { name: "Orders", href: "/orders", icon: ClockIcon, current: false },
+  { name: "Orders", href: "/orders", icon: ClockIcon, current: false, children: [
+      { name: "Dashboard", href: "/orders/dashboard" },
+      { name: "New Order", href: "/orders/create-order" },
+      { name: "Subscription", href: "/orders/subscription" },
+    ]
+  },
   {
     name: "Item Master",
     href: "/",

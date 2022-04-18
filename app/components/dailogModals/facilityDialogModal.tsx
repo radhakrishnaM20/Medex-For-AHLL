@@ -3,8 +3,13 @@ import { Listbox, Transition, Dialog } from '@headlessui/react'
 import { CheckIcon, SelectorIcon } from '@heroicons/react/solid'
 import withAuthHoc from '../hoc/authHoc';
 import { toast } from 'react-toastify';
+import NProgress from "nprogress";
 import { useAppSelector } from '../../redux/hooks';
 
+class ModalTypes {
+  static FACILITY = "facility";
+  static ROLE = "role";
+}
 
 function FacilityDialogModalComponent({ 
   showModal, setShowModal, modalTitle, dropdownOptionsList, defaultSelectedOption, localLogin, type
@@ -23,40 +28,40 @@ function FacilityDialogModalComponent({
 
   const isChanged = () => {
     switch(type){
-      case 'facility': return defaultSelectedOption?.facilityId !== selected?.facilityId;
-      case 'role': return defaultSelectedOption !== selected;
+      case ModalTypes.FACILITY: return defaultSelectedOption?.facilityId !== selected?.facilityId;
+      case ModalTypes.ROLE: return defaultSelectedOption !== selected;
       default: return false;
     }
   }
 
   const compareOptionWithSelectedOption = (option: any) => {
     switch(type){
-      case 'facility': return option.facilityName === selected?.facilityName;
-      case 'role': return option === selected;
+      case ModalTypes.FACILITY: return option.facilityName === selected?.facilityName;
+      case ModalTypes.ROLE: return option === selected;
       default: return false;
     }
   }
 
   const getOptionText = (option: any) => {
     switch(type){
-      case 'facility': return option.facilityName;
-      case 'role': return option;
+      case ModalTypes.FACILITY: return option.facilityName;
+      case ModalTypes.ROLE: return option;
       default: return '';
     }
   }
 
   const getSelectedOptionText = () => {
     switch(type){
-      case 'facility': return selected?.facilityName;
-      case 'role': return selected;
+      case ModalTypes.FACILITY: return selected?.facilityName;
+      case ModalTypes.ROLE: return selected;
       default: return '';
     }
   }
 
   const getDefaultSelectedOptionText = () => {
     switch(type){
-      case 'facility': return defaultSelectedOption?.facilityName;
-      case 'role': return defaultSelectedOption;
+      case ModalTypes.FACILITY: return defaultSelectedOption?.facilityName;
+      case ModalTypes.ROLE: return defaultSelectedOption;
       default: return '';
     }
   }
@@ -68,19 +73,22 @@ function FacilityDialogModalComponent({
     // console.log('getting new exchange token')
     // Update exchange token with selected facility/role
     try{
+      NProgress.start();
       switch(type){
-        case 'facility': await localLogin({
+        case ModalTypes.FACILITY: await localLogin({
           facilityId: selected?.facilityId, 
           role: loggedInUser?.decodedTokenInfo?.role
         });break;
-        case 'role': await localLogin({
+        case ModalTypes.ROLE: await localLogin({
           role: selected,
           facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId
         });break;;
       }
+      NProgress.done();
       toast.success(`${type} updated successfully`);
       setShowModal(false);
     }catch(err){
+      NProgress.done();
       const message = `Error updating ${type}`;
       console.log(message,err);
       toast.error(message);
