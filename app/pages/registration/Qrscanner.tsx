@@ -1,7 +1,8 @@
 import { NextPage } from "next";
 import useQrCode from "react-qrcode-hook";
 const Qrscanner: NextPage = () => {
-    const qrCode = useQrCode("http://localhost:3000/registration/Quickregistration");
+    //const qrCode = useQrCode("http://localhost:3000/registration/Quickregistration");
+    const qrCode = useQrCode("http://google.com");
     return (
           <>
 
