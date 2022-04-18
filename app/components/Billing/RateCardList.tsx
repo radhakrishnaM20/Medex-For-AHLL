@@ -7,7 +7,7 @@ import Router from "next/router";
 
 function RateCardList() {
   const [cardApiData, setCardApiData] = useState([]);
-  const [slNo, setSlNo] = useState(0);
+  let [slNo, setSlNo] = useState(1);
   const getRateCardData = async () => {
     const apiData = await itemMaster.getRateCard();
     console.log(apiData?.data?.rateCard, "apidata in ratecad");
@@ -26,7 +26,7 @@ function RateCardList() {
   );
   return (
     <div>
-      <div className="flex flex-col min-w-full mt-4">
+      {/* <div className="flex flex-col min-w-full mt-4">
         <div className="-my-2  sm:-mx-6 lg:-mx-8">
           <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow  border-b border-gray-200 sm:rounded-lg">
@@ -79,7 +79,7 @@ function RateCardList() {
                     ? cardApiData.map((contest: any, idx: any) => (
                         <tr key={idx}>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {idx + 1}
+                            {slNo++}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.rateCardName}
@@ -133,6 +133,51 @@ function RateCardList() {
             </div>
           </div>
         </div>
+      </div> */}
+      <div className="grid grid-cols-4 gap-4 p-3">
+        {cardApiData
+          ? cardApiData.map((contest: any, idx: any) => (
+              <div className="flex">
+                <div className="block p-6 rounded-lg  hover:shadow-lg bg-white w-96">
+                  <h5 className="text-gray-900 text-xl leading-tight font-medium mb-2">
+                    {contest?.rateCardName}
+                  </h5>
+                  {/* <p className="text-gray-700 text-base">
+                    From Date: {contest?.effectiveFrom}
+                  </p>
+                  <p className="text-gray-700 text-base">
+                    To Date: {contest?.effectiveTo}
+                  </p> */}
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      className="text-blue-500 mr-3"
+                      onClick={() => {
+                        Router.push({
+                          pathname: "/billing/rateCard",
+                          query: { rateCardId: contest?.rateCardId },
+                        });
+                      }}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      className="text-blue-500"
+                      onClick={() => {
+                        Router.push({
+                          pathname: "/billing/rateCard",
+                          query: { rateCardId: contest?.rateCardId, view: true },
+                        });
+                      }}
+                    >
+                      View
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))
+          : null}
       </div>
     </div>
   );

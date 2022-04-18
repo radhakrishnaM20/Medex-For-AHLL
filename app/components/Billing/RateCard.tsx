@@ -1,133 +1,178 @@
-import React, { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import React, { useEffect, useCallback } from "react";
+import { useForm, Controller } from "react-hook-form";
 import { useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import conetnt from "../../services/content.service";
 import { useRouter } from "next/router";
-import Router from 'next/router';
+import Router from "next/router";
+import Item from "antd/lib/list/Item";
 
 function RateCard() {
-  const [cardData, setCardData] = useState();
+  const {
+    handleSubmit,
+    setValue,
+    control,
+    reset,
+    formState: { errors },
+  } = useForm();
+  const [cardData, setCardData] = useState(null);
+  const [facility, setFacility] = useState([]);
+  const [skuValue, setSkuValu] = useState([]);
+  const [price, setPrice] = useState();
+  const [ifChecked, setIfChecked] = useState();
+  const [dataFromCheck, setDataFromCheck] = useState([]);
+  const [masterChecked, setMasterChecked] = useState(false);
+  let [selectedList, setSelectedList] = useState([]);
+  const [qty, setQty] = useState(1);
+  const [isViewMode, setIsViewMode] = useState(false);
   const router = useRouter();
-  const rateCardId = router.query?.rateCardId;
-  console.log(rateCardId, "ratecardId");
-  const loggedInUser: any = useAppSelector(
-    (state: any) => state.loggedInUserInfo
-  );
-  console.log(
-    loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    "facility id"
-  );
 
-  //   const getRateCardById = async () => {
-  //     const cardData = await itemMaster.getRateCardById(
-  //       "3fece4a9-944e-4585-a568-03dac7697567"
-  //     );
-  //     console.log(cardData, "cardDAta in rate card");
-  //   };
-  let rateCardIdSchema = {
+  let rateCardId = router.query?.rateCardId;
+  const rateCardIdSchema = {
     rateCardId: rateCardId,
   };
 
-  const getCardDataById = async () => {
-    const cardData = await conetnt.getRateCardById(rateCardIdSchema);
-    setCardData(cardData?.data?.rateCard);
-    console.log(cardData?.data?.rateCard, "service DAta");
-  };
+  const current = new Date();
+  let currentDate1 = ("0" + current.getDate()).slice(-2);
+  let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
+  const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
 
-  //   const getItemServiceById = async () => {
-  //     const getServiceData=await conetnt.getItemServiceById()
-  //   };
-  useEffect(() => {
-    // getRateCardById();
-    getCardDataById();
-  }, []);
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm();
-  const onSubmit = async (e: any) => {
-    // e.preventDefault();
-
-    console.log(`ItemSchema`, rateCardSchema);
-    try {
-      await conetnt.createRateCard(rateCardSchema).then((res) => {
-        if (res.data.status === "Success" && res.data.message === "ok") {
-          setTimeout(() => {
-            Router.push("../billing/ratecardlist");
-          }, 1000);
-        }
+  const getSkuData = async () => {
+    if (rateCardId) {
+      const getSku = await conetnt.getRateCardByFilter(rateCardIdSchema);
+      setSkuValu(getSku?.data?.rateCard);
+      console.log(getSku, "sku value");
+      reset({
+        rateCardName: rateCardId
+          ? getSku?.data?.rateCard?.[0]?.rateCardName
+          : currentDate,
+        fromDate: getSku?.data?.rateCard?.[0]?.effectiveFrom,
+        toDate: getSku?.data?.rateCard?.[0]?.effectiveTo,
       });
-    } catch (err) {
-      console.log(err);
+      console.log(getSku, "card data from query");
+    } else {
+      const getSku = await conetnt.getSkuByFilter();
+      setSkuValu(getSku?.data?.sku);
+      console.log(getSku, "gettin sku");
     }
   };
-  console.log(cardData?.rateCardName, "card Dataaaaa");
+  console.log(skuValue, "sku Value");
+  // const getCardDataById = useCallback(async () => {
+  //   if (rateCardId) {
+  //     const cardData = await conetnt.getRateCardByFilter(rateCardIdSchema);
+  //     reset({
+  //       rateCardName: cardData?.data?.rateCard?.rateCardName,
+  //       fromDate: cardData?.data?.rateCard?.effectiveFrom,
+  //       toDate: cardData?.data?.rateCard?.effectiveTo,
+  //     });
 
-  const [cardName, setCardName] = useState("");
-  const [facilities, setFacilities] = useState("");
-  const [facilityId, setFacilityId] = useState();
-  const [dateFrom, setDateFrom] = useState();
-  const [dateTo, setDateTo] = useState();
-  const [price, setPrice] = useState();
-  const [qty, setQty] = useState();
+  //     setCardData(cardData?.data?.rateCard);
+  //   }
+  // }, [setCardData, router.query?.rateCardId]);
 
-  const rateCardObj = [
-    {
-      id: 1,
-      serviceTypeGroup: "Service Test Group",
-      serviceTypeSubGroup: "Service Sub Test",
-      fecility: "Test Fecility",
-      itemDetails: "test Item Details",
-      itemSecification: "Item Test Spec",
-      price: 300,
-      quantity: 1,
-    },
-  ];
+  useEffect(() => {
+    // getRateCardById();
+    getSkuData();
+    // getCardDataById();
+  }, []);
+  useEffect(() => {
+    if (router.query?.view) {
+      setIsViewMode(router.query?.view);
+    }
+  }, [router.query?.view]);
+  console.log(cardData, "card data from query");
 
-  const getFacilities = (e: any) => {
-    let facilityName = e.target.options[e.target.options.selectedIndex].text;
-    let facilityId = e.target.value;
-    setFacilities(facilityName);
-    setFacilityId(facilityId);
+  const passingPrice = (e: any, idx: any) => {
+    selectedList.forEach((list: any) => {
+      console.log(list.skuId, skuValue[idx].skuId, "sku id in list");
+      if (list.skuId == skuValue[idx].skuId) {
+        list.UnitCharge = e.target.value;
+        console.log(list, "idx of passingprice");
+      }
+    });
+    console.log(selectedList, "updated data");
+    console.log("calling a func");
   };
 
+  const onSubmit = async (e: any) => {
+    const passValues = selectedList.map((list: any) => {
+      return {
+        rateCardName: e.rateCardName,
+        rateCardId: rateCardId ? skuValue[0]?.rateCardId : "",
+        item: {
+          itemId: list?._id,
+          itemName: list?.TestName,
+          itemPrice: list?.UnitCharge,
+          itemQuantity: list?.itemQuantity,
+          serviceGroup: {
+            serviceGroupId: "",
+            serviceGroupName: list?.ServiceGroupName,
+          },
+          serviceSubGroup: {
+            serviceSubGroupId: "",
+            serviceSubGroupName: list?.ServiceSubGroupName,
+          },
+        },
+        effectiveFrom: e.fromDate,
+        effectiveTo: e.toDate,
+        active: true,
+      };
+    });
+    //
+    console.log(e, "e data in post");
+
+    // try {
+    //   await conetnt
+    //     .createRateCard({ ratecards: passValues, rateCardId: null })
+    //     .then((res) => {
+    //       if (res.data.status === "Success" && res.data.message === "ok") {
+    //         setTimeout(() => {
+    //           Router.push("../billing/ratecardlist");
+    //         }, 1000);
+    //       }
+    //     });
+    // } catch (err) {
+    //   console.log(err);
+    // }
+  };
+  console.log(cardData);
+
+  const onMasterChecked = (e: any) => {
+    let tempList = skuValue;
+    tempList.map((item) => (item.checked = e.target.checked));
+    setMasterChecked(e.target.checked);
+    setSkuValu(tempList);
+    const tempSelectedList = skuValue.filter((e) => e.checked);
+    setSelectedList(tempSelectedList);
+  };
+  const onItemChecked = (e: any, item: any) => {
+    let tempList = skuValue;
+    tempList.map((user) => {
+      if (user._id === item._id) {
+        user.checked = e.target.checked;
+      }
+      return user;
+    });
+    const totalItems = skuValue.length;
+    const totalCheckedItems = tempList.filter((e) => e.checked).length;
+    setMasterChecked(totalItems === totalCheckedItems);
+    setSkuValu(tempList);
+    setSelectedList(skuValue.filter((e) => e.checked));
+    console.log(item, "data of item from itemChecked");
+  };
   const setQuantity = (e: any, idx: any) => {
     setQty(e.target.value);
     if (e.target.value == 0) {
+      setQty(rateCardObj[idx]?.quantity);
       alert("value cannot be zero");
       e.target.value = rateCardObj[idx]?.quantity;
     }
     return;
   };
+  console.log(selectedList, "selectedList ");
 
   console.log(qty, "qty");
-
-  const rateCardSchema = {
-    rateCardName: cardName,
-    itemList: [
-      {
-        itemId: "1541f48d-bbea-4167-a17d-56130d211be5",
-        itemPrice: price,
-        itemQuantity: qty,
-        itemDetails: {
-          itemDetailsId: "4036e469-1385-46f5-ac3b-d77aabd9abea",
-          itemDetailsName: "x-ray",
-        },
-      },
-    ],
-    effectiveFrom: dateFrom,
-    effectiveTo: dateTo,
-    active: true,
-    createdBy: "45032424-9b5b-475f-97ec-41439c23e804",
-    facility: {
-      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      facilityName: facilities,
-    },
-  };
-
-  //   const postRateCardData = () => itemMaster.createRateCard(rateCardSchema);
+  console.log(skuValue, "sku value");
 
   return (
     <div>
@@ -141,17 +186,20 @@ function RateCard() {
                 </label>
               </div>
               <div className="md:w-2/3">
-                <input
-                  className=" appearance-none border-2 border-gray-200 rounded w-100 py-2 px-4 text-gray-700 leading-tight focus:outline-none focus:bg-white focus:border-purple-500"
-                  id="inline-full-name"
-                  type="text"
-                  defaultValue={cardData?.rateCardName}
-                  {...register("rateCardName", {
-                    required: true,
-                    maxLength: 30,
-                  })}
-                  onChange={(e) => setCardName(e.target.value)}
+                <Controller
+                  render={({ field }) => (
+                    <input
+                      {...field}
+                      className=" appearance-none border-2 border-gray-200 rounded w-100 py-2 px-4 text-gray-700 leading-tight focus:outline-none focus:bg-white focus:border-purple-500"
+                      value={field.value}
+                      disabled={isViewMode}
+                    />
+                  )}
+                  name="rateCardName"
+                  control={control}
+                  rules={{ required: true }}
                 />
+
                 {errors.rateCardName &&
                   errors.rateCardName.type === "required" && (
                     <p role="alert" className="text-red-500">
@@ -163,27 +211,26 @@ function RateCard() {
             <div className="col-span-3 flex items-center">
               <div className="md:w-1/3">
                 <label className="block text-gray-500 font-bold md:text-right mb-1 md:mb-0 pr-4">
-                  Facilites
+                  Effective Date From
                 </label>
               </div>
-              <div className="relative md:w-2/3 ">
-                <select
-                  className="block  py-2 px-4 cursor-pointer appearance-none w-100  border border-gray-200 text-gray-700  pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                  id="grid-state"
-                  {...register("facilities", {
-                    required: true,
-                  })}
-                  onChange={(e) => {
-                    getFacilities(e);
-                  }}
-                >
-                  {" "}
-                  <option hidden>{cardData?.facility?.facilityName}</option>
-                  <option value={1}>New Mexico</option>
-                  <option value={2}>Missouri</option>
-                  <option value={3}>Texas</option>
-                </select>
-                {errors.facilities && errors.facilities.type === "required" && (
+              <div className="md:w-2/3">
+                <Controller
+                  render={({ field }) => (
+                    <input
+                      {...field}
+                      defaultValue={currentDate}
+                      type="date"
+                      className=" focus:ring-indigo-500  focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                      disabled={isViewMode}
+                    />
+                  )}
+                  name="fromDate"
+                  control={control}
+                  rules={{ required: true }}
+                />
+
+                {errors.fromDate && errors.fromDate.type === "required" && (
                   <p role="alert" className="text-red-500">
                     This is required
                   </p>
@@ -192,45 +239,29 @@ function RateCard() {
             </div>
           </div>
           <div className="grid grid-cols-6 gap-4">
-            <div className="col-span-3 flex items-center">
-              <div className="md:w-1/3">
-                <label className="block text-gray-500 font-bold md:text-right mb-1 md:mb-0 pr-4">
-                  Effective Date From
-                </label>
-              </div>
-              <div className="md:w-2/3">
-                <input
-                  {...register("fromDate", {
-                    required: true,
-                  })}
-                  defaultValue={cardData?.effectiveFrom}
-                  onChange={(e: any) => setDateFrom(e.target.value)}
-                  type="date"
-                  className=" focus:ring-indigo-500  focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                />
-                {errors.fromDate && errors.fromDate.type === "required" && (
-                  <p role="alert" className="text-red-500">
-                    This is required
-                  </p>
-                )}
-              </div>
-            </div>
+            <div className="col-span-3 flex items-center"></div>
             <div className="col-span-3 flex items-center">
               <div className="md:w-1/3">
                 <label className="block text-gray-500 font-bold md:text-right mb-1 md:mb-0 pr-4">
                   Effective Date To
                 </label>
               </div>
-              <div className="md:w-2/3">
-                <input
-                  {...register("toDate", {
-                    required: true,
-                  })}
-                  defaultValue={cardData?.effectiveTo}
-                  onChange={(e: any) => setDateTo(e.target.value)}
-                  type="date"
-                  className=" focus:ring-indigo-500 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              <div className="relative md:w-2/3 ">
+                <Controller
+                  render={({ field }) => (
+                    <input
+                      {...field}
+                      defaultValue={currentDate}
+                      type="date"
+                      className=" focus:ring-indigo-500 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                      disabled={isViewMode}
+                    />
+                  )}
+                  name="toDate"
+                  control={control}
+                  rules={{ required: true }}
                 />
+
                 {errors.toDate && errors.toDate.type === "required" && (
                   <p role="alert" className="text-red-500">
                     This is required
@@ -260,10 +291,24 @@ function RateCard() {
           </div>
         </div>
 
-        <div className="shadow m-auto overflow-hidden border-b border-gray-200 sm:rounded-lg w-full">
-          <table className="w-full divide-y divide-gray-200">
+        <div className="shadow m-auto  border-b  h-1/3 overflow-scroll border-gray-200 sm:rounded-lg w-full">
+          <table className="w-full divide-y  divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
+                <th
+                  scope="col"
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider flex"
+                >
+                  <input
+                    type="checkbox"
+                    onChange={(e) => onMasterChecked(e)}
+                    checked={masterChecked}
+                    disabled={isViewMode}
+                    className="form-check-input  appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer"
+                  />
+                  <span>Select All</span>
+                </th>
+
                 <th
                   scope="col"
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -280,8 +325,9 @@ function RateCard() {
                   scope="col"
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                 >
-                  Item Code
+                  Test Name
                 </th>
+
                 <th
                   scope="col"
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -297,33 +343,58 @@ function RateCard() {
               </tr>
             </thead>
             <tbody className="bg-white divide-y  divide-gray-200">
-              {rateCardObj.map((context: any, idx: any) => {
+              {skuValue.map((context: any, idx: any) => {
                 return (
                   <tr key={context.id}>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {" "}
-                      {context.serviceTypeGroup}
+                      <input
+                        className="form-check-input  appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer"
+                        type="checkbox"
+                        checked={context.checked}
+                        name="checked"
+                        onChange={(e) => {
+                          Boolean(context.checked);
+                          onItemChecked(e, context);
+                        }}
+                        disabled={isViewMode}
+                      />
                     </td>
+
                     {/* <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"> {context.serviceTypeSubGroup}</td> */}
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {" "}
-                      {context.fecility}
+                      {context?.ServiceGroupName
+                        ? context?.ServiceGroupName
+                        : context?.item?.serviceGroup?.serviceGroupName}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {" "}
-                      {context.itemDetails}
+                      {context?.ServiceSubGroupName
+                        ? context?.ServiceSubGroupName
+                        : context?.item?.serviceSubGroup?.serviceSubGroupName}
                     </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {" "}
+                      {context?.TestName
+                        ? context?.TestName
+                        : context?.item?.itemName}
+                    </td>
+
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       <input
                         type="text"
+                        defaultValue={context?.item?.itemPrice}
                         className="w-20 py-1 px-2 rounded-lg "
-                        onChange={(e: any) => setPrice(e.target.value)}
+                        onChange={(e: any) => passingPrice(e, idx)}
                       />
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       <input
                         type="number"
-                        defaultValue={context?.quantity}
+                        defaultValue={
+                          cardData ? cardData?.itemList?.[0]?.itemQuantity : 1
+                        }
                         className="w-20 py-1 px-2 rounded-lg"
                         onChange={(e: any) => setQuantity(e, idx)}
                       />
@@ -340,6 +411,7 @@ function RateCard() {
               <button
                 type="submit"
                 className=" flex m-4  py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                disabled={isViewMode}
               >
                 Submit
               </button>

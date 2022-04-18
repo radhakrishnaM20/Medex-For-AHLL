@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import itemService from "../../services/content.service";
 import router from "next/router";
+import Router from "next/router";
+
 import {useRouter} from "next/router";
 import conetnt from "../../services/content.service";
 import Router from 'next/router';
@@ -30,19 +32,19 @@ export default function ItemService( ) {
     
   }
 
-  const getItemData =  async () => {
-   const ItemData =  await conetnt.getItemServiceById(filterSchema);
-  //  console.log(ItemData, `data from byId`)
-    SetServiceDataById(ItemData?.data?.serviceItem)
+//   const getItemData =  async () => {
+//    const ItemData =  await conetnt.getItemServiceById(filterSchema);
+//   //  console.log(ItemData, `data from byId`)
+//     SetServiceDataById(ItemData?.data?.serviceItem)
 
-  }
+//   }
 
 
-  useEffect(() => {
-    getItemData()
+//   useEffect(() => {
+//     getItemData()
 
-  }, [])
-console.log(serviceDataById, `serviceDataby id`)
+//   }, [])
+// console.log(serviceDataById, `serviceDataby id`)
   
 
   const { register, handleSubmit, formState } = useForm();
@@ -81,21 +83,21 @@ console.log(serviceData, `service`)
     // e.preventDefault();
     const objConirm = confirm("Are you sure want to continue ........");
 
-    // console.log(`ItemSchema`, itemSchema);
-    if (objConirm) {
-      try {
-        await conetnt.createItemService(Schema).then((res) => {
-          if (res.data.status === "Success" && res.data.message === "ok") {
-            setItemStatus(true);
-            setTimeout(() => {
-              Router.push("../itemServiceList");
-            }, 1000); 
-          }
-        });
-      } catch (err) {
-        console.log(err);
-      }
-    }
+    console.log(`ItemSchema`, Schema);
+    // if (objConirm) {
+    //   try {
+    //     await conetnt.createItemService(Schema).then((res) => {
+    //       if (res.data.status === "Success" && res.data.message === "ok") {
+    //         setItemStatus(true);
+    //         setTimeout(() => {
+    //           Router.push("../itemServiceList");
+    //         }, 1000); 
+    //       }
+    //     });
+    //   } catch (err) {
+    //     console.log(err);
+    //   }
+    // }
   };
 
   const OnServiceGroup = async (e: any) => {
@@ -151,7 +153,8 @@ console.log(serviceData, `service`)
                 ></label>
                 ServiceType Group
                 <select
-                  // defaultValue={serviceGroupId}
+                  // defaultValue={serviceGroupId}\
+                  
                   id="serviceType"
                   {...register("serviceType.serviceName", {
                     required: true,
