@@ -20,7 +20,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [itemPrice, setItemPrice] = useState(-1);
   const [itemList, setItemList] = useState([]);
   const [paymentMode, setPaymentMode] = useState("unpaid");
-  const [planType, setPlanType] = useState("");
+  const [getPlanType, setPlanType] = useState("");
   const [planTypeId, setPlanId] = useState("");
   const [planName, setPlanName] = useState("");
   const [planNameId, setPlanNameId] = useState("");
@@ -33,12 +33,15 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [finalizedDate, setFinalizedDate] = useState();
   const [searchValue, setSearchValue] = useState();
   const [rateCardId, setRateCardId] = useState();
+   const [rateCardName, setRateCardName] = useState('');
+
   // console.log(getStatus, "status");
   const itemsDataList: any = [];
 
 
-  console.log(planName, planNameId, planType, planTypeId, " details of plan");
-console.log(rateCardId ,"rateCard In Parent Component");
+  console.log(planName, planNameId, getPlanType, planTypeId, " details of plan");
+console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId,"rateCard In Parent Component");
+
   const queryId: any = router.query?.visitId;
   let vistId: any;
   const getData = async () => {
@@ -52,6 +55,7 @@ console.log(rateCardId ,"rateCard In Parent Component");
         );
         console.log(`GettingAxios:${JSON.stringify(GettingAxios)}`);
         setApiData(GettingAxios.data.ahllPaymentsV2);
+        console.log(`GettingAxiosdataahllPaymentsV2 : ${GettingAxios.data.ahllPaymentsV2}`)
         setVisitId(GettingAxios.data.ahllPaymentsV2.vistId);
         let apiDataItemList = GettingAxios.data.ahllPaymentsV2.itemList;
         setTableItemData(apiDataItemList ? apiDataItemList : []);
@@ -129,7 +133,7 @@ console.log(rateCardId ,"rateCard In Parent Component");
     },
     planType: {
       planTypeId: planTypeId,
-      planType: planType,
+      planType: getPlanType,
       planNameId: planNameId,
       planName: planName,
     },
@@ -192,7 +196,7 @@ console.log(rateCardId ,"rateCard In Parent Component");
       }
     });
   };
-
+console.log(apiData, `apidataddd`)
   return (
     <div className="overflow-x-hidden">
       <div>
@@ -217,6 +221,8 @@ console.log(rateCardId ,"rateCard In Parent Component");
           refferdName={refferdName}
           setFinalizedDate={setFinalizedDate}
           rateCardId={rateCardId}
+          rateCardName={rateCardName}
+
           setRateCardId ={setRateCardId}
         />
       </div>
@@ -225,6 +231,7 @@ console.log(rateCardId ,"rateCard In Parent Component");
           disablePost={disablePost}
           ApiData={apiData}
           rateCardId={rateCardId}
+          rateCardName={rateCardName}
           setRateCardId={setRateCardId}
           setTableItemData={setTableItemData}
           tableItemData={tableItemData}
