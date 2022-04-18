@@ -17,7 +17,7 @@ const OrderDetails = () => {
 
     const [order, SetOrder] = useState<any>()
     const [selectedValue, setSelectedValue] = useState<any>()
-
+    const [subStatus, setSubStatus] = useState<any>()
     useEffect(() => {
         ViewOrder();
     }, [])
@@ -38,7 +38,8 @@ const OrderDetails = () => {
     }
     const UpdateOrder = () => {
         const body = {
-            status: selectedValue
+            status: selectedValue,
+            subStatus
         }
         paymentsService.updateComOrderStatus(order?.medexOrderId, body)
             .then((response: any) => {
@@ -286,6 +287,7 @@ const OrderDetails = () => {
                                                     <div className="font-normal text-gray-800 text-md tracking-wide capitalize">
                                                         Sub Status:
                                                     </div>
+                                                    {order?.statusLog?.subStatus ?
                                                     <div className="font-normal flex flex-col text-gray-600 -ml-20 capitalize text-md tracking-wide">
                                                         <div>
                                                             {order?.statusLog?.length > 0 && order?.statusLog[order?.statusLog?.length - 1].subStatus ? `${order?.statusLog[order?.statusLog?.length - 1].subStatus}` : null}
@@ -293,8 +295,8 @@ const OrderDetails = () => {
                                                         <div>
                                                             {order?.statusLog?.length > 0 && order?.statusLog[order?.statusLog?.length - 1].updatedAt ? `${moment.unix(order?.statusLog[order?.statusLog?.length - 1].updatedAt).format('lll')}` : ""}
                                                         </div>
-
-                                                    </div></>
+                                                    </div> : "-"}
+                                                    </>
                                                 :
                                                 null
                                         }
@@ -315,6 +317,10 @@ const OrderDetails = () => {
                                                 <option value={Status.REFUND}>Refund</option>
                                             </select>
                                         </div>
+                                        <div className="space-y-3 font-sarif text-gray-800 font-normal font-lg mt-3 mb-1">Sub Status</div>
+                                            <div className="text-lg">
+                                                <input value={subStatus} onChange={(e: any) => { setSubStatus(e.target.value) }} className="form-select appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none" id="substatus" type="text" />
+                                            </div>
                                     </div>
                                     <div className="bg-gray-50 p-4  sm:px-6 sm:flex sm:flex-row-reverse">
                                         <button

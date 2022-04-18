@@ -35,6 +35,7 @@ const Mainbody = () => {
     const [open, setOpen] = useState<boolean>(false)
     const [dailogData, setDailogData] = useState<any>()
     const [selectedValue, setSelectedValue] = useState<any>()
+    const [subStatus, setSubStatus] = useState<any>()
     const [orders, setOrders] = useState<Array<any>>([])
     const [totalOrders, setTotalOrders] = useState<number>(0);
     const [statusOrders, setstatusOrders] = useState<Array<any>>([])
@@ -128,7 +129,8 @@ const Mainbody = () => {
 
     const UpdateOrder = () => {
         const body = {
-            status: selectedValue
+            status: selectedValue,
+            subStatus
         }
         NProgress.start();
         paymentsService.updateComOrderStatus(dailogData?.medexOrderId, body)
@@ -318,12 +320,12 @@ const Mainbody = () => {
             <>
                 {content ? <div className="w-100 bg-white py-1 shadow-lg rounded-lg space-y-6 m-4">
                     <div className="flex space-x-20 m-3">
-                        <div className='flex border-b border-gray-500'>
+                        {/* <div className='flex border-b border-gray-500'>
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mt-3" viewBox="0 0 20 20">
                                 <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
                             </svg>
                             <input className="appearance-none bg-transparent border-none w-full text-gray-700 mr-3 px-2 leading-tight focus:outline-none" placeholder="Search By Patient Name" />
-                        </div>
+                        </div> */}
                         <div className='flex border-b border-gray-500'>
                             <select
                                 onChange={addStatusFilter}
@@ -468,14 +470,17 @@ const Mainbody = () => {
                                                             Sub Status:
                                                         </div>
                                                         <div className="font-normal flex flex-col text-gray-600 -ml-20 capitalize text-md tracking-wide">
-                                                            <div>
-                                                                {dailogData?.statusLog?.length > 0 && dailogData?.statusLog[dailogData?.statusLog?.length - 1].subStatus ? `${dailogData?.statusLog[dailogData?.statusLog?.length - 1].subStatus}` : null}
-                                                            </div>
-                                                            <div>
-                                                                {dailogData?.statusLog?.length > 0 && dailogData?.statusLog[dailogData?.statusLog?.length - 1].updatedAt ? `${moment.unix(dailogData?.statusLog[dailogData?.statusLog?.length - 1].updatedAt).format('lll')}` : ""}
-                                                            </div>
-
-                                                        </div></>
+                                                            {dailogData?.statusLog?.subStatus ?
+                                                                <>
+                                                                    <div>
+                                                                        {dailogData?.statusLog?.length > 0 && dailogData?.statusLog[dailogData?.statusLog?.length - 1].subStatus ? `${dailogData?.statusLog[dailogData?.statusLog?.length - 1].subStatus}` : null}
+                                                                    </div>
+                                                                    <div>
+                                                                        {dailogData?.statusLog?.length > 0 && dailogData?.statusLog[dailogData?.statusLog?.length - 1].updatedAt ? `${moment.unix(dailogData?.statusLog[dailogData?.statusLog?.length - 1].updatedAt).format('lll')}` : ""}
+                                                                    </div>
+                                                                </> : "-"}
+                                                        </div>
+                                                    </>
                                                     :
                                                     null
                                             }
@@ -495,6 +500,10 @@ const Mainbody = () => {
                                                     <option value={Status.CANCELLED}>Cancelled</option>
                                                     <option value={Status.REFUND}>Refund</option>
                                                 </select>
+                                            </div>
+                                            <div className="space-y-3 font-sarif text-gray-800 font-normal font-lg mt-3 mb-1">Sub Status</div>
+                                            <div className="text-lg">
+                                                <input value={subStatus} onChange={(e: any) => { setSubStatus(e.target.value) }} className="form-select appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none" id="substatus" type="text" />
                                             </div>
                                         </div>
                                         <div className="bg-gray-50 p-4  sm:px-6 sm:flex sm:flex-row-reverse">
