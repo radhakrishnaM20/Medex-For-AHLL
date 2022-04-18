@@ -917,7 +917,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                                   event.preventDefault();
                                 }
                               }}
-                              defaultValue={Age}
+                              value={Age}
                               //value={Age}
                               onChange={(e) => SetAge(e.target.value)}
                             />
@@ -931,7 +931,10 @@ export default function PatientNewvisit({ color }: any, e: any) {
                                 autoComplete="months"
                                 defaultValue={Months}
                                 value={Months}
-                                onChange={(e) => SetMonths(e.target.value)}
+                                // onChange={(e) => SetMonths(e.target.value)}
+                                onChange={(e) =>
+                                  CalculateDOB({ Age }, e.target.value)
+                                }
                                 className="focus:ring-indigo-500 focus:border-indigo-500 h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                               >
                                 <option value="Years">Years</option>

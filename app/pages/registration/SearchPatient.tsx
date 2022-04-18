@@ -159,6 +159,7 @@ export default function SearchPatient() {
                     const pdate = moment(myDate).utc(true).format("YYYY-MM-DD");
                     console.log(filteredResults[index]);
                     console.log(filteredResults.length);
+                    console.log(item.appUserInfo.age);
 
                     return (
                       <>
