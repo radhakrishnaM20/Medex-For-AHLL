@@ -18,6 +18,7 @@ function RateCard() {
   const [cardData, setCardData] = useState(null);
   const [facility, setFacility] = useState([]);
   const [skuValue, setSkuValu] = useState([]);
+  const [allSku, setAllSku] = useState([]);
   const [price, setPrice] = useState();
   const [ifChecked, setIfChecked] = useState();
   const [dataFromCheck, setDataFromCheck] = useState([]);
@@ -41,11 +42,13 @@ function RateCard() {
     if (rateCardId) {
       const getSku = await conetnt.getRateCardByFilter(rateCardIdSchema);
       setSkuValu(getSku?.data?.rateCard);
-      console.log(getSku, "sku value");
+      console.log(getSku, "sku value from id");
+      const allSku: any = await conetnt.getSkuByFilter();
+      setAllSku(allSku);
+      console.log(allSku?.data?.sku, "all sku value by id");
       reset({
-        rateCardName: rateCardId
-          ? getSku?.data?.rateCard?.[0]?.rateCardName
-          : currentDate,
+        rateCardName: getSku?.data?.rateCard?.[0]?.rateCardName,
+
         fromDate: getSku?.data?.rateCard?.[0]?.effectiveFrom,
         toDate: getSku?.data?.rateCard?.[0]?.effectiveTo,
       });
@@ -53,10 +56,16 @@ function RateCard() {
     } else {
       const getSku = await conetnt.getSkuByFilter();
       setSkuValu(getSku?.data?.sku);
-      console.log(getSku, "gettin sku");
+      reset({
+        rateCardName: "",
+
+        fromDate: currentDate,
+        toDate: currentDate,
+      });
     }
   };
   console.log(skuValue, "sku Value");
+
   // const getCardDataById = useCallback(async () => {
   //   if (rateCardId) {
   //     const cardData = await conetnt.getRateCardByFilter(rateCardIdSchema);
@@ -95,6 +104,20 @@ function RateCard() {
   };
 
   const onSubmit = async (e: any) => {
+    var d1 = new Date();
+    var d2 = new Date(e.toDate);
+    let d3 = new Date(e.fromDate);
+    var lessThan = d1.getTime() > d2.getTime();
+    var notSame = d1.getTime() !== d2.getTime();
+    let noLessThanCurrentDate = d3.getTime() < d1.getTime();
+    if (noLessThanCurrentDate) {
+      alert("from date cannot be less than today date");
+      return;
+    }
+    if (lessThan) {
+      alert("to date cannot be less than from date");
+      return;
+    }
     const passValues = selectedList.map((list: any) => {
       return {
         rateCardName: e.rateCardName,
@@ -120,6 +143,7 @@ function RateCard() {
     });
     //
     console.log(e, "e data in post");
+    alert("updated");
 
     // try {
     //   await conetnt
@@ -219,7 +243,7 @@ function RateCard() {
                   render={({ field }) => (
                     <input
                       {...field}
-                      defaultValue={currentDate}
+                      // defaultValue={currentDate}
                       type="date"
                       className=" focus:ring-indigo-500  focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                       disabled={isViewMode}
@@ -251,8 +275,9 @@ function RateCard() {
                   render={({ field }) => (
                     <input
                       {...field}
-                      defaultValue={currentDate}
+                      // defaultValue={currentDate}
                       type="date"
+                      max={new Date()}
                       className=" focus:ring-indigo-500 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                       disabled={isViewMode}
                     />
@@ -291,7 +316,10 @@ function RateCard() {
           </div>
         </div>
 
-        <div className="shadow m-auto  border-b  h-1/3 overflow-scroll border-gray-200 sm:rounded-lg w-full">
+        <div
+          className="shadow m-auto  border-b  overflow-y-auto  overflow-scroll border-gray-200 sm:rounded-lg w-full"
+          style={{ height: "500px" }}
+        >
           <table className="w-full divide-y  divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
@@ -384,7 +412,11 @@ function RateCard() {
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       <input
                         type="text"
-                        defaultValue={context?.item?.itemPrice}
+                        defaultValue={
+                          rateCardId
+                            ? context?.item?.itemPrice
+                            : context?.UnitCharge
+                        }
                         className="w-20 py-1 px-2 rounded-lg "
                         onChange={(e: any) => passingPrice(e, idx)}
                       />
