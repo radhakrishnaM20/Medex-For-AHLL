@@ -38,7 +38,6 @@ class CONFIG {
           getRateCard: "Item/ahll/getRateCard",
           createRateCard: "Item/ahll/createRateCard",
           getRateCardByFilter: "Item/ahll/getRateCardByFilter",
-          getSku: "Item/ahll/getSKUByFilter",
         },
       },
     };
