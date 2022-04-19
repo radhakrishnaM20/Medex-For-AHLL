@@ -9,6 +9,7 @@ import searchloc from "../../services/locationsearch.service";
 
 
 
+
 const Familytagging: NextPage = () => {
     // family results
   const [filteredFamilyResults, setfilteredFamilyResults] = useState([]);
@@ -434,16 +435,11 @@ const Familytagging: NextPage = () => {
                             }`}
                     >
                         <option value="">Select</option>
-                        <option value="Father">Father</option>
-                        <option value="Mother">Mother</option>
-                        <option value="Husband">Husband</option>
-                        <option value="Wife">Wife</option>
-                        <option value="Son">Son</option>
-                        <option value="Daughter">Daughter</option>
-                        <option value="Daughter-in-law">Daughter-in-law</option>
-                        <option value="Father-in-law">Father-in-law</option>
-                        <option value="Son-in-law">Son-in-law</option>
-                        <option value="Guardian">Guardian</option>
+                          {regdata?.patregMasterData?.RelationshipType.map(
+                            (item: any, idx: any) => (
+                              <option value={item}>{item}</option>
+                            )
+                          )}
                     </select>
                       
                         <div className="invalid-feedback text-red-500">
