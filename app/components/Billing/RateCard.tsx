@@ -1,28 +1,19 @@
 import React, { useEffect, useCallback } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { useState } from "react";
-import { useAppSelector } from "../../redux/hooks";
 import conetnt from "../../services/content.service";
 import { useRouter } from "next/router";
 import Router from "next/router";
-import Item from "antd/lib/list/Item";
-import { json } from "stream/consumers";
 
 function RateCard() {
   const {
     handleSubmit,
-    setValue,
     control,
     reset,
     formState: { errors },
   } = useForm();
-  const [cardData, setCardData] = useState(null);
-  const [facility, setFacility] = useState([]);
   const [skuValue, setSkuValu] = useState([]);
   const [allSku, setAllSku] = useState([]);
-  const [price, setPrice] = useState();
-  const [ifChecked, setIfChecked] = useState();
-  const [dataFromCheck, setDataFromCheck] = useState([]);
   const [masterChecked, setMasterChecked] = useState(false);
   let [selectedList, setSelectedList] = useState([]);
   const [qty, setQty] = useState(1);
@@ -46,6 +37,28 @@ function RateCard() {
       console.log(getSku, "sku value from id");
       const allSku: any = await conetnt.getSkuByFilter();
       setAllSku(allSku?.data?.sku);
+      const selectedRateCardList: any = allSku?.data?.sku.filter((item) =>
+        getSku?.data?.rateCard.some(
+          (contest) => contest?.item?.itemId === item?.skuId
+        )
+      );
+
+      // console.log(
+      //   getSku?.data?.rateCard.filter(
+      //     (data: any) => data.item.itemId === item.skuId
+      //   )[0].item.itemPrice,
+      //   "unit charge item"
+      // );
+      selectedRateCardList.forEach(
+        (item: any) => (
+          (item.checked = true),
+          (item.UnitCharge = getSku?.data?.rateCard.filter(
+            (data: any) => data.item.itemId === item.skuId
+          )[0].item.itemPrice)
+        )
+      );
+      setSelectedList(selectedRateCardList);
+      console.log(selectedRateCardList, "selectedRateCardList");
       console.log(allSku?.data?.sku, "all sku value by id");
       reset({
         rateCardName: getSku?.data?.rateCard?.[0]?.rateCardName,
@@ -55,8 +68,8 @@ function RateCard() {
       });
       console.log(getSku, "card data from query");
     } else {
-      const getSku = await conetnt.getSkuByFilter();
-      setSkuValu(getSku?.data?.sku);
+      const allSku = await conetnt.getSkuByFilter();
+      setAllSku(allSku?.data?.sku);
       reset({
         rateCardName: "",
 
@@ -67,54 +80,30 @@ function RateCard() {
   };
   console.log(skuValue, "sku Value");
 
-  // const getCardDataById = useCallback(async () => {
-  //   if (rateCardId) {
-  //     const cardData = await conetnt.getRateCardByFilter(rateCardIdSchema);
-  //     reset({
-  //       rateCardName: cardData?.data?.rateCard?.rateCardName,
-  //       fromDate: cardData?.data?.rateCard?.effectiveFrom,
-  //       toDate: cardData?.data?.rateCard?.effectiveTo,
-  //     });
-
-  //     setCardData(cardData?.data?.rateCard);
-  //   }
-  // }, [setCardData, router.query?.rateCardId]);
-
   useEffect(() => {
-    // getRateCardById();
     getSkuData();
-
-    // getCardDataById();
   }, []);
   useEffect(() => {
     if (router.query?.view) {
       setIsViewMode(router.query?.view);
     }
   }, [router.query?.view]);
-  useEffect(() => {
-    filterId();
-  }, [allSku]);
-  console.log(cardData, "card data from query");
 
   const passingPrice = (e: any, idx: any) => {
     selectedList.forEach((list: any) => {
-      console.log(list.skuId, skuValue[idx].skuId, "sku id in list");
-      if (list.skuId == skuValue[idx].skuId) {
+      if (list.skuId == allSku[idx].skuId) {
         list.UnitCharge = e.target.value;
-        console.log(list, "idx of passingprice");
       }
     });
-    console.log(selectedList, "updated data");
-    console.log("calling a func");
   };
 
-  const onSubmit = async (e: any) => {
+  const onSubmit = (e: any) => {
     var d1 = new Date();
     var d2 = new Date(e.toDate);
     let d3 = new Date(e.fromDate);
     var lessThan = d1.getTime() > d2.getTime();
     var notSame = d1.getTime() !== d2.getTime();
-    let noLessThanCurrentDate = d3.getTime() < d1.getTime();
+    let noLessThanCurrentDate = d3.getTime() <= d1.getTime();
     if (noLessThanCurrentDate) {
       alert("from date cannot be less than today date");
       return;
@@ -126,7 +115,7 @@ function RateCard() {
     const passValues = selectedList.map((list: any) => {
       return {
         rateCardName: e.rateCardName,
-        rateCardId: rateCardId ? skuValue[0]?.rateCardId : "",
+        rateCardId: router.query?.rateCardId || null,
         item: {
           itemId: list?.skuId,
           itemName: list?.TestName,
@@ -147,10 +136,15 @@ function RateCard() {
       };
     });
     //
-    console.log(e, "e data in post");
+
+    // console.log(passValues, router.query?.rateCardId, "schema");
+
     try {
-      await conetnt
-        .createRateCard({ ratecards: passValues, rateCardId: null })
+      conetnt
+        .createRateCard({
+          ratecards: passValues,
+          rateCardId: router.query?.rateCardId,
+        })
         .then((res) => {
           if (res.data.status === "Success" && res.data.message === "ok") {
             setTimeout(() => {
@@ -161,34 +155,33 @@ function RateCard() {
     } catch (err) {
       console.log(err);
     }
-    console.log("updated");
+    // console.log(passValues, "passvalues");
+    // alert("updated");
   };
 
-  console.log(cardData);
-
   const onMasterChecked = (e: any) => {
-    let tempList = skuValue;
+    let tempList = allSku;
     tempList.map((item) => (item.checked = e.target.checked));
     setMasterChecked(e.target.checked);
-    setSkuValu(tempList);
-    const tempSelectedList = skuValue.filter((e) => e.checked);
+    setAllSku(tempList);
+    const tempSelectedList = allSku.filter((e) => e.checked);
     setSelectedList(tempSelectedList);
   };
   const onItemChecked = (e: any, item: any) => {
-    let tempList = skuValue;
+    let tempList = allSku;
     tempList.map((user) => {
-      if (user._id === item._id) {
+      if (user.skuId === item.skuId) {
         user.checked = e.target.checked;
       }
-      console.log(e, "e value in input");
       return user;
     });
-    const totalItems = skuValue.length;
+    const totalItems = allSku.length;
     const totalCheckedItems = tempList.filter((e) => e.checked).length;
     setMasterChecked(totalItems === totalCheckedItems);
-    setSkuValu(tempList);
-    setSelectedList(skuValue.filter((e) => e.checked));
-    console.log(item, "data of item from itemChecked");
+    setAllSku(tempList);
+    let filterSkuCheckedVAlue: any = allSku.filter((e) => e.checked);
+    setSelectedList(filterSkuCheckedVAlue);
+    console.log(selectedList, "selectedList ");
   };
   const setQuantity = (e: any, idx: any) => {
     setQty(e.target.value);
@@ -199,26 +192,8 @@ function RateCard() {
     }
     return;
   };
-  console.log(selectedList, "selectedList ");
+  console.log(allSku);
 
-  console.log(qty, "qty");
-  let mappedAllSku = allSku ? allSku.map((item) => item?.skuId) : null;
-  let mappedSku = skuValue ? skuValue.map((item) => item?.item?.itemId) : null;
-  // console.log(mappedAllSku, "mappedAllSku");
-  const filterId = () => {
-    const comparedId: any = allSku
-      .map((item) => item)
-      .filter((item) =>
-        skuValue
-          .map((contest) => contest?.item)
-          .some((contest) => contest?.itemId == item?.skuId)
-      );
-    setSelectedList(comparedId);
-    console.log("function running");
-  };
-  console.log(selectedList, "selected list from comparedId");
-
-  console.log(mappedSku, mappedAllSku, "mappedSku skuId");
   return (
     <div>
       <form onSubmit={handleSubmit(onSubmit)}>
@@ -362,19 +337,19 @@ function RateCard() {
                   scope="col"
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                 >
-                  Service Type
+                  Service Group
                 </th>
                 <th
                   scope="col"
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                 >
-                  Service Type Name
+                  Service Sub-Group Name
                 </th>
                 <th
                   scope="col"
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                 >
-                  Test Name
+                  Item Name
                 </th>
 
                 <th
@@ -392,7 +367,7 @@ function RateCard() {
               </tr>
             </thead>
             <tbody className="bg-white divide-y  divide-gray-200">
-              {skuValue.map((context: any, idx: any) => {
+              {allSku.map((context: any, idx: any) => {
                 return (
                   <tr key={context.id}>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -423,9 +398,9 @@ function RateCard() {
                         ? context?.ServiceSubGroupName
                         : context?.item?.serviceSubGroup?.serviceSubGroupName}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 flex flex-wrap">
                       {" "}
-                      {context?.TestName
+                      {context?.TestName.length
                         ? context?.TestName
                         : context?.item?.itemName}
                     </td>
@@ -435,8 +410,11 @@ function RateCard() {
                         type="text"
                         defaultValue={
                           rateCardId
-                            ? context?.item?.itemPrice
-                            : context?.UnitCharge
+                            ? skuValue.filter(
+                                (data: any) =>
+                                  data.item.itemId === context.skuId
+                              )[0]?.item?.itemPrice || context?.UnitCharge
+                            : context?.item?.itemPrice || context?.UnitCharge
                         }
                         className="w-20 py-1 px-2 rounded-lg "
                         onChange={(e: any) => passingPrice(e, idx)}
@@ -445,9 +423,7 @@ function RateCard() {
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       <input
                         type="number"
-                        defaultValue={
-                          cardData ? cardData?.itemList?.[0]?.itemQuantity : 1
-                        }
+                        defaultValue={1}
                         className="w-20 py-1 px-2 rounded-lg"
                         onChange={(e: any) => setQuantity(e, idx)}
                       />

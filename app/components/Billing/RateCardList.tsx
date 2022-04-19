@@ -142,12 +142,12 @@ function RateCardList() {
                   <h5 className="text-gray-900 text-xl leading-tight font-medium mb-2">
                     {contest?.rateCardName}
                   </h5>
-                  {/* <p className="text-gray-700 text-base">
+                  <p className="text-gray-700 text-base">
                     From Date: {contest?.effectiveFrom}
                   </p>
                   <p className="text-gray-700 text-base">
                     To Date: {contest?.effectiveTo}
-                  </p> */}
+                  </p>
                   <div className="flex justify-end">
                     <button
                       type="button"
@@ -167,7 +167,10 @@ function RateCardList() {
                       onClick={() => {
                         Router.push({
                           pathname: "/billing/rateCard",
-                          query: { rateCardId: contest?.rateCardId, view: true },
+                          query: {
+                            rateCardId: contest?.rateCardId,
+                            view: true,
+                          },
                         });
                       }}
                     >
