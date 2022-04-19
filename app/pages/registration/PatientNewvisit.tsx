@@ -14,133 +14,6 @@ import searchloc from "../../services/locationsearch.service";
 import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
 import "react-tabs/style/react-tabs.css";
 import { route } from "next/dist/server/router";
-// const data = {
-//   patregMasterData: {
-//     Titles: ["Baby", "Master", "Miss", "Mr", "Mrs", "Dr", "M/s"],
-//     BloodGroups: [
-//       "A+ve",
-//       "A-ve",
-//       "B+ve",
-//       "B-ve",
-//       "AB+ve",
-//       "AB-ve",
-//       "O+ve",
-//       "O-ve",
-//     ],
-//     Gender: ["Male", "Female", "Transgender", "Others"],
-//     Maritalstatus: [
-//       "Single",
-//       "Married",
-//       "Unmarried",
-//       "Unknown",
-//       "Divorced",
-//       "Widowed",
-//       "Annuled",
-//       "Legally Separated",
-//       "Living Together",
-//       "Interlocutory",
-//       "Separated",
-//     ],
-//     Religion: [
-//       "Agnostic",
-//       "Atheist",
-//       "Baha'i",
-//       "Buddhist",
-//       "Chinese Folk Religionist",
-//       "Christian",
-//       "Confucian",
-//       "Ethnic Religionist",
-//       "Hindu",
-//       "Islam",
-//       "Jain",
-//       "Jewish",
-//       "Muslim",
-//       "Other",
-//       "Parsi",
-//       "Shintoist",
-//       "Sikh",
-//       "Spiritist",
-//       "Unknown",
-//     ],
-//     Race: [
-//       "American Indian or Alaska Native",
-//       "Asian",
-//       "Black or African American",
-//       "Native Hawaiian or Other Pacific Islander",
-//       "Other Race",
-//       "White",
-//     ],
-//     DocumentTypes: [
-//       "Aadhaar",
-//       "Passport",
-//       "Pancard",
-//       "Driving License",
-//       "Voter Id",
-//       "Others",
-//     ],
-//     MembershipTypes: ["Apollo Mitr", "Privilege Card", "Others"],
-//     PreferredLanguage: [
-//       "Afar",
-//       "Abkhazian",
-//       "Avestan",
-//       "Afrikaans",
-//       "Akan",
-//       "Amharic",
-//       "Aragonese",
-//       "Arabic / العربية",
-//       "Assamese",
-//       "Avaric",
-//       "Aymara",
-//       "Azerbaijani",
-//       "Bashkir",
-//       "Belarusian / беларускі",
-//       "Bulgarian / български",
-//       "Bihari",
-//       "Bislama",
-//       "Bambara",
-//       "Bengali",
-//       "Tibetan",
-//       "Breton",
-//       "Bosnian",
-//       "Catalan / català",
-//       "Chechen",
-//       "English",
-//     ],
-//     SourceOfAwareness: [
-//       "Ask Apollo App",
-//       "Camp",
-//       "Campaign",
-//       "Corporate Client",
-//       "Coupons",
-//       "Credihealth",
-//       "Digital (Google+website+FB)",
-//       "Doctor Referral",
-//       "FM/Radio",
-//       "Family And Friends",
-//       "Flyers/Broadsheet/Print Ad",
-//       "GP Case",
-//       "HCF",
-//       "HCF-Doctor Driven",
-//       "Hoarding/Banner/Signage",
-//       "Just Dial",
-//       "On-Site Camp",
-//       "Pharmacy Cover",
-//       "Practo",
-//       "SMS/Email",
-//       "Stays Near Center",
-//       "VC Case",
-//       "Walk-in",
-//       "Word Of Mouth",
-//     ],
-//     PatientEmployerType: [
-//       "Corporate - PSU",
-//       "Corporate - Private",
-//       "Home-Maker",
-//       "Not Applicable",
-//     ],
-//     Nationality: ["Indian", "Foreigner", "Others"],
-//   },
-// };
 export default function PatientNewvisit({ color }: any, e: any) {
   const { register, handleSubmit, formState } = useForm();
   const { errors } = formState;
@@ -177,53 +50,6 @@ export default function PatientNewvisit({ color }: any, e: any) {
   const [LocationData, setLocationData] = useState([]);
   const [PincodeData, setPincodeData] = useState([]);
 
-  //**** calculating DOB Based on Age***//
-  const CalculateDOB = async (patientage: any, agetype: any) => {
-    //alert("ok");
-    let diffdays = "" as any;
-    let newdob = "" as any;
-    let finaldob = "" as any;
-    SetMonths(agetype);
-    if (agetype === "Years") {
-      diffdays = patientage.Age * 365; //computing in days
-      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
-    }
-    if (agetype === "Months") {
-      diffdays = patientage.Age * 30; //computing in days
-      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
-    }
-    if (agetype === "Day's") {
-      diffdays = patientage.Age; //computing in days
-      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
-    }
-    finaldob = moment(newdob).format("yyyy-MM-DD");
-    SetDob(finaldob);
-  };
-
-  //***Calculating Patient Age****//
-  const editPatientdob = async (dob: any) => {
-    const today = new Date();
-    const newStartDate = new Date(dob);
-    const newEndDate = new Date(today);
-    let result = moment(newEndDate).diff(newStartDate, "days");
-    // alert(result);
-    //****days calculation****//
-    if (result < 30) {
-      SetAge(Math.floor(result));
-      SetMonths("Day's");
-    }
-    if (result > 30 && result < 365) {
-      SetAge(Math.floor(result / 30));
-      SetMonths("Months");
-    }
-    if (result > 365) {
-      SetAge(Math.floor(result / 365));
-      SetMonths("Years");
-    }
-    const pedob = new Date(dob).valueOf() / 1000;
-    // alert("Months : "+Months)
-    SetDob(pedob);
-  };
   const router = useRouter();
   const displayuserDetails = async () => {
     const userInfo = await userinfo.getAppUserInfo(router.query.appuserid);
@@ -255,11 +81,62 @@ export default function PatientNewvisit({ color }: any, e: any) {
         patientData?.data?.user?.appUserInfo?.capturePicture
     );
     const patage = patientData?.data?.user?.appUserInfo?.age.toString().split(",");
-    SetAge("0" || patage[0]);
+   // alert(patage);
+    SetAge(patage[0]);
     console.log("age:" + Age);
     SetMonths("Years" || patage[1]);
     // setUserData
     // (userInfo.data.user);
+  };
+  
+  //**** calculating DOB Based on Age***//
+  const CalculateDOB = async (patientage: any, agetype: any) => {
+    //alert("ok"+agetype);
+    let diffdays = "" as any;
+    let newdob = "" as any;
+    let finaldob = "" as any;
+    SetMonths(agetype);
+    if (agetype === "Years") {
+      diffdays = patientage.Age * 365; //computing in days
+      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
+    }
+    if (agetype === "Months") {
+      alert("patientage.Age "+patientage.Age);
+      diffdays = patientage.Age * 30; //computing in days
+      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
+    }
+    if (agetype === "Day's") {
+      diffdays = patientage.Age; //computing in days
+      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
+    }
+    finaldob = moment(newdob).format("yyyy-MM-DD");
+    SetDob(finaldob);
+    alert("New Dob : "+Dob);
+  };
+
+  //***Calculating Patient Age****//
+  const editPatientdob = async (dob: any) => {
+    const today = new Date();
+    const newStartDate = new Date(dob);
+    const newEndDate = new Date(today);
+    let result = moment(newEndDate).diff(newStartDate, "days");
+    // alert(result);
+    //****days calculation****//
+    if (result < 30) {
+      SetAge(Math.floor(result));
+      SetMonths("Day's");
+    }
+    if (result > 30 && result < 365) {
+      SetAge(Math.floor(result / 30));
+      SetMonths("Months");
+    }
+    if (result > 365) {
+      SetAge(Math.floor(result / 365));
+      SetMonths("Years");
+    }
+    const pedob = new Date(dob).valueOf() / 1000;
+    // alert("Months : "+Months)
+    SetDob(pedob);
   };
   console.log("Set DpPhoto :: " + DpPhoto);
   const [open, setOpen] = useState(false);
