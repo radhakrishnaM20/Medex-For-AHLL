@@ -1,11 +1,10 @@
 import { NextPage } from "next";
 import React, { Fragment, useEffect, useState } from "react";
-import Router, { useRouter } from "next/router";
 import * as XLSX from "xlsx";
 import iamService from "../../services/iam.service";
 import moment from "moment";
 import router from "next/router";
-import sms from "../../services/sendsms.service";
+import SendURLSMS from "../../services/sendsms.service";
 const Preregistration: NextPage = () => {
   const [value2, setValue2] = useState("indv");
   const [ExcelData, SetExcelData] = useState<any>([]);
@@ -120,23 +119,22 @@ const Preregistration: NextPage = () => {
   };
   //**** Send SMS Service to user****//
   const sendSms = async () => {
-    //alert("mob:" + mobileno);
-
-    let smsobject = {
+    let smsobject = {    
       sms: [
         {
           userReferenceId: "123",
           phone: mobileno,
-          templateId: "abc",
+          templateId: "abc2",
           text: "http://localhost:3000/registration",
           templateData: {},
         },
       ],
     };
-
-    //console.log("smsobj:" + JSON.stringify(smsobject));
-    const smsres = sms.sendSmstoPateint(smsobject);
-    console.log("smsres:" + smsres);
+    const smsres = await SendURLSMS.sendSmstoPateint(smsobject);
+    if(smsres.data.code==="Ok")
+    {
+      alert("Message Sent To Patient Successfully");
+    }
   };
   //***End Sms Service***//
   return (

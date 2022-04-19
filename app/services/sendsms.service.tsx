@@ -13,21 +13,21 @@ class Sendsms {
       data: {
         auth0IdToken,
       },
-      headers: {
+      headers: {        
         Authorization: `None`,
       },
     });
   }
 
-  sendSmstoPateint(data: any) {
-    //alert("dat:" + data);
-    let url1 = `${this.smsConfig.url}/${this.smsConfig.path.sms.sendsms}`;
-    //alert(url1);
+  sendSmstoPateint(data: any) {  
+
     return axios({
-      method: HTTP_METHODS.POST,
-      //url: `${this.doctorConfig.url}/${this.doctorConfig.path.searchdoc.searchdocName}`,
+      method: HTTP_METHODS.POST,      
+      headers: {        
+        "Content-type":"application/json",
+      },
       url: `${this.smsConfig.url}/${this.smsConfig.path.sms.sendsms}`,
-      data,
+      data: data,
     });
   }
 }
