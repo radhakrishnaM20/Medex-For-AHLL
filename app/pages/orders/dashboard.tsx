@@ -192,10 +192,16 @@ const Mainbody = () => {
                     <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md ml-4">
                         <div>
                             <div className="flex flex-row">
-                                <div className="w-6 bg-blue-400 -mb-2"></div>
-                                <div className="px-4 py-2">
-                                    <div className="font-medium text-4xl mb-2">{statusCounts.confirmed}</div>
-                                    <div className="font-sarif text-md pt-2 pb-4">Confirmed</div>
+                                <div className="background w-6 -mb-2">
+                                    <style>
+                                        {`.background {
+                                        background-color:#7fd1b9;
+                                         } `}
+                                    </style>
+                                </div>
+                                <div className="px-4 py-3">
+                                    <div className="font-medium text-4xl mb-2">{statusCounts?.['in progress']}</div>
+                                    <div className="font-sans text-md pt-2 pb-4">In Progress</div>
                                 </div>
                             </div>
                         </div>
@@ -203,18 +209,10 @@ const Mainbody = () => {
                     <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md ml-4">
                         <div>
                             <div className="flex flex-row">
-                                <div className="background w-6 bg-green-300 -mb-2">
-                                    {/* <style>
-                                        {`
-                                        .background {
-                                        background-color:#7fd1b9;
-                                         }
-                                       `}
-                                    </style> */}
-                                </div>
+                                <div className="w-6 bg-green-600 -mb-2"></div>
                                 <div className="px-4 py-2">
-                                    <div className="font-medium text-4xl mb-2">{statusCounts["in progress"]}</div>
-                                    <div className="font-sans text-md pt-2 pb-4">In Progress</div>
+                                    <div className="font-medium text-4xl mb-2">{statusCounts.fulfilled}</div>
+                                    <div className="font-sans text-md pt-2 pb-4">Fulfilled</div>
                                 </div>
                             </div>
                         </div>
@@ -222,10 +220,10 @@ const Mainbody = () => {
                     <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md ml-4 mr-8">
                         <div>
                             <div className="flex flex-row">
-                                <div className="w-6 bg-green-600 -mb-2"></div>
+                                <div className="w-6 bg-red-600 -mb-2"></div>
                                 <div className="px-4 py-2">
-                                    <div className="font-medium text-4xl mb-2">{statusCounts.fulfilled}</div>
-                                    <div className="font-sans text-md pt-2 pb-4">Fulfilled</div>
+                                    <div className="font-medium text-4xl mb-2">{statusCounts.cancelled}</div>
+                                    <div className="font-sarif text-md pt-2 pb-4">Cancelled</div>
                                 </div>
                             </div>
                         </div>
@@ -238,21 +236,7 @@ const Mainbody = () => {
                     />
                 </div>
                 <div className="">
-                    {/* <div className="lg:w-60 flex flex-col">
-                        <select
-                            onChange={addStatusFilter}
-                            className="form-select appearance-none block w-full px-3  font-sarif py-1.5 text-base font-normal text-gray-700 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none" aria-label="Default select example">
-                            <option value={Status.DEFAULT}>Choose Status</option>
-                            <option value={Status.CREATED}>Created</option>
-                            <option value={Status.CONFIRMED}>Confirmed</option>
-                            <option value={Status.IN_PROGRESS}>In Progress</option>
-                            <option value={Status.FULFILLED}>Fulfilled</option>
-                        </select>
-                    </div> */}
                     <button onClick={contentBox} title='filters' className="bg-white py-1 lg:-ml-64 flex hover:bg-gray-100 border border-gray-400 rounded shadow text-gray-800 font-semibold px-4">
-                        {/* <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-600 mt-1 mr-2 -ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                        </svg> */}
                         <svg className="h-5 w-6 text-gray-500 mt-1 mr-2 -ml-1" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24"><path d="M0 0h24v24H0V0z" fill="none"></path><path d="M11 18h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM3 7c0 .55.45 1 1 1h16c.55 0 1-.45 1-1s-.45-1-1-1H4c-.55 0-1 .45-1 1zm4 6h10c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1z"></path></svg>
                         Filters <ChevronDownIcon
                             className={classNames(open ? '-rotate-180' : 'rotate-0', 'h-4 w-4 transform ml-3 mt-1')}
@@ -270,10 +254,6 @@ const Mainbody = () => {
                                 className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${count.current == 1 ? 'text-gray-400' : 'hover:bg-gray-100 text-gray-700'}`}
                                 onClick={() => listOrders(Constants.FIRSTPAGE)}
                             >
-                                {/* <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
-                                </svg> */}
-
                                 First Page
                             </button>
                             <button
@@ -353,7 +333,7 @@ const Mainbody = () => {
                                             <div className="ml-3 grid grid-cols-5 gap-6 w-full">
                                                 <div className="">
                                                     <div className="text-lg text-gray-700 pt-2 pb-1">Order Name</div>
-                                                    <div className="text-md text-gray-600 font-normal pt-1 pb-4">{item?.orderCategoryInfo?.orderCategoryName}</div>
+                                                    <div className="text-sm text-gray-600 font-normal pt-1 pb-4">{item?.itemInfo?.itemName}</div>
                                                 </div>
                                                 <div className="lg:ml-6">
                                                     <div className="text-lg text-gray-700 pt-2 pb-1">User Name</div>
@@ -395,8 +375,8 @@ const Mainbody = () => {
                                                 <div className="text-gray-500 pt-1"><span className="text-gray-700">Service SubGroup: </span>{item?.itemInfo?.serviceSubGroup?.serviceSubGroupName}</div>
                                             </div>
                                             <div className="lg:ml-10">
-                                                <div className="text-gray-700 text-lg font-medium">Address</div>
-                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Location: </span>{item?.location?.locationName}</div>
+                                                <div className="text-gray-700 text-lg font-medium">Location</div>
+                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Location Name: </span>{item?.location?.locationName}</div>
                                             </div>
                                             <div className="lg:ml-10 lg:mt-3">
                                                 <button onClick={() => TrackOrder(item)} className="cursor:alias mb-4 bg-blue-600 hover:bg-blue-700 text-white font-normal font-sarif py-2 px-2 w-40 border-transparent rounded">Track Order</button>

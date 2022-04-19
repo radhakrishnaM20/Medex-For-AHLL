@@ -205,7 +205,7 @@ const OrderDetails = () => {
                         <div className="space-y-2">
                             <h3 className="text-lg leading-6 font-medium text-gray-900 pt-4 ">Location</h3>
                             <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start">
-                                <span>Location</span>
+                                <span>Location Name</span>
                                 <div className="sm:col-span-2">
                                     <span>{order?.location?.locationName}</span>
                                 </div>
