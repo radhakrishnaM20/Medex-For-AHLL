@@ -353,7 +353,7 @@ export default function OpRegistration({ color }: any) {
               <div className="max-full mx-auto">
                 <div className="flex item-center justify-between">
                   <h3 className="text-lg leading-6 font-medium text-gray-900 mb-3 sm:px-6">
-                    Pre Registration
+                    Op Registration
                   </h3>
                   <div className="pr-6">
                     <img
@@ -1106,7 +1106,7 @@ export default function OpRegistration({ color }: any) {
                     </div>
                   </div>
                 </div>
-                <div className="pt-5">
+                <div className="pt-5 pr-5">
                   <div className="flex justify-end">
                     <button
                       type="button"
