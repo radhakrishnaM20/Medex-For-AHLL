@@ -66,6 +66,7 @@ const OrderDetails = () => {
 
     const openProfile = () => {
         console.log("profile")
+        return toast.info("Under construction")
     }
 
     return (
@@ -129,7 +130,7 @@ const OrderDetails = () => {
                 <div className="sm:border-t sm:border-gray-200 mt-4">
                     <div className="flex justify-between pt-4 mr-4">
                         <h3 className="text-lg leading-6 font-medium text-gray-900 pt-2">Patient Details</h3>
-                        <button onClick={openProfile}className="bg-blue-500 hover:bg-blue-700 text-white font-normal px-2 rounded">
+                        <button onClick={openProfile}className="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-500 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-2 py-1 text-center mr-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-600 dark:focus:ring-blue-800">
                             Open Profile
                         </button>
                     </div>
@@ -216,7 +217,7 @@ const OrderDetails = () => {
                     <div className="sm:border-t sm:border-gray-200 mt-4">
                         <div className="flex justify-between pt-4 mr-4">
                             <h3 className="text-lg leading-6 font-medium text-gray-900 pt-2">Payment Details</h3>
-                            <button onClick={openBill} className="bg-blue-500 hover:bg-blue-700 text-white font-normal py-1 px-2 rounded">
+                            <button onClick={openBill} className="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-500 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-2 py-1 text-center mr-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-600 dark:focus:ring-blue-800">
                                 Open Bill
                             </button>
                         </div>
