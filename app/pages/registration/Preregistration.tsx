@@ -141,7 +141,13 @@ const Preregistration: NextPage = () => {
     <>
       <div className="mx-auto pt-6 sm:px-6 lg:px-8 h-full">
         <div className="mx-auto h-full">
+
+        <h3 className="text-lg leading-6 font-medium text-gray-900 mb-3">
+        Pre Registration
+            </h3>
+
           <div className="bg-white px-4 py-4 shadow rounded-lg mb-2">
+
             <div className="space-y-4 sm:flex sm:items-center sm:space-y-0 sm:space-x-10">
               <div className="flex items-center">
                 <input
@@ -543,11 +549,11 @@ const Preregistration: NextPage = () => {
           <div className="mx-auto h-full">
             <div className="bg-white shadow sm:rounded-lg">
               <div className="px-4 py-1 sm:p-6">
+              <p className="text-red-800 mb-3">Note : Enter Valid Mobileno To Receive Registration Link In SMS</p>
                 <form className="sm:flex sm:items-center">
-                  <div className="w-full sm:max-w-xs">
-                    <label htmlFor="individual" className="sr-only">
-                      Individual
-                    </label>
+                  
+
+                  <div className="w-full sm:max-w-xs">                  
                     <input
                       type="text"
                       name="individual"
@@ -562,7 +568,7 @@ const Preregistration: NextPage = () => {
                     onClick={sendSms}
                     className="mt-3 w-full inline-flex items-center justify-center px-4 py-2 border border-transparent shadow-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
                   >
-                    Send SMS Link
+                    Send SMS 
                   </button>
                 </form>
               </div>
