@@ -6,39 +6,53 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import style from "./Billing.module.css";
 import AHLLBilling from "../../services/ahllbilling.service";
+import { useAppSelector } from "../../redux/hooks";
 import * as commonSafeFn from "../../utilities/commonSafeFn";
 
 function BillReciept() {
   const router = useRouter();
-  const { orderId } = router.query;
-  const Order: any = orderId;
+  // const { orderId } = router.query;
+  // const Order: any = orderId;
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
 
   // console.log(orderId, "hello order id details");
 
-  const [closedBillData, setClosedBillData] = useState<any>([]);
+  const [billRecieptData, setBillRecieptData] = useState<any>([]);
+  const [facilityID, setFacilityID] = useState("");
 
   const getData = async () => {
+    // console.log(objOrderId, "order id from query");
     try {
-      const GettingAxios = await AHLLBilling.getOrdersByOrderId(Order).then(
-        (response: any) => {
-          const responseData = JSON.parse(JSON.stringify(response.data));
-          //   console.log(responseData?.ahllOrder, "response data")
-          setClosedBillData(responseData.ahllOrder);
-        }
+      let GettingAxios;
+      let objOrderId: any = router.query.orderId;
+      // console.log(objOrderId, "order id from query");
+      console.log(
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        "facility id from query"
       );
+      GettingAxios = await AHLLBilling.getOrdersByOrderId(
+        objOrderId,
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      ).then((response: any) => {
+        const responseData = JSON.parse(
+          JSON.stringify(response.data.ahllPaymentsV2)
+        );
+        //   console.log(responseData?.ahllOrder, "response data")
+        setBillRecieptData(responseData);
+      });
     } catch (error: any) {
       console.log(error.message);
     }
   };
 
   useEffect(() => {
-    if (orderId) {
-      getData();
-    }
-  }, [orderId]);
-  // console.log(closedBillData, "pateint name");
+    getData();
+  }, [loggedInUser]);
+  // console.log(billRecieptData, "pateint name");
   //   const safeArrayValue = (value: any) => value?.length && !!value;
-
+  // console.log(billRecieptData, Order, "billrecieptdata");
   const a = [
     "",
     "one ",
@@ -105,7 +119,7 @@ function BillReciept() {
         : "";
     return str;
   }
-  //   console.log(closedBillData?.orderTotalPrice, "order total price");
+  // console.log(billRecieptData, "order total price");
 
   return (
     <div className="mb-8">
@@ -131,8 +145,8 @@ function BillReciept() {
                     <p className={style.container_b}>Name </p>:
                     <b>
                       {commonSafeFn.safeArrayValue(
-                        closedBillData?.patientDetails
-                      ) && closedBillData?.patientDetails[0]?.patientName}
+                        billRecieptData?.patientDetails
+                      ) && billRecieptData?.patientDetails[0]?.patientName}
                     </b>
                   </li>
                   <li className={style.container_li}>
@@ -144,15 +158,15 @@ function BillReciept() {
                     <b>
                       {" "}
                       {commonSafeFn.safeArrayValue(
-                        closedBillData?.patientDetails
-                      ) && closedBillData?.patientDetails[0]?.mobileNo}
+                        billRecieptData?.patientDetails
+                      ) && billRecieptData?.patientDetails[0]?.mobileNo}
                     </b>
                   </li>
                   {/* <li className={style.container_li}>
                     <p className={style.container_b}>Email Id</p>:
                     <b>
-                      {safeArrayValue(closedBillData?.patientDetails) &&
-                        closedBillData?.patientDetails[0]?.emailId}
+                      {safeArrayValue(billRecieptData?.patientDetails) &&
+                        billRecieptData?.patientDetails[0]?.emailId}
                     </b>
                   </li> */}
                   <li className={style.container_li}>
@@ -160,8 +174,8 @@ function BillReciept() {
                     <b>
                       {" "}
                       {commonSafeFn.safeArrayValue(
-                        closedBillData?.patientDetails
-                      ) && closedBillData?.patientDetails[0]?.address}{" "}
+                        billRecieptData?.patientDetails
+                      ) && billRecieptData?.patientDetails[0]?.address}{" "}
                     </b>
                   </li>
                   <li className={style.container_li}>
@@ -285,17 +299,16 @@ function BillReciept() {
                           1
                         </td>
                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                          700.00
+                          {billRecieptData?.paymentsv2TotalPrice}
                         </td>
                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                          {" "}
-                          700.00
+                          {billRecieptData?.paymentsv2TotalPrice}
                         </td>
                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                           0.00
                         </td>
                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                          {closedBillData?.orderTotalPrice}
+                          {billRecieptData?.paymentsv2TotalPrice}
                         </td>
                       </tr>
                     </tbody>
@@ -354,7 +367,7 @@ function BillReciept() {
                             Debit Card
                           </td>
                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                            {closedBillData?.orderTotalPrice}
+                            {billRecieptData?.paymentsv2TotalPrice}
                           </td>
                         </tr>
                       </tbody>
@@ -373,9 +386,13 @@ function BillReciept() {
             <div className="my-3 font-bold">Patient Due</div>
           </div>
           <div className="m-auto">
-            <div className="my-3">: {closedBillData?.orderTotalPrice}</div>
+            <div className="my-3">
+              : {billRecieptData?.paymentsv2TotalPrice}
+            </div>
             <div className="my-3">: 0.00</div>
-            <div className="my-3">: {closedBillData?.orderTotalPrice}</div>
+            <div className="my-3">
+              : {billRecieptData?.paymentsv2TotalPrice}
+            </div>
             <div className="my-3">: 0.00</div>
           </div>
         </div>
@@ -386,7 +403,7 @@ function BillReciept() {
             <h2 className="font-bold text-lg">Received with thanks</h2>{" "}
           </div>
           <div>
-            <p>: {amountInWords(closedBillData?.orderTotalPrice)}</p>
+            <p>: {amountInWords(billRecieptData?.paymentsv2TotalPrice)}</p>
           </div>
         </div>
         <div className="grid grid-cols-3 ml-2">

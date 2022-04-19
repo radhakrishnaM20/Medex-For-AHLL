@@ -1,7 +1,7 @@
 import Router, { useRouter } from "next/router";
 import React, { Fragment, useRef, useState } from "react";
-import { useAppSelector } from "../../redux/hooks";
-import searchloc from "../../services/locationsearch.service";
+import { useAppSelector } from "../redux/hooks";
+import searchloc from "../services/locationsearch.service";
 export default function pincode() {
   const [LocationData, setLocationData] = useState([]);
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);

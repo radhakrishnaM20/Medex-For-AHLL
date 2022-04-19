@@ -1,18 +1,30 @@
 class CONFIG {
-    constructor() {
-    }
+  constructor() {}
 
-    getAudience() {
-        switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
-            case "play":
-                return "https://play.medeintegra.dev";
-            case "test":
-                return "https://test.medeintegra.dev";
-            case "demo":
-                return "https://demo.medeintegra.dev";
-            case "prod":
-                return "https://medeintegra.dev";
-        }
+  getAudience() {
+    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+      case "play":
+        return "https://play.medeintegra.dev";
+      case "test":
+        return "https://test.medeintegra.dev";
+      case "demo":
+        return "https://demo.medeintegra.dev";
+      case "prod":
+        return "https://medeintegra.dev";
+    }
+  }
+
+    getAuth0Connection() {
+      switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+        case "play":
+            return "MEDEX-PLAY-AHLL";
+        case "test":
+            return "MEDEX-TEST-AHLL";
+        case "demo":
+            return "MEDEX-DEMO-AHLL";
+        case "prod":
+            return "MEDEX-AHLL";
+      }
     }
 
 
@@ -29,7 +41,8 @@ class CONFIG {
                 facilities: {
                     addOrUpdateFacility: "facilities/add",
                     getFacilities: "facilities",
-                    getFacilityDetails: "facilities"
+                    getFacilityDetails: "facilities",
+                    getFacilityByFacilityId:"facilities/get"
                 }
             }
         }
@@ -48,8 +61,7 @@ class CONFIG {
                 break;
         }
         return configObj;
-
-    }
+  }
 
     payments() {
       const configObj = {
@@ -107,63 +119,63 @@ class CONFIG {
                 break;
         }
         return configObj;
-    }
+  }
 
-    doctorapp() {
-        const configObj = {
-            url: "https://appointments.play.medeintegra.dev",
-            path: {
-                exchangeToken: "ahll/token/exchange",
-                appointments: {
-                    directappointment: "appointments/create",
-                    appointmentslist: "appointments/list",
-                },
-            },
-        };
-        switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
-            case "play":
-                configObj.url = "https://appointments.play.medeintegra.dev";
-                break;
-            case "test":
-                configObj.url = "https://appointments.test.medeintegra.dev";
-                break;
-            case "demo":
-                configObj.url = "https://appointments.demo.medeintegra.dev";
-                break;
-            case "prod":
-                configObj.url = "https://appointments.medeintegra.dev";
-                break;
-        }
-        return configObj;
+  doctorapp() {
+    const configObj = {
+      url: "https://appointments.play.medeintegra.dev",
+      path: {
+        exchangeToken: "ahll/token/exchange",
+        appointments: {
+          directappointment: "appointments/create",
+          appointmentslist: "appointments/list",
+        },
+      },
+    };
+    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+      case "play":
+        configObj.url = "https://appointments.play.medeintegra.dev";
+        break;
+      case "test":
+        configObj.url = "https://appointments.test.medeintegra.dev";
+        break;
+      case "demo":
+        configObj.url = "https://appointments.demo.medeintegra.dev";
+        break;
+      case "prod":
+        configObj.url = "https://appointments.medeintegra.dev";
+        break;
     }
-    opordersapp() {
-        const configObj = {
-          url: "https://payments.play.medeintegra.dev",
-          path: {
-            exchangeToken: "ahll/token/exchange",
-            oporders: {
-              placeneworder: "/orders/ahll/paymentsV2",
-              getordersbypatient: "orders/ahll/getPaymentsV2ByPatientId",
-              patientnewvisit: "orders/ahll/visits",
-            },
-          },
-        };
-        switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
-          case "play":
-            configObj.url = "https://payments.play.medeintegra.dev";
-            break;
-          case "test":
-            configObj.url = "https://payments.test.medeintegra.dev";
-            break;
-          case "demo":
-            configObj.url = "https://payments.demo.medeintegra.dev";
-            break;
-          case "prod":
-            configObj.url = "https://payments.medeintegra.dev";
-            break;
-        }
-        return configObj;
-      }
+    return configObj;
+  }
+  opordersapp() {
+    const configObj = {
+      url: "https://payments.play.medeintegra.dev",
+      path: {
+        exchangeToken: "ahll/token/exchange",
+        oporders: {
+          placeneworder: "/orders/ahll/paymentsV2",
+          getordersbypatient: "orders/ahll/getPaymentsV2ByPatientId",
+          patientnewvisit: "orders/ahll/visits",
+        },
+      },
+    };
+    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+      case "play":
+        configObj.url = "https://payments.play.medeintegra.dev";
+        break;
+      case "test":
+        configObj.url = "https://payments.test.medeintegra.dev";
+        break;
+      case "demo":
+        configObj.url = "https://payments.demo.medeintegra.dev";
+        break;
+      case "prod":
+        configObj.url = "https://payments.medeintegra.dev";
+        break;
+    }
+    return configObj;
+  }
   searchbydoctor() {
     const configObj = {
       url: "https://content.play.medeintegra.dev",
@@ -214,8 +226,34 @@ class CONFIG {
         configObj.url = "https://iam.prod.medeintegra.dev";
         break;
     }
-     return configObj;
-}
+    return configObj;
+  }
+  getAppUserInfo() {
+    const configObj = {
+      url: "https://iam.play.medeintegra.dev",
+      path: {
+        exchangeToken: "ahll/token/exchange",
+        getuserid: {
+          getappuserid: "users/get/appuser/",
+        },
+      },
+    };
+    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+      case "play":
+        configObj.url = "https://iam.play.medeintegra.dev";
+        break;
+      case "test":
+        configObj.url = "https://iam.test.medeintegra.dev";
+        break;
+      case "demo":
+        configObj.url = "https://iam.demo.medeintegra.dev";
+        break;
+      case "prod":
+        configObj.url = "https://iam.prod.medeintegra.dev";
+        break;
+    }
+    return configObj;
+  }
 }
 const configService = new CONFIG();
 export default configService;

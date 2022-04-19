@@ -13,32 +13,40 @@ function ClosedBill() {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+
   const getData = async () => {
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     try {
       setLoading(true);
 
       const GettingAxios = await AHLLBilling.getOrderByStatus(
-        "open",
-        facilityID
+        "closed",
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId
       ).then((response) => {
         const responseData = JSON.parse(JSON.stringify(response.data));
-        console.log(responseData);
-        console.log(responseData.ahllOrder);
+        // console.log(responseData, "Response Data in OpenBill");
+        // console.log(responseData.ahllOrder, "Ahllorder data in OpenBill");
         // const ahllOrdersData = responseData.data.ahllOrder;
-        setGettingData(responseData.ahllOrder);
+        setGettingData(responseData.ahllPaymentsV2);
       });
+
       setLoading(false);
     } catch (error: any) {
       console.log(error.message);
     }
   };
+
   const paginationOrder = (e: any) => {
     let val = e.target.value;
     setPostPerPage(val);
   };
+
+  // let orderDateFromApi = null;
+  console.log(gettingData, "gettingData");
+  console.log(facilityID, "facility id in open");
+
   const mapOrderDate = (orderDate: any) => {
-    console.log(`orderDate:${orderDate}`);
+    // console.log(`orderDate:${orderDate}`);
     let ts: any = orderDate;
 
     let ts_ms = ts * 1000;
@@ -57,11 +65,11 @@ function ClosedBill() {
   useEffect(() => {
     getData();
   }, [setGettingData]);
-  const indexOfLastPost = currentPage * postPerPage;
-  const indexOfFirstPost = indexOfLastPost - postPerPage;
-  const currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
+  let indexOfLastPost = currentPage * postPerPage;
+  let indexOfFirstPost = indexOfLastPost - postPerPage;
+  let currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
-  console.log(currentPost, "api data in closed");
+  console.log(gettingData, "api data in closed");
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
@@ -116,7 +124,7 @@ function ClosedBill() {
                     </th>
                     <th
                       colSpan={3}
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
                       Actions
                     </th>
@@ -130,10 +138,10 @@ function ClosedBill() {
                             {(currentPage - 1) * postPerPage + (idx + 1)}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderId}
+                            {contest?.paymentsv2Id}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {mapOrderDate(contest?.orderDate)}
+                            {mapOrderDate(contest?.paymentsv2Date)}
                           </td>
 
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
@@ -143,13 +151,13 @@ function ClosedBill() {
                             {contest?.patientDetails[0]?.mobileNo}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderTotalPrice}
+                            {contest?.paymentsv2TotalPrice}
                           </td>
                           <td
                             onClick={() => {
                               Router.push({
                                 pathname: "/billing/reOpen",
-                                query: { orderId: contest?.orderId },
+                                query: { orderId: contest?.paymentsv2Id },
                               });
                               // history.pushState(state=true)
                             }}
@@ -167,7 +175,7 @@ function ClosedBill() {
                             onClick={() => {
                               Router.push({
                                 pathname: "/billing/viewBills",
-                                query: { orderId: contest?.orderId },
+                                query: { orderId: contest?.paymentsv2Id },
                               });
                             }}
                           >
@@ -183,7 +191,7 @@ function ClosedBill() {
                             onClick={() => {
                               Router.push({
                                 pathname: "/billing/billReciept",
-                                query: { orderId: contest?.orderId },
+                                query: { orderId: contest?.paymentsv2Id },
                               });
                             }}
                           >
