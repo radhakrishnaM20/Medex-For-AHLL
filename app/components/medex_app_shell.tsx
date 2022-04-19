@@ -25,7 +25,12 @@ const navigation = [
     href: "/registration",
     icon: ViewListIcon,
     current: false,
-    children: [{ name: "Search", href: "/registration" }],
+    children: [
+      { name: "Search", href: "/registration" },
+      { name: "Pre Registration", href: "/registration/Preregistration"},
+      { name: "Quick Registration", href: "/registration/Quickregistration"},  
+      { name: "Qr Code Registration", href: "/registration/Qrscanner"},    
+    ],
   },
   {
     name: "Billing",
@@ -39,7 +44,12 @@ const navigation = [
       { name: "Cancelled Bills", href: "../../billing/cancelledBill" },
     ],
   },
-  { name: "Orders", href: "/orders", icon: ClockIcon, current: false },
+  { name: "Orders", href: "/orders", icon: ClockIcon, current: false, children: [
+      { name: "Dashboard", href: "/orders/dashboard" },
+      { name: "New Order", href: "/orders/create-order" },
+      { name: "Subscription", href: "/orders/subscription" },
+    ]
+  },
   {
     name: "Item Master",
     href: "/",

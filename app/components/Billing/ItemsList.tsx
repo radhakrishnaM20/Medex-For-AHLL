@@ -3,6 +3,9 @@ import { useState, useEffect, useCallback } from "react";
 import Filter from "./Filter";
 
 const ItemsList = ({
+  rateCardId,
+  setRateCardId,
+  rateCardName,
   disablePost,
   tableItemData,
   setTableItemData,
@@ -20,6 +23,8 @@ const ItemsList = ({
     setShowModal(true);
   };
 
+console.log(tableItemData, `tableItemData ....`)
+console.log(rateCardName,"rate Card id in Item list Component")
   const deleteItems = async (index: any) => {
     if (tableItemData.length > 1) {
       const delconfirm = confirm("Are you sure want to delete...!");
@@ -41,6 +46,7 @@ const ItemsList = ({
       alert("you can not delete all items...!");
     }
   };
+  
 
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
     console.log(
@@ -57,6 +63,20 @@ const ItemsList = ({
       );
     }
   };
+
+  // const setQuantity = (e: any, idx: any) => {
+  //   if (e.target.value == 0) {
+  //     alert("value cannot be zero");
+  //     e.target.value = tableItemData[idx]?.quantity;
+  //   } else {
+  //     tableItemData[idx].quantity = e.target.value;
+  //     setItemPrice(
+  //       tableItemData.reduce(function (accumulator: any, item: any) {
+  //         return Number(accumulator) + Number(item?.price) * e.target.value;
+  //       }, 0)
+  //     );
+  //   }
+  // };
 
   const quantityDecrementhanler = async (idx: any) => {
     if (tableItemData[idx].quantity > 1) {
@@ -89,26 +109,19 @@ const ItemsList = ({
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      SERVICE TYPE
+                      Service Group Name
                     </th>
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      ITEM DETAILS
+                      Service Sub Group Name
                     </th>
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      ITEM CODE
-                    </th>
-
-                    <th
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      LOCATION
+                      ITEM Details
                     </th>
                     <th
                       scope="col"
@@ -164,16 +177,13 @@ const ItemsList = ({
                             {idx + 1}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.serviceType?.serviceTypeName}
+                            {contest?.serviceGroup?.serviceGroupName}
+                          </td>
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.serviceSubGroup?.serviceSubGroupName}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.itemDetails?.itemDetailsName}
-                          </td>
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.itemId}
-                          </td>
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.location?.locationName}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.price}
@@ -187,6 +197,12 @@ const ItemsList = ({
                               -
                             </button>
                             {tableItemData[idx].quantity}
+                            {/* <input
+                              type="number"
+                              defaultValue={tableItemData[idx].quantity}
+                              className="w-20 py-1 px-2 rounded-lg"
+                              onChange={(e: any) => setQuantity(e, idx)}
+                            /> */}
                             <button
                               type="button"
                               onClick={() =>
@@ -241,6 +257,8 @@ const ItemsList = ({
               show={showModal}
             >
               <Filter
+              rateCardId ={rateCardId}
+              setRateCardId={setRateCardId}
                 setItemPrice={setItemPrice}
                 tableItemData={tableItemData}
                 setTableItemData={setTableItemData}

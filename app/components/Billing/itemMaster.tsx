@@ -25,10 +25,6 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
 
   const serviceData = async () => {
     const itemService: any = await itemMaster.getServiceType();
-
-    console.log(itemService.data.serviceTypes);
-    // itemService.map((res:any) =>{
-    //    console.log(res.serviceType)
     setServiceTy(itemService?.data?.serviceTypes);
   };
 
@@ -41,7 +37,6 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
   const getData = async () => {
     try {
       const GettingAxios = await itemMaster.getItemsData();
-      //console.log(GettingAxios.data.ahllItems);
       setItemData(GettingAxios.data.ahllItems);
     } catch (error: any) {
       console.log(error.message);
@@ -70,7 +65,6 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
     try {
       const GettingDoctors = await itemMaster.getDiagnostics();
       console.log(GettingDoctors.data.diagnostics, `diagnostics`);
-      // setDiagnostics(GettingDoctors?.data?.diagnostics)
       GettingDoctors.data.diagnostics.map((contest: any, idx: any) => {
         let servicetypescema = {
           itemId: contest?.diagnosticsId,
