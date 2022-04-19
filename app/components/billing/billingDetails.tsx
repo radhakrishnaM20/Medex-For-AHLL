@@ -54,7 +54,6 @@ const BillingDetails = ({
   let dateg = year + "-" + month + "-" + date;
 
   const current = new Date();
-
   // console.log(ApiData.status, "status in all components");
 
   let currentDate1 = ("0" + current.getDate()).slice(-2);
@@ -182,18 +181,18 @@ const BillingDetails = ({
     return (
       <>
         {/* <form> */}
-          <div className="search-ber">
-            <input
-              className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-              id="reset-this-parent"
-              type="text"
-              name="q"
-              placeholder="Search the web..."
-              onChange={onChange}
-              value={inputValue}
-              autoComplete="off"
-            />
-          </div>
+        <div className="search-ber">
+          <input
+            className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+            id="reset-this-parent"
+            type="text"
+            name="q"
+            placeholder="Search the web..."
+            onChange={onChange}
+            value={inputValue}
+            autoComplete="off"
+          />
+        </div>
         {/* </form> */}
         <SuggestionsList
           inputValue={inputValue}
