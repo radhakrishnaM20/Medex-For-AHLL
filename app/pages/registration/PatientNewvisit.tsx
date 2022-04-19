@@ -457,7 +457,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                         {PTitle + "." + FName + " " + MName + " " + LName}
                       </h3>
                       <p className="mb-2 font-semibold">{Emailid}</p>
-
+                      <div className="mb-2">
                       <button
                         type="button"
                         onClick={() => setOpen(true)}
@@ -503,6 +503,16 @@ export default function PatientNewvisit({ color }: any, e: any) {
                           />
                         </svg>
                       </button>
+                       </div>
+                       <button
+                            onClick={(e) => Familytagging()}
+                            type="button"
+                            className="inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                          >
+                            Family Tagging
+                          </button>
+                     
+
                     </div>
                   </div>
                 </div>
@@ -559,15 +569,15 @@ export default function PatientNewvisit({ color }: any, e: any) {
                           </p>
                           <p className="text-md font-semibold"> {Mstatus}</p>
                         </div>
-                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
-                          <button
-                            onClick={(e) => Familytagging()}
-                            type="button"
-                            className="inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                          >
-                            Family Tagging
-                          </button>
+                       
+                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 py-4">
+                          <p className="text-base font-medium text-slate-400">
+                          Corporate Name
+                          </p>
+                          <p className="text-md font-semibold"> Apollo Hospitals</p>
                         </div>
+                        
+
                       </div>
                     </div>
                   </div>
@@ -578,9 +588,48 @@ export default function PatientNewvisit({ color }: any, e: any) {
             <div className="col-span-12 sm:col-span-3 lg:col-span-3">
               <div className="bg-white shadow rounded-md">
                 <div className="p-2 mx-2" style={{ minHeight: "250px" }}>
-                  <p>Details</p>
+                  <p>Package Details</p>
 
-                  <div className="h-40 bg-gray-200 mt-3 px-2"></div>
+                  <div className="bg-gray-200 rounded-md h-40 mt-3 p-2">               
+
+                    <div className="flex justify-between items-center mb-2">
+                      <p className="text-sm font-medium text-gray-900">
+                      Package / Rate Card
+                      </p>
+                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                      Test
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between items-center mb-2">
+                      <p className="text-sm font-medium text-gray-900">
+                      Valid Till 
+                      </p>
+                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                     10-10-2022
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between items-center mb-2">
+                      <p className="text-sm font-medium text-gray-900">
+                      Service Last Availed On
+                      </p>
+                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                      Test
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between items-center">
+                      <p className="text-sm font-medium text-gray-900">
+                      Reward Points
+                      </p>
+                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                      999
+                      </span>
+                    </div>
+
+
+                  </div>
                 </div>
               </div>
             </div>
