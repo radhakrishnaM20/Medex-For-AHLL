@@ -556,9 +556,9 @@ const Familytagging: NextPage = () => {
                           type="text"
                           id="mobilenumber"
                           autoComplete="Mobile Number"
-                          {...register("mobilenumber", {
-                            required: "Enter Mobile Number",
-                          })}
+                          // {...register("mobilenumber", {
+                          //   required: "Enter Mobile Number",
+                          // })}
                           onKeyPress={(event) => {
                             if (!/[0-9]/.test(event.key)) {
                               event.preventDefault();
@@ -569,6 +569,7 @@ const Familytagging: NextPage = () => {
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.mobilenumber ? "is-invalid" : ""
                             }`}
                           defaultValue={router.query.mobileno}
+                          value={router.query.mobileno}
                            disabled
 
                         />
