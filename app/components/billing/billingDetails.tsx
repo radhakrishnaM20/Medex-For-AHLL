@@ -268,7 +268,7 @@ const BillingDetails = ({
             <div className=" inline-block">
               <div className="sm:grid sm:grid-cols-1 px-14  sm:items-start  sm:pt-4">
                 <p className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2">
-                  Bill No: <b>CKON-OCR-93421(Bill Now)</b>
+                  Bill No: <b>{ApiData?.paymentsv2Id}(Bill Now)</b>
                 </p>
               </div>
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
@@ -548,7 +548,7 @@ const BillingDetails = ({
               <label
                 htmlFor="ServiceType"
                 className="block text-sm font-medium text-gray-700 mt-2  align-baseline"
-              >                Rate Card :
+              >                Rate Card <span className="text-red-500">*</span> :
               </label>
 
               <select
