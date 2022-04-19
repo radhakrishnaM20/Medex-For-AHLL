@@ -124,7 +124,7 @@ const Preregistration: NextPage = () => {
         {
           userReferenceId: "123",
           phone: mobileno,
-          templateId: "abc2",
+          templateId: "abc",
           text: "http://localhost:3000/registration",
           templateData: {},
         },
