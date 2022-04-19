@@ -143,7 +143,7 @@ function RateCard() {
       conetnt
         .createRateCard({
           ratecards: passValues,
-          rateCardId: null,
+          rateCardId: router.query?.rateCardId,
         })
         .then((res) => {
           if (res.data.status === "Success" && res.data.message === "ok") {
@@ -155,6 +155,8 @@ function RateCard() {
     } catch (err) {
       console.log(err);
     }
+    // console.log(passValues, "passvalues");
+    // alert("updated");
   };
 
   const onMasterChecked = (e: any) => {
@@ -396,7 +398,7 @@ function RateCard() {
                         ? context?.ServiceSubGroupName
                         : context?.item?.serviceSubGroup?.serviceSubGroupName}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 flex flex-wrap">
                       {" "}
                       {context?.TestName.length
                         ? context?.TestName
