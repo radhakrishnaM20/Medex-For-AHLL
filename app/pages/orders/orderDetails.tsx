@@ -128,8 +128,8 @@ const OrderDetails = () => {
                     </div> : null}
                 <div className="sm:border-t sm:border-gray-200 mt-4">
                     <div className="flex justify-between pt-4 mr-4">
-                        <h3 className="text-lg leading-6 font-medium text-gray-900 pt-4 ">Patient Details</h3>
-                        <button onClick={openProfile}className="bg-blue-500 hover:bg-blue-700 text-white font-semibold py-1 px-2 rounded">
+                        <h3 className="text-lg leading-6 font-medium text-gray-900 pt-2">Patient Details</h3>
+                        <button onClick={openProfile}className="bg-blue-500 hover:bg-blue-700 text-white font-normal px-2 rounded">
                             Open Profile
                         </button>
                     </div>
@@ -216,7 +216,7 @@ const OrderDetails = () => {
                     <div className="sm:border-t sm:border-gray-200 mt-4">
                         <div className="flex justify-between pt-4 mr-4">
                             <h3 className="text-lg leading-6 font-medium text-gray-900 pt-2">Payment Details</h3>
-                            <button onClick={openBill} className="bg-blue-500 hover:bg-blue-700 text-white font-semibold py-1 px-2 rounded">
+                            <button onClick={openBill} className="bg-blue-500 hover:bg-blue-700 text-white font-normal py-1 px-2 rounded">
                                 Open Bill
                             </button>
                         </div>
