@@ -80,10 +80,8 @@ const Familytagging: NextPage = () => {
       SetMonths("Years");
     }
   };
-  //****Cancel Button Function****//
-  const cancelClick = async () => {
-    router.push("/");
-  };
+ 
+ 
   //**** Convert Date into epoch ****//
   const pdob = new Date(Dob).valueOf() / 1000;
   //************ Search Location Function Starts ***********//
@@ -210,9 +208,9 @@ const Familytagging: NextPage = () => {
         setfilteredFamilyResults(result);
     };
   
-    // const BackToPatientView = async () => {
-    //     Router.push("/registration/PatientNewvisit?appuserid=" + router.query.appuserid);
-    // }
+    const BackToPatientView = async () => {
+        Router.push("/registration/PatientNewvisit?appuserid=" + router.query.appuserid);
+    }
     useEffect(() => {
         displayFamilyDetails(router.query.mobileno);
     }, []);
@@ -226,7 +224,7 @@ const Familytagging: NextPage = () => {
                     <h1 className="text-lg font-medium text-gray-900 mb-4">
                         Family Tagging Information Of :{router.query.mobileno}
                     </h1>
-                    <div className="overflow-x-auto bg-white p-3 rounded-md">
+                    <div className="overflow-x-auto bg-white p-3 rounded-md" style={{maxHeight:"250px"}}>
                         <div className="inline-block min-w-full py-2 align-middle md:px-1">
                             <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
                                 <table className="min-w-full divide-y divide-gray-200">
@@ -824,7 +822,7 @@ const Familytagging: NextPage = () => {
                       <div className="flex justify-end">
                         <button
                           type="button"
-                          onClick={cancelClick}
+                          onClick={BackToPatientView}
                           className="inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:col-start-1 sm:text-sm mr-2"
                         >
                           Cancel
