@@ -174,10 +174,16 @@ const Mainbody = () => {
                     <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md ml-4">
                         <div>
                             <div className="flex flex-row">
-                                <div className="w-6 bg-blue-400 -mb-2"></div>
-                                <div className="px-4 py-2">
-                                    <div className="font-medium text-4xl mb-2">{statusCounts.confirmed}</div>
-                                    <div className="font-sarif text-md pt-2 pb-4">Confirmed</div>
+                                <div className="background w-6 -mb-2">
+                                    <style>
+                                        {`.background {
+                                        background-color:#7fd1b9;
+                                         } `}
+                                    </style>
+                                </div>
+                                <div className="px-4 py-3">
+                                    <div className="font-medium text-4xl mb-2">{statusCounts?.['in progress']}</div>
+                                    <div className="font-sans text-md pt-2 pb-4">In Progress</div>
                                 </div>
                             </div>
                         </div>
@@ -185,18 +191,10 @@ const Mainbody = () => {
                     <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md ml-4">
                         <div>
                             <div className="flex flex-row">
-                                <div className="background w-6 bg-green-300 -mb-2">
-                                    {/* <style>
-                                        {`
-                                        .background {
-                                        background-color:#7fd1b9;
-                                         }
-                                       `}
-                                    </style> */}
-                                </div>
+                                <div className="w-6 bg-green-600 -mb-2"></div>
                                 <div className="px-4 py-2">
-                                    <div className="font-medium text-4xl mb-2">{statusCounts.inProgress}</div>
-                                    <div className="font-sans text-md pt-2 pb-4">In Progress</div>
+                                    <div className="font-medium text-4xl mb-2">{statusCounts.fulfilled}</div>
+                                    <div className="font-sans text-md pt-2 pb-4">Fulfilled</div>
                                 </div>
                             </div>
                         </div>
@@ -204,10 +202,10 @@ const Mainbody = () => {
                     <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md ml-4 mr-8">
                         <div>
                             <div className="flex flex-row">
-                                <div className="w-6 bg-green-600 -mb-2"></div>
+                                <div className="w-6 bg-red-600 -mb-2"></div>
                                 <div className="px-4 py-2">
-                                    <div className="font-medium text-4xl mb-2">{statusCounts.fulfilled}</div>
-                                    <div className="font-sans text-md pt-2 pb-4">Fulfilled</div>
+                                    <div className="font-medium text-4xl mb-2">{statusCounts.cancelled}</div>
+                                    <div className="font-sarif text-md pt-2 pb-4">Cancelled</div>
                                 </div>
                             </div>
                         </div>
