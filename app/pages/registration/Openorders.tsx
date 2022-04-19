@@ -95,7 +95,7 @@ const Openorders: NextPage = () => {
                                                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
                                                         {OpenOrdersData?.paymentsv2Id}
                                                     </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                        {moment(new Date(OpenOrdersData?.paymentsv2Date * 1000)).utc(true).format("YYYY-MM-DD hh:mm:ss")}
+                                                        {moment(new Date(OpenOrdersData?.paymentsv2Date * 1000)).utc(true).format("DD-MM-YYYY hh:mm:ss")}
                                                     </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
                                                         {OpenOrdersData?.itemList?.[0].serviceGroup?.serviceGroupName}
                                                     </td><td className="px-6 py-4 text-sm font-medium text-gray-900">
