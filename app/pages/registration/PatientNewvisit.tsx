@@ -457,7 +457,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                         {PTitle + "." + FName + " " + MName + " " + LName}
                       </h3>
                       <p className="mb-2 font-semibold">{Emailid}</p>
-                      <div className="mb-2">
+                      <div>
                       <button
                         type="button"
                         onClick={() => setOpen(true)}
@@ -504,15 +504,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                         </svg>
                       </button>
                        </div>
-                       <button
-                            onClick={(e) => Familytagging()}
-                            type="button"
-                            className="inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                          >
-                            Family Tagging
-                          </button>
-                     
-
+                      
                     </div>
                   </div>
                 </div>
@@ -575,8 +567,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                           Corporate Name
                           </p>
                           <p className="text-md font-semibold"> Apollo Hospitals</p>
-                        </div>
-                        
+                        </div>                       
 
                       </div>
                     </div>
@@ -588,9 +579,20 @@ export default function PatientNewvisit({ color }: any, e: any) {
             <div className="col-span-12 sm:col-span-3 lg:col-span-3">
               <div className="bg-white shadow rounded-md">
                 <div className="p-2 mx-2" style={{ minHeight: "250px" }}>
-                  <p>Package Details</p>
 
-                  <div className="bg-gray-200 rounded-md h-40 mt-3 p-2">               
+                  <div className="flex justify-between items-center mb-2">
+                  <p className="font-medium">Package Details</p>
+                  <button
+                            onClick={(e) => Familytagging()}
+                            type="button"
+                            className="inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                          >
+                            Family Tagging
+                          </button>
+                  </div>
+                
+
+                  <div className="bg-gray-200 rounded-md mt-3 p-2">               
 
                     <div className="flex justify-between items-center mb-2">
                       <p className="text-sm font-medium text-gray-900">
@@ -627,9 +629,10 @@ export default function PatientNewvisit({ color }: any, e: any) {
                       999
                       </span>
                     </div>
-
-
                   </div>
+
+               
+
                 </div>
               </div>
             </div>
@@ -677,7 +680,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                   className="py-2 px-4 text-left"
                   style={{ minHeight: "350px" }}
                 >
-                  <p className="mb-3">Visits</p>
+                  <p className="mb-3 font-medium">Visits</p>
                   <div className="mb-3 relative rounded-lg border border-gray-300 bg-white px-2 py-2 shadow-sm  hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
                     <div className="flex justify-between items-center mb-2">
                       <p className="text-sm font-medium text-gray-900">
