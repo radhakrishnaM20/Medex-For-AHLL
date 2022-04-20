@@ -83,7 +83,7 @@ class Conetnt {
   }
   getSkuByFilter() {
     return axios({
-      method: HTTP_METHODS.POST,
+      method: HTTP_METHODS.GET,
       url: `${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.getSku}`,
     });
   }

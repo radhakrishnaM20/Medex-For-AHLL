@@ -5,6 +5,7 @@ import {
   HomeIcon,
   MenuAlt1Icon,
   ViewListIcon,
+  ShoppingBagIcon,
   XIcon,
 } from "@heroicons/react/outline";
 import { SearchIcon, SelectorIcon } from "@heroicons/react/solid";
@@ -44,10 +45,12 @@ const navigation = [
       { name: "Cancelled Bills", href: "../../billing/cancelledBill" },
     ],
   },
-  { name: "Orders", href: "/orders", icon: ClockIcon, current: false, children: [
+  { name: "Orders", href: "/orders", 
+  icon: ShoppingBagIcon, 
+  current: false, children: [
       { name: "Dashboard", href: "/orders/dashboard" },
-      { name: "New Order", href: "/orders/create-order" },
-      { name: "Subscription", href: "/orders/subscription" },
+      // { name: "New Order", href: "/orders/create-order" },
+      // { name: "Subscription", href: "/orders/subscription" },
     ]
   },
   {
