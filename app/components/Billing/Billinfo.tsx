@@ -89,7 +89,7 @@ const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
             </div>
             <div className="sm:col-span-3 lg:col-span-6">
               <div className="flex items-center">
-                <ul className={style.container_ul}>
+                {/* <ul className={style.container_ul}>
                   <li className={style.container_li}>
                     <p className={style.container_b}>Doctor </p>:
                     <b> DR. DEVI PRASAD</b>
@@ -104,7 +104,7 @@ const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
                     <b>GRANULES INDIA BONTHOPALLY UNIT </b>
                   </li>
                   <br />
-                </ul>
+                </ul> */}
               </div>
             </div>
           </div>
