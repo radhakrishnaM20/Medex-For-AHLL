@@ -123,7 +123,8 @@
         "Home-Maker",
         "Not Applicable"
       ],
-      "Nationality": ["Indian", "Foreigner", "Others"]
+      "Nationality": ["Indian", "Foreigner", "Others"],
+      "RelationshipType": ["Father", "Mother", "Husband","Wife","Son","Daughter","Father-in-law","Mother-in-law","Son-in-law","Daughter-in-law","Brother","Sister","Cousine Brother","Cousine Sister","Neice","Guardian"]
     }
   }
 
