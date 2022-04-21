@@ -35,7 +35,8 @@ class CONFIG {
         users: {
           addUser: "users/add",
           updateUser: "users/update",
-          searchUserByPhoneNumber: "users/search",
+          //searchUserByPhoneNumber: "users/search",
+          searchUserByPhoneNumber: "users/search/phone",
         },
         facilities: {
           addOrUpdateFacility: "facilities/add",
