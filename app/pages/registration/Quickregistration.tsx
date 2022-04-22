@@ -255,7 +255,7 @@ export default function Quickregistration() {
                           htmlFor="Gender"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Title
+                          Title <span className="text-red-600">*</span>
                         </label>
                         <select
                           id="title"
@@ -284,7 +284,7 @@ export default function Quickregistration() {
                           htmlFor="Full Name"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          First Name
+                          First Name <span className="text-red-600">*</span>
                         </label>
                         <input
                           type="text"
@@ -326,7 +326,7 @@ export default function Quickregistration() {
                           htmlFor="Last Name"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Last Name
+                          Last Name <span className="text-red-600">*</span>
                         </label>
                         <input
                           type="text"
@@ -353,7 +353,7 @@ export default function Quickregistration() {
                           htmlFor="Dob"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Date Of Birth
+                          Date Of Birth <span className="text-red-600">*</span>
                         </label>
                         <input
                           type="date"
@@ -379,7 +379,7 @@ export default function Quickregistration() {
                           htmlFor="Age"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Age
+                          Age <span className="text-red-600">*</span>
                         </label>
                         <div className="mt-1 relative rounded-md shadow-sm">
                           <input
@@ -421,7 +421,7 @@ export default function Quickregistration() {
                           htmlFor="Gender"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Gender
+                          Gender <span className="text-red-600">*</span>
                         </label>
                         <select
                           id="gender"
@@ -451,7 +451,7 @@ export default function Quickregistration() {
                           htmlFor=" Mobile Number"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Mobile Number
+                          Mobile Number <span className="text-red-600">*</span>
                         </label>
                         <input
                           type="text"
@@ -480,7 +480,7 @@ export default function Quickregistration() {
                           htmlFor="email-address"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Email ID
+                          Email ID <span className="text-red-600">*</span>
                         </label>
                         <input
                           type="text"
@@ -510,7 +510,7 @@ export default function Quickregistration() {
                           htmlFor="Location"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Address
+                          Address <span className="text-red-600">*</span>
                         </label>
                         <textarea
                           id="location"
@@ -533,7 +533,7 @@ export default function Quickregistration() {
                           htmlFor="Area"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Area
+                          Area <span className="text-red-600">*</span>
                         </label>
                         <input
                           type="text"
@@ -593,7 +593,7 @@ export default function Quickregistration() {
                           htmlFor="Pincode"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Pincode
+                          Pincode <span className="text-red-600">*</span>
                         </label>
                         <input
                           type="text"

@@ -353,9 +353,9 @@ export default function OpRegistration({ color }: any) {
               <div className="max-full mx-auto">
                 <div className="flex item-center justify-between">
                   <h3 className="text-lg leading-6 font-medium text-gray-900 mb-3 sm:px-6">
-                    Pre Registration
+                    Op Registration
                   </h3>
-                  <div>
+                  <div className="pr-6">
                     <img
                       className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 m-auto"
                       src={patientphotosrc}
@@ -385,7 +385,7 @@ export default function OpRegistration({ color }: any) {
                           htmlFor="Gender"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Title
+                          Title <span className="text-red-600">*</span>
                         </label>
                         <select
                           id="title"
@@ -415,7 +415,7 @@ export default function OpRegistration({ color }: any) {
                           htmlFor="Full Name"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          First Name
+                          First Name <span className="text-red-600">*</span>
                         </label>
                         <input
                           type="text"
@@ -458,7 +458,7 @@ export default function OpRegistration({ color }: any) {
                           htmlFor="Last Name"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Last Name
+                          Last Name <span className="text-red-600">*</span>
                         </label>
                         <input
                           type="text"
@@ -486,7 +486,7 @@ export default function OpRegistration({ color }: any) {
                           htmlFor="Dob"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Date Of Birth
+                          Date Of Birth <span className="text-red-600">*</span>
                         </label>
                         <input
                           type="date"
@@ -513,7 +513,7 @@ export default function OpRegistration({ color }: any) {
                           htmlFor="Age"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Age
+                          Age <span className="text-red-600">*</span>
                         </label>
                         <div className="mt-1 relative rounded-md shadow-sm">
                           <input
@@ -556,7 +556,7 @@ export default function OpRegistration({ color }: any) {
                           htmlFor="Gender"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Gender
+                          Gender <span className="text-red-600">*</span>
                         </label>
                         <select
                           id="gender"
@@ -587,7 +587,7 @@ export default function OpRegistration({ color }: any) {
                           htmlFor=" Mobile Number"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Mobile Number
+                          Mobile Number <span className="text-red-600">*</span>
                         </label>
                         <input
                           type="text"
@@ -729,7 +729,7 @@ export default function OpRegistration({ color }: any) {
                           htmlFor="Location"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Address
+                          Address <span className="text-red-600">*</span>
                         </label>
                         <textarea
                           id="location"
@@ -753,7 +753,7 @@ export default function OpRegistration({ color }: any) {
                           htmlFor="Area"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Area
+                          Area <span className="text-red-600">*</span>
                         </label>
                         <input
                           type="text"
@@ -815,7 +815,7 @@ export default function OpRegistration({ color }: any) {
                           htmlFor="Pincode"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Pincode
+                          Pincode <span className="text-red-600">*</span>
                         </label>
                         <input
                           type="text"
@@ -1079,7 +1079,7 @@ export default function OpRegistration({ color }: any) {
                           htmlFor="email-address"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Email ID
+                          Email ID <span className="text-red-600">*</span>
                         </label>
                         <input
                           type="text"
@@ -1106,7 +1106,7 @@ export default function OpRegistration({ color }: any) {
                     </div>
                   </div>
                 </div>
-                <div className="pt-5">
+                <div className="pt-5 pr-5">
                   <div className="flex justify-end">
                     <button
                       type="button"
