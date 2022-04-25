@@ -42,7 +42,7 @@ class CONFIG {
           addOrUpdateFacility: "facilities/add",
           getFacilities: "facilities",
           getFacilityDetails: "facilities",
-          getFacilityByFacilityId: "facilities/get"
+          getFacilityByFacilityId:"facilities/get"
         },
       },
     };
@@ -154,7 +154,7 @@ class CONFIG {
         exchangeToken: "ahll/token/exchange",
         oporders: {
           placeneworder: "/orders/ahll/paymentsV2",
-          getordersbypatient: "orders/ahll/getPaymentsV2ByPatientId",
+          getordersbypatient: "orders/ahll/getOrdersByPatientId",
           patientnewvisit: "orders/ahll/visits",
         },
       },
