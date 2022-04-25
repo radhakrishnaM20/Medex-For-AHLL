@@ -329,18 +329,20 @@ const OrderDetails = () => {
                                                     className="form-select appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
                                                     aria-label="Default select example">
                                                     <option value={Status.DEFAULT}>Choose Status</option>
-                                                    {order?.status == Status.IN_PROGRESS || Status.CANCELLED || Status.FULFILLED ? null :
+                                                    
+                                                    {order?.status == Status.IN_PROGRESS || order?.status == Status.FULFILLED || order?.status == Status.CANCELLED || order?.status == Status.REFUND ? null :
                                                     <option value={Status.CREATED}>Created</option>}
 
-                                                    {order?.status == Status.IN_PROGRESS || Status.CANCELLED ? null :
+                                                    {order?.status == Status.FULFILLED || order?.status == Status.CANCELLED || order?.status == Status.REFUND ? null :
                                                     <option value={Status.IN_PROGRESS}>In Progress</option>}
 
-                                                     {order?.status == Status.CANCELLED ? null :
+                                                    {order?.status == Status.CANCELLED || order?.status == Status.REFUND ? null :
                                                     <option value={Status.FULFILLED}>Fulfilled</option>}
 
                                                     {order?.status == Status.FULFILLED ? null :
                                                     <>
-                                                    <option value={Status.CANCELLED}>Cancelled</option>                                                 
+                                                    {order?.status == Status.REFUND ? null :
+                                                    <option value={Status.CANCELLED}>Cancelled</option> }                                                
                                                     <option value={Status.REFUND}>Refund</option> 
                                                     </>}
                                                 </select>

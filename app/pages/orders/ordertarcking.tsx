@@ -208,46 +208,42 @@ const Track = () => {
                     {/* in Progress Section */}
                     {statusesArray?.inProgress?.length > 0 ? statusesArray?.inProgress?.map((event: any, eventIdx: any) => (
                         <div>
-                            {
-                                event.subStatus
-                                    ?
-                                    <li key={eventIdx}>
-                                        <div className="relative pb-10">
-                                            {/* lines */}
-                                            <span className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true" />
-                                            {eventIdx == 0 ? <div className="relative flex space-x-3 z-40">
-                                                <div>
-                                                    {event?.status == Status.CREATED ? <span className="absolute mt-4 top-4 left-4 -ml-px w-0.5 h-16 z-0 bg-indigo-500" aria-hidden="true" /> : null}
-                                                    <span className={event?.status == Status.IN_PROGRESS ? 'h-8 w-8 bg-indigo-500 rounded-full flex items-center justify-center ' : 'h-8 w-8 bg-gray-300 rounded-full flex items-center justify-center '}>
-                                                        {event?.status == Status.IN_PROGRESS ? <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                                            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                                                        </svg> : null}
-                                                    </span>
-                                                </div>
-                                                <div className="min-w-0 flex-1 flex-col">
-                                                    <p className="text-lg capitalize">
-                                                        {event?.status === Status.IN_PROGRESS ? "In Progress" : null}
-                                                    </p>
-                                                    <p className="text-sm pb-2 text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
-                                                </div>
-                                            </div> : null}
-                                            {event?.subStatus ?
-                                                <div>
-                                                    <span className="absolute  top-4 left-4 -ml-px w-0.5 h-full z-0 bg-indigo-500" aria-hidden="true" />
-                                                    <div className="absolute flex space-x-3 items-center justify-center">
-
-                                                        {eventIdx === statusesArray?.inProgress?.length - 1 && statusesArray?.fulfilled?.length == 0 ? <span className=' ml-2.5 mt-2 h-3 w-3 z-10  bg-indigo-500 rounded-full'></span> : null}
-
-                                                        <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
-                                                            <p className={eventIdx === statusesArray?.inProgress?.length - 1 && statusesArray?.fulfilled?.length == 0 ? "text-sm text-gray-500 capitalize ml-1.5 font-bold" : "text-sm ml-10 text-gray-500 capitalize"}>
-                                                                {event?.subStatus + ", " + moment.unix(event?.updatedAt).format('lll')}
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                : null}
+                            <li key={eventIdx}>
+                                <div className={event.subStatus ? "relative pb-10" : "relative"}>
+                                    {/* lines */}
+                                    <span className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true" />
+                                    {eventIdx == 0 ? <div className="relative flex space-x-3 z-40">
+                                        <div>
+                                        {event?.status == Status.IN_PROGRESS ? <span className="absolute mt-4 top-4 left-4 -ml-px w-0.5 h-14 z-0 bg-indigo-500" aria-hidden="true" /> : null}
+                                            <span className={event?.status == Status.IN_PROGRESS ? 'h-8 w-8 bg-indigo-500 rounded-full flex items-center justify-center ' : 'h-8 w-8 bg-gray-300 rounded-full flex items-center justify-center '}>
+                                                {event?.status == Status.IN_PROGRESS ? <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                                </svg> : null}
+                                            </span>
                                         </div>
-                                    </li> : null}
+                                        <div className="min-w-0 flex-1 flex-col">
+                                            <p className="text-lg capitalize">
+                                                {event?.status === Status.IN_PROGRESS ? "In Progress" : null}
+                                            </p>
+                                            <p className="text-sm pb-2 text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
+                                        </div>
+                                    </div> : null}
+                                    {event?.subStatus ?
+                                        <div>
+                                            <span className="absolute  -top-1 left-4 -ml-px w-0.5 h-full z-20 bg-indigo-500" aria-hidden="true" />
+                                            <div className="absolute flex space-x-3 items-center justify-center">
+
+                                                {eventIdx === statusesArray?.inProgress?.length - 1 && statusesArray?.fulfilled?.length == 0 ? <span className=' ml-2.5 mt-2 h-3 w-3 z-10  bg-indigo-500 rounded-full'></span> : null}
+                                                <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                                                    <p className={eventIdx === statusesArray?.inProgress?.length - 1 && statusesArray?.fulfilled?.length == 0 ? "text-sm text-gray-500 capitalize ml-1.5 font-bold" : "text-sm ml-10 text-gray-500 capitalize"}>
+                                                        {event?.subStatus + ", " + moment.unix(event?.updatedAt).format('lll')}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        : null}
+                                </div>
+                            </li>
                         </div>
                     )) :
                         <li>
@@ -267,13 +263,12 @@ const Track = () => {
                                 </div>
                             </div>
                         </li>}
-
                     {/*fulfilled Section */}
                     {statusesArray?.fulfilled && statusesArray?.cancelled?.length == 0 ?
                         <div>
                             {statusesArray?.fulfilled?.length > 0 ? statusesArray?.fulfilled?.map((event: any, eventIdx: any) => (
                                 <li key={eventIdx}>
-                                    <div className="relative pb-16">
+                                    <div className="relative pb-10">
                                         {eventIdx == 0 ? <div className="relative flex space-x-3 z-40">
                                             <div>
                                                 <span
@@ -327,7 +322,7 @@ const Track = () => {
                             )) :
                                 <li>
                                     {/* if fulfilled data not available */}
-                                    <div className="relative">
+                                    <div className={statusesArray?.inProgress.length > 1 ? "relative pt-2" : "relative pt-10"}>
                                         {/* lines */}
                                         <span className="absolute bottom-4  left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true" />
                                         <div className="relative flex space-x-3">
