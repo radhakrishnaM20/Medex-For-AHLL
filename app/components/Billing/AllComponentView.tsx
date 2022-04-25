@@ -5,6 +5,7 @@ import BillTotal from "./BillTotal";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
+import AppUserId from "../../services/getAppUserId.service";
 import { useAppSelector } from "../../redux/hooks";
 
 const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
@@ -33,14 +34,23 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [finalizedDate, setFinalizedDate] = useState();
   const [searchValue, setSearchValue] = useState();
   const [rateCardId, setRateCardId] = useState();
-   const [rateCardName, setRateCardName] = useState('');
+  const [rateCardName, setRateCardName] = useState("");
+  const [userInfo, setUserInfo] = useState();
 
   // console.log(getStatus, "status");
   const itemsDataList: any = [];
 
-
-  console.log(planName, planNameId, getPlanType, planTypeId, " details of plan");
-console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId,"rateCard In Parent Component");
+  console.log(
+    planName,
+    planNameId,
+    getPlanType,
+    planTypeId,
+    " details of plan"
+  );
+  console.log(
+    loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    "rateCard In Parent Component"
+  );
 
   const queryId: any = router.query?.visitId;
   let vistId: any;
@@ -55,7 +65,9 @@ console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId,"rateCard In Pa
         );
         console.log(`GettingAxios:${JSON.stringify(GettingAxios)}`);
         setApiData(GettingAxios.data.ahllPaymentsV2);
-        console.log(`GettingAxiosdataahllPaymentsV2 : ${GettingAxios.data.ahllPaymentsV2}`)
+        console.log(
+          `GettingAxiosdataahllPaymentsV2 : ${GettingAxios.data.ahllPaymentsV2}`
+        );
         setVisitId(GettingAxios.data.ahllPaymentsV2.vistId);
         let apiDataItemList = GettingAxios.data.ahllPaymentsV2.itemList;
         setTableItemData(apiDataItemList ? apiDataItemList : []);
@@ -110,6 +122,11 @@ console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId,"rateCard In Pa
       console.log(error.message);
     }
   };
+
+  const getAppUserId = async () => {
+    const getUserData = await AppUserId.getAppUserInfo(apiData?.patientId);
+    console.log(getUserData, "getUserData from appUserId");
+  };
   console.log(apiData, "apiData");
 
   console.log(router.query.orderId, "orderId");
@@ -120,6 +137,7 @@ console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId,"rateCard In Pa
   useEffect(() => {
     setGetStatus(apiData?.status);
     setPlanType(apiData?.planType);
+    getAppUserId();
   }, [apiData]);
 
   const apiSchema = {
@@ -196,7 +214,7 @@ console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId,"rateCard In Pa
       }
     });
   };
-console.log(apiData, `apidataddd`)
+  console.log(apiData, `apidataddd`);
   return (
     <div className="overflow-x-hidden">
       <div>
@@ -222,8 +240,7 @@ console.log(apiData, `apidataddd`)
           setFinalizedDate={setFinalizedDate}
           rateCardId={rateCardId}
           rateCardName={rateCardName}
-
-          setRateCardId ={setRateCardId}
+          setRateCardId={setRateCardId}
         />
       </div>
       <div className="mb-4">
