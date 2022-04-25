@@ -14,133 +14,6 @@ import searchloc from "../../services/locationsearch.service";
 import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
 import "react-tabs/style/react-tabs.css";
 import { route } from "next/dist/server/router";
-// const data = {
-//   patregMasterData: {
-//     Titles: ["Baby", "Master", "Miss", "Mr", "Mrs", "Dr", "M/s"],
-//     BloodGroups: [
-//       "A+ve",
-//       "A-ve",
-//       "B+ve",
-//       "B-ve",
-//       "AB+ve",
-//       "AB-ve",
-//       "O+ve",
-//       "O-ve",
-//     ],
-//     Gender: ["Male", "Female", "Transgender", "Others"],
-//     Maritalstatus: [
-//       "Single",
-//       "Married",
-//       "Unmarried",
-//       "Unknown",
-//       "Divorced",
-//       "Widowed",
-//       "Annuled",
-//       "Legally Separated",
-//       "Living Together",
-//       "Interlocutory",
-//       "Separated",
-//     ],
-//     Religion: [
-//       "Agnostic",
-//       "Atheist",
-//       "Baha'i",
-//       "Buddhist",
-//       "Chinese Folk Religionist",
-//       "Christian",
-//       "Confucian",
-//       "Ethnic Religionist",
-//       "Hindu",
-//       "Islam",
-//       "Jain",
-//       "Jewish",
-//       "Muslim",
-//       "Other",
-//       "Parsi",
-//       "Shintoist",
-//       "Sikh",
-//       "Spiritist",
-//       "Unknown",
-//     ],
-//     Race: [
-//       "American Indian or Alaska Native",
-//       "Asian",
-//       "Black or African American",
-//       "Native Hawaiian or Other Pacific Islander",
-//       "Other Race",
-//       "White",
-//     ],
-//     DocumentTypes: [
-//       "Aadhaar",
-//       "Passport",
-//       "Pancard",
-//       "Driving License",
-//       "Voter Id",
-//       "Others",
-//     ],
-//     MembershipTypes: ["Apollo Mitr", "Privilege Card", "Others"],
-//     PreferredLanguage: [
-//       "Afar",
-//       "Abkhazian",
-//       "Avestan",
-//       "Afrikaans",
-//       "Akan",
-//       "Amharic",
-//       "Aragonese",
-//       "Arabic / العربية",
-//       "Assamese",
-//       "Avaric",
-//       "Aymara",
-//       "Azerbaijani",
-//       "Bashkir",
-//       "Belarusian / беларускі",
-//       "Bulgarian / български",
-//       "Bihari",
-//       "Bislama",
-//       "Bambara",
-//       "Bengali",
-//       "Tibetan",
-//       "Breton",
-//       "Bosnian",
-//       "Catalan / català",
-//       "Chechen",
-//       "English",
-//     ],
-//     SourceOfAwareness: [
-//       "Ask Apollo App",
-//       "Camp",
-//       "Campaign",
-//       "Corporate Client",
-//       "Coupons",
-//       "Credihealth",
-//       "Digital (Google+website+FB)",
-//       "Doctor Referral",
-//       "FM/Radio",
-//       "Family And Friends",
-//       "Flyers/Broadsheet/Print Ad",
-//       "GP Case",
-//       "HCF",
-//       "HCF-Doctor Driven",
-//       "Hoarding/Banner/Signage",
-//       "Just Dial",
-//       "On-Site Camp",
-//       "Pharmacy Cover",
-//       "Practo",
-//       "SMS/Email",
-//       "Stays Near Center",
-//       "VC Case",
-//       "Walk-in",
-//       "Word Of Mouth",
-//     ],
-//     PatientEmployerType: [
-//       "Corporate - PSU",
-//       "Corporate - Private",
-//       "Home-Maker",
-//       "Not Applicable",
-//     ],
-//     Nationality: ["Indian", "Foreigner", "Others"],
-//   },
-// };
 export default function PatientNewvisit({ color }: any, e: any) {
   const { register, handleSubmit, formState } = useForm();
   const { errors } = formState;
@@ -177,53 +50,6 @@ export default function PatientNewvisit({ color }: any, e: any) {
   const [LocationData, setLocationData] = useState([]);
   const [PincodeData, setPincodeData] = useState([]);
 
-  //**** calculating DOB Based on Age***//
-  const CalculateDOB = async (patientage: any, agetype: any) => {
-    //alert("ok");
-    let diffdays = "" as any;
-    let newdob = "" as any;
-    let finaldob = "" as any;
-    SetMonths(agetype);
-    if (agetype === "Years") {
-      diffdays = patientage.Age * 365; //computing in days
-      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
-    }
-    if (agetype === "Months") {
-      diffdays = patientage.Age * 30; //computing in days
-      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
-    }
-    if (agetype === "Day's") {
-      diffdays = patientage.Age; //computing in days
-      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
-    }
-    finaldob = moment(newdob).format("yyyy-MM-DD");
-    SetDob(finaldob);
-  };
-
-  //***Calculating Patient Age****//
-  const editPatientdob = async (dob: any) => {
-    const today = new Date();
-    const newStartDate = new Date(dob);
-    const newEndDate = new Date(today);
-    let result = moment(newEndDate).diff(newStartDate, "days");
-    // alert(result);
-    //****days calculation****//
-    if (result < 30) {
-      SetAge(Math.floor(result));
-      SetMonths("Day's");
-    }
-    if (result > 30 && result < 365) {
-      SetAge(Math.floor(result / 30));
-      SetMonths("Months");
-    }
-    if (result > 365) {
-      SetAge(Math.floor(result / 365));
-      SetMonths("Years");
-    }
-    const pedob = new Date(dob).valueOf() / 1000;
-    // alert("Months : "+Months)
-    SetDob(pedob);
-  };
   const router = useRouter();
   const displayuserDetails = async () => {
     const userInfo = await userinfo.getAppUserInfo(router.query.appuserid);
@@ -255,11 +81,62 @@ export default function PatientNewvisit({ color }: any, e: any) {
         patientData?.data?.user?.appUserInfo?.capturePicture
     );
     const patage = patientData?.data?.user?.appUserInfo?.age.toString().split(",");
-    SetAge("0" || patage[0]);
+   // alert(patage);
+    SetAge(patage[0]);
     console.log("age:" + Age);
     SetMonths("Years" || patage[1]);
     // setUserData
     // (userInfo.data.user);
+  };
+  
+  //**** calculating DOB Based on Age***//
+  const CalculateDOB = async (patientage: any, agetype: any) => {
+    //alert("ok"+agetype);
+    let diffdays = "" as any;
+    let newdob = "" as any;
+    let finaldob = "" as any;
+    SetMonths(agetype);
+    if (agetype === "Years") {
+      diffdays = patientage.Age * 365; //computing in days
+      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
+    }
+    if (agetype === "Months") {
+      alert("patientage.Age "+patientage.Age);
+      diffdays = patientage.Age * 30; //computing in days
+      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
+    }
+    if (agetype === "Day's") {
+      diffdays = patientage.Age; //computing in days
+      newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
+    }
+    finaldob = moment(newdob).format("yyyy-MM-DD");
+    SetDob(finaldob);
+    alert("New Dob : "+Dob);
+  };
+
+  //***Calculating Patient Age****//
+  const editPatientdob = async (dob: any) => {
+    const today = new Date();
+    const newStartDate = new Date(dob);
+    const newEndDate = new Date(today);
+    let result = moment(newEndDate).diff(newStartDate, "days");
+    // alert(result);
+    //****days calculation****//
+    if (result < 30) {
+      SetAge(Math.floor(result));
+      SetMonths("Day's");
+    }
+    if (result > 30 && result < 365) {
+      SetAge(Math.floor(result / 30));
+      SetMonths("Months");
+    }
+    if (result > 365) {
+      SetAge(Math.floor(result / 365));
+      SetMonths("Years");
+    }
+    const pedob = new Date(dob).valueOf() / 1000;
+    // alert("Months : "+Months)
+    SetDob(pedob);
   };
   console.log("Set DpPhoto :: " + DpPhoto);
   const [open, setOpen] = useState(false);
@@ -457,7 +334,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                         {PTitle + "." + FName + " " + MName + " " + LName}
                       </h3>
                       <p className="mb-2 font-semibold">{Emailid}</p>
-
+                      <div>
                       <button
                         type="button"
                         onClick={() => setOpen(true)}
@@ -503,6 +380,8 @@ export default function PatientNewvisit({ color }: any, e: any) {
                           />
                         </svg>
                       </button>
+                       </div>
+                      
                     </div>
                   </div>
                 </div>
@@ -559,15 +438,14 @@ export default function PatientNewvisit({ color }: any, e: any) {
                           </p>
                           <p className="text-md font-semibold"> {Mstatus}</p>
                         </div>
-                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
-                          <button
-                            onClick={(e) => Familytagging()}
-                            type="button"
-                            className="inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                          >
-                            Family Tagging
-                          </button>
-                        </div>
+                       
+                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 py-4">
+                          <p className="text-base font-medium text-slate-400">
+                          Corporate Name
+                          </p>
+                          <p className="text-md font-semibold"> Apollo Hospitals</p>
+                        </div>                       
+
                       </div>
                     </div>
                   </div>
@@ -578,9 +456,60 @@ export default function PatientNewvisit({ color }: any, e: any) {
             <div className="col-span-12 sm:col-span-3 lg:col-span-3">
               <div className="bg-white shadow rounded-md">
                 <div className="p-2 mx-2" style={{ minHeight: "250px" }}>
-                  <p>Details</p>
 
-                  <div className="h-40 bg-gray-200 mt-3 px-2"></div>
+                  <div className="flex justify-between items-center mb-2">
+                  <p className="font-medium">Package Details</p>
+                  <button
+                            onClick={(e) => Familytagging()}
+                            type="button"
+                            className="inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                          >
+                            Family Tagging
+                          </button>
+                  </div>
+                
+
+                  <div className="bg-gray-200 rounded-md mt-3 p-2">               
+
+                    <div className="flex justify-between items-center mb-2">
+                      <p className="text-sm font-medium text-gray-900">
+                      Package / Rate Card
+                      </p>
+                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                      Test
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between items-center mb-2">
+                      <p className="text-sm font-medium text-gray-900">
+                      Valid Till 
+                      </p>
+                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                     10-10-2022
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between items-center mb-2">
+                      <p className="text-sm font-medium text-gray-900">
+                      Service Last Availed On
+                      </p>
+                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                      Test
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between items-center">
+                      <p className="text-sm font-medium text-gray-900">
+                      Reward Points
+                      </p>
+                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                      999
+                      </span>
+                    </div>
+                  </div>
+
+               
+
                 </div>
               </div>
             </div>
@@ -628,7 +557,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                   className="py-2 px-4 text-left"
                   style={{ minHeight: "350px" }}
                 >
-                  <p className="mb-3">Visits</p>
+                  <p className="mb-3 font-medium">Visits</p>
                   <div className="mb-3 relative rounded-lg border border-gray-300 bg-white px-2 py-2 shadow-sm  hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
                     <div className="flex justify-between items-center mb-2">
                       <p className="text-sm font-medium text-gray-900">
@@ -760,7 +689,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             htmlFor="Gender"
                             className="block text-sm font-medium text-gray-700"
                           >
-                            Title
+                            Title <span className="text-red-600">*</span>
                           </label>
                           <select
                             id="title"
@@ -790,7 +719,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             htmlFor="Full Name"
                             className="block text-sm font-medium text-gray-700"
                           >
-                            First Name
+                            First Name <span className="text-red-600">*</span>
                           </label>
                           <input
                             type="text"
@@ -835,7 +764,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             htmlFor="Last Name"
                             className="block text-sm font-medium text-gray-700"
                           >
-                            Last Name
+                            Last Name <span className="text-red-600">*</span>
                           </label>
                           <input
                             type="text"
@@ -864,7 +793,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             htmlFor="Dob"
                             className="block text-sm font-medium text-gray-700"
                           >
-                            Date Of Birth
+                            Date Of Birth <span className="text-red-600">*</span>
                           </label>
                           <input
                             type="date"
@@ -891,7 +820,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             htmlFor="Age"
                             className="block text-sm font-medium text-gray-700"
                           >
-                            Age
+                            Age <span className="text-red-600">*</span>
                           </label>
                           <div className="mt-1 relative rounded-md shadow-sm">
                             <input
@@ -938,7 +867,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             htmlFor="Gender"
                             className="block text-sm font-medium text-gray-700"
                           >
-                            Gender
+                            Gender <span className="text-red-600">*</span>
                           </label>
                           <select
                             id="gender"
@@ -970,7 +899,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             htmlFor=" Mobile Number"
                             className="block text-sm font-medium text-gray-700"
                           >
-                            Mobile Number
+                            Mobile Number <span className="text-red-600">*</span>
                           </label>
                           <input
                             type="text"
@@ -1117,7 +1046,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             htmlFor="Location"
                             className="block text-sm font-medium text-gray-700"
                           >
-                            Address
+                            Address <span className="text-red-600">*</span>
                           </label>
                           <textarea
                             id="location"
@@ -1142,7 +1071,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             htmlFor="Area"
                             className="block text-sm font-medium text-gray-700"
                           >
-                            Area
+                            Area <span className="text-red-600">*</span>
                           </label>
                           <input
                             type="text"
@@ -1204,7 +1133,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             htmlFor="Pincode"
                             className="block text-sm font-medium text-gray-700"
                           >
-                            Pincode
+                            Pincode <span className="text-red-600">*</span>
                           </label>
                           <input
                             type="text"
@@ -1467,7 +1396,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             htmlFor="email-address"
                             className="block text-sm font-medium text-gray-700"
                           >
-                            Email ID
+                            Email ID <span className="text-red-600">*</span>
                           </label>
                           <input
                             type="text"
