@@ -45,7 +45,7 @@ class AHLLBilling {
   getOrdersByOrderId(orderID: string, facilityId: string) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrder}?orderId=${orderID}&facilityId=${facilityId}`,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrderByorderId}?orderId=${orderID}&facilityId=${facilityId}`,
     });
   }
   getOrderByStatus(orderStatus: string, facilityId: string) {

@@ -58,6 +58,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         );
         console.log(`GettingAxios:${JSON.stringify(GettingAxios)}`);
         setApiData(GettingAxios.data.ahllOrder);
+        console.log(`apidata : ${GettingAxios.data.ahllOrder}`)
         console.log(`GettingAxiosdataahllPaymentsV2 : ${GettingAxios.data.ahllOrder}`)
         setVisitId(GettingAxios.data.ahllOrder.vistId);
         let apiDataItemList = GettingAxios.data.ahllOrder.itemList;
@@ -141,7 +142,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       planName: planName,
     },
     TotalPrice: itemPrice ? itemPrice : apiData?.TotalPrice,
-    orderDate: apiData?.paymentsv2Date,
+    orderDate: apiData?.orderDate,
     discountAmount: apiData?.discountAmount ? apiData?.discountAmount : 0,
     couponDetails: "0",
     patientDetails: [
@@ -153,7 +154,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       },
     ],
     status: getStatus ? getStatus : "open",
-    orderId: queryId ? orderId : null,
+    orderId: queryId ? orderId : router.query?.orderId,
     cancelReason: "",
     reOpenReason: "",
     finalizedDate: finalizedDate,

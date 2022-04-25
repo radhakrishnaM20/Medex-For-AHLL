@@ -25,7 +25,7 @@ function CancelledBill() {
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       ).then((response) => {
         const responseData = JSON.parse(JSON.stringify(response.data));
-        setGettingData(responseData.ahllPaymentsV2);
+        setGettingData(responseData.ahllOrder);
       });
 
       setLoading(false);
@@ -135,10 +135,10 @@ function CancelledBill() {
                             {(currentPage - 1) * postPerPage + (idx + 1)}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.paymentsv2Id}
+                            {contest?.orderId}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {mapOrderDate(contest?.paymentsv2Date)}
+                            {mapOrderDate(contest?.orderDate)}
                           </td>
 
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
@@ -148,13 +148,13 @@ function CancelledBill() {
                             {contest?.patientDetails[0]?.mobileNo}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.paymentsv2TotalPrice}
+                            {contest?.TotalPrice}
                           </td>
                           <td
                             onClick={() => {
                               Router.push({
                                 pathname: "/billing/AllComponentViewPage",
-                                query: { orderId: contest?.paymentsv2Id },
+                                query: { orderId: contest?.orderId },
                               });
                             }}
                             className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
@@ -171,7 +171,7 @@ function CancelledBill() {
                             onClick={() => {
                               Router.push({
                                 pathname: "/billing/viewBills",
-                                query: { orderId: contest?.paymentsv2Id },
+                                query: { orderId: contest?.orderId },
                               });
                             }}
                           >

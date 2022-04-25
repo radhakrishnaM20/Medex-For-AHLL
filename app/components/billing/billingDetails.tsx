@@ -140,11 +140,11 @@ const BillingDetails = ({
   useEffect(() => {
     callItemMasterAPI();
     // testAxios();
-  }, [data]);
+  }, []);
   useEffect(() => {
     cardDataHandler();
 
-  }, [data])
+  }, [])
 
   // const getDoctorName = () => {
   //   // console.log(JSON.stringify(data), "doctor_search1")
