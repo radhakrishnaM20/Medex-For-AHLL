@@ -30,7 +30,7 @@ function OpenBill() {
         // console.log(responseData, "Response Data in OpenBill");
         // console.log(responseData.ahllOrder, "Ahllorder data in OpenBill");
         // const ahllOrdersData = responseData.data.ahllOrder;
-        setGettingData(responseData.ahllPaymentsV2);
+        setGettingData(responseData.ahllOrder);
       });
 
       setLoading(false);
@@ -173,7 +173,7 @@ function OpenBill() {
                             onClick={() => {
                               Router.push({
                                 pathname: "/billing/AllComponentViewPage",
-                                query: { orderId: contest?.paymentsv2Id },
+                                query: { orderId: contest?.orderId },
                               });
                             }}
                           >

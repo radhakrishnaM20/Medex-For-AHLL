@@ -14,7 +14,7 @@ const Openorders: NextPage = () => {
             facilityId: localStorage.getItem("facilityId"),
         };
         const ordersResult = await OPOrdersInfo.Getordersbyid(data);
-        setOrderslist(ordersResult?.data?.ahllPaymentsV2.sort((a: any, b: any) => b.status.localeCompare(a.status)));
+        setOrderslist(ordersResult?.data?.ahllOrder.sort((a: any, b: any) => b.status.localeCompare(a.status)));
     };
     useEffect(() => {
         Ordersbyid();

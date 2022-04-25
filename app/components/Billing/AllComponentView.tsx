@@ -57,17 +57,17 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
         console.log(`GettingAxios:${JSON.stringify(GettingAxios)}`);
-        setApiData(GettingAxios.data.ahllPaymentsV2);
-        console.log(`GettingAxiosdataahllPaymentsV2 : ${GettingAxios.data.ahllPaymentsV2}`)
-        setVisitId(GettingAxios.data.ahllPaymentsV2.vistId);
-        let apiDataItemList = GettingAxios.data.ahllPaymentsV2.itemList;
+        setApiData(GettingAxios.data.ahllOrder);
+        console.log(`GettingAxiosdataahllPaymentsV2 : ${GettingAxios.data.ahllOrder}`)
+        setVisitId(GettingAxios.data.ahllOrder.vistId);
+        let apiDataItemList = GettingAxios.data.ahllOrder.itemList;
         setTableItemData(apiDataItemList ? apiDataItemList : []);
         for (var i = 0; i < tableItemData.length; i++) {
           itemsDataList.push(tableItemData[i]);
         }
 
         let apiDataPtientDetais =
-          GettingAxios.data.ahllPaymentsV2.patientDetails;
+          GettingAxios.data.ahllOrder.patientDetails;
         setItemList(apiDataItemList);
         apiDataPtientDetais.map((patientDetails: any, idx: any) => {
           console.log(patientDetails, "apiDataPtientDetais");
