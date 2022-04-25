@@ -140,7 +140,7 @@ const BillingDetails = ({
   useEffect(() => {
     callItemMasterAPI();
     // testAxios();
-  }, []);
+  }, [data]);
   useEffect(() => {
     cardDataHandler();
 

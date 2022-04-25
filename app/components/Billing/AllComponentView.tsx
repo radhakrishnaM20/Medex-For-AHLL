@@ -7,6 +7,9 @@ import { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 
+
+
+
 const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const router = useRouter();
   const loggedInUser: any = useAppSelector(
@@ -33,14 +36,14 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [finalizedDate, setFinalizedDate] = useState();
   const [searchValue, setSearchValue] = useState();
   const [rateCardId, setRateCardId] = useState();
-   const [rateCardName, setRateCardName] = useState('');
+  const [rateCardName, setRateCardName] = useState('');
 
   // console.log(getStatus, "status");
   const itemsDataList: any = [];
 
 
   console.log(planName, planNameId, getPlanType, planTypeId, " details of plan");
-console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId,"rateCard In Parent Component");
+  console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId, "rateCard In Parent Component");
 
   const queryId: any = router.query?.visitId;
   let vistId: any;
@@ -137,8 +140,8 @@ console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId,"rateCard In Pa
       planNameId: planNameId,
       planName: planName,
     },
-    paymentsv2TotalPrice: itemPrice ? itemPrice : apiData?.paymentsv2TotalPrice,
-    paymentsv2Date: apiData?.paymentsv2Date,
+    TotalPrice: itemPrice ? itemPrice : apiData?.TotalPrice,
+    orderDate: apiData?.paymentsv2Date,
     discountAmount: apiData?.discountAmount ? apiData?.discountAmount : 0,
     couponDetails: "0",
     patientDetails: [
@@ -150,7 +153,7 @@ console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId,"rateCard In Pa
       },
     ],
     status: getStatus ? getStatus : "open",
-    paymentsv2Id: queryId ? null : orderId,
+    orderId: queryId ? orderId : null,
     cancelReason: "",
     reOpenReason: "",
     finalizedDate: finalizedDate,
@@ -196,7 +199,7 @@ console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId,"rateCard In Pa
       }
     });
   };
-console.log(apiData, `apidataddd`)
+  console.log(apiData, `apidataddd`)
   return (
     <div className="overflow-x-hidden">
       <div>
@@ -223,7 +226,7 @@ console.log(apiData, `apidataddd`)
           rateCardId={rateCardId}
           rateCardName={rateCardName}
 
-          setRateCardId ={setRateCardId}
+          setRateCardId={setRateCardId}
         />
       </div>
       <div className="mb-4">
