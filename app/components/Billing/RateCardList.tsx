@@ -142,10 +142,10 @@ function RateCardList() {
                   <h5 className="text-gray-900 text-xl leading-tight font-medium mb-2">
                     {contest?.rateCardName}
                   </h5>
-                  <p className="text-gray-700 text-base">
+                  <p className="text-gray-700 text-base font-semibold">
                     From Date: {contest?.effectiveFrom}
                   </p>
-                  <p className="text-gray-700 text-base">
+                  <p className="text-gray-700 text-base font-semibold">
                     To Date: {contest?.effectiveTo}
                   </p>
                   <div className="flex justify-end">

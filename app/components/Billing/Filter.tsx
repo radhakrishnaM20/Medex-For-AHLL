@@ -17,6 +17,7 @@ const Filter = ({
   const [packageBooking, setPackageBooking] = useState(false);
   const [dataFetch, setDatFetch] = useState([]);
   const [dropDownData, setDropDownData] = useState();
+  const [serviceGroup, setServiceGroup] = useState()
 
 console.log(rateCardId, `ratecardid .........`)
 console.log(tableItemData, `tableItemData .........`)
@@ -123,9 +124,47 @@ console.log(filterData,"filterData")
   };
   console.log(tableItemData, "table item data");
 
+  const serviceGroupHandler =(e:any)=>{
+    let cardTypeText = e.target.options[e.target.options.selectedIndex].text;
+   setServiceGroup(cardTypeText)
+
+    // console.log(cardTypeText , cardTypeValue , "Card Options Values and text")
+
+  }
+
   return (
     <div>
       <form>
+        <div>
+          <label>service Group</label>
+          
+          <select
+          id="serviceType"
+          // className=" block w-100 pl-3 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+          onChange={(e:any)=> serviceGroupHandler(e)}
+          >
+            <option value="" hidden>select one</option>
+            <option>laboratory</option>
+            <option>Radiology</option>
+
+          </select>
+      
+         <label> service Sub Group</label>
+         {serviceGroup == "laboratory" ? 
+         <select>
+         <option value="" hidden>select one</option>
+          <option>Biochemistry</option>
+          <option>Serology</option>
+          <option>Haematology	</option>
+
+
+     
+     </select> : ""}
+                    
+        </div>
+        <div>
+          
+        </div>
         <input
           type="text"
           onKeyUp={(e) => filterFun(e)}
