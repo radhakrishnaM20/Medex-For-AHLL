@@ -19,10 +19,10 @@ class AHLLBilling {
     });
   }
 
-  getOrdersData() {
+  getOrdersData(faciliTyID:any) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrder}`,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrder}?facilityId=${faciliTyID}`
     });
   }
 
@@ -42,10 +42,10 @@ class AHLLBilling {
       data,
     });
   }
-  getOrdersByOrderId(paymentId: string, facilityId: string) {
+  getOrdersByOrderId(orderID: string, facilityId: string) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrder}?facilityId=${facilityId}&paymentv2Id=${paymentId}`,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrderByorderId}?orderId=${orderID}&facilityId=${facilityId}`,
     });
   }
   getOrderByStatus(orderStatus: string, facilityId: string) {

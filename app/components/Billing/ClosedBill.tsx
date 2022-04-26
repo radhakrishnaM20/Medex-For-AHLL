@@ -27,7 +27,7 @@ function ClosedBill() {
         // console.log(responseData, "Response Data in OpenBill");
         // console.log(responseData.ahllOrder, "Ahllorder data in OpenBill");
         // const ahllOrdersData = responseData.data.ahllOrder;
-        setGettingData(responseData.ahllPaymentsV2);
+        setGettingData(responseData.ahllOrder);
       });
 
       setLoading(false);
@@ -138,10 +138,10 @@ function ClosedBill() {
                             {(currentPage - 1) * postPerPage + (idx + 1)}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.paymentsv2Id}
+                            {contest?.orderId}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {mapOrderDate(contest?.paymentsv2Date)}
+                            {mapOrderDate(contest?.orderDate)}
                           </td>
 
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
@@ -151,13 +151,13 @@ function ClosedBill() {
                             {contest?.patientDetails[0]?.mobileNo}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.paymentsv2TotalPrice}
+                            {contest?.TotalPrice}
                           </td>
                           <td
                             onClick={() => {
                               Router.push({
                                 pathname: "/billing/reOpen",
-                                query: { orderId: contest?.paymentsv2Id },
+                                query: { orderId: contest?.orderId },
                               });
                               // history.pushState(state=true)
                             }}
@@ -175,7 +175,7 @@ function ClosedBill() {
                             onClick={() => {
                               Router.push({
                                 pathname: "/billing/viewBills",
-                                query: { orderId: contest?.paymentsv2Id },
+                                query: { orderId: contest?.orderId },
                               });
                             }}
                           >
@@ -191,7 +191,7 @@ function ClosedBill() {
                             onClick={() => {
                               Router.push({
                                 pathname: "/billing/billReciept",
-                                query: { orderId: contest?.paymentsv2Id },
+                                query: { orderId: contest?.orderId },
                               });
                             }}
                           >
