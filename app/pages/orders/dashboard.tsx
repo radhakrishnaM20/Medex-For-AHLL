@@ -182,7 +182,7 @@ const Mainbody = () => {
                                 <div className="w-6 bg-gray-500 -mb-2"></div>
                                 <div className="px-4 py-3">
                                     <div className="font-medium text-4xl mb-2">
-                                        {statusCounts.created}
+                                        {statusCounts.created ? statusCounts.created : "0"}
                                     </div>
                                     <div className="font-sarif text-md pt-2 pb-4">Created</div>
                                 </div>
@@ -200,7 +200,7 @@ const Mainbody = () => {
                                     </style>
                                 </div>
                                 <div className="px-4 py-3">
-                                    <div className="font-medium text-4xl mb-2">{statusCounts?.['in progress']}</div>
+                                    <div className="font-medium text-4xl mb-2">{statusCounts?.['in progress']}{statusCounts?.['in progress'] ? statusCounts?.['in progress'] : "0"}</div>
                                     <div className="font-sans text-md pt-2 pb-4">In Progress</div>
                                 </div>
                             </div>
@@ -211,8 +211,19 @@ const Mainbody = () => {
                             <div className="flex flex-row">
                                 <div className="w-6 bg-green-600 -mb-2"></div>
                                 <div className="px-4 py-2">
-                                    <div className="font-medium text-4xl mb-2">{statusCounts.fulfilled}</div>
+                                    <div className="font-medium text-4xl mb-2">{statusCounts.fulfilled ? statusCounts.fulfilled : "0"}</div>
                                     <div className="font-sans text-md pt-2 pb-4">Fulfilled</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md ml-4">
+                        <div>
+                            <div className="flex flex-row">
+                                <div className="w-6 bg-red-600 -mb-2"></div>
+                                <div className="px-4 py-2">
+                                    <div className="font-medium text-4xl mb-2">{statusCounts.cancelled ? statusCounts.cancelled : "0"}</div>
+                                    <div className="font-sans text-md pt-2 pb-4">Cancelled</div>
                                 </div>
                             </div>
                         </div>
@@ -220,10 +231,10 @@ const Mainbody = () => {
                     <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md ml-4 mr-8">
                         <div>
                             <div className="flex flex-row">
-                                <div className="w-6 bg-red-600 -mb-2"></div>
+                                <div className="w-6 bg-orange-300 -mb-2"></div>
                                 <div className="px-4 py-2">
-                                    <div className="font-medium text-4xl mb-2">{statusCounts.cancelled}</div>
-                                    <div className="font-sarif text-md pt-2 pb-4">Cancelled</div>
+                                    <div className="font-medium text-4xl mb-2">{statusCounts.refund ? statusCounts.refund : "0"}</div>
+                                    <div className="font-sarif text-md pt-2 pb-4">Refund</div>
                                 </div>
                             </div>
                         </div>
@@ -468,28 +479,28 @@ const Mainbody = () => {
                                                 Change Status:
                                             </div>
                                             <div>
-                                            <select
+                                                <select
                                                     defaultValue={Status.DEFAULT}
                                                     onChange={e => setSelectedValue(e.target.value)}
                                                     className="form-select appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
                                                     aria-label="Default select example">
                                                     <option value={Status.DEFAULT}>Choose Status</option>
-                                                    
+
                                                     {dailogData?.status == Status.IN_PROGRESS || dailogData?.status == Status.FULFILLED || dailogData?.status == Status.CANCELLED || dailogData?.status == Status.REFUND ? null :
-                                                    <option value={Status.CREATED}>Created</option>}
+                                                        <option value={Status.CREATED}>Created</option>}
 
                                                     {dailogData?.status == Status.FULFILLED || dailogData?.status == Status.CANCELLED || dailogData?.status == Status.REFUND ? null :
-                                                    <option value={Status.IN_PROGRESS}>In Progress</option>}
+                                                        <option value={Status.IN_PROGRESS}>In Progress</option>}
 
                                                     {dailogData?.status == Status.CANCELLED || dailogData?.status == Status.REFUND ? null :
-                                                    <option value={Status.FULFILLED}>Fulfilled</option>}
+                                                        <option value={Status.FULFILLED}>Fulfilled</option>}
 
                                                     {dailogData?.status == Status.FULFILLED ? null :
-                                                    <>
-                                                    {dailogData?.status == Status.REFUND ? null :
-                                                    <option value={Status.CANCELLED}>Cancelled</option> }                                                
-                                                    <option value={Status.REFUND}>Refund</option> 
-                                                    </>}
+                                                        <>
+                                                            {dailogData?.status == Status.REFUND ? null :
+                                                                <option value={Status.CANCELLED}>Cancelled</option>}
+                                                            <option value={Status.REFUND}>Refund</option>
+                                                        </>}
                                                 </select>
                                             </div>
                                             <div className="space-y-3 font-sarif text-gray-800 font-normal font-lg mt-3 mb-1">Enter Sub Status</div>
