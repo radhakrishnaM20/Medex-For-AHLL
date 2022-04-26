@@ -367,7 +367,7 @@ const BillingDetails = ({
 
 
 
-              <div className="relative flex items-start mx-6 px-5 py-5 my-2 align-center">
+              {/* <div className="relative flex items-start mx-6 px-5 py-5 my-2 align-center">
                 <div className="flex items-center h-5 mt-3">
                   <input
                     id="comments"
@@ -396,7 +396,7 @@ const BillingDetails = ({
                     </select>
                   </div>
                 ) : ""}
-              </div>
+              </div> */}
             </div>
 
 
@@ -546,7 +546,7 @@ const BillingDetails = ({
               )}
             </div>
           </div>
-          <div className=" px-5  ml-48 border-b border-gray-200 sm:px-6">
+          {/* <div className=" px-5  ml-48 border-b border-gray-200 sm:px-6">
             <div className="flex   ">
               <label
                 htmlFor="ServiceType"
@@ -569,7 +569,7 @@ const BillingDetails = ({
 
               </select>
             </div>
-          </div>
+          </div> */}
         </div>
 
       </div>
