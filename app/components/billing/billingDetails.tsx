@@ -5,7 +5,7 @@ import autoComplete from "../../pages/";
 
 import itemMaster from "../../services/content.service";
 import { useAppSelector } from "../../redux/hooks";
-import iam from '../../services/iam.service';
+import iam from "../../services/iam.service";
 
 import "react-datepicker/dist/react-datepicker.css";
 import conetnt from "../../services/content.service";
@@ -41,9 +41,9 @@ const BillingDetails = ({
   const arrayOfData: any = [];
   const [flag, setFlag] = useState(false);
   const [rateCard, setRateCard] = useState([]);
-  const [rateCardName, setRateCardName] = useState('');
+  const [rateCardName, setRateCardName] = useState("");
 
-  const [loggedUserFacilityId, setLoggedUserFacilityId] = useState()
+  const [loggedUserFacilityId, setLoggedUserFacilityId] = useState();
   // console.log(BillStatus, "bill status from api");
   // console.log(status, "bill status after change");
   // console.log(cancelReason, "reason for cancel");
@@ -54,10 +54,10 @@ const BillingDetails = ({
   );
   console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId, "LOG USER");
 
-  const testAxios = async()=>{
-    const dataGet = await iam.getFacilityByFacilityId(loggedInUser);
-    console.log("getting User In Billing details", dataGet);
-  }
+  // const testAxios = async()=>{
+  //   const dataGet = await iam.getFacilityByFacilityId(loggedInUser);
+  //   console.log("getting User In Billing details", dataGet);
+  // }
 
   let ts = ApiData?.paymentsv2Date;
 
@@ -111,40 +111,40 @@ const BillingDetails = ({
     const GettingAxios = await itemMaster.getItemsData();
     setData(GettingAxios.data.ahllItems);
     GettingAxios.data.ahllItems.map((doctors: any, i: any) => {
-      console.log(doctors?.itemDetails?.itemDetailsName, "doctor_search");
+      // console.log(doctors?.itemDetails?.itemDetailsName, "doctor_search");
       let doctorName = doctors?.itemDetails?.itemDetailsName;
-      console.log(doctorName, "docName");
+      // console.log(doctorName, "docName");
       arrayOfData.push(doctorName);
     });
   }
   console.log(arrayOfData, "Array of data ");
   const cardDataHandler = async () => {
-    const facilityIdFromLoggedInUser = await iam.getFacilityByFacilityId(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
-    
+    const facilityIdFromLoggedInUser = await iam.getFacilityByFacilityId(
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    );
+
     // const cardDetails = await conetnt.getRateCard();
     setRateCard(facilityIdFromLoggedInUser?.data?.facility?.rateCards);
-    console.log(facilityIdFromLoggedInUser?.data?.facility?.rateCards, "getting rate Card in billing details ");
-  }
+    // console.log(facilityIdFromLoggedInUser?.data?.facility?.rateCards, "getting rate Card in billing details ");
+  };
 
-  const rateCardHandler =(e:any)=>{
+  const rateCardHandler = (e: any) => {
     let cardTypeText = e.target.options[e.target.options.selectedIndex].text;
     let cardTypeValue = e.target.value;
     setRateCardId(cardTypeValue);
-    setRateCardName(cardTypeText)
+    setRateCardName(cardTypeText);
 
-    console.log(cardTypeText , cardTypeValue , "Card Options Values and text")
-
-  }
-   console.log(rateCardId ,rateCardName,`ratecard...`)
+    // console.log(cardTypeText , cardTypeValue , "Card Options Values and text")
+  };
+  //  console.log(rateCardId ,rateCardName,`ratecard...`)
 
   useEffect(() => {
     callItemMasterAPI();
-    testAxios();
+    // testAxios();
   }, []);
   useEffect(() => {
     cardDataHandler();
-
-  }, [data])
+  }, []);
 
   // const getDoctorName = () => {
   //   // console.log(JSON.stringify(data), "doctor_search1")
@@ -159,7 +159,7 @@ const BillingDetails = ({
   const checkedhandler = (e: any) => {
     let isChecked = e.target.checked;
     setFlag(isChecked);
-  }
+  };
 
   // console.log(arrayOfData,"arrayOfData")
   // console.log(doctorName ,"hello")
@@ -201,9 +201,11 @@ const BillingDetails = ({
     const [selectedSuggestion, setSelectedSuggestion] = React.useState(0);
     const [displaySuggestions, setDisplaySuggestions] = React.useState(false);
 
-    const suggestions: any = ["google", "usegoogle"];
+    // const suggestions: any = ["google", "usegoogle"];
 
+    // const newInputValue:any = []
     const onChange = (event: any) => {
+      event.preventDefault();
       const value = event.target.value;
       setInputValue(value);
 
@@ -217,14 +219,15 @@ const BillingDetails = ({
       setDisplaySuggestions(true);
       console.log(filteredSuggestions, "ilteredSuggestions");
     };
-
+    // newInputValue.push(inputValue);
+    // console.log(newInputValue,"new Value ")
+    console.log(inputValue, "INPVALUE");
     const onSelectSuggestion = (index: any) => {
       setSelectedSuggestion(index);
       setInputValue(filteredSuggestions[index]);
       setFilteredSuggestions([]);
       setDisplaySuggestions(false);
     };
-
 
     return (
       <>
@@ -236,7 +239,7 @@ const BillingDetails = ({
             type="text"
             name="q"
             placeholder="Search the web..."
-            onChange={onChange}
+            onChange={(e: any) => onChange(e)}
             value={inputValue}
             autoComplete="off"
           />
@@ -267,7 +270,7 @@ const BillingDetails = ({
             <div className=" inline-block">
               <div className="sm:grid sm:grid-cols-1 px-14  sm:items-start  sm:pt-4">
                 <p className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2">
-                  Bill No: <b>{ApiData?.paymentsv2Id}(Bill Now)</b>
+                  Bill No: <b>{ApiData?.orderId}(Bill Now)</b>
                 </p>
               </div>
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
@@ -287,6 +290,37 @@ const BillingDetails = ({
                 </div>
               </div>
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+                <label
+                  htmlFor="Bill status"
+                  className="text-sm text-right font-small text-gray-700 sm:mt-px "
+                >
+                  Bill status:
+                </label>
+                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                  <select
+                    onChange={(e) => {
+                      setStatus(e.target.value);
+                      setGetStatus(e.target.value);
+                    }}
+                    disabled={disablePost}
+                    id="billStatus"
+                    name="billStatus"
+                    autoComplete="billStatus"
+                    // value={ApiData.status}
+                    // placeholder={ApiData.status}
+                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  >
+                    <option hidden>
+                      {ApiData?.status ? ApiData?.status : "open"}
+                    </option>
+                    <option>open</option>
+                    <option>closed</option>
+                    <option>finalized</option>
+                    <option>cancelled</option>
+                  </select>
+                </div>
+              </div>
+              {/* <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="payment status"
                   className="text-sm text-right font-small text-gray-700 sm:mt-px "
@@ -358,10 +392,7 @@ const BillingDetails = ({
                     <option value={2}>Doctor</option>
                   </select>
                 </div>
-              </div>
-
-
-
+              </div> */}
 
               <div className="relative flex items-start mx-6 px-5 py-5 my-2 align-center">
                 <div className="flex items-center h-5 mt-3">
@@ -375,7 +406,10 @@ const BillingDetails = ({
                   />
                 </div>
                 <div className="ml-2 text-sm flex justify-center">
-                  <label htmlFor="comments" className="font-medium text-gray-700 mt-3">
+                  <label
+                    htmlFor="comments"
+                    className="font-medium text-gray-700 mt-3"
+                  >
                     Is Corporate:
                   </label>
                 </div>
@@ -391,13 +425,11 @@ const BillingDetails = ({
                       <option value="34">ServiceType-3</option>
                     </select>
                   </div>
-                ) : ""}
+                ) : (
+                  ""
+                )}
               </div>
             </div>
-
-
-
-
 
             <div className="inline ">
               <br></br>
@@ -419,37 +451,7 @@ const BillingDetails = ({
                   />
                 </div>
               </div>
-              <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
-                <label
-                  htmlFor="Bill status"
-                  className="text-sm text-right font-small text-gray-700 sm:mt-px "
-                >
-                  Bill status:
-                </label>
-                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                  <select
-                    onChange={(e) => {
-                      setStatus(e.target.value);
-                      setGetStatus(e.target.value);
-                    }}
-                    disabled={disablePost}
-                    id="billStatus"
-                    name="billStatus"
-                    autoComplete="billStatus"
-                    // value={ApiData.status}
-                    // placeholder={ApiData.status}
-                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  >
-                    <option hidden>
-                      {ApiData?.status ? ApiData?.status : "open"}
-                    </option>
-                    <option>open</option>
-                    <option>closed</option>
-                    <option>finalized</option>
-                    <option>cancelled</option>
-                  </select>
-                </div>
-              </div>
+
               <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="payment status"
@@ -469,9 +471,7 @@ const BillingDetails = ({
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
                     <option hidden>
-                      {ApiData
-                        ? ApiData?.planType?.planTypeId
-                        : "select one"}
+                      {ApiData ? ApiData?.planType?.planTypeId : "select one"}
                     </option>
                     <option>Cash</option>
                     <option>Credit</option>
@@ -547,31 +547,34 @@ const BillingDetails = ({
               <label
                 htmlFor="ServiceType"
                 className="block text-sm font-medium text-gray-700 mt-2  align-baseline"
-              >                Rate Card <span className="text-red-500">*</span> :
+              >
+                {" "}
+                Rate Card <span className="text-red-500">*</span> :
               </label>
 
               <select
                 id="serviceType"
                 className=" block w-100 pl-3 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                onChange={(e:any)=> rateCardHandler(e)}
+                onChange={(e: any) => rateCardHandler(e)}
               >
-                <option value="" hidden>SelectOne</option>
-                {rateCard ? rateCard.map((context: any ,idx:any) => {
-                  return(
-                    
-                    <option value={context?.rateCardId} key={idx}>{context?.rateCardName}</option>
-                  )
-                }) : ""}
-
+                <option value="" hidden>
+                  SelectOne
+                </option>
+                {rateCard
+                  ? rateCard.map((context: any, idx: any) => {
+                      return (
+                        <option value={context?.rateCardId} key={idx}>
+                          {context?.rateCardName}
+                        </option>
+                      );
+                    })
+                  : ""}
               </select>
             </div>
           </div>
         </div>
-
       </div>
-
     </div>
-
   );
 };
 

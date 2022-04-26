@@ -19,10 +19,15 @@ class CONFIG {
       path: {
         exchangeToken: "ahll/token/exchange",
         ahllOrders: {
-          createOrder: "orders/ahll/paymentsV2",
-          getOrder: "orders/ahll/getPaymentsV2ByPaymentV2Id",
+          // createOrder: "orders/ahll/paymentsV2",
+          // getOrder: "orders/ahll/getPaymentsV2ByPaymentV2Id",
+          // getOrderByorderId: "orders/ahll/getOrdersByOrderId",
+          // getOrderByStatus: "orders/ahll/getPaymentsV2ByStatus",
+          // getPDetailsByVisitId: "orders/ahll/getVisitsByVisitId",
+          createOrder: "orders/ahll/order",
+          getOrder: "orders/ahll/getOrder",
           getOrderByorderId: "orders/ahll/getOrdersByOrderId",
-          getOrderByStatus: "orders/ahll/getPaymentsV2ByStatus",
+          getOrderByStatus: "orders/ahll/getOrdersByStatus",
           getPDetailsByVisitId: "orders/ahll/getVisitsByVisitId",
         },
       },

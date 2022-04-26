@@ -35,7 +35,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [searchValue, setSearchValue] = useState();
   const [rateCardId, setRateCardId] = useState();
   const [rateCardName, setRateCardName] = useState("");
-  const [userInfo, setUserInfo] = useState();
 
   // console.log(getStatus, "status");
   const itemsDataList: any = [];
@@ -64,19 +63,19 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
         console.log(`GettingAxios:${JSON.stringify(GettingAxios)}`);
-        setApiData(GettingAxios.data.ahllPaymentsV2);
+        setApiData(GettingAxios.data.ahllOrder);
+        console.log(`apidata : ${GettingAxios.data.ahllOrder}`);
         console.log(
-          `GettingAxiosdataahllPaymentsV2 : ${GettingAxios.data.ahllPaymentsV2}`
+          `GettingAxiosdataahllPaymentsV2 : ${GettingAxios.data.ahllOrder}`
         );
-        setVisitId(GettingAxios.data.ahllPaymentsV2.vistId);
-        let apiDataItemList = GettingAxios.data.ahllPaymentsV2.itemList;
+        setVisitId(GettingAxios.data.ahllOrder.vistId);
+        let apiDataItemList = GettingAxios.data.ahllOrder.itemList;
         setTableItemData(apiDataItemList ? apiDataItemList : []);
         for (var i = 0; i < tableItemData.length; i++) {
           itemsDataList.push(tableItemData[i]);
         }
 
-        let apiDataPtientDetais =
-          GettingAxios.data.ahllPaymentsV2.patientDetails;
+        let apiDataPtientDetais = GettingAxios.data.ahllOrder.patientDetails;
         setItemList(apiDataItemList);
         apiDataPtientDetais.map((patientDetails: any, idx: any) => {
           console.log(patientDetails, "apiDataPtientDetais");
@@ -155,8 +154,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       planNameId: planNameId,
       planName: planName,
     },
-    paymentsv2TotalPrice: itemPrice ? itemPrice : apiData?.paymentsv2TotalPrice,
-    paymentsv2Date: apiData?.paymentsv2Date,
+    TotalPrice: itemPrice ? itemPrice : apiData?.TotalPrice,
+    orderDate: apiData?.orderDate,
     discountAmount: apiData?.discountAmount ? apiData?.discountAmount : 0,
     couponDetails: "0",
     patientDetails: [
@@ -168,7 +167,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       },
     ],
     status: getStatus ? getStatus : "open",
-    paymentsv2Id: queryId ? null : orderId,
+    orderId: queryId ? orderId : router.query?.orderId,
     cancelReason: "",
     reOpenReason: "",
     finalizedDate: finalizedDate,

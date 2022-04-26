@@ -1,9 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import style from "./Billing.module.css";
+import AppUserId from "../../services/getAppUserId.service";
 interface Props {
   ApiData?: Array<string>;
 }
 const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
+  const [userInfo, setUserInfo] = useState();
   // const [apiPatientDetails, setApiPatientDetials] = useState(patientDetails);
 
   // console.log(visitId, "VisitID in Billi Info");
@@ -20,9 +22,15 @@ const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
 
   //       console.log(res,"in function")
   //     })
+
+  const getAppUserId = async () => {
+    const getUserData = await AppUserId.getAppUserInfo(ApiData?.patientId);
+    setUserInfo(getUserData?.data?.user?.appUserInfo);
+  };
   useEffect(() => {
     // mappingVisitId();
-  }, []);
+    getAppUserId();
+  }, [ApiData]);
 
   return (
     <>
@@ -52,7 +60,7 @@ const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
                     <b>
                       {" "}
                       {patientDetails
-                        ? patientDetails?.patientName
+                        ? userInfo?.name
                         : visitId?.[0].patientDetails?.[0].patientName}
                     </b>
                   </li>
@@ -61,7 +69,7 @@ const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
                     <b>
                       {" "}
                       {patientDetails
-                        ? patientDetails?.mobileNo
+                        ? userInfo?.mobileNumber
                         : visitId?.[0].patientDetails?.[0].mobileNo}
                     </b>
                   </li>
@@ -70,7 +78,7 @@ const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
                     <b>
                       {" "}
                       {patientDetails
-                        ? patientDetails?.emailId
+                        ? userInfo?.email
                         : visitId?.[0].patientDetails?.[0].emailId}
                     </b>
                   </li>
@@ -79,7 +87,15 @@ const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
                     <b>
                       {" "}
                       {patientDetails
-                        ? patientDetails?.address
+                        ? userInfo?.permanentAddress?.address +
+                          "," +
+                          userInfo?.permanentAddress?.address1 +
+                          "," +
+                          userInfo?.permanentAddress?.pincode +
+                          "," +
+                          userInfo?.permanentAddress?.state +
+                          "," +
+                          userInfo?.permanentAddress?.country
                         : visitId?.[0].patientDetails?.[0].address}{" "}
                     </b>
                   </li>
@@ -91,18 +107,15 @@ const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
               <div className="flex items-center">
                 <ul className={style.container_ul}>
                   <li className={style.container_li}>
-                    <p className={style.container_b}>Doctor </p>:
-                    <b> DR. DEVI PRASAD</b>
+                    <p className={style.container_b}>Age </p>:
+                    <b> {userInfo?.age}</b>
                   </li>
-                  <br />
+
                   <li className={style.container_li}>
-                    <p className={style.container_b}> Insuarance Co </p>:
-                    <b> CORPORATE COMPANY </b>
+                    <p className={style.container_b}> Gender </p>:
+                    <b> {userInfo?.gender} </b>
                   </li>
-                  <li className={style.container_li}>
-                    <p className={style.container_b}>Plan Name</p>:
-                    <b>GRANULES INDIA BONTHOPALLY UNIT </b>
-                  </li>
+
                   <br />
                 </ul>
               </div>
