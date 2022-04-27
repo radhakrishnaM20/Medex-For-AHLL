@@ -24,7 +24,7 @@ const ItemsList = ({
   };
 const newObj:any = []
   const rateCardSchema = {
-      rateCardid: "17139457-8022-42bc-8aee-ae69ae896e16",
+      rateCardid: rateCardId,
       rateCardName: "default rate card"
   }
 newObj.push(rateCardSchema);
@@ -32,8 +32,11 @@ newObj.push(rateCardSchema);
   // console.log(tableItemData, `tableItemData ....`)
   // console.log(rateCardName, "rate Card id in Item list Component")
   for(let i = 0; i <= tableItemData.length-1 ; i++){
-      console.log(tableItemData[i],"tada"); 
+      const addSchema = Object.assign(tableItemData[i],newObj);
+      console.log(addSchema,"AddSchema")
   }
+   console.log(tableItemData, `tableItemData ....`)
+
   const deleteItems = async (index: any) => {
     if (tableItemData.length > 1) {
       const delconfirm = confirm("Are you sure want to delete...!");
