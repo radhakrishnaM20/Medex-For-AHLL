@@ -22,9 +22,18 @@ const ItemsList = ({
   const openmodal = async () => {
     setShowModal(true);
   };
+const newObj:any = []
+  const rateCardSchema = {
+      rateCardid: "17139457-8022-42bc-8aee-ae69ae896e16",
+      rateCardName: "default rate card"
+  }
+newObj.push(rateCardSchema);
 
-console.log(tableItemData, `tableItemData ....`)
-console.log(rateCardName,"rate Card id in Item list Component")
+  // console.log(tableItemData, `tableItemData ....`)
+  // console.log(rateCardName, "rate Card id in Item list Component")
+  for(let i = 0; i <= tableItemData.length-1 ; i++){
+      console.log(tableItemData[i],"tada"); 
+  }
   const deleteItems = async (index: any) => {
     if (tableItemData.length > 1) {
       const delconfirm = confirm("Are you sure want to delete...!");
@@ -46,7 +55,7 @@ console.log(rateCardName,"rate Card id in Item list Component")
       alert("you can not delete all items...!");
     }
   };
-  
+
 
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
     console.log(
@@ -257,17 +266,17 @@ console.log(rateCardName,"rate Card id in Item list Component")
               show={showModal}
             >
               {rateCardId ? (
-                 <Filter
-                 rateCardId ={rateCardId}
-                 setRateCardId={setRateCardId}
-                   setItemPrice={setItemPrice}
-                   tableItemData={tableItemData}
-                   setTableItemData={setTableItemData}
-                   setQty={setQty}
-                   qty={qty}
-                 />
+                <Filter
+                  rateCardId={rateCardId}
+                  setRateCardId={setRateCardId}
+                  setItemPrice={setItemPrice}
+                  tableItemData={tableItemData}
+                  setTableItemData={setTableItemData}
+                  setQty={setQty}
+                  qty={qty}
+                />
               ) : "please select a rate card"}
-             
+
             </Modal>
           </div>
         </div>

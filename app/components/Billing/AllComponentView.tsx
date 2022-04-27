@@ -6,7 +6,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
-
+import AppUserId from "../../services/getAppUserId.service";
 
 
 
@@ -37,6 +37,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [searchValue, setSearchValue] = useState();
   const [rateCardId, setRateCardId] = useState();
   const [rateCardName, setRateCardName] = useState('');
+  const [userInfo, setUserInfo] = useState();
+
 
   // console.log(getStatus, "status");
   const itemsDataList: any = [];
@@ -47,6 +49,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   const queryId: any = router.query?.visitId;
   let vistId: any;
+  
   const getData = async () => {
     try {
       let GettingAxios;
@@ -56,13 +59,16 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
-        console.log(`GettingAxios:${JSON.stringify(GettingAxios)}`);
+        // console.log(`GettingAxios:${JSON.stringify(GettingAxios)}`);
+        // getAppUserId(GettingAxios?.data?.ahllOrder?.patientId);
         setApiData(GettingAxios.data.ahllOrder);
         console.log(`apidata : ${GettingAxios.data.ahllOrder}`)
-        console.log(`GettingAxiosdataahllPaymentsV2 : ${GettingAxios.data.ahllOrder}`)
+        // console.log(`GettingAxiosdataahllPaymentsV2 : ${GettingAxios.data}`)
         setVisitId(GettingAxios.data.ahllOrder.vistId);
         let apiDataItemList = GettingAxios.data.ahllOrder.itemList;
+        console.log(apiDataItemList, "APidataItemList")
         setTableItemData(apiDataItemList ? apiDataItemList : []);
+
         for (var i = 0; i < tableItemData.length; i++) {
           itemsDataList.push(tableItemData[i]);
         }
@@ -88,6 +94,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           queryId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
+        // getAppUserId(GettingAxios?.data?.ahllVisit?.patientId);
         setApiData(GettingAxios.data.ahllVisit);
         console.log(GettingAxios.data.ahllVisit, "vistId");
         setVisitId(queryId);
@@ -114,18 +121,25 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       console.log(error.message);
     }
   };
-  console.log(apiData, "apiData");
+  // console.log(apiData, "apiData");
 
-  console.log(router.query.orderId, "orderId");
-  console.log(getStatus, "status");
+  // console.log(router.query.orderId, "orderId");
+  // console.log(getStatus, "status");
+
+  const getAppUserId = async (patientId:any) => {
+    const getUserData = await AppUserId.getAppUserInfo(patientId);
+    setUserInfo(getUserData?.data?.user?.appUserInfo?.employment);
+  };
+
   useEffect(() => {
     getData();
   }, [loggedInUser]);
   useEffect(() => {
     setGetStatus(apiData?.status);
     setPlanType(apiData?.planType);
+      getAppUserId(apiData?.patientId)
   }, [apiData]);
-
+// console.log(apiData?.patientId,"APIdata...")
   const apiSchema = {
     patientId: apiData?.patientId,
     itemList: tableItemData,
@@ -200,35 +214,35 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       }
     });
   };
-  console.log(apiData, `apidataddd`)
   return (
     <div className="overflow-x-hidden">
       <div>
         <Billinfo ApiData={apiData} patientDetails={patientDetails} />
       </div>
       <div>
-        <BillingDetails
-          reOpenStatus={reOpenStatus}
-          disablePost={disablePost}
-          ApiData={apiData}
-          setGetStatus={setGetStatus}
-          cancelReason={setCancelReason}
-          setPaymentMode={setPaymentMode}
-          setPlanId={setPlanId}
-          setPlanType={setPlanType}
-          setRefferdId={setRefferdId}
-          setRefferdName={setRefferdName}
-          setRefferdDocor={setRefferdDocor}
-          setRefferdDocorId={setRefferdDocorId}
-          setPlanName={setPlanName}
-          setPlanNameId={setPlanNameId}
-          refferdName={refferdName}
-          setFinalizedDate={setFinalizedDate}
-          rateCardId={rateCardId}
-          rateCardName={rateCardName}
+          <BillingDetails
+            reOpenStatus={reOpenStatus}
+            disablePost={disablePost}
+            ApiData={apiData}
+            setGetStatus={setGetStatus}
+            cancelReason={setCancelReason}
+            setPaymentMode={setPaymentMode}
+            setPlanId={setPlanId}
+            userInfo={userInfo}
+            setPlanType={setPlanType}
+            setRefferdId={setRefferdId}
+            setRefferdName={setRefferdName}
+            setRefferdDocor={setRefferdDocor}
+            setRefferdDocorId={setRefferdDocorId}
+            setPlanName={setPlanName}
+            setPlanNameId={setPlanNameId}
+            refferdName={refferdName}
+            setFinalizedDate={setFinalizedDate}
+            rateCardId={rateCardId}
+            rateCardName={rateCardName}
 
-          setRateCardId={setRateCardId}
-        />
+            setRateCardId={setRateCardId}
+          />
       </div>
       <div className="mb-4">
         <ItemsList
