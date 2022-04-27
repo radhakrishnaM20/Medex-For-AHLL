@@ -5,12 +5,11 @@ import autoComplete from "../../pages/";
 
 import itemMaster from "../../services/content.service";
 import { useAppSelector } from "../../redux/hooks";
-import iam from '../../services/iam.service';
+import iam from "../../services/iam.service";
 
 import "react-datepicker/dist/react-datepicker.css";
 // import conetnt from "../../services/content.service";
 import AppUserId from "../../services/getAppUserId.service";
-
 
 interface Props {
   disablePost?: boolean;
@@ -35,8 +34,7 @@ const BillingDetails = ({
   setPlanName,
   setPlanNameId,
   setFinalizedDate,
-  userInfo
-  
+  userInfo,
 }: any) => {
   const BillStatus = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
@@ -45,10 +43,10 @@ const BillingDetails = ({
   const arrayOfData: any = [];
   const [flag, setFlag] = useState(false);
   const [rateCard, setRateCard] = useState([]);
-  const [rateCardName, setRateCardName] = useState('');
+  const [rateCardName, setRateCardName] = useState("");
   const [isEmployee, setIsEmployee] = useState();
 
-  const [loggedUserFacilityId, setLoggedUserFacilityId] = useState()
+  const [loggedUserFacilityId, setLoggedUserFacilityId] = useState();
   // console.log(BillStatus, "bill status from api");
   // console.log(status, "bill status after change");
   // console.log(cancelReason, "reason for cancel");
@@ -123,22 +121,26 @@ const BillingDetails = ({
   }
   console.log(arrayOfData, "Array of data ");
   const cardDataHandler = async () => {
-    const facilityIdFromLoggedInUser = await iam.getFacilityByFacilityId(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
-    
+    const facilityIdFromLoggedInUser = await iam.getFacilityByFacilityId(
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    );
+
     // const cardDetails = await conetnt.getRateCard();
     setRateCard(facilityIdFromLoggedInUser?.data?.facility?.rateCards);
-    console.log(facilityIdFromLoggedInUser?.data?.facility?.rateCards, "getting rate Card in billing details ");
-  }
+    console.log(
+      facilityIdFromLoggedInUser?.data?.facility?.rateCards,
+      "getting rate Card in billing details "
+    );
+  };
 
-  const rateCardHandler =(e:any)=>{
+  const rateCardHandler = (e: any) => {
     let cardTypeText = e.target.options[e.target.options.selectedIndex].text;
     let cardTypeValue = e.target.value;
     setRateCardId(cardTypeValue);
-    setRateCardName(cardTypeText)
+    setRateCardName(cardTypeText);
 
     // console.log(cardTypeText , cardTypeValue , "Card Options Values and text")
-
-  }
+  };
   //  console.log(rateCardId ,rateCardName,`ratecard...`)
   // const getAppUserId = async () => {
   //   console.log(ApiData,"ApiData");
@@ -150,30 +152,25 @@ const BillingDetails = ({
   //   // console.log(getUserData?.data,"gettinguserData1");
 
   // };
-  
-  const checkFunc = ()=>{
-      if(userInfo === undefined ){
-        
-        console.log("Committed")
-      }else{
-        console.log("Come")
-      }
-  }
-  useEffect(() => {
-    
-    callItemMasterAPI(); 
-    cardDataHandler();
-    
-checkFunc();
-    
-  
 
-  }, [])
- 
+  const checkFunc = () => {
+    if (userInfo === undefined) {
+      console.log("Committed");
+    } else {
+      console.log("Come");
+    }
+  };
+  useEffect(() => {
+    callItemMasterAPI();
+    cardDataHandler();
+
+    checkFunc();
+  }, []);
+
   const checkedhandler = (e: any) => {
     let isChecked = e.target.checked;
     setFlag(isChecked);
-  }
+  };
 
   const SuggestionsList = (props: any) => {
     const {
@@ -217,10 +214,10 @@ checkFunc();
 
     // const newInputValue:any = []
     const onChange = (event: any) => {
-      event.preventDefault()
+      event.preventDefault();
       const value = event.target.value;
       setInputValue(value);
-      
+
       // console.log(`arrayOfData :${JSON.stringify(data)}`);
       const filteredSuggestions: any = data
         .map((contest: any, idx: any) => contest.itemDetails?.itemDetailsName)
@@ -233,14 +230,13 @@ checkFunc();
     };
     // newInputValue.push(inputValue);
     // console.log(newInputValue,"new Value ")
-    console.log(inputValue,"INPVALUE");
+    console.log(inputValue, "INPVALUE");
     const onSelectSuggestion = (index: any) => {
       setSelectedSuggestion(index);
       setInputValue(filteredSuggestions[index]);
       setFilteredSuggestions([]);
       setDisplaySuggestions(false);
     };
-
 
     return (
       <>
@@ -252,7 +248,7 @@ checkFunc();
             type="text"
             name="q"
             placeholder="Search the web..."
-            onChange={(e:any)=>onChange(e)}
+            onChange={(e: any) => onChange(e)}
             value={inputValue}
             autoComplete="off"
           />
@@ -375,12 +371,7 @@ checkFunc();
                   </select>
                 </div>
               </div>
-
             </div>
-
-
-
-
 
             <div className="inline ">
               <br></br>
@@ -452,9 +443,7 @@ checkFunc();
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
                     <option hidden>
-                      {ApiData
-                        ? ApiData?.planType?.planTypeId
-                        : "select one"}
+                      {ApiData ? ApiData?.planType?.planTypeId : "select one"}
                     </option>
                     <option>Cash</option>
                     <option>Credit</option>
@@ -525,9 +514,7 @@ checkFunc();
               )}
             </div>
           </div>
-          
         </div>
-
       </div>
       <div className="corporate_div">
         <div className="grid grid-cols-2 p-5 ">
@@ -538,9 +525,11 @@ checkFunc();
                 aria-describedby="comments-description"
                 name="comments"
                 type="checkbox"
+                checked={userInfo}
                 onChange={(e) => checkedhandler(e)}
                 className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded"
-              /> <label
+              />{" "}
+              <label
                 htmlFor="comments"
                 className="font-medium text-gray-700 mt-3"
               >
@@ -548,7 +537,7 @@ checkFunc();
               </label>
             </div>
             <div>
-              {flag ? (
+              {flag || userInfo ? (
                 <div className="corporate">
                   <select
                     id="serviceType"
@@ -566,22 +555,25 @@ checkFunc();
             </div>
           </div>
           <div className="flex mt-5">
-              <div className="file_select">
-                <div className="flex w-100  items-center justify-center bg-grey-lighter">
-                  <label className="w-60 flex flex-col items-center px-3 py-4 bg-white text-blue rounded-lg shadow-lg tracking-wide uppercase border border-blue cursor-pointer ">
-                    <svg className="w-6 h-6" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                      <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
-                    </svg>
-                    <span className="mt-2 text-sm">Select a file</span>
-                    <input type='file' className="hidden" />
-                  </label>
-                </div>
+            <div className="file_select">
+              <div className="flex w-100  items-center justify-center bg-grey-lighter">
+                <label className="w-60 flex flex-col items-center px-3 py-4 bg-white text-blue rounded-lg shadow-lg tracking-wide uppercase border border-blue cursor-pointer ">
+                  <svg
+                    className="w-6 h-6"
+                    fill="currentColor"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 20 20"
+                  >
+                    <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                  </svg>
+                  <span className="mt-2 text-sm">Select a file</span>
+                  <input type="file" className="hidden" />
+                </label>
               </div>
-              {/* <input type="file" name="select" id="select" className=" w-100 pl-1 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md" /> */}
+            </div>
+            {/* <input type="file" name="select" id="select" className=" w-100 pl-1 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md" /> */}
           </div>
-          
         </div>
-
 
         <div className="grid grid-cols-2 shadow-md p-5">
           <div className="flex mt-5">
@@ -605,12 +597,12 @@ checkFunc();
                 </option>
                 {rateCard
                   ? rateCard.map((context: any, idx: any) => {
-                    return (
-                      <option value={context?.rateCardId} key={idx}>
-                        {context?.rateCardName}
-                      </option>
-                    );
-                  })
+                      return (
+                        <option value={context?.rateCardId} key={idx}>
+                          {context?.rateCardName}
+                        </option>
+                      );
+                    })
                   : ""}
               </select>
             </div>
@@ -636,24 +628,20 @@ checkFunc();
                 </option>
                 {rateCard
                   ? rateCard.map((context: any, idx: any) => {
-                    return (
-                      <option value={context?.rateCardId} key={idx}>
-                        {context?.rateCardName}
-                      </option>
-                    );
-                  })
+                      return (
+                        <option value={context?.rateCardId} key={idx}>
+                          {context?.rateCardName}
+                        </option>
+                      );
+                    })
                   : ""}
               </select>
             </div>
           </div>
         </div>
-
       </div>
     </div>
-
   );
 };
 
-
 export default BillingDetails;
-
