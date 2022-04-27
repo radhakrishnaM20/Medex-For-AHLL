@@ -29,11 +29,15 @@ const newObj:any = []
   }
 newObj.push(rateCardSchema);
 
-  // console.log(tableItemData, `tableItemData ....`)
-  // console.log(rateCardName, "rate Card id in Item list Component")
   for(let i = 0; i <= tableItemData.length-1 ; i++){
+
+    //************ Adding Rate Card schema in every table item data ***************//
+
       const addSchema = Object.assign(tableItemData[i],newObj);
-      console.log(addSchema,"AddSchema")
+      // const addSchema = { ...tableItemData[i], ...newObj};
+      console.log(addSchema,"AddSchema");
+      console.log(tableItemData, `tableItemData .....`)
+
   }
    console.log(tableItemData, `tableItemData ....`)
 

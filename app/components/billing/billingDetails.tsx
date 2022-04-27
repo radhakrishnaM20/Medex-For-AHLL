@@ -47,19 +47,11 @@ const BillingDetails = ({
   const [isEmployee, setIsEmployee] = useState();
 
   const [loggedUserFacilityId, setLoggedUserFacilityId] = useState();
-  // console.log(BillStatus, "bill status from api");
-  // console.log(status, "bill status after change");
-  // console.log(cancelReason, "reason for cancel");
-  // console.log(reOpenReason, "reason for reOpen");
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
   console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId, "LOG USER");
-
-  // const testAxios = async()=>{
-  //   const dataGet = await iam.getFacilityByFacilityId(loggedInUser);
-  //   console.log("getting User In Billing details", dataGet);
-  // }
 
   let ts = ApiData?.paymentsv2Date;
 
