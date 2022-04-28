@@ -37,7 +37,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [rateCardName, setRateCardName] = useState("");
   const [userInfo, setUserInfo] = useState();
 
-  // console.log(getStatus, "status");
   const itemsDataList: any = [];
 
   console.log(
@@ -51,7 +50,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     "rateCard In Parent Component"
   );
-
+console.log(userInfo,"info.....")
   const queryId: any = router.query?.visitId;
   let vistId: any;
 
@@ -128,16 +127,19 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   // console.log(apiData, "apiData");
 
   // console.log(router.query.orderId, "orderId");
-  // console.log(getStatus, "status");
+  console.log(userInfo, "userInfo");
 
   const getAppUserId = async () => {
+    console.log(`user info getUserData patientId ${apiData?.patientId}`)
     const getUserData = await AppUserId.getAppUserInfo(apiData?.patientId);
-    console.log(
-      getUserData?.data?.user?.appUserInfo?.employment,
-      "user info getUserData"
+    getUserData?.data===undefined ?null:console.log(
+      getUserData?.data?.user?.appUserInfo,
+      "user info getUserData...."
     );
-    setUserInfo(getUserData?.data?.user?.appUserInfo?.employment);
+    (getUserData?.data?.user!==undefined &&getUserData?.data?.user!==null)?setUserInfo(getUserData?.data?.user):console.log(getUserData,"user info getUserData1");
+    console.log(`user info getUserData1 ${JSON.stringify(userInfo)}`);
   };
+  
 
   useEffect(() => {
     getData();
@@ -148,7 +150,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     // setPlanType(apiData?.planType);
     getAppUserId();
   }, [apiData]);
-  // console.log(apiData?.patientId,"APIdata...")
+  console.log(userInfo,"APIdata...")
   const apiSchema = {
     patientId: apiData?.patientId,
     itemList: tableItemData,
@@ -223,6 +225,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       }
     });
   };
+
   return (
     <div className="overflow-x-hidden">
       <div>
@@ -250,6 +253,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           rateCardId={rateCardId}
           rateCardName={rateCardName}
           setRateCardId={setRateCardId}
+          setRateCardName= {setRateCardName}
+
         />
       </div>
       <div className="mb-4">

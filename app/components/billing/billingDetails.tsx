@@ -35,6 +35,7 @@ const BillingDetails = ({
   setPlanNameId,
   setFinalizedDate,
   userInfo,
+  setRateCardName
 }: any) => {
   const BillStatus = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
@@ -43,15 +44,17 @@ const BillingDetails = ({
   const arrayOfData: any = [];
   const [flag, setFlag] = useState(false);
   const [rateCard, setRateCard] = useState([]);
-  const [rateCardName, setRateCardName] = useState("");
-  const [isEmployee, setIsEmployee] = useState();
-
-  const [loggedUserFacilityId, setLoggedUserFacilityId] = useState();
+  const [employeeCorporateId, setEmployeeCorporateId] = useState();
+  const [employeeCorporateName, setEmployeeCorporateName] = useState();
+  const [employeeDocuments, setEmployeeDocuments] = useState({});
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
   console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId, "LOG USER");
+
+  let bValue = userInfo?.user?.appUserInfo?.employment;
+  console.log(bValue, "UUuuuuuu")
 
   let ts = ApiData?.paymentsv2Date;
 
@@ -69,6 +72,47 @@ const BillingDetails = ({
 
   const current = new Date();
   // console.log(ApiData.status, "status in all components");
+
+  //*************RateCard Corporate Employee Schema and value and text Method Starts ************ */
+  const rateCardCorporateEmployeeSchema = {
+    corporateId: employeeCorporateId,
+    corporateName: employeeCorporateName,
+    uploadedFiles: setEmployeeDocuments
+  }
+  const isCorporateHandler = (event: any) => {
+    let isCorporateText = event.target.options[event.target.options.selectedIndex].text;
+    let isCorporateId = event.target.value;
+    setEmployeeCorporateName(isCorporateText);
+    setEmployeeCorporateId(isCorporateId);
+
+  }
+  //*************RateCard Corporate Employee Schema and value and text Method Ends ************ */
+
+  //*************File Reader Function *************/
+
+  const fileHandler = (event: any) => {
+    const file = event.target.files;
+    let reader = new FileReader();
+    reader.readAsDataURL(file[0]);
+    reader.onload = (e) => {
+      const URL = 'http://localhoste:3000/dummypage';
+      const imageData = { file: e.target?.result };
+      setEmployeeDocuments(imageData);
+      // axios.post(URL,imageData).then((response:any)=>{
+      //   console.log(response, "Result Img");
+      // })
+    }
+  }
+  //*************File Reader Function Ends *************/
+
+  //************* Updating User starts ************ */
+
+  const updateUserHandler = async () => {
+    const postUser = await iam.updateUser(rateCardCorporateEmployeeSchema);
+    console.log(postUser, "PostUser")
+  }
+  //************* Updating User Ends ************ */
+
 
   let currentDate1 = ("0" + current.getDate()).slice(-2);
   let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
@@ -130,40 +174,18 @@ const BillingDetails = ({
     let cardTypeValue = e.target.value;
     setRateCardId(cardTypeValue);
     setRateCardName(cardTypeText);
-
-    // console.log(cardTypeText , cardTypeValue , "Card Options Values and text")
-  };
-  //  console.log(rateCardId ,rateCardName,`ratecard...`)
-  // const getAppUserId = async () => {
-  //   console.log(ApiData,"ApiData");
-  //   const getUserData = await AppUserId.getAppUserInfo(ApiData?.patientId);
-  //   // setUserInfo(getUserData?.data?.user?.appUserInfo);
-  //  // return getUserData;
-  //   // setIsEmployee(getUserData?.data?.user?.appUserInfo);
-  //    console.log(getUserData?.data?.user?.appUserInfo,"gettinguserData");
-  //   // console.log(getUserData?.data,"gettinguserData1");
-
-  // };
-
-  const checkFunc = () => {
-    if (userInfo === undefined) {
-      console.log("Committed");
-    } else {
-      console.log("Come");
-    }
+    console.log(cardTypeText, cardTypeValue, "Card Options Values and text")
   };
   useEffect(() => {
     callItemMasterAPI();
     cardDataHandler();
-
-    checkFunc();
+    
   }, []);
 
   const checkedhandler = (e: any) => {
     let isChecked = e.target.checked;
     setFlag(isChecked);
   };
-
   const SuggestionsList = (props: any) => {
     const {
       suggestions,
@@ -510,16 +532,16 @@ const BillingDetails = ({
       </div>
       <div className="corporate_div">
         <div className="grid grid-cols-2 p-5 ">
-          <div className="flex mt-5 ">
+          <div className="flex mt-5 items-center">
             <div>
               <input
                 id="comments"
                 aria-describedby="comments-description"
                 name="comments"
                 type="checkbox"
-                checked={userInfo}
+                // checked={userInfo}
                 onChange={(e) => checkedhandler(e)}
-                className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded"
+                className="focus:ring-indigo-500 h-4 w-4 mr-1 s text-indigo-600 border-gray-300 rounded"
               />{" "}
               <label
                 htmlFor="comments"
@@ -529,10 +551,13 @@ const BillingDetails = ({
               </label>
             </div>
             <div>
-              {flag || userInfo ? (
+              {flag ? (
                 <div className="corporate">
                   <select
                     id="serviceType"
+                    defaultChecked={true}
+                    value={userInfo?.user?.appUserInfo?.employment == true ? "checked" : "unchecked"}
+                    onChange={(e) => isCorporateHandler(e)}
                     className=" m-2 block w-100 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                   >
                     <option value="">Select one</option>
@@ -546,7 +571,7 @@ const BillingDetails = ({
               )}
             </div>
           </div>
-          <div className="flex mt-5">
+          <div className="flex mt-5 items-center">
             <div className="file_select">
               <div className="flex w-100  items-center justify-center bg-grey-lighter">
                 <label className="w-60 flex flex-col items-center px-3 py-4 bg-white text-blue rounded-lg shadow-lg tracking-wide uppercase border border-blue cursor-pointer ">
@@ -559,7 +584,7 @@ const BillingDetails = ({
                     <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
                   </svg>
                   <span className="mt-2 text-sm">Select a file</span>
-                  <input type="file" className="hidden" />
+                  <input type="file" className="hidden" onChange={((e) => fileHandler(e))} />
                 </label>
               </div>
             </div>
@@ -568,14 +593,14 @@ const BillingDetails = ({
         </div>
 
         <div className="grid grid-cols-2 shadow-md p-5">
-          <div className="flex mt-5">
+          <div className="flex mt-5 ml-4">
             <div>
               <label
                 htmlFor="ServiceType"
                 className="block text-sm font-medium text-gray-700 mt-2  align-baseline"
               >
                 {" "}
-                Rate Card <span className="text-red-500">*</span> :
+                Item Rate Card <span className="text-red-500">*</span> :
               </label>
             </div>
             <div>
@@ -589,12 +614,12 @@ const BillingDetails = ({
                 </option>
                 {rateCard
                   ? rateCard.map((context: any, idx: any) => {
-                      return (
-                        <option value={context?.rateCardId} key={idx}>
-                          {context?.rateCardName}
-                        </option>
-                      );
-                    })
+                    return (
+                      <option value={context?.rateCardId} key={idx}>
+                        {context?.rateCardName}
+                      </option>
+                    );
+                  })
                   : ""}
               </select>
             </div>
@@ -606,7 +631,7 @@ const BillingDetails = ({
                 className="block text-sm font-medium text-gray-700 mt-2  align-baseline"
               >
                 {" "}
-                Doctor Card <span className="text-red-500">*</span> :
+                Doctor Rate Card <span className="text-red-500">*</span> :
               </label>
             </div>
             <div>
@@ -620,12 +645,12 @@ const BillingDetails = ({
                 </option>
                 {rateCard
                   ? rateCard.map((context: any, idx: any) => {
-                      return (
-                        <option value={context?.rateCardId} key={idx}>
-                          {context?.rateCardName}
-                        </option>
-                      );
-                    })
+                    return (
+                      <option value={context?.rateCardId} key={idx}>
+                        {context?.rateCardName}
+                      </option>
+                    );
+                  })
                   : ""}
               </select>
             </div>

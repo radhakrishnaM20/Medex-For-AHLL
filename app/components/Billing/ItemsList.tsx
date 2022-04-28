@@ -4,12 +4,12 @@ import Filter from "./Filter";
 
 const ItemsList = ({
   rateCardId,
-  setRateCardId,
   rateCardName,
   disablePost,
   tableItemData,
   setTableItemData,
   setItemPrice,
+  setRateCardName
 }: any) => {
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
@@ -22,24 +22,25 @@ const ItemsList = ({
   const openmodal = async () => {
     setShowModal(true);
   };
-const newObj:any = []
+
+
+  const newObj: any = []
   const rateCardSchema = {
-      rateCardid: rateCardId,
-      rateCardName: "default rate card"
+    rateCardid: rateCardId,
+    rateCardName: rateCardName
   }
-newObj.push(rateCardSchema);
+  //************ Adding Rate Card schema in every table item data Starts ***************//
 
-  for(let i = 0; i <= tableItemData.length-1 ; i++){
+  newObj.push(rateCardSchema);
+  
+  for (let i = 0; i <= tableItemData.length - 1; i++) {
 
-    //************ Adding Rate Card schema in every table item data ***************//
-
-      const addSchema = Object.assign(tableItemData[i],newObj);
-      // const addSchema = { ...tableItemData[i], ...newObj};
-      console.log(addSchema,"AddSchema");
-      console.log(tableItemData, `tableItemData .....`)
+    const addSchema = Object.assign(tableItemData[i], newObj);
+    // const addSchema = { ...tableItemData[i], ...newObj};
+    console.log(tableItemData, `tableItemData .....`)
 
   }
-   console.log(tableItemData, `tableItemData ....`)
+  //************ Adding Rate Card schema in every table item data Ends ***************//
 
   const deleteItems = async (index: any) => {
     if (tableItemData.length > 1) {
@@ -62,7 +63,6 @@ newObj.push(rateCardSchema);
       alert("you can not delete all items...!");
     }
   };
-
 
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
     console.log(
@@ -275,7 +275,7 @@ newObj.push(rateCardSchema);
               {rateCardId ? (
                 <Filter
                   rateCardId={rateCardId}
-                  setRateCardId={setRateCardId}
+                  // setRateCardId={setRateCardId}
                   setItemPrice={setItemPrice}
                   tableItemData={tableItemData}
                   setTableItemData={setTableItemData}
