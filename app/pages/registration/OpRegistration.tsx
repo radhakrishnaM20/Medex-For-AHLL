@@ -110,7 +110,7 @@ export default function OpRegistration({ color }: any) {
     setSrc(result.data.data.blobUrl);
     setPicture(false);
   };
-  //**** calculating DOB Based on Age***//
+  //****calculating DOB Based on Age***//
   const CalculateDOB = async (patientage: any, agetype: any) => {
     let diffdays = "" as any;
     let newdob = "" as any;
@@ -132,7 +132,7 @@ export default function OpRegistration({ color }: any) {
     SetDob(finaldob);
   };
 
-  //**** calculating DOB By using Age****//
+  //**** End calculating DOB By using Age****//
 
   //****calculating  Age Based on selected Date****//
   const calculateAge = async (dob: any) => {
@@ -142,6 +142,7 @@ export default function OpRegistration({ color }: any) {
     const newStartDate = new Date(dob);
     const newEndDate = new Date(today);
     let result = moment(newEndDate).diff(newStartDate, "days");
+
     //===days calculation==//
     if (result < 30) {
       SetAge(Math.floor(result));
@@ -156,6 +157,7 @@ export default function OpRegistration({ color }: any) {
       SetMonths("Years");
     }
   };
+  console.log("mnths:" + Months);
   //****Cancel Button Function****//
   const cancelClick = async () => {
     router.push("/");
@@ -293,8 +295,8 @@ export default function OpRegistration({ color }: any) {
     //********** upload multiple  Documents End ********//
 
     //********** Calling Patient Registration API *******//
-    alert("object" + JSON.stringify(object));
-    console.log("obj:" + JSON.stringify(object));
+    //alert("object" + JSON.stringify(object));
+    //console.log("obj:" + JSON.stringify(object));
     const res = await iamService.addUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
     let appUserId = res.data.user.appUserId;
@@ -538,7 +540,7 @@ export default function OpRegistration({ color }: any) {
                               id="months"
                               name="months"
                               autoComplete="months"
-                              defaultValue={Months}
+                              value={Months}
                               //onChange={(e) => SetMonths(e.target.value)}
                               onChange={(e) =>
                                 CalculateDOB({ Age }, e.target.value)
@@ -763,10 +765,17 @@ export default function OpRegistration({ color }: any) {
                           onKeyPress={(e) => {
                             e.key === "Enter" && e.preventDefault();
                           }}
+                          {...register("area", {
+                            required: "Select Area",
+                          })}
                           onChange={searchLocation}
-                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                            errors.location ? "is-invalid" : ""
+                          }`}
                         />
-
+                        <div className="invalid-feedback text-red-500">
+                          {errors.area?.message}
+                        </div>
                         {
                           //***** Binding Search Location API Data to Area textbox ********//
                           <>
