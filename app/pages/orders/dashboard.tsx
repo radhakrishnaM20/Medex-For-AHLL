@@ -200,7 +200,7 @@ const Mainbody = () => {
                                     </style>
                                 </div>
                                 <div className="px-4 py-3">
-                                    <div className="font-medium text-4xl mb-2">{statusCounts?.['in progress']}{statusCounts?.['in progress'] ? statusCounts?.['in progress'] : "0"}</div>
+                                    <div className="font-medium text-4xl mb-2">{statusCounts['in progress'] ? statusCounts['in progress'] : "0"}</div>
                                     <div className="font-sans text-md pt-2 pb-4">In Progress</div>
                                 </div>
                             </div>
