@@ -89,7 +89,6 @@ const BillingDetails = ({
   }
   //*************RateCard Corporate Employee Schema and value and text Method Ends ************ */
 
-  
   //*************Is Coporate Names Handler Function Starts ************ */
   const isCoporateNamesHandler = (event: any) => {
     let isCorporateNamesText = event.target.options[event.target.options.selectedIndex].text;
@@ -98,7 +97,7 @@ const BillingDetails = ({
   }
   //*************Is Coporate Names Handler Function Ends ************ */
 
-
+  
   //*************File Reader Function *************/
   const fileHandler = async (event: any) => {
     const file = event.target.files;

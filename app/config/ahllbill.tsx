@@ -29,6 +29,9 @@ class CONFIG {
           getOrderByorderId: "orders/ahll/getOrdersByOrderId",
           getOrderByStatus: "orders/ahll/getOrdersByStatus",
           getPDetailsByVisitId: "orders/ahll/getVisitsByVisitId",
+          orderCreate: "com/orders/create",
+          createReferenceId:
+            "orders/ahll/UpdateOrderIdWithCOMReferrenceIdByFilter",
         },
       },
     };
@@ -53,4 +56,3 @@ class CONFIG {
 
 const configService = new CONFIG();
 export default configService;
-

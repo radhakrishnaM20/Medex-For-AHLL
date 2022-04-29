@@ -23,8 +23,8 @@ const ItemsList = ({
     setShowModal(true);
   };
 
-  //************ Adding Rate Card schema in every table item data Ends ***************//
-
+  console.log(tableItemData, `tableItemData ....`);
+  console.log(rateCardName, "rate Card id in Item list Component");
   const deleteItems = async (index: any) => {
     if (tableItemData.length > 1) {
       const delconfirm = confirm("Are you sure want to delete...!");
@@ -108,13 +108,13 @@ const ItemsList = ({
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      Service Group Name
+                      Service Group
                     </th>
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      Service Sub Group Name
+                      Service Sub Group
                     </th>
                     <th
                       scope="col"
