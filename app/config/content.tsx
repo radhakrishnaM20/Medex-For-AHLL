@@ -21,7 +21,7 @@ class CONFIG {
         ahllItems: {
           getItemService: "Item/ahll/getItemService",
           createItemService: "Item/ahll/createItemService",
-          getItemServiceById: "Item/ahll/getItemServiceByItemId",
+          getItemServiceById: "Item/ahll/getItemServiceByItemId"
         },
       },
     };
@@ -38,6 +38,7 @@ class CONFIG {
           getRateCard: "Item/ahll/getRateCard",
           createRateCard: "Item/ahll/createRateCard",
           getRateCardByFilter: "Item/ahll/getRateCardByFilter",
+          getSku:"Item/ahll/getSKU"
         },
       },
     };

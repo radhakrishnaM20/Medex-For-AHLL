@@ -35,12 +35,14 @@ class CONFIG {
         users: {
           addUser: "users/add",
           updateUser: "users/update",
-          searchUserByPhoneNumber: "users/search",
+          //searchUserByPhoneNumber: "users/search",(using below one for search mobileno(20220421))
+          searchUserByPhoneNumber: "users/search/phone",
         },
         facilities: {
           addOrUpdateFacility: "facilities/add",
           getFacilities: "facilities",
           getFacilityDetails: "facilities",
+          getFacilityByFacilityId:"facilities/get"
         },
       },
     };
@@ -152,7 +154,7 @@ class CONFIG {
         exchangeToken: "ahll/token/exchange",
         oporders: {
           placeneworder: "/orders/ahll/paymentsV2",
-          getordersbypatient: "orders/ahll/getPaymentsV2ByPatientId",
+          getordersbypatient: "orders/ahll/getOrdersByPatientId",
           patientnewvisit: "orders/ahll/visits",
         },
       },

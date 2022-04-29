@@ -54,10 +54,10 @@ const BillingDetails = ({
   );
   console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId, "LOG USER");
 
-  const testAxios = async()=>{
-    const dataGet = await iam.getFacilityByFacilityId(loggedInUser);
-    console.log("getting User In Billing details", dataGet);
-  }
+  // const testAxios = async()=>{
+  //   const dataGet = await iam.getFacilityByFacilityId(loggedInUser);
+  //   console.log("getting User In Billing details", dataGet);
+  // }
 
   let ts = ApiData?.paymentsv2Date;
 
@@ -74,7 +74,6 @@ const BillingDetails = ({
   let dateg = year + "-" + month + "-" + date;
 
   const current = new Date();
-
   // console.log(ApiData.status, "status in all components");
 
   let currentDate1 = ("0" + current.getDate()).slice(-2);
@@ -112,9 +111,9 @@ const BillingDetails = ({
     const GettingAxios = await itemMaster.getItemsData();
     setData(GettingAxios.data.ahllItems);
     GettingAxios.data.ahllItems.map((doctors: any, i: any) => {
-      console.log(doctors?.itemDetails?.itemDetailsName, "doctor_search");
+      // console.log(doctors?.itemDetails?.itemDetailsName, "doctor_search");
       let doctorName = doctors?.itemDetails?.itemDetailsName;
-      console.log(doctorName, "docName");
+      // console.log(doctorName, "docName");
       arrayOfData.push(doctorName);
     });
   }
@@ -124,7 +123,7 @@ const BillingDetails = ({
     
     // const cardDetails = await conetnt.getRateCard();
     setRateCard(facilityIdFromLoggedInUser?.data?.facility?.rateCards);
-    console.log(facilityIdFromLoggedInUser?.data?.facility?.rateCards, "getting rate Card in billing details ");
+    // console.log(facilityIdFromLoggedInUser?.data?.facility?.rateCards, "getting rate Card in billing details ");
   }
 
   const rateCardHandler =(e:any)=>{
@@ -133,19 +132,19 @@ const BillingDetails = ({
     setRateCardId(cardTypeValue);
     setRateCardName(cardTypeText)
 
-    console.log(cardTypeText , cardTypeValue , "Card Options Values and text")
+    // console.log(cardTypeText , cardTypeValue , "Card Options Values and text")
 
   }
-   console.log(rateCardId ,rateCardName,`ratecard...`)
+  //  console.log(rateCardId ,rateCardName,`ratecard...`)
 
   useEffect(() => {
     callItemMasterAPI();
-    testAxios();
+    // testAxios();
   }, []);
   useEffect(() => {
     cardDataHandler();
 
-  }, [data])
+  }, [])
 
   // const getDoctorName = () => {
   //   // console.log(JSON.stringify(data), "doctor_search1")
@@ -202,12 +201,14 @@ const BillingDetails = ({
     const [selectedSuggestion, setSelectedSuggestion] = React.useState(0);
     const [displaySuggestions, setDisplaySuggestions] = React.useState(false);
 
-    const suggestions: any = ["google", "usegoogle"];
+    // const suggestions: any = ["google", "usegoogle"];
 
+    // const newInputValue:any = []
     const onChange = (event: any) => {
+      event.preventDefault()
       const value = event.target.value;
       setInputValue(value);
-
+      
       // console.log(`arrayOfData :${JSON.stringify(data)}`);
       const filteredSuggestions: any = data
         .map((contest: any, idx: any) => contest.itemDetails?.itemDetailsName)
@@ -218,7 +219,9 @@ const BillingDetails = ({
       setDisplaySuggestions(true);
       console.log(filteredSuggestions, "ilteredSuggestions");
     };
-
+    // newInputValue.push(inputValue);
+    // console.log(newInputValue,"new Value ")
+    console.log(inputValue,"INPVALUE");
     const onSelectSuggestion = (index: any) => {
       setSelectedSuggestion(index);
       setInputValue(filteredSuggestions[index]);
@@ -237,7 +240,7 @@ const BillingDetails = ({
             type="text"
             name="q"
             placeholder="Search the web..."
-            onChange={onChange}
+            onChange={(e:any)=>onChange(e)}
             value={inputValue}
             autoComplete="off"
           />
@@ -268,7 +271,7 @@ const BillingDetails = ({
             <div className=" inline-block">
               <div className="sm:grid sm:grid-cols-1 px-14  sm:items-start  sm:pt-4">
                 <p className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2">
-                  Bill No: <b>CKON-OCR-93421(Bill Now)</b>
+                  Bill No: <b>{ApiData?.paymentsv2Id}(Bill Now)</b>
                 </p>
               </div>
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
@@ -548,7 +551,7 @@ const BillingDetails = ({
               <label
                 htmlFor="ServiceType"
                 className="block text-sm font-medium text-gray-700 mt-2  align-baseline"
-              >                Rate Card :
+              >                Rate Card <span className="text-red-500">*</span> :
               </label>
 
               <select

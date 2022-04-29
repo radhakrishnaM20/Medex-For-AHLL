@@ -1,20 +1,16 @@
 import { Dialog, Transition } from "@headlessui/react";
 import moment from "moment";
-import { useRouter } from "next/router";
+import { Router, useRouter } from "next/router";
 import { Fragment, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import paymentsService from "../../services/payments.service";
 import { Status } from './model';
 
-
 const OrderDetails = () => {
-
     const [open, setOpen] = useState<boolean>(false)
-
     const router = useRouter()
     const { orderId }: any = router.query
     console.log("object", { orderId })
-
     const [order, SetOrder] = useState<any>()
     const [selectedValue, setSelectedValue] = useState<any>()
     const [subStatus, setSubStatus] = useState<any>()
@@ -33,7 +29,6 @@ const OrderDetails = () => {
         });
     }
     const openDailog = () => {
-
         setOpen(true)
     }
     const UpdateOrder = () => {
@@ -59,6 +54,19 @@ const OrderDetails = () => {
             pathname: './ordertarcking',
             query: { orderId: order?.medexOrderId }
         })
+    }
+
+    const openBill = () => {
+        console.log('open bill', { query: { orderId: order?.paymentInfo?.paymentId }})  
+        router.push({
+            pathname: '/billing/viewBills',
+            query: { orderId: order?.paymentInfo?.paymentId }
+        })
+    }
+
+    const openProfile = () => {
+        console.log("profile")
+        return toast.info("Under construction")
     }
 
     return (
@@ -93,107 +101,112 @@ const OrderDetails = () => {
                     </div> : null}
                 {order?.itemInfo ?
                     <div className="sm:border-t sm:border-gray-200 mt-4">
-                    <h3 className="text-lg leading-6 font-medium text-gray-900 pt-4">Item Details</h3>
-                    <div className="mt-2 space-y-2">
-                    <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start">
-                    <span>Item Name</span>
-                        <div className="sm:mt-0 sm:col-span-2">
-                            <span className="-mt-4">{order?.itemInfo?.itemName}</span>
-                        </div> 
-                        <span>Item Price</span>
-                        <div className="sm:mt-0 sm:col-span-2">
-                            <span>{order?.itemInfo?.itemPrice}</span>
-                        </div>
-                        <span>Item Quantity</span>
-                        <div className="sm:mt-0 sm:col-span-2">
-                            <span>{order?.itemInfo?.itemQuantity}</span>
-                        </div>
-                        <span>service Group</span>
-                        <div className="sm:mt-0 sm:col-span-2">
-                            <span>{order?.itemInfo?.serviceGroup?.serviceGroupName}</span>
-                        </div>
-                        <span>service SubGroup</span>
-                        <div className="sm:mt-0 sm:col-span-2">
-                            <span>{order?.itemInfo?.serviceSubGroup?.serviceSubGroupName}</span>
-                        </div>
-                    </div>
-                    </div>
-                    </div> :null}
-                    <div className="sm:border-t sm:border-gray-200 mt-4">
-                        <h3 className="text-lg leading-6 font-medium text-gray-900 pt-4 ">Patient Details</h3>
+                        <h3 className="text-lg leading-6 font-medium text-gray-900 pt-4">Item Details</h3>
                         <div className="mt-2 space-y-2">
                             <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start">
-                                {order?.patientInfo?.patientId ?
-                                    <>
-                                        <span>Patient Id</span>
-                                        <div className="sm:col-span-2">
-                                            <span>{order?.patientInfo?.patientId}</span>
-                                        </div> </> : null}
-                                {order?.patientInfo ?
-                                    <>
-                                        <span>Patient Name</span>
-                                        <div className="sm:col-span-2">
-                                            <span className="-mt-2">{order?.patientInfo?.title} {order?.patientInfo?.firstName} {order?.patientInfo?.lastname}</span>
-                                        </div>
-                                        <span>Email</span>
-                                        <div className="sm:col-span-2">
-                                            <span className="-mt-2">{order?.patientInfo?.email}</span>
-                                        </div>
-                                        <span>Date-Of-Birth</span>
-                                        <div className="sm:col-span-2">
-                                            <span className="-mt-2">{moment.unix(order?.patientInfo?.dob).format('DD-MM-YYYY')}</span>
-                                        </div>
-                                        <span>Gender</span>
-                                        <div className="sm:col-span-2">
-                                            <span className="-mt-2">{order?.patientInfo?.gender}</span>
-                                        </div> </> : null}
+                                <span>Item Name</span>
+                                <div className="sm:mt-0 sm:col-span-2">
+                                    <span className="-mt-4">{order?.itemInfo?.itemName}</span>
+                                </div>
+                                <span>Item Price</span>
+                                <div className="sm:mt-0 sm:col-span-2">
+                                    <span>{order?.itemInfo?.itemPrice}</span>
+                                </div>
+                                <span>Item Quantity</span>
+                                <div className="sm:mt-0 sm:col-span-2">
+                                    <span>{order?.itemInfo?.itemQuantity}</span>
+                                </div>
+                                <span>service Group</span>
+                                <div className="sm:mt-0 sm:col-span-2">
+                                    <span>{order?.itemInfo?.serviceGroup?.serviceGroupName}</span>
+                                </div>
+                                <span>service SubGroup</span>
+                                <div className="sm:mt-0 sm:col-span-2">
+                                    <span>{order?.itemInfo?.serviceSubGroup?.serviceSubGroupName}</span>
+                                </div>
                             </div>
                         </div>
-                        {order?.patientInfo?.address ?
-                            <div className="mt-2 space-y-2">
-                                <h4 className="text-lg leading-6 font-medium text-gray-700 pt-2">Address</h4>
-                                <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start">
-                                    <span>House No</span>
-                                    <div className="sm:col-span-2">
-                                        <span>{order?.patientInfo?.address?.house}</span>
-                                    </div>
-                                    <span>Location</span>
-                                    <div className="sm:col-span-2">
-                                        <span className="-mt-2">{order?.patientInfo?.address?.location}</span>
-                                    </div>
-                                    <span>Street</span>
-                                    <div className="sm:col-span-2">
-                                        <span className="-mt-2">{order?.patientInfo?.address?.street}</span>
-                                    </div>
-                                    <span>Muncipality</span>
-                                    <div className="sm:col-span-2">
-                                        <span className="-mt-2">{order?.patientInfo?.address?.muncipality}</span>
-                                    </div>
-                                    <span>District</span>
-                                    <div className="sm:col-span-2">
-                                        <span className="-mt-2">{order?.patientInfo?.address?.district}</span>
-                                    </div>
-                                    <span>Zipcode</span>
-                                    <div className="sm:col-span-2">
-                                        <span className="-mt-2">{order?.patientInfo?.address?.zipcode}</span>
-                                    </div>
-                                    <span>State</span>
-                                    <div className="sm:col-span-2">
-                                        <span className="-mt-2">{order?.patientInfo?.address?.state}</span>
-                                    </div>
-                                    <span>Country</span>
-                                    <div className="sm:col-span-2">
-                                        <span className="-mt-2">{order?.patientInfo?.address?.country}</span>
-                                    </div>
-                                </div>
-                            </div> : null}
+                    </div> : null}
+                <div className="sm:border-t sm:border-gray-200 mt-4">
+                    <div className="flex justify-between pt-4 mr-4">
+                        <h3 className="text-lg leading-6 font-medium text-gray-900 pt-2">Patient Details</h3>
+                        <button onClick={openProfile}className="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-500 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-2 py-1 text-center mr-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-600 dark:focus:ring-blue-800">
+                            Open Profile
+                        </button>
                     </div>
+                    <div className="mt-2 space-y-2">
+                        <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start">
+                            {order?.patientInfo?.patientId ?
+                                <>
+                                    <span>Patient Id</span>
+                                    <div className="sm:col-span-2">
+                                        <span>{order?.patientInfo?.patientId}</span>
+                                    </div> </> : null}
+                            {order?.patientInfo ?
+                                <>
+                                    <span>Patient Name</span>
+                                    <div className="sm:col-span-2">
+                                        <span className="-mt-2">{order?.patientInfo?.title} {order?.patientInfo?.firstName} {order?.patientInfo?.lastname}</span>
+                                    </div>
+                                    <span>Email</span>
+                                    <div className="sm:col-span-2">
+                                        <span className="-mt-2">{order?.patientInfo?.email}</span>
+                                    </div>
+                                    <span>Date-Of-Birth</span>
+                                    <div className="sm:col-span-2">
+                                        <span className="-mt-2">{moment.unix(order?.patientInfo?.dob).format('DD-MM-YYYY')}</span>
+                                    </div>
+                                    <span>Gender</span>
+                                    <div className="sm:col-span-2">
+                                        <span className="-mt-2">{order?.patientInfo?.gender}</span>
+                                    </div> </> : null}
+                        </div>
+                    </div>
+                    {order?.patientInfo?.address ?
+                        <div className="mt-2 space-y-2">
+                            <h4 className="text-lg leading-6 font-medium text-gray-700 pt-2">Address</h4>
+                            <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start">
+                                <span>House No</span>
+                                <div className="sm:col-span-2">
+                                    <span>{order?.patientInfo?.address?.house}</span>
+                                </div>
+                                <span>Location</span>
+                                <div className="sm:col-span-2">
+                                    <span className="-mt-2">{order?.patientInfo?.address?.location}</span>
+                                </div>
+                                <span>Street</span>
+                                <div className="sm:col-span-2">
+                                    <span className="-mt-2">{order?.patientInfo?.address?.street}</span>
+                                </div>
+                                <span>Muncipality</span>
+                                <div className="sm:col-span-2">
+                                    <span className="-mt-2">{order?.patientInfo?.address?.muncipality}</span>
+                                </div>
+                                <span>District</span>
+                                <div className="sm:col-span-2">
+                                    <span className="-mt-2">{order?.patientInfo?.address?.district}</span>
+                                </div>
+                                <span>Zipcode</span>
+                                <div className="sm:col-span-2">
+                                    <span className="-mt-2">{order?.patientInfo?.address?.zipcode}</span>
+                                </div>
+                                <span>State</span>
+                                <div className="sm:col-span-2">
+                                    <span className="-mt-2">{order?.patientInfo?.address?.state}</span>
+                                </div>
+                                <span>Country</span>
+                                <div className="sm:col-span-2">
+                                    <span className="-mt-2">{order?.patientInfo?.address?.country}</span>
+                                </div>
+                            </div>
+                        </div> : null}
+                </div>
                 {order?.location ?
                     <div className="sm:border-t sm:border-gray-200 mt-4">
                         <div className="space-y-2">
                             <h3 className="text-lg leading-6 font-medium text-gray-900 pt-4 ">Location</h3>
                             <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start">
-                                <span>Location</span>
+                                <span>Location Name</span>
                                 <div className="sm:col-span-2">
                                     <span>{order?.location?.locationName}</span>
                                 </div>
@@ -202,7 +215,12 @@ const OrderDetails = () => {
                     </div> : null}
                 {order?.paymentInfo ?
                     <div className="sm:border-t sm:border-gray-200 mt-4">
-                        <h3 className="text-lg leading-6 font-medium text-gray-900 pt-4 ">Payment Details</h3>
+                        <div className="flex justify-between pt-4 mr-4">
+                            <h3 className="text-lg leading-6 font-medium text-gray-900 pt-2">Payment Details</h3>
+                            <button onClick={openBill} className="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-500 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-2 py-1 text-center mr-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-600 dark:focus:ring-blue-800">
+                                Open Bill
+                            </button>
+                        </div>
                         <div className="mt-2 space-y-2">
                             <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start">
                                 {order?.paymentInfo ?
@@ -288,16 +306,16 @@ const OrderDetails = () => {
                                                         Sub Status:
                                                     </div>
                                                     {order?.statusLog[order?.statusLog?.length - 1].subStatus ?
-                                                    <div className="font-normal flex flex-col text-gray-600 -ml-20 capitalize text-md tracking-wide">
-                                                        <div>
-                                                            {order?.statusLog[order?.statusLog?.length - 1].subStatus ? `${order?.statusLog[order?.statusLog?.length - 1].subStatus}` : null}
-                                                        </div>
-                                                        <div>
-                                                            {order?.statusLog[order?.statusLog?.length - 1].updatedAt ? `${moment.unix(order?.statusLog[order?.statusLog?.length - 1].updatedAt).format('lll')}` : ""}
-                                                        </div>
-                                                    </div> : <div className="-ml-20">
-                                                    -</div>}
-                                                    </>
+                                                        <div className="font-normal flex flex-col text-gray-600 -ml-20 capitalize text-md tracking-wide">
+                                                            <div>
+                                                                {order?.statusLog[order?.statusLog?.length - 1].subStatus ? `${order?.statusLog[order?.statusLog?.length - 1].subStatus}` : null}
+                                                            </div>
+                                                            <div>
+                                                                {order?.statusLog[order?.statusLog?.length - 1].updatedAt ? `${moment.unix(order?.statusLog[order?.statusLog?.length - 1].updatedAt).format('lll')}` : ""}
+                                                            </div>
+                                                        </div> : <div className="-ml-20">
+                                                            -</div>}
+                                                </>
                                                 :
                                                 null
                                         }
@@ -318,10 +336,10 @@ const OrderDetails = () => {
                                                 <option value={Status.REFUND}>Refund</option>
                                             </select>
                                         </div>
-                                        <div className="space-y-3 font-sarif text-gray-800 font-normal font-lg mt-3 mb-1">Sub Status</div>
-                                            <div className="text-lg">
-                                                <input value={subStatus} onChange={(e: any) => { setSubStatus(e.target.value) }} className="form-select appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none" id="substatus" type="text" />
-                                            </div>
+                                        <div className="space-y-3 font-sarif text-gray-800 font-normal font-lg mt-3 mb-1">Enter Sub Status</div>
+                                        <div className="text-lg">
+                                            <input value={subStatus} onChange={(e: any) => { setSubStatus(e.target.value) }} className="form-select appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none" id="substatus" type="text" />
+                                        </div>
                                     </div>
                                     <div className="bg-gray-50 p-4  sm:px-6 sm:flex sm:flex-row-reverse">
                                         <button

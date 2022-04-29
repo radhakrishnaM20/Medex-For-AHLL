@@ -30,7 +30,7 @@ function OpenBill() {
         // console.log(responseData, "Response Data in OpenBill");
         // console.log(responseData.ahllOrder, "Ahllorder data in OpenBill");
         // const ahllOrdersData = responseData.data.ahllOrder;
-        setGettingData(responseData.ahllPaymentsV2);
+        setGettingData(responseData.ahllOrder);
       });
 
       setLoading(false);
@@ -149,10 +149,10 @@ function OpenBill() {
                             {(currentPage - 1) * postPerPage + (idx + 1)}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.paymentsv2Id}
+                            {contest?.orderId}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {mapOrderDate(contest?.paymentsv2Date)}
+                            {mapOrderDate(contest?.orderDate)}
                           </td>
 
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
@@ -162,7 +162,7 @@ function OpenBill() {
                             {contest?.patientDetails[0]?.mobileNo}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
-                            {contest?.paymentsv2TotalPrice}
+                            {contest?.TotalPrice}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-medium text-gray-900">
                             {contest?.discountAmount}
@@ -173,7 +173,7 @@ function OpenBill() {
                             onClick={() => {
                               Router.push({
                                 pathname: "/billing/AllComponentViewPage",
-                                query: { orderId: contest?.paymentsv2Id },
+                                query: { orderId: contest?.orderId },
                               });
                             }}
                           >

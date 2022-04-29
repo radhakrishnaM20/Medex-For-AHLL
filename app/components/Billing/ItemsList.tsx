@@ -256,15 +256,18 @@ console.log(rateCardName,"rate Card id in Item list Component")
               onClose={() => setShowModal(false)}
               show={showModal}
             >
-              <Filter
-              rateCardId ={rateCardId}
-              setRateCardId={setRateCardId}
-                setItemPrice={setItemPrice}
-                tableItemData={tableItemData}
-                setTableItemData={setTableItemData}
-                setQty={setQty}
-                qty={qty}
-              />
+              {rateCardId ? (
+                 <Filter
+                 rateCardId ={rateCardId}
+                 setRateCardId={setRateCardId}
+                   setItemPrice={setItemPrice}
+                   tableItemData={tableItemData}
+                   setTableItemData={setTableItemData}
+                   setQty={setQty}
+                   qty={qty}
+                 />
+              ) : "please select a rate card"}
+             
             </Modal>
           </div>
         </div>

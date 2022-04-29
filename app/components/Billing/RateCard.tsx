@@ -1,28 +1,21 @@
 import React, { useEffect, useCallback } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { useState } from "react";
-import { useAppSelector } from "../../redux/hooks";
 import conetnt from "../../services/content.service";
 import { useRouter } from "next/router";
 import Router from "next/router";
-import Item from "antd/lib/list/Item";
-import { json } from "stream/consumers";
 
 function RateCard() {
   const {
     handleSubmit,
-    setValue,
     control,
     reset,
     formState: { errors },
   } = useForm();
-  const [cardData, setCardData] = useState(null);
-  const [facility, setFacility] = useState([]);
   const [skuValue, setSkuValu] = useState([]);
+  const [loading, setLoading] = useState(false);
+
   const [allSku, setAllSku] = useState([]);
-  const [price, setPrice] = useState();
-  const [ifChecked, setIfChecked] = useState();
-  const [dataFromCheck, setDataFromCheck] = useState([]);
   const [masterChecked, setMasterChecked] = useState(false);
   let [selectedList, setSelectedList] = useState([]);
   const [qty, setQty] = useState(1);
@@ -40,12 +33,35 @@ function RateCard() {
   const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
 
   const getSkuData = async () => {
+    setLoading(true);
     if (rateCardId) {
       const getSku = await conetnt.getRateCardByFilter(rateCardIdSchema);
       setSkuValu(getSku?.data?.rateCard);
       console.log(getSku, "sku value from id");
       const allSku: any = await conetnt.getSkuByFilter();
       setAllSku(allSku?.data?.sku);
+      const selectedRateCardList: any = allSku?.data?.sku.filter((item) =>
+        getSku?.data?.rateCard.some(
+          (contest) => contest?.item?.itemId === item?.skuId
+        )
+      );
+
+      // console.log(
+      //   getSku?.data?.rateCard.filter(
+      //     (data: any) => data.item.itemId === item.skuId
+      //   )[0].item.itemPrice,
+      //   "unit charge item"
+      // );
+      selectedRateCardList.forEach(
+        (item: any) => (
+          (item.checked = true),
+          (item.UnitCharge = getSku?.data?.rateCard.filter(
+            (data: any) => data.item.itemId === item.skuId
+          )[0].item.itemPrice)
+        )
+      );
+      setSelectedList(selectedRateCardList);
+      console.log(selectedRateCardList, "selectedRateCardList");
       console.log(allSku?.data?.sku, "all sku value by id");
       reset({
         rateCardName: getSku?.data?.rateCard?.[0]?.rateCardName,
@@ -55,8 +71,8 @@ function RateCard() {
       });
       console.log(getSku, "card data from query");
     } else {
-      const getSku = await conetnt.getSkuByFilter();
-      setSkuValu(getSku?.data?.sku);
+      const allSku = await conetnt.getSkuByFilter();
+      setAllSku(allSku?.data?.sku);
       reset({
         rateCardName: "",
 
@@ -64,57 +80,34 @@ function RateCard() {
         toDate: currentDate,
       });
     }
+    setLoading(false);
   };
   console.log(skuValue, "sku Value");
 
-  // const getCardDataById = useCallback(async () => {
-  //   if (rateCardId) {
-  //     const cardData = await conetnt.getRateCardByFilter(rateCardIdSchema);
-  //     reset({
-  //       rateCardName: cardData?.data?.rateCard?.rateCardName,
-  //       fromDate: cardData?.data?.rateCard?.effectiveFrom,
-  //       toDate: cardData?.data?.rateCard?.effectiveTo,
-  //     });
-
-  //     setCardData(cardData?.data?.rateCard);
-  //   }
-  // }, [setCardData, router.query?.rateCardId]);
-
   useEffect(() => {
-    // getRateCardById();
     getSkuData();
-
-    // getCardDataById();
   }, []);
   useEffect(() => {
     if (router.query?.view) {
       setIsViewMode(router.query?.view);
     }
   }, [router.query?.view]);
-  useEffect(() => {
-    filterId();
-  }, [allSku]);
-  console.log(cardData, "card data from query");
 
   const passingPrice = (e: any, idx: any) => {
     selectedList.forEach((list: any) => {
-      console.log(list.skuId, skuValue[idx].skuId, "sku id in list");
-      if (list.skuId == skuValue[idx].skuId) {
+      if (list.skuId == allSku[idx].skuId) {
         list.UnitCharge = e.target.value;
-        console.log(list, "idx of passingprice");
       }
     });
-    console.log(selectedList, "updated data");
-    console.log("calling a func");
   };
 
-  const onSubmit = async (e: any) => {
+  const onSubmit = (e: any) => {
     var d1 = new Date();
     var d2 = new Date(e.toDate);
     let d3 = new Date(e.fromDate);
     var lessThan = d1.getTime() > d2.getTime();
     var notSame = d1.getTime() !== d2.getTime();
-    let noLessThanCurrentDate = d3.getTime() < d1.getTime();
+    let noLessThanCurrentDate = d3.getTime() <= d1.getTime();
     if (noLessThanCurrentDate) {
       alert("from date cannot be less than today date");
       return;
@@ -126,7 +119,7 @@ function RateCard() {
     const passValues = selectedList.map((list: any) => {
       return {
         rateCardName: e.rateCardName,
-        rateCardId: rateCardId ? skuValue[0]?.rateCardId : "",
+        rateCardId: router.query?.rateCardId || null,
         item: {
           itemId: list?.skuId,
           itemName: list?.TestName,
@@ -147,10 +140,15 @@ function RateCard() {
       };
     });
     //
-    console.log(e, "e data in post");
+
+    // console.log(passValues, router.query?.rateCardId, "schema");
+
     try {
-      await conetnt
-        .createRateCard({ ratecards: passValues, rateCardId: null })
+      conetnt
+        .createRateCard({
+          ratecards: passValues,
+          rateCardId: router.query?.rateCardId,
+        })
         .then((res) => {
           if (res.data.status === "Success" && res.data.message === "ok") {
             setTimeout(() => {
@@ -161,34 +159,33 @@ function RateCard() {
     } catch (err) {
       console.log(err);
     }
-    console.log("updated");
+    // console.log(passValues, "passvalues");
+    // alert("updated");
   };
 
-  console.log(cardData);
-
   const onMasterChecked = (e: any) => {
-    let tempList = skuValue;
+    let tempList = allSku;
     tempList.map((item) => (item.checked = e.target.checked));
     setMasterChecked(e.target.checked);
-    setSkuValu(tempList);
-    const tempSelectedList = skuValue.filter((e) => e.checked);
+    setAllSku(tempList);
+    const tempSelectedList = allSku.filter((e) => e.checked);
     setSelectedList(tempSelectedList);
   };
   const onItemChecked = (e: any, item: any) => {
-    let tempList = skuValue;
+    let tempList = allSku;
     tempList.map((user) => {
-      if (user._id === item._id) {
+      if (user.skuId === item.skuId) {
         user.checked = e.target.checked;
       }
-      console.log(e, "e value in input");
       return user;
     });
-    const totalItems = skuValue.length;
+    const totalItems = allSku.length;
     const totalCheckedItems = tempList.filter((e) => e.checked).length;
     setMasterChecked(totalItems === totalCheckedItems);
-    setSkuValu(tempList);
-    setSelectedList(skuValue.filter((e) => e.checked));
-    console.log(item, "data of item from itemChecked");
+    setAllSku(tempList);
+    let filterSkuCheckedVAlue: any = allSku.filter((e) => e.checked);
+    setSelectedList(filterSkuCheckedVAlue);
+    console.log(selectedList, "selectedList ");
   };
   const setQuantity = (e: any, idx: any) => {
     setQty(e.target.value);
@@ -199,279 +196,284 @@ function RateCard() {
     }
     return;
   };
-  console.log(selectedList, "selectedList ");
+  console.log(allSku);
 
-  console.log(qty, "qty");
-  let mappedAllSku = allSku ? allSku.map((item) => item?.skuId) : null;
-  let mappedSku = skuValue ? skuValue.map((item) => item?.item?.itemId) : null;
-  // console.log(mappedAllSku, "mappedAllSku");
-  const filterId = () => {
-    const comparedId: any = allSku
-      .map((item) => item)
-      .filter((item) =>
-        skuValue
-          .map((contest) => contest?.item)
-          .some((contest) => contest?.itemId == item?.skuId)
-      );
-    setSelectedList(comparedId);
-    console.log("function running");
-  };
-  console.log(selectedList, "selected list from comparedId");
-
-  console.log(mappedSku, mappedAllSku, "mappedSku skuId");
   return (
     <div>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <div className="content-start bg-white p-5 my-5 ">
-          <div className="grid grid-cols-6 gap-4 mb-5">
-            <div className="col-span-3 flex items-center">
-              <div className="md:w-1/3">
-                <label className="block text-gray-500 font-bold md:text-right mb-1 md:mb-0 pr-4">
-                  Rate Card Name
-                </label>
-              </div>
-              <div className="md:w-2/3">
-                <Controller
-                  render={({ field }) => (
-                    <input
-                      {...field}
-                      className=" appearance-none border-2 border-gray-200 rounded w-100 py-2 px-4 text-gray-700 leading-tight focus:outline-none focus:bg-white focus:border-purple-500"
-                      value={field.value}
-                      disabled={isViewMode}
-                    />
-                  )}
-                  name="rateCardName"
-                  control={control}
-                  rules={{ required: true }}
-                />
+      {loading ? (
+        loading && (
+          <svg
+            role="status"
+            className="  flex justify-center m-auto  items-center w-8 h-screen text-gray-200 animate-spin dark:text-gray-600 fill-blue-600"
+            viewBox="0 0 100 101"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
+              fill="currentColor"
+            />
+            <path
+              d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
+              fill="currentFill"
+            />
+          </svg>
+        )
+      ) : (
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <div className="content-start bg-white p-5 my-5 ">
+            <div className="grid grid-cols-6 gap-4 mb-5">
+              <div className="col-span-3 flex items-center">
+                <div className="md:w-1/3">
+                  <label className="block text-gray-500 font-bold md:text-right mb-1 md:mb-0 pr-4">
+                    Rate Card Name
+                  </label>
+                </div>
+                <div className="md:w-2/3">
+                  <Controller
+                    render={({ field }) => (
+                      <input
+                        {...field}
+                        className=" appearance-none border-2 border-gray-200 rounded w-100 py-2 px-4 text-gray-700 leading-tight focus:outline-none focus:bg-white focus:border-purple-500"
+                        value={field.value}
+                        disabled={isViewMode}
+                      />
+                    )}
+                    name="rateCardName"
+                    control={control}
+                    rules={{ required: true }}
+                  />
 
-                {errors.rateCardName &&
-                  errors.rateCardName.type === "required" && (
+                  {errors.rateCardName &&
+                    errors.rateCardName.type === "required" && (
+                      <p role="alert" className="text-red-500">
+                        This is required
+                      </p>
+                    )}
+                </div>
+              </div>
+              <div className="col-span-3 flex items-center">
+                <div className="md:w-1/3">
+                  <label className="block text-gray-500 font-bold md:text-right mb-1 md:mb-0 pr-4">
+                    Effective Date From
+                  </label>
+                </div>
+                <div className="md:w-2/3">
+                  <Controller
+                    render={({ field }) => (
+                      <input
+                        {...field}
+                        // defaultValue={currentDate}
+                        type="date"
+                        className=" focus:ring-indigo-500  focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                        disabled={isViewMode}
+                      />
+                    )}
+                    name="fromDate"
+                    control={control}
+                    rules={{ required: true }}
+                  />
+
+                  {errors.fromDate && errors.fromDate.type === "required" && (
                     <p role="alert" className="text-red-500">
                       This is required
                     </p>
                   )}
+                </div>
               </div>
             </div>
-            <div className="col-span-3 flex items-center">
-              <div className="md:w-1/3">
-                <label className="block text-gray-500 font-bold md:text-right mb-1 md:mb-0 pr-4">
-                  Effective Date From
-                </label>
-              </div>
-              <div className="md:w-2/3">
-                <Controller
-                  render={({ field }) => (
-                    <input
-                      {...field}
-                      // defaultValue={currentDate}
-                      type="date"
-                      className=" focus:ring-indigo-500  focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                      disabled={isViewMode}
-                    />
-                  )}
-                  name="fromDate"
-                  control={control}
-                  rules={{ required: true }}
-                />
-
-                {errors.fromDate && errors.fromDate.type === "required" && (
-                  <p role="alert" className="text-red-500">
-                    This is required
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-          <div className="grid grid-cols-6 gap-4">
-            <div className="col-span-3 flex items-center"></div>
-            <div className="col-span-3 flex items-center">
-              <div className="md:w-1/3">
-                <label className="block text-gray-500 font-bold md:text-right mb-1 md:mb-0 pr-4">
-                  Effective Date To
-                </label>
-              </div>
-              <div className="relative md:w-2/3 ">
-                <Controller
-                  render={({ field }) => (
-                    <input
-                      {...field}
-                      // defaultValue={currentDate}
-                      type="date"
-                      max={new Date()}
-                      className=" focus:ring-indigo-500 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                      disabled={isViewMode}
-                    />
-                  )}
-                  name="toDate"
-                  control={control}
-                  rules={{ required: true }}
-                />
-
-                {errors.toDate && errors.toDate.type === "required" && (
-                  <p role="alert" className="text-red-500">
-                    This is required
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex justify-end">
-          <div className="flex m-4 items-center">
-            <input
-              id="Active"
-              name="Active"
-              type="checkbox"
-              //   disabled={true}
-              defaultChecked={true}
-              className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
-            />
-            <label
-              htmlFor="Active"
-              className="ml-2 block text-sm text-gray-900"
-            >
-              Active
-            </label>
-          </div>
-        </div>
-
-        <div
-          className="shadow m-auto  border-b  overflow-y-auto  overflow-scroll border-gray-200 sm:rounded-lg w-full"
-          style={{ height: "500px" }}
-        >
-          <table className="w-full divide-y  divide-gray-200">
-            <thead className="bg-gray-50">
-              <tr>
-                <th
-                  scope="col"
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider flex"
-                >
-                  <input
-                    type="checkbox"
-                    onChange={(e) => onMasterChecked(e)}
-                    checked={masterChecked}
-                    disabled={isViewMode}
-                    className="form-check-input  appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer"
-                  />
-                  <span>Select All</span>
-                </th>
-
-                <th
-                  scope="col"
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                >
-                  Service Type
-                </th>
-                <th
-                  scope="col"
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                >
-                  Service Type Name
-                </th>
-                <th
-                  scope="col"
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                >
-                  Test Name
-                </th>
-
-                <th
-                  scope="col"
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                >
-                  Price
-                </th>
-                <th
-                  scope="col"
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                >
-                  Quantity
-                </th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y  divide-gray-200">
-              {skuValue.map((context: any, idx: any) => {
-                return (
-                  <tr key={context.id}>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {" "}
+            <div className="grid grid-cols-6 gap-4">
+              <div className="col-span-3 flex items-center"></div>
+              <div className="col-span-3 flex items-center">
+                <div className="md:w-1/3">
+                  <label className="block text-gray-500 font-bold md:text-right mb-1 md:mb-0 pr-4">
+                    Effective Date To
+                  </label>
+                </div>
+                <div className="relative md:w-2/3 ">
+                  <Controller
+                    render={({ field }) => (
                       <input
-                        className="form-check-input  appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer"
-                        type="checkbox"
-                        checked={context.checked}
-                        name="checked"
-                        onChange={(e) => {
-                          Boolean(context.checked);
-                          onItemChecked(e, context);
-                        }}
+                        {...field}
+                        // defaultValue={currentDate}
+                        type="date"
+                        max={new Date()}
+                        className=" focus:ring-indigo-500 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                         disabled={isViewMode}
                       />
-                    </td>
+                    )}
+                    name="toDate"
+                    control={control}
+                    rules={{ required: true }}
+                  />
 
-                    {/* <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"> {context.serviceTypeSubGroup}</td> */}
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {" "}
-                      {context?.ServiceGroupName
-                        ? context?.ServiceGroupName
-                        : context?.item?.serviceGroup?.serviceGroupName}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {" "}
-                      {context?.ServiceSubGroupName
-                        ? context?.ServiceSubGroupName
-                        : context?.item?.serviceSubGroup?.serviceSubGroupName}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {" "}
-                      {context?.TestName
-                        ? context?.TestName
-                        : context?.item?.itemName}
-                    </td>
-
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <input
-                        type="text"
-                        defaultValue={
-                          rateCardId
-                            ? context?.item?.itemPrice
-                            : context?.UnitCharge
-                        }
-                        className="w-20 py-1 px-2 rounded-lg "
-                        onChange={(e: any) => passingPrice(e, idx)}
-                      />
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <input
-                        type="number"
-                        defaultValue={
-                          cardData ? cardData?.itemList?.[0]?.itemQuantity : 1
-                        }
-                        className="w-20 py-1 px-2 rounded-lg"
-                        onChange={(e: any) => setQuantity(e, idx)}
-                      />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        <div className="flex justify-end mb-5">
-          <div className="flex items-center ml-8">
-            <div>
-              <button
-                type="submit"
-                className=" flex m-4  py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                disabled={isViewMode}
-              >
-                Submit
-              </button>
+                  {errors.toDate && errors.toDate.type === "required" && (
+                    <p role="alert" className="text-red-500">
+                      This is required
+                    </p>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </form>
+
+          <div className="flex justify-end">
+            <div className="flex m-4 items-center">
+              <input
+                id="Active"
+                name="Active"
+                type="checkbox"
+                //   disabled={true}
+                defaultChecked={true}
+                className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+              />
+              <label
+                htmlFor="Active"
+                className="ml-2 block text-sm text-gray-900"
+              >
+                Active
+              </label>
+            </div>
+          </div>
+
+          <div
+            className="shadow m-auto  border-b  overflow-y-auto   border-gray-200 sm:rounded-lg w-full"
+            style={{ height: "500px" }}
+          >
+            <table className="w-full divide-y  divide-gray-200">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider flex"
+                  >
+                    <input
+                      type="checkbox"
+                      onChange={(e) => onMasterChecked(e)}
+                      checked={masterChecked}
+                      disabled={isViewMode}
+                      className="form-check-input  appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer"
+                    />
+                    <span>Select All</span>
+                  </th>
+
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Service Group
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Service Sub-Group Name
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Item Name
+                  </th>
+
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Price
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Quantity
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody className="bg-white divide-y  divide-gray-200">
+                {allSku.map((context: any, idx: any) => {
+                  return (
+                    <tr key={context.id}>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {" "}
+                        <input
+                          className="form-check-input  appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer"
+                          type="checkbox"
+                          checked={context.checked}
+                          name="checked"
+                          onChange={(e) => {
+                            Boolean(context.checked);
+                            onItemChecked(e, context);
+                          }}
+                          disabled={isViewMode}
+                        />
+                      </td>
+
+                      {/* <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"> {context.serviceTypeSubGroup}</td> */}
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {" "}
+                        {context?.ServiceGroupName
+                          ? context?.ServiceGroupName
+                          : context?.item?.serviceGroup?.serviceGroupName}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {" "}
+                        {context?.ServiceSubGroupName
+                          ? context?.ServiceSubGroupName
+                          : context?.item?.serviceSubGroup?.serviceSubGroupName}
+                      </td>
+                      <td className="px-6 py-4  text-sm text-gray-500 break-all">
+                        {" "}
+                        {context?.TestName.length
+                          ? context?.TestName
+                          : context?.item?.itemName}
+                      </td>
+
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <input
+                          type="text"
+                          defaultValue={
+                            rateCardId
+                              ? skuValue.filter(
+                                  (data: any) =>
+                                    data.item.itemId === context.skuId
+                                )[0]?.item?.itemPrice || context?.UnitCharge
+                              : context?.item?.itemPrice || context?.UnitCharge
+                          }
+                          className="w-20 py-1 px-2 rounded-lg "
+                          onChange={(e: any) => passingPrice(e, idx)}
+                        />
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <input
+                          type="number"
+                          defaultValue={1}
+                          className="w-20 py-1 px-2 rounded-lg"
+                          onChange={(e: any) => setQuantity(e, idx)}
+                        />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <div className="flex justify-end mb-5">
+            <div className="flex items-center ml-8">
+              <div>
+                <button
+                  type="submit"
+                  className=" flex m-4  py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  disabled={isViewMode}
+                >
+                  Submit
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      )}
     </div>
   );
 }
