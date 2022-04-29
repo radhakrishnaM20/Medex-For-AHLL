@@ -328,7 +328,7 @@ const BillingDetails = ({
             <div className=" inline-block">
               <div className="sm:grid sm:grid-cols-1 px-14  sm:items-start  sm:pt-4">
                 <p className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2">
-                  Bill No: <b>{ApiData?.paymentsv2Id}(Bill Now)</b>
+                  Bill No: <b>{ApiData?.orderId}(Bill Now)</b>
                 </p>
               </div>
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
@@ -347,7 +347,7 @@ const BillingDetails = ({
                   />
                 </div>
               </div>
-              <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+              {/* <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="payment status"
                   className="text-sm text-right font-small text-gray-700 sm:mt-px "
@@ -419,29 +419,7 @@ const BillingDetails = ({
                     <option value={2}>Doctor</option>
                   </select>
                 </div>
-              </div>
-            </div>
-
-            <div className="inline ">
-              <br></br>
-              <br></br>
-              <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
-                <label
-                  htmlFor="country"
-                  className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
-                >
-                  Finalized Date:
-                </label>
-                <div className=" sm:mt-0 sm:col-span-1 mr-2 sm:pr-2">
-                  <input
-                    id="dateRequired"
-                    defaultValue={currentDate}
-                    disabled={disablePost}
-                    type="date"
-                    className="max-w-sm focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  />
-                </div>
-              </div>
+              </div> */}
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="Bill status"
@@ -473,6 +451,29 @@ const BillingDetails = ({
                   </select>
                 </div>
               </div>
+            </div>
+
+            <div className="inline ">
+              <br></br>
+              <br></br>
+              <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+                <label
+                  htmlFor="country"
+                  className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
+                >
+                  Finalized Date:
+                </label>
+                <div className=" sm:mt-0 sm:col-span-1 mr-2 sm:pr-2">
+                  <input
+                    id="dateRequired"
+                    defaultValue={currentDate}
+                    disabled={disablePost}
+                    type="date"
+                    className="max-w-sm focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  />
+                </div>
+              </div>
+              
               <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="payment status"
