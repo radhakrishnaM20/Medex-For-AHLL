@@ -125,7 +125,7 @@ function ItemListMaster() {
                               console.log("Data Query", item?.itemCode);
                               Router.push({
                                 pathname: "/edititems",
-                                query: { ItemId: item?.itemId },
+                                  query: { ItemId: item?.itemId },
                               });
                             }}
                           >

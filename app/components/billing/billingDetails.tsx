@@ -125,7 +125,6 @@ const BillingDetails = ({
     setRateCard(facilityIdFromLoggedInUser?.data?.facility?.rateCards);
     // console.log(facilityIdFromLoggedInUser?.data?.facility?.rateCards, "getting rate Card in billing details ");
   }
-
   const rateCardHandler =(e:any)=>{
     let cardTypeText = e.target.options[e.target.options.selectedIndex].text;
     let cardTypeValue = e.target.value;
@@ -271,7 +270,7 @@ const BillingDetails = ({
             <div className=" inline-block">
               <div className="sm:grid sm:grid-cols-1 px-14  sm:items-start  sm:pt-4">
                 <p className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2">
-                  Bill No: <b>{ApiData?.paymentsv2Id}(Bill Now)</b>
+                  Bill No: <b>{ApiData?.orderId}(Bill Now)</b>
                 </p>
               </div>
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
