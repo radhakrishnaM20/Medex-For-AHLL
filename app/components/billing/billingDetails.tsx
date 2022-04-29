@@ -38,7 +38,8 @@ const BillingDetails = ({
   rateCard,
   setRateCardNameId,
   setRateCardData,
-  isCorporateNames
+  isCorporateNames,
+  setTableItemData
 }: any) => {
   const BillStatus = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
@@ -97,7 +98,7 @@ const BillingDetails = ({
   }
   //*************Is Coporate Names Handler Function Ends ************ */
 
-  
+
   //*************File Reader Function *************/
   const fileHandler = async (event: any) => {
     const file = event.target.files;
@@ -203,18 +204,16 @@ const BillingDetails = ({
 
 
   const rateCardHandler = (e: any) => {
-    // setRateCardData(e)
     let cardTypeText = e.target.options[e.target.options.selectedIndex].text;
     let cardTypeValue = e.target.value;
     setRateCardId(cardTypeValue);
     setRateCardName(cardTypeText);
-    // setRateCardNameId({name:cardTypeText,id:cardTypeValue})
+    setTableItemData([]);
     console.log(cardTypeText, cardTypeValue, "Card Options Values and text")
   };
   useEffect(() => {
     callItemMasterAPI();
     // cardDataHandler();
-
   }, []);
 
   const checkedhandler = (e: any) => {
@@ -473,7 +472,7 @@ const BillingDetails = ({
                   />
                 </div>
               </div>
-              
+
               <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="payment status"
@@ -609,25 +608,28 @@ const BillingDetails = ({
               )}
             </div>
           </div>
-          <div className="flex mt-5 items-center">
-            <div className="file_select">
-              <div className="flex w-100  items-center justify-center bg-grey-lighter">
-                <label className="w-60 flex flex-col items-center px-3 py-4 bg-white text-blue rounded-lg shadow-lg tracking-wide uppercase border border-blue cursor-pointer ">
-                  <svg
-                    className="w-6 h-6"
-                    fill="currentColor"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 20 20"
-                  >
-                    <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
-                  </svg>
-                  <span className="mt-2 text-sm">Select a file</span>
-                  <input type="file" className="hidden" onChange={((e) => fileHandler(e))} />
-                </label>
+          {flag ? (
+            <div className="flex mt-3 items-center">
+              <div className="file_select">
+                <div className="flex w-100  items-center justify-center bg-grey-lighter">
+                  <label className="w-60 flex flex-col items-center px-3 py-4 bg-white text-blue rounded-lg shadow-lg tracking-wide uppercase border border-blue cursor-pointer ">
+                    <svg
+                      className="w-6 h-6"
+                      fill="currentColor"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 20 20"
+                    >
+                      <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                    </svg>
+                    <span className="mt-2 text-sm">Select a file</span>
+                    <input type="file" className="hidden" onChange={((e) => fileHandler(e))} />
+                  </label>
+                </div>
               </div>
+              {/* <input type="file" name="select" id="select" className=" w-100 pl-1 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md" /> */}
             </div>
-            {/* <input type="file" name="select" id="select" className=" w-100 pl-1 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md" /> */}
-          </div>
+          ) : ""}
+
         </div>
 
         <div className="grid grid-cols-2 shadow-md p-5">

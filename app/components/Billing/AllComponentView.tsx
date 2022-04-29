@@ -345,6 +345,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           rateCardId={rateCardId}
           rateCardName={rateCardName}
           setRateCardId={setRateCardId}
+          setTableItemData={setTableItemData}
           setRateCardName={setRateCardName}
           setRateCardData={setRateCardData}
           rateCard={rateCard}
