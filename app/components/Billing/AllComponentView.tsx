@@ -323,6 +323,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           rateCardId={rateCardId}
           rateCardName={rateCardName}
           setRateCardId={setRateCardId}
+          visitId={visitId}
         />
       </div>
       <div className="mb-4">
@@ -358,7 +359,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           type="submit"
           className="inline-flex justify-center py-1 mr-8 mb-8 w-24 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
         >
-          Update
+          {visitId ? "Create" : "Update"}
         </button>
       </div>
     </div>

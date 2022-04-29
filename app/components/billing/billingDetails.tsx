@@ -33,6 +33,7 @@ const BillingDetails = ({
   setPlanName,
   setPlanNameId,
   setFinalizedDate,
+  visitId,
 }: any) => {
   const BillStatus = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
@@ -145,6 +146,9 @@ const BillingDetails = ({
   useEffect(() => {
     cardDataHandler();
   }, []);
+  useEffect(() => {
+    setGetStatus("open");
+  }, [visitId]);
 
   // const getDoctorName = () => {
   //   // console.log(JSON.stringify(data), "doctor_search1")
