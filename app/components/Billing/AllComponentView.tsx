@@ -182,23 +182,49 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       alert("Please add Service(s) against the order ...!");
       return;
     }
-    AHLLBilling.updateOrdersData(apiSchema).then((res) => {
-      // console.log(res, "<=======Response from post");
-      if (res?.data?.status == "Success") {
-        alert("Updated successfully");
-        if (getStatus == "open") {
-          router.push("./openBill");
-        } else if (getStatus == "closed") {
-          router.push("./closeBill");
-        } else if (getStatus == "cancelled") {
-          router.push("./cancelledBill");
-        } else if (getStatus == "finalized") {
-          router.push("./finalisedBill");
+    const objPackageList: any = [];
+
+    tableItemData.map((items: any) => {
+      const packageschema = {
+        packageId: items.itemId,
+        packageName: items.itemDetails.itemDetailsName,
+        amountInPaise: items.price * 100
+      };
+      objPackageList.push(packageschema);
+    })
+    const comOrderSchema = {
+      merchantId: "GPuff1BvjdrgN8",
+      packageList: objPackageList,
+      redirectUrl: "",
+      userReferenceId: apiData?.patientId,
+    }
+    if (getStatus == "closed") {
+      AHLLBilling.createComOrder(comOrderSchema).then((res) => {
+        if (res?.data?.medexOrderId) {
+          let razorpayLink = AHLLBilling.connectRazorpaygateway(res?.data?.medexOrderId, patientDetails?.mobileNo, patientDetails?.emailId, apiData?.patientId);
+          console.log(`razorpayLink:${razorpayLink}`);
+          router.push(razorpayLink);
         }
-      } else {
-        alert("something went wrong");
-      }
-    });
+      })
+    }
+
+    // AHLLBilling.updateOrdersData(apiSchema).then((res) => {
+    //   // console.log(res, "<=======Response from post");
+    //   if (res?.data?.status == "Success") {
+    //     alert("Updated successfully");
+    //     if (getStatus == "open") {
+    //       router.push("./openBill");
+    //     } else if (getStatus == "closed") {
+    //       router.push("./closeBill");
+    //     } else if (getStatus == "cancelled") {
+    //       router.push("./cancelledBill");
+    //     } else if (getStatus == "finalized") {
+    //       router.push("./finalisedBill");
+    //     }
+    //   } else {
+    //     alert("something went wrong");
+    //   }
+    // });
   };
   console.log(apiData, `apidataddd`)
   return (
@@ -261,9 +287,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
             color: disablePost ? "lightgrey" : "",
           }}
           type="submit"
-          className="inline-flex justify-center py-1 mr-8 mb-8 w-24 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+          className="inline-flex justify-center py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
         >
-          Update
+          Proceed To Pay
         </button>
       </div>
     </div>

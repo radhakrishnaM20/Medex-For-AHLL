@@ -2,12 +2,13 @@ import React from "react";
 import axios from "axios";
 import Link from "next/link";
 // import { env } from "process";
-import Router from "next/router";
+import Router, { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import Pagination from "./Pagination";
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 function OpenBill() {
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState(10);
@@ -28,7 +29,7 @@ function OpenBill() {
       ).then((response) => {
         const responseData = JSON.parse(JSON.stringify(response.data));
         // console.log(responseData, "Response Data in OpenBill");
-        // console.log(responseData.ahllOrder, "Ahllorder data in OpenBill");
+        console.log(responseData.ahllOrder, "Ahllorder data in OpenBill");
         // const ahllOrdersData = responseData.data.ahllOrder;
         setGettingData(responseData.ahllOrder);
       });
@@ -67,6 +68,45 @@ function OpenBill() {
   let indexOfFirstPost = indexOfLastPost - postPerPage;
   let currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
+
+  const proceedToPay = async (orderId: any) => {
+    alert(orderId);
+    let packageList: any = [];
+    let objPatientId: any = "";
+    gettingData.map((orders: any) => {
+      if (orders.orderId === orderId) {
+        console.log(orders.itemList.length, "itemslength");
+        objPatientId = orders.patientId;
+        for (let i = 0; i < orders.itemList.length; i++) {
+          let objItem = {
+            "packageName": orders.itemList[i].itemDetails.itemDetailsName,
+            "amountInPaise": (orders.itemList[i].price * orders.itemList[i].quantity) * 100,
+            "packageId": orders.itemList[i].itemId
+          }
+          packageList.push(objItem);
+        }
+
+      }
+    });
+    console.log(`objOrders :${JSON.stringify(packageList)}`);
+    const orderSchema = {
+      merchantId: "GPuff1BvjdrgN8",
+      packageList: packageList,
+      redirectUrl: "http://localost:3000/",
+      userReferenceId: objPatientId
+    }
+    // const response = await fetch('https://payments.play.medeintegra.dev/orders/create',{
+    //   method: 'POST',     
+    //   body:orderSchema,
+    //   headers: {
+    //     'content-type': 'application/json'
+    //   },
+    // })
+    // const data = await response.json();
+    // console.log(`data :${data}`);
+
+    router.push(`https://payments.play.medeintegra.app/?medexOrderId=eeada4ec-f11d-4385-98ae-9245053d79fd&authToken=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IkIwNXhaUVVacUFRMnBRb3FqYkVfZ2VNaWZOa1RYTFRyQ0tiWHV6NHRkc00ifQ.eyJpc3MiOiJodHRwczovL2lhbS5wbGF5Lm1lZGVpbnRlZ3JhLmRldiIsInN1YiI6IjI2ZjA2Yzg1LTE1YTMtNGVlOC05ZjJmLTljODJiZTY3N2I0YUBjbGllbnQiLCJhdWQiOiJodHRwczovL3BsYXkubWVkZWludGVncmEuZGV2IiwiYXpwIjoiMjZmMDZjODUtMTVhMy00ZWU4LTlmMmYtOWM4MmJlNjc3YjRhIiwiZ3R5IjoiY2xpZW50LWNyZWRlbnRpYWxzIiwiaWF0IjoxNjUxMTMxMTUxLCJleHAiOjE2NTEyMTc1NTF9.Fp8y8idD3FZY76dx4r5dwfXXwW3AxeC7s8yysuvNBmKGjvc4a3ibTokDt-4P3Er8o-qZ7SOYxmkeuYVpI2mcww&theme=dark-theme&phone=9502724296&email=&paymentvialink=true&userReferenceId=medexUID|${objPatientId}`);
+  }
 
   return (
     <>
@@ -129,7 +169,7 @@ function OpenBill() {
                     </th>
 
                     <th
-                      colSpan={2}
+                      colSpan={3}
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
                       <Link href="../billing/AllComponentViewPage">
@@ -138,70 +178,76 @@ function OpenBill() {
                         </a>
                       </Link>
                     </th>
+                    <th>
+
+                    </th>
                   </tr>
                 </thead>
 
                 <tbody className="bg-white divide-y divide-gray-200">
                   {currentPost
                     ? currentPost.map((contest: any, idx: any) => (
-                        <tr key={idx}>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {(currentPage - 1) * postPerPage + (idx + 1)}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderId}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {mapOrderDate(contest?.orderDate)}
-                          </td>
+                      <tr key={idx}>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {(currentPage - 1) * postPerPage + (idx + 1)}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {contest?.orderId}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {mapOrderDate(contest?.orderDate)}
+                        </td>
 
-                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
-                            {contest?.patientDetails[0]?.patientName}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
-                            {contest?.patientDetails[0]?.mobileNo}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
-                            {contest?.TotalPrice}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-medium text-gray-900">
-                            {contest?.discountAmount}
-                          </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                          {contest?.patientDetails[0]?.patientName}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                          {contest?.patientDetails[0]?.mobileNo}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                          {contest?.TotalPrice}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-medium text-gray-900">
+                          {contest?.discountAmount}
+                        </td>
 
-                          <td
-                            className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
-                            onClick={() => {
-                              Router.push({
-                                pathname: "/billing/AllComponentViewPage",
-                                query: { orderId: contest?.orderId },
-                              });
-                            }}
+                        <td
+                          className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                          onClick={() => {
+                            Router.push({
+                              pathname: "/billing/AllComponentViewPage",
+                              query: { orderId: contest?.orderId },
+                            });
+                          }}
+                        >
+                          <a
+                            href="#"
+                            className="text-indigo-600 hover:text-indigo-900"
                           >
-                            <a
-                              href="#"
-                              className="text-indigo-600 hover:text-indigo-900"
-                            >
-                              Edit
-                            </a>
-                          </td>
-                          <td
-                            className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
-                            onClick={() => {
-                              Router.push({
-                                pathname: "/billing/viewBills",
-                                query: { orderId: contest?.paymentsv2Id },
-                              });
-                            }}
+                            Edit
+                          </a>
+                        </td>
+                        <td
+                          className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                          onClick={() => {
+                            Router.push({
+                              pathname: "/billing/viewBills",
+                              query: { orderId: contest?.orderId },
+                            });
+                          }}
+                        >
+                          <a
+                            href="#"
+                            className="text-indigo-600 hover:text-indigo-900"
                           >
-                            <a
-                              href="#"
-                              className="text-indigo-600 hover:text-indigo-900"
-                            >
-                              View
-                            </a>
-                          </td>
-                        </tr>
-                      ))
+                            View
+                          </a>
+                        </td>
+                        <td>
+                          <button id="btnSubmit" className="btn btn-primary mt-30 mt-4" onClick={() => proceedToPay(contest?.orderId)}>Proceed To pay</button>
+                        </td>
+                      </tr>
+                    ))
                     : null}
                 </tbody>
               </table>
