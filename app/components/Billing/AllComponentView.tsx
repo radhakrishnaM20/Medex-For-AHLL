@@ -195,7 +195,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     const comOrderSchema = {
       merchantId: "GPuff1BvjdrgN8",
       packageList: objPackageList,
-      redirectUrl: "",
+      redirectUrl: `http://localhost:3000/billing/AllComponentViewPage?orderId=${apiData?.orderId}`,
       userReferenceId: apiData?.patientId,
     }
     if (getStatus == "closed") {
