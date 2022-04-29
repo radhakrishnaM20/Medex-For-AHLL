@@ -293,7 +293,8 @@ export default function OpRegistration({ color }: any) {
     //********** upload multiple  Documents End ********//
 
     //********** Calling Patient Registration API *******//
-    //alert("object" + JSON.stringify(object));
+    alert("object" + JSON.stringify(object));
+    console.log("obj:" + JSON.stringify(object));
     const res = await iamService.addUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
     let appUserId = res.data.user.appUserId;
@@ -895,7 +896,8 @@ export default function OpRegistration({ color }: any) {
                             }}
                             onChange={(e) => SetCity(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                         disabled />
+                            disabled
+                          />
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -913,7 +915,8 @@ export default function OpRegistration({ color }: any) {
                             }}
                             onChange={(e) => SetState(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                         disabled />
+                            disabled
+                          />
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -932,7 +935,8 @@ export default function OpRegistration({ color }: any) {
                             }}
                             onChange={(e) => SetCountry(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                         disabled />
+                            disabled
+                          />
                         </div>
                       </div>
                     }
