@@ -8,8 +8,7 @@ import { useAppSelector } from "../../redux/hooks";
 import iam from "../../services/iam.service";
 
 import "react-datepicker/dist/react-datepicker.css";
-// import conetnt from "../../services/content.service";
-import AppUserId from "../../services/getAppUserId.service";
+import BLOG from '../../services/blob.service';
 
 interface Props {
   disablePost?: boolean;
@@ -35,7 +34,11 @@ const BillingDetails = ({
   setPlanNameId,
   setFinalizedDate,
   userInfo,
-  setRateCardName
+  setRateCardName,
+  rateCard,
+  setRateCardNameId,
+  setRateCardData,
+  isCorporateNames
 }: any) => {
   const BillStatus = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
@@ -43,7 +46,7 @@ const BillingDetails = ({
   const [data, setData] = useState([]);
   const arrayOfData: any = [];
   const [flag, setFlag] = useState(false);
-  const [rateCard, setRateCard] = useState([]);
+  // const [rateCard, setRateCard] = useState([]);
   const [employeeCorporateId, setEmployeeCorporateId] = useState();
   const [employeeCorporateName, setEmployeeCorporateName] = useState();
   const [employeeDocuments, setEmployeeDocuments] = useState({});
@@ -53,8 +56,7 @@ const BillingDetails = ({
   );
   console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId, "LOG USER");
 
-  let bValue = userInfo?.user?.appUserInfo?.employment;
-  console.log(bValue, "UUuuuuuu")
+
 
   let ts = ApiData?.paymentsv2Date;
 
@@ -71,7 +73,6 @@ const BillingDetails = ({
   let dateg = year + "-" + month + "-" + date;
 
   const current = new Date();
-  // console.log(ApiData.status, "status in all components");
 
   //*************RateCard Corporate Employee Schema and value and text Method Starts ************ */
   const rateCardCorporateEmployeeSchema = {
@@ -88,27 +89,58 @@ const BillingDetails = ({
   }
   //*************RateCard Corporate Employee Schema and value and text Method Ends ************ */
 
-  //*************File Reader Function *************/
+  
+  //*************Is Coporate Names Handler Function Starts ************ */
+  const isCoporateNamesHandler = (event: any) => {
+    let isCorporateNamesText = event.target.options[event.target.options.selectedIndex].text;
+    let isCorporateNamesId = event.target.value;
+    console.log(isCorporateNamesText, isCorporateNamesId, "IsCorporate handler")
+  }
+  //*************Is Coporate Names Handler Function Ends ************ */
 
-  const fileHandler = (event: any) => {
+
+  //*************File Reader Function *************/
+  const fileHandler = async (event: any) => {
     const file = event.target.files;
     let reader = new FileReader();
     reader.readAsDataURL(file[0]);
     reader.onload = (e) => {
-      const URL = 'http://localhoste:3000/dummypage';
       const imageData = { file: e.target?.result };
       setEmployeeDocuments(imageData);
-      // axios.post(URL,imageData).then((response:any)=>{
-      //   console.log(response, "Result Img");
-      // })
+      console.log(e.target?.result, "result Data ")
     }
   }
   //*************File Reader Function Ends *************/
 
+
+  //*************Image Upload To blog Handler starts **************************//
+  const imageUploadBloghandler = async () => {
+    const imageResulationSchema = {
+      file: employeeDocuments,
+      photoid: 2,
+      thumbnailWidth: "50px",
+      thumbnailHeight: "50px"
+    }
+    const employeeDocumentSend: any = await BLOG.uploadBlob(imageResulationSchema).then((res) => {
+      if (res.status === 200 && res.statusText === 'OK') {
+        console.log("image Upload success !")
+      } else {
+        console.log("Fail to upload document")
+      }
+    })
+  }
+
+  //*************Image Upload To blog Handler Ends **************************//
+
+
   //************* Updating User starts ************ */
 
   const updateUserHandler = async () => {
-    const postUser = await iam.updateUser(rateCardCorporateEmployeeSchema);
+    const postUser = await iam.updateUser(rateCardCorporateEmployeeSchema).then((res) => {
+      if (res.status === 200 && res.statusText === 'OK') {
+
+      }
+    })
     console.log(postUser, "PostUser")
   }
   //************* Updating User Ends ************ */
@@ -145,6 +177,9 @@ const BillingDetails = ({
     setRefferdDocorId(DoctorId);
   };
 
+  console.log(rateCard, "rateCard in billDetails")
+
+
   async function callItemMasterAPI() {
     const GettingAxios = await itemMaster.getItemsData();
     setData(GettingAxios.data.ahllItems);
@@ -155,31 +190,32 @@ const BillingDetails = ({
       arrayOfData.push(doctorName);
     });
   }
-  console.log(arrayOfData, "Array of data ");
-  const cardDataHandler = async () => {
-    const facilityIdFromLoggedInUser = await iam.getFacilityByFacilityId(
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    );
+  // const cardDataHandler = async () => {
+  //   const facilityIdFromLoggedInUser = await iam.getFacilityByFacilityId(
+  //     loggedInUser?.decodedTokenInfo?.facility?.facilityId
+  //   );
+  //   // const cardDetails = await conetnt.getRateCard();
+  //   setRateCard(facilityIdFromLoggedInUser?.data?.facility?.rateCards);
+  //   console.log(
+  //     facilityIdFromLoggedInUser?.data?.facility?.rateCards,
+  //     "getting rate Card in billing details "
+  //   );
+  // };
 
-    // const cardDetails = await conetnt.getRateCard();
-    setRateCard(facilityIdFromLoggedInUser?.data?.facility?.rateCards);
-    console.log(
-      facilityIdFromLoggedInUser?.data?.facility?.rateCards,
-      "getting rate Card in billing details "
-    );
-  };
 
   const rateCardHandler = (e: any) => {
+    // setRateCardData(e)
     let cardTypeText = e.target.options[e.target.options.selectedIndex].text;
     let cardTypeValue = e.target.value;
     setRateCardId(cardTypeValue);
     setRateCardName(cardTypeText);
+    // setRateCardNameId({name:cardTypeText,id:cardTypeValue})
     console.log(cardTypeText, cardTypeValue, "Card Options Values and text")
   };
   useEffect(() => {
     callItemMasterAPI();
-    cardDataHandler();
-    
+    // cardDataHandler();
+
   }, []);
 
   const checkedhandler = (e: any) => {
@@ -556,14 +592,16 @@ const BillingDetails = ({
                   <select
                     id="serviceType"
                     defaultChecked={true}
-                    value={userInfo?.user?.appUserInfo?.employment == true ? "checked" : "unchecked"}
-                    onChange={(e) => isCorporateHandler(e)}
+                    // value={userInfo?.user?.appUserInfo?.employment == true ? "checked" : "unchecked"}
+                    onChange={(e) => isCoporateNamesHandler(e)}
                     className=" m-2 block w-100 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                   >
                     <option value="">Select one</option>
-                    <option value="12">ServiceType-1</option>
-                    <option value="23">ServiceType-2</option>
-                    <option value="34">ServiceType-3</option>
+                    {isCorporateNames ? isCorporateNames.map((corporateName: any, idx: any) => {
+                      return (
+                        <option value={idx} key={idx}>{corporateName}</option>
+                      )
+                    }) : ""}
                   </select>
                 </div>
               ) : (

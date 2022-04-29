@@ -7,8 +7,12 @@ import { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import AppUserId from "../../services/getAppUserId.service";
+import iam from "../../services/iam.service";
+
 
 const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
+  const isCorporateNames = ["APLOLLO" , "IBM" , "TCS" , "HNG"];
+
   const router = useRouter();
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -36,8 +40,13 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [rateCardId, setRateCardId] = useState();
   const [rateCardName, setRateCardName] = useState("");
   const [userInfo, setUserInfo] = useState();
+  const [rateCard, setRateCard] = useState([]);
+  const [rateCardData, setRateCardData] = useState()
+  const [isCorporateName , setIsCorporateNames] = useState(isCorporateNames)
+  const [rateCardNameId, setRateCardNameId] = useState({ name: "", id: "" })
 
   const itemsDataList: any = [];
+
 
   console.log(
     planName,
@@ -50,7 +59,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     "rateCard In Parent Component"
   );
-console.log(userInfo,"info.....")
+  console.log(userInfo, "info.....")
   const queryId: any = router.query?.visitId;
   let vistId: any;
 
@@ -124,33 +133,49 @@ console.log(userInfo,"info.....")
       console.log(error.message);
     }
   };
-  // console.log(apiData, "apiData");
+ 
 
-  // console.log(router.query.orderId, "orderId");
-  console.log(userInfo, "userInfo");
+  //*************Setting rate Card Usng Logged in User Facility ID Starts ******************* */
+
+  const cardDataHandler = async () => {
+    const facilityIdFromLoggedInUser = await iam.getFacilityByFacilityId(
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    );
+    setRateCard(facilityIdFromLoggedInUser?.data?.facility?.rateCards);
+  };
+
+  //*************Setting rate Card Usng Logged in User Facility ID Ends ******************* */
+
+  // const rateCardHandler = (rateCardData:any) => {
+  //   let cardTypeText = rateCardData.target.options[rateCardData.target.options.selectedIndex].text;
+  //   let cardTypeValue = rateCardData.target.value;
+  //   setRateCardId(cardTypeValue);
+  //   setRateCardName(cardTypeText);
+  //   console.log(cardTypeText, cardTypeValue, "Card Options Values and text")
+  // };
 
   const getAppUserId = async () => {
-    console.log(`user info getUserData patientId ${apiData?.patientId}`)
+    console.log(`user info getUserData patientId ${apiData?.patientId}`);
     const getUserData = await AppUserId.getAppUserInfo(apiData?.patientId);
-    getUserData?.data===undefined ?null:console.log(
-      getUserData?.data?.user?.appUserInfo,
-      "user info getUserData...."
-    );
-    (getUserData?.data?.user!==undefined &&getUserData?.data?.user!==null)?setUserInfo(getUserData?.data?.user):console.log(getUserData,"user info getUserData1");
+    (getUserData?.data?.user !== undefined && getUserData?.data?.user !== null) ? setUserInfo(getUserData?.data?.user) : console.log(getUserData, "user info getUserData1");
     console.log(`user info getUserData1 ${JSON.stringify(userInfo)}`);
   };
-  
 
   useEffect(() => {
     getData();
+    cardDataHandler()
+
   }, [loggedInUser]);
 
   useEffect(() => {
     setGetStatus(apiData?.status);
     // setPlanType(apiData?.planType);
-    getAppUserId();
   }, [apiData]);
-  console.log(userInfo,"APIdata...")
+
+  useEffect(() => {
+    getAppUserId();
+  }, [])
+  console.log(userInfo, "APIdata...")
   const apiSchema = {
     patientId: apiData?.patientId,
     itemList: tableItemData,
@@ -253,7 +278,11 @@ console.log(userInfo,"info.....")
           rateCardId={rateCardId}
           rateCardName={rateCardName}
           setRateCardId={setRateCardId}
-          setRateCardName= {setRateCardName}
+          setRateCardName={setRateCardName}
+          setRateCardData={setRateCardData}
+          rateCard={rateCard}
+          setRateCardNameId={setRateCardNameId}
+          isCorporateNames ={isCorporateNames}
 
         />
       </div>

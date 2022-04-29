@@ -23,23 +23,6 @@ const ItemsList = ({
     setShowModal(true);
   };
 
-
-  const newObj: any = []
-  const rateCardSchema = {
-    rateCardid: rateCardId,
-    rateCardName: rateCardName
-  }
-  //************ Adding Rate Card schema in every table item data Starts ***************//
-
-  newObj.push(rateCardSchema);
-  
-  for (let i = 0; i <= tableItemData.length - 1; i++) {
-
-    const addSchema = Object.assign(tableItemData[i], newObj);
-    // const addSchema = { ...tableItemData[i], ...newObj};
-    console.log(tableItemData, `tableItemData .....`)
-
-  }
   //************ Adding Rate Card schema in every table item data Ends ***************//
 
   const deleteItems = async (index: any) => {
