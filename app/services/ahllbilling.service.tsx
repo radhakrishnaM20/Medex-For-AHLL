@@ -4,7 +4,7 @@ import { HTTP_METHODS } from "../constants";
 
 class AHLLBilling {
   ahllbillingConfig = configService.ahllbilling();
-  constructor() { }
+  constructor() {}
 
   getExchangeToken(auth0IdToken: string) {
     return axios({
@@ -19,14 +19,27 @@ class AHLLBilling {
     });
   }
 
-  getOrdersData(faciliTyID:any) {
+  getOrdersData(faciliTyID: any) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrder}?facilityId=${faciliTyID}`
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrder}?facilityId=${faciliTyID}`,
     });
   }
 
-
+  orderCreate(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.orderCreate}`,
+      data,
+    });
+  }
+  createReferenceId(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.createReferenceId}`,
+      data,
+    });
+  }
   createOrdersData(data: any) {
     return axios({
       method: HTTP_METHODS.POST,

@@ -4,8 +4,7 @@ import AppUserId from "../../services/getAppUserId.service";
 interface Props {
   ApiData?: Array<string>;
 }
-const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
-  const [userInfo, setUserInfo] = useState();
+const Billinfo = ({ ApiData, patientDetails, visitId, userInfo }: any) => {
   // const [apiPatientDetails, setApiPatientDetials] = useState(patientDetails);
 
   // console.log(visitId, "VisitID in Billi Info");
@@ -22,15 +21,6 @@ const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
 
   //       console.log(res,"in function")
   //     })
-
-  const getAppUserId = async () => {
-    const getUserData = await AppUserId.getAppUserInfo(ApiData?.patientId);
-    setUserInfo(getUserData?.data?.user?.appUserInfo);
-  };
-  useEffect(() => {
-    // mappingVisitId();
-    getAppUserId();
-  }, [ApiData]);
 
   return (
     <>
@@ -60,7 +50,7 @@ const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
                     <b>
                       {" "}
                       {patientDetails
-                        ? userInfo?.name
+                        ? userInfo?.appUserInfo?.name
                         : visitId?.[0].patientDetails?.[0].patientName}
                     </b>
                   </li>
@@ -69,7 +59,7 @@ const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
                     <b>
                       {" "}
                       {patientDetails
-                        ? userInfo?.mobileNumber
+                        ? userInfo?.appUserInfo?.mobileNumber
                         : visitId?.[0].patientDetails?.[0].mobileNo}
                     </b>
                   </li>
@@ -78,7 +68,7 @@ const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
                     <b>
                       {" "}
                       {patientDetails
-                        ? userInfo?.email
+                        ? userInfo?.appUserInfo?.email
                         : visitId?.[0].patientDetails?.[0].emailId}
                     </b>
                   </li>
@@ -87,15 +77,15 @@ const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
                     <b>
                       {" "}
                       {patientDetails
-                        ? userInfo?.permanentAddress?.address +
+                        ? userInfo?.appUserInfo?.permanentAddress?.address +
                           "," +
-                          userInfo?.permanentAddress?.address1 +
+                          userInfo?.appUserInfo?.permanentAddress?.address1 +
                           "," +
-                          userInfo?.permanentAddress?.pincode +
+                          userInfo?.appUserInfo?.permanentAddress?.pincode +
                           "," +
-                          userInfo?.permanentAddress?.state +
+                          userInfo?.appUserInfo?.permanentAddress?.state +
                           "," +
-                          userInfo?.permanentAddress?.country
+                          userInfo?.appUserInfo?.permanentAddress?.country
                         : visitId?.[0].patientDetails?.[0].address}{" "}
                     </b>
                   </li>
@@ -108,13 +98,19 @@ const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
                 <ul className={style.container_ul}>
                   <li className={style.container_li}>
                     <p className={style.container_b}>Age </p>:
-                    <b> {userInfo?.age}</b>
+                    <b> {userInfo?.appUserInfo?.age}</b>
                   </li>
 
                   <li className={style.container_li}>
                     <p className={style.container_b}> Gender </p>:
-                    <b> {userInfo?.gender} </b>
+                    <b> {userInfo?.appUserInfo?.gender} </b>
                   </li>
+                  {userInfo?.prismUHID ? (
+                    <li className={style.container_li}>
+                      <p className={style.container_b}> UHID </p>:
+                      <b> {userInfo?.prismUHID} </b>
+                    </li>
+                  ) : null}
 
                   <br />
                 </ul>

@@ -35,6 +35,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [searchValue, setSearchValue] = useState();
   const [rateCardId, setRateCardId] = useState();
   const [rateCardName, setRateCardName] = useState("");
+  const [userInfo, setUserInfo] = useState();
 
   // console.log(getStatus, "status");
   const itemsDataList: any = [];
@@ -50,9 +51,10 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     "rateCard In Parent Component"
   );
-
+  console.log(tableItemData, "table item data");
   const queryId: any = router.query?.visitId;
   let vistId: any;
+
   const getData = async () => {
     try {
       let GettingAxios;
@@ -124,9 +126,11 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   const getAppUserId = async () => {
     const getUserData = await AppUserId.getAppUserInfo(apiData?.patientId);
-    console.log(getUserData, "getUserData from appUserId");
+    setUserInfo(getUserData?.data?.user);
+    console.log(getUserData?.data?.user, "getUserData from appUserId");
   };
   console.log(apiData, "apiData");
+  console.log(userInfo?.appUserInfo?.firstName, "fist name from userinfo");
 
   console.log(router.query.orderId, "orderId");
   console.log(getStatus, "status");
@@ -135,7 +139,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   }, [loggedInUser]);
   useEffect(() => {
     setGetStatus(apiData?.status);
-    setPlanType(apiData?.planType);
+    setPlanType(apiData?.planType?.planName);
     getAppUserId();
   }, [apiData]);
 
@@ -177,6 +181,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
   };
   console.log(apiSchema, "apiSchema");
+  console.log(itemPrice, "total price of table");
+  console.log(loggedInUser, "loggedInUser of facilty");
 
   const updateHandler = () => {
     if (getStatus == "cancelled" && cancelReason == "") {
@@ -202,6 +208,78 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         if (getStatus == "open") {
           router.push("./openBill");
         } else if (getStatus == "closed") {
+          tableItemData.map((item: any) => {
+            let createOrder = {
+              itemInfo: {
+                itemId: item?.itemId,
+                itemName: item?.itemDetails?.itemDetailsName,
+                itemPrice: item?.price,
+                itemQuantity: item?.quantity,
+                serviceGroup: {
+                  serviceGroupId: item?.serviceGroup?.serviceGroupId,
+                  serviceGroupName: item?.serviceGroup?.serviceGroupName,
+                },
+                serviceSubGroup: {
+                  serviceSubGroupId: item?.serviceSubGroup?.serviceSubGroupId,
+                  serviceSubGroupName:
+                    item?.serviceSubGroup?.serviceSubGroupName,
+                },
+              },
+              location: {
+                locationId:
+                  loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+                locationName:
+                  loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+              },
+              paymentInfo: {
+                paymentId: "",
+                paymentDate: 1649845468,
+                paymentMode: "",
+                totalPrice: item?.price,
+                discountAmount: 0,
+              },
+              patientInfo: {
+                patientId: apiData?.patientId,
+                title: userInfo?.appUserInfo?.title,
+                firstName: userInfo?.appUserInfo?.firstName,
+                lastname: userInfo?.appUserInfo?.lastName,
+                phone: userInfo?.appUserInfo?.mobileNumber,
+                gender: userInfo?.appUserInfo?.gender,
+                email: userInfo?.appUserInfo?.email,
+                dob: userInfo?.appUserInfo?.dobInEpoch,
+                address: {
+                  house: "",
+                  location: "",
+                  street: "",
+                  muncipality: "",
+                  district: "",
+                  state: userInfo?.appUserInfo?.permanentAddress?.state,
+                  country: userInfo?.appUserInfo?.permanentAddress?.country,
+                  zipcode: userInfo?.appUserInfo?.permanentAddress?.pincode,
+                },
+              },
+            };
+
+            AHLLBilling.orderCreate(createOrder).then((res) => {
+              if (res.status === 201) {
+                console.log(
+                  res?.data?.data?.medexOrderId,
+                  "medexOrderId from create order"
+                );
+                let refSchema = {
+                  filter: {
+                    orderId: apiData?.orderId,
+                    facilityId: apiData?.facilityId,
+                    "itemList.itemId": item?.itemId,
+                  },
+
+                  comreferrenceId: res?.data?.data?.medexOrderId,
+                };
+                AHLLBilling.createReferenceId(refSchema);
+                console.log(refSchema, "refSchema to referrence id");
+              }
+            });
+          });
           router.push("./closeBill");
         } else if (getStatus == "cancelled") {
           router.push("./cancelledBill");
@@ -214,10 +292,15 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     });
   };
   console.log(apiData, `apidataddd`);
+
   return (
     <div className="overflow-x-hidden">
       <div>
-        <Billinfo ApiData={apiData} patientDetails={patientDetails} />
+        <Billinfo
+          ApiData={apiData}
+          patientDetails={patientDetails}
+          userInfo={userInfo}
+        />
       </div>
       <div>
         <BillingDetails
