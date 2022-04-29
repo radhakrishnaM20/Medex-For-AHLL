@@ -39,7 +39,9 @@ const BillingDetails = ({
   setRateCardNameId,
   setRateCardData,
   isCorporateNames,
-  setTableItemData
+  setTableItemData,
+  visitId,
+
 }: any) => {
   const BillStatus = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
@@ -215,6 +217,9 @@ const BillingDetails = ({
     callItemMasterAPI();
     // cardDataHandler();
   }, []);
+  useEffect(() => {
+    setGetStatus("open");
+  }, [visitId]);
 
   const checkedhandler = (e: any) => {
     let isChecked = e.target.checked;
