@@ -61,22 +61,35 @@ class AHLLBilling {
       url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getPDetailsByVisitId}?visitId=${visitId}&facilityId=${facilityID}`,
     });
   }
-  getSpecificOrderByMedexOrderId(data: any) {
+  getSpecificOrderByMedexOrderId(medexorderId: string) {
     return axios({
-      method: HTTP_METHODS.POST,
-      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getSpecificOrderByMedexOrderId}`,
-      data,
+      method: HTTP_METHODS.GET,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getSpecificOrderByMedexOrderId}?medexOrderId=${medexorderId}`,      
     });
   }
-  createComOrder(data: any) {
+  createPaymentsOrder(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
-      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.createComOrder}`,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.createPaymentsOrder}`,
       data,
     });
   }
   connectRazorpaygateway(medexOrderId: string,mobileNo:string,emailId:string,medexUID:string) {
     return `${this.razorpayGatewayConfig.url}/?medexOrderId=${medexOrderId}&authToken=${localStorage.getItem("exchangeToken")}&theme=dark-theme&phone=${mobileNo}&email=${emailId}&paymentvialink=true&userReferenceId=medexUID|${medexUID}`   
+  }
+  updateMedexOrderByOrderId(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateMedexOrderByOrderId}`,
+      data,
+    });
+  }
+  updateTransactionInfoByOrderId(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateTransactionInfoByOrderId}`,
+      data,
+    });
   }
 }
 

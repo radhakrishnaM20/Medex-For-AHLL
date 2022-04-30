@@ -120,13 +120,13 @@ const BillingDetails = ({
   console.log(arrayOfData, "Array of data ");
   const cardDataHandler = async () => {
     const facilityIdFromLoggedInUser = await iam.getFacilityByFacilityId(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
-    
+
     // const cardDetails = await conetnt.getRateCard();
     setRateCard(facilityIdFromLoggedInUser?.data?.facility?.rateCards);
     // console.log(facilityIdFromLoggedInUser?.data?.facility?.rateCards, "getting rate Card in billing details ");
   }
 
-  const rateCardHandler =(e:any)=>{
+  const rateCardHandler = (e: any) => {
     let cardTypeText = e.target.options[e.target.options.selectedIndex].text;
     let cardTypeValue = e.target.value;
     setRateCardId(cardTypeValue);
@@ -143,7 +143,6 @@ const BillingDetails = ({
   }, []);
   useEffect(() => {
     cardDataHandler();
-
   }, [])
 
   // const getDoctorName = () => {
@@ -208,7 +207,7 @@ const BillingDetails = ({
       event.preventDefault()
       const value = event.target.value;
       setInputValue(value);
-      
+
       // console.log(`arrayOfData :${JSON.stringify(data)}`);
       const filteredSuggestions: any = data
         .map((contest: any, idx: any) => contest.itemDetails?.itemDetailsName)
@@ -221,7 +220,7 @@ const BillingDetails = ({
     };
     // newInputValue.push(inputValue);
     // console.log(newInputValue,"new Value ")
-    console.log(inputValue,"INPVALUE");
+    console.log(inputValue, "INPVALUE");
     const onSelectSuggestion = (index: any) => {
       setSelectedSuggestion(index);
       setInputValue(filteredSuggestions[index]);
@@ -240,7 +239,7 @@ const BillingDetails = ({
             type="text"
             name="q"
             placeholder="Search the web..."
-            onChange={(e:any)=>onChange(e)}
+            onChange={(e: any) => onChange(e)}
             value={inputValue}
             autoComplete="off"
           />
@@ -363,10 +362,6 @@ const BillingDetails = ({
                   </select>
                 </div>
               </div>
-
-
-
-
               <div className="relative flex items-start mx-6 px-5 py-5 my-2 align-center">
                 <div className="flex items-center h-5 mt-3">
                   <input
@@ -398,11 +393,6 @@ const BillingDetails = ({
                 ) : ""}
               </div>
             </div>
-
-
-
-
-
             <div className="inline ">
               <br></br>
               <br></br>
@@ -557,12 +547,12 @@ const BillingDetails = ({
               <select
                 id="serviceType"
                 className=" block w-100 pl-3 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                onChange={(e:any)=> rateCardHandler(e)}
+                onChange={(e: any) => rateCardHandler(e)}
               >
                 <option value="" hidden>SelectOne</option>
-                {rateCard ? rateCard.map((context: any ,idx:any) => {
-                  return(
-                    
+                {rateCard ? rateCard.map((context: any, idx: any) => {
+                  return (
+
                     <option value={context?.rateCardId} key={idx}>{context?.rateCardName}</option>
                   )
                 }) : ""}
@@ -571,11 +561,8 @@ const BillingDetails = ({
             </div>
           </div>
         </div>
-
       </div>
-
     </div>
-
   );
 };
 

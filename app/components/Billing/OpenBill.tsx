@@ -69,45 +69,6 @@ function OpenBill() {
   let currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
 
-  const proceedToPay = async (orderId: any) => {
-    alert(orderId);
-    let packageList: any = [];
-    let objPatientId: any = "";
-    gettingData.map((orders: any) => {
-      if (orders.orderId === orderId) {
-        console.log(orders.itemList.length, "itemslength");
-        objPatientId = orders.patientId;
-        for (let i = 0; i < orders.itemList.length; i++) {
-          let objItem = {
-            "packageName": orders.itemList[i].itemDetails.itemDetailsName,
-            "amountInPaise": (orders.itemList[i].price * orders.itemList[i].quantity) * 100,
-            "packageId": orders.itemList[i].itemId
-          }
-          packageList.push(objItem);
-        }
-
-      }
-    });
-    console.log(`objOrders :${JSON.stringify(packageList)}`);
-    const orderSchema = {
-      merchantId: "GPuff1BvjdrgN8",
-      packageList: packageList,
-      redirectUrl: "http://localost:3000/",
-      userReferenceId: objPatientId
-    }
-    // const response = await fetch('https://payments.play.medeintegra.dev/orders/create',{
-    //   method: 'POST',     
-    //   body:orderSchema,
-    //   headers: {
-    //     'content-type': 'application/json'
-    //   },
-    // })
-    // const data = await response.json();
-    // console.log(`data :${data}`);
-
-    router.push(`https://payments.play.medeintegra.app/?medexOrderId=eeada4ec-f11d-4385-98ae-9245053d79fd&authToken=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IkIwNXhaUVVacUFRMnBRb3FqYkVfZ2VNaWZOa1RYTFRyQ0tiWHV6NHRkc00ifQ.eyJpc3MiOiJodHRwczovL2lhbS5wbGF5Lm1lZGVpbnRlZ3JhLmRldiIsInN1YiI6IjI2ZjA2Yzg1LTE1YTMtNGVlOC05ZjJmLTljODJiZTY3N2I0YUBjbGllbnQiLCJhdWQiOiJodHRwczovL3BsYXkubWVkZWludGVncmEuZGV2IiwiYXpwIjoiMjZmMDZjODUtMTVhMy00ZWU4LTlmMmYtOWM4MmJlNjc3YjRhIiwiZ3R5IjoiY2xpZW50LWNyZWRlbnRpYWxzIiwiaWF0IjoxNjUxMTMxMTUxLCJleHAiOjE2NTEyMTc1NTF9.Fp8y8idD3FZY76dx4r5dwfXXwW3AxeC7s8yysuvNBmKGjvc4a3ibTokDt-4P3Er8o-qZ7SOYxmkeuYVpI2mcww&theme=dark-theme&phone=9502724296&email=&paymentvialink=true&userReferenceId=medexUID|${objPatientId}`);
-  }
-
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
@@ -178,9 +139,7 @@ function OpenBill() {
                         </a>
                       </Link>
                     </th>
-                    <th>
-
-                    </th>
+                   
                   </tr>
                 </thead>
 
@@ -243,8 +202,7 @@ function OpenBill() {
                             View
                           </a>
                         </td>
-                        <td>
-                          <button id="btnSubmit" className="btn btn-primary mt-30 mt-4" onClick={() => proceedToPay(contest?.orderId)}>Proceed To pay</button>
+                        <td>                        
                         </td>
                       </tr>
                     ))

@@ -8,8 +8,6 @@ import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 
 
-
-
 const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const router = useRouter();
   const loggedInUser: any = useAppSelector(
@@ -44,7 +42,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   console.log(planName, planNameId, getPlanType, planTypeId, " details of plan");
   console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId, "rateCard In Parent Component");
-
+  
   const queryId: any = router.query?.visitId;
   let vistId: any;
   const getData = async () => {
@@ -66,7 +64,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         for (var i = 0; i < tableItemData.length; i++) {
           itemsDataList.push(tableItemData[i]);
         }
-
+       
         let apiDataPtientDetais =
           GettingAxios.data.ahllOrder.patientDetails;
         setItemList(apiDataItemList);
@@ -96,7 +94,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         for (var i = 0; i < tableItemData.length; i++) {
           itemsDataList.push(tableItemData[i]);
         }
-
+       
         let apiDataPtientDetais = GettingAxios.data.ahllVisit.patientDetails;
         setItemList(apiDataItemList);
         apiDataPtientDetais.map((patientDetails: any, idx: any) => {
@@ -123,7 +121,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   }, [loggedInUser]);
   useEffect(() => {
     setGetStatus(apiData?.status);
-    setPlanType(apiData?.planType);
+    setPlanType(apiData?.planType);  
   }, [apiData]);
 
   const apiSchema = {
@@ -162,6 +160,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     facilityId: facilityID
       ? facilityID
       : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      medexorderId:""
   };
   console.log(apiSchema, "apiSchema");
 
@@ -195,36 +194,52 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     const comOrderSchema = {
       merchantId: "GPuff1BvjdrgN8",
       packageList: objPackageList,
-      redirectUrl: `http://localhost:3000/billing/AllComponentViewPage?orderId=${apiData?.orderId}`,
+      redirectUrl: "http://localhost:3000/billing/paymentsuccess",
       userReferenceId: apiData?.patientId,
     }
-    if (getStatus == "closed") {
-      AHLLBilling.createComOrder(comOrderSchema).then((res) => {
+    AHLLBilling.updateOrdersData(apiSchema).then((res) => {
+      // console.log(res, "<=======Response from post");
+      if (res?.data?.status == "Success") {
+        if (getStatus == "open") {
+          alert("Updated successfully");
+          router.push("./openBill");
+        }
+        // else if (getStatus == "closed") {
+        //   router.push("./closeBill");
+        // }
+        else if (getStatus == "cancelled") {
+          alert("Updated successfully");
+          router.push("./cancelledBill");
+        } else if (getStatus == "finalized") {
+          alert("Updated successfully");
+          router.push("./finalisedBill");
+        }
+      } else {
+        alert("something went wrong");
+      }
+    });
+    if (getStatus == "closed") {      
+      AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
+        console.log(`paymentorder:${res.data}`);
         if (res?.data?.medexOrderId) {
-          let razorpayLink = AHLLBilling.connectRazorpaygateway(res?.data?.medexOrderId, patientDetails?.mobileNo, patientDetails?.emailId, apiData?.patientId);
-          console.log(`razorpayLink:${razorpayLink}`);
-          router.push(razorpayLink);
+          let medexandorderIdSchema = {
+            orderId: apiSchema?.orderId,
+            facilityId: apiSchema?.facilityId,
+            medexOrderId: res?.data?.medexOrderId
+          }
+          localStorage.setItem("orderId",apiSchema?.orderId);
+          AHLLBilling.updateMedexOrderByOrderId(medexandorderIdSchema).then((res1) => {
+            console.log(`updateMedexOrderByOrderId:${JSON.stringify(res1.data)}`);
+            if (res1?.data?.status === "Success") {
+              let razorpayLink = AHLLBilling.connectRazorpaygateway(res?.data?.medexOrderId, patientDetails?.mobileNo, patientDetails?.emailId, apiData?.patientId);
+              console.log(`razorpayLink:${razorpayLink}`);
+              router.push(razorpayLink);
+            }
+          })
+
         }
       })
     }
-
-    // AHLLBilling.updateOrdersData(apiSchema).then((res) => {
-    //   // console.log(res, "<=======Response from post");
-    //   if (res?.data?.status == "Success") {
-    //     alert("Updated successfully");
-    //     if (getStatus == "open") {
-    //       router.push("./openBill");
-    //     } else if (getStatus == "closed") {
-    //       router.push("./closeBill");
-    //     } else if (getStatus == "cancelled") {
-    //       router.push("./cancelledBill");
-    //     } else if (getStatus == "finalized") {
-    //       router.push("./finalisedBill");
-    //     }
-    //   } else {
-    //     alert("something went wrong");
-    //   }
-    // });
   };
   console.log(apiData, `apidataddd`)
   return (
@@ -289,7 +304,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           type="submit"
           className="inline-flex justify-center py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
         >
-          Proceed To Pay
+          Update
         </button>
       </div>
     </div>
