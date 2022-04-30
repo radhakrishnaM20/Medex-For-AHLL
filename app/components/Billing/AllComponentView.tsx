@@ -46,18 +46,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   const itemsDataList: any = [];
 
-  console.log(
-    planName,
-    planNameId,
-    getPlanType,
-    planTypeId,
-    " details of plan"
-  );
-  console.log(
-    loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    "rateCard In Parent Component"
-  );
-  console.log(tableItemData, "table item data");
   const queryId: any = router.query?.visitId;
   let vistId: any;
 

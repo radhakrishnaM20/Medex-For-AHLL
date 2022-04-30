@@ -1,7 +1,5 @@
 import React from "react";
-import axios from "axios";
 import Link from "next/link";
-// import { env } from "process";
 import Router from "next/router";
 import { useEffect, useState } from "react";
 import Pagination from "./Pagination";
@@ -220,7 +218,7 @@ function OpenBill() {
             onChange={(e) => {
               paginationOrder(e);
             }}
-            className="mt-2 block z-10 dropdown-toggle cursor-pointer bg-indigo-50 ml-8 justify-end  m-2  relative  items-center px-4  border text-sm font-medium pl-3 pr-10 py-2  bor  der-gray-300 focus:outline-none  sm:text-sm rounded-md"
+            className="mt-2 block z-10 dropdown-toggle  cursor-pointer bg-indigo-50 ml-8 justify-end  m-2  relative  items-center px-4  border text-sm font-medium pl-3 pr-10 py-2  bor  der-gray-300 focus:outline-none  sm:text-sm rounded-md"
           >
             <option value="10">10</option>
             <option value="15">15</option>
