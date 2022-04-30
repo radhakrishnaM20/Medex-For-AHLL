@@ -198,12 +198,96 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     facilityId: facilityID
       ? facilityID
       : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    medexorderId: ""
   };
   console.log(apiSchema, "apiSchema");
   console.log(itemPrice, "total price of table");
   console.log(loggedInUser, "loggedInUser of facilty");
 
-  const updateHandler = () => {
+  const objPackageList: any = [];
+  tableItemData.map((items: any) => {
+    const packageschema = {
+      packageId: items.itemId,
+      packageName: items.itemDetails.itemDetailsName,
+      amountInPaise: items.price * 100
+    };
+    objPackageList.push(packageschema);
+  })
+  const comOrderSchema = {
+    merchantId: "GPuff1BvjdrgN8",
+    packageList: objPackageList,
+    redirectUrl: "http://localhost:3000/billing/paymentsuccess",
+    userReferenceId: apiData?.patientId,
+  }
+
+  const updateOrderDetails = async () => {
+    
+    if (getStatus == "open") {
+     
+      UpdateOrdersData();
+      alert("Updated successfully");
+      router.push("./openBill");
+    }
+    if (getStatus == "cancelled") {
+      UpdateOrdersData();
+      alert("Updated successfully");
+      router.push("./cancelledBill");
+    }
+    if (getStatus == "finalized") {
+      UpdateOrdersData();
+      alert("Updated successfully");
+      router.push("./finalisedBill");
+    }
+    if (getStatus == "closed") {
+      createPaymentOrder();
+      alert("Updated successfully");
+      router.push("./openBill");
+    }
+  }
+  const UpdateOrdersData = async () => {
+    
+    AHLLBilling.updateOrdersData(apiSchema).then((res) => {
+      // console.log(res, "<=======Response from post");
+      if (res?.data?.status == "Success") {
+        if (getStatus == "closed") {
+          
+
+          //router.push("./closeBill");
+        } else if (getStatus == "cancelled") {
+        }
+        // else if (getStatus == "closed") {
+        //   router.push("./closeBill");
+        // }
+        else if (getStatus == "cancelled") {
+          alert("Updated successfully");
+          router.push("./cancelledBill");
+        } else if (getStatus == "finalized") {
+          alert("Updated successfully");
+          router.push("./finalisedBill");
+        }
+      } else {
+        alert("something went wrong");
+      }
+    });
+  }
+  const createPaymentOrder = async () => {
+
+    AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
+      console.log(`paymentorder:${res.data}`);
+      if (res?.data?.medexOrderId) {
+        apiSchema.medexorderId = res?.data?.medexOrderId;
+        localStorage.setItem("orderId", apiSchema?.orderId);
+        UpdateOrdersData();
+        if (res?.data?.medexOrderId) {
+          let razorpayLink = AHLLBilling.connectRazorpaygateway(res?.data?.medexOrderId, patientDetails?.mobileNo, patientDetails?.emailId, apiData?.patientId);
+          console.log(`razorpayLink:${razorpayLink}`);
+          router.push(razorpayLink);
+        }
+      }
+    })
+  }
+
+  const updateHandler = async () => {
     if (getStatus == "cancelled" && cancelReason == "") {
       alert("Please say the reason for cancel");
       return;
@@ -220,96 +304,17 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       alert("Please add Service(s) against the order ...!");
       return;
     }
-    AHLLBilling.updateOrdersData(apiSchema).then((res) => {
-      // console.log(res, "<=======Response from post");
-      if (res?.data?.status == "Success") {
-        alert("Updated successfully");
-        if (getStatus == "open") {
-          router.push("./openBill");
-        } else if (getStatus == "closed") {
-          tableItemData.map((item: any) => {
-            let createOrder = {
-              itemInfo: {
-                itemId: item?.itemId,
-                itemName: item?.itemDetails?.itemDetailsName,
-                itemPrice: item?.price,
-                itemQuantity: item?.quantity,
-                serviceGroup: {
-                  serviceGroupId: item?.serviceGroup?.serviceGroupId,
-                  serviceGroupName: item?.serviceGroup?.serviceGroupName,
-                },
-                serviceSubGroup: {
-                  serviceSubGroupId: item?.serviceSubGroup?.serviceSubGroupId,
-                  serviceSubGroupName:
-                    item?.serviceSubGroup?.serviceSubGroupName,
-                },
-              },
-              location: {
-                locationId:
-                  loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-                locationName:
-                  loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-              },
-              paymentInfo: {
-                paymentId: "",
-                paymentDate: 1649845468,
-                paymentMode: "",
-                totalPrice: item?.price,
-                discountAmount: 0,
-              },
-              patientInfo: {
-                patientId: apiData?.patientId,
-                title: userInfo?.appUserInfo?.title,
-                firstName: userInfo?.appUserInfo?.firstName,
-                lastname: userInfo?.appUserInfo?.lastName,
-                phone: userInfo?.appUserInfo?.mobileNumber,
-                gender: userInfo?.appUserInfo?.gender,
-                email: userInfo?.appUserInfo?.email,
-                dob: userInfo?.appUserInfo?.dobInEpoch,
-                address: {
-                  house: "",
-                  location: "",
-                  street: "",
-                  muncipality: "",
-                  district: "",
-                  state: userInfo?.appUserInfo?.permanentAddress?.state,
-                  country: userInfo?.appUserInfo?.permanentAddress?.country,
-                  zipcode: userInfo?.appUserInfo?.permanentAddress?.pincode,
-                },
-              },
-            };
+    updateOrderDetails();
 
-            AHLLBilling.orderCreate(createOrder).then((res) => {
-              if (res.status === 201) {
-                console.log(
-                  res?.data?.data?.medexOrderId,
-                  "medexOrderId from create order"
-                );
-                let refSchema = {
-                  filter: {
-                    orderId: apiData?.orderId,
-                    facilityId: apiData?.facilityId,
-                    "itemList.itemId": item?.itemId,
-                  },
 
-                  comreferrenceId: res?.data?.data?.medexOrderId,
-                };
-                AHLLBilling.createReferenceId(refSchema);
-                console.log(refSchema, "refSchema to referrence id");
-              }
-            });
-          });
-          router.push("./closeBill");
-        } else if (getStatus == "cancelled") {
-          router.push("./cancelledBill");
-        } else if (getStatus == "finalized") {
-          router.push("./finalisedBill");
-        }
-      } else {
-        alert("something went wrong");
-      }
-    });
+
+
+
+
+
   };
+
+
   console.log(apiData, `apidataddd`);
   console.log(tableItemData, "table item data");
 
@@ -385,7 +390,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
             color: disablePost ? "lightgrey" : "",
           }}
           type="submit"
-          className="inline-flex justify-center py-1 mr-8 mb-8 w-24 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+          className="inline-flex justify-center py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
         >
           {visitId ? "Create" : "Update"}
         </button>
