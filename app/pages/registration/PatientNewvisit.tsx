@@ -63,8 +63,12 @@ export default function PatientNewvisit({ color }: any, e: any) {
     SetGender(patientData?.data?.user?.appUserInfo?.gender);
     SetMnumber(patientData?.data?.user?.appUserInfo?.mobileNumber);
     SetAltnumber(patientData?.data?.user?.appUserInfo?.alternativeMobileNumber);
-    SetKinname(patientData?.data?.user?.appUserInfo?.personalInfo?.relativeName);
-    SetKinrelation(patientData?.data?.user?.appUserInfo?.personalInfo?.relationType);
+    SetKinname(
+      patientData?.data?.user?.appUserInfo?.personalInfo?.relativeName
+    );
+    SetKinrelation(
+      patientData?.data?.user?.appUserInfo?.personalInfo?.relationType
+    );
     SetAddress(patientData?.data?.user?.appUserInfo?.permanentAddress?.address);
     SetArea(patientData?.data?.user?.appUserInfo?.permanentAddress?.address1);
     SetPincode(patientData?.data?.user?.appUserInfo?.permanentAddress?.pincode);
@@ -72,7 +76,9 @@ export default function PatientNewvisit({ color }: any, e: any) {
     SetState(patientData?.data?.user?.appUserInfo?.permanentAddress?.state);
     SetCountry(patientData?.data?.user?.appUserInfo?.permanentAddress?.country);
     SetBloodgroup(patientData?.data?.user?.appUserInfo?.bloodGroup);
-    SetMstatus(patientData?.data?.user?.appUserInfo?.personalInfo?.maritalStatus);
+    SetMstatus(
+      patientData?.data?.user?.appUserInfo?.personalInfo?.maritalStatus
+    );
     SetReligion(patientData?.data?.user?.appUserInfo?.personalInfo?.religion);
     SetLanguage(patientData?.data?.user?.appUserInfo?.communication);
     SetEmailid(patientData?.data?.user?.appUserInfo?.email);
@@ -80,15 +86,17 @@ export default function PatientNewvisit({ color }: any, e: any) {
       patientData?.data?.user?.appUserInfo?.dp ||
         patientData?.data?.user?.appUserInfo?.capturePicture
     );
-    const patage = patientData?.data?.user?.appUserInfo?.age.toString().split(",");
-   // alert(patage);
+    const patage = patientData?.data?.user?.appUserInfo?.age
+      .toString()
+      .split(",");
+    // alert(patage);
     SetAge(patage[0]);
     console.log("age:" + Age);
     SetMonths("Years" || patage[1]);
     // setUserData
     // (userInfo.data.user);
   };
-  
+
   //**** calculating DOB Based on Age***//
   const CalculateDOB = async (patientage: any, agetype: any) => {
     //alert("ok"+agetype);
@@ -101,7 +109,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
       newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
     }
     if (agetype === "Months") {
-      alert("patientage.Age "+patientage.Age);
+      alert("patientage.Age " + patientage.Age);
       diffdays = patientage.Age * 30; //computing in days
       newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
     }
@@ -111,7 +119,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
     }
     finaldob = moment(newdob).format("yyyy-MM-DD");
     SetDob(finaldob);
-    alert("New Dob : "+Dob);
+    alert("New Dob : " + Dob);
   };
 
   //***Calculating Patient Age****//
@@ -256,8 +264,8 @@ export default function PatientNewvisit({ color }: any, e: any) {
     // alert(JSON.stringify(object));
     const result = JSON.parse(JSON.stringify(res.data));
     alert(result.message);
-    Router.push("/registration/PatientNewvisit?appuserid="+AppUserId);
-    setOpen(false)
+    Router.push("/registration/PatientNewvisit?appuserid=" + AppUserId);
+    setOpen(false);
   };
   //********* Update Patient Information Function End *******//
   useEffect(() => {
@@ -335,53 +343,52 @@ export default function PatientNewvisit({ color }: any, e: any) {
                       </h3>
                       <p className="mb-2 font-semibold">{Emailid}</p>
                       <div>
-                      <button
-                        type="button"
-                        onClick={() => setOpen(true)}
-                        className="text-white bg-cyan-500 hover:bg-cyan-800 focus:ring-4 focus:ring-cyan-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-cyan-600 dark:hover:bg-cyan-700 dark:focus:ring-cyan-800"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-4 w-4"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                          strokeWidth={2}
+                        <button
+                          type="button"
+                          onClick={() => setOpen(true)}
+                          className="text-white bg-cyan-500 hover:bg-cyan-800 focus:ring-4 focus:ring-cyan-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-cyan-600 dark:hover:bg-cyan-700 dark:focus:ring-cyan-800"
                         >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                          />
-                        </svg>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => csetOpen(true)}
-                        className="text-white bg-yellow-500 hover:bg-yellow-800 focus:ring-4 focus:ring-yellow-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-yellow-600 dark:hover:bg-yellow-700 dark:focus:ring-yellow-800"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-4 w-4"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                          strokeWidth={2}
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-4 w-4"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            strokeWidth={2}
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                            />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => csetOpen(true)}
+                          className="text-white bg-yellow-500 hover:bg-yellow-800 focus:ring-4 focus:ring-yellow-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-yellow-600 dark:hover:bg-yellow-700 dark:focus:ring-yellow-800"
                         >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                          />
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                          />
-                        </svg>
-                      </button>
-                       </div>
-                      
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-4 w-4"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            strokeWidth={2}
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+                            />
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                            />
+                          </svg>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -398,9 +405,12 @@ export default function PatientNewvisit({ color }: any, e: any) {
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b pb-2 mr-4">
                           <p className="text-base font-medium text-slate-400">
-                           Date of Birth
+                            Date of Birth
                           </p>
-                          <p className="text-md font-semibold"> {moment(pedate).format("DD-MM-YYYY")}</p>
+                          <p className="text-md font-semibold">
+                            {" "}
+                            {moment(pedate).format("DD-MM-YYYY")}
+                          </p>
                         </div>
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b pb-2">
                           <p className="text-base font-medium text-slate-400">
@@ -438,14 +448,16 @@ export default function PatientNewvisit({ color }: any, e: any) {
                           </p>
                           <p className="text-md font-semibold"> {Mstatus}</p>
                         </div>
-                       
+
                         <div className="col-span-12 sm:col-span-4 lg:col-span-4 py-4">
                           <p className="text-base font-medium text-slate-400">
-                          Corporate Name
+                            Corporate Name
                           </p>
-                          <p className="text-md font-semibold"> Apollo Hospitals</p>
-                        </div>                       
-
+                          <p className="text-md font-semibold">
+                            {" "}
+                            Apollo Hospitals
+                          </p>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -456,60 +468,54 @@ export default function PatientNewvisit({ color }: any, e: any) {
             <div className="col-span-12 sm:col-span-3 lg:col-span-3">
               <div className="bg-white shadow rounded-md">
                 <div className="p-2 mx-2" style={{ minHeight: "250px" }}>
-
                   <div className="flex justify-between items-center mb-2">
-                  <p className="font-medium">Package Details</p>
-                  <button
-                            onClick={(e) => Familytagging()}
-                            type="button"
-                            className="inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                          >
-                            Family Tagging
-                          </button>
+                    <p className="font-medium">Package Details</p>
+                    <button
+                      onClick={(e) => Familytagging()}
+                      type="button"
+                      className="inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    >
+                      Family Tagging
+                    </button>
                   </div>
-                
 
-                  <div className="bg-gray-200 rounded-md mt-3 p-2">               
-
+                  <div className="bg-gray-200 rounded-md mt-3 p-2">
                     <div className="flex justify-between items-center mb-2">
                       <p className="text-sm font-medium text-gray-900">
-                      Package / Rate Card
+                        Package / Rate Card
                       </p>
                       <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                      Test
+                        Test
                       </span>
                     </div>
 
                     <div className="flex justify-between items-center mb-2">
                       <p className="text-sm font-medium text-gray-900">
-                      Valid Till 
+                        Valid Till
                       </p>
                       <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                     10-10-2022
+                        10-10-2022
                       </span>
                     </div>
 
                     <div className="flex justify-between items-center mb-2">
                       <p className="text-sm font-medium text-gray-900">
-                      Service Last Availed On
+                        Service Last Availed On
                       </p>
                       <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                      Test
+                        Test
                       </span>
                     </div>
 
                     <div className="flex justify-between items-center">
                       <p className="text-sm font-medium text-gray-900">
-                      Reward Points
+                        Reward Points
                       </p>
                       <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                      999
+                        999
                       </span>
                     </div>
                   </div>
-
-               
-
                 </div>
               </div>
             </div>
@@ -668,7 +674,8 @@ export default function PatientNewvisit({ color }: any, e: any) {
                   <div className="bg-white shadow overflow-hidden sm:rounded-lg">
                     <div className="px-4 py-5 sm:px-6">
                       <h5 className="leading-6 font-medium text-gray-900 mb-3">
-                        Basic Information : {PTitle + "." + FName + " " + MName + " " + LName}
+                        Basic Information :{" "}
+                        {PTitle + "." + FName + " " + MName + " " + LName}
                       </h5>
 
                       <div className="flex justify-end my-3">
@@ -793,7 +800,8 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             htmlFor="Dob"
                             className="block text-sm font-medium text-gray-700"
                           >
-                            Date Of Birth <span className="text-red-600">*</span>
+                            Date Of Birth{" "}
+                            <span className="text-red-600">*</span>
                           </label>
                           <input
                             type="date"
@@ -899,7 +907,8 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             htmlFor=" Mobile Number"
                             className="block text-sm font-medium text-gray-700"
                           >
-                            Mobile Number <span className="text-red-600">*</span>
+                            Mobile Number{" "}
+                            <span className="text-red-600">*</span>
                           </label>
                           <input
                             type="text"
@@ -1210,7 +1219,8 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             }}
                             onChange={(e) => SetCity(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                         disabled />
+                            disabled
+                          />
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -1228,7 +1238,8 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             }}
                             onChange={(e) => SetState(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                            disabled />
+                            disabled
+                          />
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -1247,7 +1258,8 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             }}
                             onChange={(e) => SetCountry(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                            disabled  />
+                            disabled
+                          />
                         </div>
                       </div>
                       <div className="grid grid-cols-12 gap-6 mb-3">

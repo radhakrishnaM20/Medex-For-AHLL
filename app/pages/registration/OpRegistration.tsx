@@ -765,17 +765,10 @@ export default function OpRegistration({ color }: any) {
                           onKeyPress={(e) => {
                             e.key === "Enter" && e.preventDefault();
                           }}
-                          {...register("area", {
-                            required: "Select Area",
-                          })}
                           onChange={searchLocation}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                            errors.location ? "is-invalid" : ""
-                          }`}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         />
-                        <div className="invalid-feedback text-red-500">
-                          {errors.area?.message}
-                        </div>
+
                         {
                           //***** Binding Search Location API Data to Area textbox ********//
                           <>

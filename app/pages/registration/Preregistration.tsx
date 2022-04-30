@@ -140,13 +140,11 @@ const Preregistration: NextPage = () => {
     <>
       <div className="mx-auto pt-6 sm:px-6 lg:px-8 h-full">
         <div className="mx-auto h-full">
-
           <h3 className="text-lg leading-6 font-medium text-gray-900 mb-3">
             Pre Registration
           </h3>
 
           <div className="bg-white px-4 py-4 shadow rounded-lg mb-2">
-
             <div className="space-y-4 sm:flex sm:items-center sm:space-y-0 sm:space-x-10">
               <div className="flex items-center">
                 <input
@@ -363,10 +361,10 @@ const Preregistration: NextPage = () => {
                                           </td>
                                           <td className="px-6 py-1 text-sm font-medium text-gray-900">
                                             {exldata[6] === undefined ||
-                                              exldata[6] === null ||
-                                              exldata[6] === 0 ||
-                                              exldata[9] === undefined ||
-                                              exldata[9] === null
+                                            exldata[6] === null ||
+                                            exldata[6] === 0 ||
+                                            exldata[9] === undefined ||
+                                            exldata[9] === null
                                               ? (problemrecords++,
                                                 (validReg = "No"))
                                               : (validrecords++,
@@ -374,21 +372,21 @@ const Preregistration: NextPage = () => {
                                           </td>
                                           <td className="px-6 py-1 text-sm font-medium text-gray-900">
                                             {exldata[6] === undefined ||
-                                              exldata[6] === null ||
-                                              exldata[6] === 0 ||
-                                              exldata[9] === undefined ||
-                                              exldata[9] === null //duplicaterecords++,
+                                            exldata[6] === null ||
+                                            exldata[6] === 0 ||
+                                            exldata[9] === undefined ||
+                                            exldata[9] === null //duplicaterecords++,
                                               ? (validReg = "No")
                                               : (validReg = "Yes")}
                                           </td>
                                           <td className="px-6 py-1 text-sm font-medium text-gray-900">
                                             {exldata[6] === undefined ||
-                                              exldata[6] === null ||
-                                              exldata[6] === 0 ||
-                                              exldata[9] === undefined ||
-                                              exldata[9] === null
+                                            exldata[6] === null ||
+                                            exldata[6] === 0 ||
+                                            exldata[9] === undefined ||
+                                            exldata[9] === null
                                               ? (uploadRemarks =
-                                                "Data Problem Age Or Mobile No")
+                                                  "Data Problem Age Or Mobile No")
                                               : (uploadRemarks = "N/A")}
                                           </td>
                                           <td className="px-6 py-1 text-sm font-medium text-gray-900">
@@ -445,37 +443,37 @@ const Preregistration: NextPage = () => {
                                         </tr>
                                         {validReg === "Yes"
                                           ? ((insertData =
-                                            exldata[0] +
-                                            "|" +
-                                            exldata[1] +
-                                            "|" +
-                                            exldata[2] +
-                                            "|" +
-                                            exldata[3] +
-                                            "|" +
-                                            exldata[4] +
-                                            "|" +
-                                            exldata[5] +
-                                            "|" +
-                                            exldata[6] +
-                                            "|" +
-                                            exldata[7] +
-                                            "|" +
-                                            exldata[8] +
-                                            "|" +
-                                            exldata[9] +
-                                            "|" +
-                                            exldata[10] +
-                                            "|" +
-                                            exldata[11] +
-                                            "|" +
-                                            exldata[12] +
-                                            "|" +
-                                            exldata[13] +
-                                            "|" +
-                                            exldata[14] +
-                                            "|" +
-                                            exldata[15]),
+                                              exldata[0] +
+                                              "|" +
+                                              exldata[1] +
+                                              "|" +
+                                              exldata[2] +
+                                              "|" +
+                                              exldata[3] +
+                                              "|" +
+                                              exldata[4] +
+                                              "|" +
+                                              exldata[5] +
+                                              "|" +
+                                              exldata[6] +
+                                              "|" +
+                                              exldata[7] +
+                                              "|" +
+                                              exldata[8] +
+                                              "|" +
+                                              exldata[9] +
+                                              "|" +
+                                              exldata[10] +
+                                              "|" +
+                                              exldata[11] +
+                                              "|" +
+                                              exldata[12] +
+                                              "|" +
+                                              exldata[13] +
+                                              "|" +
+                                              exldata[14] +
+                                              "|" +
+                                              exldata[15]),
                                             validRegData.push(insertData))
                                           : ""}
                                       </>
@@ -548,10 +546,11 @@ const Preregistration: NextPage = () => {
           <div className="mx-auto h-full">
             <div className="bg-white shadow sm:rounded-lg">
               <div className="px-4 py-1 sm:p-6">
-                <p className="text-red-800 mb-3">Note : Enter Valid Mobileno To Receive Registration Link In SMS</p>
+                <p className="text-red-800 mb-3">
+                  Note : Enter Valid Mobileno To Receive Registration Link In
+                  SMS
+                </p>
                 <form className="sm:flex sm:items-center">
-
-
                   <div className="w-full sm:max-w-xs">
                     <input
                       type="text"
