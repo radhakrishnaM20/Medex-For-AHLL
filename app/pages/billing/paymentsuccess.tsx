@@ -7,7 +7,7 @@ const PaymentSuccess = () => {
     const router = useRouter();
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
-      );
+    );
     const [paymentDetails, setpaymentDetails] = useState({});
     const patientDetails = localStorage.getItem('pdetails');
     console.log(`patientDetails :${patientDetails}`);
@@ -28,23 +28,23 @@ const PaymentSuccess = () => {
     }, [])
 
     const updateHandler = () => {
-       const apiSchema={
-        orderId: localStorage.getItem("orderId"),
-        facilityId:loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        medexOrderId:router?.query?.medexOrderId,
-        transactionInfo:paymentDetails?.paymentDetails
-       }
-       
+        const apiSchema = {
+            orderId: localStorage.getItem("orderId"),
+            facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+            medexOrderId: router?.query?.medexOrderId,
+            transactionInfo: paymentDetails?.paymentDetails
+        }
+
         AHLLBilling.updateTransactionInfoByOrderId(apiSchema).then((res) => {
-          // console.log(res, "<=======Response from post");
-          if (res?.data?.status == "Success") {           
-              alert("Updated successfully");
-              router.push("./openBill"); 
-          } else {
-            alert("something went wrong");
-          }
-        });       
-      };
+            // console.log(res, "<=======Response from post");
+            if (res?.data?.status == "Success") {
+                alert("Updated successfully");
+                router.push("./openBill");
+            } else {
+                alert("something went wrong");
+            }
+        });
+    };
 
     return (
         <>
@@ -56,27 +56,22 @@ const PaymentSuccess = () => {
                     </div>
                     <div className="border-t border-gray-200">
                         <dl>
-                            <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                            <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">Order Id</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{paymentDetails?.medexOrderId}</dd>
-                            </div>
-                            <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{localStorage.getItem("orderId")}</dd>
                                 <dt className="text-sm font-medium text-gray-500">Patient Name</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{patientDetails?.patientName}</dd>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{patientDetails?.patientName}</dd>
                             </div>
-                            <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                            <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">Mobile No</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{patientDetails?.mobileNo}</dd>
-                            </div>
-                            <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{patientDetails?.mobileNo}</dd>
                                 <dt className="text-sm font-medium text-gray-500">Email</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{patientDetails?.emailId}</dd>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{patientDetails?.emailId}</dd>
                             </div>
-                            <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                            <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">Address</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{patientDetails?.address}</dd>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{patientDetails?.address}</dd>
                             </div>
-
                         </dl>
                     </div>
                 </div>
@@ -87,53 +82,42 @@ const PaymentSuccess = () => {
                     </div>
                     <div className="border-t border-gray-200">
                         <dl>
-                            <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                            <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">Transaction Id</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
                                     {paymentDetails?.orderId}
                                 </dd>
-                            </div>
-                            <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">Order Amount</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{paymentDetails?.orderAmount ?paymentDetails?.orderAmount/100 :0}</dd>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{paymentDetails?.orderAmount ? paymentDetails?.orderAmount / 100 : 0}</dd>
                             </div>
-                            <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                                <dt className="text-sm font-medium text-gray-500">Discount Amount</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{paymentDetails?.discountAmount}</dd>
-                            </div>
-                            <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                            <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                            <dt className="text-sm font-medium text-gray-500">Discount Amount</dt>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{paymentDetails?.discountAmount}</dd>
                                 <dt className="text-sm font-medium text-gray-500">Paid Amount</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{paymentDetails?.paymentDetails? paymentDetails?.paymentDetails?.amount / 100:0}</dd>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{paymentDetails?.paymentDetails ? paymentDetails?.paymentDetails?.amount / 100 : 0}</dd>
                             </div>
-                            <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                                <dt className="text-sm font-medium text-gray-500">currency</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{paymentDetails?.paymentDetails?.currency}</dd>
-                            </div>
-                            <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                            <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                            <dt className="text-sm font-medium text-gray-500">currency</dt>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{paymentDetails?.paymentDetails?.currency}</dd>
                                 <dt className="text-sm font-medium text-gray-500">Status</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{paymentDetails?.paymentDetails?.status}</dd>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{paymentDetails?.paymentDetails?.status}</dd>
                             </div>
-                            <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                                <dt className="text-sm font-medium text-gray-500">Mode</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{paymentDetails?.paymentDetails?.method}</dd>
-                            </div>
-                            
-                            <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                            <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                            <dt className="text-sm font-medium text-gray-500">Mode</dt>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{paymentDetails?.paymentDetails?.method}</dd>
                                 <dt className="text-sm font-medium text-gray-500">Bank</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{paymentDetails?.paymentDetails?.bank}</dd>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{paymentDetails?.paymentDetails?.bank}</dd>
                             </div>
-                            <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                                <dt className="text-sm font-medium text-gray-500">Wallet</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{paymentDetails?.paymentDetails?.wallet}</dd>
-                            </div>
-                            <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                            <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                            <dt className="text-sm font-medium text-gray-500">Wallet</dt>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{paymentDetails?.paymentDetails?.wallet}</dd>
                                 <dt className="text-sm font-medium text-gray-500">Email</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{paymentDetails?.paymentDetails?.email}</dd>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{paymentDetails?.paymentDetails?.email}</dd>
                             </div>
-                            <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                                <dt className="text-sm font-medium text-gray-500">Contact</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{paymentDetails?.paymentDetails?.contact}</dd>
-                            </div>
+                            <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                            <dt className="text-sm font-medium text-gray-500">Contact</dt>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{paymentDetails?.paymentDetails?.contact}</dd>
+                            </div>                            
                         </dl>
                     </div>
                 </div>
@@ -142,7 +126,7 @@ const PaymentSuccess = () => {
                         type="submit"
                         className="inline-flex justify-center py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                     >
-                        Proceed 
+                        Proceed
                     </button>
                 </div>
             </div>
