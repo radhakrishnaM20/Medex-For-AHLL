@@ -18,8 +18,8 @@ const Filter = ({
   const [dataFetch, setDatFetch] = useState([]);
   const [dropDownData, setDropDownData] = useState();
 
-console.log(rateCardId, `ratecardid .........`)
-console.log(tableItemData, `tableItemData .........`)
+  console.log(rateCardId, `ratecardid .........`)
+  console.log(tableItemData, `tableItemData .........`)
 
   const OnServiceType = async (e: any) => {
     let val: any = e.target.value;
@@ -29,22 +29,27 @@ console.log(tableItemData, `tableItemData .........`)
   const searchItems = async (e: any) => {
     e.preventDefault();
     if (e.target.value.length > 0) {
-      let contentData:any = {
+      let contentData: any = {
         "rateCardId": rateCardId,
-        "item.itemName":{ $regex: `.*${e.target.value}.*`, $options: 'i' } 
+        "item.itemName": { $regex: `.*${e.target.value}.*`, $options: 'i' }
       };
-      const searchResult:any = await conetnt.getRateCardByFilter(contentData);
-     console.log(searchResult?.data?.rateCard, `searchresults`);
-     setFilterData(searchResult?.data?.rateCard);
+      const searchResult: any = await conetnt.getRateCardByFilter(contentData);
+      console.log(searchResult?.data?.rateCard, `searchresults`);
+      setFilterData(searchResult?.data?.rateCard);
     } else {
       setFilterData([]);
     }
   };
-console.log(filterData,"filterData")
+  console.log(filterData, "filterData")
   async function serviceTypes() {
-    const serviceTypeData = await conetnt.getServiceType();
-    setDatFetch(serviceTypeData.data.serviceTypes);
-    console.log("ItemResults==>", serviceTypeData.data.serviceTypes);
+    await conetnt.getServiceType().then(res => {
+      if (res.status === 200 && res.statusText === 'OK') {
+        setDatFetch(res.data.serviceTypes);
+        console.log("ItemResults==>", res);
+      }
+
+    })
+
   }
   useEffect(() => {
     serviceTypes();
@@ -60,33 +65,37 @@ console.log(filterData,"filterData")
     searchItems(e);
   }
   console.log(dataFetch, "Datafetch");
-  const addFilteredItems = async ( items:any) => {
+  const addFilteredItems = async (items: any) => {
     let compareId: any;
     let indx = 0;
     let itemStatus: boolean = false;
     tableItemData
       ? tableItemData.map((res: any, idx: any) => {
-          compareId = res?.itemDetails?.itemDetailsId;
-          console.log(
-            `comparedId:${compareId} and itemsId:${items?.item?.itemId}`
-          );
-          if (
-            res?.itemDetails?.itemDetailsId ===
-            items?.item?.itemId
-          ) {
-            itemStatus = true;
-            const delconfirm = confirm("Are you sure want to Add Another ...!");
-            if (delconfirm) {
-              tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-              console.log(`tableItemData length:${tableItemData.length}`);
-            }
+        compareId = res?.itemDetails?.itemDetailsId;
+        console.log(
+          `comparedId:${compareId} and itemsId:${items?.item?.itemId}`
+        );
+        if (
+          res?.itemDetails?.itemDetailsId ===
+          items?.item?.itemId
+        ) {
+          itemStatus = true;
+          const delconfirm = confirm("Are you sure want to Add Another ...!");
+          if (delconfirm) {
+            tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
+            console.log(`tableItemData length:${tableItemData.length}`);
           }
-        })
+        }
+      })
       : null;
 
     if (!itemStatus) {
       let newItem = {
         itemId: items?.item?.itemId,
+        rateCard: {
+          rateCardId: items?.rateCardId,
+          rateCardName: items?.rateCardName,
+        },
         serviceGroup: {
           serviceGroupId: items?.item?.serviceGroup?.serviceGroupId,
           serviceGroupName: items?.item?.serviceGroup?.serviceGroupName,
@@ -94,7 +103,7 @@ console.log(filterData,"filterData")
         itemDetails: {
           itemDetailsId: items?.item?.itemId,
           itemDetailsName: items?.item?.itemName,
-          
+
         },
         serviceSubGroup: {
           serviceSubGroupId: items?.item?.serviceSubGroup?.serviceSubGroupId,
@@ -155,29 +164,29 @@ console.log(filterData,"filterData")
       >
         {filterData
           ? filterData.map((eachitems: any) => {
-              return (
-                <li
-                  key={eachitems.itemId}
-                  onClick={() => {
-                    addFilteredItems(eachitems);
-                  }}
-                  className="col-span-1 bg-white rounded-lg cursor-pointer shadow divide-y divide-gray-200"
-                >
-                  <div className="w-full flex items-center justify-between p-6 space-x-6">
-                    <div className="flex-1 truncate">
-                      <div className="flex items-center space-x-3">
-                        <h3 className="text-gray-900 text-sm font-medium truncate">
-                          {eachitems?.rateCardName}
-                        </h3>
-                        <p className="flex-shrink-0 inline-block px-2 py-0.5 text-green-800 text-xs font-medium bg-green-100 rounded-full">
-                          {eachitems?.item?.itemName}
-                        </p>
-                      </div>
+            return (
+              <li
+                key={eachitems.itemId}
+                onClick={() => {
+                  addFilteredItems(eachitems);
+                }}
+                className="col-span-1 bg-white rounded-lg cursor-pointer shadow divide-y divide-gray-200"
+              >
+                <div className="w-full flex items-center justify-between p-6 space-x-6">
+                  <div className="flex-1 truncate">
+                    <div className="flex items-center space-x-3">
+                      <h3 className="text-gray-900 text-sm font-medium truncate">
+                        {eachitems?.rateCardName}
+                      </h3>
+                      <p className="flex-shrink-0 inline-block px-2 py-0.5 text-green-800 text-xs font-medium bg-green-100 rounded-full">
+                        {eachitems?.item?.itemName}
+                      </p>
                     </div>
                   </div>
-                </li>
-              );
-            })
+                </div>
+              </li>
+            );
+          })
           : null}
       </ul>
     </div>

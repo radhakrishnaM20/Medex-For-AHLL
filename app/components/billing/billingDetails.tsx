@@ -90,7 +90,7 @@ const BillingDetails = ({
   //*************RateCard Corporate Employee Schema and value and text Method Ends ************ */
 
   //*************Is Coporate Names Handler Function Starts ************ */
-  const isCoporateNamesHandler = (event: any) => {
+  const isCorporateNamesHandler = (event: any) => {
     let isCorporateNamesText =
       event.target.options[event.target.options.selectedIndex].text;
     let isCorporateNamesId = event.target.value;
@@ -133,7 +133,6 @@ const BillingDetails = ({
       }
     });
   };
-
   //*************Image Upload To blog Handler Ends **************************//
 
   //************* Updating User starts ************ */
@@ -596,7 +595,7 @@ const BillingDetails = ({
                     id="serviceType"
                     defaultChecked={true}
                     // value={userInfo?.user?.appUserInfo?.employment == true ? "checked" : "unchecked"}
-                    onChange={(e) => isCoporateNamesHandler(e)}
+                    onChange={(e) => isCorporateNamesHandler(e)}
                     className=" m-2 block w-100 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                   >
                     <option value="">Select one</option>

@@ -4,12 +4,12 @@ import Filter from "./Filter";
 
 const ItemsList = ({
   rateCardId,
-  setRateCardId,
   rateCardName,
   disablePost,
   tableItemData,
   setTableItemData,
   setItemPrice,
+  setRateCardName
 }: any) => {
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
@@ -258,16 +258,15 @@ const ItemsList = ({
               {rateCardId ? (
                 <Filter
                   rateCardId={rateCardId}
-                  setRateCardId={setRateCardId}
+                  // setRateCardId={setRateCardId}
                   setItemPrice={setItemPrice}
                   tableItemData={tableItemData}
                   setTableItemData={setTableItemData}
                   setQty={setQty}
                   qty={qty}
                 />
-              ) : (
-                "please select a rate card"
-              )}
+              ) : "please select a rate card"}
+
             </Modal>
           </div>
         </div>
