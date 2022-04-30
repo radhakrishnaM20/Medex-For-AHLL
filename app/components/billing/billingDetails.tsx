@@ -209,7 +209,7 @@ const BillingDetails = ({
     let cardTypeValue = e.target.value;
     setRateCardId(cardTypeValue);
     setRateCardName(cardTypeText);
-    setTableItemData([]);
+    setTableItemData(null);
     console.log(cardTypeText, cardTypeValue, "Card Options Values and text");
   };
   useEffect(() => {
@@ -345,7 +345,7 @@ const BillingDetails = ({
                   <input
                     disabled={disablePost}
                     type="date"
-                    value={dateg}
+                    value={currentDate}
                     className="max-w-sm focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   />
                 </div>

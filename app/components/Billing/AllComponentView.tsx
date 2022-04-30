@@ -21,7 +21,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [getStatus, setGetStatus] = useState();
   const [cancelReason, setCancelReason] = useState("");
   const [patientDetails, setPatientDetails] = useState();
-  const [itemPrice, setItemPrice] = useState(-1);
+  const [itemPrice, setItemPrice] = useState("00");
   const [itemList, setItemList] = useState([]);
   const [paymentMode, setPaymentMode] = useState("unpaid");
   const [getPlanType, setPlanType] = useState("");
@@ -145,7 +145,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     console.log(getUserData?.data?.user, "getUserData from appUserId");
   };
   console.log(apiData, "apiData");
-  console.log(userInfo?.appUserInfo?.firstName, "fist name from userinfo");
+  console.log(userInfo, "fist name from userinfo");
 
   useEffect(() => {
     getData();
@@ -156,7 +156,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     setGetStatus(apiData?.status);
     setPlanType(apiData?.planType?.planName);
     getAppUserId();
-  }, [apiData]);
+  }, [apiData?.patientId]);
 
   useEffect(() => {
     getAppUserId();
@@ -311,6 +311,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     });
   };
   console.log(apiData, `apidataddd`);
+  console.log(tableItemData, "table item data");
 
   return (
     <div className="overflow-x-hidden">
@@ -371,6 +372,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           disablePost={disablePost}
           ApiData={apiData}
           itemPrice={itemPrice}
+          tableItemData={tableItemData}
         />
       </div>
       <div className="flex justify-end">
