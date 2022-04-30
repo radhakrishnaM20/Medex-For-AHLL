@@ -8,7 +8,7 @@ import { useAppSelector } from "../../redux/hooks";
 import iam from "../../services/iam.service";
 
 import "react-datepicker/dist/react-datepicker.css";
-import BLOG from '../../services/blob.service';
+import BLOG from "../../services/blob.service";
 
 interface Props {
   disablePost?: boolean;
@@ -41,7 +41,6 @@ const BillingDetails = ({
   isCorporateNames,
   setTableItemData,
   visitId,
-
 }: any) => {
   const BillStatus = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
@@ -58,8 +57,6 @@ const BillingDetails = ({
     (state: any) => state.loggedInUserInfo
   );
   console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId, "LOG USER");
-
-
 
   let ts = ApiData?.paymentsv2Date;
 
@@ -81,25 +78,29 @@ const BillingDetails = ({
   const rateCardCorporateEmployeeSchema = {
     corporateId: employeeCorporateId,
     corporateName: employeeCorporateName,
-    uploadedFiles: setEmployeeDocuments
-  }
+    uploadedFiles: setEmployeeDocuments,
+  };
   const isCorporateHandler = (event: any) => {
-    let isCorporateText = event.target.options[event.target.options.selectedIndex].text;
+    let isCorporateText =
+      event.target.options[event.target.options.selectedIndex].text;
     let isCorporateId = event.target.value;
     setEmployeeCorporateName(isCorporateText);
     setEmployeeCorporateId(isCorporateId);
-
-  }
+  };
   //*************RateCard Corporate Employee Schema and value and text Method Ends ************ */
 
   //*************Is Coporate Names Handler Function Starts ************ */
   const isCoporateNamesHandler = (event: any) => {
-    let isCorporateNamesText = event.target.options[event.target.options.selectedIndex].text;
+    let isCorporateNamesText =
+      event.target.options[event.target.options.selectedIndex].text;
     let isCorporateNamesId = event.target.value;
-    console.log(isCorporateNamesText, isCorporateNamesId, "IsCorporate handler")
-  }
+    console.log(
+      isCorporateNamesText,
+      isCorporateNamesId,
+      "IsCorporate handler"
+    );
+  };
   //*************Is Coporate Names Handler Function Ends ************ */
-
 
   //*************File Reader Function *************/
   const fileHandler = async (event: any) => {
@@ -109,11 +110,10 @@ const BillingDetails = ({
     reader.onload = (e) => {
       const imageData = { file: e.target?.result };
       setEmployeeDocuments(imageData);
-      console.log(e.target?.result, "result Data ")
-    }
-  }
+      console.log(e.target?.result, "result Data ");
+    };
+  };
   //*************File Reader Function Ends *************/
-
 
   //*************Image Upload To blog Handler starts **************************//
   const imageUploadBloghandler = async () => {
@@ -121,32 +121,33 @@ const BillingDetails = ({
       file: employeeDocuments,
       photoid: 2,
       thumbnailWidth: "50px",
-      thumbnailHeight: "50px"
-    }
-    const employeeDocumentSend: any = await BLOG.uploadBlob(imageResulationSchema).then((res) => {
-      if (res.status === 200 && res.statusText === 'OK') {
-        console.log("image Upload success !")
+      thumbnailHeight: "50px",
+    };
+    const employeeDocumentSend: any = await BLOG.uploadBlob(
+      imageResulationSchema
+    ).then((res) => {
+      if (res.status === 200 && res.statusText === "OK") {
+        console.log("image Upload success !");
       } else {
-        console.log("Fail to upload document")
+        console.log("Fail to upload document");
       }
-    })
-  }
+    });
+  };
 
   //*************Image Upload To blog Handler Ends **************************//
-
 
   //************* Updating User starts ************ */
 
   const updateUserHandler = async () => {
-    const postUser = await iam.updateUser(rateCardCorporateEmployeeSchema).then((res) => {
-      if (res.status === 200 && res.statusText === 'OK') {
-
-      }
-    })
-    console.log(postUser, "PostUser")
-  }
+    const postUser = await iam
+      .updateUser(rateCardCorporateEmployeeSchema)
+      .then((res) => {
+        if (res.status === 200 && res.statusText === "OK") {
+        }
+      });
+    console.log(postUser, "PostUser");
+  };
   //************* Updating User Ends ************ */
-
 
   let currentDate1 = ("0" + current.getDate()).slice(-2);
   let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
@@ -179,8 +180,7 @@ const BillingDetails = ({
     setRefferdDocorId(DoctorId);
   };
 
-  console.log(rateCard, "rateCard in billDetails")
-
+  console.log(rateCard, "rateCard in billDetails");
 
   async function callItemMasterAPI() {
     const GettingAxios = await itemMaster.getItemsData();
@@ -204,14 +204,13 @@ const BillingDetails = ({
   //   );
   // };
 
-
   const rateCardHandler = (e: any) => {
     let cardTypeText = e.target.options[e.target.options.selectedIndex].text;
     let cardTypeValue = e.target.value;
     setRateCardId(cardTypeValue);
     setRateCardName(cardTypeText);
     setTableItemData([]);
-    console.log(cardTypeText, cardTypeValue, "Card Options Values and text")
+    console.log(cardTypeText, cardTypeValue, "Card Options Values and text");
   };
   useEffect(() => {
     callItemMasterAPI();
@@ -601,11 +600,15 @@ const BillingDetails = ({
                     className=" m-2 block w-100 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                   >
                     <option value="">Select one</option>
-                    {isCorporateNames ? isCorporateNames.map((corporateName: any, idx: any) => {
-                      return (
-                        <option value={idx} key={idx}>{corporateName}</option>
-                      )
-                    }) : ""}
+                    {isCorporateNames
+                      ? isCorporateNames.map((corporateName: any, idx: any) => {
+                          return (
+                            <option value={idx} key={idx}>
+                              {corporateName}
+                            </option>
+                          );
+                        })
+                      : ""}
                   </select>
                 </div>
               ) : (
@@ -627,14 +630,19 @@ const BillingDetails = ({
                       <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
                     </svg>
                     <span className="mt-2 text-sm">Select a file</span>
-                    <input type="file" className="hidden" onChange={((e) => fileHandler(e))} />
+                    <input
+                      type="file"
+                      className="hidden"
+                      onChange={(e) => fileHandler(e)}
+                    />
                   </label>
                 </div>
               </div>
               {/* <input type="file" name="select" id="select" className=" w-100 pl-1 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md" /> */}
             </div>
-          ) : ""}
-
+          ) : (
+            ""
+          )}
         </div>
 
         <div className="grid grid-cols-2 shadow-md p-5">
@@ -659,12 +667,12 @@ const BillingDetails = ({
                 </option>
                 {rateCard
                   ? rateCard.map((context: any, idx: any) => {
-                    return (
-                      <option value={context?.rateCardId} key={idx}>
-                        {context?.rateCardName}
-                      </option>
-                    );
-                  })
+                      return (
+                        <option value={context?.rateCardId} key={idx}>
+                          {context?.rateCardName}
+                        </option>
+                      );
+                    })
                   : ""}
               </select>
             </div>
@@ -690,12 +698,12 @@ const BillingDetails = ({
                 </option>
                 {rateCard
                   ? rateCard.map((context: any, idx: any) => {
-                    return (
-                      <option value={context?.rateCardId} key={idx}>
-                        {context?.rateCardName}
-                      </option>
-                    );
-                  })
+                      return (
+                        <option value={context?.rateCardId} key={idx}>
+                          {context?.rateCardName}
+                        </option>
+                      );
+                    })
                   : ""}
               </select>
             </div>

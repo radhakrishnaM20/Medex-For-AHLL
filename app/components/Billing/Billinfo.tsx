@@ -105,11 +105,10 @@ const Billinfo = ({ ApiData, patientDetails, visitId, userInfo }: any) => {
                     <p className={style.container_b}> Gender </p>:
                     <b> {userInfo?.appUserInfo?.gender} </b>
                   </li>
-                  
-                    <li className={style.container_li}>
-                      <p className={style.container_b}> UHID </p>:
-                      <b> {userInfo?.prismUHID} </b>
-                    </li>
+                  <li className={style.container_li}>
+                    <p className={style.container_b}> UHID </p>:
+                    <b> {userInfo?.prismUHID} </b>
+                  </li>
 
                   <br />
                 </ul>

@@ -9,9 +9,8 @@ import AppUserId from "../../services/getAppUserId.service";
 import { useAppSelector } from "../../redux/hooks";
 import iam from "../../services/iam.service";
 
-
 const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
-  const isCorporateNames = ["APLOLLO" , "IBM" , "TCS" , "HNG"];
+  const isCorporateNames = ["APLOLLO", "IBM", "TCS", "HNG"];
 
   const router = useRouter();
   const loggedInUser: any = useAppSelector(
@@ -41,9 +40,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [rateCardName, setRateCardName] = useState("");
   const [userInfo, setUserInfo] = useState();
   const [rateCard, setRateCard] = useState([]);
-  const [rateCardData, setRateCardData] = useState()
-  const [isCorporateName , setIsCorporateNames] = useState(isCorporateNames)
-  const [rateCardNameId, setRateCardNameId] = useState({ name: "", id: "" })
+  const [rateCardData, setRateCardData] = useState();
+  const [isCorporateName, setIsCorporateNames] = useState(isCorporateNames);
+  const [rateCardNameId, setRateCardNameId] = useState({ name: "", id: "" });
 
   const itemsDataList: any = [];
 
@@ -150,8 +149,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   useEffect(() => {
     getData();
-    cardDataHandler()
-
+    cardDataHandler();
   }, [loggedInUser]);
 
   useEffect(() => {
@@ -162,8 +160,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   useEffect(() => {
     getAppUserId();
-  }, [])
-  console.log(userInfo, "APIdata...")
+  }, []);
+  console.log(userInfo, "APIdata...");
   const apiSchema = {
     patientId: apiData?.patientId,
     itemList: tableItemData,
@@ -350,9 +348,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           setRateCardData={setRateCardData}
           rateCard={rateCard}
           setRateCardNameId={setRateCardNameId}
-          isCorporateNames ={isCorporateNames}
+          isCorporateNames={isCorporateNames}
           visitId={visitId}
-
         />
       </div>
       <div className="mb-4">
