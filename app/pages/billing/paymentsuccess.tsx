@@ -38,6 +38,70 @@ const PaymentSuccess = () => {
         AHLLBilling.updateTransactionInfoByOrderId(apiSchema).then((res) => {
             // console.log(res, "<=======Response from post");
             if (res?.data?.status == "Success") {
+                res?.data?.ahllOrder?.itemList?.map((item: any) => {
+                    let createOrder = {
+                      itemInfo: {
+                        itemId: item?.itemId,
+                        itemName: item?.itemDetails?.itemDetailsName,
+                        itemPrice: item?.price,
+                        itemQuantity: item?.quantity,
+                        serviceGroup: {
+                          serviceGroupId: item?.serviceGroup?.serviceGroupId,
+                          serviceGroupName: item?.serviceGroup?.serviceGroupName,
+                        },
+                        serviceSubGroup: {
+                          serviceSubGroupId: item?.serviceSubGroup?.serviceSubGroupId,
+                          serviceSubGroupName:
+                            item?.serviceSubGroup?.serviceSubGroupName,
+                        },
+                      },
+                      location: {
+                        locationId:
+                          loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+                        locationName:
+                          loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+                      },
+                      paymentInfo: {
+                        paymentId: "",
+                        paymentDate: 1649845468,
+                        paymentMode: "",
+                        totalPrice: item?.price,
+                        discountAmount: 0,
+                      },
+                      patientInfo: {
+                        patientId: res?.data?.ahllOrder?.patientId,
+                        title: "",
+                        firstName: res?.data?.ahllOrder?.patientDetails[0]?.patientName,
+                        lastname: "",
+                        phone: res?.data?.ahllOrder?.patientDetails[0]?.mobileNo,
+                        gender: "",
+                        email: res?.data?.ahllOrder?.patientDetails[0]?.emailId,
+                        dob: "",
+                        address: res?.data?.ahllOrder?.patientDetails[0]?.address,
+                      },
+                    };                   
+      console.log(`createOrder:${JSON.stringify(createOrder)}`);
+                    AHLLBilling.comOrderCreate(createOrder).then((res) => {
+                      if (res.status === 201) {
+                        console.log(
+                          res?.data?.data?.medexOrderId,
+                          "medexOrderId from create order"
+                        );
+                        let refSchema = {
+                          filter: {
+                            orderId: res?.data?.ahllOrder?.orderId,
+                            facilityId:res?.data?.ahllOrder?.facilityId,
+                            "itemList.itemId": item?.itemId,
+                          },
+      
+                          comreferrenceId: res?.data?.data?.medexOrderId,
+                        };
+                        AHLLBilling.createReferenceId(refSchema).then((res) => {;
+                        console.log(res?.data, "refSchema to referrence id");
+                        });
+                      }
+                    });
+                  });
                 alert("Updated successfully");
                 router.push("./openBill");
             } else {
