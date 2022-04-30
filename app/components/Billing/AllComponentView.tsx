@@ -7,8 +7,11 @@ import { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
 import AppUserId from "../../services/getAppUserId.service";
 import { useAppSelector } from "../../redux/hooks";
+import iam from "../../services/iam.service";
 
 const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
+  const isCorporateNames = ["APLOLLO", "IBM", "TCS", "HNG"];
+
   const router = useRouter();
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -36,8 +39,11 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [rateCardId, setRateCardId] = useState();
   const [rateCardName, setRateCardName] = useState("");
   const [userInfo, setUserInfo] = useState();
+  const [rateCard, setRateCard] = useState([]);
+  const [rateCardData, setRateCardData] = useState();
+  const [isCorporateName, setIsCorporateNames] = useState(isCorporateNames);
+  const [rateCardNameId, setRateCardNameId] = useState({ name: "", id: "" });
 
-  // console.log(getStatus, "status");
   const itemsDataList: any = [];
 
   console.log(
@@ -64,7 +70,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
-        console.log(`GettingAxios:${JSON.stringify(GettingAxios)}`);
+        // console.log(`GettingAxios:${JSON.stringify(GettingAxios)}`);
+        // getAppUserId(GettingAxios?.data?.ahllOrder?.patientId);
         setApiData(GettingAxios.data.ahllOrder);
         console.log(`apidata : ${GettingAxios.data.ahllOrder}`);
         console.log(
@@ -72,7 +79,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         );
         setVisitId(GettingAxios.data.ahllOrder.vistId);
         let apiDataItemList = GettingAxios.data.ahllOrder.itemList;
+        console.log(apiDataItemList, "APidataItemList");
         setTableItemData(apiDataItemList ? apiDataItemList : []);
+
         for (var i = 0; i < tableItemData.length; i++) {
           itemsDataList.push(tableItemData[i]);
         }
@@ -97,6 +106,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           queryId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
+        // getAppUserId(GettingAxios?.data?.ahllVisit?.patientId);
         setApiData(GettingAxios.data.ahllVisit);
         console.log(GettingAxios.data.ahllVisit, "vistId");
         setVisitId(queryId);
@@ -123,7 +133,12 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       console.log(error.message);
     }
   };
-
+  const cardDataHandler = async () => {
+    const facilityIdFromLoggedInUser = await iam.getFacilityByFacilityId(
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    );
+    setRateCard(facilityIdFromLoggedInUser?.data?.facility?.rateCards);
+  };
   const getAppUserId = async () => {
     const getUserData = await AppUserId.getAppUserInfo(apiData?.patientId);
     setUserInfo(getUserData?.data?.user);
@@ -132,17 +147,21 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   console.log(apiData, "apiData");
   console.log(userInfo?.appUserInfo?.firstName, "fist name from userinfo");
 
-  console.log(router.query.orderId, "orderId");
-  console.log(getStatus, "status");
   useEffect(() => {
     getData();
+    cardDataHandler();
   }, [loggedInUser]);
+
   useEffect(() => {
     setGetStatus(apiData?.status);
     setPlanType(apiData?.planType?.planName);
     getAppUserId();
   }, [apiData]);
 
+  useEffect(() => {
+    getAppUserId();
+  }, []);
+  console.log(userInfo, "APIdata...");
   const apiSchema = {
     patientId: apiData?.patientId,
     itemList: tableItemData,
@@ -311,6 +330,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           cancelReason={setCancelReason}
           setPaymentMode={setPaymentMode}
           setPlanId={setPlanId}
+          userInfo={userInfo}
           setPlanType={setPlanType}
           setRefferdId={setRefferdId}
           setRefferdName={setRefferdName}
@@ -323,6 +343,12 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           rateCardId={rateCardId}
           rateCardName={rateCardName}
           setRateCardId={setRateCardId}
+          setTableItemData={setTableItemData}
+          setRateCardName={setRateCardName}
+          setRateCardData={setRateCardData}
+          rateCard={rateCard}
+          setRateCardNameId={setRateCardNameId}
+          isCorporateNames={isCorporateNames}
           visitId={visitId}
         />
       </div>
