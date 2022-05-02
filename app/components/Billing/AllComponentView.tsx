@@ -373,6 +373,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           ApiData={apiData}
           itemPrice={itemPrice}
           tableItemData={tableItemData}
+          
         />
       </div>
       <div className="flex justify-end">
