@@ -2,6 +2,7 @@ import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
+import AppUserId from "../../services/getAppUserId.service";
 
 const PaymentSuccess = () => {
     const router = useRouter();
@@ -9,6 +10,7 @@ const PaymentSuccess = () => {
         (state: any) => state.loggedInUserInfo
     );
     const [paymentDetails, setpaymentDetails] = useState({});
+    const [userInfo, setUserInfo] = useState({});
     const patientDetails = localStorage.getItem('pdetails');
     console.log(`patientDetails :${patientDetails}`);
     const getPaymentDetailsByMedexOrder = async (medexOrderId: any) => {
@@ -17,7 +19,13 @@ const PaymentSuccess = () => {
         );
         console.log(`payment details :${JSON.stringify(GettingAxios?.data)}`);
         setpaymentDetails(GettingAxios?.data);
+        getAppUserId(GettingAxios?.data.userReferenceId);
     }
+    const getAppUserId = async (patientId:any) => {
+        const getUserData = await AppUserId.getAppUserInfo(patientId);
+        setUserInfo(getUserData?.data?.user);
+        console.log(getUserData?.data?.user, "getUserData from appUserId");
+      };
     useEffect(() => {
         if (router?.query?.medexOrderId) {
             getPaymentDetailsByMedexOrder(router?.query?.medexOrderId);
@@ -70,14 +78,14 @@ const PaymentSuccess = () => {
                       },
                       patientInfo: {
                         patientId: res?.data?.ahllOrder?.patientId,
-                        title: "",
-                        firstName: res?.data?.ahllOrder?.patientDetails[0]?.patientName,
-                        lastname: "",
-                        phone: res?.data?.ahllOrder?.patientDetails[0]?.mobileNo,
-                        gender: "",
-                        email: res?.data?.ahllOrder?.patientDetails[0]?.emailId,
-                        dob: "",
-                        address: res?.data?.ahllOrder?.patientDetails[0]?.address,
+                        title: userInfo?.appUserInfo?.title,
+                        firstName: userInfo?.appUserInfo?.firstName,
+                        lastname: userInfo?.appUserInfo?.lastName,
+                        phone: userInfo?.appUserInfo?.mobileNumber,
+                        gender: userInfo?.appUserInfo?.gender,
+                        email: userInfo?.appUserInfo?.email,
+                        dob: userInfo?.appUserInfo?.dobInEpoch,
+                        address: userInfo?.appUserInfo?.permanentAddress?.address +"," +userInfo?.appUserInfo?.permanentAddress?.address1 +"," +userInfo?.appUserInfo?.permanentAddress?.pincode +"," +userInfo?.appUserInfo?.permanentAddress?.state +"," +userInfo?.appUserInfo?.permanentAddress?.country,
                       },
                     };                   
       console.log(`createOrder:${JSON.stringify(createOrder)}`);
@@ -124,17 +132,17 @@ const PaymentSuccess = () => {
                                 <dt className="text-sm font-medium text-gray-500">Order Id</dt>
                                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{localStorage.getItem("orderId")}</dd>
                                 <dt className="text-sm font-medium text-gray-500">Patient Name</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{patientDetails?.patientName}</dd>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{userInfo?.appUserInfo?.name}</dd>
                             </div>
                             <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">Mobile No</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{patientDetails?.mobileNo}</dd>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{userInfo?.appUserInfo?.mobileNumber}</dd>
                                 <dt className="text-sm font-medium text-gray-500">Email</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{patientDetails?.emailId}</dd>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{userInfo?.appUserInfo?.email}</dd>
                             </div>
                             <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">Address</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{patientDetails?.address}</dd>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{userInfo?.appUserInfo?.permanentAddress?.address +"," +userInfo?.appUserInfo?.permanentAddress?.address1 +"," +userInfo?.appUserInfo?.permanentAddress?.pincode +"," +userInfo?.appUserInfo?.permanentAddress?.state +"," +userInfo?.appUserInfo?.permanentAddress?.country}</dd>
                             </div>
                         </dl>
                     </div>
