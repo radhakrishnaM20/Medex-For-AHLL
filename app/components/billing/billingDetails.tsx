@@ -324,7 +324,7 @@ const BillingDetails = ({
             htmlFor="name"
             className="absolute -top-2 left-2 -mt-px inline-block px-1 bg-white text-xs font-medium text-gray-900"
           >
-            bill detalis
+            Bill Detalis
           </label>
           <div className="flex  justify-around">
             <div className=" inline-block">
