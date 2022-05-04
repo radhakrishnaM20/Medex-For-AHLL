@@ -409,7 +409,7 @@ export default function OpRegistration({ color }: any) {
                           )}
                         </select>
 
-                        <div className="invalid-feedback text-red-500">
+                        <div className="invalid-feedback text-red-500 text-sm">
                           {errors.title?.message}
                         </div>
                       </div>
@@ -435,7 +435,7 @@ export default function OpRegistration({ color }: any) {
                             errors.firstname ? "is-invalid" : ""
                           }`}
                         />
-                        <div className="invalid-feedback text-red-500">
+                        <div className="invalid-feedback text-red-500 text-sm">
                           {errors.firstname?.message}
                         </div>
                       </div>
@@ -478,7 +478,7 @@ export default function OpRegistration({ color }: any) {
                             errors.lname ? "is-invalid" : ""
                           }`}
                         />
-                        <div className="invalid-feedback text-red-500">
+                        <div className="invalid-feedback text-red-500 text-sm">
                           {errors.lname?.message}
                         </div>
                       </div>
@@ -495,21 +495,13 @@ export default function OpRegistration({ color }: any) {
                           type="date"
                           id="dob"
                           autoComplete="Dob"
-                          {...register("dob", {
-                            required: "Select Date Of Birth",
-                          })}
                           onKeyPress={(e) => {
                             e.key === "Enter" && e.preventDefault();
                           }}
                           defaultValue={Dob}
                           onChange={(e) => calculateAge(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                            errors.dob ? "is-invalid" : ""
-                          }`}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         />
-                        <div className="invalid-feedback text-red-500">
-                          {errors.dob?.message}
-                        </div>
                       </div>
                       <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                         <label
@@ -579,7 +571,7 @@ export default function OpRegistration({ color }: any) {
                             )
                           )}
                         </select>
-                        <div className="invalid-feedback text-red-500">
+                        <div className="invalid-feedback text-red-500 text-sm">
                           {errors.gender?.message}
                         </div>
                       </div>
@@ -611,7 +603,7 @@ export default function OpRegistration({ color }: any) {
                           }`}
                           defaultValue={router.query.mobileno}
                         />
-                        <div className="invalid-feedback text-red-500">
+                        <div className="invalid-feedback text-red-500 text-sm">
                           {errors.mobilenumber?.message}
                         </div>
                       </div>
@@ -745,7 +737,7 @@ export default function OpRegistration({ color }: any) {
                             errors.location ? "is-invalid" : ""
                           }`}
                         ></textarea>
-                        <div className="invalid-feedback text-red-500">
+                        <div className="invalid-feedback text-red-500 text-sm">
                           {errors.location?.message}
                         </div>
                       </div>
@@ -1092,6 +1084,7 @@ export default function OpRegistration({ color }: any) {
                           id="emailaddress"
                           autoComplete="email-address"
                           {...register("emailaddress", {
+                            required: "Enter Email Id",
                             pattern: {
                               value: /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$/,
                               message: "Enter  Valid Email",
@@ -1105,7 +1098,7 @@ export default function OpRegistration({ color }: any) {
                             errors.emailaddress ? "is-invalid" : ""
                           }`}
                         />
-                        <div className="invalid-feedback text-red-500">
+                        <div className="invalid-feedback text-red-500 text-sm">
                           {errors.emailaddress?.message}
                         </div>
                       </div>

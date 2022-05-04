@@ -5,10 +5,13 @@ import iamService from "../../services/iam.service";
 import moment from "moment";
 import router from "next/router";
 import SendURLSMS from "../../services/sendsms.service";
+import { useForm } from "react-hook-form";
 const Preregistration: NextPage = () => {
   const [value2, setValue2] = useState("indv");
   const [ExcelData, SetExcelData] = useState<any>([]);
   const [mobileno, setmobileno] = useState<any>("");
+  const { register, handleSubmit, formState } = useForm();
+  const { errors } = formState;
 
   let validReg = "";
   let problemrecords = 0;
@@ -35,6 +38,7 @@ const Preregistration: NextPage = () => {
     };
     reader.readAsBinaryString(file);
   };
+
   const saveBulkData = async () => {
     let pdob;
     // alert("Insert Data :: "+validRegData);
@@ -189,8 +193,8 @@ const Preregistration: NextPage = () => {
         <div className="mx-auto py-2 sm:px-6 lg:px-8 h-full">
           <div className="mx-auto h-full">
             <div className="bg-white shadow sm:rounded-lg">
-              <div className="px-4 py-1 sm:p-6">
-                <form className="sm:flex sm:items-center">
+              <div className="px-4 py-1 sm:p-10">
+                <form onSubmit={handleSubmit(saveBulkData)}>
                   <div className="w-full sm:max-w-xs">
                     <label
                       htmlFor="bulk"
@@ -198,344 +202,353 @@ const Preregistration: NextPage = () => {
                     >
                       Patient Bulk Upload
                     </label>
-                    <input type="file" onChange={onChange} />
+
+                    <input
+                      type="file"
+                      id="filename"
+                      {...register("filename", {
+                        required: "Upload Required File",
+                      })}
+                      onChange={onChange}
+                      className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                        errors.filename ? "is-invalid" : ""
+                      }`}
+                    />
+                    <div className="invalid-feedback text-red-500 text-sm">
+                      {errors.filename?.message}
+                    </div>
                   </div>
-                </form>
-                <div className="overflow-hidden">
-                  <div className="py-5">
-                    <div className="-my-2 overflow-x-auto bg-white rounded-md">
-                      <div className="inline-block min-w-full py-2 align-middle md:px-1">
-                        <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
-                          <table className="min-w-full divide-y divide-gray-200">
-                            <thead>
-                              <tr>
-                                <th
-                                  scope="col"
-                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  S No
-                                </th>
-                                <th
-                                  scope="col"
-                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Is Valid
-                                </th>
-                                <th
-                                  scope="col"
-                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Is Duplicate
-                                </th>
-                                <th
-                                  scope="col"
-                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Upload Remarks
-                                </th>
 
-                                <th
-                                  scope="col"
-                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Title
-                                </th>
-                                <th
-                                  scope="col"
-                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  First name
-                                </th>
-                                <th
-                                  scope="col"
-                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Middle name
-                                </th>
-                                <th
-                                  scope="col"
-                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Last Name
-                                </th>
-                                <th
-                                  scope="col"
-                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Gender
-                                </th>
-                                <th
-                                  scope="col"
-                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  DOB
-                                </th>
-                                <th
-                                  scope="col"
-                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Age
-                                </th>
+                  <div className="overflow-hidden">
+                    <div className="py-5">
+                      <div className="-my-2 overflow-x-auto bg-white rounded-md">
+                        <div className="inline-block min-w-full py-2 align-middle md:px-1">
+                          <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                            <table className="min-w-full divide-y divide-gray-200">
+                              <thead>
+                                <tr>
+                                  <th
+                                    scope="col"
+                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  >
+                                    S No
+                                  </th>
+                                  <th
+                                    scope="col"
+                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  >
+                                    Is Valid
+                                  </th>
+                                  <th
+                                    scope="col"
+                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  >
+                                    Is Duplicate
+                                  </th>
+                                  <th
+                                    scope="col"
+                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  >
+                                    Upload Remarks
+                                  </th>
 
-                                <th
-                                  scope="col"
-                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Years
-                                </th>
+                                  <th
+                                    scope="col"
+                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  >
+                                    Title
+                                  </th>
+                                  <th
+                                    scope="col"
+                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  >
+                                    First name
+                                  </th>
+                                  <th
+                                    scope="col"
+                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  >
+                                    Middle name
+                                  </th>
+                                  <th
+                                    scope="col"
+                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  >
+                                    Last Name
+                                  </th>
+                                  <th
+                                    scope="col"
+                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  >
+                                    Gender
+                                  </th>
+                                  <th
+                                    scope="col"
+                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  >
+                                    DOB
+                                  </th>
+                                  <th
+                                    scope="col"
+                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  >
+                                    Age
+                                  </th>
 
-                                <th
-                                  scope="col"
-                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Email id
-                                </th>
+                                  <th
+                                    scope="col"
+                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  >
+                                    Years
+                                  </th>
 
-                                <th
-                                  scope="col"
-                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Mobile No
-                                </th>
+                                  <th
+                                    scope="col"
+                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  >
+                                    Email id
+                                  </th>
 
-                                <th
-                                  scope="col"
-                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Address
-                                </th>
+                                  <th
+                                    scope="col"
+                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  >
+                                    Mobile No
+                                  </th>
 
-                                <th
-                                  scope="col"
-                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Area
-                                </th>
+                                  <th
+                                    scope="col"
+                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  >
+                                    Address
+                                  </th>
 
-                                <th
-                                  scope="col"
-                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  City
-                                </th>
+                                  <th
+                                    scope="col"
+                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  >
+                                    Area
+                                  </th>
 
-                                <th
-                                  scope="col"
-                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  State
-                                </th>
+                                  <th
+                                    scope="col"
+                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  >
+                                    City
+                                  </th>
 
-                                <th
-                                  scope="col"
-                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Country
-                                </th>
+                                  <th
+                                    scope="col"
+                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  >
+                                    State
+                                  </th>
 
-                                <th
-                                  scope="col"
-                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Pincode
-                                </th>
-                              </tr>
-                            </thead>
+                                  <th
+                                    scope="col"
+                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  >
+                                    Country
+                                  </th>
 
-                            <tbody className="divide-y divide-gray-200 bg-white">
-                              {ExcelData?.map((exldata: any, idx: any) =>
-                                exldata.length > 0 && idx > 0
-                                  ? (totalrecords++,
-                                    (
-                                      <>
-                                        <tr
-                                          key={idx}
-                                          className={
-                                            idx % 2 === 0
-                                              ? undefined
-                                              : "bg-gray-50"
-                                          }
-                                        >
-                                          <td className="px-6 py-1 text-sm font-medium text-gray-900">
-                                            {idx}
-                                          </td>
-                                          <td className="px-6 py-1 text-sm font-medium text-gray-900">
-                                            {exldata[6] === undefined ||
-                                            exldata[6] === null ||
-                                            exldata[6] === 0 ||
-                                            exldata[9] === undefined ||
-                                            exldata[9] === null
-                                              ? (problemrecords++,
-                                                (validReg = "No"))
-                                              : (validrecords++,
-                                                (validReg = "Yes"))}
-                                          </td>
-                                          <td className="px-6 py-1 text-sm font-medium text-gray-900">
-                                            {exldata[6] === undefined ||
-                                            exldata[6] === null ||
-                                            exldata[6] === 0 ||
-                                            exldata[9] === undefined ||
-                                            exldata[9] === null //duplicaterecords++,
-                                              ? (validReg = "No")
-                                              : (validReg = "Yes")}
-                                          </td>
-                                          <td className="px-6 py-1 text-sm font-medium text-gray-900">
-                                            {exldata[6] === undefined ||
-                                            exldata[6] === null ||
-                                            exldata[6] === 0 ||
-                                            exldata[9] === undefined ||
-                                            exldata[9] === null
-                                              ? (uploadRemarks =
-                                                  "Data Problem Age Or Mobile No")
-                                              : (uploadRemarks = "N/A")}
-                                          </td>
-                                          <td className="px-6 py-1 text-sm font-medium text-gray-900">
-                                            {exldata[0]}
-                                          </td>
-                                          <td className="px-6 py-1 text-sm font-medium text-gray-900">
-                                            {exldata[1]}
-                                          </td>
-                                          <td className="px-6 py-1 text-sm font-medium text-gray-900">
-                                            {exldata[2]}
-                                          </td>
-                                          <td className="px-6 py-1 text-sm font-medium text-gray-900">
-                                            {exldata[3]}
-                                          </td>
-                                          <td className="px-6 py-1 text-sm font-medium text-gray-900">
-                                            {exldata[4]}
-                                          </td>
-                                          <td className="px-6 py-1 text-sm font-medium text-gray-900">
-                                            {exldata[5]}
-                                          </td>
-                                          <td className="px-6 py-1 text-sm font-medium text-gray-900">
-                                            {exldata[6]}
-                                          </td>
-                                          <td className="px-6 py-1 text-sm font-medium text-gray-900">
-                                            {exldata[7]}
-                                          </td>
-                                          <td className="px-6 py-1 text-sm font-medium text-gray-900">
-                                            {exldata[8]}
-                                          </td>
-                                          <td className="px-6 py-1 text-sm font-medium text-gray-900">
-                                            {exldata[9]}
-                                          </td>
-                                          <td className="px-6 py-1 text-sm font-medium text-gray-900">
-                                            {exldata[10]}
-                                          </td>
-                                          <td className="px-6 py-1 text-sm font-medium text-gray-900">
-                                            {exldata[11]}
-                                          </td>
-                                          <td className="px-6 py-1 text-sm font-medium text-gray-900">
-                                            {exldata[12]}
-                                          </td>
-                                          <td className="px-6 py-1 text-sm font-medium text-gray-900">
-                                            {exldata[13]}
-                                          </td>
-                                          <td className="px-6 py-1 text-sm font-medium text-gray-900">
-                                            {exldata[14]}
-                                          </td>
-                                          <td className="px-6 py-1 text-sm font-medium text-gray-900">
-                                            {exldata[15]}
-                                          </td>
-                                          <td className="px-6 py-1 text-sm font-medium text-gray-900">
-                                            {exldata[16]}
-                                          </td>
-                                        </tr>
-                                        {validReg === "Yes"
-                                          ? ((insertData =
-                                              exldata[0] +
-                                              "|" +
-                                              exldata[1] +
-                                              "|" +
-                                              exldata[2] +
-                                              "|" +
-                                              exldata[3] +
-                                              "|" +
-                                              exldata[4] +
-                                              "|" +
-                                              exldata[5] +
-                                              "|" +
-                                              exldata[6] +
-                                              "|" +
-                                              exldata[7] +
-                                              "|" +
-                                              exldata[8] +
-                                              "|" +
-                                              exldata[9] +
-                                              "|" +
-                                              exldata[10] +
-                                              "|" +
-                                              exldata[11] +
-                                              "|" +
-                                              exldata[12] +
-                                              "|" +
-                                              exldata[13] +
-                                              "|" +
-                                              exldata[14] +
-                                              "|" +
-                                              exldata[15]),
-                                            validRegData.push(insertData))
-                                          : ""}
-                                      </>
-                                    ))
-                                  : ""
-                              )}
-                            </tbody>
-                            <tfoot>
-                              <tr>
-                                <td
-                                  colSpan={20}
-                                  className="px-6 py-1 text-sm font-medium text-gray-900"
-                                >
-                                  No. of Problematic Records:{problemrecords}
-                                </td>
-                              </tr>
-                              <tr>
-                                <td
-                                  colSpan={20}
-                                  className="px-6 py-1 text-sm font-medium text-gray-900"
-                                >
-                                  No. of Duplicate Records:{duplicaterecords}
-                                </td>
-                              </tr>
-                              <tr>
-                                <td
-                                  colSpan={20}
-                                  className="px-6 py-1 text-sm font-medium text-gray-900"
-                                >
-                                  No. of Valid Records:{validrecords}
-                                </td>
-                              </tr>
-                              <tr>
-                                <td
-                                  colSpan={20}
-                                  className="px-6 py-1 text-sm font-medium text-gray-900"
-                                >
-                                  Total Records:{totalrecords}
-                                </td>
-                              </tr>
-                            </tfoot>
-                          </table>
+                                  <th
+                                    scope="col"
+                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                  >
+                                    Pincode
+                                  </th>
+                                </tr>
+                              </thead>
+
+                              <tbody className="divide-y divide-gray-200 bg-white">
+                                {ExcelData?.map((exldata: any, idx: any) =>
+                                  exldata.length > 0 && idx > 0
+                                    ? (totalrecords++,
+                                      (
+                                        <>
+                                          <tr
+                                            key={idx}
+                                            className={
+                                              idx % 2 === 0
+                                                ? undefined
+                                                : "bg-gray-50"
+                                            }
+                                          >
+                                            <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                              {idx}
+                                            </td>
+                                            <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                              {exldata[6] === undefined ||
+                                              exldata[6] === null ||
+                                              exldata[6] === 0 ||
+                                              exldata[9] === undefined ||
+                                              exldata[9] === null
+                                                ? (problemrecords++,
+                                                  (validReg = "No"))
+                                                : (validrecords++,
+                                                  (validReg = "Yes"))}
+                                            </td>
+                                            <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                              {exldata[6] === undefined ||
+                                              exldata[6] === null ||
+                                              exldata[6] === 0 ||
+                                              exldata[9] === undefined ||
+                                              exldata[9] === null //duplicaterecords++,
+                                                ? (validReg = "No")
+                                                : (validReg = "Yes")}
+                                            </td>
+                                            <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                              {exldata[6] === undefined ||
+                                              exldata[6] === null ||
+                                              exldata[6] === 0 ||
+                                              exldata[9] === undefined ||
+                                              exldata[9] === null
+                                                ? (uploadRemarks =
+                                                    "Data Problem Age Or Mobile No")
+                                                : (uploadRemarks = "N/A")}
+                                            </td>
+                                            <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                              {exldata[0]}
+                                            </td>
+                                            <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                              {exldata[1]}
+                                            </td>
+                                            <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                              {exldata[2]}
+                                            </td>
+                                            <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                              {exldata[3]}
+                                            </td>
+                                            <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                              {exldata[4]}
+                                            </td>
+                                            <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                              {exldata[5]}
+                                            </td>
+                                            <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                              {exldata[6]}
+                                            </td>
+                                            <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                              {exldata[7]}
+                                            </td>
+                                            <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                              {exldata[8]}
+                                            </td>
+                                            <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                              {exldata[9]}
+                                            </td>
+                                            <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                              {exldata[10]}
+                                            </td>
+                                            <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                              {exldata[11]}
+                                            </td>
+                                            <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                              {exldata[12]}
+                                            </td>
+                                            <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                              {exldata[13]}
+                                            </td>
+                                            <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                              {exldata[14]}
+                                            </td>
+                                            <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                              {exldata[15]}
+                                            </td>
+                                            <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                              {exldata[16]}
+                                            </td>
+                                          </tr>
+                                          {validReg === "Yes"
+                                            ? ((insertData =
+                                                exldata[0] +
+                                                "|" +
+                                                exldata[1] +
+                                                "|" +
+                                                exldata[2] +
+                                                "|" +
+                                                exldata[3] +
+                                                "|" +
+                                                exldata[4] +
+                                                "|" +
+                                                exldata[5] +
+                                                "|" +
+                                                exldata[6] +
+                                                "|" +
+                                                exldata[7] +
+                                                "|" +
+                                                exldata[8] +
+                                                "|" +
+                                                exldata[9] +
+                                                "|" +
+                                                exldata[10] +
+                                                "|" +
+                                                exldata[11] +
+                                                "|" +
+                                                exldata[12] +
+                                                "|" +
+                                                exldata[13] +
+                                                "|" +
+                                                exldata[14] +
+                                                "|" +
+                                                exldata[15]),
+                                              validRegData.push(insertData))
+                                            : ""}
+                                        </>
+                                      ))
+                                    : ""
+                                )}
+                              </tbody>
+                              <tfoot>
+                                <tr>
+                                  <td
+                                    colSpan={20}
+                                    className="px-6 py-1 text-sm font-medium text-gray-900"
+                                  >
+                                    No. of Problematic Records:{problemrecords}
+                                  </td>
+                                </tr>
+                                <tr>
+                                  <td
+                                    colSpan={20}
+                                    className="px-6 py-1 text-sm font-medium text-gray-900"
+                                  >
+                                    No. of Duplicate Records:{duplicaterecords}
+                                  </td>
+                                </tr>
+                                <tr>
+                                  <td
+                                    colSpan={20}
+                                    className="px-6 py-1 text-sm font-medium text-gray-900"
+                                  >
+                                    No. of Valid Records:{validrecords}
+                                  </td>
+                                </tr>
+                                <tr>
+                                  <td
+                                    colSpan={20}
+                                    className="px-6 py-1 text-sm font-medium text-gray-900"
+                                  >
+                                    Total Records:{totalrecords}
+                                  </td>
+                                </tr>
+                              </tfoot>
+                            </table>
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
-                <div className="text-right py-4">
-                  <button
-                    type="button"
-                    className="mr-2 inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500 sm:mt-0 sm:col-start-1 sm:text-sm"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="bg-indigo-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                    onClick={saveBulkData}
-                  >
-                    Submit
-                  </button>
-                </div>
+                  <div className="text-right py-4">
+                    <button
+                      type="submit"
+                      className="bg-indigo-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                      //onClick={saveBulkData}
+                    >
+                      Submit
+                    </button>
+                  </div>
+                </form>
               </div>
             </div>
           </div>
@@ -550,20 +563,36 @@ const Preregistration: NextPage = () => {
                   Note : Enter Valid Mobileno To Receive Registration Link In
                   SMS
                 </p>
-                <form className="sm:flex sm:items-center">
+                <form
+                  onSubmit={handleSubmit(sendSms)}
+                  className="sm:flex sm:items-center"
+                >
                   <div className="w-full sm:max-w-xs">
                     <input
                       type="text"
-                      name="individual"
                       id="individual"
+                      {...register("individual", {
+                        required: "Enter Mobile Number",
+                      })}
+                      onKeyPress={(event) => {
+                        if (!/[0-9]/.test(event.key)) {
+                          event.preventDefault();
+                        }
+                      }}
+                      maxLength={10}
                       onChange={(e) => setmobileno(e.target.value)}
-                      className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                      className={`shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md${
+                        errors.individual ? "is-invalid" : ""
+                      }`}
                       placeholder="Mobile No"
                     />
+                    <div className="invalid-feedback text-red-500">
+                      {errors.individual?.message}
+                    </div>
                   </div>
                   <button
-                    type="button"
-                    onClick={sendSms}
+                    type="submit"
+                    //onClick={sendSms}
                     className="mt-3 w-full inline-flex items-center justify-center px-4 py-2 border border-transparent shadow-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
                   >
                     Send SMS

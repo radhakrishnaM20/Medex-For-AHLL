@@ -717,7 +717,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                               )
                             )}
                           </select>
-                          <div className="invalid-feedback text-red-500">
+                          <div className="invalid-feedback text-red-500 text-sm">
                             {errors.title?.message}
                           </div>
                         </div>
@@ -744,7 +744,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                               errors.firstname ? "is-invalid" : ""
                             }`}
                           />
-                          <div className="invalid-feedback text-red-500">
+                          <div className="invalid-feedback text-red-500 text-sm">
                             {errors.firstname?.message}
                           </div>
                         </div>
@@ -789,7 +789,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                               errors.lname ? "is-invalid" : ""
                             }`}
                           />
-                          <div className="invalid-feedback text-red-500">
+                          <div className="invalid-feedback text-red-500 text-sm">
                             {errors.lname?.message}
                           </div>
                         </div>
@@ -819,7 +819,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                               errors.dob ? "is-invalid" : ""
                             }`}
                           />
-                          <div className="invalid-feedback text-red-500">
+                          <div className="invalid-feedback text-red-500 text-sm">
                             {errors.dob?.message}
                           </div>
                         </div>
@@ -896,7 +896,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                               )
                             )}
                           </select>
-                          <div className="invalid-feedback text-red-500">
+                          <div className="invalid-feedback text-red-500 text-sm">
                             {errors.gender?.message}
                           </div>
                         </div>
@@ -929,7 +929,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                               errors.mobilenumber ? "is-invalid" : ""
                             }`}
                           />
-                          <div className="invalid-feedback text-red-500">
+                          <div className="invalid-feedback text-red-500 text-sm">
                             {errors.mobilenumber?.message}
                           </div>
                         </div>
@@ -1069,7 +1069,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                               errors.location ? "is-invalid" : ""
                             }`}
                           ></textarea>
-                          <div className="invalid-feedback text-red-500">
+                          <div className="invalid-feedback text-red-500 text-sm">
                             {errors.location?.message}
                           </div>
                         </div>
@@ -1416,6 +1416,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             autoComplete="email-address"
                             defaultValue={Emailid}
                             {...register("emailaddress", {
+                              required: "Enter Email Id",
                               pattern: {
                                 value:
                                   /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$/,
@@ -1430,7 +1431,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                               errors.emailaddress ? "is-invalid" : ""
                             }`}
                           />
-                          <div className="invalid-feedback text-red-500">
+                          <div className="invalid-feedback text-red-500 text-sm">
                             {errors.emailaddress?.message}
                           </div>
                         </div>
