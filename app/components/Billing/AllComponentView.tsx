@@ -222,7 +222,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   const updateOrderDetails = async () => {
     
-    if (getStatus == "open") {
+    if (getStatus === "open") {
      
       UpdateOrdersData();
       alert("Updated successfully");
@@ -271,7 +271,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     });
   }
   const createPaymentOrder = async () => {
-
     AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
       console.log(`paymentorder:${res.data}`);
       if (res?.data?.medexOrderId) {
