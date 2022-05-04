@@ -11,18 +11,14 @@ const Filter = ({
   setItemPrice,
   setQty,
   qty,
-  serviceTypeData,
+  serviceTypeData
 }: any) => {
 
   const [filterData, setFilterData] = useState([]);
   const [dropDownData, setDropDownData] = useState();
   const [serviceGroup, setServiceGroup] = useState("");
   const [serviceGroups1, setServiceGroups1] = useState([]);
-  //const [serviceGroups2, setServiceGroups2] = useState([]);
   const [serviceSubGroups1, setServiceSubGroups1] = useState([]);
- // const [serviceSubGroups2, setServiceSubGroups2] = useState([]);
-
-
   const [serviceSubGroup, setServiceSubGroup] = useState(null);
 
   // const [subGroup, setSubGroup] = useState("");
@@ -31,22 +27,18 @@ const Filter = ({
   console.log(rateCardId, `ratecardid .........`);
   console.log(tableItemData, `tableItemData .........`);
 
-  const serviceGroupHandler = async (e: any) => {
-    //serviceFilter();
+ // serviceGroup
 
+  const serviceGroupHandler = async (e: any) => {
     let cardTypeText: any = e.target.options[e.target.options.selectedIndex].text;
     setServiceGroup(cardTypeText);
   };
-
-
-
   useEffect(() => {
-   // serviceFilter(serviceGroup, "", "");
     servSubGroup(rateCardId, serviceGroup)
   }, [serviceGroup])
 
 
-
+  //service sub group
   const serviceSubGroupHandler = async (e: any) => {
     let cardTypeText = e.target.options[e.target.options.selectedIndex].text;
      setServiceSubGroup(cardTypeText);
@@ -55,6 +47,7 @@ const Filter = ({
     console.log(cardTypeText, "Card Options Values and text");
   };
 
+  //filter based on servicegroup and sub group selection
   const serviceFilter = async (serviceGroup: any, serviceInput: any, serviceSubGroup: any) => {
 
     console.log("serviceGroup", serviceGroup, serviceInput, serviceSubGroup);
@@ -80,21 +73,7 @@ const Filter = ({
 
 
 
-  const serviceSubFilter = async (e: any) => {
-    e.preventDefault();
-    let contentData: any = {
-      rateCardId: rateCardId,
-      "item.serviceGroup.serviceGroupName": serviceGroup,
-      "item.serviceSubGroup.serviceSubGroupName": e.target.value,
-    };
-    const searchResult: any = await conetnt.getRateCardByFilter(
-      contentData
-    );
-    // console.log(searchResult?.data?.rateCard, `searchresults 11111`);
-    setFilterData(searchResult?.data?.rateCard);
-
-
-  };
+ //api call for serviceGroup dropdown
   const servGroup = async (rateCardId: any) => {
     let contentData: any = {
       rateCardId: rateCardId
@@ -103,21 +82,16 @@ const Filter = ({
       contentData
     );
     console.log(searchResult?.data?.rateCard[0]?.serviceGroupName, `searchresults 11111`);
-    // setServiceGroups1(searchResult?.data?.rateCard)
     searchResult?.data?.rateCard.map((res: any) => {
       setServiceGroups1(res?.serviceGroupName)
-      // if(res?.serviceGroupName.length>1){
-      //   setServiceGroups1(res?.serviceGroupName)
-      // }
-      // else{
-      //   setServiceGroups2(res?.serviceGroupName)
-      // }
+      
 
 
     })
   }
   console.log(`serviceGroups1`, serviceGroups1)
 
+ //api call for service sub Group  dropdown
 
   const servSubGroup = async (rateCardId: any, serviceGroup: any) => {
     let contentData: any = {
@@ -142,6 +116,10 @@ const Filter = ({
     setDropDownData(val);
   };
   console.log("dropDownData", dropDownData);
+
+
+  // filter based on input search
+
   const searchItems = async (e: any) => {
     e.preventDefault();
     if (e.target.value.length > 0) {
@@ -225,6 +203,8 @@ const Filter = ({
     return tableItemData;
   };
   console.log(tableItemData, "table item data");
+
+  
 
   const servFilter = async (e: any) => {
     setServiceInput(e.target.value);
