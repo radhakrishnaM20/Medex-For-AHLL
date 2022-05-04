@@ -4,6 +4,7 @@ import { HTTP_METHODS } from "../constants";
 
 class AHLLBilling {
   ahllbillingConfig = configService.ahllbilling();
+  razorpayGatewayConfig = configService.razorPayGateway();
   constructor() { }
 
   getExchangeToken(auth0IdToken: string) {
@@ -19,14 +20,27 @@ class AHLLBilling {
     });
   }
 
-  getOrdersData(faciliTyID:any) {
+  getOrdersData(faciliTyID: any) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrder}?facilityId=${faciliTyID}`
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrder}?facilityId=${faciliTyID}`,
     });
   }
 
-
+  comOrderCreate(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.comOrderCreate}`,
+      data,
+    });
+  }
+  createReferenceId(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.createReferenceId}`,
+      data,
+    });
+  }
   createOrdersData(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
@@ -58,6 +72,36 @@ class AHLLBilling {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getPDetailsByVisitId}?visitId=${visitId}&facilityId=${facilityID}`,
+    });
+  }
+  getSpecificOrderByMedexOrderId(medexorderId: string) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getSpecificOrderByMedexOrderId}?medexOrderId=${medexorderId}`,      
+    });
+  }
+  createPaymentsOrder(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.createPaymentsOrder}`,
+      data,
+    });
+  }
+  connectRazorpaygateway(medexOrderId: string,mobileNo:string,emailId:string,medexUID:string) {
+    return `${this.razorpayGatewayConfig.url}/?medexOrderId=${medexOrderId}&authToken=${localStorage.getItem("exchangeToken")}&theme=dark-theme&phone=${mobileNo}&email=${emailId}&paymentvialink=true&userReferenceId=medexUID|${medexUID}`   
+  }
+  updateMedexOrderByOrderId(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateMedexOrderByOrderId}`,
+      data,
+    });
+  }
+  updateTransactionInfoByOrderId(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateTransactionInfoByOrderId}`,
+      data,
     });
   }
 }

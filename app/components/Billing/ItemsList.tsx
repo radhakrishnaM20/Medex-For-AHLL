@@ -4,12 +4,12 @@ import Filter from "./Filter";
 
 const ItemsList = ({
   rateCardId,
-  setRateCardId,
   rateCardName,
   disablePost,
   tableItemData,
   setTableItemData,
   setItemPrice,
+  setRateCardName
 }: any) => {
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
@@ -23,8 +23,8 @@ const ItemsList = ({
     setShowModal(true);
   };
 
-console.log(tableItemData, `tableItemData ....`)
-console.log(rateCardName,"rate Card id in Item list Component")
+  console.log(tableItemData, `tableItemData ....`);
+  console.log(rateCardName, "rate Card id in Item list Component");
   const deleteItems = async (index: any) => {
     if (tableItemData.length > 1) {
       const delconfirm = confirm("Are you sure want to delete...!");
@@ -46,7 +46,6 @@ console.log(rateCardName,"rate Card id in Item list Component")
       alert("you can not delete all items...!");
     }
   };
-  
 
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
     console.log(
@@ -109,13 +108,13 @@ console.log(rateCardName,"rate Card id in Item list Component")
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      Service Group Name
+                      Service Group
                     </th>
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      Service Sub Group Name
+                      Service Sub Group
                     </th>
                     <th
                       scope="col"
@@ -257,17 +256,17 @@ console.log(rateCardName,"rate Card id in Item list Component")
               show={showModal}
             >
               {rateCardId ? (
-                 <Filter
-                 rateCardId ={rateCardId}
-                 setRateCardId={setRateCardId}
-                   setItemPrice={setItemPrice}
-                   tableItemData={tableItemData}
-                   setTableItemData={setTableItemData}
-                   setQty={setQty}
-                   qty={qty}
-                 />
+                <Filter
+                  rateCardId={rateCardId}
+                  // setRateCardId={setRateCardId}
+                  setItemPrice={setItemPrice}
+                  tableItemData={tableItemData}
+                  setTableItemData={setTableItemData}
+                  setQty={setQty}
+                  qty={qty}
+                />
               ) : "please select a rate card"}
-             
+
             </Modal>
           </div>
         </div>
