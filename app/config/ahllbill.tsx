@@ -29,6 +29,13 @@ class CONFIG {
           getOrderByorderId: "orders/ahll/getOrdersByOrderId",
           getOrderByStatus: "orders/ahll/getOrdersByStatus",
           getPDetailsByVisitId: "orders/ahll/getVisitsByVisitId",
+          comOrderCreate: "com/orders/create",
+          createReferenceId:
+            "orders/ahll/UpdateOrderIdWithCOMReferrenceIdByFilter",      
+          createPaymentsOrder:"orders/create",
+          updateMedexOrderByOrderId:"orders/ahll/updateMedexOrderByOrderId",
+          getSpecificOrderByMedexOrderId:"orders/medexorder",
+          updateTransactionInfoByOrderId:"orders/ahll/updateTransactionInfoByOrderId",
         },
       },
     };
@@ -49,8 +56,29 @@ class CONFIG {
     }
     return configObj;
   }
+
+  razorPayGateway() {
+    const configObj = {
+      url: "https://payments.play.medeintegra.app",      
+    };
+
+    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+      case "play":
+        configObj.url = "https://payments.play.medeintegra.app";
+        break;
+      case "test":
+        configObj.url = "https://payments.play.medeintegra.app";
+        break;
+      case "demo":
+        configObj.url = "https://payments.play.medeintegra.app";
+        break;
+      case "prod":
+        configObj.url = "https://payments.play.medeintegra.app";
+        break;
+    }
+    return configObj;
+  }
 }
 
 const configService = new CONFIG();
 export default configService;
-
