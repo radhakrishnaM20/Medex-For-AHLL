@@ -1,3 +1,5 @@
+// @ts-nocheck
+
 import Billinfo from "./Billinfo";
 import BillingDetails from "./billingDetails";
 import ItemsList from "./ItemsList";
@@ -48,7 +50,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   const queryId: any = router.query?.visitId;
   let vistId: any;
-
+  console.log(getStatus, "getStatus");
   const getData = async () => {
     try {
       let GettingAxios;
@@ -172,6 +174,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     patientDetails: [
       {
         patientName: patientDetails?.patientName,
+
         mobileNo: patientDetails?.mobileNo,
         emailId: patientDetails?.emailId,
         address: patientDetails?.address,
@@ -196,6 +199,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       alert("Please say the reason for cancel");
       return;
     }
+
     if (itemPrice === 0) {
       alert("bill amount cant be zero");
       return;

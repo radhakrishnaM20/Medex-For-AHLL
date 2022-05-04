@@ -25,9 +25,6 @@ function OpenBill() {
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       ).then((response) => {
         const responseData = JSON.parse(JSON.stringify(response.data));
-        // console.log(responseData, "Response Data in OpenBill");
-        // console.log(responseData.ahllOrder, "Ahllorder data in OpenBill");
-        // const ahllOrdersData = responseData.data.ahllOrder;
         setGettingData(responseData.ahllOrder);
       });
 
@@ -65,10 +62,11 @@ function OpenBill() {
   let indexOfFirstPost = indexOfLastPost - postPerPage;
   let currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
-
+  console.log(loading, "loadingstatus");
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
+      {/* {loading ? <p className="mt-4  bold h-8">Loading...</p> : null} */}
 
       <div className="flex flex-col min-w-full mt-4">
         <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">

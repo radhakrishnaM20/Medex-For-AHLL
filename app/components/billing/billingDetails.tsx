@@ -208,7 +208,7 @@ const BillingDetails = ({
     let cardTypeValue = e.target.value;
     setRateCardId(cardTypeValue);
     setRateCardName(cardTypeText);
-    setTableItemData(null);
+    setTableItemData([]);
     console.log(cardTypeText, cardTypeValue, "Card Options Values and text");
   };
   useEffect(() => {

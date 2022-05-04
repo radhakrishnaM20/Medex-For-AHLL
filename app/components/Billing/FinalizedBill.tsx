@@ -70,6 +70,7 @@ function FinalizedBill() {
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
+      {/* {gettingData ? null : <p className="mt-4  bold h-8">Loading...</p>} */}
 
       <div className="flex flex-col min-w-full mt-4 overflow-x-hidden">
         <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
