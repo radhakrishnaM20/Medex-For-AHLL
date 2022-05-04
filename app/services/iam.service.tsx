@@ -21,6 +21,7 @@ class IAM {
   }
 
   addUser(data: any) {
+    //alert(`${this.iamConfig.url}/${this.iamConfig.path.users.addUser}`);
     return axios({
       method: HTTP_METHODS.POST,
       url: `${this.iamConfig.url}/${this.iamConfig.path.users.addUser}`,
