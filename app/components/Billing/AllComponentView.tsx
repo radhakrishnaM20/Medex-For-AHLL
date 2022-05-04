@@ -241,7 +241,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     if (getStatus == "closed") {
       createPaymentOrder();
       alert("Updated successfully");
-     // router.push("./openBill");
+      //router.push("./openBill");
     }
   }
   const UpdateOrdersData = async () => {
