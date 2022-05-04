@@ -302,47 +302,47 @@ export default function OpRegistration({ color }: any) {
     let appUserId = res.data.user.appUserId;
     //  console.log("appUserId : "+appUserId);
     //******** now performing the collection of OP Registration Fee *****//
-    let billingObject = {
-      itemList: [
-        {
-          itemId: "69911134-68a8-42ef-9d63-6d4ea1afd7c8",
-          serviceType: {
-            serviceTypeId: "b05b8d86-c7a8-4db0-abfc-d46bb8ce27F3",
-            serviceTypeName: "Others",
-          },
-          itemDetails: {
-            itemDetailsId: "83dc406e-fe05-44a5-bbef-6e8af1fa7c99",
-            itemDetailsName: "Registration",
-            itemDetailsSpecification: "Registration",
-          },
-          location: {
-            locationId: "93dc406e-fe05-44a5-bbef-6e8af1fa7c57",
-            locationName: "KpHb Colony",
-          },
-          price: 100,
-          quantity: 1,
-          isPaymentRequired: "true",
-          isRemoved: "false",
-          others: "",
-        },
-      ],
-      orderTotalPrice: "100",
-      orderDate: orderdate,
-      discountAmount: "0",
-      couponDetails: "0",
-      patientDetails: [
-        {
-          patientName: PTitle + "." + FName + " " + MName + " " + LName,
-          mobileNo: Mnumber,
-          emailId: Emailid,
-          address: Address + ", " + Area + ", " + Country,
-        },
-      ],
-      status: "Open",
-    };
+    // let billingObject = {
+    //   itemList: [
+    //     {
+    //       itemId: "69911134-68a8-42ef-9d63-6d4ea1afd7c8",
+    //       serviceType: {
+    //         serviceTypeId: "b05b8d86-c7a8-4db0-abfc-d46bb8ce27F3",
+    //         serviceTypeName: "Others",
+    //       },
+    //       itemDetails: {
+    //         itemDetailsId: "83dc406e-fe05-44a5-bbef-6e8af1fa7c99",
+    //         itemDetailsName: "Registration",
+    //         itemDetailsSpecification: "Registration",
+    //       },
+    //       location: {
+    //         locationId: "93dc406e-fe05-44a5-bbef-6e8af1fa7c57",
+    //         locationName: "KpHb Colony",
+    //       },
+    //       price: 100,
+    //       quantity: 1,
+    //       isPaymentRequired: "true",
+    //       isRemoved: "false",
+    //       others: "",
+    //     },
+    //   ],
+    //   orderTotalPrice: "100",
+    //   orderDate: orderdate,
+    //   discountAmount: "0",
+    //   couponDetails: "0",
+    //   patientDetails: [
+    //     {
+    //       patientName: PTitle + "." + FName + " " + MName + " " + LName,
+    //       mobileNo: Mnumber,
+    //       emailId: Emailid,
+    //       address: Address + ", " + Area + ", " + Country,
+    //     },
+    //   ],
+    //   status: "Open",
+    // };
 
     //******** calling registration fee collection API *******//
-    const billingres = await OPOrdersInfo.OPRegistrationFee(billingObject);
+    //const billingres = await OPOrdersInfo.OPRegistrationFee(billingObject);
     //alert("/registration/PatientNewvisit?appuserid=" + appUserId);
     router.push("/registration/PatientNewvisit?appuserid=" + appUserId);
   };
