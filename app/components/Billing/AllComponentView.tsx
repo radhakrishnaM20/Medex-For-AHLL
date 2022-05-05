@@ -45,6 +45,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [rateCardData, setRateCardData] = useState();
   const [isCorporateName, setIsCorporateNames] = useState(isCorporateNames);
   const [rateCardNameId, setRateCardNameId] = useState({ name: "", id: "" });
+  const [stateForRateCard, setStateForRateCard] = useState(false);
 
   const itemsDataList: any = [];
 
@@ -78,6 +79,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
         let apiDataPtientDetais = GettingAxios.data.ahllOrder.patientDetails;
         setItemList(apiDataItemList);
+        setStateForRateCard(true);
         apiDataPtientDetais.map((patientDetails: any, idx: any) => {
           console.log(patientDetails, "apiDataPtientDetais");
           setPatientDetails(patientDetails);
@@ -140,18 +142,21 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   useEffect(() => {
     getData();
     cardDataHandler();
-  }, [loggedInUser]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   useEffect(() => {
+    getAppUserId();
     setGetStatus(apiData?.status);
     setPlanType(apiData?.planType?.planName);
-    getAppUserId();
   }, [apiData?.patientId]);
-
   useEffect(() => {
-    getAppUserId();
-  }, []);
+    setRateCardId(tableItemData[0]?.rateCard?.rateCardId);
+    setRateCardName(tableItemData[0]?.rateCard?.rateCardName);
+  }, [stateForRateCard]);
+
   console.log(userInfo, "APIdata...");
+  console.log(stateForRateCard, "state of rate card");
+  console.log(rateCardName, rateCardId, "rate card name");
   const apiSchema = {
     patientId: apiData?.patientId,
     itemList: tableItemData,
@@ -343,6 +348,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           setRateCardNameId={setRateCardNameId}
           isCorporateNames={isCorporateNames}
           visitId={visitId}
+          tableItemData={tableItemData}
+          stateForRateCard={stateForRateCard}
+          setStateForRateCard={setStateForRateCard}
         />
       </div>
       <div className="mb-4">

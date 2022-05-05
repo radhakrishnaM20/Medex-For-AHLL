@@ -29,6 +29,7 @@ function OpenBill() {
       });
 
       setLoading(false);
+      console.log(loading, "loadingstatus");
     } catch (error: any) {
       console.log(error.message);
     }
@@ -57,12 +58,11 @@ function OpenBill() {
   };
   useEffect(() => {
     getData();
-  }, [setGettingData]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;
   let currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
-  console.log(loading, "loadingstatus");
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
