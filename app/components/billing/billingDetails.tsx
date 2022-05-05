@@ -8,7 +8,11 @@ import { useAppSelector } from "../../redux/hooks";
 import iam from "../../services/iam.service";
 
 import "react-datepicker/dist/react-datepicker.css";
+<<<<<<< Updated upstream
 import BLOG from "../../services/blob.service";
+=======
+import conetnt from "../../services/content.service";
+>>>>>>> Stashed changes
 
 interface Props {
   disablePost?: boolean;
@@ -33,6 +37,7 @@ const BillingDetails = ({
   setPlanName,
   setPlanNameId,
   setFinalizedDate,
+<<<<<<< Updated upstream
   userInfo,
   setRateCardName,
   rateCard,
@@ -40,6 +45,8 @@ const BillingDetails = ({
   setRateCardData,
   isCorporateNames,
   setTableItemData,
+=======
+>>>>>>> Stashed changes
   visitId,
 }: any) => {
   const BillStatus = ApiData?.status;
@@ -48,16 +55,28 @@ const BillingDetails = ({
   const [data, setData] = useState([]);
   const arrayOfData: any = [];
   const [flag, setFlag] = useState(false);
-  // const [rateCard, setRateCard] = useState([]);
-  const [employeeCorporateId, setEmployeeCorporateId] = useState();
-  const [employeeCorporateName, setEmployeeCorporateName] = useState();
-  const [employeeDocuments, setEmployeeDocuments] = useState({});
+  const [rateCard, setRateCard] = useState([]);
+  const [rateCardName, setRateCardName] = useState("");
 
+  const [loggedUserFacilityId, setLoggedUserFacilityId] = useState();
+  // console.log(BillStatus, "bill status from api");
+  // console.log(status, "bill status after change");
+  // console.log(cancelReason, "reason for cancel");
+  // console.log(reOpenReason, "reason for reOpen");
+  console.log(rateCardId, "RateCard In BillDetails");
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
   console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId, "LOG USER");
 
+<<<<<<< Updated upstream
+=======
+  // const testAxios = async()=>{
+  //   const dataGet = await iam.getFacilityByFacilityId(loggedInUser);
+  //   console.log("getting User In Billing details", dataGet);
+  // }
+
+>>>>>>> Stashed changes
   let ts = ApiData?.paymentsv2Date;
 
   let ts_ms = ts * 1000;
@@ -73,6 +92,7 @@ const BillingDetails = ({
   let dateg = year + "-" + month + "-" + date;
 
   const current = new Date();
+<<<<<<< Updated upstream
 
   //*************RateCard Corporate Employee Schema and value and text Method Starts ************ */
   const rateCardCorporateEmployeeSchema = {
@@ -147,6 +167,9 @@ const BillingDetails = ({
     console.log(postUser, "PostUser");
   };
   //************* Updating User Ends ************ */
+=======
+  // console.log(ApiData.status, "status in all components");
+>>>>>>> Stashed changes
 
   let currentDate1 = ("0" + current.getDate()).slice(-2);
   let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
@@ -179,8 +202,11 @@ const BillingDetails = ({
     setRefferdDocorId(DoctorId);
   };
 
+<<<<<<< Updated upstream
   console.log(rateCard, "rateCard in billDetails");
 
+=======
+>>>>>>> Stashed changes
   async function callItemMasterAPI() {
     const GettingAxios = await itemMaster.getItemsData();
     setData(GettingAxios.data.ahllItems);
@@ -191,38 +217,69 @@ const BillingDetails = ({
       arrayOfData.push(doctorName);
     });
   }
-  // const cardDataHandler = async () => {
-  //   const facilityIdFromLoggedInUser = await iam.getFacilityByFacilityId(
-  //     loggedInUser?.decodedTokenInfo?.facility?.facilityId
-  //   );
-  //   // const cardDetails = await conetnt.getRateCard();
-  //   setRateCard(facilityIdFromLoggedInUser?.data?.facility?.rateCards);
-  //   console.log(
-  //     facilityIdFromLoggedInUser?.data?.facility?.rateCards,
-  //     "getting rate Card in billing details "
-  //   );
-  // };
+  console.log(arrayOfData, "Array of data ");
+  const cardDataHandler = async () => {
+    const facilityIdFromLoggedInUser = await iam.getFacilityByFacilityId(
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    );
 
+<<<<<<< Updated upstream
+=======
+    // const cardDetails = await conetnt.getRateCard();
+    setRateCard(facilityIdFromLoggedInUser?.data?.facility?.rateCards);
+    // console.log(facilityIdFromLoggedInUser?.data?.facility?.rateCards, "getting rate Card in billing details ");
+  };
+
+>>>>>>> Stashed changes
   const rateCardHandler = (e: any) => {
     let cardTypeText = e.target.options[e.target.options.selectedIndex].text;
     let cardTypeValue = e.target.value;
     setRateCardId(cardTypeValue);
     setRateCardName(cardTypeText);
+<<<<<<< Updated upstream
     setTableItemData([]);
     console.log(cardTypeText, cardTypeValue, "Card Options Values and text");
+=======
+
+    // console.log(cardTypeText , cardTypeValue , "Card Options Values and text")
+>>>>>>> Stashed changes
   };
+  //  console.log(rateCardId ,rateCardName,`ratecard...`)
+
   useEffect(() => {
     callItemMasterAPI();
-    // cardDataHandler();
+    // testAxios();
+  }, []);
+  useEffect(() => {
+<<<<<<< Updated upstream
+    setGetStatus("open");
+  }, [visitId]);
+
+=======
+    cardDataHandler();
   }, []);
   useEffect(() => {
     setGetStatus("open");
   }, [visitId]);
 
+  // const getDoctorName = () => {
+  //   // console.log(JSON.stringify(data), "doctor_search1")
+  //   data.map((doctors: any, i: any) => {
+  //     // console.log(doctors?.itemDetails?.itemDetailsName, "doctor_search");
+  //     let doctorName = doctors?.itemDetails?.itemDetailsName;
+  //     // console.log(doctorName, "docName");
+  //     arrayOfData.push(doctorName);
+  //     // console.log(arrayOfData, "Array of data ");
+  //   });
+  // };
+>>>>>>> Stashed changes
   const checkedhandler = (e: any) => {
     let isChecked = e.target.checked;
     setFlag(isChecked);
   };
+
+  // console.log(arrayOfData,"arrayOfData")
+  // console.log(doctorName ,"hello")
   const SuggestionsList = (props: any) => {
     const {
       suggestions,
@@ -349,6 +406,37 @@ const BillingDetails = ({
                   />
                 </div>
               </div>
+              <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+                <label
+                  htmlFor="Bill status"
+                  className="text-sm text-right font-small text-gray-700 sm:mt-px "
+                >
+                  Bill status:
+                </label>
+                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                  <select
+                    onChange={(e) => {
+                      setStatus(e.target.value);
+                      setGetStatus(e.target.value);
+                    }}
+                    disabled={disablePost}
+                    id="billStatus"
+                    name="billStatus"
+                    autoComplete="billStatus"
+                    // value={ApiData.status}
+                    // placeholder={ApiData.status}
+                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  >
+                    <option hidden>
+                      {ApiData?.status ? ApiData?.status : "open"}
+                    </option>
+                    <option>open</option>
+                    <option>closed</option>
+                    <option>finalized</option>
+                    <option>cancelled</option>
+                  </select>
+                </div>
+              </div>
               {/* <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="payment status"
@@ -422,36 +510,41 @@ const BillingDetails = ({
                   </select>
                 </div>
               </div> */}
-              <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
-                <label
-                  htmlFor="Bill status"
-                  className="text-sm text-right font-small text-gray-700 sm:mt-px "
-                >
-                  Bill status:
-                </label>
-                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                  <select
-                    onChange={(e) => {
-                      setStatus(e.target.value);
-                      setGetStatus(e.target.value);
-                    }}
-                    disabled={disablePost}
-                    id="billStatus"
-                    name="billStatus"
-                    autoComplete="billStatus"
-                    // value={ApiData.status}
-                    // placeholder={ApiData.status}
-                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  >
-                    <option hidden>
-                      {ApiData?.status ? ApiData?.status : "open"}
-                    </option>
-                    <option>open</option>
-                    <option>closed</option>
-                    <option>finalized</option>
-                    <option>cancelled</option>
-                  </select>
+
+              <div className="relative flex items-start mx-6 px-5 py-5 my-2 align-center">
+                <div className="flex items-center h-5 mt-3">
+                  <input
+                    id="comments"
+                    aria-describedby="comments-description"
+                    name="comments"
+                    type="checkbox"
+                    onChange={(e) => checkedhandler(e)}
+                    className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded"
+                  />
                 </div>
+                <div className="ml-2 text-sm flex justify-center">
+                  <label
+                    htmlFor="comments"
+                    className="font-medium text-gray-700 mt-3"
+                  >
+                    Is Corporate:
+                  </label>
+                </div>
+                {flag ? (
+                  <div className="corporate">
+                    <select
+                      id="serviceType"
+                      className=" m-2 block w-100 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                    >
+                      <option value="">Select one</option>
+                      <option value="12">ServiceType-1</option>
+                      <option value="23">ServiceType-2</option>
+                      <option value="34">ServiceType-3</option>
+                    </select>
+                  </div>
+                ) : (
+                  ""
+                )}
               </div>
             </div>
 
@@ -566,6 +659,7 @@ const BillingDetails = ({
               )}
             </div>
           </div>
+<<<<<<< Updated upstream
         </div>
       </div>
       <div className="corporate_div">
@@ -647,13 +741,18 @@ const BillingDetails = ({
         <div className="grid grid-cols-2 shadow-md p-5">
           <div className="flex mt-5 ml-4">
             <div>
+=======
+          <div className=" px-5  ml-48 border-b border-gray-200 sm:px-6">
+            <div className="flex   ">
+>>>>>>> Stashed changes
               <label
                 htmlFor="ServiceType"
                 className="block text-sm font-medium text-gray-700 mt-2  align-baseline"
               >
                 {" "}
-                Item Rate Card <span className="text-red-500">*</span> :
+                Rate Card <span className="text-red-500">*</span> :
               </label>
+<<<<<<< Updated upstream
             </div>
             <div>
               <select
@@ -687,6 +786,9 @@ const BillingDetails = ({
               </label>
             </div>
             <div>
+=======
+
+>>>>>>> Stashed changes
               <select
                 id="serviceType"
                 className=" block w-100 pl-3 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
@@ -714,3 +816,10 @@ const BillingDetails = ({
 };
 
 export default BillingDetails;
+// onChange={(e) => {
+//   getDoctorIdName(e);
+// }}
+// disabled={disablePost}
+// id="payment"
+// name="payment"
+// autoComplete="payment-status"
