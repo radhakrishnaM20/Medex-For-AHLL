@@ -344,7 +344,8 @@ const BillingDetails = ({
                   <input
                     disabled={disablePost}
                     type="date"
-                    value={currentDate}
+                    defaultValue={currentDate}
+                    onChange={(e) => console.log(e)}
                     className="max-w-sm focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   />
                 </div>
@@ -439,7 +440,7 @@ const BillingDetails = ({
                     id="billStatus"
                     name="billStatus"
                     autoComplete="billStatus"
-                    // value={ApiData.status}
+                    //value={ApiData.status}
                     // placeholder={ApiData.status}
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
@@ -468,6 +469,7 @@ const BillingDetails = ({
                 <div className=" sm:mt-0 sm:col-span-1 mr-2 sm:pr-2">
                   <input
                     id="dateRequired"
+                    onChange={(e)=>console.log(e)}
                     defaultValue={currentDate}
                     disabled={disablePost}
                     type="date"
@@ -534,7 +536,6 @@ const BillingDetails = ({
                       disabled={disablePost}
                       type="text"
                       id="country"
-                      name=""
                       className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                     ></input>
                   </div>
@@ -558,7 +559,6 @@ const BillingDetails = ({
                       disabled={disablePost}
                       type="text"
                       id="country"
-                      name=""
                       className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                     ></input>
                   </div>

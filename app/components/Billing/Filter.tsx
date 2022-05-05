@@ -229,6 +229,8 @@ const Filter = ({
             id="serviceType"
             // className=" block w-100 pl-3 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
             onChange={(e: any) => serviceGroupHandler(e)}
+            className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+
           >
             <option selected value="" >
               select one
@@ -242,7 +244,7 @@ const Filter = ({
                 console.log(res, "ressssssss")
 
                 return (
-                  <option >{res}</option>
+                  <option key={idx}>{res}</option>
                 )
 
 
@@ -250,10 +252,13 @@ const Filter = ({
               }) : ""}
 
           </select>
+{serviceGroup ?
+          <label> service Sub Group</label> :" "}
+          {serviceGroup ? 
 
-          <label> service Sub Group</label>
-
-          <select onChange={(e: any) => serviceSubGroupHandler(e)}>
+          <select onChange={(e: any) => serviceSubGroupHandler(e)}
+                              className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                              >
             <option value="">select one</option>
             {/* <option>{serviceSubGroups1}</option> */}
             {serviceSubGroups1 ? serviceSubGroups1.map((res: any, idx: any) => {
@@ -263,6 +268,7 @@ const Filter = ({
             }) : ""}
 
           </select>
+          : " "}
         </div>
         <div></div>
 
