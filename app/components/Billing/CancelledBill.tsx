@@ -61,7 +61,7 @@ function CancelledBill() {
   };
   useEffect(() => {
     getData();
-  }, [setGettingData]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;
   let currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);

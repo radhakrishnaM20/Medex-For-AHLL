@@ -48,6 +48,9 @@ const BillingDetails = ({
 =======
 >>>>>>> Stashed changes
   visitId,
+  tableItemData,
+  stateForRateCard,
+  setStateForRateCard,
 }: any) => {
   const BillStatus = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
@@ -761,7 +764,9 @@ const BillingDetails = ({
                 onChange={(e: any) => rateCardHandler(e)}
               >
                 <option value="" hidden>
-                  SelectOne
+                  {tableItemData
+                    ? tableItemData[0]?.rateCard?.rateCardName
+                    : "Select One"}
                 </option>
                 {rateCard
                   ? rateCard.map((context: any, idx: any) => {

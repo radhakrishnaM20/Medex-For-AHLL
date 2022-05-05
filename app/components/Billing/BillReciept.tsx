@@ -21,6 +21,7 @@ function BillReciept() {
 
   const [billRecieptData, setBillRecieptData] = useState<any>([]);
   const [facilityID, setFacilityID] = useState("");
+  const [userInfo, setUserInfo] = useState();
 
   const getData = async () => {
     // console.log(objOrderId, "order id from query");
@@ -37,7 +38,7 @@ function BillReciept() {
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       ).then((response: any) => {
         const responseData = JSON.parse(
-          JSON.stringify(response.data.ahllPaymentsV2)
+          JSON.stringify(response.data.ahllOrder)
         );
         //   console.log(responseData?.ahllOrder, "response data")
         setBillRecieptData(responseData);
@@ -47,6 +48,7 @@ function BillReciept() {
     }
   };
 
+  console.log(billRecieptData, "billRecieptData in reciept");
   useEffect(() => {
     getData();
   }, [loggedInUser]);
@@ -299,16 +301,16 @@ function BillReciept() {
                           1
                         </td>
                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                          {billRecieptData?.paymentsv2TotalPrice}
+                          {billRecieptData?.TotalPrice}
                         </td>
                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                          {billRecieptData?.paymentsv2TotalPrice}
+                          {billRecieptData?.TotalPrice}
                         </td>
                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                           0.00
                         </td>
                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                          {billRecieptData?.paymentsv2TotalPrice}
+                          {billRecieptData?.TotalPrice}
                         </td>
                       </tr>
                     </tbody>
@@ -367,7 +369,7 @@ function BillReciept() {
                             Debit Card
                           </td>
                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                            {billRecieptData?.paymentsv2TotalPrice}
+                            {billRecieptData?.TotalPrice}
                           </td>
                         </tr>
                       </tbody>
@@ -386,13 +388,9 @@ function BillReciept() {
             <div className="my-3 font-bold">Patient Due</div>
           </div>
           <div className="m-auto">
-            <div className="my-3">
-              : {billRecieptData?.paymentsv2TotalPrice}
-            </div>
+            <div className="my-3">: {billRecieptData?.TotalPrice}</div>
             <div className="my-3">: 0.00</div>
-            <div className="my-3">
-              : {billRecieptData?.paymentsv2TotalPrice}
-            </div>
+            <div className="my-3">: {billRecieptData?.TotalPrice}</div>
             <div className="my-3">: 0.00</div>
           </div>
         </div>
@@ -403,7 +401,7 @@ function BillReciept() {
             <h2 className="font-bold text-lg">Received with thanks</h2>{" "}
           </div>
           <div>
-            <p>: {amountInWords(billRecieptData?.paymentsv2TotalPrice)}</p>
+            <p>: {amountInWords(billRecieptData?.TotalPrice)}</p>
           </div>
         </div>
         <div className="grid grid-cols-3 ml-2">
