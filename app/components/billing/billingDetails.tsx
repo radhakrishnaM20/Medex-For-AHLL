@@ -8,11 +8,8 @@ import { useAppSelector } from "../../redux/hooks";
 import iam from "../../services/iam.service";
 
 import "react-datepicker/dist/react-datepicker.css";
-<<<<<<< Updated upstream
 import BLOG from "../../services/blob.service";
-=======
 import conetnt from "../../services/content.service";
->>>>>>> Stashed changes
 
 interface Props {
   disablePost?: boolean;
@@ -37,16 +34,6 @@ const BillingDetails = ({
   setPlanName,
   setPlanNameId,
   setFinalizedDate,
-<<<<<<< Updated upstream
-  userInfo,
-  setRateCardName,
-  rateCard,
-  setRateCardNameId,
-  setRateCardData,
-  isCorporateNames,
-  setTableItemData,
-=======
->>>>>>> Stashed changes
   visitId,
   tableItemData,
   stateForRateCard,
@@ -72,14 +59,6 @@ const BillingDetails = ({
   );
   console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId, "LOG USER");
 
-<<<<<<< Updated upstream
-=======
-  // const testAxios = async()=>{
-  //   const dataGet = await iam.getFacilityByFacilityId(loggedInUser);
-  //   console.log("getting User In Billing details", dataGet);
-  // }
-
->>>>>>> Stashed changes
   let ts = ApiData?.paymentsv2Date;
 
   let ts_ms = ts * 1000;
@@ -95,84 +74,7 @@ const BillingDetails = ({
   let dateg = year + "-" + month + "-" + date;
 
   const current = new Date();
-<<<<<<< Updated upstream
-
-  //*************RateCard Corporate Employee Schema and value and text Method Starts ************ */
-  const rateCardCorporateEmployeeSchema = {
-    corporateId: employeeCorporateId,
-    corporateName: employeeCorporateName,
-    uploadedFiles: setEmployeeDocuments,
-  };
-  const isCorporateHandler = (event: any) => {
-    let isCorporateText =
-      event.target.options[event.target.options.selectedIndex].text;
-    let isCorporateId = event.target.value;
-    setEmployeeCorporateName(isCorporateText);
-    setEmployeeCorporateId(isCorporateId);
-  };
-  //*************RateCard Corporate Employee Schema and value and text Method Ends ************ */
-
-  //*************Is Coporate Names Handler Function Starts ************ */
-  const isCorporateNamesHandler = (event: any) => {
-    let isCorporateNamesText =
-      event.target.options[event.target.options.selectedIndex].text;
-    let isCorporateNamesId = event.target.value;
-    console.log(
-      isCorporateNamesText,
-      isCorporateNamesId,
-      "IsCorporate handler"
-    );
-  };
-  //*************Is Coporate Names Handler Function Ends ************ */
-
-  //*************File Reader Function *************/
-  const fileHandler = async (event: any) => {
-    const file = event.target.files;
-    let reader = new FileReader();
-    reader.readAsDataURL(file[0]);
-    reader.onload = (e) => {
-      const imageData = { file: e.target?.result };
-      setEmployeeDocuments(imageData);
-      console.log(e.target?.result, "result Data ");
-    };
-  };
-  //*************File Reader Function Ends *************/
-
-  //*************Image Upload To blog Handler starts **************************//
-  const imageUploadBloghandler = async () => {
-    const imageResulationSchema = {
-      file: employeeDocuments,
-      photoid: 2,
-      thumbnailWidth: "50px",
-      thumbnailHeight: "50px",
-    };
-    const employeeDocumentSend: any = await BLOG.uploadBlob(
-      imageResulationSchema
-    ).then((res) => {
-      if (res.status === 200 && res.statusText === "OK") {
-        console.log("image Upload success !");
-      } else {
-        console.log("Fail to upload document");
-      }
-    });
-  };
-  //*************Image Upload To blog Handler Ends **************************//
-
-  //************* Updating User starts ************ */
-
-  const updateUserHandler = async () => {
-    const postUser = await iam
-      .updateUser(rateCardCorporateEmployeeSchema)
-      .then((res) => {
-        if (res.status === 200 && res.statusText === "OK") {
-        }
-      });
-    console.log(postUser, "PostUser");
-  };
-  //************* Updating User Ends ************ */
-=======
   // console.log(ApiData.status, "status in all components");
->>>>>>> Stashed changes
 
   let currentDate1 = ("0" + current.getDate()).slice(-2);
   let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
@@ -205,11 +107,6 @@ const BillingDetails = ({
     setRefferdDocorId(DoctorId);
   };
 
-<<<<<<< Updated upstream
-  console.log(rateCard, "rateCard in billDetails");
-
-=======
->>>>>>> Stashed changes
   async function callItemMasterAPI() {
     const GettingAxios = await itemMaster.getItemsData();
     setData(GettingAxios.data.ahllItems);
@@ -226,26 +123,18 @@ const BillingDetails = ({
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
 
-<<<<<<< Updated upstream
-=======
     // const cardDetails = await conetnt.getRateCard();
     setRateCard(facilityIdFromLoggedInUser?.data?.facility?.rateCards);
     // console.log(facilityIdFromLoggedInUser?.data?.facility?.rateCards, "getting rate Card in billing details ");
   };
 
->>>>>>> Stashed changes
   const rateCardHandler = (e: any) => {
     let cardTypeText = e.target.options[e.target.options.selectedIndex].text;
     let cardTypeValue = e.target.value;
     setRateCardId(cardTypeValue);
     setRateCardName(cardTypeText);
-<<<<<<< Updated upstream
-    setTableItemData([]);
-    console.log(cardTypeText, cardTypeValue, "Card Options Values and text");
-=======
 
     // console.log(cardTypeText , cardTypeValue , "Card Options Values and text")
->>>>>>> Stashed changes
   };
   //  console.log(rateCardId ,rateCardName,`ratecard...`)
 
@@ -254,11 +143,6 @@ const BillingDetails = ({
     // testAxios();
   }, []);
   useEffect(() => {
-<<<<<<< Updated upstream
-    setGetStatus("open");
-  }, [visitId]);
-
-=======
     cardDataHandler();
   }, []);
   useEffect(() => {
@@ -275,7 +159,6 @@ const BillingDetails = ({
   //     // console.log(arrayOfData, "Array of data ");
   //   });
   // };
->>>>>>> Stashed changes
   const checkedhandler = (e: any) => {
     let isChecked = e.target.checked;
     setFlag(isChecked);
@@ -662,92 +545,8 @@ const BillingDetails = ({
               )}
             </div>
           </div>
-<<<<<<< Updated upstream
-        </div>
-      </div>
-      <div className="corporate_div">
-        <div className="grid grid-cols-2 p-5 ">
-          <div className="flex mt-5 items-center">
-            <div>
-              <input
-                id="comments"
-                aria-describedby="comments-description"
-                name="comments"
-                type="checkbox"
-                // checked={userInfo}
-                onChange={(e) => checkedhandler(e)}
-                className="focus:ring-indigo-500 h-4 w-4 mr-1 s text-indigo-600 border-gray-300 rounded"
-              />{" "}
-              <label
-                htmlFor="comments"
-                className="font-medium text-gray-700 mt-3"
-              >
-                Is Corporate:
-              </label>
-            </div>
-            <div>
-              {flag ? (
-                <div className="corporate">
-                  <select
-                    id="serviceType"
-                    defaultChecked={true}
-                    // value={userInfo?.user?.appUserInfo?.employment == true ? "checked" : "unchecked"}
-                    onChange={(e) => isCorporateNamesHandler(e)}
-                    className=" m-2 block w-100 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                  >
-                    <option value="">Select one</option>
-                    {isCorporateNames
-                      ? isCorporateNames.map((corporateName: any, idx: any) => {
-                          return (
-                            <option value={idx} key={idx}>
-                              {corporateName}
-                            </option>
-                          );
-                        })
-                      : ""}
-                  </select>
-                </div>
-              ) : (
-                ""
-              )}
-            </div>
-          </div>
-          {flag ? (
-            <div className="flex mt-3 items-center">
-              <div className="file_select">
-                <div className="flex w-100  items-center justify-center bg-grey-lighter">
-                  <label className="w-60 flex flex-col items-center px-3 py-4 bg-white text-blue rounded-lg shadow-lg tracking-wide uppercase border border-blue cursor-pointer ">
-                    <svg
-                      className="w-6 h-6"
-                      fill="currentColor"
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 20 20"
-                    >
-                      <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
-                    </svg>
-                    <span className="mt-2 text-sm">Select a file</span>
-                    <input
-                      type="file"
-                      className="hidden"
-                      onChange={(e) => fileHandler(e)}
-                    />
-                  </label>
-                </div>
-              </div>
-              {/* <input type="file" name="select" id="select" className=" w-100 pl-1 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md" /> */}
-            </div>
-          ) : (
-            ""
-          )}
-        </div>
-
-        <div className="grid grid-cols-2 shadow-md p-5">
-          <div className="flex mt-5 ml-4">
-            <div>
-=======
           <div className=" px-5  ml-48 border-b border-gray-200 sm:px-6">
             <div className="flex   ">
->>>>>>> Stashed changes
               <label
                 htmlFor="ServiceType"
                 className="block text-sm font-medium text-gray-700 mt-2  align-baseline"
@@ -755,45 +554,6 @@ const BillingDetails = ({
                 {" "}
                 Rate Card <span className="text-red-500">*</span> :
               </label>
-<<<<<<< Updated upstream
-            </div>
-            <div>
-              <select
-                id="serviceType"
-                className=" block w-100 pl-3 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                onChange={(e: any) => rateCardHandler(e)}
-              >
-                <option value="" hidden>
-                  {tableItemData
-                    ? tableItemData[0]?.rateCard?.rateCardName
-                    : "Select One"}
-                </option>
-                {rateCard
-                  ? rateCard.map((context: any, idx: any) => {
-                      return (
-                        <option value={context?.rateCardId} key={idx}>
-                          {context?.rateCardName}
-                        </option>
-                      );
-                    })
-                  : ""}
-              </select>
-            </div>
-          </div>
-          <div className="flex mt-5">
-            <div>
-              <label
-                htmlFor="ServiceType"
-                className="block text-sm font-medium text-gray-700 mt-2  align-baseline"
-              >
-                {" "}
-                Doctor Rate Card <span className="text-red-500">*</span> :
-              </label>
-            </div>
-            <div>
-=======
-
->>>>>>> Stashed changes
               <select
                 id="serviceType"
                 className=" block w-100 pl-3 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
