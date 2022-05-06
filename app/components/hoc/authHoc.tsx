@@ -13,6 +13,8 @@ import LoginPage from "../../pages/login";
 
 export default function withAuthHoc(WrappedComponent: any) {
   console.log("Auth hoc rendered");
+  console.log("Environment",process.env.NEXT_PUBLIC_MEDE_ENV)
+  console.log("Other Env variable",process.env.TEST_VARIABLE)
 
   return (props: any) => {
     const {
