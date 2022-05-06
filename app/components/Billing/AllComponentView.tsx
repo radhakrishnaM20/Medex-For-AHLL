@@ -64,6 +64,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         // console.log(`GettingAxios:${JSON.stringify(GettingAxios)}`);
         // getAppUserId(GettingAxios?.data?.ahllOrder?.patientId);
         setApiData(GettingAxios.data.ahllOrder);
+        getAppUserId(GettingAxios.data.ahllOrder.patientId);
         console.log(`apidata : ${GettingAxios.data.ahllOrder}`);
         console.log(
           `GettingAxiosdataahllPaymentsV2 : ${GettingAxios.data.ahllOrder}`
@@ -100,6 +101,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         );
         // getAppUserId(GettingAxios?.data?.ahllVisit?.patientId);
         setApiData(GettingAxios.data.ahllVisit);
+        getAppUserId(GettingAxios.data.ahllVisit.patientId);
         console.log(GettingAxios.data.ahllVisit, "vistId");
         setVisitId(queryId);
         let apiDataItemList = GettingAxios.data.ahllVisit.itemList;
@@ -131,8 +133,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     );
     setRateCard(facilityIdFromLoggedInUser?.data?.facility?.rateCards);
   };
-  const getAppUserId = async () => {
-    const getUserData = await AppUserId.getAppUserInfo(apiData?.patientId);
+  const getAppUserId = async (patientId:any) => {
+    const getUserData = await AppUserId.getAppUserInfo(patientId);
     setUserInfo(getUserData?.data?.user);
     console.log(getUserData?.data?.user, "getUserData from appUserId");
   };
@@ -148,7 +150,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     getAppUserId();
     setGetStatus(apiData?.status);
     setPlanType(apiData?.planType?.planName);
-  }, [apiData?.patientId]);
+  },[apiData?.patientId]);
   useEffect(() => {
     setRateCardId(tableItemData[0]?.rateCard?.rateCardId);
     setRateCardName(tableItemData[0]?.rateCard?.rateCardName);
@@ -302,12 +304,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     }
     updateOrderDetails();
 
-
-
-
-
-
-
   };
 
 
@@ -317,11 +313,15 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   return (
     <div className="overflow-x-hidden">
       <div>
+      {
+        ((patientDetails=== undefined || patientDetails === null)?"":
         <Billinfo
-          ApiData={apiData}
-          patientDetails={patientDetails}
-          userInfo={userInfo}
-        />
+        ApiData={apiData}
+        patientDetails={patientDetails}
+        userInfo={userInfo}
+      />)
+      }
+       
       </div>
       <div>
         <BillingDetails
