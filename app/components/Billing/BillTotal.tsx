@@ -15,12 +15,12 @@ const BillTotal = ({ disablePost, tableItemData, itemPrice }: any) => {
             <div className="col-span-3 sm:col-span-6 lg:col-span-2"></div>
             <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
               <p className="text-md text-gray-600 text-md font-normal text-sm">
-                Bill Amount : {tableItemData ? itemPrice : "00"}
+                Bill Amount : {tableItemData.length ? itemPrice : "00"}
               </p>
             </div>
             <div className="col-span-3 sm:col-span-6 lg:col-span-2">
               <p className="text-md text-gray-600 text-md font-normal text-sm">
-                Net Amount : {tableItemData ? itemPrice : "00"}
+                Net Amount : {tableItemData.length ? itemPrice : "00"}
               </p>
             </div>
           </div>

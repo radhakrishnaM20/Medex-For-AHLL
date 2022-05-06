@@ -9,7 +9,7 @@ const ItemsList = ({
   tableItemData,
   setTableItemData,
   setItemPrice,
-  setRateCardName
+  setRateCardName,
 }: any) => {
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
@@ -265,8 +265,9 @@ const ItemsList = ({
                   setQty={setQty}
                   qty={qty}
                 />
-              ) : "please select a rate card"}
-
+              ) : (
+                "please select a rate card"
+              )}
             </Modal>
           </div>
         </div>

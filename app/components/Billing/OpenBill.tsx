@@ -1,12 +1,12 @@
 import React from "react";
-import axios from "axios";
 import Link from "next/link";
-// import { env } from "process";
-import Router, { useRouter } from "next/router";
+import Router from "next/router";
 import { useEffect, useState } from "react";
 import Pagination from "./Pagination";
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
+import { useRouter } from "next/router";
+
 function OpenBill() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -28,13 +28,11 @@ function OpenBill() {
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       ).then((response) => {
         const responseData = JSON.parse(JSON.stringify(response.data));
-        // console.log(responseData, "Response Data in OpenBill");
-        console.log(responseData.ahllOrder, "Ahllorder data in OpenBill");
-        // const ahllOrdersData = responseData.data.ahllOrder;
         setGettingData(responseData.ahllOrder);
       });
 
       setLoading(false);
+      console.log(loading, "loadingstatus");
     } catch (error: any) {
       console.log(error.message);
     }
@@ -63,15 +61,15 @@ function OpenBill() {
   };
   useEffect(() => {
     getData();
-  }, [setGettingData]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;
   let currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
-
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
+      {/* {loading ? <p className="mt-4  bold h-8">Loading...</p> : null} */}
 
       <div className="flex flex-col min-w-full mt-4">
         <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
@@ -224,7 +222,7 @@ function OpenBill() {
             onChange={(e) => {
               paginationOrder(e);
             }}
-            className="mt-2 block z-10 dropdown-toggle cursor-pointer bg-indigo-50 ml-8 justify-end  m-2  relative  items-center px-4  border text-sm font-medium pl-3 pr-10 py-2  bor  der-gray-300 focus:outline-none  sm:text-sm rounded-md"
+            className="mt-2 block z-10 dropdown-toggle  cursor-pointer bg-indigo-50 ml-8 justify-end  m-2  relative  items-center px-4  border text-sm font-medium pl-3 pr-10 py-2  bor  der-gray-300 focus:outline-none  sm:text-sm rounded-md"
           >
             <option value="10">10</option>
             <option value="15">15</option>
