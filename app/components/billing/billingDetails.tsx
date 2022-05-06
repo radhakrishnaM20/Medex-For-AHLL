@@ -16,12 +16,10 @@ interface Props {
 
 const BillingDetails = ({
   setRateCardId,
-  rateCardId,
   disablePost,
   ApiData,
   setGetStatus,
   cancelReason,
-  setPaymentMode,
   reOpenStatus,
   setPlanId,
   setPlanType,
@@ -33,17 +31,12 @@ const BillingDetails = ({
   setPlanName,
   setPlanNameId,
   setFinalizedDate,
-  userInfo,
   setRateCardName,
   rateCard,
-  setRateCardNameId,
-  setRateCardData,
   isCorporateNames,
   setTableItemData,
   visitId,
   tableItemData,
-  stateForRateCard,
-  setStateForRateCard,
 }: any) => {
   const BillStatus = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
@@ -51,7 +44,6 @@ const BillingDetails = ({
   const [data, setData] = useState([]);
   const arrayOfData: any = [];
   const [flag, setFlag] = useState(false);
-  // const [rateCard, setRateCard] = useState([]);
   const [employeeCorporateId, setEmployeeCorporateId] = useState();
   const [employeeCorporateName, setEmployeeCorporateName] = useState();
   const [employeeDocuments, setEmployeeDocuments] = useState({});
@@ -194,18 +186,6 @@ const BillingDetails = ({
       arrayOfData.push(doctorName);
     });
   }
-  // const cardDataHandler = async () => {
-  //   const facilityIdFromLoggedInUser = await iam.getFacilityByFacilityId(
-  //     loggedInUser?.decodedTokenInfo?.facility?.facilityId
-  //   );
-  //   // const cardDetails = await conetnt.getRateCard();
-  //   setRateCard(facilityIdFromLoggedInUser?.data?.facility?.rateCards);
-  //   console.log(
-  //     facilityIdFromLoggedInUser?.data?.facility?.rateCards,
-  //     "getting rate Card in billing details "
-  //   );
-  // };
-
   const rateCardHandler = (e: any) => {
     let cardTypeText = e.target.options[e.target.options.selectedIndex].text;
     let cardTypeValue = e.target.value;
@@ -216,7 +196,6 @@ const BillingDetails = ({
   };
   useEffect(() => {
     callItemMasterAPI();
-    // cardDataHandler();
   }, []);
   useEffect(() => {
     setGetStatus("open");
@@ -303,7 +282,7 @@ const BillingDetails = ({
             name="q"
             placeholder="Search the web..."
             onChange={(e: any) => onChange(e)}
-            value={inputValue}
+            defaultValue={inputValue}
             autoComplete="off"
           />
         </div>
@@ -348,7 +327,6 @@ const BillingDetails = ({
                     disabled={disablePost}
                     type="date"
                     defaultValue={currentDate}
-                    onChange={(e) => console.log(e)}
                     className="max-w-sm focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   />
                 </div>
@@ -443,7 +421,7 @@ const BillingDetails = ({
                     id="billStatus"
                     name="billStatus"
                     autoComplete="billStatus"
-                    //value={ApiData.status}
+                    // value={ApiData.status}
                     // placeholder={ApiData.status}
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
@@ -472,7 +450,6 @@ const BillingDetails = ({
                 <div className=" sm:mt-0 sm:col-span-1 mr-2 sm:pr-2">
                   <input
                     id="dateRequired"
-                    onChange={(e)=>console.log(e)}
                     defaultValue={currentDate}
                     disabled={disablePost}
                     type="date"
@@ -539,6 +516,7 @@ const BillingDetails = ({
                       disabled={disablePost}
                       type="text"
                       id="country"
+                      name=""
                       className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                     ></input>
                   </div>
@@ -562,6 +540,7 @@ const BillingDetails = ({
                       disabled={disablePost}
                       type="text"
                       id="country"
+                      name=""
                       className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                     ></input>
                   </div>
