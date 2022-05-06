@@ -203,7 +203,7 @@ const Mainbody = () => {
                                     </style>
                                 </div>
                                 <div className="px-4 py-3">
-                                    <div className="font-medium text-4xl mb-2">{statusCounts['in progress'] ? statusCounts['in progress'] : "0"}</div>
+                                    <div className="font-medium text-4xl mb-2">{statusCounts?.['in progress'] ? statusCounts?.['in progress'] : "0"}</div>
                                     <div className="font-sans text-md pt-2 pb-4">In Progress</div>
                                 </div>
                             </div>
@@ -345,7 +345,7 @@ const Mainbody = () => {
                     </div>
                 </div> : null}
                 <dl className="space-y-3">
-                    {orders?.map((item: any, index: number) => (
+                    {orders?.length > 0 && orders?.map((item: any, index: number) => (
                         <Disclosure as="div" key={index}
                             className="w-100 pt-6 bg-white shadow-lg rounded-lg space-y-6 mt-8 m-4">
                             {({ open }) => (
@@ -411,6 +411,7 @@ const Mainbody = () => {
                             )}
                         </Disclosure>
                     ))}
+                    {!orders?.length && <div className='flex justify-center text-gray-500 text-lg'>No orders found</div>}
                 </dl>
                 <div className='relative top-0 right-0'>
                     <Transition.Root show={open} as={Fragment}>
