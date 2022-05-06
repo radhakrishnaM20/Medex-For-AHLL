@@ -19,7 +19,6 @@
     "@heroicons/react": "^1.0.6",
     "@hookform/resolvers": "^2.8.8",
     "@reduxjs/toolkit": "^1.7.2",
-    "@syncfusion/ej2-react-calendars": "^19.4.55",
     "@tailwindcss/forms": "^0.4.0",
     "@types/moment-precise-range-plugin": "^0.2.0",
     "antd": "^4.19.1",
