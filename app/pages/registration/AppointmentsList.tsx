@@ -94,7 +94,7 @@ const AppointmentsList: NextPage = () => {
                                                      {Appdata?.appointmentId}
                                                 </td>
                                                 <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                     {moment(new Date(Appdata?.scheduleAt * 1000)).utc(true).format("YYYY-MM-DD hh:mm:ss")}                                                    
+                                                     {moment(new Date(Appdata?.scheduleAt * 1000)).utc(true).format("DD-MM-YYYY hh:mm:ss")}                                                    
                                                 </td>
                                                 <td className="px-6 py-4 text-sm font-medium text-gray-900">
                                                     {Appdata?.bookingType}

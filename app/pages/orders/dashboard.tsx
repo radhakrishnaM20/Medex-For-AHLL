@@ -6,17 +6,13 @@ import moment from "moment";
 import { Disclosure } from '@headlessui/react'
 import { ChevronDownIcon } from '@heroicons/react/outline'
 import NProgress from "nprogress";
-import { DateRangePickerComponent } from '@syncfusion/ej2-react-calendars';
-import "/node_modules/@syncfusion/ej2-base/styles/material.css";
-import "/node_modules/@syncfusion/ej2-buttons/styles/material.css";
-import "/node_modules/@syncfusion/ej2-lists/styles/material.css";
-import "/node_modules/@syncfusion/ej2-inputs/styles/material.css";
-import "/node_modules/@syncfusion/ej2-popups/styles/material.css";
-import "/node_modules/@syncfusion/ej2-react-calendars/styles/material.css";
 import paymentsService from '../../services/payments.service';
 import { toast } from 'react-toastify';
 import { Status } from './model';
-import { set } from 'react-hook-form';
+import 'antd/dist/antd.css';
+import { DatePicker } from 'antd';
+
+const { RangePicker } = DatePicker;
 
 function classNames(...classes: any) {
     return classes.filter(Boolean).join(' ')
@@ -32,6 +28,8 @@ class Constants {
 
 
 const Mainbody = () => {
+    // Default date range - Last week
+    const DEFAULT_DATE_RANGE: any = [moment().subtract(6,'d').startOf('day'), moment().endOf('day')];
     const [open, setOpen] = useState<boolean>(false)
     const [dailogData, setDailogData] = useState<any>()
     const [selectedValue, setSelectedValue] = useState<any>()
@@ -42,7 +40,10 @@ const Mainbody = () => {
     const [statusCounts, setStatusCounts] = useState<any>({
         created: 0, confirmed: 0, "in progress": 0, fulfilled: 0
     });
-    const [dateFilters, setDateFilters] = useState<any>({})
+    const [dateFilters, setDateFilters] = useState<any>({
+        from: DEFAULT_DATE_RANGE[0].unix(), 
+        to: DEFAULT_DATE_RANGE[1].unix()
+    })
     const [statusFilter, setStatusFilter] = useState<any>(null)
     const [content, setContent] = useState<any>(false)
     const count = useRef(1);
@@ -77,12 +78,14 @@ const Mainbody = () => {
         }
     }
 
-    const addDateFilter = (e: any) => {
-        let dateRange = e.target.value;
-        if (dateRange) {
-            const dateFilters = { from: moment(dateRange[0]).unix(), to: moment(dateRange[1]).add(24, "hours").unix() };
+    // dates -> [Moment, Moment],  dateStrings: [string, string]
+    const addDateFilter = (dates: any, dateStrings: any) => {
+        if(dates && dates.length === 2){
+            // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
+            const dateFilters = { from: dates[0].startOf("day").unix(), to: dates[1].endOf("day").unix() };
             setDateFilters(dateFilters)
-        } else {
+        }else {
+            console.log('Daterange filter removed')
             setDateFilters({})
         }
     }
@@ -182,7 +185,7 @@ const Mainbody = () => {
                                 <div className="w-6 bg-gray-500 -mb-2"></div>
                                 <div className="px-4 py-3">
                                     <div className="font-medium text-4xl mb-2">
-                                        {statusCounts.created ? statusCounts.created : "0"}
+                                        {statusCounts?.created ? statusCounts?.created : "0"}
                                     </div>
                                     <div className="font-sarif text-md pt-2 pb-4">Created</div>
                                 </div>
@@ -211,7 +214,7 @@ const Mainbody = () => {
                             <div className="flex flex-row">
                                 <div className="w-6 bg-green-600 -mb-2"></div>
                                 <div className="px-4 py-2">
-                                    <div className="font-medium text-4xl mb-2">{statusCounts.fulfilled ? statusCounts.fulfilled : "0"}</div>
+                                    <div className="font-medium text-4xl mb-2">{statusCounts?.fulfilled ? statusCounts?.fulfilled : "0"}</div>
                                     <div className="font-sans text-md pt-2 pb-4">Fulfilled</div>
                                 </div>
                             </div>
@@ -222,7 +225,7 @@ const Mainbody = () => {
                             <div className="flex flex-row">
                                 <div className="w-6 bg-red-600 -mb-2"></div>
                                 <div className="px-4 py-2">
-                                    <div className="font-medium text-4xl mb-2">{statusCounts.cancelled ? statusCounts.cancelled : "0"}</div>
+                                    <div className="font-medium text-4xl mb-2">{statusCounts?.cancelled ? statusCounts?.cancelled : "0"}</div>
                                     <div className="font-sans text-md pt-2 pb-4">Cancelled</div>
                                 </div>
                             </div>
@@ -233,7 +236,7 @@ const Mainbody = () => {
                             <div className="flex flex-row">
                                 <div className="w-6 bg-orange-300 -mb-2"></div>
                                 <div className="px-4 py-2">
-                                    <div className="font-medium text-4xl mb-2">{statusCounts.refund ? statusCounts.refund : "0"}</div>
+                                    <div className="font-medium text-4xl mb-2">{statusCounts?.refund ? statusCounts?.refund : "0"}</div>
                                     <div className="font-sarif text-md pt-2 pb-4">Refund</div>
                                 </div>
                             </div>
@@ -243,7 +246,16 @@ const Mainbody = () => {
             </div>
             <div className="flex flex-row justify-between m-2 pt-6">
                 <div className="lg:w-60 ml-2">
-                    <DateRangePickerComponent placeholder='Select a range' onChange={addDateFilter}
+                    {/* <DateRangePickerComponent placeholder='Select a range' onChange={addDateFilter} />*/}
+                    <RangePicker
+                        ranges={{
+                            'Today': [moment().startOf('day'), moment().endOf('day')],
+                            'Last Week': [moment().subtract(6,'d').startOf('day'), moment().endOf('day')],
+                            'This Month': [moment().startOf('month'), moment().endOf('month')],
+                        }}
+                        defaultValue = {DEFAULT_DATE_RANGE}
+                        onChange={addDateFilter}
+                        // renderExtraFooter={() => <button>ok</button>}
                     />
                 </div>
                 <div className="">
