@@ -10,7 +10,7 @@ import paymentsService from '../../services/payments.service';
 import { toast } from 'react-toastify';
 import { Status } from './model';
 import 'antd/dist/antd.css';
-import { DatePicker } from 'antd';
+import { DatePicker, Button } from 'antd';
 
 const { RangePicker } = DatePicker;
 
@@ -43,7 +43,9 @@ const Mainbody = () => {
     const [dateFilters, setDateFilters] = useState<any>({
         from: DEFAULT_DATE_RANGE[0].unix(), 
         to: DEFAULT_DATE_RANGE[1].unix()
-    })
+    });
+    const [selectedDateRanges, setSelectedDateRanges] = useState<any>(DEFAULT_DATE_RANGE);
+    const [openCalendar, setOpenCalendar] = useState<boolean>(false);
     const [statusFilter, setStatusFilter] = useState<any>(null)
     const [content, setContent] = useState<any>(false)
     const count = useRef(1);
@@ -78,8 +80,31 @@ const Mainbody = () => {
         }
     }
 
+    const onDateChange = (dates: any, dateStrings: any) => {
+        console.log("onDatechange.........")
+        console.log({dates})
+        setSelectedDateRanges(dates)
+        // remove filter and close calendar if there were no dates selected
+        if(!dates){
+            console.log('Daterange filter removed')
+            setOpenCalendar(false)
+            setDateFilters({})
+        }
+    }
+    const onDaterangeCancel = () => {
+        console.log('Api last used date ranges:',dateFilters);
+        setOpenCalendar(false)
+        // setting api last used date ranges in calendar UI accordingly
+        if(!dateFilters.from || !dateFilters.to){
+            setSelectedDateRanges(null);
+        }else {
+            setSelectedDateRanges([moment(dateFilters.from*1000), moment(dateFilters.to*1000)])
+        }
+    }
+
     // dates -> [Moment, Moment],  dateStrings: [string, string]
-    const addDateFilter = (dates: any, dateStrings: any) => {
+    const addDateFilter = () => {
+        const dates = selectedDateRanges;
         if(dates && dates.length === 2){
             // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
             const dateFilters = { from: dates[0].startOf("day").unix(), to: dates[1].endOf("day").unix() };
@@ -88,6 +113,7 @@ const Mainbody = () => {
             console.log('Daterange filter removed')
             setDateFilters({})
         }
+        setOpenCalendar(false)
     }
 
     useEffect(() => {
@@ -242,9 +268,24 @@ const Mainbody = () => {
                             'Last Week': [moment().subtract(6,'d').startOf('day'), moment().endOf('day')],
                             'This Month': [moment().startOf('month'), moment().endOf('month')],
                         }}
-                        defaultValue = {DEFAULT_DATE_RANGE}
-                        onChange={addDateFilter}
-                        // renderExtraFooter={() => <button>ok</button>}
+                        open = {openCalendar}
+                        onChange = {onDateChange}
+                        onOpenChange={(value: boolean) => {
+                            console.log({value})
+                            /* 
+                            * we are not closing the calendar even though value is false.
+                            * default behaviour: calendar is closing automatically when the end date is selected. Same behaviour for ranges tag selection.
+                            */
+                            value && setOpenCalendar(true)
+                        }}
+                        value = {selectedDateRanges}
+                        
+                        renderExtraFooter={() => {
+                            return <>
+                                <Button type="primary" size={'small'} className='float-right mt-2' onClick={addDateFilter}>Ok</Button>
+                                <Button type="default" size={'small'} className='float-right mt-2 mr-2' onClick={onDaterangeCancel}>Cancel</Button>
+                            </>
+                        }}
                     />
                 </div>
                 <div className="">
