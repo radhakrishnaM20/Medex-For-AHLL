@@ -172,8 +172,6 @@ const Filter = ({
   };
   // console.log(tableItemData, "table item data");
 
-
-
   const servFilter = async (e: any) => {
     setServiceInput(e.target.value);
     serviceFilter(serviceGroup, e.target.value, serviceSubGroup);
@@ -191,26 +189,22 @@ const Filter = ({
 
           <select
             id="serviceType"
-            // className=" block w-100 pl-3 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
             onChange={(e: any) => serviceGroupHandler(e)}
             className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
 
           >
-            <option selected defaultValue="" >
+            <option  value="" >
               select one
             </option>
-            {/* <option>{serviceGroups1}</option> */}
 
             {serviceGroups1 ?
               //@ts-ignore
 
               serviceGroups1?.map((res: any, idx: any) => {
-
                 return (
                   <option key={idx}>{res}</option>
                 )
               }) : ""}
-
           </select>
           {serviceGroup ?
             <label> service Sub Group</label> : " "}

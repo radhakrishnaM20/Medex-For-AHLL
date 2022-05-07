@@ -38,9 +38,9 @@ const BillingDetails = ({
   visitId,
   tableItemData,
 }: any) => {
-  // const BillStatus = ApiData?.status;
+  const BillStatus:any = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
-  const [status, setStatus] = useState(ApiData?.status);
+  const [status, setStatus] = useState(BillStatus);
   const [data, setData] = useState([]);
   const arrayOfData: any = [];
   const [flag, setFlag] = useState(false);
