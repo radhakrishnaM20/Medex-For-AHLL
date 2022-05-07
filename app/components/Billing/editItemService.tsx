@@ -1,8 +1,6 @@
 // @ts-nocheck
 import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
-import itemService from "../../services/content.service";
-import router from "next/router";
 import Router from "next/router";
 
 import {useRouter} from "next/router";
@@ -13,7 +11,7 @@ import conetnt from "../../services/content.service";
 export default function EditItem() {
 
   const [itemStatus,setItemStatus] = useState(false);
-  const [serviceData, setServiceData] = useState("");
+  // const [serviceData, setServiceData] = useState("");
   const [serviceGroup, setServiceGroup] = useState("");
   const [serviceGroupId, setServiceGroupId] = useState('');
   const [serviceSubGroup, setServiceSubGroup] = useState("");
@@ -26,12 +24,12 @@ export default function EditItem() {
   const [isActive, setIsActive] = useState("");
   const [serviceDataById, setServiceDataById] = useState();
   const router = useRouter()
-  const [itemArrayData, setitemArrayData] = useState([serviceDataById]);
+  // const [itemArrayData, setitemArrayData] = useState([serviceDataById]);
 
 
   const itemId: any = router.query?.itemId;
 
-  console.log("ItemID", itemId)
+  // console.log("ItemID", itemId)
   let filterSchema = {
     itemId: itemId
     
@@ -39,15 +37,12 @@ export default function EditItem() {
 
   const getItemData =  async () => {
    const ItemData =  await conetnt.getItemServiceById(filterSchema)
-    console.log(ItemData, `data from byId`)
-    
-    // setServiceDataById(JSON.parse(JSON.stringify(ItemData?.data?.serviceItem)))
-    setServiceDataById(ItemData?.data?.serviceItem)
+    // console.log(ItemData, `data from byId`)
+        setServiceDataById(ItemData?.data?.serviceItem)
 
 
   }
 
-  console.log(serviceDataById, `serviceDataById`)
 
   useEffect(() =>{
     getItemData()
@@ -68,17 +63,10 @@ export default function EditItem() {
 
   }, [serviceDataById])
   
-  console.log(serviceDataById?.serviceGroup?.serviceGroupName,'serviceDataById')
 
   const { register, handleSubmit, formState : {errors} } = useForm({
       defaultValues : serviceDataById,
   });
-
-  // const { errors } = formState;
-
-
-
-  
 
 // console.log(serviceGroup, `service`)
 
@@ -161,12 +149,6 @@ export default function EditItem() {
     let isChecked = e.target.checked;
     setIsActive(isChecked);
   };
-
-  const onHandleSubmit = (e :any) =>{
-    console.log(errors, `-------------->`)
-
-  }
-
 
   return (
     <>

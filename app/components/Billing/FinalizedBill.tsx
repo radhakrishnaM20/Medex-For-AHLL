@@ -40,9 +40,8 @@ function FinalizedBill() {
     setPostPerPage(val);
   };
 
-  // let orderDateFromApi = null;
-  console.log(gettingData, "gettingData");
-  console.log(facilityID, "facility id in open");
+  // console.log(gettingData, "gettingData");
+  // console.log(facilityID, "facility id in open");
 
   const mapOrderDate = (orderDate: any) => {
     let ts: any = orderDate;

@@ -1,11 +1,8 @@
 import react, { Fragment, useEffect, useState } from "react";
-// import styles from "../../styles/Home.module.css";
 
 const BillTotal = ({ disablePost, tableItemData, itemPrice }: any) => {
-  // console.log(disablePost, "boolean value");
 
-  // console.log(itemPrice, "<===== itemPRice in billTotal");
-  console.log(tableItemData, "tableItem data in billTotal");
+  // console.log(tableItemData, "tableItem data in billTotal");
   return (
     <Fragment>
       <div className="billTotal-main mt-3 ">

@@ -20,19 +20,14 @@ function BillReciept() {
   // console.log(orderId, "hello order id details");
 
   const [billRecieptData, setBillRecieptData] = useState<any>([]);
-  const [facilityID, setFacilityID] = useState("");
-  const [userInfo, setUserInfo] = useState();
+  // const [facilityID, setFacilityID] = useState("");
+  // const [userInfo, setUserInfo] = useState();
 
   const getData = async () => {
-    // console.log(objOrderId, "order id from query");
     try {
       let GettingAxios;
       let objOrderId: any = router.query.orderId;
-      // console.log(objOrderId, "order id from query");
-      console.log(
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        "facility id from query"
-      );
+   
       GettingAxios = await AHLLBilling.getOrdersByOrderId(
         objOrderId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -40,7 +35,6 @@ function BillReciept() {
         const responseData = JSON.parse(
           JSON.stringify(response.data.ahllOrder)
         );
-        //   console.log(responseData?.ahllOrder, "response data")
         setBillRecieptData(responseData);
       });
     } catch (error: any) {
@@ -48,7 +42,7 @@ function BillReciept() {
     }
   };
 
-  console.log(billRecieptData, "billRecieptData in reciept");
+  // console.log(billRecieptData, "billRecieptData in reciept");
   useEffect(() => {
     getData();
   }, [loggedInUser]);

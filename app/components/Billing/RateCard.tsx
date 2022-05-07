@@ -38,7 +38,7 @@ function RateCard() {
     if (rateCardId) {
       const getSku = await conetnt.getRateCardByFilter(rateCardIdSchema);
       setSkuValu(getSku?.data?.rateCard);
-      console.log(getSku, "sku value from id");
+      // console.log(getSku, "sku value from id");
       const allSku: any = await conetnt.getSkuByFilter();
       setAllSku(allSku?.data?.sku);
       const selectedRateCardList: any = allSku?.data?.sku.filter((item) =>
@@ -62,15 +62,13 @@ function RateCard() {
         )
       );
       setSelectedList(selectedRateCardList);
-      console.log(selectedRateCardList, "selectedRateCardList");
-      console.log(allSku?.data?.sku, "all sku value by id");
+      // console.log(allSku?.data?.sku, "all sku value by id");
       reset({
         rateCardName: getSku?.data?.rateCard?.[0]?.rateCardName,
 
         fromDate: getSku?.data?.rateCard?.[0]?.effectiveFrom,
         toDate: getSku?.data?.rateCard?.[0]?.effectiveTo,
       });
-      console.log(getSku, "card data from query");
     } else {
       const allSku = await conetnt.getSkuByFilter();
       setAllSku(allSku?.data?.sku);
@@ -83,7 +81,6 @@ function RateCard() {
     }
     setLoading(false);
   };
-  console.log(skuValue, "sku Value");
 
   useEffect(() => {
     getSkuData();
@@ -186,7 +183,6 @@ function RateCard() {
     setAllSku(tempList);
     let filterSkuCheckedVAlue: any = allSku.filter((e) => e.checked);
     setSelectedList(filterSkuCheckedVAlue);
-    console.log(selectedList, "selectedList ");
   };
   const setQuantity = (e: any, idx: any) => {
     setQty(e.target.value);
@@ -197,7 +193,6 @@ function RateCard() {
     }
     return;
   };
-  console.log(allSku);
 
   return (
     <div>

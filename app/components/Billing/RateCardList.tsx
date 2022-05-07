@@ -10,7 +10,7 @@ function RateCardList() {
   let [slNo, setSlNo] = useState(1);
   const getRateCardData = async () => {
     const apiData = await itemMaster.getRateCard();
-    console.log(apiData?.data?.rateCard, "apidata in ratecad");
+    // console.log(apiData?.data?.rateCard, "apidata in ratecad");
     setCardApiData(apiData?.data?.rateCard);
   };
 
@@ -20,10 +20,10 @@ function RateCardList() {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(
-    loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    "facility id"
-  );
+  // console.log(
+  //   loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+  //   "facility id"
+  // );
   return (
     <div>
       {/* <div className="flex flex-col min-w-full mt-4">

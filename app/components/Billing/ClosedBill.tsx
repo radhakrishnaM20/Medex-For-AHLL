@@ -41,9 +41,8 @@ function ClosedBill() {
     setPostPerPage(val);
   };
 
-  // let orderDateFromApi = null;
-  console.log(gettingData, "gettingData");
-  console.log(facilityID, "facility id in open");
+  // console.log(gettingData, "gettingData");
+  // console.log(facilityID, "facility id in open");
 
   const mapOrderDate = (orderDate: any) => {
     // console.log(`orderDate:${orderDate}`);
@@ -69,14 +68,10 @@ function ClosedBill() {
   let indexOfFirstPost = indexOfLastPost - postPerPage;
   let currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
-  console.log(gettingData, "api data in closed");
+  // console.log(gettingData, "api data in closed");
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
-      {/* {loading || gettingData ? null : (
-        <p className="mt-4  bold h-8">Loading...</p>
-      )} */}
-
       <div className="flex flex-col min-w-full mt-4">
         <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">

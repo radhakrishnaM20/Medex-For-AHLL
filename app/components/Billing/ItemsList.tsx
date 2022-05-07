@@ -23,8 +23,8 @@ const ItemsList = ({
     setShowModal(true);
   };
 
-  console.log(tableItemData, `tableItemData ....`);
-  console.log(rateCardName, "rate Card id in Item list Component");
+  // console.log(tableItemData, `tableItemData ....`);
+  // console.log(rateCardName, "rate Card id in Item list Component");
   const deleteItems = async (index: any) => {
     if (tableItemData.length > 1) {
       const delconfirm = confirm("Are you sure want to delete...!");
@@ -33,7 +33,6 @@ const ItemsList = ({
           (value: any) => value.itemId !== index
         );
 
-        console.log(`deleting:${tableItemData}`);
         alert("record deleted successfully...!");
         setTableItemData(newTableItemData);
         setItemPrice(
@@ -258,7 +257,6 @@ const ItemsList = ({
               {rateCardId ? (
                 <Filter
                   rateCardId={rateCardId}
-                  // setRateCardId={setRateCardId}
                   setItemPrice={setItemPrice}
                   tableItemData={tableItemData}
                   setTableItemData={setTableItemData}

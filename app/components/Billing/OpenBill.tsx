@@ -32,7 +32,6 @@ function OpenBill() {
       });
 
       setLoading(false);
-      console.log(loading, "loadingstatus");
     } catch (error: any) {
       console.log(error.message);
     }

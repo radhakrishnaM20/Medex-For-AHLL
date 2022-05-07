@@ -1,7 +1,5 @@
-import axios from "axios";
 import React, { useState } from "react";
 import { useEffect } from "react";
-import autoComplete from "../../pages/";
 
 import itemMaster from "../../services/content.service";
 import { useAppSelector } from "../../redux/hooks";
@@ -16,7 +14,6 @@ interface Props {
 
 const BillingDetails = ({
   setRateCardId,
-  rateCardId,
   disablePost,
   ApiData,
   setGetStatus,
@@ -33,21 +30,17 @@ const BillingDetails = ({
   setPlanName,
   setPlanNameId,
   setFinalizedDate,
-  userInfo,
+  // userInfo,
   setRateCardName,
   rateCard,
-  setRateCardNameId,
-  setRateCardData,
   isCorporateNames,
   setTableItemData,
   visitId,
   tableItemData,
-  stateForRateCard,
-  setStateForRateCard,
 }: any) => {
-  const BillStatus = ApiData?.status;
+  // const BillStatus = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
-  const [status, setStatus] = useState(BillStatus);
+  const [status, setStatus] = useState(ApiData?.status);
   const [data, setData] = useState([]);
   const arrayOfData: any = [];
   const [flag, setFlag] = useState(false);
@@ -59,7 +52,7 @@ const BillingDetails = ({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId, "LOG USER");
+  // console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId, "LOG USER");
 
   let ts = ApiData?.paymentsv2Date;
 
@@ -97,11 +90,11 @@ const BillingDetails = ({
     let isCorporateNamesText =
       event.target.options[event.target.options.selectedIndex].text;
     let isCorporateNamesId = event.target.value;
-    console.log(
-      isCorporateNamesText,
-      isCorporateNamesId,
-      "IsCorporate handler"
-    );
+    // console.log(
+    //   isCorporateNamesText,
+    //   isCorporateNamesId,
+    //   "IsCorporate handler"
+    // );
   };
   //*************Is Coporate Names Handler Function Ends ************ */
 
@@ -113,7 +106,7 @@ const BillingDetails = ({
     reader.onload = (e) => {
       const imageData = { file: e.target?.result };
       setEmployeeDocuments(imageData);
-      console.log(e.target?.result, "result Data ");
+      // console.log(e.target?.result, "result Data ");
     };
   };
   //*************File Reader Function Ends *************/
@@ -147,7 +140,7 @@ const BillingDetails = ({
         if (res.status === 200 && res.statusText === "OK") {
         }
       });
-    console.log(postUser, "PostUser");
+    // console.log(postUser, "PostUser");
   };
   //************* Updating User Ends ************ */
 
@@ -182,7 +175,7 @@ const BillingDetails = ({
     setRefferdDocorId(DoctorId);
   };
 
-  console.log(rateCard, "rateCard in billDetails");
+  // console.log(rateCard, "rateCard in billDetails");
 
   async function callItemMasterAPI() {
     const GettingAxios = await itemMaster.getItemsData();
@@ -212,7 +205,7 @@ const BillingDetails = ({
     setRateCardId(cardTypeValue);
     setRateCardName(cardTypeText);
     setTableItemData([]);
-    console.log(cardTypeText, cardTypeValue, "Card Options Values and text");
+    // console.log(cardTypeText, cardTypeValue, "Card Options Values and text");
   };
   useEffect(() => {
     callItemMasterAPI();
@@ -280,11 +273,11 @@ const BillingDetails = ({
         );
       setFilteredSuggestions(filteredSuggestions);
       setDisplaySuggestions(true);
-      console.log(filteredSuggestions, "ilteredSuggestions");
+      // console.log(filteredSuggestions, "ilteredSuggestions");
     };
     // newInputValue.push(inputValue);
     // console.log(newInputValue,"new Value ")
-    console.log(inputValue, "INPVALUE");
+    // console.log(inputValue, "INPVALUE");
     const onSelectSuggestion = (index: any) => {
       setSelectedSuggestion(index);
       setInputValue(filteredSuggestions[index]);
