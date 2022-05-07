@@ -30,8 +30,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [planTypeId, setPlanId] = useState("");
   const [planName, setPlanName] = useState("");
   const [planNameId, setPlanNameId] = useState("");
-  const [refferdId, setRefferdId] = useState("");
-  const [refferdName, setRefferdName] = useState("");
+  const [refferdId, setRefferdId] = useState(101);
+  const [refferdName, setRefferdName] = useState("Self");
   const [refferdDoctor, setRefferdDocor] = useState("");
   const [refferdDoctorId, setRefferdDocorId] = useState("");
   const [facilityID, setFacilityID] = useState("");
@@ -263,6 +263,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       }
     });
   };
+
+  console.log(refferdName, refferdId, "reffered name and id");
   const createPaymentOrder = async () => {
     AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
       console.log(`paymentorder:${res.data}`);
