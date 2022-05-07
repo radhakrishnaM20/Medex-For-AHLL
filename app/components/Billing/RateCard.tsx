@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React, { useEffect, useCallback } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { useState } from "react";

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React from "react";
 import style from "./Billing.module.css";
 import { Router, useRouter } from "next/router";

@@ -331,7 +331,7 @@ const BillingDetails = ({
                   />
                 </div>
               </div>
-              {/* <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="payment status"
                   className="text-sm text-right font-small text-gray-700 sm:mt-px "
@@ -403,7 +403,7 @@ const BillingDetails = ({
                     <option value={2}>Doctor</option>
                   </select>
                 </div>
-              </div> */}
+              </div> 
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="Bill status"
