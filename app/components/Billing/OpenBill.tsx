@@ -8,6 +8,7 @@ import { useAppSelector } from "../../redux/hooks";
 import { useRouter } from "next/router";
 
 function OpenBill() {
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState(10);
@@ -127,7 +128,7 @@ function OpenBill() {
                     </th>
 
                     <th
-                      colSpan={2}
+                      colSpan={3}
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
                       <Link href="../billing/AllComponentViewPage">
@@ -187,7 +188,7 @@ function OpenBill() {
                             onClick={() => {
                               Router.push({
                                 pathname: "/billing/viewBills",
-                                query: { orderId: contest?.paymentsv2Id },
+                                query: { orderId: contest?.orderId },
                               });
                             }}
                           >
@@ -198,6 +199,7 @@ function OpenBill() {
                               View
                             </a>
                           </td>
+                          <td></td>
                         </tr>
                       ))
                     : null}
