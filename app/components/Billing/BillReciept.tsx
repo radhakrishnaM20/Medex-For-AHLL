@@ -11,23 +11,19 @@ import * as commonSafeFn from "../../utilities/commonSafeFn";
 
 function BillReciept() {
   const router = useRouter();
-  // const { orderId } = router.query;
-  // const Order: any = orderId;
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
 
-  // console.log(orderId, "hello order id details");
-
   const [billRecieptData, setBillRecieptData] = useState<any>([]);
-  // const [facilityID, setFacilityID] = useState("");
-  // const [userInfo, setUserInfo] = useState();
+
+  /*====================== Get Orders By order Id Starts ====================== */
 
   const getData = async () => {
     try {
       let GettingAxios;
       let objOrderId: any = router.query.orderId;
-   
+
       GettingAxios = await AHLLBilling.getOrdersByOrderId(
         objOrderId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -41,14 +37,12 @@ function BillReciept() {
       console.log(error.message);
     }
   };
+  /*====================== Get Orders By order Id End ====================== */
 
-  // console.log(billRecieptData, "billRecieptData in reciept");
   useEffect(() => {
     getData();
   }, [loggedInUser]);
-  // console.log(billRecieptData, "pateint name");
-  //   const safeArrayValue = (value: any) => value?.length && !!value;
-  // console.log(billRecieptData, Order, "billrecieptdata");
+
   const a = [
     "",
     "one ",
@@ -110,12 +104,11 @@ function BillReciept() {
     str +=
       n[5] != 0
         ? (str != "" ? "and " : "") +
-          (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-          "only "
+        (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
+        "only "
         : "";
     return str;
   }
-  // console.log(billRecieptData, "order total price");
 
   return (
     <div className="mb-8">
@@ -158,13 +151,6 @@ function BillReciept() {
                       ) && billRecieptData?.patientDetails[0]?.mobileNo}
                     </b>
                   </li>
-                  {/* <li className={style.container_li}>
-                    <p className={style.container_b}>Email Id</p>:
-                    <b>
-                      {safeArrayValue(billRecieptData?.patientDetails) &&
-                        billRecieptData?.patientDetails[0]?.emailId}
-                    </b>
-                  </li> */}
                   <li className={style.container_li}>
                     <p className={style.container_b}>Address</p>:
                     <b>
@@ -463,9 +449,7 @@ function BillReciept() {
         }}
         className=" bg-blue-500 mt-4 ml-4 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
       >
-        {/* <a href={window.location.href} download="BillReciept"> */}
         Download
-        {/* </a> */}
       </button>
     </div>
   );

@@ -3,7 +3,7 @@ import style from "./Billing.module.css";
 interface Props {
   ApiData?: Array<string>;
 }
-const Billinfo = ({ ApiData, patientDetails, visitId, userInfo }: any) => {
+const Billinfo = ({  patientDetails, visitId, userInfo }: any) => {
 
   return (
     <>

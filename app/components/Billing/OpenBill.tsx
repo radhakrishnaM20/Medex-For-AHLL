@@ -5,10 +5,8 @@ import { useEffect, useState } from "react";
 import Pagination from "./Pagination";
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
-import { useRouter } from "next/router";
 
 function OpenBill() {
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState(10);
@@ -58,17 +56,21 @@ function OpenBill() {
     let dateg = year + "-" + month + "-" + date;
     return dateg;
   };
+
+  
   useEffect(() => {
     getData();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+
+
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;
   let currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
+
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
-      {/* {loading ? <p className="mt-4  bold h-8">Loading...</p> : null} */}
 
       <div className="flex flex-col min-w-full mt-4">
         <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">

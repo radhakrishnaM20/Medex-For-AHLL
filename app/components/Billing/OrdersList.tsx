@@ -1,7 +1,7 @@
 import axios from "axios";
 import Link from "next/link";
 import Router from "next/router";
-import { Fragment, useEffect, useState } from "react";
+import {  useEffect, useState } from "react";
 
 const OrdersList = () => {
   const [gettingData, setGettingData] = useState<any>([]);
@@ -11,7 +11,6 @@ const OrdersList = () => {
         .get("https://payments.play.medeintegra.dev/orders/ahll/getOrder")
         .then((response) => {
           const responseData = JSON.parse(JSON.stringify(response.data));
-          // console.log(responseData.ahllOrder);
           setGettingData(responseData.ahllOrder);
         });
     } catch (error: any) {

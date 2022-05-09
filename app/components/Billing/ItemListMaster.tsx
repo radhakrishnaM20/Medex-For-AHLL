@@ -10,7 +10,6 @@ function ItemListMaster() {
   const [itemData, setItemData] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState(10);
-  // const [filter, setFilter] = useState("");
   const getData = async () => {
     try {
       const GettingAxios = await conetnt.getItemsData();
@@ -23,9 +22,9 @@ function ItemListMaster() {
     getData();
   }, []);
 
-  const router = () => {
-    setDisablePost(true);
-  };
+  // const router = () => {
+  //   setDisablePost(true);
+  // };
   const paginationOrder = (e: any) => {
     let val = e.target.value;
     setPostPerPage(val);
