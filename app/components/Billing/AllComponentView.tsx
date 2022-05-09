@@ -51,9 +51,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   const queryId: any = router.query?.visitId;
   let vistId: any;
-
-
-  /*====================== getting data Form main APi Conditionally if OrderId or vistId Method starts  ====================== */
   const getData = async () => {
     try {
       let GettingAxios;
@@ -67,8 +64,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         // getAppUserId(GettingAxios?.data?.ahllOrder?.patientId);
         setApiData(GettingAxios.data.ahllOrder);
         getAppUserId(GettingAxios.data.ahllOrder.patientId);
-        setGetStatus(GettingAxios.data.ahllVisit?.status);
-        setPlanType(GettingAxios.data.ahllVisit?.planType?.planName);
         setVisitId(GettingAxios.data.ahllOrder.vistId);
         let apiDataItemList = GettingAxios.data.ahllOrder.itemList;
         setTableItemData(apiDataItemList ? apiDataItemList : []);
@@ -96,8 +91,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           queryId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
+        // getAppUserId(GettingAxios?.data?.ahllVisit?.patientId);
         setApiData(GettingAxios.data.ahllVisit);
-        getAppUserId(GettingAxios.data.ahllOrder.patientId);
+        getAppUserId(GettingAxios.data.ahllVisit.patientId);
         setGetStatus(GettingAxios.data.ahllVisit?.status);
         setPlanType(GettingAxios.data.ahllVisit?.planType?.planName);
         setVisitId(queryId);
@@ -123,26 +119,16 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       console.log(error.message);
     }
   };
-  /*====================== getting data Form main APi Conditionally if OrderId or vistId Method Ends  ====================== */
-
-
-  /*====================== Getting FacilityId From Logged In user and setting to rateCard Method starts  ====================== */
   const cardDataHandler = async () => {
     const facilityIdFromLoggedInUser = await iam.getFacilityByFacilityId(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
     setRateCard(facilityIdFromLoggedInUser?.data?.facility?.rateCards);
   };
-  /*====================== Getting FacilityId From Logged In user and setting to rateCard Method Ends  ====================== */
-
-
-  /*====================== Getting App User Id  Method Starts  ====================== */
   const getAppUserId = async (patientId: any) => {
     const getUserData = await AppUserId.getAppUserInfo(patientId);
     setUserInfo(getUserData?.data?.user);
   };
-  /*====================== Getting App User Id  Method Ends  ====================== */
-
 
   useEffect(() => {
     getData();
@@ -154,8 +140,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     setRateCardName(tableItemData[0]?.rateCard?.rateCardName);
   }, [stateForRateCard]);
 
-
-  /*====================== All Component Update schema With Filter and itemList Starts ====================== */
   const apiSchema = {
     patientId: apiData?.patientId,
     itemList: tableItemData,
@@ -195,10 +179,10 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     medexorderId: "",
   };
-  /*====================== All Component Update schema With filter and ItemList   Ends  ====================== */
+  // console.log(apiSchema, "apiSchema");
+  // console.log(itemPrice, "total price of table");
+  // console.log(loggedInUser, "loggedInUser of facilty");
 
-
-  /*====================== Package list and com Order schema Method starts====================== */
   const objPackageList: any = [];
   tableItemData.map((items: any) => {
     const packageschema = {
@@ -214,10 +198,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     redirectUrl: "http://localhost:3000/billing/paymentsuccess",
     userReferenceId: apiData?.patientId,
   };
-  /*====================== Package list and com Order schema Method Ends ====================== */
-
-
-  /*====================== Update Order and Conditions using Bill status Method Starts ====================== */
 
   const updateOrderDetails = async () => {
     if (getStatus === "open") {
@@ -238,18 +218,20 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     if (getStatus == "closed") {
       createPaymentOrder();
       alert("Updated successfully");
+      //router.push("./openBill");
     }
   };
-  /*====================== Update Order and Conditions using Bill status Method Ends ====================== */
-
-
-  /*====================== Update Orders Method Starts ====================== */
   const UpdateOrdersData = async () => {
     AHLLBilling.updateOrdersData(apiSchema).then((res) => {
+      // console.log(res, "<=======Response from post");
       if (res?.data?.status == "Success") {
         if (getStatus == "closed") {
+          //router.push("./closeBill");
         } else if (getStatus == "cancelled") {
         }
+        // else if (getStatus == "closed") {
+        //   router.push("./closeBill");
+        // }
         else if (getStatus == "cancelled") {
           alert("Updated successfully");
           router.push("./cancelledBill");
@@ -262,36 +244,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       }
     });
   };
-  /*====================== Update Orders Method Ends ====================== */
 
-
-  /*====================== Update Orders Alerts Section Starts ====================== */
-
-  const updateHandler = async () => {
-    if (getStatus == "cancelled" && cancelReason == "") {
-      alert("Please say the reason for cancel");
-      return;
-    }
-    if (itemPrice === 0) {
-      alert("bill amount cant be zero");
-      return;
-    }
-    if (tableItemData !== null && tableItemData.length === 0) {
-      alert("Please add Service(s) against the order ...!");
-      return;
-    }
-    if (tableItemData === null) {
-      alert("Please add Service(s) against the order ...!");
-      return;
-    }
-    updateOrderDetails();
-  };
-
-  /*====================== Update Orders Alerts Section Ends ====================== */
-
-
-
-  /*======================Create Payment  Method Starts ====================== */
   const createPaymentOrder = async () => {
     AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
       console.log(`paymentorder:${res.data}`);
@@ -312,11 +265,29 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       }
     });
   };
-  /*======================Create Payment  Method Ends ====================== */
 
+  const updateHandler = async () => {
+    if (getStatus == "cancelled" && cancelReason == "") {
+      alert("Please say the reason for cancel");
+      return;
+    }
 
+    if (itemPrice === 0) {
+      alert("bill amount cant be zero");
+      return;
+    }
+    if (tableItemData !== null && tableItemData.length === 0) {
+      alert("Please add Service(s) against the order ...!");
+      return;
+    }
+    if (tableItemData === null) {
+      alert("Please add Service(s) against the order ...!");
+      return;
+    }
+    updateOrderDetails();
+  };
 
-  // console.log(tableItemData, "table item data"); 
+  // console.log(tableItemData, "table item data");
 
   return (
     <div className="overflow-x-hidden">
@@ -325,6 +296,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           ""
         ) : (
           <Billinfo
+            ApiData={apiData}
             patientDetails={patientDetails}
             userInfo={userInfo}
           />
@@ -374,6 +346,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       </div>
       <div className="mb-4">
         <BillTotal
+          disablePost={disablePost}
           ApiData={apiData}
           itemPrice={itemPrice}
           tableItemData={tableItemData}

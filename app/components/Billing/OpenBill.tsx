@@ -211,22 +211,26 @@ function OpenBill() {
         </div>
       </div>
       <div className="flex justify-center ">
-        <Pagination
-          postPerPage={postPerPage}
-          totalPosts={gettingData.length}
-          paginate={paginate}
-        />
-        {gettingData.length >= 15 ? (
-          <select
-            onChange={(e) => {
-              paginationOrder(e);
-            }}
-            className="mt-2 block z-10 dropdown-toggle  cursor-pointer bg-indigo-50 ml-8 justify-end  m-2  relative  items-center px-4  border text-sm font-medium pl-3 pr-10 py-2  bor  der-gray-300 focus:outline-none  sm:text-sm rounded-md"
-          >
-            <option value="10">10</option>
-            <option value="15">15</option>
-            <option value="20">20</option>
-          </select>
+        {gettingData.length >= 10 ? (
+          <div className="flex">
+            <Pagination
+              postPerPage={postPerPage}
+              totalPosts={gettingData.length}
+              paginate={paginate}
+            />
+            {gettingData.length >= 15 ? (
+              <select
+                onChange={(e) => {
+                  paginationOrder(e);
+                }}
+                className="mt-2 block z-10 dropdown-toggle  cursor-pointer bg-indigo-50 ml-8 justify-end  m-2  relative  items-center px-4  border text-sm font-medium pl-3 pr-10 py-2  bor  der-gray-300 focus:outline-none  sm:text-sm rounded-md"
+              >
+                <option value="10">10</option>
+                <option value="15">15</option>
+                <option value="20">20</option>
+              </select>
+            ) : null}
+          </div>
         ) : (
           ""
         )}
