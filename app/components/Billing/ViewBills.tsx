@@ -19,10 +19,7 @@ function ViewBills() {
       const GettingAxios = await AHLLBilling.getOrdersByOrderId(Order).then(
         (response: any) => {
           const responseData = JSON.parse(JSON.stringify(response.data));
-          // console.log(responseData?.ahllOrder, "response data");
 
-          //   console.log(responseData.ahllOrder);
-          // const ahllOrdersData = responseData.data.ahllOrder;
           setGettingData(responseData.ahllOrder);
         }
       );
@@ -33,7 +30,6 @@ function ViewBills() {
 
   useEffect(() => {
     if (orderId) {
-      // getData();
       setDisablePost(true);
     }
   }, [orderId]);

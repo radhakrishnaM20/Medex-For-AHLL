@@ -2,7 +2,6 @@
 import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import Router from "next/router";
-
 import {useRouter} from "next/router";
 import conetnt from "../../services/content.service";
 
@@ -11,7 +10,6 @@ import conetnt from "../../services/content.service";
 export default function EditItem() {
 
   const [itemStatus,setItemStatus] = useState(false);
-  // const [serviceData, setServiceData] = useState("");
   const [serviceGroup, setServiceGroup] = useState("");
   const [serviceGroupId, setServiceGroupId] = useState('');
   const [serviceSubGroup, setServiceSubGroup] = useState("");
@@ -24,12 +22,10 @@ export default function EditItem() {
   const [isActive, setIsActive] = useState("");
   const [serviceDataById, setServiceDataById] = useState();
   const router = useRouter()
-  // const [itemArrayData, setitemArrayData] = useState([serviceDataById]);
 
 
   const itemId: any = router.query?.itemId;
 
-  // console.log("ItemID", itemId)
   let filterSchema = {
     itemId: itemId
     
@@ -37,7 +33,6 @@ export default function EditItem() {
 
   const getItemData =  async () => {
    const ItemData =  await conetnt.getItemServiceById(filterSchema)
-    // console.log(ItemData, `data from byId`)
         setServiceDataById(ItemData?.data?.serviceItem)
 
 
@@ -68,7 +63,6 @@ export default function EditItem() {
       defaultValues : serviceDataById,
   });
 
-// console.log(serviceGroup, `service`)
 
   let Schema: any = {
     itemId: itemId,
@@ -93,11 +87,9 @@ export default function EditItem() {
   };
   
   const onSubmit = async (e: any) => {
-    // e.preventDefault();
-    // console.log(e, `data`)
+
     const objConirm = confirm("Are you sure want to continue ........");
 
-    //  console.log(`ItemSchema`, Schema);
     if (objConirm) {
       try {
         await conetnt.createItemService(Schema).then((res) => {
@@ -121,8 +113,6 @@ export default function EditItem() {
     setServiceGroup(val); 
     
   };
-  // console.log(serviceGroup)
-  // console.log(Schema?.itemDetails?.itemDetailsId, `initial ......`)
 
   const OnSubGroup = async (e: any) => {
     let val = e.target.options[e.target.options.selectedIndex].text;
@@ -199,9 +189,7 @@ export default function EditItem() {
                 <select
                 value={serviceSubGroupId}
                   id="Sub-Group"
-                  // {...register("serviceType.subGroup", {
-                  //   required: true,
-                  // })}
+                
                   onChange={(e) => OnSubGroup(e)}
                   required
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
@@ -229,10 +217,7 @@ export default function EditItem() {
                   id="facility"
                   defaultValue={Schema?.facility?.facilityId}
                   value={Schema?.facility?.facilityId}
-                  // {...register("facility", {
-                    
-                  //   required: true,
-                  // })}
+                
                   required
                   onChange={(e) => OnFacility(e)}
 
@@ -262,12 +247,7 @@ export default function EditItem() {
                   id="itemDetails"
                    defaultValue={Schema?.itemDetails?.itemDetailsId}
                   
-                  // {...register("itemDetails", {
-                  //   value: Schema?.itemDetails?.itemDetailsId,
-                  //  required:true,
-
-                  // })}
-                  // value={itemDetailsId}
+                 
                   onChange={(e) => OnItemDetails(e)}
 
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
@@ -296,13 +276,6 @@ export default function EditItem() {
                   <input
                     id="ItemSpecification"
                     defaultValue={Schema?.itemDetails?.itemDetailsSpecification}
-                    
-                    
-                    // {...register("itemDetails", {
-                      
-                    //  required:true,
-  
-                    // })}
                     required
                     onChange={(e) => setItemSpecification(e.target.value)}
 
@@ -342,7 +315,6 @@ export default function EditItem() {
               <div>
                 <button
                   type="submit"
-                  // onClick={onHandleSubmit}
                   className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >
                   update Item service

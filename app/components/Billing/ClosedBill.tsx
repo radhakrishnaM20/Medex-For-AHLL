@@ -10,10 +10,16 @@ function ClosedBill() {
   const [postPerPage, setPostPerPage] = useState(10);
   const [gettingData, setGettingData] = useState<any>([]);
   const [facilityID, setFacilityID] = useState("");
+
+  /*====================== Get Logged in user Method starts ====================== */
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  /*====================== Get Logged in user Method Ends ====================== */
 
+
+
+  /*====================== Get Order By status method starts  ====================== */
   const getData = async () => {
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     try {
@@ -24,9 +30,6 @@ function ClosedBill() {
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       ).then((response) => {
         const responseData = JSON.parse(JSON.stringify(response.data));
-        // console.log(responseData, "Response Data in OpenBill");
-        // console.log(responseData.ahllOrder, "Ahllorder data in OpenBill");
-        // const ahllOrdersData = responseData.data.ahllOrder;
         setGettingData(responseData.ahllOrder);
       });
 
@@ -35,17 +38,19 @@ function ClosedBill() {
       console.log(error.message);
     }
   };
+  /*====================== Get Order By status method Ends  ====================== */
 
+
+  /*====================== Pagination Value method Starts  ====================== */
   const paginationOrder = (e: any) => {
     let val = e.target.value;
     setPostPerPage(val);
   };
+  /*====================== Pagination Value method Ends  ====================== */
 
-  // console.log(gettingData, "gettingData");
-  // console.log(facilityID, "facility id in open");
 
+  /*====================== Order Date Deoded  To Normal Date - method Starts  ====================== */
   const mapOrderDate = (orderDate: any) => {
-    // console.log(`orderDate:${orderDate}`);
     let ts: any = orderDate;
 
     let ts_ms = ts * 1000;
@@ -61,14 +66,23 @@ function ClosedBill() {
     let dateg = year + "-" + month + "-" + date;
     return dateg;
   };
+  /*====================== Order Date Deoded  To Normal Date - method Ends  ====================== */
+
+
+
   useEffect(() => {
     getData();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+
+
+  /*====================== Pagination Number Logic method Starts   ====================== */
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;
   let currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
-  // console.log(gettingData, "api data in closed");
+  /*====================== Pagination Number Logic method Ends   ====================== */
+
+
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
@@ -131,90 +145,89 @@ function ClosedBill() {
                 <tbody className="bg-white divide-y divide-gray-200">
                   {currentPost
                     ? currentPost.map((contest: any, idx: any) => (
-                        <tr key={idx}>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {(currentPage - 1) * postPerPage + (idx + 1)}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderId}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {mapOrderDate(contest?.orderDate)}
-                          </td>
+                      <tr key={idx}>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {(currentPage - 1) * postPerPage + (idx + 1)}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {contest?.orderId}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {mapOrderDate(contest?.orderDate)}
+                        </td>
 
-                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
-                            {contest?.patientDetails[0]?.patientName}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
-                            {contest?.patientDetails[0]?.mobileNo}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.TotalPrice}
-                          </td>
-                          <td
-                            onClick={() => {
-                              Router.push({
-                                pathname: "/billing/reOpen",
-                                query: { orderId: contest?.orderId },
-                              });
-                              // history.pushState(state=true)
-                            }}
-                            className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                        <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                          {contest?.patientDetails[0]?.patientName}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                          {contest?.patientDetails[0]?.mobileNo}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {contest?.TotalPrice}
+                        </td>
+                        <td
+                          onClick={() => {
+                            Router.push({
+                              pathname: "/billing/reOpen",
+                              query: { orderId: contest?.orderId },
+                            });
+                          }}
+                          className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                        >
+                          <a
+                            href="#"
+                            className="text-indigo-600 hover:text-indigo-900"
                           >
-                            <a
-                              href="#"
-                              className="text-indigo-600 hover:text-indigo-900"
-                            >
-                              ReOpen
-                            </a>
-                          </td>
-                          <td
-                            className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
-                            onClick={() => {
-                              Router.push({
-                                pathname: "/billing/viewBills",
-                                query: { orderId: contest?.orderId },
-                              });
-                            }}
+                            ReOpen
+                          </a>
+                        </td>
+                        <td
+                          className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                          onClick={() => {
+                            Router.push({
+                              pathname: "/billing/viewBills",
+                              query: { orderId: contest?.orderId },
+                            });
+                          }}
+                        >
+                          <a
+                            href="#"
+                            className="text-indigo-600 hover:text-indigo-900"
                           >
-                            <a
-                              href="#"
-                              className="text-indigo-600 hover:text-indigo-900"
-                            >
-                              View
-                            </a>
-                          </td>
-                          <td
-                            className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
-                            onClick={() => {
-                              Router.push({
-                                pathname: "/billing/billReciept",
-                                query: { orderId: contest?.orderId },
-                              });
-                            }}
+                            View
+                          </a>
+                        </td>
+                        <td
+                          className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                          onClick={() => {
+                            Router.push({
+                              pathname: "/billing/billReciept",
+                              query: { orderId: contest?.orderId },
+                            });
+                          }}
+                        >
+                          <a
+                            href="#"
+                            className="text-indigo-600 hover:text-indigo-900"
                           >
-                            <a
-                              href="#"
-                              className="text-indigo-600 hover:text-indigo-900"
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-6 w-6"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                              stroke-width="2"
                             >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="h-6 w-6"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                                stroke-width="2"
-                              >
-                                <path
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                                />
-                              </svg>
-                            </a>
-                          </td>
-                        </tr>
-                      ))
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                              />
+                            </svg>
+                          </a>
+                        </td>
+                      </tr>
+                    ))
                     : null}
                 </tbody>
               </table>

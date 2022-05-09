@@ -1,8 +1,7 @@
 import react, { Fragment, useEffect, useState } from "react";
 
-const BillTotal = ({ disablePost, tableItemData, itemPrice }: any) => {
+const BillTotal = ({  tableItemData, itemPrice }: any) => {
 
-  // console.log(tableItemData, "tableItem data in billTotal");
   return (
     <Fragment>
       <div className="billTotal-main mt-3 ">

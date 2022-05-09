@@ -16,15 +16,10 @@ const ItemsList = ({
   const [qty, setQty] = useState(0);
   const [editModal, setEditModal] = useState(false);
 
-  const editmodal = async () => {
-    setEditModal(true);
-  };
+
   const openmodal = async () => {
     setShowModal(true);
   };
-
-  // console.log(tableItemData, `tableItemData ....`);
-  // console.log(rateCardName, "rate Card id in Item list Component");
   const deleteItems = async (index: any) => {
     if (tableItemData.length > 1) {
       const delconfirm = confirm("Are you sure want to delete...!");
@@ -62,19 +57,7 @@ const ItemsList = ({
     }
   };
 
-  // const setQuantity = (e: any, idx: any) => {
-  //   if (e.target.value == 0) {
-  //     alert("value cannot be zero");
-  //     e.target.value = tableItemData[idx]?.quantity;
-  //   } else {
-  //     tableItemData[idx].quantity = e.target.value;
-  //     setItemPrice(
-  //       tableItemData.reduce(function (accumulator: any, item: any) {
-  //         return Number(accumulator) + Number(item?.price) * e.target.value;
-  //       }, 0)
-  //     );
-  //   }
-  // };
+
 
   const quantityDecrementhanler = async (idx: any) => {
     if (tableItemData[idx].quantity > 1) {
@@ -196,12 +179,7 @@ const ItemsList = ({
                               -
                             </button>
                             {tableItemData[idx].quantity}
-                            {/* <input
-                              type="number"
-                              defaultValue={tableItemData[idx].quantity}
-                              className="w-20 py-1 px-2 rounded-lg"
-                              onChange={(e: any) => setQuantity(e, idx)}
-                            /> */}
+                          
                             <button
                               type="button"
                               onClick={() =>
@@ -220,7 +198,6 @@ const ItemsList = ({
                             <button
                               onClick={() => deleteItems(contest?.itemId)}
                               style={{
-                                // backgroundColor: disablePost ? "#6B7AA1" : "",
                                 pointerEvents: disablePost ? "none" : "initial",
                               }}
                             >
