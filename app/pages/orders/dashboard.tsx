@@ -411,12 +411,13 @@ const Mainbody = () => {
                                                     <div className="text-lg text-gray-700 pt-2 pb-1"> Order Status</div>
                                                     <div className="text-md text-gray-600 font-normal pt-1 pb-4 capitalize">{item?.status === Status.IN_PROGRESS ? "In Progress" : item?.status}</div>
                                                 </div>
-                                                <div className="pt-4 lg:ml-24">
+                                                <div className="pt-4 lg:ml-24 mt-2">
                                                     {/* <ChevronDownIcon
                                                         className={classNames(open ? '-rotate-180' : 'rotate-0', 'h-6 w-6 transform')}
                                                         aria-hidden="true"
                                                     /> */}
-                                                    <button onClick={() => ViewOrder(item)} className="cursor:alias -ml-10 bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded">View Order</button>
+                                                    <a onClick={() => ViewOrder(item)} className="cursor:alias -ml-10 bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-2 px-2 border border-blue-400 rounded">View Order</a>
+                                                    {/* <button onClick={() => ViewOrder(item)} className="cursor:alias -ml-10 bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded">View Order</button> */}
                                                 </div>
                                             </div>
                                         </Disclosure.Button>
