@@ -16,10 +16,10 @@ const ItemsList = ({
   const [qty, setQty] = useState(0);
   const [editModal, setEditModal] = useState(false);
 
-  const editmodal = async () => {
-    setEditModal(true);
-  };
 
+  const openmodal = async () => {
+    setShowModal(true);
+  };
   const deleteItems = async (index: any) => {
     if (tableItemData.length > 1) {
       const delconfirm = confirm("Are you sure want to delete...!");
@@ -57,9 +57,12 @@ const ItemsList = ({
     }
   };
 
+
+
   const quantityDecrementhanler = async (idx: any) => {
     if (tableItemData[idx].quantity > 1) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity - 1;
+      // setQty(tableItemData[idx]?.quantity);
     }
     setItemPrice(
       tableItemData.reduce(function (accumulator: any, item: any) {
@@ -176,7 +179,7 @@ const ItemsList = ({
                               -
                             </button>
                             {tableItemData[idx].quantity}
-                         
+                          
                             <button
                               type="button"
                               onClick={() =>
