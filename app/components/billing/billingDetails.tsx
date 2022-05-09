@@ -38,7 +38,7 @@ const BillingDetails = ({
   visitId,
   tableItemData,
 }: any) => {
-  const BillStatus:any = ApiData?.status;
+  const BillStatus: any = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
   const [status, setStatus] = useState(BillStatus);
   const [data, setData] = useState([]);
@@ -215,6 +215,7 @@ const BillingDetails = ({
     setGetStatus("open");
   }, [visitId]);
 
+  console.log(ApiData, "api data in billdetails");
   const checkedhandler = (e: any) => {
     let isChecked = e.target.checked;
     setFlag(isChecked);

@@ -38,7 +38,6 @@ function RateCard() {
     if (rateCardId) {
       const getSku = await conetnt.getRateCardByFilter(rateCardIdSchema);
       setSkuValu(getSku?.data?.rateCard);
-      // console.log(getSku, "sku value from id");
       const allSku: any = await conetnt.getSkuByFilter();
       setAllSku(allSku?.data?.sku);
       const selectedRateCardList: any = allSku?.data?.sku.filter((item) =>
@@ -47,12 +46,6 @@ function RateCard() {
         )
       );
 
-      // console.log(
-      //   getSku?.data?.rateCard.filter(
-      //     (data: any) => data.item.itemId === item.skuId
-      //   )[0].item.itemPrice,
-      //   "unit charge item"
-      // );
       selectedRateCardList.forEach(
         (item: any) => (
           (item.checked = true),
@@ -62,7 +55,6 @@ function RateCard() {
         )
       );
       setSelectedList(selectedRateCardList);
-      // console.log(allSku?.data?.sku, "all sku value by id");
       reset({
         rateCardName: getSku?.data?.rateCard?.[0]?.rateCardName,
 
@@ -139,8 +131,6 @@ function RateCard() {
     });
     //
 
-    // console.log(passValues, router.query?.rateCardId, "schema");
-
     try {
       conetnt
         .createRateCard({
@@ -157,8 +147,6 @@ function RateCard() {
     } catch (err) {
       console.log(err);
     }
-    // console.log(passValues, "passvalues");
-    // alert("updated");
   };
 
   const onMasterChecked = (e: any) => {

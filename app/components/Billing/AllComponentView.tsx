@@ -64,6 +64,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         // getAppUserId(GettingAxios?.data?.ahllOrder?.patientId);
         setApiData(GettingAxios.data.ahllOrder);
         getAppUserId(GettingAxios.data.ahllOrder.patientId);
+        setGetStatus(GettingAxios.data.ahllVisit?.status);
+        setPlanType(GettingAxios.data.ahllVisit?.planType?.planName);
         setVisitId(GettingAxios.data.ahllOrder.vistId);
         let apiDataItemList = GettingAxios.data.ahllOrder.itemList;
         setTableItemData(apiDataItemList ? apiDataItemList : []);
