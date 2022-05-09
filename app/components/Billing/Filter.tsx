@@ -199,7 +199,7 @@ const Filter = ({
 
             {serviceGroups1 ?
               //@ts-ignore
-
+              
               serviceGroups1?.map((res: any, idx: any) => {
                 return (
                   <option key={idx}>{res}</option>

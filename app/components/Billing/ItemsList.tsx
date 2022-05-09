@@ -169,6 +169,7 @@ const ItemsList = ({
                 <tbody className="bg-white divide-y divide-gray-200">
                   {tableItemData && tableItemData?.length ? (
                     tableItemData.map((contest: any, idx: any) => {
+                      const message = "No Data Found";
                       return (
                         <tr key={idx}>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -242,9 +243,9 @@ const ItemsList = ({
                         </tr>
                       );
                     })
-                  ) : (
-                    <p>No data Found</p>
-                  )}
+                  ) : <tr>
+                    <td>No Data Found</td>
+                    </tr>}
                 </tbody>
               </table>
             </div>
