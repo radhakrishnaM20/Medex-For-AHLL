@@ -9,7 +9,7 @@ const Filter = ({
 }: any) => {
 
   const [filterData, setFilterData] = useState([]);
-  const [dropDownData, setDropDownData] = useState();
+  // const [dropDownData, setDropDownData] = useState();
   const [serviceGroup, setServiceGroup] = useState("");
   const [serviceGroups1, setServiceGroups1] = useState([]);
   const [serviceSubGroups1, setServiceSubGroups1] = useState([]);
@@ -26,6 +26,8 @@ const Filter = ({
     let cardTypeText: any = e.target.options[e.target.options.selectedIndex].text;
     setServiceGroup(cardTypeText);
   };
+
+
   useEffect(() => {
     servSubGroup(rateCardId, serviceGroup)
   }, [serviceGroup])
@@ -256,10 +258,10 @@ const Filter = ({
         className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
       >
         {filterData
-          ? filterData.map((eachitems: any) => {
+          ? filterData.map((eachitems: any , idx:any) => {
             return (
               <li
-                key={eachitems.itemId}
+                key={idx}
                 onClick={() => {
                   addFilteredItems(eachitems);
                 }}
