@@ -94,6 +94,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         // getAppUserId(GettingAxios?.data?.ahllVisit?.patientId);
         setApiData(GettingAxios.data.ahllVisit);
         getAppUserId(GettingAxios.data.ahllVisit.patientId);
+        setGetStatus(GettingAxios.data.ahllVisit?.status);
+        setPlanType(GettingAxios.data.ahllVisit?.planType?.planName);
         setVisitId(queryId);
         let apiDataItemList = GettingAxios.data.ahllVisit.itemList;
         setTableItemData(apiDataItemList ? apiDataItemList : []);
@@ -133,11 +135,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     cardDataHandler();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
-  useEffect(() => {
-    getAppUserId();
-    setGetStatus(apiData?.status);
-    setPlanType(apiData?.planType?.planName);
-  }, [apiData?.patientId]);
   useEffect(() => {
     setRateCardId(tableItemData[0]?.rateCard?.rateCardId);
     setRateCardName(tableItemData[0]?.rateCard?.rateCardName);
@@ -290,7 +287,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     updateOrderDetails();
   };
 
-  // console.log(tableItemData, "table item data"); 
+  // console.log(tableItemData, "table item data");
 
   return (
     <div className="overflow-x-hidden">
