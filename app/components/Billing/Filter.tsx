@@ -1,4 +1,3 @@
-import axios from "axios";
 import { groupCollapsed } from "console";
 import { useState, useEffect } from "react";
 import conetnt from "../../services/content.service";
@@ -33,9 +32,9 @@ const Filter = ({
     let cardTypeText: any = e.target.options[e.target.options.selectedIndex].text;
     setServiceGroup(cardTypeText);
   };
-  useEffect(() => {
-    servSubGroup(rateCardId, serviceGroup)
-  }, [serviceGroup])
+  // useEffect(() => {
+  //   subGroupService(rateCardId, serviceGroup)
+  // }, [serviceGroup])
 
 
   //service sub group
@@ -44,7 +43,7 @@ const Filter = ({
      setServiceSubGroup(cardTypeText);
      serviceFilter(serviceGroup,"",cardTypeText);
   //  serviceSubFilter(e);
-    console.log(cardTypeText, "Card Options Values and text");
+   // console.log(cardTypeText, "Card Options Values and text");
   };
 
   //filter based on servicegroup and sub group selection
@@ -62,7 +61,7 @@ const Filter = ({
     if(serviceSubGroup) {      
       contentData["item.serviceSubGroup.serviceSubGroupName"] = serviceSubGroup
     }
-    console.log(`contentData :${JSON.stringify(contentData)}`);
+   // console.log(`contentData :${JSON.stringify(contentData)}`);
     const searchResult: any = await conetnt.getRateCardByFilter(
       contentData
     );
@@ -74,14 +73,14 @@ const Filter = ({
 
 
  //api call for serviceGroup dropdown
-  const servGroup = async (rateCardId: any) => {
+  const groupService = async (rateCardId: any) => {
     let contentData: any = {
       rateCardId: rateCardId
     }
     const searchResult: any = await conetnt.getAhllRateCardServiceGroupFilter(
       contentData
     );
-    console.log(searchResult?.data?.rateCard[0]?.serviceGroupName, `searchresults 11111`);
+   // console.log(searchResult?.data?.rateCard[0]?.serviceGroupName, `searchresults 11111`);
     searchResult?.data?.rateCard.map((res: any) => {
       setServiceGroups1(res?.serviceGroupName)
       
@@ -89,11 +88,10 @@ const Filter = ({
 
     })
   }
-  console.log(`serviceGroups1`, serviceGroups1)
 
  //api call for service sub Group  dropdown
 
-  const servSubGroup = async (rateCardId: any, serviceGroup: any) => {
+  const subGroupService = async (rateCardId: any, serviceGroup: any) => {
     let contentData: any = {
       rateCardId: rateCardId,
       "item.serviceGroup.serviceGroupName": serviceGroup
@@ -101,21 +99,16 @@ const Filter = ({
     const searchResult: any = await conetnt.getAhllServiceSubGroupByFilter(
       contentData
     );
-    console.log(searchResult?.data?.rateCard[0]?.serviceSubGroupName, `searchresults 2222`);
-    // setServiceGroups1(searchResult?.data?.rateCard)
     searchResult?.data?.rateCard.map((res: any) => {
       setServiceSubGroups1(res?.serviceSubGroupName)
 
     })
-    // se(searchResult?.data?.rateCard);
   }
-  console.log(`serviceGroups2`, serviceSubGroups1)
 
   const OnServiceType = async (e: any) => {
     let val: any = e.target.value;
     setDropDownData(val);
   };
-  console.log("dropDownData", dropDownData);
 
 
   // filter based on input search
@@ -128,7 +121,6 @@ const Filter = ({
         "item.itemName": { $regex: `.*${e.target.value}.*`, $options: "i" },
       };
       const searchResult: any = await conetnt.getRateCardByFilter(contentData);
-      console.log(searchResult?.data?.rateCard, `searchresults`);
       setFilterData(searchResult?.data?.rateCard);
 
       // serviceSubFilter()
@@ -147,9 +139,9 @@ const Filter = ({
     tableItemData
       ? tableItemData.map((res: any, idx: any) => {
         compareId = res?.itemDetails?.itemDetailsId;
-        console.log(
-          `comparedId:${compareId} and itemsId:${items?.item?.itemId}`
-        );
+        // console.log(
+        //   `comparedId:${compareId} and itemsId:${items?.item?.itemId}`
+        // );
         if (res?.itemDetails?.itemDetailsId === items?.item?.itemId) {
           itemStatus = true;
           const delconfirm = confirm("Are you sure want to Add Another ...!");
@@ -188,7 +180,7 @@ const Filter = ({
         others: "",
       };
 
-      console.log(`new item`, newItem);
+      // console.log(`new item`, newItem);
 
       tableItemData.push(newItem);
     }
@@ -198,26 +190,23 @@ const Filter = ({
         return Number(accumulator) + Number(item.price * item.quantity);
       }, 0)
     );
-    console.log(`tableItemData length final:${tableItemData.length}`);
+    // console.log(`tableItemData length final:${tableItemData.length}`);
     setTableItemData(tableItemData);
     return tableItemData;
   };
-  console.log(tableItemData, "table item data");
 
   
 
-  const servFilter = async (e: any) => {
+  const filterService = async (e: any) => {
     setServiceInput(e.target.value);
     serviceFilter(serviceGroup,e.target.value,serviceSubGroup);   
-    console.log("serviceInput", e.target.value)
+    // console.log("serviceInput", e.target.value)
 
   };
   console.log("serviceInput", serviceInput)
   useEffect(() => {
-    servGroup(rateCardId)
-   // serviceFilter(serviceGroup, serviceInput,serviceSubGroups1);
-  }, [serviceInput]);
-  // console.log(serviceGroup, `serviceGroup`);
+    groupService(rateCardId)
+  }, [rateCardId]);
 
   return (
     <div>
@@ -276,7 +265,7 @@ const Filter = ({
           id="inputField"
           type="text"
           onChange={(e) => {
-            serviceGroup ? servFilter(e) : filterFun(e);
+            serviceGroup ? filterService(e) : filterFun(e);
           }}
           placeholder="Search Here.."
           className="form-control
