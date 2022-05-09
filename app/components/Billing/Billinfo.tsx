@@ -1,26 +1,9 @@
 import { useEffect, useState } from "react";
 import style from "./Billing.module.css";
-import AppUserId from "../../services/getAppUserId.service";
 interface Props {
   ApiData?: Array<string>;
 }
 const Billinfo = ({ ApiData, patientDetails, visitId, userInfo }: any) => {
-  // const [apiPatientDetails, setApiPatientDetials] = useState(patientDetails);
-
-  // console.log(visitId, "VisitID in Billi Info");
-  // console.log(patientDetails, "patientDetails in Billi Info");
-  // console.log(ApiData, "ApiData in Billi Info");
-
-  // const mappingVisitId=()=>{
-  //   visitId.map((res:any)=>{
-  //     return
-  //     console.log(res?.patientDetails,"in function")
-  //   })
-  // }
-  // visitId?.[0].map((res:any)=>{
-
-  //       console.log(res,"in function")
-  //     })
 
   return (
     <>

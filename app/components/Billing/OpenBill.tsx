@@ -32,7 +32,6 @@ function OpenBill() {
       });
 
       setLoading(false);
-      console.log(loading, "loadingstatus");
     } catch (error: any) {
       console.log(error.message);
     }
@@ -137,73 +136,71 @@ function OpenBill() {
                         </a>
                       </Link>
                     </th>
-                   
                   </tr>
                 </thead>
 
                 <tbody className="bg-white divide-y divide-gray-200">
                   {currentPost
                     ? currentPost.map((contest: any, idx: any) => (
-                      <tr key={idx}>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {(currentPage - 1) * postPerPage + (idx + 1)}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {contest?.orderId}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {mapOrderDate(contest?.orderDate)}
-                        </td>
+                        <tr key={idx}>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {(currentPage - 1) * postPerPage + (idx + 1)}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.orderId}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {mapOrderDate(contest?.orderDate)}
+                          </td>
 
-                        <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
-                          {contest?.patientDetails[0]?.patientName}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
-                          {contest?.patientDetails[0]?.mobileNo}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
-                          {contest?.TotalPrice}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-medium text-gray-900">
-                          {contest?.discountAmount}
-                        </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                            {contest?.patientDetails[0]?.patientName}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                            {contest?.patientDetails[0]?.mobileNo}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                            {contest?.TotalPrice}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-medium text-gray-900">
+                            {contest?.discountAmount}
+                          </td>
 
-                        <td
-                          className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
-                          onClick={() => {
-                            Router.push({
-                              pathname: "/billing/AllComponentViewPage",
-                              query: { orderId: contest?.orderId },
-                            });
-                          }}
-                        >
-                          <a
-                            href="#"
-                            className="text-indigo-600 hover:text-indigo-900"
+                          <td
+                            className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                            onClick={() => {
+                              Router.push({
+                                pathname: "/billing/AllComponentViewPage",
+                                query: { orderId: contest?.orderId },
+                              });
+                            }}
                           >
-                            Edit
-                          </a>
-                        </td>
-                        <td
-                          className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
-                          onClick={() => {
-                            Router.push({
-                              pathname: "/billing/viewBills",
-                              query: { orderId: contest?.orderId },
-                            });
-                          }}
-                        >
-                          <a
-                            href="#"
-                            className="text-indigo-600 hover:text-indigo-900"
+                            <a
+                              href="#"
+                              className="text-indigo-600 hover:text-indigo-900"
+                            >
+                              Edit
+                            </a>
+                          </td>
+                          <td
+                            className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                            onClick={() => {
+                              Router.push({
+                                pathname: "/billing/viewBills",
+                                query: { orderId: contest?.orderId },
+                              });
+                            }}
                           >
-                            View
-                          </a>
-                        </td>
-                        <td>                        
-                        </td>
-                      </tr>
-                    ))
+                            <a
+                              href="#"
+                              className="text-indigo-600 hover:text-indigo-900"
+                            >
+                              View
+                            </a>
+                          </td>
+                          <td></td>
+                        </tr>
+                      ))
                     : null}
                 </tbody>
               </table>

@@ -23,8 +23,8 @@ const ItemsList = ({
     setShowModal(true);
   };
 
-  console.log(tableItemData, `tableItemData ....`);
-  console.log(rateCardName, "rate Card id in Item list Component");
+  // console.log(tableItemData, `tableItemData ....`);
+  // console.log(rateCardName, "rate Card id in Item list Component");
   const deleteItems = async (index: any) => {
     if (tableItemData.length > 1) {
       const delconfirm = confirm("Are you sure want to delete...!");
@@ -33,7 +33,6 @@ const ItemsList = ({
           (value: any) => value.itemId !== index
         );
 
-        console.log(`deleting:${tableItemData}`);
         alert("record deleted successfully...!");
         setTableItemData(newTableItemData);
         setItemPrice(
@@ -170,6 +169,7 @@ const ItemsList = ({
                 <tbody className="bg-white divide-y divide-gray-200">
                   {tableItemData && tableItemData?.length ? (
                     tableItemData.map((contest: any, idx: any) => {
+                      const message = "No Data Found";
                       return (
                         <tr key={idx}>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -243,9 +243,9 @@ const ItemsList = ({
                         </tr>
                       );
                     })
-                  ) : (
-                    <p>No data Found</p>
-                  )}
+                  ) : <tr>
+                    <td>No Data Found</td>
+                    </tr>}
                 </tbody>
               </table>
             </div>
@@ -258,7 +258,6 @@ const ItemsList = ({
               {rateCardId ? (
                 <Filter
                   rateCardId={rateCardId}
-                  // setRateCardId={setRateCardId}
                   setItemPrice={setItemPrice}
                   tableItemData={tableItemData}
                   setTableItemData={setTableItemData}

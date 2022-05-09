@@ -11,8 +11,7 @@ const OrdersList = () => {
         .get("https://payments.play.medeintegra.dev/orders/ahll/getOrder")
         .then((response) => {
           const responseData = JSON.parse(JSON.stringify(response.data));
-          console.log(responseData);
-          console.log(responseData.ahllOrder);
+          // console.log(responseData.ahllOrder);
           setGettingData(responseData.ahllOrder);
         });
     } catch (error: any) {

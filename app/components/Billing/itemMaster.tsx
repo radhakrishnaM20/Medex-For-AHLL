@@ -2,12 +2,10 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import conetnt from "../../services/content.service";
 import Router from "next/router";
-import Image from "next/image";
 import itemMaster from "../../services/content.service";
 
 const EditItemMaster = ({ status, status2, ItemId }: any) => {
   const [itemData, setItemData] = useState([]);
-  // const [status1, setStatus1] = useState(true);
   const [itemCode, setItemCode] = useState("");
   const [location, setLocation] = useState("");
   const [locationId, setLocationId] = useState("");
@@ -19,9 +17,7 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
   const [isActive, setIsActive] = useState(false);
   const [itemStatus, setItemStatus] = useState(false);
   const [serviceTy, setServiceTy] = useState([]);
-  const [serviceValue, setServiceValue] = useState();
   const [doctorDetails, setDoctorDetails] = useState([]);
-  const [diagnostics, setDiagnostics] = useState();
 
   const serviceData = async () => {
     const itemService: any = await itemMaster.getServiceType();
@@ -46,7 +42,6 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
   const getDoctors = async () => {
     try {
       const GettingDoctors = await itemMaster.getDoctors();
-      console.log(GettingDoctors.data.doctors);
       GettingDoctors.data.doctors.map((contest: any, idx: any) => {
         let servicetypescema = {
           itemId: contest?.doctorId,
@@ -57,14 +52,12 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
       });
 
       setDoctorDetails(itemDetailsList);
-      console.log(`doctorDetails :${JSON.stringify(itemDetailsList)}`);
     } catch (error: any) {}
   };
 
   const getDiagnostics = async () => {
     try {
       const GettingDoctors = await itemMaster.getDiagnostics();
-      console.log(GettingDoctors.data.diagnostics, `diagnostics`);
       GettingDoctors.data.diagnostics.map((contest: any, idx: any) => {
         let servicetypescema = {
           itemId: contest?.diagnosticsId,
@@ -176,7 +169,6 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
     // e.preventDefault();
     const objConirm = confirm("Are you sure want to continue ........");
 
-    // console.log(`ItemSchema`, itemSchema);
     if (objConirm) {
       try {
         await conetnt.createItemData(itemSchema).then((res) => {

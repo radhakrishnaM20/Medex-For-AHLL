@@ -1,7 +1,5 @@
-import axios from "axios";
 import React, { useState } from "react";
 import { useEffect } from "react";
-import autoComplete from "../../pages/";
 
 import itemMaster from "../../services/content.service";
 import { useAppSelector } from "../../redux/hooks";
@@ -16,7 +14,6 @@ interface Props {
 
 const BillingDetails = ({
   setRateCardId,
-  rateCardId,
   disablePost,
   ApiData,
   setGetStatus,
@@ -33,19 +30,15 @@ const BillingDetails = ({
   setPlanName,
   setPlanNameId,
   setFinalizedDate,
-  userInfo,
+  // userInfo,
   setRateCardName,
   rateCard,
-  setRateCardNameId,
-  setRateCardData,
   isCorporateNames,
   setTableItemData,
   visitId,
   tableItemData,
-  stateForRateCard,
-  setStateForRateCard,
 }: any) => {
-  const BillStatus = ApiData?.status;
+  const BillStatus:any = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
   const [status, setStatus] = useState(BillStatus);
   const [data, setData] = useState([]);
@@ -59,7 +52,7 @@ const BillingDetails = ({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId, "LOG USER");
+  // console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId, "LOG USER");
 
   let ts = ApiData?.paymentsv2Date;
 
@@ -97,11 +90,11 @@ const BillingDetails = ({
     let isCorporateNamesText =
       event.target.options[event.target.options.selectedIndex].text;
     let isCorporateNamesId = event.target.value;
-    console.log(
-      isCorporateNamesText,
-      isCorporateNamesId,
-      "IsCorporate handler"
-    );
+    // console.log(
+    //   isCorporateNamesText,
+    //   isCorporateNamesId,
+    //   "IsCorporate handler"
+    // );
   };
   //*************Is Coporate Names Handler Function Ends ************ */
 
@@ -113,7 +106,7 @@ const BillingDetails = ({
     reader.onload = (e) => {
       const imageData = { file: e.target?.result };
       setEmployeeDocuments(imageData);
-      console.log(e.target?.result, "result Data ");
+      // console.log(e.target?.result, "result Data ");
     };
   };
   //*************File Reader Function Ends *************/
@@ -147,7 +140,7 @@ const BillingDetails = ({
         if (res.status === 200 && res.statusText === "OK") {
         }
       });
-    console.log(postUser, "PostUser");
+    // console.log(postUser, "PostUser");
   };
   //************* Updating User Ends ************ */
 
@@ -169,7 +162,7 @@ const BillingDetails = ({
     setPlanType(planType);
     setPlanId(planId);
   };
-  const getRefferdIdName = (e: any) => {
+  const getRefferdBy = (e: any) => {
     let refferedName = e.target.options[e.target.options.selectedIndex].text;
     let refferedId = e.target.value;
     setRefferdName(refferedName);
@@ -182,7 +175,7 @@ const BillingDetails = ({
     setRefferdDocorId(DoctorId);
   };
 
-  console.log(rateCard, "rateCard in billDetails");
+  // console.log(rateCard, "rateCard in billDetails");
 
   async function callItemMasterAPI() {
     const GettingAxios = await itemMaster.getItemsData();
@@ -212,7 +205,7 @@ const BillingDetails = ({
     setRateCardId(cardTypeValue);
     setRateCardName(cardTypeText);
     setTableItemData([]);
-    console.log(cardTypeText, cardTypeValue, "Card Options Values and text");
+    // console.log(cardTypeText, cardTypeValue, "Card Options Values and text");
   };
   useEffect(() => {
     callItemMasterAPI();
@@ -280,11 +273,11 @@ const BillingDetails = ({
         );
       setFilteredSuggestions(filteredSuggestions);
       setDisplaySuggestions(true);
-      console.log(filteredSuggestions, "ilteredSuggestions");
+      // console.log(filteredSuggestions, "ilteredSuggestions");
     };
     // newInputValue.push(inputValue);
     // console.log(newInputValue,"new Value ")
-    console.log(inputValue, "INPVALUE");
+    // console.log(inputValue, "INPVALUE");
     const onSelectSuggestion = (index: any) => {
       setSelectedSuggestion(index);
       setInputValue(filteredSuggestions[index]);
@@ -402,34 +395,12 @@ const BillingDetails = ({
                     <option value={2}>Plan Name2</option>
                   </select>
                 </div>
-              </div>
-              <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
-                <label
-                  htmlFor="payment status"
-                  className="text-sm text-right font-small text-gray-700 sm:mt-px "
-                >
-                  Referred By:
-                </label>
-                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                  <select
-                    onChange={(e) => {
-                      getRefferdIdName(e);
-                    }}
-                    disabled={disablePost}
-                    id="payment"
-                    name="payment"
-                    autoComplete="payment-status"
-                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  >
-                    <option value={1}>Self</option>
-                    <option value={2}>Doctor</option>
-                  </select>
-                </div>
               </div> */}
+
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="Bill status"
-                  className="text-sm text-right font-small text-gray-700 sm:mt-px "
+                  className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
                 >
                   Bill status:
                 </label>
@@ -457,6 +428,29 @@ const BillingDetails = ({
                   </select>
                 </div>
               </div>
+              <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+                <label
+                  htmlFor="payment status"
+                  className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
+                >
+                  Referred By:
+                </label>
+                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                  <select
+                    onChange={(e) => {
+                      getRefferdBy(e);
+                    }}
+                    disabled={disablePost}
+                    id="payment"
+                    name="payment"
+                    autoComplete="payment-status"
+                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  >
+                    <option value={101}>Self</option>
+                    <option value={102}>Doctor</option>
+                  </select>
+                </div>
+              </div>
             </div>
 
             <div className="inline ">
@@ -472,7 +466,7 @@ const BillingDetails = ({
                 <div className=" sm:mt-0 sm:col-span-1 mr-2 sm:pr-2">
                   <input
                     id="dateRequired"
-                    onChange={(e)=>console.log(e)}
+                    onChange={(e) => console.log(e)}
                     defaultValue={currentDate}
                     disabled={disablePost}
                     type="date"
@@ -484,7 +478,7 @@ const BillingDetails = ({
               <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="payment status"
-                  className="text-sm text-right font-small text-gray-700 sm:mt-px "
+                  className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
                 >
                   Plan Type:
                 </label>
@@ -513,7 +507,7 @@ const BillingDetails = ({
                 <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                   <label
                     htmlFor="payment status"
-                    className="text-sm text-right font-small text-gray-700 sm:mt-px "
+                    className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2 "
                   >
                     Doctor :
                   </label>
