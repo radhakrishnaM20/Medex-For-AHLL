@@ -75,11 +75,11 @@ const OrderDetails = () => {
                 <div className="lg:ml-96 text-2xl flex font-bold">Order Details</div>
                 <div className="flex">
                     <button onClick={TrackOrder}
-                        className="cursor:alias bg-blue-500 hover:bg-blue-700 px-1 py-1 text-white font-normal font-sarif border-transparent rounded">Track
+                        className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2">Track
                         Order
                     </button>
                     <button onClick={openDailog}
-                        className="bg-blue-500 ml-4 hover:bg-blue-700 text-white px-1 py-1 font-normal border border-transparent rounded">Update
+                        className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow">Update
                         Order
                     </button>
                 </div>

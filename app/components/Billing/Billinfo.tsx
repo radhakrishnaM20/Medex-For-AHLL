@@ -1,9 +1,10 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import style from "./Billing.module.css";
+import AppUserId from "../../services/getAppUserId.service";
 interface Props {
   ApiData?: Array<string>;
 }
-const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
+const Billinfo = ({ ApiData, patientDetails, visitId, userInfo }: any) => {
   // const [apiPatientDetails, setApiPatientDetials] = useState(patientDetails);
 
   // console.log(visitId, "VisitID in Billi Info");
@@ -20,9 +21,6 @@ const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
 
   //       console.log(res,"in function")
   //     })
-  useEffect(() => {
-    // mappingVisitId();
-  }, []);
 
   return (
     <>
@@ -52,7 +50,7 @@ const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
                     <b>
                       {" "}
                       {patientDetails
-                        ? patientDetails?.patientName
+                        ? userInfo?.appUserInfo?.name
                         : visitId?.[0].patientDetails?.[0].patientName}
                     </b>
                   </li>
@@ -61,7 +59,7 @@ const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
                     <b>
                       {" "}
                       {patientDetails
-                        ? patientDetails?.mobileNo
+                        ? userInfo?.appUserInfo?.mobileNumber
                         : visitId?.[0].patientDetails?.[0].mobileNo}
                     </b>
                   </li>
@@ -70,7 +68,7 @@ const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
                     <b>
                       {" "}
                       {patientDetails
-                        ? patientDetails?.emailId
+                        ? userInfo?.appUserInfo?.email
                         : visitId?.[0].patientDetails?.[0].emailId}
                     </b>
                   </li>
@@ -79,7 +77,15 @@ const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
                     <b>
                       {" "}
                       {patientDetails
-                        ? patientDetails?.address
+                        ? userInfo?.appUserInfo?.permanentAddress?.address +
+                          "," +
+                          userInfo?.appUserInfo?.permanentAddress?.address1 +
+                          "," +
+                          userInfo?.appUserInfo?.permanentAddress?.pincode +
+                          "," +
+                          userInfo?.appUserInfo?.permanentAddress?.state +
+                          "," +
+                          userInfo?.appUserInfo?.permanentAddress?.country
                         : visitId?.[0].patientDetails?.[0].address}{" "}
                     </b>
                   </li>
@@ -91,18 +97,19 @@ const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
               <div className="flex items-center">
                 <ul className={style.container_ul}>
                   <li className={style.container_li}>
-                    <p className={style.container_b}>Doctor </p>:
-                    <b> DR. DEVI PRASAD</b>
+                    <p className={style.container_b}>Age </p>:
+                    <b> {userInfo?.appUserInfo?.age}</b>
                   </li>
-                  <br />
+
                   <li className={style.container_li}>
-                    <p className={style.container_b}> Insuarance Co </p>:
-                    <b> CORPORATE COMPANY </b>
+                    <p className={style.container_b}> Gender </p>:
+                    <b> {userInfo?.appUserInfo?.gender} </b>
                   </li>
                   <li className={style.container_li}>
-                    <p className={style.container_b}>Plan Name</p>:
-                    <b>GRANULES INDIA BONTHOPALLY UNIT </b>
+                    <p className={style.container_b}> UHID </p>:
+                    <b> {userInfo?.prismUHID} </b>
                   </li>
+
                   <br />
                 </ul>
               </div>

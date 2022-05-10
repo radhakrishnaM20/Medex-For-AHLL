@@ -22,6 +22,7 @@ export default function SearchPatient() {
       );
       setSearchMno(e.target.value);
       const result = JSON.parse(JSON.stringify(searchResult.data.users));
+      console.log("res:" + JSON.stringify(result));
       setFilteredResults(result);
       let searchno = e.target.value;
       if (result.length == 1) setdataFound("Yes");
@@ -109,7 +110,9 @@ export default function SearchPatient() {
                 >
                   {filteredResults.map((item: any, index) => {
                     //dobInEpoch convert into Date
-                    const myDate = new Date(item?.appUserInfo?.dobInEpoch * 1000);
+                    const myDate = new Date(
+                      item?.appUserInfo?.dobInEpoch * 1000
+                    );
                     const pdate = moment(myDate).utc(true).format("YYYY-MM-DD");
                     return (
                       <>
@@ -120,7 +123,10 @@ export default function SearchPatient() {
                           <a
                             href="#"
                             onClick={(e) =>
-                              setPatientJSONData(item?.medexUID, item?.appUserId)
+                              setPatientJSONData(
+                                item?.medexUID,
+                                item?.appUserId
+                              )
                             }
                           >
                             <div className="w-full text-center  p-3 space-x-3">
@@ -138,7 +144,7 @@ export default function SearchPatient() {
 
                               <div className="flex-1 truncate">
                                 <h3 className="text-gray-900 text-sm font-medium truncate">
-                                {item?.appUserInfo?.title+"."}
+                                  {item?.appUserInfo?.title + "."}
                                   {item?.appUserInfo?.fullName ||
                                     item?.appUserInfo?.firstName +
                                       " " +
@@ -146,7 +152,7 @@ export default function SearchPatient() {
                                 </h3>
 
                                 <span className="flex-shrink-0 inline-block px-2 py-0.5 text-green-800 text-xs font-medium bg-green-100 rounded-full">
-                                  {item?.appUserInfo?.age+
+                                  {item?.appUserInfo?.age?.replace(",", " ") +
                                     " / " +
                                     item?.appUserInfo?.gender}
                                 </span>
@@ -155,7 +161,7 @@ export default function SearchPatient() {
                                 </p>
                                 <p className="mt-1 text-gray-500 text-sm truncate">
                                   {item?.appUserInfo?.city}
-                                </p>                               
+                                </p>
                               </div>
                             </div>
                           </a>

@@ -19,11 +19,23 @@ class CONFIG {
       path: {
         exchangeToken: "ahll/token/exchange",
         ahllOrders: {
-          createOrder: "orders/ahll/paymentsV2",
-          getOrder: "orders/ahll/getPaymentsV2ByPaymentV2Id",
+          // createOrder: "orders/ahll/paymentsV2",
+          // getOrder: "orders/ahll/getPaymentsV2ByPaymentV2Id",
+          // getOrderByorderId: "orders/ahll/getOrdersByOrderId",
+          // getOrderByStatus: "orders/ahll/getPaymentsV2ByStatus",
+          // getPDetailsByVisitId: "orders/ahll/getVisitsByVisitId",
+          createOrder: "orders/ahll/order",
+          getOrder: "orders/ahll/getOrder",
           getOrderByorderId: "orders/ahll/getOrdersByOrderId",
-          getOrderByStatus: "orders/ahll/getPaymentsV2ByStatus",
+          getOrderByStatus: "orders/ahll/getOrdersByStatus",
           getPDetailsByVisitId: "orders/ahll/getVisitsByVisitId",
+          comOrderCreate: "com/orders/create",
+          createReferenceId:
+            "orders/ahll/UpdateOrderIdWithCOMReferrenceIdByFilter",      
+          createPaymentsOrder:"orders/create",
+          updateMedexOrderByOrderId:"orders/ahll/updateMedexOrderByOrderId",
+          getSpecificOrderByMedexOrderId:"orders/medexorder",
+          updateTransactionInfoByOrderId:"orders/ahll/updateTransactionInfoByOrderId",
         },
       },
     };
@@ -44,8 +56,29 @@ class CONFIG {
     }
     return configObj;
   }
+
+  razorPayGateway() {
+    const configObj = {
+      url: "https://payments.play.medeintegra.app",      
+    };
+
+    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+      case "play":
+        configObj.url = "https://payments.play.medeintegra.app";
+        break;
+      case "test":
+        configObj.url = "https://payments.play.medeintegra.app";
+        break;
+      case "demo":
+        configObj.url = "https://payments.play.medeintegra.app";
+        break;
+      case "prod":
+        configObj.url = "https://payments.play.medeintegra.app";
+        break;
+    }
+    return configObj;
+  }
 }
 
 const configService = new CONFIG();
 export default configService;
-

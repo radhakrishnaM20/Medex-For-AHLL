@@ -6,17 +6,13 @@ import moment from "moment";
 import { Disclosure } from '@headlessui/react'
 import { ChevronDownIcon } from '@heroicons/react/outline'
 import NProgress from "nprogress";
-import { DateRangePickerComponent } from '@syncfusion/ej2-react-calendars';
-import "/node_modules/@syncfusion/ej2-base/styles/material.css";
-import "/node_modules/@syncfusion/ej2-buttons/styles/material.css";
-import "/node_modules/@syncfusion/ej2-lists/styles/material.css";
-import "/node_modules/@syncfusion/ej2-inputs/styles/material.css";
-import "/node_modules/@syncfusion/ej2-popups/styles/material.css";
-import "/node_modules/@syncfusion/ej2-react-calendars/styles/material.css";
 import paymentsService from '../../services/payments.service';
 import { toast } from 'react-toastify';
 import { Status } from './model';
-import { set } from 'react-hook-form';
+import 'antd/dist/antd.css';
+import { DatePicker, Button } from 'antd';
+
+const { RangePicker } = DatePicker;
 
 function classNames(...classes: any) {
     return classes.filter(Boolean).join(' ')
@@ -32,6 +28,8 @@ class Constants {
 
 
 const Mainbody = () => {
+    // Default date range - Last week
+    const DEFAULT_DATE_RANGE: any = [moment().subtract(6,'d').startOf('day'), moment().endOf('day')];
     const [open, setOpen] = useState<boolean>(false)
     const [dailogData, setDailogData] = useState<any>()
     const [selectedValue, setSelectedValue] = useState<any>()
@@ -42,7 +40,12 @@ const Mainbody = () => {
     const [statusCounts, setStatusCounts] = useState<any>({
         created: 0, confirmed: 0, "in progress": 0, fulfilled: 0
     });
-    const [dateFilters, setDateFilters] = useState<any>({})
+    const [dateFilters, setDateFilters] = useState<any>({
+        from: DEFAULT_DATE_RANGE[0].unix(), 
+        to: DEFAULT_DATE_RANGE[1].unix()
+    });
+    const [selectedDateRanges, setSelectedDateRanges] = useState<any>(DEFAULT_DATE_RANGE);
+    const [openCalendar, setOpenCalendar] = useState<boolean>(false);
     const [statusFilter, setStatusFilter] = useState<any>(null)
     const [content, setContent] = useState<any>(false)
     const count = useRef(1);
@@ -77,14 +80,40 @@ const Mainbody = () => {
         }
     }
 
-    const addDateFilter = (e: any) => {
-        let dateRange = e.target.value;
-        if (dateRange) {
-            const dateFilters = { from: moment(dateRange[0]).unix(), to: moment(dateRange[1]).add(24, "hours").unix() };
-            setDateFilters(dateFilters)
-        } else {
+    const onDateChange = (dates: any, dateStrings: any) => {
+        console.log("onDatechange.........")
+        console.log({dates})
+        setSelectedDateRanges(dates)
+        // remove filter and close calendar if there were no dates selected
+        if(!dates){
+            console.log('Daterange filter removed')
+            setOpenCalendar(false)
             setDateFilters({})
         }
+    }
+    const onDaterangeCancel = () => {
+        console.log('Api last used date ranges:',dateFilters);
+        setOpenCalendar(false)
+        // setting api last used date ranges in calendar UI accordingly
+        if(!dateFilters.from || !dateFilters.to){
+            setSelectedDateRanges(null);
+        }else {
+            setSelectedDateRanges([moment(dateFilters.from*1000), moment(dateFilters.to*1000)])
+        }
+    }
+
+    // dates -> [Moment, Moment],  dateStrings: [string, string]
+    const addDateFilter = () => {
+        const dates = selectedDateRanges;
+        if(dates && dates.length === 2){
+            // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
+            const dateFilters = { from: dates[0].startOf("day").unix(), to: dates[1].endOf("day").unix() };
+            setDateFilters(dateFilters)
+        }else {
+            console.log('Daterange filter removed')
+            setDateFilters({})
+        }
+        setOpenCalendar(false)
     }
 
     useEffect(() => {
@@ -182,7 +211,7 @@ const Mainbody = () => {
                                 <div className="w-6 bg-gray-500 -mb-2"></div>
                                 <div className="px-4 py-3">
                                     <div className="font-medium text-4xl mb-2">
-                                        {statusCounts.created ? statusCounts.created : "0"}
+                                        {statusCounts?.created ? statusCounts?.created : "0"}
                                     </div>
                                     <div className="font-sarif text-md pt-2 pb-4">Created</div>
                                 </div>
@@ -200,7 +229,7 @@ const Mainbody = () => {
                                     </style>
                                 </div>
                                 <div className="px-4 py-3">
-                                    <div className="font-medium text-4xl mb-2">{statusCounts['in progress'] ? statusCounts['in progress'] : "0"}</div>
+                                    <div className="font-medium text-4xl mb-2">{statusCounts?.['in progress'] ? statusCounts?.['in progress'] : "0"}</div>
                                     <div className="font-sans text-md pt-2 pb-4">In Progress</div>
                                 </div>
                             </div>
@@ -211,7 +240,7 @@ const Mainbody = () => {
                             <div className="flex flex-row">
                                 <div className="w-6 bg-green-600 -mb-2"></div>
                                 <div className="px-4 py-2">
-                                    <div className="font-medium text-4xl mb-2">{statusCounts.fulfilled ? statusCounts.fulfilled : "0"}</div>
+                                    <div className="font-medium text-4xl mb-2">{statusCounts?.fulfilled ? statusCounts?.fulfilled : "0"}</div>
                                     <div className="font-sans text-md pt-2 pb-4">Fulfilled</div>
                                 </div>
                             </div>
@@ -222,7 +251,7 @@ const Mainbody = () => {
                             <div className="flex flex-row">
                                 <div className="w-6 bg-red-600 -mb-2"></div>
                                 <div className="px-4 py-2">
-                                    <div className="font-medium text-4xl mb-2">{statusCounts.cancelled ? statusCounts.cancelled : "0"}</div>
+                                    <div className="font-medium text-4xl mb-2">{statusCounts?.cancelled ? statusCounts?.cancelled : "0"}</div>
                                     <div className="font-sans text-md pt-2 pb-4">Cancelled</div>
                                 </div>
                             </div>
@@ -233,7 +262,7 @@ const Mainbody = () => {
                             <div className="flex flex-row">
                                 <div className="w-6 bg-orange-300 -mb-2"></div>
                                 <div className="px-4 py-2">
-                                    <div className="font-medium text-4xl mb-2">{statusCounts.refund ? statusCounts.refund : "0"}</div>
+                                    <div className="font-medium text-4xl mb-2">{statusCounts?.refund ? statusCounts?.refund : "0"}</div>
                                     <div className="font-sarif text-md pt-2 pb-4">Refund</div>
                                 </div>
                             </div>
@@ -243,7 +272,31 @@ const Mainbody = () => {
             </div>
             <div className="flex flex-row justify-between m-2 pt-6">
                 <div className="lg:w-60 ml-2">
-                    <DateRangePickerComponent placeholder='Select a range' onChange={addDateFilter}
+                    {/* <DateRangePickerComponent placeholder='Select a range' onChange={addDateFilter} />*/}
+                    <RangePicker
+                        ranges={{
+                            'Today': [moment().startOf('day'), moment().endOf('day')],
+                            'Last Week': [moment().subtract(6,'d').startOf('day'), moment().endOf('day')],
+                            'This Month': [moment().startOf('month'), moment().endOf('month')],
+                        }}
+                        open = {openCalendar}
+                        onChange = {onDateChange}
+                        onOpenChange={(value: boolean) => {
+                            console.log({value})
+                            /* 
+                            * we are not closing the calendar even though value is false.
+                            * default behaviour: calendar is closing automatically when the end date is selected. Same behaviour for ranges tag selection.
+                            */
+                            value && setOpenCalendar(true)
+                        }}
+                        value = {selectedDateRanges}
+                        
+                        renderExtraFooter={() => {
+                            return <>
+                                <Button type="primary" size={'small'} className='float-right mt-2' onClick={addDateFilter}>Ok</Button>
+                                <Button type="default" size={'small'} className='float-right mt-2 mr-2' onClick={onDaterangeCancel}>Cancel</Button>
+                            </>
+                        }}
                     />
                 </div>
                 <div className="">
@@ -333,7 +386,7 @@ const Mainbody = () => {
                     </div>
                 </div> : null}
                 <dl className="space-y-3">
-                    {orders?.map((item: any, index: number) => (
+                    {orders?.length > 0 && orders?.map((item: any, index: number) => (
                         <Disclosure as="div" key={index}
                             className="w-100 pt-6 bg-white shadow-lg rounded-lg space-y-6 mt-8 m-4">
                             {({ open }) => (
@@ -358,12 +411,13 @@ const Mainbody = () => {
                                                     <div className="text-lg text-gray-700 pt-2 pb-1"> Order Status</div>
                                                     <div className="text-md text-gray-600 font-normal pt-1 pb-4 capitalize">{item?.status === Status.IN_PROGRESS ? "In Progress" : item?.status}</div>
                                                 </div>
-                                                <div className="pt-4 lg:ml-24">
+                                                <div className="pt-4 lg:ml-24 mt-2">
                                                     {/* <ChevronDownIcon
                                                         className={classNames(open ? '-rotate-180' : 'rotate-0', 'h-6 w-6 transform')}
                                                         aria-hidden="true"
                                                     /> */}
-                                                    <button onClick={() => ViewOrder(item)} className="cursor:alias -ml-10 bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded">View Order</button>
+                                                    <a onClick={() => ViewOrder(item)} className="cursor:alias -ml-10 bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-2 px-2 border border-blue-400 rounded">View Order</a>
+                                                    {/* <button onClick={() => ViewOrder(item)} className="cursor:alias -ml-10 bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded">View Order</button> */}
                                                 </div>
                                             </div>
                                         </Disclosure.Button>
@@ -389,9 +443,9 @@ const Mainbody = () => {
                                                 <div className="text-gray-700 text-lg font-medium">Location</div>
                                                 <div className="text-gray-500 pt-1"><span className="text-gray-700">Location Name: </span>{item?.location?.locationName}</div>
                                             </div>
-                                            <div className="lg:ml-10 lg:mt-3">
-                                                <button onClick={() => TrackOrder(item)} className="cursor:alias mb-4 bg-blue-600 hover:bg-blue-700 text-white font-normal font-sarif py-2 px-2 w-40 border-transparent rounded">Track Order</button>
-                                                <button onClick={() => openDailog(item)} className="bg-blue-600 mt-2 hover:bg-blue-700 text-white font-normal py-2 px-2 border border-transparent w-40 rounded">Update Order</button>
+                                            <div className="lg:mt-3 ml-auto mr-0">
+                                                <button onClick={() => TrackOrder(item)} className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-4 border border-blue-400 rounded w-40">Track Order</button><br/>
+                                                <button onClick={() => openDailog(item)} className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-3 border border-blue-400 rounded mt-2 w-40">Update Order</button>
                                             </div>
                                         </div>
                                     </Disclosure.Panel>
@@ -399,6 +453,7 @@ const Mainbody = () => {
                             )}
                         </Disclosure>
                     ))}
+                    {!orders?.length && <div className='flex justify-center text-gray-500 text-lg'>No orders found</div>}
                 </dl>
                 <div className='relative top-0 right-0'>
                     <Transition.Root show={open} as={Fragment}>

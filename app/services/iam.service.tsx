@@ -2,77 +2,76 @@ import axios from "axios";
 import configService from "../config";
 import { HTTP_METHODS } from "../constants";
 class IAM {
-    iamConfig = configService.iam();
-    constructor() { }
+  iamConfig = configService.iam();
+  constructor() {}
 
-    getExchangeToken(auth0IdToken: string, facilityId?: any, role?: string){
-        return axios({
-            method: HTTP_METHODS.POST,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.exchangeToken}`,
-            data: {
-                auth0IdToken,
-                facilityId,
-                role
-            },
-            headers: {
-                'Authorization': `None`,
-            }
-        });
-    }
+  getExchangeToken(auth0IdToken: string, facilityId?: any, role?: string) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.exchangeToken}`,
+      data: {
+        auth0IdToken,
+        facilityId,
+        role,
+      },
+      headers: {
+        Authorization: `None`,
+      },
+    });
+  }
 
-    addUser(data: any) {
-        return axios({
-            method: HTTP_METHODS.POST,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.users.addUser}`,
-            data          
-        });
-    }
+  addUser(data: any) {
+    //alert(`${this.iamConfig.url}/${this.iamConfig.path.users.addUser}`);
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.users.addUser}`,
+      data,
+    });
+  }
 
-    updateUser(data: any) {
-        return axios({
-            method: HTTP_METHODS.POST,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.users.updateUser}`,
-            data
-        });
-    }
+  updateUser(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.users.updateUser}`,
+      data,
+    });
+  }
 
-    searchUserByPhoneNumber(phoneNumber: string) {
-        return axios({
-            method: HTTP_METHODS.GET,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.users.searchUserByPhoneNumber}?phoneNumber=${phoneNumber}`
-        });
-    }
+  searchUserByPhoneNumber(phoneNumber: string) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.users.searchUserByPhoneNumber}?phoneNumber=${phoneNumber}`,
+    });
+  }
 
-    addOrUpdateFacility(facilityDetails: any) {
-        return axios({
-            method: HTTP_METHODS.POST,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.addOrUpdateFacility}`,
-            data: facilityDetails
-        })
-    }
+  addOrUpdateFacility(facilityDetails: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.addOrUpdateFacility}`,
+      data: facilityDetails,
+    });
+  }
 
-    getAllFacilities(){
-        return axios({
-            method: HTTP_METHODS.GET,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getFacilities}`
-        });
-    }
+  getAllFacilities() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getFacilities}`,
+    });
+  }
 
-    getFacilityDetails(facilityId: string) {
-        return axios({
-            method: HTTP_METHODS.GET,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getFacilityDetails}/${facilityId}`
-        });
-    }
-    getFacilityByFacilityId(facilityId:any){
-        return axios({
-            method: HTTP_METHODS.GET,
-            url:`${this.iamConfig.url}/${this.iamConfig.path.facilities.getFacilityByFacilityId}?facilityId=${facilityId}`
-        })
-
-    }
+  getFacilityDetails(facilityId: string) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getFacilityDetails}/${facilityId}`,
+    });
+  }
+  getFacilityByFacilityId(facilityId: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getFacilityByFacilityId}?facilityId=${facilityId}`,
+    });
+  }
 }
-
 
 const iamService = new IAM();
 export default iamService;
