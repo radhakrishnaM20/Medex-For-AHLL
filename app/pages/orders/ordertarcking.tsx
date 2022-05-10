@@ -104,7 +104,7 @@ const Track = () => {
                                         <p className="text-lg capitalize">
                                             {event?.status}
                                         </p>
-                                        <p className="text-sm pb-2 text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
+                                        <p className="text-sm pb-2 -mt-3 text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
                                     </div>
                                 </div>
                                     :
@@ -151,7 +151,7 @@ const Track = () => {
                             {statusesArray?.inProgress?.length > 0 ? statusesArray?.inProgress?.map((event: any, eventIdx: any) => (
                                 <div>
                                     <li key={eventIdx}>
-                                        <div className={statusesArray?.inProgress?.length == 1 ? "relative pb-3" : event.subStatus ? "relative pb-10" : statusesArray?.fulfilled?.length > 0 ? event.subStatus || event.subStatus == "" ? "relative pb-0" : "relative pb-2" : statusesArray?.cancelled?.length > 0 ? "relative pb-10" : "relative"}>
+                                        <div className={statusesArray?.inProgress?.length == 1 ? "relative pb-6" : event.subStatus ? "relative pb-10" : statusesArray?.fulfilled?.length > 0 ? event.subStatus || event.subStatus == "" ? "relative pb-0" : "relative pb-2" : statusesArray?.cancelled?.length > 0 ? "relative pb-10" : "relative"}>
                                             {/* lines */}
                                             <span className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true" />
                                             {eventIdx == 0 ?
@@ -175,7 +175,7 @@ const Track = () => {
                                                         <p className="text-lg capitalize">
                                                             {event?.status}
                                                         </p>
-                                                        <p className="text-sm pb-2 text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
+                                                        <p className="text-sm pb-2 -mt-3 text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
                                                     </div>
                                                 </div>
                                                 :
@@ -244,7 +244,7 @@ const Track = () => {
                                                     <p className="text-lg capitalize">
                                                         {event?.status === Status.IN_PROGRESS ? "In Progress" : null}
                                                     </p>
-                                                    <p className="text-sm pb-2 text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
+                                                    <p className="text-sm pb-2 -mt-3 text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
                                                 </div>
                                             </div>
                                             :
@@ -296,14 +296,14 @@ const Track = () => {
                                                         <p className="text-lg capitalize">
                                                             {event?.status}
                                                         </p>
-                                                        <p className="text-sm  pb-2 text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
+                                                        <p className="text-sm  pb-2 -mt-3 text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
                                                     </div>
                                                 </div>
                                             </div>
                                             : null}
                                         {event?.subStatus ?
                                             <div>
-                                                <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-y-4">
+                                                <div className="min-w-0 flex-1 -mt-2 flex justify-between space-y-4">
                                                     <p className={eventIdx === statusesArray?.fulfilled?.length - 1 ? "text-sm text-gray-500 capitalize lg:ml-10 font-bold" : "text-sm ml-10 text-gray-500 capitalize"}>
                                                         {event?.subStatus + ", " + moment.unix(event?.updatedAt).format('lll')}
                                                     </p>
@@ -315,7 +315,7 @@ const Track = () => {
                             )) :
                                 <li>
                                     {/* if fulfilled data not available */}
-                                    <div className={statusesArray?.inProgress.length > 1 ? "relative pt-6" : "relative pt-14 mt-4"}>
+                                    <div className={statusesArray?.inProgress.length > 1 ? "relative pt-6" : "relative pt-14 mt-3"}>
                                         {/* lines */}
                                         <span className="absolute bottom-4 z-0 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true" />
                                         <div className="relative flex space-x-3">
@@ -354,7 +354,7 @@ const Track = () => {
                                                     <p className="text-lg capitalize">
                                                         {event?.status}
                                                     </p>
-                                                    <p className="text-sm text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
+                                                    <p className="text-sm -mt-3 text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
                                                 </div>
                                             </div>
                                             : null}
@@ -424,7 +424,7 @@ const Track = () => {
                                                     <p className="text-lg capitalize">
                                                         {event?.status}
                                                     </p>
-                                                    <p className="text-sm text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
+                                                    <p className="text-sm -mt-3 text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
                                                 </div>
                                             </div>
                                             : null}
