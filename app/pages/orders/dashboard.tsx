@@ -443,9 +443,9 @@ const Mainbody = () => {
                                                 <div className="text-gray-700 text-lg font-medium">Location</div>
                                                 <div className="text-gray-500 pt-1"><span className="text-gray-700">Location Name: </span>{item?.location?.locationName}</div>
                                             </div>
-                                            <div className="lg:ml-10 lg:mt-3">
-                                                <button onClick={() => TrackOrder(item)} className="cursor:alias mb-4 bg-blue-600 hover:bg-blue-700 text-white font-normal font-sarif py-2 px-2 w-40 border-transparent rounded">Track Order</button>
-                                                <button onClick={() => openDailog(item)} className="bg-blue-600 mt-2 hover:bg-blue-700 text-white font-normal py-2 px-2 border border-transparent w-40 rounded">Update Order</button>
+                                            <div className="lg:mt-3 ml-auto mr-0">
+                                                <button onClick={() => TrackOrder(item)} className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-4 border border-blue-400 rounded w-40">Track Order</button><br/>
+                                                <button onClick={() => openDailog(item)} className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-3 border border-blue-400 rounded mt-2 w-40">Update Order</button>
                                             </div>
                                         </div>
                                     </Disclosure.Panel>
