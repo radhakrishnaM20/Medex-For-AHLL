@@ -29,7 +29,7 @@ class Constants {
 
 const Mainbody = () => {
     // Default date range - Last week
-    const DEFAULT_DATE_RANGE: any = [moment().subtract(6,'d').startOf('day'), moment().endOf('day')];
+    const DEFAULT_DATE_RANGE: any = [moment().subtract(6, 'd').startOf('day'), moment().endOf('day')];
     const [open, setOpen] = useState<boolean>(false)
     const [dailogData, setDailogData] = useState<any>()
     const [selectedValue, setSelectedValue] = useState<any>()
@@ -41,7 +41,7 @@ const Mainbody = () => {
         created: 0, confirmed: 0, "in progress": 0, fulfilled: 0
     });
     const [dateFilters, setDateFilters] = useState<any>({
-        from: DEFAULT_DATE_RANGE[0].unix(), 
+        from: DEFAULT_DATE_RANGE[0].unix(),
         to: DEFAULT_DATE_RANGE[1].unix()
     });
     const [selectedDateRanges, setSelectedDateRanges] = useState<any>(DEFAULT_DATE_RANGE);
@@ -82,34 +82,34 @@ const Mainbody = () => {
 
     const onDateChange = (dates: any, dateStrings: any) => {
         console.log("onDatechange.........")
-        console.log({dates})
+        console.log({ dates })
         setSelectedDateRanges(dates)
         // remove filter and close calendar if there were no dates selected
-        if(!dates){
+        if (!dates) {
             console.log('Daterange filter removed')
             setOpenCalendar(false)
             setDateFilters({})
         }
     }
     const onDaterangeCancel = () => {
-        console.log('Api last used date ranges:',dateFilters);
+        console.log('Api last used date ranges:', dateFilters);
         setOpenCalendar(false)
         // setting api last used date ranges in calendar UI accordingly
-        if(!dateFilters.from || !dateFilters.to){
+        if (!dateFilters.from || !dateFilters.to) {
             setSelectedDateRanges(null);
-        }else {
-            setSelectedDateRanges([moment(dateFilters.from*1000), moment(dateFilters.to*1000)])
+        } else {
+            setSelectedDateRanges([moment(dateFilters.from * 1000), moment(dateFilters.to * 1000)])
         }
     }
 
     // dates -> [Moment, Moment],  dateStrings: [string, string]
     const addDateFilter = () => {
         const dates = selectedDateRanges;
-        if(dates && dates.length === 2){
+        if (dates && dates.length === 2) {
             // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
             const dateFilters = { from: dates[0].startOf("day").unix(), to: dates[1].endOf("day").unix() };
             setDateFilters(dateFilters)
-        }else {
+        } else {
             console.log('Daterange filter removed')
             setDateFilters({})
         }
@@ -154,7 +154,9 @@ const Mainbody = () => {
         });
     }
 
-
+    function fun() {
+        setSubStatus(null);
+    }
 
     const UpdateOrder = () => {
         const body = {
@@ -192,6 +194,7 @@ const Mainbody = () => {
     }
 
     const openDailog = (data: any) => {
+        console.log("selected", selectedValue)
         setDailogData(data)
         setOpen(true)
     }
@@ -276,21 +279,21 @@ const Mainbody = () => {
                     <RangePicker
                         ranges={{
                             'Today': [moment().startOf('day'), moment().endOf('day')],
-                            'Last Week': [moment().subtract(6,'d').startOf('day'), moment().endOf('day')],
+                            'Last Week': [moment().subtract(6, 'd').startOf('day'), moment().endOf('day')],
                             'This Month': [moment().startOf('month'), moment().endOf('month')],
                         }}
-                        open = {openCalendar}
-                        onChange = {onDateChange}
+                        open={openCalendar}
+                        onChange={onDateChange}
                         onOpenChange={(value: boolean) => {
-                            console.log({value})
+                            console.log({ value })
                             /* 
                             * we are not closing the calendar even though value is false.
                             * default behaviour: calendar is closing automatically when the end date is selected. Same behaviour for ranges tag selection.
                             */
                             value && setOpenCalendar(true)
                         }}
-                        value = {selectedDateRanges}
-                        
+                        value={selectedDateRanges}
+
                         renderExtraFooter={() => {
                             return <>
                                 <Button type="primary" size={'small'} className='float-right mt-2' onClick={addDateFilter}>Ok</Button>
@@ -444,7 +447,7 @@ const Mainbody = () => {
                                                 <div className="text-gray-500 pt-1"><span className="text-gray-700">Location Name: </span>{item?.location?.locationName}</div>
                                             </div>
                                             <div className="lg:mt-3 ml-auto mr-0">
-                                                <button onClick={() => TrackOrder(item)} className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-4 border border-blue-400 rounded w-40">Track Order</button><br/>
+                                                <button onClick={() => TrackOrder(item)} className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-4 border border-blue-400 rounded w-40">Track Order</button><br />
                                                 <button onClick={() => openDailog(item)} className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-3 border border-blue-400 rounded mt-2 w-40">Update Order</button>
                                             </div>
                                         </div>
@@ -458,7 +461,11 @@ const Mainbody = () => {
                 <div className='relative top-0 right-0'>
                     <Transition.Root show={open} as={Fragment}>
                         <Dialog as="div" className="fixed z-30 inset-0 overflow-y-auto"
-                            onClose={setOpen}
+                            onClose={() => {
+                                setOpen(false);
+                                setSelectedValue(null);
+                                setSubStatus(null);
+                            }}
                         >
                             <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
                                 <Transition.Child
@@ -494,7 +501,11 @@ const Mainbody = () => {
                                             <button
                                                 type="button"
                                                 className="btn-close box-content mr-5 w-4 h-4 p-1 text-black border-none rounded-none opacity-50 focus:shadow-none focus:outline-none focus:opacity-100 hover:text-black hover:opacity-75 hover:no-underline"
-                                                onClick={() => setOpen(false)}
+                                                onClick={() => {
+                                                    setOpen(false);
+                                                    setSelectedValue(null);
+                                                    setSubStatus(null);
+                                                }}
                                             >
                                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                                                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -516,7 +527,7 @@ const Mainbody = () => {
                                                             Sub Status:
                                                         </div>
                                                         <div className="font-normal flex flex-col text-gray-600 -ml-20 capitalize text-md tracking-wide">
-                                                            {dailogData?.statusLog?.subStatus ?
+                                                            {dailogData?.statusLog ?
                                                                 <>
                                                                     <div>
                                                                         {dailogData?.statusLog?.length > 0 && dailogData?.statusLog[dailogData?.statusLog?.length - 1].subStatus ? `${dailogData?.statusLog[dailogData?.statusLog?.length - 1].subStatus}` : null}
@@ -530,14 +541,15 @@ const Mainbody = () => {
                                                     :
                                                     null
                                             }
-                                            <div className="space-y-3 font-sarif text-gray-800 font-normal font-lg mt-3 mb-1">
+                                            <div className="space-y-3 font-sarif text-gray-800 font-normal font-lg mt-5 mb-1">
                                                 Change Status:
                                             </div>
                                             <div>
                                                 <select
                                                     defaultValue={Status.DEFAULT}
-                                                    onChange={e => {
-                                                        setSelectedValue(e.target.value)
+                                                    onChange={(e: any) => {
+                                                        setSelectedValue(e.target.value);
+                                                        setSubStatus("")
                                                     }}
                                                     className="form-select appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
                                                     aria-label="Default select example">
@@ -560,15 +572,20 @@ const Mainbody = () => {
                                                         </>}
                                                 </select>
                                             </div>
-                                            <div className="space-y-3 font-sarif text-gray-800 font-normal font-lg mt-3 mb-1">Enter Sub Status{dailogData?.status == selectedValue ? <span className="text-red-800 text-bold text-lg pb-2">*</span> : null}</div>
+                                            <div className="space-y-3 font-sarif text-gray-800 font-normal font-lg mt-5 mb-1">Enter Sub Status{dailogData?.status == selectedValue ? <span className="text-red-800 text-bold">*</span> : null}</div>
 
                                             <div className="text-lg">
-                                                <input value={subStatus} onChange={(e: any) => { setSubStatus(e.target.value) }} className="form-select appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none" id="substatus" type="text" />
+                                                <input 
+                                                    value={subStatus}
+                                                    onChange={(e: any) => { setSubStatus(e.target.value) }}
+                                                    className="form-select appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
+                                                    type="text"
+                                                />
                                             </div>
                                         </div>
                                         <div className="bg-gray-50 p-4  sm:px-6 sm:flex sm:flex-row-reverse">
                                             <button
-                                                // disabled={(dailogData?.status == selectedValue && subStatus?.length == 0) || !selectedValue ? true : false}
+                                                disabled={!selectedValue || selectedValue == Status.DEFAULT ? true : dailogData?.status == selectedValue ? subStatus && subStatus?.length > 0 ? false : true : false}
                                                 type="submit"
                                                 className="w-full disabled:opacity-50 inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm"
                                                 onClick={UpdateOrder}
@@ -580,7 +597,9 @@ const Mainbody = () => {
                                                 type="button"
                                                 className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
                                                 onClick={() => {
-                                                    setOpen(false)
+                                                    setOpen(false);
+                                                    setSelectedValue(null);
+                                                    setSubStatus(null);
                                                 }}
                                             >
                                                 Cancel
