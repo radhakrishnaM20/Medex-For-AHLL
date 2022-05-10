@@ -481,7 +481,9 @@ const Mainbody = () => {
                                             <div>
                                                 <select
                                                     defaultValue={Status.DEFAULT}
-                                                    onChange={e => setSelectedValue(e.target.value)}
+                                                    onChange={e => {
+                                                        setSelectedValue(e.target.value)
+                                                    }}
                                                     className="form-select appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
                                                     aria-label="Default select example">
                                                     <option value={Status.DEFAULT}>Choose Status</option>
@@ -503,15 +505,17 @@ const Mainbody = () => {
                                                         </>}
                                                 </select>
                                             </div>
-                                            <div className="space-y-3 font-sarif text-gray-800 font-normal font-lg mt-3 mb-1">Enter Sub Status</div>
+                                            <div className="space-y-3 font-sarif text-gray-800 font-normal font-lg mt-3 mb-1">Enter Sub Status{dailogData?.status == selectedValue ? <span className="text-red-800 text-bold text-lg pb-2">*</span> : null}</div>
+
                                             <div className="text-lg">
                                                 <input value={subStatus} onChange={(e: any) => { setSubStatus(e.target.value) }} className="form-select appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none" id="substatus" type="text" />
                                             </div>
                                         </div>
                                         <div className="bg-gray-50 p-4  sm:px-6 sm:flex sm:flex-row-reverse">
                                             <button
-                                                type="button"
-                                                className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm"
+                                                // disabled={(dailogData?.status == selectedValue && subStatus?.length == 0) || !selectedValue ? true : false}
+                                                type="submit"
+                                                className="w-full disabled:opacity-50 inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm"
                                                 onClick={UpdateOrder}
                                             >
                                                 Update
