@@ -10,6 +10,7 @@ import AHLLBilling from "../../services/ahllbilling.service";
 import AppUserId from "../../services/getAppUserId.service";
 import { useAppSelector } from "../../redux/hooks";
 import iam from "../../services/iam.service";
+import { date } from "yup";
 
 const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const isCorporateNames = ["APLOLLO", "IBM", "TCS", "HNG"];
@@ -36,7 +37,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [refferdDoctorId, setRefferdDocorId] = useState("");
   const [facilityID, setFacilityID] = useState("");
   const [visitId, setVisitId] = useState();
-  const [finalizedDate, setFinalizedDate] = useState();
+  const [finalizedDate, setFinalizedDate] = useState(date);
   // const [searchValue, setSearchValue] = useState();
   const [rateCardId, setRateCardId] = useState();
   const [rateCardName, setRateCardName] = useState("");
@@ -67,6 +68,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         setGetStatus(GettingAxios.data.ahllVisit?.status);
         setPlanType(GettingAxios.data.ahllVisit?.planType?.planName);
         setVisitId(GettingAxios.data.ahllOrder.vistId);
+        setFinalizedDate(GettingAxios.data.ahllOrder?.finalizedDate);
         let apiDataItemList = GettingAxios.data.ahllOrder.itemList;
         setTableItemData(apiDataItemList ? apiDataItemList : []);
 
@@ -121,6 +123,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       console.log(error.message);
     }
   };
+
   const cardDataHandler = async () => {
     const facilityIdFromLoggedInUser = await iam.getFacilityByFacilityId(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -142,6 +145,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     setRateCardName(tableItemData[0]?.rateCard?.rateCardName);
   }, [stateForRateCard]);
 
+  console.log(refferdDoctor, "finalized date in allview");
   const apiSchema = {
     patientId: apiData?.patientId,
     itemList: tableItemData,
@@ -228,13 +232,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       // console.log(res, "<=======Response from post");
       if (res?.data?.status == "Success") {
         if (getStatus == "closed") {
-          //router.push("./closeBill");
         } else if (getStatus == "cancelled") {
-        }
-        // else if (getStatus == "closed") {
-        //   router.push("./closeBill");
-        // }
-        else if (getStatus == "cancelled") {
+        } else if (getStatus == "cancelled") {
           alert("Updated successfully");
           router.push("./cancelledBill");
         } else if (getStatus == "finalized") {
@@ -314,6 +313,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           setPaymentMode={setPaymentMode}
           setPlanId={setPlanId}
           // userInfo={userInfo}
+          getPlanType={getPlanType}
           setPlanType={setPlanType}
           setRefferdId={setRefferdId}
           setRefferdName={setRefferdName}
