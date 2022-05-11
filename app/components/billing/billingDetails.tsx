@@ -30,6 +30,7 @@ const BillingDetails = ({
   setPlanName,
   getPlanType,
   setPlanNameId,
+  finalizedDate,
   setFinalizedDate,
   // userInfo,
   setRateCardName,
@@ -38,7 +39,48 @@ const BillingDetails = ({
   setTableItemData,
   visitId,
   tableItemData,
+  orderDate,
+  setOrderDate,
 }: any) => {
+  const convertUnixToOrderDate = () => {
+    let ts = ApiData?.orderDate;
+
+    let ts_ms = ts * 1000;
+
+    let date_ob = new Date(ts_ms);
+
+    let year = date_ob.getFullYear();
+
+    let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
+
+    let date = ("0" + date_ob.getDate()).slice(-2);
+
+    const dateg = year + "-" + month + "-" + date;
+    let getDate = ApiData?.finalizedDate;
+
+    let ts_ms_2 = getDate * 1000;
+
+    let date_ob_2 = new Date(ts_ms_2);
+
+    let yearForFinalized = date_ob_2.getFullYear();
+
+    let monthOfFinalized = ("0" + (date_ob.getMonth() + 1)).slice(-2);
+
+    let dateOfFinalized = ("0" + date_ob.getDate()).slice(-2);
+
+    const dateForFinalized =
+      ApiData?.finalizedDate == null
+        ? null
+        : yearForFinalized + "-" + monthOfFinalized + "-" + dateOfFinalized;
+    setOrderDate(dateg);
+    setFinalizedDate(dateForFinalized);
+  };
+
+  useEffect(() => {
+    convertUnixToOrderDate();
+  }, [ApiData]);
+  console.log(finalizedDate, "finailizedDate");
+  const current = new Date();
   const BillStatus: any = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
   const [status, setStatus] = useState(BillStatus);
@@ -54,24 +96,6 @@ const BillingDetails = ({
     (state: any) => state.loggedInUserInfo
   );
   // console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId, "LOG USER");
-
-  console.log(ApiData, "data in billdetails");
-
-  let ts = ApiData?.orderDate;
-
-  let ts_ms = ts * 1000;
-
-  let date_ob = new Date(ts_ms);
-
-  let year = date_ob.getFullYear();
-
-  let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
-
-  let date = ("0" + date_ob.getDate()).slice(-2);
-
-  const dateg = date + "-" + month + "-" + year;
-
-  const current = new Date();
 
   //*************RateCard Corporate Employee Schema and value and text Method Starts ************ */
   const rateCardCorporateEmployeeSchema = {
@@ -150,7 +174,7 @@ const BillingDetails = ({
   let currentDate1 = ("0" + current.getDate()).slice(-2);
   let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
   const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
-  const finalizedDateForOrder = ApiData?.finalizedDate;
+  console.log(currentDate, "currentDate");
 
   // console.log(ApiData.status, "api status from cancelled ");
   const getPlanNameId = (e: any) => {
@@ -210,6 +234,7 @@ const BillingDetails = ({
     setTableItemData([]);
     // console.log(cardTypeText, cardTypeValue, "Card Options Values and text");
   };
+  console.log(finalizedDate, "finailized date");
   useEffect(() => {
     callItemMasterAPI();
     // cardDataHandler();
@@ -342,9 +367,9 @@ const BillingDetails = ({
                 <div className=" sm:mt-0 sm:col-span-1 mr-2 sm:pr-2">
                   <input
                     disabled={disablePost}
+                    defaultValue={orderDate}
                     type="date"
-                    defaultValue={dateg ? dateg : currentDate}
-                    onChange={(e) => console.log(e)}
+                    onChange={(e) => setOrderDate(e.target.value)}
                     className="max-w-sm focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   />
                 </div>
@@ -468,15 +493,12 @@ const BillingDetails = ({
                 </label>
                 <div className=" sm:mt-0 sm:col-span-1 mr-2 sm:pr-2">
                   <input
-                    id="dateRequired"
-                    onChange={(e) => setFinalizedDate(e.target.value)}
-                    defaultValue={
-                      finalizedDateForOrder
-                        ? finalizedDateForOrder
-                        : currentDate
-                    }
                     disabled={disablePost}
+                    defaultValue={
+                      finalizedDate == null ? currentDate : finalizedDate
+                    }
                     type="date"
+                    onChange={(e) => setFinalizedDate(e.target.value)}
                     className="max-w-sm focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   />
                 </div>

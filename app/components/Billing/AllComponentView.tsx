@@ -37,12 +37,13 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [refferdDoctorId, setRefferdDocorId] = useState("");
   const [facilityID, setFacilityID] = useState("");
   const [visitId, setVisitId] = useState();
-  const [finalizedDate, setFinalizedDate] = useState(date);
+  const [finalizedDate, setFinalizedDate] = useState("");
   // const [searchValue, setSearchValue] = useState();
   const [rateCardId, setRateCardId] = useState();
   const [rateCardName, setRateCardName] = useState("");
   const [userInfo, setUserInfo] = useState();
   const [rateCard, setRateCard] = useState([]);
+  const [orderDate, setOrderDate] = useState("");
   const [rateCardData, setRateCardData] = useState();
   // const [isCorporateName, setIsCorporateNames] = useState(isCorporateNames);
   // const [rateCardNameId, setRateCardNameId] = useState({ name: "", id: "" });
@@ -68,7 +69,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         setGetStatus(GettingAxios.data.ahllVisit?.status);
         setPlanType(GettingAxios.data.ahllVisit?.planType?.planName);
         setVisitId(GettingAxios.data.ahllOrder.vistId);
-        setFinalizedDate(GettingAxios.data.ahllOrder?.finalizedDate);
         let apiDataItemList = GettingAxios.data.ahllOrder.itemList;
         setTableItemData(apiDataItemList ? apiDataItemList : []);
 
@@ -145,7 +145,10 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     setRateCardName(tableItemData[0]?.rateCard?.rateCardName);
   }, [stateForRateCard]);
 
-  console.log(refferdDoctor, "finalized date in allview");
+  console.log(tableItemData, "table item data");
+  console.log(finalizedDate, "finalized date");
+  console.log(apiData, "apidata");
+
   const apiSchema = {
     patientId: apiData?.patientId,
     itemList: tableItemData,
@@ -162,7 +165,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       planName: planName,
     },
     TotalPrice: itemPrice ? itemPrice : apiData?.TotalPrice,
-    orderDate: apiData?.orderDate,
+    orderDate: orderDate,
     discountAmount: apiData?.discountAmount ? apiData?.discountAmount : 0,
     couponDetails: "0",
     patientDetails: [
@@ -323,6 +326,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           setPlanNameId={setPlanNameId}
           refferdName={refferdName}
           setFinalizedDate={setFinalizedDate}
+          finalizedDate={finalizedDate}
           rateCardName={rateCardName}
           setRateCardId={setRateCardId}
           setTableItemData={setTableItemData}
@@ -331,6 +335,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           isCorporateNames={isCorporateNames}
           visitId={visitId}
           tableItemData={tableItemData}
+          setOrderDate={setOrderDate}
+          orderDate={orderDate}
         />
       </div>
       <div className="mb-4">
