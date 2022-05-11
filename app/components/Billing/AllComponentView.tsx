@@ -13,7 +13,10 @@ import iam from "../../services/iam.service";
 
 const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const isCorporateNames = ["APLOLLO", "IBM", "TCS", "HNG"];
-
+  const current = new Date();
+  let currentDate1 = ("0" + current.getDate()).slice(-2);
+  let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
+  const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
   const router = useRouter();
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -36,7 +39,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [refferdDoctorId, setRefferdDocorId] = useState("");
   const [facilityID, setFacilityID] = useState("");
   const [visitId, setVisitId] = useState();
-  const [finalizedDate, setFinalizedDate] = useState();
+  const [finalizedDate, setFinalizedDate] = useState(currentDate);
   // const [searchValue, setSearchValue] = useState();
   const [rateCardId, setRateCardId] = useState();
   const [rateCardName, setRateCardName] = useState("");
@@ -44,7 +47,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [rateCard, setRateCard] = useState([]);
   const [rateCardData, setRateCardData] = useState();
   // const [isCorporateName, setIsCorporateNames] = useState(isCorporateNames);
-  // const [rateCardNameId, setRateCardNameId] = useState({ name: "", id: "" });
   const [stateForRateCard, setStateForRateCard] = useState(false);
 
   const itemsDataList: any = [];
@@ -296,7 +298,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           ""
         ) : (
           <Billinfo
-            ApiData={apiData}
             patientDetails={patientDetails}
             userInfo={userInfo}
           />
@@ -321,7 +322,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           setPlanNameId={setPlanNameId}
           refferdName={refferdName}
           setFinalizedDate={setFinalizedDate}
-          rateCardName={rateCardName}
           setRateCardId={setRateCardId}
           setTableItemData={setTableItemData}
           setRateCardName={setRateCardName}

@@ -238,8 +238,7 @@ const ItemsList = ({
                   setItemPrice={setItemPrice}
                   tableItemData={tableItemData}
                   setTableItemData={setTableItemData}
-                  setQty={setQty}
-                  qty={qty}
+              
                 />
               ) : (
                 "please select a rate card"

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Pagination from "./Pagination";
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
-import serviceByStatus from "./ServiceByStatus";
+import { getServiceStatus , paginateIndex } from './ReUsableFunctions';
 
 function FinalizedBill() {
   const [loading, setLoading] = useState(true);
@@ -23,15 +23,12 @@ function FinalizedBill() {
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     try {
       setLoading(true);
+      
+      //================= Created ServiceByStatus Re usable Component named as ServiceByStatus  start ==============//
+      const orderStatus = await getServiceStatus("finalized", loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+      setGettingData(orderStatus?.ahllOrder);
+      //================= Created ServiceByStatus Re usable Component named as ServiceByStatus  Ends ==============//
 
-      const GettingAxios = await AHLLBilling.getOrderByStatus(
-        "finalized",
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId
-      ).then((response) => {
-        const responseData = JSON.parse(JSON.stringify(response.data));
-        setGettingData(responseData.ahllOrder);
-        console.log(responseData.ahllOrder, "Response Data");
-      });
 
       setLoading(false);
     } catch (error: any) {
@@ -67,10 +64,16 @@ function FinalizedBill() {
   useEffect(() => {
     getData();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
-  let indexOfLastPost = currentPage * postPerPage;
-  let indexOfFirstPost = indexOfLastPost - postPerPage;
-  let currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
-  const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
+
+
+
+  /*====================== Pagination Number Logic method Starts   ====================== */
+      // Re usable Pagination code in ServiceByStatus Component this paginateIndex Function coming from ServieByStatus Component 
+
+      const currentPost = paginateIndex(currentPage , postPerPage , gettingData);
+      const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
+      /*====================== Pagination Number Logic method Ends   ====================== */
+    
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}

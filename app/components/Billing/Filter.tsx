@@ -3,17 +3,12 @@ import conetnt from "../../services/content.service";
 
 const Filter = ({
   rateCardId,
-  setRateCardId,
   tableItemData,
   setTableItemData,
-  setItemPrice,
-  setQty,
-  qty,
-  serviceTypeData
+  setItemPrice
 }: any) => {
 
   const [filterData, setFilterData] = useState([]);
-  const [dropDownData, setDropDownData] = useState();
   const [serviceGroup, setServiceGroup] = useState("");
   const [serviceGroups1, setServiceGroups1] = useState([]);
   const [serviceSubGroups1, setServiceSubGroups1] = useState([]);
@@ -40,7 +35,6 @@ const Filter = ({
     let cardTypeText = e.target.options[e.target.options.selectedIndex].text;
      setServiceSubGroup(cardTypeText);
      serviceFilter(serviceGroup,"",cardTypeText);
-  //  serviceSubFilter(e);
   };
 
   //filter based on servicegroup and sub group selection
@@ -201,7 +195,7 @@ const Filter = ({
             className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
 
           >
-            <option selected defaultValue="" >
+            <option value="" >
               select one
             </option>
 
@@ -211,7 +205,7 @@ const Filter = ({
               serviceGroups1?.map((res: any, idx: any) => {
 
                 return (
-                  <option key={idx}>{res}</option>
+                  <option key={idx} >{res}</option>
                 )
               }) : ""}
 
@@ -266,10 +260,10 @@ const Filter = ({
         className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
       >
         {filterData
-          ? filterData.map((eachitems: any) => {
+          ? filterData.map((eachitems: any, idx:any) => {
             return (
               <li
-                key={eachitems.itemId}
+                key={idx}
                 onClick={() => {
                   addFilteredItems(eachitems);
                 }}
