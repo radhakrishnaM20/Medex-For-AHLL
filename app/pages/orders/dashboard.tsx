@@ -8,7 +8,7 @@ import { ChevronDownIcon } from '@heroicons/react/outline'
 import NProgress from "nprogress";
 import paymentsService from '../../services/payments.service';
 import { toast } from 'react-toastify';
-import { Status } from './model';
+import { Status } from '../../constants/orders.constants';
 import 'antd/dist/antd.css';
 import { DatePicker, Button } from 'antd';
 
@@ -32,8 +32,8 @@ const Mainbody = () => {
     const DEFAULT_DATE_RANGE: any = [moment().subtract(6, 'd').startOf('day'), moment().endOf('day')];
     const [open, setOpen] = useState<boolean>(false)
     const [dailogData, setDailogData] = useState<any>()
-    const [selectedValue, setSelectedValue] = useState<any>()
-    const [subStatus, setSubStatus] = useState<any>()
+    const [selectedValue, setSelectedValue] = useState<any>("")
+    const [subStatus, setSubStatus] = useState<any>("")
     const [orders, setOrders] = useState<Array<any>>([])
     const [totalOrders, setTotalOrders] = useState<number>(0);
     const [statusOrders, setstatusOrders] = useState<Array<any>>([])
@@ -463,8 +463,8 @@ const Mainbody = () => {
                         <Dialog as="div" className="fixed z-30 inset-0 overflow-y-auto"
                             onClose={() => {
                                 setOpen(false);
-                                setSelectedValue(null);
-                                setSubStatus(null);
+                                setSelectedValue("");
+                                setSubStatus("");
                             }}
                         >
                             <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
@@ -503,8 +503,8 @@ const Mainbody = () => {
                                                 className="btn-close box-content mr-5 w-4 h-4 p-1 text-black border-none rounded-none opacity-50 focus:shadow-none focus:outline-none focus:opacity-100 hover:text-black hover:opacity-75 hover:no-underline"
                                                 onClick={() => {
                                                     setOpen(false);
-                                                    setSelectedValue(null);
-                                                    setSubStatus(null);
+                                                    setSelectedValue("");
+                                                    setSubStatus("");
                                                 }}
                                             >
                                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -598,8 +598,8 @@ const Mainbody = () => {
                                                 className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
                                                 onClick={() => {
                                                     setOpen(false);
-                                                    setSelectedValue(null);
-                                                    setSubStatus(null);
+                                                    setSelectedValue("");
+                                                    setSubStatus("");
                                                 }}
                                             >
                                                 Cancel

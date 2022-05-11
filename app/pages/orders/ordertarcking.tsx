@@ -3,7 +3,7 @@ import moment from 'moment';
 import { useEffect, useState } from 'react';
 import paymentsService from '../../services/payments.service';
 import { useRouter } from 'next/router'
-import { Status } from './model';
+import { Status } from '../../constants/orders.constants';
 
 function classNames(...classes: any) {
     return classes.filter(Boolean).join(' ')
@@ -149,8 +149,8 @@ const Track = () => {
                     {statusesArray?.cancelled?.length == 0 ?
                         <>
                             {statusesArray?.inProgress?.length > 0 ? statusesArray?.inProgress?.map((event: any, eventIdx: any) => (
-                                <div>
-                                    <li key={eventIdx}>
+                                <div key={eventIdx}>
+                                    <li>
                                         <div className={statusesArray?.inProgress?.length == 1 ? "relative pb-6" : event.subStatus ? "relative pb-10" : statusesArray?.fulfilled?.length > 0 ? event.subStatus || event.subStatus == "" ? "relative pb-0" : "relative pb-2" : statusesArray?.cancelled?.length > 0 ? "relative pb-10" : "relative"}>
                                             {/* lines */}
                                             <span className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true" />
@@ -222,8 +222,8 @@ const Track = () => {
                         </>
                         :
                         statusesArray?.inProgress?.length > 0 ? statusesArray?.inProgress?.map((event: any, eventIdx: any) => (
-                            <div>
-                                <li key={eventIdx}>
+                            <div key={eventIdx}>
+                                <li>
                                     <div className={statusesArray?.inProgress?.length == 1 ? "relative pb-3" : event.subStatus ? "relative pb-10" : statusesArray?.fulfilled?.length > 0 ? event.subStatus || event.subStatus == "" ? "relative pb-0" : "relative pb-6" : statusesArray?.cancelled?.length > 0 ? "relative pb-2" : "relative"}>
                                         {/* lines */}
                                         <span className={statusesArray?.cancelled?.length > 0 ? "absolute top-4 left-4 -ml-px h-10 z-10 w-0.5 bg-indigo-500" : "absolute top-4 left-4 -ml-px h-full z-0 w-0.5 bg-gray-200"} aria-hidden="true" />
