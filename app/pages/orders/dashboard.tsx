@@ -568,7 +568,9 @@ const Mainbody = () => {
                                                         <>
                                                             {dailogData?.status == Status.REFUND ? null :
                                                                 <option value={Status.CANCELLED}>Cancelled</option>}
-                                                            <option value={Status.REFUND}>Refund</option>
+                                                            {
+                                                                dailogData?.status == Status.CREATED || dailogData?.status == Status.IN_PROGRESS ? null : <option value={Status.REFUND}>Refund</option>
+                                                            }
                                                         </>}
                                                 </select>
                                             </div>

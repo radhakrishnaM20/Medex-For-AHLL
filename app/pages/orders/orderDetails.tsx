@@ -355,7 +355,9 @@ const OrderDetails = () => {
                                                         <>
                                                             {order?.status == Status.REFUND ? null :
                                                                 <option value={Status.CANCELLED}>Cancelled</option>}
-                                                            <option value={Status.REFUND}>Refund</option>
+                                                            {
+                                                                order?.status == Status.CREATED || order?.status == Status.IN_PROGRESS ? null : <option value={Status.REFUND}>Refund</option>
+                                                            }
                                                         </>}
                                                 </select>
                                             </div>
