@@ -171,7 +171,7 @@ const BillingDetails = ({
   let currentDate1 = ("0" + current.getDate()).slice(-2);
   let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
   const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
-  console.log(currentDate, "currentDate");
+  // console.log(currentDate, "currentDate");
 
   const getPlanNameId = (e: any) => {
     const optionsData = optionHandler(e);
@@ -203,10 +203,10 @@ const BillingDetails = ({
       arrayOfData.push(doctorName);
     });
   }
-  const rateCardHandler = (e: any) => {
-    const optionsData = optionHandler(e);
-    setRateCardId(optionsData[0]);
-    setRateCardName(optionsData[1]);
+  const rateCardHandler = (event: any) => {
+    const optionsData = optionHandler(event);
+    setRateCardName(optionsData[0]);
+    setRateCardId(optionsData[1]);
     setTableItemData([]);
   };
   console.log(finalizedDate, "finailized date");
