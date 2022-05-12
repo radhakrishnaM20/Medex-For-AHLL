@@ -51,8 +51,13 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   const itemsDataList: any = [];
 
+  //**************** Getting Query From The Router Params  ******************/
+
   const queryId: any = router.query?.visitId;
   let vistId: any;
+
+  //**************** getting Oder By Id and Visit Id function Starts ******************/
+
   const getData = async () => {
     try {
       let GettingAxios;
@@ -62,8 +67,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
-        // console.log(`GettingAxios:${JSON.stringify(GettingAxios)}`);
-        // getAppUserId(GettingAxios?.data?.ahllOrder?.patientId);
+
         setApiData(GettingAxios.data.ahllOrder);
         getAppUserId(GettingAxios.data.ahllOrder.patientId);
         setVisitId(GettingAxios.data.ahllOrder.vistId);
@@ -121,16 +125,26 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       console.log(error.message);
     }
   };
+
+  //**************** getting Oder By Id and Visit Id function Ends ******************/
+
+
+  //**************** getting User Facility ID  function Starts ******************/
   const cardDataHandler = async () => {
     const facilityIdFromLoggedInUser = await iam.getFacilityByFacilityId(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
     setRateCard(facilityIdFromLoggedInUser?.data?.facility?.rateCards);
   };
+  //**************** getting User Facility ID  function Ends ******************/
+
+
+  //**************** getting User App User ID  function Starts ******************/
   const getAppUserId = async (patientId: any) => {
     const getUserData = await AppUserId.getAppUserInfo(patientId);
     setUserInfo(getUserData?.data?.user);
   };
+  //**************** getting User App User ID  function StEndsarts ******************/
 
   useEffect(() => {
     getData();
@@ -142,6 +156,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     setRateCardName(tableItemData[0]?.rateCard?.rateCardName);
   }, [stateForRateCard]);
 
+
+  //**************** Creating Main API Schema for all Comonents  Starts ******************/
   const apiSchema = {
     patientId: apiData?.patientId,
     itemList: tableItemData,
@@ -181,9 +197,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     medexorderId: "",
   };
-  // console.log(apiSchema, "apiSchema");
-  // console.log(itemPrice, "total price of table");
-  // console.log(loggedInUser, "loggedInUser of facilty");
+  //**************** Creating Main API Schema for all Comonents  Starts ******************/
+
 
   const objPackageList: any = [];
   tableItemData.map((items: any) => {
@@ -201,6 +216,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     userReferenceId: apiData?.patientId,
   };
 
+
+  //**************** Updating Order Details  status Function  Starts ******************/
   const updateOrderDetails = async () => {
     if (getStatus === "open") {
       UpdateOrdersData();
@@ -223,6 +240,11 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       //router.push("./openBill");
     }
   };
+  //**************** Updating Order Details status Function  Ends ******************/
+
+
+
+  //**************** Updating Order data by  status Function  starts ******************/
   const UpdateOrdersData = async () => {
     AHLLBilling.updateOrdersData(apiSchema).then((res) => {
       // console.log(res, "<=======Response from post");
@@ -246,7 +268,10 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       }
     });
   };
+  //**************** Updating Order data by  status Function  Ends ******************/
 
+
+  //**************** Creating Payment OrderFunction  Starts ******************/
   const createPaymentOrder = async () => {
     AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
       console.log(`paymentorder:${res.data}`);
@@ -267,6 +292,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       }
     });
   };
+  //**************** Creating Payment OrderFunction  Ends ******************/
 
   const updateHandler = async () => {
     if (getStatus == "cancelled" && cancelReason == "") {
