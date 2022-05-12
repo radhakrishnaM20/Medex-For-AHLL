@@ -7,7 +7,6 @@ import BillTotal from "./BillTotal";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
-import AppUserId from "../../services/getAppUserId.service";
 import { useAppSelector } from "../../redux/hooks";
 import iam from "../../services/iam.service";
 import { date } from "yup";
@@ -50,6 +49,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [rateCardData, setRateCardData] = useState();
   // const [isCorporateName, setIsCorporateNames] = useState(isCorporateNames);
   const [stateForRateCard, setStateForRateCard] = useState(false);
+  const [patientId, setPatientId] = useState();
 
   const itemsDataList: any = [];
 
@@ -70,8 +70,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
 
-        setApiData(GettingAxios.data.ahllOrder);
-        getAppUserId(GettingAxios.data.ahllOrder.patientId);
+        setApiData(GettingAxios?.data?.ahllOrder);
+        setPatientId(GettingAxios?.data?.ahllOrder?.patientId);
         setGetStatus(GettingAxios.data.ahllVisit?.status);
         setPlanType(GettingAxios.data.ahllVisit?.planType?.planName);
         setVisitId(GettingAxios.data.ahllOrder.vistId);
@@ -101,9 +101,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           queryId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
-        // getAppUserId(GettingAxios?.data?.ahllVisit?.patientId);
         setApiData(GettingAxios.data.ahllVisit);
-        getAppUserId(GettingAxios.data.ahllVisit.patientId);
+        setPatientId(GettingAxios.data.ahllVisit.patientId);
         setGetStatus(GettingAxios.data.ahllVisit?.status);
         setPlanType(GettingAxios.data.ahllVisit?.planType?.planName);
         setVisitId(queryId);
@@ -130,8 +129,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     }
   };
 
+  console.log(apiData, "in all view components");
   //**************** getting Oder By Id and Visit Id function Ends ******************/
-
 
   //**************** getting User Facility ID  function Starts ******************/
   const cardDataHandler = async () => {
@@ -142,12 +141,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   };
   //**************** getting User Facility ID  function Ends ******************/
 
-
   //**************** getting User App User ID  function Starts ******************/
-  const getAppUserId = async (patientId: any) => {
-    const getUserData = await AppUserId.getAppUserInfo(patientId);
-    setUserInfo(getUserData?.data?.user);
-  };
   //**************** getting User App User ID  function StEndsarts ******************/
 
   useEffect(() => {
@@ -159,7 +153,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     setRateCardId(tableItemData[0]?.rateCard?.rateCardId);
     setRateCardName(tableItemData[0]?.rateCard?.rateCardName);
   }, [stateForRateCard]);
-
 
   //**************** Creating Main API Schema for all Comonents  Starts ******************/
   const apiSchema = {
@@ -203,7 +196,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   };
   //**************** Creating Main API Schema for all Comonents  Starts ******************/
 
-
   const objPackageList: any = [];
   tableItemData.map((items: any) => {
     const packageschema = {
@@ -219,7 +211,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     redirectUrl: "http://localhost:3000/billing/paymentsuccess",
     userReferenceId: apiData?.patientId,
   };
-
 
   //**************** Updating Order Details  status Function  Starts ******************/
   const updateOrderDetails = async () => {
@@ -246,8 +237,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   };
   //**************** Updating Order Details status Function  Ends ******************/
 
-
-
   //**************** Updating Order data by  status Function  starts ******************/
   const UpdateOrdersData = async () => {
     AHLLBilling.updateOrdersData(apiSchema).then((res) => {
@@ -268,7 +257,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     });
   };
   //**************** Updating Order data by  status Function  Ends ******************/
-
 
   //**************** Creating Payment OrderFunction  Starts ******************/
   const createPaymentOrder = async () => {
@@ -322,10 +310,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         {patientDetails === undefined || patientDetails === null ? (
           ""
         ) : (
-          <Billinfo
-            patientDetails={patientDetails}
-            userInfo={userInfo}
-          />
+          <Billinfo patientId={patientId} />
         )}
       </div>
       <div>
