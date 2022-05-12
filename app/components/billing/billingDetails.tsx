@@ -29,7 +29,9 @@ const BillingDetails = ({
   setRefferdDocor,
   refferdName,
   setPlanName,
+  getPlanType,
   setPlanNameId,
+  finalizedDate,
   setFinalizedDate,
   // userInfo,
   setRateCardName,
@@ -38,7 +40,48 @@ const BillingDetails = ({
   setTableItemData,
   visitId,
   tableItemData,
+  orderDate,
+  setOrderDate,
 }: any) => {
+  const convertUnixToOrderDate = () => {
+    let ts = ApiData?.orderDate;
+
+    let ts_ms = ts * 1000;
+
+    let date_ob = new Date(ts_ms);
+
+    let year = date_ob.getFullYear();
+
+    let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
+
+    let date = ("0" + date_ob.getDate()).slice(-2);
+
+    const dateg = year + "-" + month + "-" + date;
+    let getDate = ApiData?.finalizedDate;
+
+    let ts_ms_2 = getDate * 1000;
+
+    let date_ob_2 = new Date(ts_ms_2);
+
+    let yearForFinalized = date_ob_2.getFullYear();
+
+    let monthOfFinalized = ("0" + (date_ob.getMonth() + 1)).slice(-2);
+
+    let dateOfFinalized = ("0" + date_ob.getDate()).slice(-2);
+
+    const dateForFinalized =
+      ApiData?.finalizedDate == null
+        ? null
+        : yearForFinalized + "-" + monthOfFinalized + "-" + dateOfFinalized;
+    setOrderDate(dateg);
+    setFinalizedDate(dateForFinalized);
+  };
+
+  useEffect(() => {
+    convertUnixToOrderDate();
+  }, [ApiData]);
+  console.log(finalizedDate, "finailizedDate");
+  const current = new Date();
   const BillStatus: any = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
   const [status, setStatus] = useState(BillStatus);
@@ -53,23 +96,7 @@ const BillingDetails = ({
     (state: any) => state.loggedInUserInfo
   );
 
-  let ts = ApiData?.paymentsv2Date;
-
-  let ts_ms = ts * 1000;
-
-  let date_ob = new Date(ts_ms);
-
-  let year = date_ob.getFullYear();
-
-  let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
-
-  let date = ("0" + date_ob.getDate()).slice(-2);
-
-  let dateg = year + "-" + month + "-" + date;
-
-  const current = new Date();
-
-  //*************Corporate Rate Card Employee Schema Starts  ************ */
+  //*************RateCard Corporate Employee Schema and value and text Method Starts ************ */
   const rateCardCorporateEmployeeSchema = {
     corporateId: employeeCorporateId,
     corporateName: employeeCorporateName,
@@ -144,6 +171,7 @@ const BillingDetails = ({
   let currentDate1 = ("0" + current.getDate()).slice(-2);
   let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
   const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
+  console.log(currentDate, "currentDate");
 
   const getPlanNameId = (e: any) => {
     const optionsData = optionHandler(e);
@@ -175,13 +203,13 @@ const BillingDetails = ({
       arrayOfData.push(doctorName);
     });
   }
-
   const rateCardHandler = (e: any) => {
     const optionsData = optionHandler(e);
     setRateCardId(optionsData[0]);
     setRateCardName(optionsData[1]);
     setTableItemData([]);
   };
+  console.log(finalizedDate, "finailized date");
   useEffect(() => {
     callItemMasterAPI();
   }, []);
@@ -225,7 +253,8 @@ const BillingDetails = ({
     }
     return <></>;
   };
-  const Autocomplete = () => {
+  const Autocomplete = (props: any) => {
+    const { settingDoctorName } = props;
     const [inputValue, setInputValue] = React.useState("");
     const [filteredSuggestions, setFilteredSuggestions] = React.useState([]);
     const [selectedSuggestion, setSelectedSuggestion] = React.useState(0);
@@ -238,6 +267,7 @@ const BillingDetails = ({
       event.preventDefault();
       const value = event.target.value;
       setInputValue(value);
+      settingDoctorName(value);
 
       // console.log(`arrayOfData :${JSON.stringify(data)}`);
       const filteredSuggestions: any = data
@@ -249,16 +279,14 @@ const BillingDetails = ({
       setDisplaySuggestions(true);
       // console.log(filteredSuggestions, "ilteredSuggestions");
     };
-    // newInputValue.push(inputValue);
-    // console.log(newInputValue,"new Value ")
-    // console.log(inputValue, "INPVALUE");
+
     const onSelectSuggestion = (index: any) => {
       setSelectedSuggestion(index);
       setInputValue(filteredSuggestions[index]);
       setFilteredSuggestions([]);
       setDisplaySuggestions(false);
+      settingDoctorName(filteredSuggestions[index]);
     };
-
     return (
       <>
         {/* <form> */}
@@ -313,9 +341,9 @@ const BillingDetails = ({
                 <div className=" sm:mt-0 sm:col-span-1 mr-2 sm:pr-2">
                   <input
                     disabled={disablePost}
+                    defaultValue={orderDate}
                     type="date"
-                    defaultValue={currentDate}
-                    onChange={(e) => console.log(e)}
+                    onChange={(e) => setOrderDate(e.target.value)}
                     className="max-w-sm focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   />
                 </div>
@@ -439,11 +467,12 @@ const BillingDetails = ({
                 </label>
                 <div className=" sm:mt-0 sm:col-span-1 mr-2 sm:pr-2">
                   <input
-                    id="dateRequired"
-                    onChange={(e) => console.log(e)}
-                    defaultValue={currentDate}
                     disabled={disablePost}
+                    defaultValue={
+                      finalizedDate == null ? currentDate : finalizedDate
+                    }
                     type="date"
+                    onChange={(e) => setFinalizedDate(e.target.value)}
                     className="max-w-sm focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   />
                 </div>
@@ -468,7 +497,9 @@ const BillingDetails = ({
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
                     <option hidden>
-                      {ApiData ? ApiData?.planType?.planTypeId : "select one"}
+                      {ApiData?.planType?.planNameId
+                        ? ApiData?.planType?.planNameId
+                        : "select one"}
                     </option>
                     <option value={101}>Cash</option>
                     <option value={102}>Credit</option>
@@ -486,7 +517,7 @@ const BillingDetails = ({
                     Doctor :
                   </label>
                   <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                    <Autocomplete />
+                    <Autocomplete settingDoctorName={setRefferdDocor} />
                   </div>
                 </div>
               ) : (
