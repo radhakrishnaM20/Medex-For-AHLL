@@ -9,6 +9,8 @@ import { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
 import AppUserId from "../../services/getAppUserId.service";
 import { useAppSelector } from "../../redux/hooks";
+import { dateHandlerfunction } from './ReUsableFunctions';
+
 import iam from "../../services/iam.service";
 import { date } from "yup";
 
@@ -78,9 +80,18 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         let apiDataItemList = GettingAxios.data.ahllOrder.itemList;
         setTableItemData(apiDataItemList ? apiDataItemList : []);
 
+
         for (var i = 0; i < tableItemData.length; i++) {
           itemsDataList.push(tableItemData[i]);
         }
+
+        //**************** Date Handler Function From reUsble Function Component starts  ******************/
+        const dateHandler = await dateHandlerfunction(GettingAxios?.data?.ahllOrder);
+        setOrderDate(dateHandler[0])
+        setFinalizedDate(dateHandler[1])
+        console.log(dateHandler,"date handler")
+        //**************** Date Handler Function From reUsble Function Component Ends  ******************/
+
 
         let apiDataPtientDetais = GettingAxios.data.ahllOrder.patientDetails;
         setItemList(apiDataItemList);
@@ -101,7 +112,15 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           queryId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
-        // getAppUserId(GettingAxios?.data?.ahllVisit?.patientId);
+
+        //**************** Date Handler Function From reUsble Function Component starts  ******************/
+        const dateHandler = await dateHandlerfunction(GettingAxios?.data?.ahllOrder);
+        setOrderDate(dateHandler[0]);
+        setFinalizedDate(dateHandler[1]);
+        console.log(dateHandler,"date handler")
+        //**************** Date Handler Function From reUsble Function Component Ends  ******************/
+
+
         setApiData(GettingAxios.data.ahllVisit);
         getAppUserId(GettingAxios.data.ahllVisit.patientId);
         setGetStatus(GettingAxios.data.ahllVisit?.status);

@@ -7,7 +7,8 @@ import iam from "../../services/iam.service";
 
 import "react-datepicker/dist/react-datepicker.css";
 import BLOG from "../../services/blob.service";
-import { optionHandler } from './ReUsableFunctions'
+import { optionHandler , dateHandlerfunction} from './ReUsableFunctions';
+
 
 interface Props {
   disablePost?: boolean;
@@ -43,44 +44,47 @@ const BillingDetails = ({
   orderDate,
   setOrderDate,
 }: any) => {
-  const convertUnixToOrderDate = () => {
-    let ts = ApiData?.orderDate;
 
-    let ts_ms = ts * 1000;
+ 
+  // const convertUnixToOrderDate = () => {
+  //   let ts = ApiData?.orderDate;
 
-    let date_ob = new Date(ts_ms);
+  //   let ts_ms = ts * 1000;
 
-    let year = date_ob.getFullYear();
+  //   let date_ob = new Date(ts_ms);
 
-    let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
+  //   let year = date_ob.getFullYear();
 
-    let date = ("0" + date_ob.getDate()).slice(-2);
+  //   let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
 
-    const dateg = year + "-" + month + "-" + date;
-    let getDate = ApiData?.finalizedDate;
+  //   let date = ("0" + date_ob.getDate()).slice(-2);
 
-    let ts_ms_2 = getDate * 1000;
+  //   const dateg = year + "-" + month + "-" + date;
+  //   let getDate = ApiData?.finalizedDate;
 
-    let date_ob_2 = new Date(ts_ms_2);
+  //   let ts_ms_2 = getDate * 1000;
 
-    let yearForFinalized = date_ob_2.getFullYear();
+  //   let date_ob_2 = new Date(ts_ms_2);
 
-    let monthOfFinalized = ("0" + (date_ob.getMonth() + 1)).slice(-2);
+  //   let yearForFinalized = date_ob_2.getFullYear();
 
-    let dateOfFinalized = ("0" + date_ob.getDate()).slice(-2);
+  //   let monthOfFinalized = ("0" + (date_ob.getMonth() + 1)).slice(-2);
 
-    const dateForFinalized =
-      ApiData?.finalizedDate == null
-        ? null
-        : yearForFinalized + "-" + monthOfFinalized + "-" + dateOfFinalized;
-    setOrderDate(dateg);
-    setFinalizedDate(dateForFinalized);
-  };
+  //   let dateOfFinalized = ("0" + date_ob.getDate()).slice(-2);
 
-  useEffect(() => {
-    convertUnixToOrderDate();
-  }, [ApiData]);
-  console.log(finalizedDate, "finailizedDate");
+  //   const dateForFinalized =
+  //     ApiData?.finalizedDate == null
+  //       ? null
+  //       : yearForFinalized + "-" + monthOfFinalized + "-" + dateOfFinalized;
+  //   setOrderDate(dateg);
+  //   setFinalizedDate(dateForFinalized);
+  // };
+
+  // useEffect(() => {
+  //   convertUnixToOrderDate();
+   
+  // }, [ApiData]);
+  console.log(orderDate , finalizedDate, "Order date and final date in Billing Comp");
   const current = new Date();
   const BillStatus: any = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
@@ -168,10 +172,6 @@ const BillingDetails = ({
   };
   //************* Updating User Ends ************ */
 
-  let currentDate1 = ("0" + current.getDate()).slice(-2);
-  let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
-  const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
-  // console.log(currentDate, "currentDate");
 
   const getPlanNameId = (e: any) => {
     const optionsData = optionHandler(e);
@@ -196,7 +196,7 @@ const BillingDetails = ({
 
 
   async function callItemMasterAPI() {
-    const GettingAxios = await itemMaster.getItemsData();
+    const GettingAxios = await itemMaster.getItemsData(); 
     setData(GettingAxios.data.ahllItems);
     GettingAxios.data.ahllItems.map((doctors: any, i: any) => {
       let doctorName = doctors?.itemDetails?.itemDetailsName;
@@ -469,7 +469,7 @@ const BillingDetails = ({
                   <input
                     disabled={disablePost}
                     defaultValue={
-                      finalizedDate == null ? currentDate : finalizedDate
+                              finalizedDate
                     }
                     type="date"
                     onChange={(e) => setFinalizedDate(e.target.value)}

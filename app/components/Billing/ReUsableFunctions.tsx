@@ -17,9 +17,9 @@ export const getServiceStatus = async (id: any, facilityId: any) => {
 //================ get Orders By order Id  Function Starts { Still Didint Use The Code In Main  }=============//
 export const getOrdersByOrderId = async (orderId: any, facilityId: any) => {
     const getOrderByOrderId = await AHLLBilling.getOrdersByOrderId(orderId, facilityId).then((res) => {
-        if (res.status === 200 && res.statusText ==='OK') {
+        if (res.status === 200 && res.statusText === 'OK') {
             const responseData = JSON.parse(JSON.stringify(res.data));
-            console.log(responseData,"Test Data in Service Section")
+            console.log(responseData, "Test Data in Service Section")
             return responseData;
         }
     })
@@ -45,3 +45,46 @@ export const optionHandler = (event: any) => {
     return [optionText, optionValue];
 }
 //================ Option text and value  Function Ends=============//
+
+
+//================ Date Handler Function Starts =============//
+ export const dateHandlerfunction = async (apiData:any)=>{
+
+     const current=new Date()
+    let currentDate1 = ("0" + current.getDate()).slice(-2);
+    let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
+    const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
+
+    let ts = await apiData?.orderDate;
+
+    let ts_ms = ts * 1000;
+
+    let date_ob = new Date(ts_ms);
+
+    let year = date_ob.getFullYear();
+
+    let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
+
+    let date = ("0" + date_ob.getDate()).slice(-2);
+
+    const dateg = apiData?.orderDate==null ? currentDate: year + "-" + month + "-" + date;
+    let getDate = apiData?.finalizedDate;
+
+    let ts_ms_2 = getDate * 1000;
+
+    let date_ob_2 = new Date(ts_ms_2);
+
+    let yearForFinalized = date_ob_2.getFullYear();
+
+    let monthOfFinalized = ("0" + (date_ob.getMonth() + 1)).slice(-2);
+
+    let dateOfFinalized = ("0" + date_ob.getDate()).slice(-2);
+
+    const dateForFinalized =
+        apiData?.finalizedDate == null
+            ? currentDate
+            : yearForFinalized + "-" + monthOfFinalized + "-" + dateOfFinalized;
+
+            return [ dateg , dateForFinalized];
+ }
+//================ Date Handler Function Ends =============//
