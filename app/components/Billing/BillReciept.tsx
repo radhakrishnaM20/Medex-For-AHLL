@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useCallback, useRef } from "react";
 import { render } from "nprogress";
 import Image from "next/image";
 // import { useReactToPrint } from "react-to-print";
@@ -19,7 +19,7 @@ function BillReciept() {
 
   /*====================== Get Orders By order Id Starts ====================== */
 
-  const getData = async () => {
+  const getData =useCallback(async () => {
     try {
       let GettingAxios;
       let objOrderId: any = router.query.orderId;
@@ -36,7 +36,7 @@ function BillReciept() {
     } catch (error: any) {
       console.log(error.message);
     }
-  };
+  },[]);
   /*====================== Get Orders By order Id End ====================== */
 
   useEffect(() => {
@@ -116,7 +116,7 @@ function BillReciept() {
         <Image
           src="/../public/images/apollo-logo-for-bill-reciept.png"
           width="350"
-          alt="apollo Logo"
+          alt="apollo"
           height="100"
         ></Image>
       </div>

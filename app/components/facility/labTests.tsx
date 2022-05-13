@@ -40,8 +40,8 @@ const LabTests: NextPage = (facilityDetails: any) => {
                         } else if (test?.testName?.toLowerCase().includes(searchTerm.toLowerCase())) {
                           return test
                         }
-                      }).map((test: any) => (
-                        <div className='bg-white p-4 rounded-lg space-y-3 shadow-lg'>
+                      }).map((test: any, idx:any) => (
+                        <div className='bg-white p-4 rounded-lg space-y-3 shadow-lg' key={idx}>
                             <dl className=" sm:grid sm:grid-cols-3 ">
                                 <dt className="text-sm font-medium">Test Name:</dt>
                                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{test?.testName || "NA"}</dd>

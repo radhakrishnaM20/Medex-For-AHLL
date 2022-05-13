@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useCallback } from "react";
 import Router from "next/router";
 import { useEffect, useState } from "react";
 import Pagination from "./Pagination";
@@ -20,7 +20,7 @@ function CancelledBill() {
 
   /*====================== Get Orders By Status  Starts ====================== */
 
-  const getData = async () => {
+  const getData =useCallback(async () => {
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     try {
       setLoading(true);
@@ -29,13 +29,11 @@ function CancelledBill() {
       const orderStatus = await getServiceStatus("cancelled", loggedInUser?.decodedTokenInfo?.facility?.facilityId);
       setGettingData(orderStatus?.ahllOrder);
       //================= Created ServiceByStatus Re usable Component named as ServiceByStatus  Ends ==============//
-
-
       setLoading(false);
     } catch (error: any) {
       console.log(error.message);
     }
-  };
+  },[loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
   /*====================== Get Orders By Staus  Ends ====================== */
 
 

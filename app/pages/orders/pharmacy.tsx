@@ -321,7 +321,7 @@ const Pharmacy = () => {
                 {/* <div className="font-semibold ml-44 mr-10 font-lg font-sans mb-2">{medicine?.map((item: any) => (item.medicinename))}</div> */}
                 <div className="flex flex-row w-1/2 ">
                     {medicine?.map((item: any, index:number) => (
-                        <div className="flex ml-2 mb-2 justify-between bg-green-100 hover:bg-green-200 border border-green-500 text-green-600 font-normal px-2 rounded-full">
+                        <div key={index} className="flex ml-2 mb-2 justify-between bg-green-100 hover:bg-green-200 border border-green-500 text-green-600 font-normal px-2 rounded-full">
                             <div key={index} className="w-24 pt-1">{item.medicinename}</div>
                             <div>
                                 <button onClick={(e)=>DelectMedicine(e,item)}>

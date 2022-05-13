@@ -407,7 +407,7 @@ export default function Quickregistration() {
                             >
                               <option value="Years">Years</option>
                               <option value="Months">Months</option>
-                              <option value="Days">Day's</option>
+                              <option value="Days">Days</option>
                             </select>
                           </div>
                         </div>

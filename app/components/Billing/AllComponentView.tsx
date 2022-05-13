@@ -4,7 +4,7 @@ import Billinfo from "./Billinfo";
 import BillingDetails from "./billingDetails";
 import ItemsList from "./ItemsList";
 import BillTotal from "./BillTotal";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
@@ -61,6 +61,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   let vistId: any;
 
   //**************** getting Oder By Id and Visit Id function Starts ******************/
+
 
   const getData = async () => {
     try {
@@ -163,7 +164,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   //**************** getting User App User ID  function Starts ******************/
   //**************** getting User App User ID  function StEndsarts ******************/
-
   useEffect(() => {
     getData();
     cardDataHandler();
