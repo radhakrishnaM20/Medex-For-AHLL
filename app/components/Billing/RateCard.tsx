@@ -76,7 +76,7 @@ function RateCard() {
 
   useEffect(() => {
     getSkuData();
-  }, []);
+  }, [getSkuData]);
   useEffect(() => {
     if (router.query?.view) {
       setIsViewMode(router.query?.view);

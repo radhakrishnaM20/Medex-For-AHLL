@@ -68,7 +68,7 @@ function CancelledBill() {
 
   useEffect(() => {
     getData();
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId , getData]);
 
 
   /*====================== Pagination Number Logic method Starts   ====================== */

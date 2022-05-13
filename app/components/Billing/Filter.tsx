@@ -32,7 +32,7 @@ const Filter = ({
   };
   useEffect(() => {
     subGroupService(rateCardId, serviceGroup)
-  }, [serviceGroup])
+  }, [serviceGroup , rateCardId])
 
 
   //service sub group

@@ -41,7 +41,7 @@ function BillReciept() {
 
   useEffect(() => {
     getData();
-  }, [loggedInUser]);
+  }, [loggedInUser , getData]);
 
   const a = [
     "",
@@ -116,6 +116,7 @@ function BillReciept() {
         <Image
           src="/../public/images/apollo-logo-for-bill-reciept.png"
           width="350"
+          alt="apollo Logo"
           height="100"
         ></Image>
       </div>

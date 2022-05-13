@@ -56,6 +56,7 @@ const BillingDetails = ({
   const [employeeCorporateName, setEmployeeCorporateName] = useState();
   const [employeeDocuments, setEmployeeDocuments] = useState({});
 
+
   //*************RateCard Corporate Employee Schema and value and text Method Starts ************ */
   const rateCardCorporateEmployeeSchema = {
     corporateId: employeeCorporateId,

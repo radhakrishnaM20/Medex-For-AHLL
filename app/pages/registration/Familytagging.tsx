@@ -214,7 +214,7 @@ const Familytagging: NextPage = () => {
   };
   useEffect(() => {
     displayFamilyDetails(router.query.mobileno);
-  }, []);
+  }, [router.query.mobileno]);
 
   return (
     <>
