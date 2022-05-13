@@ -45,47 +45,7 @@ const BillingDetails = ({
   setOrderDate,
 }: any) => {
 
- 
-  // const convertUnixToOrderDate = () => {
-  //   let ts = ApiData?.orderDate;
-
-  //   let ts_ms = ts * 1000;
-
-  //   let date_ob = new Date(ts_ms);
-
-  //   let year = date_ob.getFullYear();
-
-  //   let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
-
-  //   let date = ("0" + date_ob.getDate()).slice(-2);
-
-  //   const dateg = year + "-" + month + "-" + date;
-  //   let getDate = ApiData?.finalizedDate;
-
-  //   let ts_ms_2 = getDate * 1000;
-
-  //   let date_ob_2 = new Date(ts_ms_2);
-
-  //   let yearForFinalized = date_ob_2.getFullYear();
-
-  //   let monthOfFinalized = ("0" + (date_ob.getMonth() + 1)).slice(-2);
-
-  //   let dateOfFinalized = ("0" + date_ob.getDate()).slice(-2);
-
-  //   const dateForFinalized =
-  //     ApiData?.finalizedDate == null
-  //       ? null
-  //       : yearForFinalized + "-" + monthOfFinalized + "-" + dateOfFinalized;
-  //   setOrderDate(dateg);
-  //   setFinalizedDate(dateForFinalized);
-  // };
-
-  // useEffect(() => {
-  //   convertUnixToOrderDate();
-   
-  // }, [ApiData]);
   console.log(orderDate , finalizedDate, "Order date and final date in Billing Comp");
-  const current = new Date();
   const BillStatus: any = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
   const [status, setStatus] = useState(BillStatus);
@@ -95,10 +55,6 @@ const BillingDetails = ({
   const [employeeCorporateId, setEmployeeCorporateId] = useState();
   const [employeeCorporateName, setEmployeeCorporateName] = useState();
   const [employeeDocuments, setEmployeeDocuments] = useState({});
-
-  const loggedInUser: any = useAppSelector(
-    (state: any) => state.loggedInUserInfo
-  );
 
   //*************RateCard Corporate Employee Schema and value and text Method Starts ************ */
   const rateCardCorporateEmployeeSchema = {
