@@ -222,7 +222,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     const packageschema = {
       packageId: items.itemId,
       packageName: items.itemDetails.itemDetailsName,
-      amountInPaise: items.price * 100,
+      amountInPaise: items.price * items.quantity * 100,
     };
     objPackageList.push(packageschema);
   });
