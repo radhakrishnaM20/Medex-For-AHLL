@@ -36,7 +36,7 @@ function BillReciept() {
     } catch (error: any) {
       console.log(error.message);
     }
-  },[]);
+  },[router.query.orderId ,loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
   /*====================== Get Orders By order Id End ====================== */
 
   useEffect(() => {
