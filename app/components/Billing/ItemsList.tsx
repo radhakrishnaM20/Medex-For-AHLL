@@ -87,13 +87,13 @@ const ItemsList = ({
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      Service Group
+                      Group
                     </th>
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      Service Sub Group
+                      Sub Group
                     </th>
                     <th
                       scope="col"
