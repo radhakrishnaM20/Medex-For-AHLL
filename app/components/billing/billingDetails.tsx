@@ -7,8 +7,7 @@ import iam from "../../services/iam.service";
 
 import "react-datepicker/dist/react-datepicker.css";
 import BLOG from "../../services/blob.service";
-import { optionHandler , dateHandlerfunction} from './ReUsableFunctions';
-
+import { optionHandler, dateHandlerfunction } from "./ReUsableFunctions";
 
 interface Props {
   disablePost?: boolean;
@@ -44,8 +43,6 @@ const BillingDetails = ({
   orderDate,
   setOrderDate,
 }: any) => {
-
- 
   // const convertUnixToOrderDate = () => {
   //   let ts = ApiData?.orderDate;
 
@@ -82,9 +79,13 @@ const BillingDetails = ({
 
   // useEffect(() => {
   //   convertUnixToOrderDate();
-   
+
   // }, [ApiData]);
-  console.log(orderDate , finalizedDate, "Order date and final date in Billing Comp");
+  console.log(
+    orderDate,
+    finalizedDate,
+    "Order date and final date in Billing Comp"
+  );
   const current = new Date();
   const BillStatus: any = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
@@ -108,7 +109,6 @@ const BillingDetails = ({
   };
   //*************Corporate Rate Card Employee Schema Ends  ************ */
 
-
   //*************RateCard Corporate Employee Schema and value and text Method Starts ************ */
 
   const isCorporateHandler = (e: any) => {
@@ -118,14 +118,13 @@ const BillingDetails = ({
   };
   //*************RateCard Corporate Employee Schema and value and text Method Ends ************ */
 
-
   //*************Is Coporate Names Handler Function Starts ************ */
   const isCorporateNamesHandler = (event: any) => {
-    let isCorporateNamesText = event.target.options[event.target.options.selectedIndex].text;
+    let isCorporateNamesText =
+      event.target.options[event.target.options.selectedIndex].text;
     let isCorporateNamesId = event.target.value;
   };
   //*************Is Coporate Names Handler Function Ends ************ */
-
 
   //*************File Reader Function *************/
   const fileHandler = async (event: any) => {
@@ -138,7 +137,6 @@ const BillingDetails = ({
     };
   };
   //*************File Reader Function Ends *************/
-
 
   //*************Image Upload To blog Handler starts **************************//
   const imageUploadBloghandler = async () => {
@@ -160,7 +158,6 @@ const BillingDetails = ({
   };
   //*************Image Upload To blog Handler Ends **************************//
 
-
   //************* Updating User starts ************ */
   const updateUserHandler = async () => {
     const postUser = await iam
@@ -171,7 +168,6 @@ const BillingDetails = ({
       });
   };
   //************* Updating User Ends ************ */
-
 
   const getPlanNameId = (e: any) => {
     const optionsData = optionHandler(e);
@@ -194,9 +190,8 @@ const BillingDetails = ({
     setRefferdDocorId(optionsData[1]);
   };
 
-
   async function callItemMasterAPI() {
-    const GettingAxios = await itemMaster.getItemsData(); 
+    const GettingAxios = await itemMaster.getItemsData();
     setData(GettingAxios.data.ahllItems);
     GettingAxios.data.ahllItems.map((doctors: any, i: any) => {
       let doctorName = doctors?.itemDetails?.itemDetailsName;
@@ -468,9 +463,7 @@ const BillingDetails = ({
                 <div className=" sm:mt-0 sm:col-span-1 mr-2 sm:pr-2">
                   <input
                     disabled={disablePost}
-                    defaultValue={
-                              finalizedDate
-                    }
+                    defaultValue={finalizedDate}
                     type="date"
                     onChange={(e) => setFinalizedDate(e.target.value)}
                     className="max-w-sm focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
@@ -603,12 +596,12 @@ const BillingDetails = ({
                     <option value="">Select one</option>
                     {isCorporateNames
                       ? isCorporateNames.map((corporateName: any, idx: any) => {
-                        return (
-                          <option value={idx} key={idx}>
-                            {corporateName}
-                          </option>
-                        );
-                      })
+                          return (
+                            <option value={idx} key={idx}>
+                              {corporateName}
+                            </option>
+                          );
+                        })
                       : ""}
                   </select>
                 </div>
@@ -670,18 +663,18 @@ const BillingDetails = ({
                 </option>
                 {rateCard
                   ? rateCard.map((context: any, idx: any) => {
-                    return (
-                      <option value={context?.rateCardId} key={idx}>
-                        {context?.rateCardName}
-                      </option>
-                    );
-                  })
+                      return (
+                        <option value={context?.rateCardId} key={idx}>
+                          {context?.rateCardName}
+                        </option>
+                      );
+                    })
                   : ""}
               </select>
             </div>
           </div>
           <div className="flex mt-5">
-            <div>
+            {/* <div>
               <label
                 htmlFor="ServiceType"
                 className="block text-sm font-medium text-gray-700 mt-2  align-baseline"
@@ -709,7 +702,7 @@ const BillingDetails = ({
                   })
                   : ""}
               </select>
-            </div>
+            </div> */}
           </div>
         </div>
       </div>

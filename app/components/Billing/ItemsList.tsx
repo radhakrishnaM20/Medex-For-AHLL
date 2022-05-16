@@ -16,7 +16,6 @@ const ItemsList = ({
   const [qty, setQty] = useState(0);
   const [editModal, setEditModal] = useState(false);
 
-
   const openmodal = async () => {
     setShowModal(true);
   };
@@ -56,8 +55,6 @@ const ItemsList = ({
       );
     }
   };
-
-
 
   const quantityDecrementhanler = async (idx: any) => {
     if (tableItemData[idx].quantity > 1) {
@@ -108,7 +105,7 @@ const ItemsList = ({
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      PRICE
+                      UNIT PRICE
                     </th>
 
                     <th
@@ -116,6 +113,12 @@ const ItemsList = ({
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
                       QUANTITY
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                    >
+                      PRICE
                     </th>
 
                     <th
@@ -179,7 +182,7 @@ const ItemsList = ({
                               -
                             </button>
                             {tableItemData[idx].quantity}
-                          
+
                             <button
                               type="button"
                               onClick={() =>
@@ -190,7 +193,11 @@ const ItemsList = ({
                               +
                             </button>
                           </td>
-
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {Number(
+                              contest?.price * tableItemData[idx].quantity
+                            )}
+                          </td>
                           <td
                             className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
                             colSpan={3}
@@ -220,9 +227,11 @@ const ItemsList = ({
                         </tr>
                       );
                     })
-                  ) : <tr>
-                    <td>No Data Found</td>
-                    </tr>}
+                  ) : (
+                    <tr>
+                      <td>No Data Found</td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
@@ -235,6 +244,7 @@ const ItemsList = ({
               {rateCardId ? (
                 <Filter
                   rateCardId={rateCardId}
+                  rateCardName={rateCardName}
                   setItemPrice={setItemPrice}
                   tableItemData={tableItemData}
                   setTableItemData={setTableItemData}
