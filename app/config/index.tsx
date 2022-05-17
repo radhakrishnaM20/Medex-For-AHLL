@@ -279,6 +279,37 @@ class CONFIG {
     }
     return configObj;
   }
+
+
+  prismUHIDApi() {
+    const configObj = {
+      url: "https://oradata.phrdemo.com/api/phr/v1",
+      path: {
+       exchangeToken: "ahll/token/exchange",
+        prism: {
+          prismdata: "patientbase/create",
+        },
+      },
+    };
+    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+      case "play":
+        configObj.url = "https://oradata.phrdemo.com/api/phr/v1";
+        break;
+      case "test":
+        configObj.url = "https://oradata.phrdemo.com/api/phr/v1";
+        break;
+      case "demo":
+        configObj.url = "https://oradata.phrdemo.com/api/phr/v1";
+        break;
+      case "prod":
+        configObj.url = "https://oradata.phrdemo.com/api/phr/v1";
+        break;
+    }
+    return configObj;
+  }
+
+
+
 }
 const configService = new CONFIG();
 export default configService;
