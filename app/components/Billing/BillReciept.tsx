@@ -118,7 +118,7 @@ function BillReciept() {
           width="350"
           alt="apollo"
           height="100"
-        ></Image>
+        />
       </div>
       <div>
         <div className="flex justify-center border-t-4 border-gray-300">
