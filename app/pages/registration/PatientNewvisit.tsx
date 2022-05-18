@@ -330,7 +330,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                       className="p-2 text-center"
                       style={{ minHeight: "250px" }}
                     >
-                      <Image
+                      <img
                         className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 m-auto"
                         src={DpPhoto}
                         alt=""
@@ -680,7 +680,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                       </h5>
 
                       <div className="flex justify-end my-3">
-                        <Image
+                        <img
                           className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 shadow-md"
                           src={DpPhoto}
                           alt=""
