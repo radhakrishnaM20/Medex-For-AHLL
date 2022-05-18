@@ -43,49 +43,6 @@ const BillingDetails = ({
   orderDate,
   setOrderDate,
 }: any) => {
-  // const convertUnixToOrderDate = () => {
-  //   let ts = ApiData?.orderDate;
-
-  //   let ts_ms = ts * 1000;
-
-  //   let date_ob = new Date(ts_ms);
-
-  //   let year = date_ob.getFullYear();
-
-  //   let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
-
-  //   let date = ("0" + date_ob.getDate()).slice(-2);
-
-  //   const dateg = year + "-" + month + "-" + date;
-  //   let getDate = ApiData?.finalizedDate;
-
-  //   let ts_ms_2 = getDate * 1000;
-
-  //   let date_ob_2 = new Date(ts_ms_2);
-
-  //   let yearForFinalized = date_ob_2.getFullYear();
-
-  //   let monthOfFinalized = ("0" + (date_ob.getMonth() + 1)).slice(-2);
-
-  //   let dateOfFinalized = ("0" + date_ob.getDate()).slice(-2);
-
-  //   const dateForFinalized =
-  //     ApiData?.finalizedDate == null
-  //       ? null
-  //       : yearForFinalized + "-" + monthOfFinalized + "-" + dateOfFinalized;
-  //   setOrderDate(dateg);
-  //   setFinalizedDate(dateForFinalized);
-  // };
-
-  // useEffect(() => {
-  //   convertUnixToOrderDate();
-
-  // }, [ApiData]);
-  console.log(
-    orderDate,
-    finalizedDate,
-    "Order date and final date in Billing Comp"
-  );
   const current = new Date();
   const BillStatus: any = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
@@ -99,9 +56,6 @@ const BillingDetails = ({
   const [filteredData, setFilteredData] = useState([]);
   const [searchedValue, setSearchedValue] = useState('');
 
-  const loggedInUser: any = useAppSelector(
-    (state: any) => state.loggedInUserInfo
-  );
 
   //*************RateCard Corporate Employee Schema and value and text Method Starts ************ */
   const rateCardCorporateEmployeeSchema = {
@@ -179,11 +133,11 @@ const BillingDetails = ({
     }
     const result: any = data.filter((res: any) => res.itemDetails.itemDetailsName.toLowerCase().includes(searchedValue.toLowerCase()));
     setFilteredData(result);
-    console.log(result ,"resss")
   }
-
   const doctorResulthandler = (context: any) => {
     setSearchedValue(context?.itemDetails?.itemDetailsName);
+    setRefferdDocor(context?.itemDetails?.itemDetailsName);
+    setRefferdDocorId(context?.itemDetails?.itemDetailsId);
     setFilteredData([]);
   }
   const getPlanNameId = (e: any) => {
@@ -206,7 +160,6 @@ const BillingDetails = ({
     setRefferdDocor(optionsData[0]);
     setRefferdDocorId(optionsData[1]);
   };
-
   async function callItemMasterAPI() {
     const GettingAxios = await itemMaster.getItemsData();
     setData(GettingAxios.data.ahllItems);
@@ -221,7 +174,6 @@ const BillingDetails = ({
     setRateCardId(optionsData[1]);
     setTableItemData([]);
   };
-  console.log(finalizedDate, "finailized date");
   useEffect(() => {
     callItemMasterAPI();
   }, []);
@@ -438,15 +390,15 @@ const BillingDetails = ({
                   </label>
                   <div className="sm:mt-0 sm:col-span-1 sm:pr-5 relative" >
                     <input type="text" value={searchedValue} onChange={(e: any) => doctroSearchHandler(e)} className="bg-white relative w-full border border-gray-300 rounded-md shadow-sm pl-3 pr-10 py-2 text-left  focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" aria-haspopup="listbox" aria-expanded="true" aria-labelledby="listbox-label" />
-                    {filteredData.length >0 &&
-                    (<ul className="divide-y divide-gray-200 absolute bg-white z-0 px-4 py-4 min-w-full overflow-auto">
+                    {filteredData.length > 0 &&
+                      (<ul className="divide-y divide-gray-200 absolute bg-slate-50 z-0 px-4 py-4 w-52 overflow-scroll  h-40">
                         {filteredData.map((context: any, idx: any) => {
-                         return  (
-                            <li key={idx} className="cursor-pointer px-4 py-4 sm:px-0" onClick={(e) => doctorResulthandler(context)}>{context?.itemDetails?.itemDetailsName}</li>
+                          return (
+                            <li key={idx} className="cursor-pointer px-4 py-4 sm:px-0" value={context?.itemDetails?.itemDetailsId} onClick={(e) => doctorResulthandler(context)}>{context?.itemDetails?.itemDetailsName}</li>
                           )
                         })}
-                    </ul>)
-                      }
+                      </ul>)
+                    }
                   </div>
                 </div>
               ) : (

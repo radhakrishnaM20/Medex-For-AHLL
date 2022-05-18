@@ -91,7 +91,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         );
         setOrderDate(dateHandler[0]);
         setFinalizedDate(dateHandler[1]);
-        console.log(dateHandler, "date handler");
         //**************** Date Handler Function From reUsble Function Component Ends  ******************/
 
         let apiDataPtientDetais = GettingAxios.data.ahllOrder.patientDetails;
@@ -120,7 +119,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         );
         setOrderDate(dateHandler[0]);
         setFinalizedDate(dateHandler[1]);
-        console.log(dateHandler, "date handler");
         //**************** Date Handler Function From reUsble Function Component Ends  ******************/
 
         setApiData(GettingAxios.data.ahllVisit);
@@ -151,7 +149,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     }
   };
 
-  console.log(apiData, "in all view components");
   //**************** getting Oder By Id and Visit Id function Ends ******************/
 
   //**************** getting User Facility ID  function Starts ******************/
@@ -261,7 +258,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   //**************** Updating Order data by  status Function  starts ******************/
   const UpdateOrdersData = async () => {
     AHLLBilling.updateOrdersData(apiSchema).then((res) => {
-      // console.log(res, "<=======Response from post");
       if (res?.data?.status == "Success") {
         if (getStatus == "closed") {
         } else if (getStatus == "cancelled") {
@@ -282,7 +278,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   //**************** Creating Payment OrderFunction  Starts ******************/
   const createPaymentOrder = async () => {
     AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
-      console.log(`paymentorder:${res.data}`);
       if (res?.data?.medexOrderId) {
         apiSchema.medexorderId = res?.data?.medexOrderId;
         localStorage.setItem("orderId", apiSchema?.orderId);
@@ -294,7 +289,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
             patientDetails?.emailId,
             apiData?.patientId
           );
-          console.log(`razorpayLink:${razorpayLink}`);
           router.push(razorpayLink);
         }
       }
@@ -323,7 +317,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     updateOrderDetails();
   };
 
-  // console.log(tableItemData, "table item data");
 
   return (
     <div className="overflow-x-hidden">

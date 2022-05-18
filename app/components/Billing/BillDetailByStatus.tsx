@@ -20,8 +20,6 @@ function OpenBill() {
     billStatus = "finalized";
   }
 
-  console.log(billStatus, "billStatus");
-  // console.log(router?.route, "router in open bill");
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState(10);
