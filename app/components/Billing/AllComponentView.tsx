@@ -148,6 +148,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       console.log(error.message);
     }
   };
+  console.log(apiData, "data from order id");
 
   //**************** getting Oder By Id and Visit Id function Ends ******************/
 
