@@ -12,6 +12,7 @@ import { Dialog, Transition } from "@headlessui/react";
 import Router, { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
 import searchloc from "../../services/locationsearch.service";
+import Image from "next/image";
 const videoConstraints = {
   width: 300,
   height: 200,
@@ -359,7 +360,7 @@ export default function OpRegistration({ color }: any) {
                     Op Registration
                   </h3>
                   <div className="pr-6">
-                    <img
+                    <Image
                       className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 m-auto"
                       src={patientphotosrc}
                       alt=""
@@ -404,7 +405,7 @@ export default function OpRegistration({ color }: any) {
                           <option value="">Select</option>
                           {regdata?.patregMasterData?.Titles.map(
                             (item: any, idx: any) => (
-                              <option value={item}>{item}</option>
+                              <option value={item} key={idx}>{item}</option>
                             )
                           )}
                         </select>
@@ -541,7 +542,7 @@ export default function OpRegistration({ color }: any) {
                             >
                               <option value="Years">Years</option>
                               <option value="Months">Months</option>
-                              <option value="Day's">Day's</option>
+                              <option value="Days">Days</option>
                             </select>
                           </div>
                         </div>
@@ -567,7 +568,7 @@ export default function OpRegistration({ color }: any) {
                           <option value="">Select</option>
                           {regdata?.patregMasterData?.Gender.map(
                             (item: any, idx: any) => (
-                              <option value={item}>{item}</option>
+                              <option value={item} key={idx}>{item}</option>
                             )
                           )}
                         </select>
@@ -952,7 +953,7 @@ export default function OpRegistration({ color }: any) {
                           <option value="">Select</option>
                           {regdata?.patregMasterData?.BloodGroups.map(
                             (item: any, idx: any) => (
-                              <option value={item}>{item}</option>
+                              <option value={item} key={idx}>{item}</option>
                             )
                           )}
                         </select>
@@ -974,7 +975,7 @@ export default function OpRegistration({ color }: any) {
                           <option value="">Select</option>
                           {regdata?.patregMasterData?.Maritalstatus.map(
                             (item: any, idx: any) => (
-                              <option value={item}>{item}</option>
+                              <option value={item} key={idx}>{item}</option>
                             )
                           )}
                         </select>
@@ -996,7 +997,7 @@ export default function OpRegistration({ color }: any) {
                           <option value="">Select</option>
                           {regdata?.patregMasterData?.Religion.map(
                             (item: any, idx: any) => (
-                              <option value={item}>{item}</option>
+                              <option value={item} key={idx}>{item}</option>
                             )
                           )}
                         </select>
@@ -1040,7 +1041,7 @@ export default function OpRegistration({ color }: any) {
                           <option value="">Select</option>
                           {regdata?.patregMasterData?.MembershipTypes.map(
                             (item: any, idx: any) => (
-                              <option value={item}>{item}</option>
+                              <option value={item} key={idx}>{item}</option>
                             )
                           )}
                         </select>
@@ -1067,7 +1068,7 @@ export default function OpRegistration({ color }: any) {
                           <option value="">Select</option>
                           {regdata?.patregMasterData?.PreferredLanguage.map(
                             (item: any, idx: any) => (
-                              <option value={item}>{item}</option>
+                              <option value={item} key={idx}>{item}</option>
                             )
                           )}
                         </select>
@@ -1237,7 +1238,7 @@ export default function OpRegistration({ color }: any) {
                                         />
                                       </div>
                                     ) : (
-                                      <img src={image} alt="test-ilustartion" />
+                                      <Image src={image} alt="test-ilustartion" />
                                     )}
                                     <br />
                                     <button

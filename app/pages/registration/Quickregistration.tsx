@@ -271,7 +271,7 @@ export default function Quickregistration() {
                           <option value="">Select</option>
                           {regdata?.patregMasterData?.Titles.map(
                             (item: any, idx: any) => (
-                              <option value={item}>{item}</option>
+                              <option value={item} key={idx}>{item}</option>
                             )
                           )}
                         </select>
@@ -407,7 +407,7 @@ export default function Quickregistration() {
                             >
                               <option value="Years">Years</option>
                               <option value="Months">Months</option>
-                              <option value="Day's">Day's</option>
+                              <option value="Days">Days</option>
                             </select>
                           </div>
                         </div>
@@ -433,7 +433,7 @@ export default function Quickregistration() {
                           <option value="">Select</option>
                           {regdata?.patregMasterData?.Gender.map(
                             (item: any, idx: any) => (
-                              <option value={item}>{item}</option>
+                              <option value={item} key={idx}>{item}</option>
                             )
                           )}
                         </select>

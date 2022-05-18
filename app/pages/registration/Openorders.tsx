@@ -18,7 +18,7 @@ const Openorders: NextPage = () => {
     };
     useEffect(() => {
         Ordersbyid();
-    }, []);
+    }, [Ordersbyid]);
     const showVisitDetails = async (visitId: any) => {
         Router.push("../billing/AllComponentViewPage?orderId=" + visitId);
     }

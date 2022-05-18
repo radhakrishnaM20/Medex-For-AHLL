@@ -43,49 +43,6 @@ const BillingDetails = ({
   orderDate,
   setOrderDate,
 }: any) => {
-  // const convertUnixToOrderDate = () => {
-  //   let ts = ApiData?.orderDate;
-
-  //   let ts_ms = ts * 1000;
-
-  //   let date_ob = new Date(ts_ms);
-
-  //   let year = date_ob.getFullYear();
-
-  //   let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
-
-  //   let date = ("0" + date_ob.getDate()).slice(-2);
-
-  //   const dateg = year + "-" + month + "-" + date;
-  //   let getDate = ApiData?.finalizedDate;
-
-  //   let ts_ms_2 = getDate * 1000;
-
-  //   let date_ob_2 = new Date(ts_ms_2);
-
-  //   let yearForFinalized = date_ob_2.getFullYear();
-
-  //   let monthOfFinalized = ("0" + (date_ob.getMonth() + 1)).slice(-2);
-
-  //   let dateOfFinalized = ("0" + date_ob.getDate()).slice(-2);
-
-  //   const dateForFinalized =
-  //     ApiData?.finalizedDate == null
-  //       ? null
-  //       : yearForFinalized + "-" + monthOfFinalized + "-" + dateOfFinalized;
-  //   setOrderDate(dateg);
-  //   setFinalizedDate(dateForFinalized);
-  // };
-
-  // useEffect(() => {
-  //   convertUnixToOrderDate();
-
-  // }, [ApiData]);
-  console.log(
-    orderDate,
-    finalizedDate,
-    "Order date and final date in Billing Comp"
-  );
   const current = new Date();
   const BillStatus: any = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
@@ -96,10 +53,9 @@ const BillingDetails = ({
   const [employeeCorporateId, setEmployeeCorporateId] = useState();
   const [employeeCorporateName, setEmployeeCorporateName] = useState();
   const [employeeDocuments, setEmployeeDocuments] = useState({});
+  const [filteredData, setFilteredData] = useState([]);
+  const [searchedValue, setSearchedValue] = useState('');
 
-  const loggedInUser: any = useAppSelector(
-    (state: any) => state.loggedInUserInfo
-  );
 
   //*************RateCard Corporate Employee Schema and value and text Method Starts ************ */
   const rateCardCorporateEmployeeSchema = {
@@ -169,6 +125,21 @@ const BillingDetails = ({
   };
   //************* Updating User Ends ************ */
 
+  const doctroSearchHandler = (e: any) => {
+    setSearchedValue(e.target.value);
+    if (e.target.value.length == 0) {
+      setFilteredData([]);
+      return
+    }
+    const result: any = data.filter((res: any) => res.itemDetails.itemDetailsName.toLowerCase().includes(searchedValue.toLowerCase()));
+    setFilteredData(result);
+  }
+  const doctorResulthandler = (context: any) => {
+    setSearchedValue(context?.itemDetails?.itemDetailsName);
+    setRefferdDocor(context?.itemDetails?.itemDetailsName);
+    setRefferdDocorId(context?.itemDetails?.itemDetailsId);
+    setFilteredData([]);
+  }
   const getPlanNameId = (e: any) => {
     const optionsData = optionHandler(e);
     setPlanName(optionsData[0]);
@@ -189,7 +160,6 @@ const BillingDetails = ({
     setRefferdDocor(optionsData[0]);
     setRefferdDocorId(optionsData[1]);
   };
-
   async function callItemMasterAPI() {
     const GettingAxios = await itemMaster.getItemsData();
     setData(GettingAxios.data.ahllItems);
@@ -204,7 +174,6 @@ const BillingDetails = ({
     setRateCardId(optionsData[1]);
     setTableItemData([]);
   };
-  console.log(finalizedDate, "finailized date");
   useEffect(() => {
     callItemMasterAPI();
   }, []);
@@ -216,98 +185,8 @@ const BillingDetails = ({
     let isChecked = e.target.checked;
     setFlag(isChecked);
   };
-  const SuggestionsList = (props: any) => {
-    const {
-      suggestions,
-      inputValue,
-      onSelectSuggestion,
-      displaySuggestions,
-      selectedSuggestion,
-    } = props;
 
-    if (inputValue && displaySuggestions) {
-      if (suggestions.length > 0) {
-        return (
-          <ul className="suggestions-list">
-            {suggestions.map((suggestion: any, index: any) => {
-              const isSelected = selectedSuggestion === index;
-              const classname = `suggestion ${isSelected ? "selected" : ""}`;
-              return (
-                <li
-                  key={index}
-                  className={classname}
-                  onClick={() => onSelectSuggestion(index)}
-                >
-                  {suggestion}
-                </li>
-              );
-            })}
-          </ul>
-        );
-      }
-    }
-    return <></>;
-  };
-  const Autocomplete = (props: any) => {
-    const { settingDoctorName } = props;
-    const [inputValue, setInputValue] = React.useState("");
-    const [filteredSuggestions, setFilteredSuggestions] = React.useState([]);
-    const [selectedSuggestion, setSelectedSuggestion] = React.useState(0);
-    const [displaySuggestions, setDisplaySuggestions] = React.useState(false);
 
-    // const suggestions: any = ["google", "usegoogle"];
-
-    // const newInputValue:any = []
-    const onChange = (event: any) => {
-      event.preventDefault();
-      const value = event.target.value;
-      setInputValue(value);
-      settingDoctorName(value);
-
-      // console.log(`arrayOfData :${JSON.stringify(data)}`);
-      const filteredSuggestions: any = data
-        .map((contest: any, idx: any) => contest.itemDetails?.itemDetailsName)
-        .filter((suggestion: any) =>
-          suggestion.toLowerCase().includes(value.toLowerCase())
-        );
-      setFilteredSuggestions(filteredSuggestions);
-      setDisplaySuggestions(true);
-      // console.log(filteredSuggestions, "ilteredSuggestions");
-    };
-
-    const onSelectSuggestion = (index: any) => {
-      setSelectedSuggestion(index);
-      setInputValue(filteredSuggestions[index]);
-      setFilteredSuggestions([]);
-      setDisplaySuggestions(false);
-      settingDoctorName(filteredSuggestions[index]);
-    };
-    return (
-      <>
-        {/* <form> */}
-        <div className="search-ber">
-          <input
-            className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-            id="reset-this-parent"
-            type="text"
-            name="q"
-            placeholder="Search the web..."
-            onChange={(e: any) => onChange(e)}
-            value={inputValue}
-            autoComplete="off"
-          />
-        </div>
-        {/* </form> */}
-        <SuggestionsList
-          inputValue={inputValue}
-          selectedSuggestion={selectedSuggestion}
-          onSelectSuggestion={onSelectSuggestion}
-          displaySuggestions={displaySuggestions}
-          suggestions={filteredSuggestions}
-        />
-      </>
-    );
-  };
 
   return (
     <div>
@@ -485,12 +364,21 @@ const BillingDetails = ({
                   >
                     Doctor :
                   </label>
-                  <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                    <Autocomplete settingDoctorName={setRefferdDocor} />
+                  <div className="sm:mt-0 sm:col-span-1 sm:pr-5 relative" >
+                    <input type="text" value={searchedValue} onChange={(e: any) => doctroSearchHandler(e)} className="bg-white relative w-full border border-gray-300 rounded-md shadow-sm pl-3 pr-10 py-2 text-left  focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" aria-haspopup="listbox" aria-expanded="true" aria-labelledby="listbox-label" />
+                    {filteredData.length > 0 &&
+                      (<ul className="divide-y divide-gray-200 absolute bg-slate-50 z-0 px-4 py-4 w-52 overflow-scroll  h-40">
+                        {filteredData.map((context: any, idx: any) => {
+                          return (
+                            <li key={idx} className="cursor-pointer px-4 py-4 sm:px-0" value={context?.itemDetails?.itemDetailsId} onClick={(e) => doctorResulthandler(context)}>{context?.itemDetails?.itemDetailsName}</li>
+                          )
+                        })}
+                      </ul>)
+                    }
                   </div>
                 </div>
               ) : (
-                ""
+                null
               )}
 
               {status === "cancelled" ? (
@@ -597,12 +485,12 @@ const BillingDetails = ({
                     <option value="">Select one</option>
                     {isCorporateNames
                       ? isCorporateNames.map((corporateName: any, idx: any) => {
-                          return (
-                            <option value={idx} key={idx}>
-                              {corporateName}
-                            </option>
-                          );
-                        })
+                        return (
+                          <option value={idx} key={idx}>
+                            {corporateName}
+                          </option>
+                        );
+                      })
                       : ""}
                   </select>
                 </div>
@@ -664,12 +552,12 @@ const BillingDetails = ({
                 </option>
                 {rateCard
                   ? rateCard.map((context: any, idx: any) => {
-                      return (
-                        <option value={context?.rateCardId} key={idx}>
-                          {context?.rateCardName}
-                        </option>
-                      );
-                    })
+                    return (
+                      <option value={context?.rateCardId} key={idx}>
+                        {context?.rateCardName}
+                      </option>
+                    );
+                  })
                   : ""}
               </select>
             </div>

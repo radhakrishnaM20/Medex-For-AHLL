@@ -8,10 +8,7 @@ const Billinfo = ({ patientId }: any) => {
 
   const getAppUserId = async (patientId: any) => {
     const getUserData = await AppUserId.getAppUserInfo(patientId);
-    console.log(
-      getUserData?.data?.user?.appUserInfo,
-      "getting data from user inf0"
-    );
+  
     setUserInfo(getUserData?.data?.user);
   };
   useEffect(() => {

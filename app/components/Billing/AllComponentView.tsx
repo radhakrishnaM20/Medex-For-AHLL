@@ -4,7 +4,7 @@ import Billinfo from "./Billinfo";
 import BillingDetails from "./billingDetails";
 import ItemsList from "./ItemsList";
 import BillTotal from "./BillTotal";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
@@ -61,6 +61,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   let vistId: any;
 
   //**************** getting Oder By Id and Visit Id function Starts ******************/
+
 
   const getData = async () => {
     try {
@@ -147,7 +148,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       console.log(error.message);
     }
   };
-  console.log(apiData, "data from order id");
 
   //**************** getting Oder By Id and Visit Id function Ends ******************/
 
@@ -162,7 +162,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   //**************** getting User App User ID  function Starts ******************/
   //**************** getting User App User ID  function StEndsarts ******************/
-
   useEffect(() => {
     getData();
     cardDataHandler();
@@ -259,7 +258,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   //**************** Updating Order data by  status Function  starts ******************/
   const UpdateOrdersData = async () => {
     AHLLBilling.updateOrdersData(apiSchema).then((res) => {
-      // console.log(res, "<=======Response from post");
       if (res?.data?.status == "Success") {
         if (getStatus == "closed") {
         } else if (getStatus == "cancelled") {
@@ -280,7 +278,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   //**************** Creating Payment OrderFunction  Starts ******************/
   const createPaymentOrder = async () => {
     AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
-      console.log(`paymentorder:${res.data}`);
       if (res?.data?.medexOrderId) {
         apiSchema.medexorderId = res?.data?.medexOrderId;
         localStorage.setItem("orderId", apiSchema?.orderId);
@@ -292,7 +289,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
             patientDetails?.emailId,
             apiData?.patientId
           );
-          console.log(`razorpayLink:${razorpayLink}`);
           router.push(razorpayLink);
         }
       }
@@ -321,7 +317,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     updateOrderDetails();
   };
 
-  // console.log(tableItemData, "table item data");
 
   return (
     <div className="overflow-x-hidden">
