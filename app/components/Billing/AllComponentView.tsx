@@ -90,7 +90,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         );
         setOrderDate(dateHandler[0]);
         setFinalizedDate(dateHandler[1]);
-        console.log(dateHandler, "date handler");
         //**************** Date Handler Function From reUsble Function Component Ends  ******************/
 
         let apiDataPtientDetais = GettingAxios.data.ahllOrder.patientDetails;
@@ -119,7 +118,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         );
         setOrderDate(dateHandler[0]);
         setFinalizedDate(dateHandler[1]);
-        console.log(dateHandler, "date handler");
         //**************** Date Handler Function From reUsble Function Component Ends  ******************/
 
         setApiData(GettingAxios.data.ahllVisit);
@@ -149,8 +147,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       console.log(error.message);
     }
   };
+  console.log(apiData, "data from order id");
 
-  console.log(apiData, "in all view components");
   //**************** getting Oder By Id and Visit Id function Ends ******************/
 
   //**************** getting User Facility ID  function Starts ******************/
