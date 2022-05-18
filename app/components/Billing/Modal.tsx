@@ -14,7 +14,6 @@ const Modal = ({ show, onClose, children, title }: any) => {
 
   return (
     <>
-    
 
       <Transition.Root show={show} as={Fragment} >
         <Dialog as="div" className="fixed z-10 inset-0 overflow-y-auto" onClose={setIsBrowser}>
@@ -31,7 +30,6 @@ const Modal = ({ show, onClose, children, title }: any) => {
               <Dialog.Overlay className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
             </Transition.Child>
 
-            {/* This element is to trick the browser into centering the modal contents. */}
             <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">
               &#8203;
             </span>
@@ -50,7 +48,6 @@ const Modal = ({ show, onClose, children, title }: any) => {
                   <div className="mt-3 text-center sm:mt-5">
 
                     <div className="mt-2">
-                    {/* <AddItems /> */}
                     {
                       children
                     }
