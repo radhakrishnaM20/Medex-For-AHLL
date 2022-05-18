@@ -328,6 +328,37 @@ const BillingDetails = ({
               </div>
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
+                  htmlFor="Bill status"
+                  className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
+                >
+                  Bill status:
+                </label>
+                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                  <select
+                    onChange={(e) => {
+                      setStatus(e.target.value);
+                      setGetStatus(e.target.value);
+                    }}
+                    disabled={disablePost}
+                    id="billStatus"
+                    name="billStatus"
+                    autoComplete="billStatus"
+                    //value={ApiData.status}
+                    // placeholder={ApiData.status}
+                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  >
+                    <option hidden>
+                      {ApiData?.status ? ApiData?.status : "open"}
+                    </option>
+                    <option>open</option>
+                    <option>closed</option>
+                    {/* <option>finalized</option> */}
+                    <option>cancelled</option>
+                  </select>
+                </div>
+              </div>
+              <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+                <label
                   htmlFor="orderDate"
                   className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
                 >
@@ -393,67 +424,12 @@ const BillingDetails = ({
                   </select>
                 </div>
               </div> */}
-
-              <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
-                <label
-                  htmlFor="Bill status"
-                  className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
-                >
-                  Bill status:
-                </label>
-                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                  <select
-                    onChange={(e) => {
-                      setStatus(e.target.value);
-                      setGetStatus(e.target.value);
-                    }}
-                    disabled={disablePost}
-                    id="billStatus"
-                    name="billStatus"
-                    autoComplete="billStatus"
-                    //value={ApiData.status}
-                    // placeholder={ApiData.status}
-                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  >
-                    <option hidden>
-                      {ApiData?.status ? ApiData?.status : "open"}
-                    </option>
-                    <option>open</option>
-                    <option>closed</option>
-                    <option>finalized</option>
-                    <option>cancelled</option>
-                  </select>
-                </div>
-              </div>
-              <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
-                <label
-                  htmlFor="payment status"
-                  className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
-                >
-                  Referred By:
-                </label>
-                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                  <select
-                    onChange={(e) => {
-                      getRefferdBy(e);
-                    }}
-                    disabled={disablePost}
-                    id="payment"
-                    name="payment"
-                    autoComplete="payment-status"
-                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  >
-                    <option value={101}>Self</option>
-                    <option value={102}>Doctor</option>
-                  </select>
-                </div>
-              </div>
             </div>
 
             <div className="inline ">
               <br></br>
               <br></br>
-              <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+              {/* <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="country"
                   className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
@@ -469,7 +445,7 @@ const BillingDetails = ({
                     className="max-w-sm focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   />
                 </div>
-              </div>
+              </div> */}
 
               <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
@@ -560,6 +536,31 @@ const BillingDetails = ({
                 </div>
               )}
             </div>
+          </div>
+        </div>
+      </div>
+      <div className="flex  relative w-full top-5 border border-gray-300 px-3 py-2 shadow-sm focus-within:ring-1 focus-within:ring-indigo-600 focus-within:border-indigo-600">
+        <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+          <label
+            htmlFor="payment status"
+            className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
+          >
+            Referred By:
+          </label>
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+            <select
+              onChange={(e) => {
+                getRefferdBy(e);
+              }}
+              disabled={disablePost}
+              id="payment"
+              name="payment"
+              autoComplete="payment-status"
+              className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+            >
+              <option value={101}>Self</option>
+              <option value={102}>Doctor</option>
+            </select>
           </div>
         </div>
       </div>

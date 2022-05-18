@@ -74,8 +74,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
         setApiData(GettingAxios?.data?.ahllOrder);
         setPatientId(GettingAxios?.data?.ahllOrder?.patientId);
-        setGetStatus(GettingAxios.data.ahllVisit?.status);
-        setPlanType(GettingAxios.data.ahllVisit?.planType?.planName);
+        setGetStatus(GettingAxios.data.ahllOrder?.status);
+        setPlanType(GettingAxios.data.ahllOrder?.planType?.planName);
         setVisitId(GettingAxios.data.ahllOrder.vistId);
         let apiDataItemList = GettingAxios.data.ahllOrder.itemList;
         setTableItemData(apiDataItemList ? apiDataItemList : []);
@@ -299,7 +299,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     });
   };
   //**************** Creating Payment OrderFunction  Ends ******************/
-
+  console.log(getStatus, "status in open bill");
   const updateHandler = async () => {
     if (getStatus == "cancelled" && cancelReason == "") {
       alert("Please say the reason for cancel");
