@@ -183,6 +183,14 @@ function RateCard() {
   };
 
   return (
+    <>
+
+
+      
+
+    
+
+
     <div>
       {loading ? (
         loading && (
@@ -205,6 +213,11 @@ function RateCard() {
         )
       ) : (
         <form onSubmit={handleSubmit(onSubmit)}>
+
+<div className="mx-auto pt-6 sm:px-6 lg:px-8 h-full">
+        <div className="mx-auto h-full">
+          <div className="bg-white px-4 py-4 shadow rounded-lg mb-2">
+             
           <div className="content-start bg-white p-5 my-5 ">
             <div className="grid grid-cols-6 gap-4 mb-5">
               <div className="col-span-3 flex items-center">
@@ -301,7 +314,18 @@ function RateCard() {
             </div>
           </div>
 
-          <div className="flex justify-end">
+
+
+
+          </div>
+        </div>
+      </div>
+
+
+
+          
+
+          <div className="flex justify-end sm:pr-6 lg:pr-8">
             <div className="flex m-4 items-center">
               <input
                 id="Active"
@@ -319,7 +343,12 @@ function RateCard() {
               </label>
             </div>
           </div>
-
+         
+  
+          <div className="mx-auto pt-6 sm:px-6 lg:px-8 h-full">
+        <div className="mx-auto h-full">
+          <div className="bg-white px-4 py-4 shadow rounded-lg mb-2">
+         
           <div
             className="shadow m-auto  border-b  overflow-y-auto   border-gray-200 sm:rounded-lg w-full"
             style={{ height: "500px" }}
@@ -443,6 +472,19 @@ function RateCard() {
               </tbody>
             </table>
           </div>
+
+
+		 
+          </div>
+        </div>
+      </div>
+
+
+
+         
+
+
+
           <div className="flex justify-end mb-5">
             <div className="flex items-center ml-8">
               <div>
@@ -459,6 +501,7 @@ function RateCard() {
         </form>
       )}
     </div>
+    </>
   );
 }
 
