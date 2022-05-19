@@ -1,7 +1,5 @@
-import axios from "axios";
 import React, { useState } from "react";
 import { useEffect } from "react";
-import autoComplete from "../../pages/";
 
 import itemMaster from "../../services/content.service";
 import { useAppSelector } from "../../redux/hooks";
@@ -9,6 +7,7 @@ import iam from "../../services/iam.service";
 
 import "react-datepicker/dist/react-datepicker.css";
 import BLOG from "../../services/blob.service";
+import { optionHandler, dateHandlerfunction } from "./ReUsableFunctions";
 
 interface Props {
   disablePost?: boolean;
@@ -16,7 +15,6 @@ interface Props {
 
 const BillingDetails = ({
   setRateCardId,
-  rateCardId,
   disablePost,
   ApiData,
   setGetStatus,
@@ -31,24 +29,70 @@ const BillingDetails = ({
   setRefferdDocor,
   refferdName,
   setPlanName,
+  getPlanType,
   setPlanNameId,
+  finalizedDate,
   setFinalizedDate,
-  userInfo,
+  // userInfo,
   setRateCardName,
   rateCard,
-  setRateCardNameId,
-  setRateCardData,
   isCorporateNames,
   setTableItemData,
   visitId,
+  tableItemData,
+  orderDate,
+  setOrderDate,
 }: any) => {
-  const BillStatus = ApiData?.status;
+  // const convertUnixToOrderDate = () => {
+  //   let ts = ApiData?.orderDate;
+
+  //   let ts_ms = ts * 1000;
+
+  //   let date_ob = new Date(ts_ms);
+
+  //   let year = date_ob.getFullYear();
+
+  //   let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
+
+  //   let date = ("0" + date_ob.getDate()).slice(-2);
+
+  //   const dateg = year + "-" + month + "-" + date;
+  //   let getDate = ApiData?.finalizedDate;
+
+  //   let ts_ms_2 = getDate * 1000;
+
+  //   let date_ob_2 = new Date(ts_ms_2);
+
+  //   let yearForFinalized = date_ob_2.getFullYear();
+
+  //   let monthOfFinalized = ("0" + (date_ob.getMonth() + 1)).slice(-2);
+
+  //   let dateOfFinalized = ("0" + date_ob.getDate()).slice(-2);
+
+  //   const dateForFinalized =
+  //     ApiData?.finalizedDate == null
+  //       ? null
+  //       : yearForFinalized + "-" + monthOfFinalized + "-" + dateOfFinalized;
+  //   setOrderDate(dateg);
+  //   setFinalizedDate(dateForFinalized);
+  // };
+
+  // useEffect(() => {
+  //   convertUnixToOrderDate();
+
+  // }, [ApiData]);
+  console.log(
+    orderDate,
+    finalizedDate,
+    "Order date and final date in Billing Comp"
+  );
+  const current = new Date();
+  const BillStatus: any = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
   const [status, setStatus] = useState(BillStatus);
   const [data, setData] = useState([]);
   const arrayOfData: any = [];
   const [flag, setFlag] = useState(false);
-  // const [rateCard, setRateCard] = useState([]);
   const [employeeCorporateId, setEmployeeCorporateId] = useState();
   const [employeeCorporateName, setEmployeeCorporateName] = useState();
   const [employeeDocuments, setEmployeeDocuments] = useState({});
@@ -56,23 +100,6 @@ const BillingDetails = ({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId, "LOG USER");
-
-  let ts = ApiData?.paymentsv2Date;
-
-  let ts_ms = ts * 1000;
-
-  let date_ob = new Date(ts_ms);
-
-  let year = date_ob.getFullYear();
-
-  let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
-
-  let date = ("0" + date_ob.getDate()).slice(-2);
-
-  let dateg = year + "-" + month + "-" + date;
-
-  const current = new Date();
 
   //*************RateCard Corporate Employee Schema and value and text Method Starts ************ */
   const rateCardCorporateEmployeeSchema = {
@@ -80,12 +107,14 @@ const BillingDetails = ({
     corporateName: employeeCorporateName,
     uploadedFiles: setEmployeeDocuments,
   };
-  const isCorporateHandler = (event: any) => {
-    let isCorporateText =
-      event.target.options[event.target.options.selectedIndex].text;
-    let isCorporateId = event.target.value;
-    setEmployeeCorporateName(isCorporateText);
-    setEmployeeCorporateId(isCorporateId);
+  //*************Corporate Rate Card Employee Schema Ends  ************ */
+
+  //*************RateCard Corporate Employee Schema and value and text Method Starts ************ */
+
+  const isCorporateHandler = (e: any) => {
+    const optionsData = optionHandler(e);
+    setEmployeeCorporateName(optionsData[0]);
+    setEmployeeCorporateId(optionsData[1]);
   };
   //*************RateCard Corporate Employee Schema and value and text Method Ends ************ */
 
@@ -94,11 +123,6 @@ const BillingDetails = ({
     let isCorporateNamesText =
       event.target.options[event.target.options.selectedIndex].text;
     let isCorporateNamesId = event.target.value;
-    console.log(
-      isCorporateNamesText,
-      isCorporateNamesId,
-      "IsCorporate handler"
-    );
   };
   //*************Is Coporate Names Handler Function Ends ************ */
 
@@ -110,7 +134,6 @@ const BillingDetails = ({
     reader.onload = (e) => {
       const imageData = { file: e.target?.result };
       setEmployeeDocuments(imageData);
-      console.log(e.target?.result, "result Data ");
     };
   };
   //*************File Reader Function Ends *************/
@@ -127,16 +150,15 @@ const BillingDetails = ({
       imageResulationSchema
     ).then((res) => {
       if (res.status === 200 && res.statusText === "OK") {
-        console.log("image Upload success !");
+        console.log("image Uploded success !");
       } else {
-        console.log("Fail to upload document");
+        console.log("Fail to uploaded document");
       }
     });
   };
   //*************Image Upload To blog Handler Ends **************************//
 
   //************* Updating User starts ************ */
-
   const updateUserHandler = async () => {
     const postUser = await iam
       .updateUser(rateCardCorporateEmployeeSchema)
@@ -144,76 +166,47 @@ const BillingDetails = ({
         if (res.status === 200 && res.statusText === "OK") {
         }
       });
-    console.log(postUser, "PostUser");
   };
   //************* Updating User Ends ************ */
 
-  let currentDate1 = ("0" + current.getDate()).slice(-2);
-  let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
-  const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
-  setFinalizedDate(currentDate);
-
-  // console.log(ApiData.status, "api status from cancelled ");
   const getPlanNameId = (e: any) => {
-    let planName = e.target.options[e.target.options.selectedIndex].text;
-    let planNameId = e.target.value;
-    setPlanName(planName);
-    setPlanNameId(planNameId);
+    const optionsData = optionHandler(e);
+    setPlanName(optionsData[0]);
+    setPlanNameId(optionsData[1]);
   };
   const getPlanTypneId = (e: any) => {
-    let planType = e.target.options[e.target.options.selectedIndex].text;
-    let planId = e.target.value;
-    setPlanType(planType);
-    setPlanId(planId);
+    const optionsData = optionHandler(e);
+    setPlanType(optionsData[0]);
+    setPlanId(optionsData[1]);
   };
-  const getRefferdIdName = (e: any) => {
-    let refferedName = e.target.options[e.target.options.selectedIndex].text;
-    let refferedId = e.target.value;
-    setRefferdName(refferedName);
-    setRefferdId(refferedId);
+  const getRefferdBy = (e: any) => {
+    const optionsData = optionHandler(e);
+    setRefferdName(optionsData[0]);
+    setRefferdId(optionsData[1]);
   };
   const getDoctorIdName = (e: any) => {
-    let Docotr = e.target.options[e.target.options.selectedIndex].text;
-    let DoctorId = e.target.value;
-    setRefferdDocor(Docotr);
-    setRefferdDocorId(DoctorId);
+    const optionsData = optionHandler(e);
+    setRefferdDocor(optionsData[0]);
+    setRefferdDocorId(optionsData[1]);
   };
-
-  console.log(rateCard, "rateCard in billDetails");
 
   async function callItemMasterAPI() {
     const GettingAxios = await itemMaster.getItemsData();
     setData(GettingAxios.data.ahllItems);
     GettingAxios.data.ahllItems.map((doctors: any, i: any) => {
-      // console.log(doctors?.itemDetails?.itemDetailsName, "doctor_search");
       let doctorName = doctors?.itemDetails?.itemDetailsName;
-      // console.log(doctorName, "docName");
       arrayOfData.push(doctorName);
     });
   }
-  // const cardDataHandler = async () => {
-  //   const facilityIdFromLoggedInUser = await iam.getFacilityByFacilityId(
-  //     loggedInUser?.decodedTokenInfo?.facility?.facilityId
-  //   );
-  //   // const cardDetails = await conetnt.getRateCard();
-  //   setRateCard(facilityIdFromLoggedInUser?.data?.facility?.rateCards);
-  //   console.log(
-  //     facilityIdFromLoggedInUser?.data?.facility?.rateCards,
-  //     "getting rate Card in billing details "
-  //   );
-  // };
-
-  const rateCardHandler = (e: any) => {
-    let cardTypeText = e.target.options[e.target.options.selectedIndex].text;
-    let cardTypeValue = e.target.value;
-    setRateCardId(cardTypeValue);
-    setRateCardName(cardTypeText);
+  const rateCardHandler = (event: any) => {
+    const optionsData = optionHandler(event);
+    setRateCardName(optionsData[0]);
+    setRateCardId(optionsData[1]);
     setTableItemData([]);
-    console.log(cardTypeText, cardTypeValue, "Card Options Values and text");
   };
+  console.log(finalizedDate, "finailized date");
   useEffect(() => {
     callItemMasterAPI();
-    // cardDataHandler();
   }, []);
   useEffect(() => {
     setGetStatus("open");
@@ -255,7 +248,8 @@ const BillingDetails = ({
     }
     return <></>;
   };
-  const Autocomplete = () => {
+  const Autocomplete = (props: any) => {
+    const { settingDoctorName } = props;
     const [inputValue, setInputValue] = React.useState("");
     const [filteredSuggestions, setFilteredSuggestions] = React.useState([]);
     const [selectedSuggestion, setSelectedSuggestion] = React.useState(0);
@@ -268,6 +262,7 @@ const BillingDetails = ({
       event.preventDefault();
       const value = event.target.value;
       setInputValue(value);
+      settingDoctorName(value);
 
       // console.log(`arrayOfData :${JSON.stringify(data)}`);
       const filteredSuggestions: any = data
@@ -277,18 +272,16 @@ const BillingDetails = ({
         );
       setFilteredSuggestions(filteredSuggestions);
       setDisplaySuggestions(true);
-      console.log(filteredSuggestions, "ilteredSuggestions");
+      // console.log(filteredSuggestions, "ilteredSuggestions");
     };
-    // newInputValue.push(inputValue);
-    // console.log(newInputValue,"new Value ")
-    console.log(inputValue, "INPVALUE");
+
     const onSelectSuggestion = (index: any) => {
       setSelectedSuggestion(index);
       setInputValue(filteredSuggestions[index]);
       setFilteredSuggestions([]);
       setDisplaySuggestions(false);
+      settingDoctorName(filteredSuggestions[index]);
     };
-
     return (
       <>
         {/* <form> */}
@@ -343,8 +336,9 @@ const BillingDetails = ({
                 <div className=" sm:mt-0 sm:col-span-1 mr-2 sm:pr-2">
                   <input
                     disabled={disablePost}
+                    defaultValue={orderDate}
                     type="date"
-                    value={currentDate}
+                    onChange={(e) => setOrderDate(e.target.value)}
                     className="max-w-sm focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   />
                 </div>
@@ -398,34 +392,12 @@ const BillingDetails = ({
                     <option value={2}>Plan Name2</option>
                   </select>
                 </div>
-              </div>
-              <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
-                <label
-                  htmlFor="payment status"
-                  className="text-sm text-right font-small text-gray-700 sm:mt-px "
-                >
-                  Referred By:
-                </label>
-                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                  <select
-                    onChange={(e) => {
-                      getRefferdIdName(e);
-                    }}
-                    disabled={disablePost}
-                    id="payment"
-                    name="payment"
-                    autoComplete="payment-status"
-                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  >
-                    <option value={1}>Self</option>
-                    <option value={2}>Doctor</option>
-                  </select>
-                </div>
               </div> */}
+
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="Bill status"
-                  className="text-sm text-right font-small text-gray-700 sm:mt-px "
+                  className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
                 >
                   Bill status:
                 </label>
@@ -439,7 +411,7 @@ const BillingDetails = ({
                     id="billStatus"
                     name="billStatus"
                     autoComplete="billStatus"
-                    // value={ApiData.status}
+                    //value={ApiData.status}
                     // placeholder={ApiData.status}
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
@@ -450,6 +422,29 @@ const BillingDetails = ({
                     <option>closed</option>
                     <option>finalized</option>
                     <option>cancelled</option>
+                  </select>
+                </div>
+              </div>
+              <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+                <label
+                  htmlFor="payment status"
+                  className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
+                >
+                  Referred By:
+                </label>
+                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                  <select
+                    onChange={(e) => {
+                      getRefferdBy(e);
+                    }}
+                    disabled={disablePost}
+                    id="payment"
+                    name="payment"
+                    autoComplete="payment-status"
+                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  >
+                    <option value={101}>Self</option>
+                    <option value={102}>Doctor</option>
                   </select>
                 </div>
               </div>
@@ -467,10 +462,10 @@ const BillingDetails = ({
                 </label>
                 <div className=" sm:mt-0 sm:col-span-1 mr-2 sm:pr-2">
                   <input
-                    id="dateRequired"
-                    defaultValue={currentDate}
                     disabled={disablePost}
+                    defaultValue={finalizedDate}
                     type="date"
+                    onChange={(e) => setFinalizedDate(e.target.value)}
                     className="max-w-sm focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   />
                 </div>
@@ -479,7 +474,7 @@ const BillingDetails = ({
               <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="payment status"
-                  className="text-sm text-right font-small text-gray-700 sm:mt-px "
+                  className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
                 >
                   Plan Type:
                 </label>
@@ -495,11 +490,13 @@ const BillingDetails = ({
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
                     <option hidden>
-                      {ApiData ? ApiData?.planType?.planTypeId : "select one"}
+                      {ApiData?.planType?.planNameId
+                        ? ApiData?.planType?.planNameId
+                        : "select one"}
                     </option>
-                    <option>Cash</option>
-                    <option>Credit</option>
-                    <option>Partial</option>
+                    <option value={101}>Cash</option>
+                    <option value={102}>Credit</option>
+                    <option value={103}>Partial</option>
                   </select>
                 </div>
               </div>
@@ -508,12 +505,12 @@ const BillingDetails = ({
                 <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                   <label
                     htmlFor="payment status"
-                    className="text-sm text-right font-small text-gray-700 sm:mt-px "
+                    className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2 "
                   >
                     Doctor :
                   </label>
                   <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                    <Autocomplete />
+                    <Autocomplete settingDoctorName={setRefferdDocor} />
                   </div>
                 </div>
               ) : (
@@ -534,7 +531,6 @@ const BillingDetails = ({
                       disabled={disablePost}
                       type="text"
                       id="country"
-                      name=""
                       className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                     ></input>
                   </div>
@@ -558,7 +554,6 @@ const BillingDetails = ({
                       disabled={disablePost}
                       type="text"
                       id="country"
-                      name=""
                       className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                     ></input>
                   </div>
@@ -662,7 +657,9 @@ const BillingDetails = ({
                 onChange={(e: any) => rateCardHandler(e)}
               >
                 <option value="" hidden>
-                  SelectOne
+                  {tableItemData[0]?.rateCard?.rateCardName
+                    ? tableItemData[0]?.rateCard?.rateCardName
+                    : "Select One"}
                 </option>
                 {rateCard
                   ? rateCard.map((context: any, idx: any) => {
@@ -677,7 +674,7 @@ const BillingDetails = ({
             </div>
           </div>
           <div className="flex mt-5">
-            <div>
+            {/* <div>
               <label
                 htmlFor="ServiceType"
                 className="block text-sm font-medium text-gray-700 mt-2  align-baseline"
@@ -697,15 +694,15 @@ const BillingDetails = ({
                 </option>
                 {rateCard
                   ? rateCard.map((context: any, idx: any) => {
-                      return (
-                        <option value={context?.rateCardId} key={idx}>
-                          {context?.rateCardName}
-                        </option>
-                      );
-                    })
+                    return (
+                      <option value={context?.rateCardId} key={idx}>
+                        {context?.rateCardName}
+                      </option>
+                    );
+                  })
                   : ""}
               </select>
-            </div>
+            </div> */}
           </div>
         </div>
       </div>

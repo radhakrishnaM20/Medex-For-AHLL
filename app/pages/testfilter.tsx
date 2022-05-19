@@ -1,6 +1,6 @@
 import React ,{useState , useEffect} from "react";
 import * as ReactDOM from 'react-dom';
-import itemMaster from "../../services/content.service";
+import itemMaster from "./../services/content.service";
 
 const SuggestionsList = (props:any) => {
     const {

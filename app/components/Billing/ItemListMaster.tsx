@@ -10,11 +10,9 @@ function ItemListMaster() {
   const [itemData, setItemData] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState(10);
-  const [filter, setFilter] = useState("");
   const getData = async () => {
     try {
       const GettingAxios = await conetnt.getItemsData();
-      console.log(GettingAxios.data.ahllItems, "Item Master Data");
       setItemData(GettingAxios.data.ahllItems);
     } catch (error: any) {
       console.log(error.message);
@@ -24,9 +22,9 @@ function ItemListMaster() {
     getData();
   }, []);
 
-  const router = () => {
-    setDisablePost(true);
-  };
+  // const router = () => {
+  //   setDisablePost(true);
+  // };
   const paginationOrder = (e: any) => {
     let val = e.target.value;
     setPostPerPage(val);
@@ -122,7 +120,6 @@ function ItemListMaster() {
                           <td
                             className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
                             onClick={() => {
-                              console.log("Data Query", item?.itemCode);
                               Router.push({
                                 pathname: "/edititems",
                                   query: { ItemId: item?.itemId },
