@@ -1,9 +1,11 @@
 import { NextPage } from "next";
-import { useRouter } from 'next/router';
+import Router, { useRouter } from "next/router";
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 const Referalmanagement: NextPage = () => {
 
+
+    let router = useRouter();
     const { register, handleSubmit, formState } = useForm()
     const { errors } = formState
     const [Title, SetTitle] = useState('');
@@ -20,31 +22,29 @@ const Referalmanagement: NextPage = () => {
     const [IsConsultant, SetIsConsultant] = useState('');
     const [AboutReferral, SetAboutReferral] = useState('');
     const [Status, SetStatus] = useState('');
+    const [AddReferralInfo, SetAddReferralInfo] = useState('');
 
     useEffect(() => {
+        getAddReferralInfo()
     }, []
     );
 
-    const saveAddReferralInfo = async (data: any) => {
+    const getAddReferralInfo = async () => {
 
-        let AddReferralObj = {
-            "Title": data.Title,
-            "FullName": data.FullName,
-            "DateOfBirth": data.DateOfBirth,
-            "Age": data.Age,
-            "Qualification(s)": data.Qualifications,
-            "MedicalReg.No": data.MedicalRegNo,
-            "Speciality": data.Speciality,
-            "Gender": data.Gender,
-            "MobileNo": data.MobileNo,
-            "Emailid": data.Emailid,
-            "IsSurgeon": data.IsSurgeon,
-            "IsConsultant": data.IsConsultant,
-            "AboutReferral": data.AboutReferral,
-            "Status": data.Status,
-        };
+    }
 
-        alert(JSON.stringify(AddReferralObj))
+    const addAddReferralInfo = async (e: any) => {       
+        Router.push("/registration/Referaladd");
+    }
+
+
+
+    const editAddReferralInfo = async () => {
+        router.push("/")
+    }
+
+    const viewAddReferralInfo = async () => {
+        router.push("/")
     }
 
     return (
@@ -53,112 +53,67 @@ const Referalmanagement: NextPage = () => {
                 <div className="mx-auto h-full">
                     <div className="bg-white px-4 py-4 shadow rounded-lg mb-2">
 
-
-                        <form method='POST' onSubmit={handleSubmit(saveAddReferralInfo)}>
-                            <div className='mx-auto pb-14'>
+                   
+                            <div className='mx-auto'>
                                 <div className='max-full mx-auto'>
                                     <div className='bg-white  overflow-hidden sm:rounded-lg'>
-                                        <div className='py-1'>
+                                        <div className='px-2 py-5 sm:px-2'>
                                             <h2 className='text-lg leading-6 font-medium text-gray-900 mb-3'>Add Referral</h2>
-                                            <div className='grid grid-cols-12 gap-6 mb-3'>
-                                                <>
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Title">
-                                                            Title</label>
-                                                        <select className='shadow  border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='Title'  {...register('Title', { required: 'Please select title', })}>
-                                                            <option value="">Select</option>
-                                                            <option value="Dr.">Dr.</option>
-                                                        </select><div className='invalid-feedback text-sm text-red-500'>{errors.Title?.message}</div> </div>
 
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Full Name">
-                                                            Full Name</label>
-                                                        <input className='shadow appearance-none border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='FullName' type='text' placeholder='Full name' defaultValue='na' maxLength={65}  {...register('FullName')} /> <div className='invalid-feedback text-sm text-red-500'>{errors.FullName?.message}</div></div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Date Of Birth">
-                                                            Date Of Birth</label>
-                                                        <input className='shadow appearance-none border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='DateOfBirth' type='date' placeholder='Date Of Birth' defaultValue='2022-05-19' maxLength={15}  {...register('DateOfBirth')} /> <div className='invalid-feedback text-sm text-red-500'>{errors.DateOfBirth?.message}</div></div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Age">
-                                                            Age</label>
-                                                        <input className='shadow appearance-none border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='Age' type='number' placeholder='Age' defaultValue='0' maxLength={3}  {...register('Age')} /> <div className='invalid-feedback text-sm text-red-500'>{errors.Age?.message}</div></div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Qualification(s)">
-                                                            Qualification(s)</label>
-                                                        <input className='shadow appearance-none border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='Qualification(s)' type='text' placeholder='Qualification' defaultValue='na' maxLength={65}  {...register('Qualification(s)')} /> <div className='invalid-feedback text-sm text-red-500'>{errors.Qualifications?.message}</div></div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Medical Reg.No">
-                                                            Medical Reg.No</label>
-                                                        <input className='shadow appearance-none border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='MedicalReg.No' type='text' placeholder='Medical Reg.No' defaultValue='na' maxLength={15}  {...register('MedicalReg.No')} /> <div className='invalid-feedback text-sm text-red-500'>{errors.MedicalRegNo?.message}</div></div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Speciality">
-                                                            Speciality</label>
-                                                        <input className='shadow appearance-none border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='Speciality' type='text' placeholder='Speciality' defaultValue='na' maxLength={65}  {...register('Speciality')} /> <div className='invalid-feedback text-sm text-red-500'>{errors.Speciality?.message}</div></div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Gender">
-                                                            Gender</label>
-                                                        <select className='shadow  border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='Gender'  {...register('Gender', { required: 'Please select gender', })}>
-                                                            <option value="">Select</option>
-                                                            <option value="Male">Male</option>
-                                                            <option value="Female">Female</option>
-                                                        </select><div className='invalid-feedback text-sm text-red-500'>{errors.Gender?.message}</div> </div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Mobile No">
-                                                            Mobile No</label>
-                                                        <input className='shadow appearance-none border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='MobileNo' type='text' placeholder='Mobile No' defaultValue='na' maxLength={10}  {...register('MobileNo', { required: 'Please enter mobile no', })} /> <div className='invalid-feedback text-sm text-red-500'>{errors.MobileNo?.message}</div></div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Email id">
-                                                            Email id</label>
-                                                        <input className='shadow appearance-none border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='Emailid' type='email' placeholder='Email id' defaultValue='na@na.com' maxLength={65}  {...register('Emailid', { required: 'Please enter valid email id', })} /> <div className='invalid-feedback text-sm text-red-500'>{errors.Emailid?.message}</div></div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Is Surgeon">
-                                                            Is Surgeon
-                                                        </label>  <input className='' id='Is Surgeon' type='radio' defaultValue='Yes'{...register('IsSurgeon', { required: 'Please select is surgeon', })} />Yes
-                                                        <input className='' id='Is Surgeon' type='radio' defaultValue='No'{...register('IsSurgeon', { required: 'Please select is surgeon', })} />No
-                                                        <div className='invalid-feedback text-sm text-red-500'>{errors.IsSurgeon?.message}</div> </div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Is Consultant">
-                                                            Is Consultant
-                                                        </label>  <input className='' id='Is Consultant' type='radio' defaultValue='Yes'{...register('IsConsultant', { required: 'Please select is consultant', })} />Yes
-                                                        <input className='' id='Is Consultant' type='radio' defaultValue='No'{...register('IsConsultant', { required: 'Please select is consultant', })} />No
-                                                        <div className='invalid-feedback text-sm text-red-500'>{errors.IsConsultant?.message}</div> </div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="About Referral">
-                                                            About Referral  </label>
-                                                        <textarea className='shadow appearance-none border-gray-500 border rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='About Referral' placeholder='About Referral' defaultValue='na' maxLength={500} {...register('AboutReferral', { required: 'Please enter about referral', })} ></textarea>
-                                                        <div className='invalid-feedback text-sm text-red-500'>{errors.AboutReferral?.message}</div> </div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Status">
-                                                            Status</label>
-                                                        <select className='shadow  border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='Status'  {...register('Status', { required: 'Please select status', })}>
-                                                            <option value="">Select</option>
-                                                            <option value="Active">Active</option>
-                                                            <option value="Inactive">Inactive</option>
-                                                        </select><div className='invalid-feedback text-sm text-red-500'>{errors.Status?.message}</div> </div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <input className='mt-7 bg-gray-100 shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='submit' name='submit' type='submit' />
-                                                    </div>
-                                                </>
+                                            <div className='text-right mb-3'>
+                                                 <button  type="button" className="bg-gray-500 hover:bg-gray-700 text-white font-normal py-2 px-2 ml-6 rounded focus:outline-none focus:shadow-outline" onClick={addAddReferralInfo}>Add Record</button>
+                                                 
+                                                 </div>
+                                                <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-2 lg:-mx-2">
+                                               <div className="inline-block min-w-full py-2 align-middle md:px-2 lg:px-2">
+                                            <div className='overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg'>
+                                               
+                                                <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                                                    <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                                                        <th scope="col" className="px-6 py-3">Title</th>
+                                                        <th scope="col" className="px-6 py-3">Full Name</th>
+                                                        <th scope="col" className="px-6 py-3">Date Of Birth</th>
+                                                        <th scope="col" className="px-6 py-3">Age</th>
+                                                        <th scope="col" className="px-6 py-3">Qualification(s)</th>
+                                                        <th scope="col" className="px-6 py-3">Medical Reg.No</th>
+                                                        <th scope="col" className="px-6 py-3">Speciality</th>
+                                                        <th scope="col" className="px-6 py-3">Gender</th>
+                                                        <th scope="col" className="px-6 py-3">Mobile No</th>
+                                                        <th scope="col" className="px-6 py-3">Email id</th>
+                                                        <th scope="col" className="px-6 py-3">Is Surgeon</th>
+                                                        <th scope="col" className="px-6 py-3">Is Consultant</th>
+                                                        <th scope="col" className="px-6 py-3">About Referral</th>
+                                                        <th scope="col" className="px-6 py-3">Status</th>
+                                                        <th scope="col" className="px-6 py-3">Submit</th>
+                                                        <th scope="col" className="px-6 py-3">Actions</th>
+                                                    </thead>
+                                                    <tbody>
+                                                        <td className="px-6 py-4">{ }</td>
+                                                        <td className="px-6 py-4">{ }</td>
+                                                        <td className="px-6 py-4">{ }</td>
+                                                        <td className="px-6 py-4">{ }</td>
+                                                        <td className="px-6 py-4">{ }</td>
+                                                        <td className="px-6 py-4">{ }</td>
+                                                        <td className="px-6 py-4">{ }</td>
+                                                        <td className="px-6 py-4">{ }</td>
+                                                        <td className="px-6 py-4">{ }</td>
+                                                        <td className="px-6 py-4">{ }</td>
+                                                        <td className="px-6 py-4">{ }</td>
+                                                        <td className="px-6 py-4">{ }</td>
+                                                        <td className="px-6 py-4">{ }</td>
+                                                        <td className="px-6 py-4">{ }</td>
+                                                        <td className="px-6 py-4">{ }</td>
+                                                        <td className="px-6 py-4"><a href="#" onClick={(e) => editAddReferralInfo()}>Edit</a><a href="#" onClick={(e) => viewAddReferralInfo}>View</a></td>
+                                                    </tbody>
+                                                </table>
+                                                </div>
+                                            </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        </form>
-
+   
 
                     </div>
                 </div>
