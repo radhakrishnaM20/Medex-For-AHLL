@@ -44,7 +44,7 @@ const Referalmanagement: NextPage = () => {
     }
 
     const viewAddReferralInfo = async () => {
-        Router.push("/registration/Referalview")
+        router.push("/registration/Referalview")
     }
 
     return (
