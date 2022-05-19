@@ -34,13 +34,13 @@ const Referalmanagement: NextPage = () => {
     }
 
     const addAddReferralInfo = async (e: any) => {       
-        Router.push("/registration/Referaladd");
+        router.push("/registration/Referaladd");
     }
 
 
 
     const editAddReferralInfo = async () => {
-        Router.push("/registration/Referalview")
+        router.push("/registration/Referalview")
     }
 
     const viewAddReferralInfo = async () => {
