@@ -28,9 +28,9 @@ const navigation = [
     current: false,
     children: [
       { name: "Search", href: "/registration" },
-      { name: "Pre Registration", href: "/registration/Preregistration"},
-      { name: "Quick Registration", href: "/registration/Quickregistration"},  
-      { name: "Qr Code Registration", href: "/registration/Qrscanner"},    
+      { name: "Pre Registration", href: "/registration/Preregistration" },
+      { name: "Quick Registration", href: "/registration/Quickregistration" },
+      { name: "Qr Code Registration", href: "/registration/Qrscanner" },
     ],
   },
   {
@@ -40,18 +40,21 @@ const navigation = [
     current: false,
     children: [
       { name: "Open Bills", href: "../../billing/openBill" },
-      { name: "Finalized Bills", href: "../../billing/finalisedBill" },
+      // { name: "Finalized Bills", href: "../../billing/finalisedBill" },
       { name: "Closed Bills", href: "../../billing/closeBill" },
       { name: "Cancelled Bills", href: "../../billing/cancelledBill" },
     ],
   },
-  { name: "Orders", href: "/orders", 
-  icon: ShoppingBagIcon, 
-  current: false, children: [
+  {
+    name: "Orders",
+    href: "/orders",
+    icon: ShoppingBagIcon,
+    current: false,
+    children: [
       { name: "Dashboard", href: "/orders/dashboard" },
       // { name: "New Order", href: "/orders/create-order" },
       // { name: "Subscription", href: "/orders/subscription" },
-    ]
+    ],
   },
   {
     name: "Item Master",

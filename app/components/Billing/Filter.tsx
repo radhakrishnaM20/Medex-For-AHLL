@@ -253,36 +253,40 @@ const Filter = ({
         />
       </form>
 
-      <ul
-        role="list"
-        className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
-      >
-        {filterData
-          ? filterData.map((eachitems: any) => {
-              return (
-                <li
-                  key={eachitems.itemId}
-                  onClick={() => {
-                    addFilteredItems(eachitems);
-                  }}
-                  className="col-span-1 bg-white rounded-lg cursor-pointer shadow divide-y divide-gray-200"
-                >
-                  <div className="w-full flex items-center justify-between p-6 space-x-6">
-                    <div className="flex-1 truncate">
-                      <div className="flex items-center space-x-3">
-                        <h3 className="text-gray-900 text-sm font-medium truncate">
-                          {eachitems?.rateCardName}
-                        </h3>
-                        <p className="flex-shrink-0 inline-block px-2 py-0.5 text-green-800 text-xs font-medium bg-green-100 rounded-full">
-                          {eachitems?.item?.itemName}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </li>
-              );
-            })
-          : null}
+      <ul role="list">
+        <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+          <table className="min-w-full divide-y divide-gray-300">
+            <tbody className="divide-y divide-gray-200 bg-white">
+              {filterData
+                ? filterData.map((eachitems: any) => {
+                    return (
+                      <li
+                        key={eachitems.itemId}
+                        onClick={() => {
+                          addFilteredItems(eachitems);
+                        }}
+                        className="col-span-1 bg-white rounded-lg cursor-pointer shadow divide-y divide-gray-200 hover:bg-slate-300 active:bg-slate-300 focus:outline-none focus:ring focus:ring-slate-700"
+                      >
+                        <tr className="">
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <p>{eachitems?.item?.itemName}</p>
+                          </td>
+                          <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
+                            -
+                          </td>
+                          <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
+                            <span className="inline-flex rounded-full bg-green-100 px-2 text-xs font-semibold leading-5 text-green-800">
+                              ₹ {eachitems?.item?.itemPrice}
+                            </span>
+                          </td>
+                        </tr>
+                      </li>
+                    );
+                  })
+                : null}
+            </tbody>
+          </table>
+        </div>
       </ul>
     </div>
   );

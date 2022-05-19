@@ -12,6 +12,7 @@ import { dateHandlerfunction } from "./ReUsableFunctions";
 
 import iam from "../../services/iam.service";
 import { date } from "yup";
+import Reffered from "./Reffered";
 
 const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const isCorporateNames = ["APLOLLO", "IBM", "TCS", "HNG"];
@@ -61,8 +62,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   let vistId: any;
 
   //**************** getting Oder By Id and Visit Id function Starts ******************/
-
-
+  console.log(refferdDoctor, refferdName, "reffered doctor name");
   const getData = async () => {
     try {
       let GettingAxios;
@@ -75,8 +75,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
         setApiData(GettingAxios?.data?.ahllOrder);
         setPatientId(GettingAxios?.data?.ahllOrder?.patientId);
-        setGetStatus(GettingAxios.data.ahllVisit?.status);
-        setPlanType(GettingAxios.data.ahllVisit?.planType?.planName);
+        setGetStatus(GettingAxios.data.ahllOrder?.status);
+        setPlanType(GettingAxios.data.ahllOrder?.planType?.planName);
         setVisitId(GettingAxios.data.ahllOrder.vistId);
         let apiDataItemList = GettingAxios.data.ahllOrder.itemList;
         setTableItemData(apiDataItemList ? apiDataItemList : []);
@@ -295,7 +295,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     });
   };
   //**************** Creating Payment OrderFunction  Ends ******************/
-
+  console.log(getStatus, "status in open bill");
   const updateHandler = async () => {
     if (getStatus == "cancelled" && cancelReason == "") {
       alert("Please say the reason for cancel");
@@ -316,7 +316,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     }
     updateOrderDetails();
   };
-
 
   return (
     <div className="overflow-x-hidden">
@@ -339,13 +338,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           // userInfo={userInfo}
           getPlanType={getPlanType}
           setPlanType={setPlanType}
-          setRefferdId={setRefferdId}
-          setRefferdName={setRefferdName}
-          setRefferdDocor={setRefferdDocor}
-          setRefferdDocorId={setRefferdDocorId}
           setPlanName={setPlanName}
           setPlanNameId={setPlanNameId}
-          refferdName={refferdName}
           setFinalizedDate={setFinalizedDate}
           finalizedDate={finalizedDate}
           rateCardName={rateCardName}
@@ -358,6 +352,15 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           tableItemData={tableItemData}
           setOrderDate={setOrderDate}
           orderDate={orderDate}
+        />
+        <Reffered
+          disablePost={disablePost}
+          setRefferdId={setRefferdId}
+          setRefferdName={setRefferdName}
+          setRefferdDocor={setRefferdDocor}
+          setRefferdDocorId={setRefferdDocorId}
+          refferdName={refferdName}
+          refferdDoctor={refferdDoctor}
         />
       </div>
       <div className="mb-4">
