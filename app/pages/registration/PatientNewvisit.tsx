@@ -862,7 +862,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                                 onChange={(e) =>
                                   CalculateDOB({ Age }, e.target.value)
                                 }
-                                className="focus:ring-indigo-500 focus:border-indigo-500 h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                                className=" h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                               >
                                 <option value="Years">Years</option>
                                 <option value="Months">Months</option>
