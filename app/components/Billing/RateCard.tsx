@@ -218,20 +218,18 @@ function RateCard() {
         <div className="mx-auto h-full">
           <div className="bg-white px-4 py-4 shadow rounded-lg mb-2">
              
-          <div className="content-start bg-white p-5 my-5 ">
-            <div className="grid grid-cols-6 gap-4 mb-5">
-              <div className="col-span-3 flex items-center">
-                <div className="md:w-1/3">
-                  <label className="block text-gray-500 font-bold md:text-right mb-1 md:mb-0 pr-4">
+            <div className="grid grid-cols-12 gap-4 mb-5">
+              <div className="col-span-6">
+               
+                  <label className="block font-medium text-gray-500 font-bold">
                     Rate Card Name
                   </label>
-                </div>
-                <div className="md:w-2/3">
+               
                   <Controller
                     render={({ field }) => (
                       <input
                         {...field}
-                        className=" appearance-none border-2 border-gray-200 rounded w-100 py-2 px-4 text-gray-700 leading-tight focus:outline-none focus:bg-white focus:border-purple-500"
+                        className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         value={field.value}
                         disabled={isViewMode}
                       />
@@ -247,22 +245,22 @@ function RateCard() {
                         This is required
                       </p>
                     )}
-                </div>
+                
               </div>
-              <div className="col-span-3 flex items-center">
-                <div className="md:w-1/3">
-                  <label className="block text-gray-500 font-bold md:text-right mb-1 md:mb-0 pr-4">
+          </div>
+
+          <div className="grid grid-cols-12 gap-4">
+              <div className="col-span-3">              
+                  <label className="block font-medium text-gray-500 font-bold">
                     Effective Date From
-                  </label>
-                </div>
-                <div className="md:w-2/3">
+                  </label>      
                   <Controller
                     render={({ field }) => (
                       <input
                         {...field}
                         // defaultValue={currentDate}
                         type="date"
-                        className=" focus:ring-indigo-500  focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                        className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         disabled={isViewMode}
                       />
                     )}
@@ -276,18 +274,14 @@ function RateCard() {
                       This is required
                     </p>
                   )}
-                </div>
+               
               </div>
-            </div>
-            <div className="grid grid-cols-6 gap-4">
-              <div className="col-span-3 flex items-center"></div>
-              <div className="col-span-3 flex items-center">
-                <div className="md:w-1/3">
-                  <label className="block text-gray-500 font-bold md:text-right mb-1 md:mb-0 pr-4">
+
+              <div className="col-span-3">               
+                  <label className="block font-medium text-gray-500 font-bold">
                     Effective Date To
-                  </label>
-                </div>
-                <div className="relative md:w-2/3 ">
+                  </label>              
+               
                   <Controller
                     render={({ field }) => (
                       <input
@@ -295,7 +289,7 @@ function RateCard() {
                         // defaultValue={currentDate}
                         type="date"
                         max={new Date()}
-                        className=" focus:ring-indigo-500 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                        className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         disabled={isViewMode}
                       />
                     )}
@@ -309,24 +303,15 @@ function RateCard() {
                       This is required
                     </p>
                   )}
-                </div>
+               
               </div>
-            </div>
-          </div>
-
-
-
-
+            </div>         
           </div>
         </div>
       </div>
 
-
-
-          
-
-          <div className="flex justify-end sm:pr-6 lg:pr-8">
-            <div className="flex m-4 items-center">
+          <div className="flex justify-end sm:pr-4 lg:pr-6">
+            <div className="flex m-4 items-center px-4 py-2 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
               <input
                 id="Active"
                 name="Active"
@@ -345,10 +330,9 @@ function RateCard() {
           </div>
          
   
-          <div className="mx-auto pt-6 sm:px-6 lg:px-8 h-full">
-        <div className="mx-auto h-full">
-          <div className="bg-white px-4 py-4 shadow rounded-lg mb-2">
-         
+          <div className="mx-auto pt-3 sm:px-6 lg:px-8">
+        <div className="mx-auto">
+          <div className="bg-white px-4 py-4 shadow rounded-lg mb-2">         
           <div
             className="shadow m-auto  border-b  overflow-y-auto   border-gray-200 sm:rounded-lg w-full"
             style={{ height: "500px" }}
@@ -473,8 +457,6 @@ function RateCard() {
             </table>
           </div>
 
-
-		 
           </div>
         </div>
       </div>
@@ -485,18 +467,15 @@ function RateCard() {
 
 
 
-          <div className="flex justify-end mb-5">
-            <div className="flex items-center ml-8">
-              <div>
+          <div className="flex justify-end mb-5 pr-4">
                 <button
                   type="submit"
                   className=" flex m-4  py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                   disabled={isViewMode}
                 >
                   Submit
-                </button>
-              </div>
-            </div>
+                </button>          
+           
           </div>
         </form>
       )}
