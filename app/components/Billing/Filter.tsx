@@ -269,10 +269,10 @@ const Filter = ({
                       >
                         <tr className="">
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            <p>{eachitems?.rateCardName}</p>
+                            <p>{eachitems?.item?.itemName}</p>
                           </td>
                           <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
-                            <p>{eachitems?.item?.itemName}</p>
+                            -
                           </td>
                           <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
                             <span className="inline-flex rounded-full bg-green-100 px-2 text-xs font-semibold leading-5 text-green-800">

@@ -12,6 +12,7 @@ import { dateHandlerfunction } from "./ReUsableFunctions";
 
 import iam from "../../services/iam.service";
 import { date } from "yup";
+import Reffered from "./Reffered";
 
 const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const isCorporateNames = ["APLOLLO", "IBM", "TCS", "HNG"];
@@ -61,8 +62,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   let vistId: any;
 
   //**************** getting Oder By Id and Visit Id function Starts ******************/
-
-
+  console.log(refferdDoctor, refferdName, "reffered doctor name");
   const getData = async () => {
     try {
       let GettingAxios;
@@ -317,7 +317,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     updateOrderDetails();
   };
 
-
   return (
     <div className="overflow-x-hidden">
       <div>
@@ -339,13 +338,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           // userInfo={userInfo}
           getPlanType={getPlanType}
           setPlanType={setPlanType}
-          setRefferdId={setRefferdId}
-          setRefferdName={setRefferdName}
-          setRefferdDocor={setRefferdDocor}
-          setRefferdDocorId={setRefferdDocorId}
           setPlanName={setPlanName}
           setPlanNameId={setPlanNameId}
-          refferdName={refferdName}
           setFinalizedDate={setFinalizedDate}
           finalizedDate={finalizedDate}
           rateCardName={rateCardName}
@@ -358,6 +352,15 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           tableItemData={tableItemData}
           setOrderDate={setOrderDate}
           orderDate={orderDate}
+        />
+        <Reffered
+          disablePost={disablePost}
+          setRefferdId={setRefferdId}
+          setRefferdName={setRefferdName}
+          setRefferdDocor={setRefferdDocor}
+          setRefferdDocorId={setRefferdDocorId}
+          refferdName={refferdName}
+          refferdDoctor={refferdDoctor}
         />
       </div>
       <div className="mb-4">
