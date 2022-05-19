@@ -40,11 +40,11 @@ const Referalmanagement: NextPage = () => {
 
 
     const editAddReferralInfo = async () => {
-        router.push("/")
+        Router.push("/registration/Referalview")
     }
 
     const viewAddReferralInfo = async () => {
-        router.push("/")
+        Router.push("/registration/Referalview")
     }
 
     return (
@@ -103,7 +103,8 @@ const Referalmanagement: NextPage = () => {
                                                         <td className="px-6 py-4">{ }</td>
                                                         <td className="px-6 py-4">{ }</td>
                                                         <td className="px-6 py-4">{ }</td>
-                                                        <td className="px-6 py-4"><a href="#" onClick={(e) => editAddReferralInfo()}>Edit</a><a href="#" onClick={(e) => viewAddReferralInfo}>View</a></td>
+                                                        <td className="px-6 py-4"><a href="#" onClick={(e) => editAddReferralInfo()}>Edit</a>
+                                                        <a href="#" onClick={viewAddReferralInfo}>View</a></td>
                                                     </tbody>
                                                 </table>
                                                 </div>
