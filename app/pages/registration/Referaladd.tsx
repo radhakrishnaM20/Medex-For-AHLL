@@ -122,15 +122,15 @@ const Referaladd: NextPage = () => {
                                                     <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
                                                         <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Is Surgeon">
                                                             Is Surgeon
-                                                        </label>  <input className='' id='Is Surgeon' type='radio' defaultValue='Yes'{...register('IsSurgeon', { required: 'Please select is surgeon', })} />Yes
-                                                        <input className='' id='Is Surgeon' type='radio' defaultValue='No'{...register('IsSurgeon', { required: 'Please select is surgeon', })} />No
+                                                        </label>  <input className='mx-2' id='Is Surgeon' type='radio' defaultValue='Yes'{...register('IsSurgeon', { required: 'Please select is surgeon', })} />Yes
+                                                        <input className='mx-2' id='Is Surgeon' type='radio' defaultValue='No'{...register('IsSurgeon', { required: 'Please select is surgeon', })} />No
                                                         <div className='invalid-feedback text-sm text-red-500'>{errors.IsSurgeon?.message}</div> </div>
 
                                                     <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
                                                         <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Is Consultant">
                                                             Is Consultant
-                                                        </label>  <input className='' id='Is Consultant' type='radio' defaultValue='Yes'{...register('IsConsultant', { required: 'Please select is consultant', })} />Yes
-                                                        <input className='' id='Is Consultant' type='radio' defaultValue='No'{...register('IsConsultant', { required: 'Please select is consultant', })} />No
+                                                        </label>  <input className='mx-2' id='Is Consultant' type='radio' defaultValue='Yes'{...register('IsConsultant', { required: 'Please select is consultant', })} />Yes
+                                                        <input className='mx-2' id='Is Consultant' type='radio' defaultValue='No'{...register('IsConsultant', { required: 'Please select is consultant', })} />No
                                                         <div className='invalid-feedback text-sm text-red-500'>{errors.IsConsultant?.message}</div> </div>
 
                                                     <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
@@ -149,7 +149,10 @@ const Referaladd: NextPage = () => {
                                                         </select><div className='invalid-feedback text-sm text-red-500'>{errors.Status?.message}</div> </div>
 
                                                     <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <input className='mt-7 bg-gray-100 shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='submit' name='submit' type='submit' />
+                                                        <button className='mt-7 bg-indigo-500 hover:bg-gray-700 text-white font-normal py-2 px-2 ml-6 rounded focus:outline-none focus:shadow-outline w-full'>Submit</button>
+                                                    </div>
+                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
+                                                    <button className='mt-7 bg-indigo-500 hover:bg-gray-700 text-white font-normal py-2 px-2 ml-6 rounded focus:outline-none focus:shadow-outline w-full'>Cancel</button>
                                                     </div>
                                                 </>
                                             </div>
