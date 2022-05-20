@@ -95,7 +95,6 @@ function MedeXAppShell({
 }: any) {
   const router = useRouter();
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
-  console.log({ loggedInUser });
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { isAuthenticated, isLoading } = useAuth0();
 

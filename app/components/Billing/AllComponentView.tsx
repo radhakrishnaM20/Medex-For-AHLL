@@ -1,3 +1,5 @@
+// @ts-nocheck
+
 import Billinfo from "./Billinfo";
 import BillingDetails from "./billingDetails";
 import ItemsList from "./ItemsList";
@@ -5,13 +7,18 @@ import BillTotal from "./BillTotal";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
-import AppUserId from "../../services/getAppUserId.service";
 import { useAppSelector } from "../../redux/hooks";
+import { dateHandlerfunction } from "./ReUsableFunctions";
+
 import iam from "../../services/iam.service";
+import { date } from "yup";
 
 const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const isCorporateNames = ["APLOLLO", "IBM", "TCS", "HNG"];
-
+  const current = new Date();
+  let currentDate1 = ("0" + current.getDate()).slice(-2);
+  let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
+  const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
   const router = useRouter();
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -28,38 +35,32 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [planTypeId, setPlanId] = useState("");
   const [planName, setPlanName] = useState("");
   const [planNameId, setPlanNameId] = useState("");
-  const [refferdId, setRefferdId] = useState("");
-  const [refferdName, setRefferdName] = useState("");
+  const [refferdId, setRefferdId] = useState(101);
+  const [refferdName, setRefferdName] = useState("Self");
   const [refferdDoctor, setRefferdDocor] = useState("");
   const [refferdDoctorId, setRefferdDocorId] = useState("");
   const [facilityID, setFacilityID] = useState("");
   const [visitId, setVisitId] = useState();
-  const [finalizedDate, setFinalizedDate] = useState();
-  const [searchValue, setSearchValue] = useState();
+  const [finalizedDate, setFinalizedDate] = useState("");
+  // const [searchValue, setSearchValue] = useState();
   const [rateCardId, setRateCardId] = useState();
   const [rateCardName, setRateCardName] = useState("");
   const [userInfo, setUserInfo] = useState();
   const [rateCard, setRateCard] = useState([]);
+  const [orderDate, setOrderDate] = useState("");
   const [rateCardData, setRateCardData] = useState();
-  const [isCorporateName, setIsCorporateNames] = useState(isCorporateNames);
-  const [rateCardNameId, setRateCardNameId] = useState({ name: "", id: "" });
+  // const [isCorporateName, setIsCorporateNames] = useState(isCorporateNames);
+  const [stateForRateCard, setStateForRateCard] = useState(false);
+  const [patientId, setPatientId] = useState();
 
   const itemsDataList: any = [];
 
-  console.log(
-    planName,
-    planNameId,
-    getPlanType,
-    planTypeId,
-    " details of plan"
-  );
-  console.log(
-    loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    "rateCard In Parent Component"
-  );
-  console.log(tableItemData, "table item data");
+  //**************** Getting Query From The Router Params  ******************/
+
   const queryId: any = router.query?.visitId;
   let vistId: any;
+
+  //**************** getting Oder By Id and Visit Id function Starts ******************/
 
   const getData = async () => {
     try {
@@ -70,28 +71,32 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
-        // console.log(`GettingAxios:${JSON.stringify(GettingAxios)}`);
-        // getAppUserId(GettingAxios?.data?.ahllOrder?.patientId);
-        setApiData(GettingAxios.data.ahllOrder);
-        console.log(`apidata : ${GettingAxios.data.ahllOrder}`);
-        console.log(
-          `GettingAxiosdataahllPaymentsV2 : ${GettingAxios.data.ahllOrder}`
-        );
+
+        setApiData(GettingAxios?.data?.ahllOrder);
+        setPatientId(GettingAxios?.data?.ahllOrder?.patientId);
+        setGetStatus(GettingAxios.data.ahllVisit?.status);
+        setPlanType(GettingAxios.data.ahllVisit?.planType?.planName);
         setVisitId(GettingAxios.data.ahllOrder.vistId);
         let apiDataItemList = GettingAxios.data.ahllOrder.itemList;
-        console.log(apiDataItemList, "APidataItemList");
         setTableItemData(apiDataItemList ? apiDataItemList : []);
 
         for (var i = 0; i < tableItemData.length; i++) {
           itemsDataList.push(tableItemData[i]);
         }
 
+        //**************** Date Handler Function From reUsble Function Component starts  ******************/
+        const dateHandler = await dateHandlerfunction(
+          GettingAxios?.data?.ahllOrder
+        );
+        setOrderDate(dateHandler[0]);
+        setFinalizedDate(dateHandler[1]);
+        //**************** Date Handler Function From reUsble Function Component Ends  ******************/
+
         let apiDataPtientDetais = GettingAxios.data.ahllOrder.patientDetails;
         setItemList(apiDataItemList);
+        setStateForRateCard(true);
         apiDataPtientDetais.map((patientDetails: any, idx: any) => {
-          console.log(patientDetails, "apiDataPtientDetais");
           setPatientDetails(patientDetails);
-
           setItemPrice(
             apiDataItemList.reduce(function (accumulator: any, item: any) {
               return Number(accumulator) + Number(item?.price * item?.quantity);
@@ -106,9 +111,19 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           queryId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
-        // getAppUserId(GettingAxios?.data?.ahllVisit?.patientId);
+
+        //**************** Date Handler Function From reUsble Function Component starts  ******************/
+        const dateHandler = await dateHandlerfunction(
+          GettingAxios?.data?.ahllOrder
+        );
+        setOrderDate(dateHandler[0]);
+        setFinalizedDate(dateHandler[1]);
+        //**************** Date Handler Function From reUsble Function Component Ends  ******************/
+
         setApiData(GettingAxios.data.ahllVisit);
-        console.log(GettingAxios.data.ahllVisit, "vistId");
+        setPatientId(GettingAxios.data.ahllVisit.patientId);
+        setGetStatus(GettingAxios.data.ahllVisit?.status);
+        setPlanType(GettingAxios.data.ahllVisit?.planType?.planName);
         setVisitId(queryId);
         let apiDataItemList = GettingAxios.data.ahllVisit.itemList;
         setTableItemData(apiDataItemList ? apiDataItemList : []);
@@ -119,7 +134,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         let apiDataPtientDetais = GettingAxios.data.ahllVisit.patientDetails;
         setItemList(apiDataItemList);
         apiDataPtientDetais.map((patientDetails: any, idx: any) => {
-          console.log(patientDetails, "apiDataPtientDetais");
           setPatientDetails(patientDetails);
         });
 
@@ -133,35 +147,33 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       console.log(error.message);
     }
   };
+  console.log(apiData, "data from order id");
+
+  //**************** getting Oder By Id and Visit Id function Ends ******************/
+
+  //**************** getting User Facility ID  function Starts ******************/
   const cardDataHandler = async () => {
     const facilityIdFromLoggedInUser = await iam.getFacilityByFacilityId(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
     setRateCard(facilityIdFromLoggedInUser?.data?.facility?.rateCards);
   };
-  const getAppUserId = async () => {
-    const getUserData = await AppUserId.getAppUserInfo(apiData?.patientId);
-    setUserInfo(getUserData?.data?.user);
-    console.log(getUserData?.data?.user, "getUserData from appUserId");
-  };
-  console.log(apiData, "apiData");
-  console.log(userInfo, "fist name from userinfo");
+  //**************** getting User Facility ID  function Ends ******************/
+
+  //**************** getting User App User ID  function Starts ******************/
+  //**************** getting User App User ID  function StEndsarts ******************/
 
   useEffect(() => {
     getData();
     cardDataHandler();
-  }, [loggedInUser]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   useEffect(() => {
-    setGetStatus(apiData?.status);
-    setPlanType(apiData?.planType?.planName);
-    getAppUserId();
-  }, [apiData?.patientId]);
+    setRateCardId(tableItemData[0]?.rateCard?.rateCardId);
+    setRateCardName(tableItemData[0]?.rateCard?.rateCardName);
+  }, [stateForRateCard]);
 
-  useEffect(() => {
-    getAppUserId();
-  }, []);
-  console.log(userInfo, "APIdata...");
+  //**************** Creating Main API Schema for all Comonents  Starts ******************/
   const apiSchema = {
     patientId: apiData?.patientId,
     itemList: tableItemData,
@@ -178,12 +190,13 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       planName: planName,
     },
     TotalPrice: itemPrice ? itemPrice : apiData?.TotalPrice,
-    orderDate: apiData?.orderDate,
+    orderDate: orderDate,
     discountAmount: apiData?.discountAmount ? apiData?.discountAmount : 0,
     couponDetails: "0",
     patientDetails: [
       {
         patientName: patientDetails?.patientName,
+
         mobileNo: patientDetails?.mobileNo,
         emailId: patientDetails?.emailId,
         address: patientDetails?.address,
@@ -198,32 +211,29 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     facilityId: facilityID
       ? facilityID
       : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    medexorderId: ""
+    medexorderId: "",
   };
-  console.log(apiSchema, "apiSchema");
-  console.log(itemPrice, "total price of table");
-  console.log(loggedInUser, "loggedInUser of facilty");
+  //**************** Creating Main API Schema for all Comonents  Starts ******************/
 
   const objPackageList: any = [];
   tableItemData.map((items: any) => {
     const packageschema = {
       packageId: items.itemId,
       packageName: items.itemDetails.itemDetailsName,
-      amountInPaise: items.price * 100
+      amountInPaise: items.price * items.quantity * 100,
     };
     objPackageList.push(packageschema);
-  })
+  });
   const comOrderSchema = {
     merchantId: "GPuff1BvjdrgN8",
     packageList: objPackageList,
     redirectUrl: "http://localhost:3000/billing/paymentsuccess",
     userReferenceId: apiData?.patientId,
-  }
+  };
 
+  //**************** Updating Order Details  status Function  Starts ******************/
   const updateOrderDetails = async () => {
-    
     if (getStatus === "open") {
-     
       UpdateOrdersData();
       alert("Updated successfully");
       router.push("./openBill");
@@ -243,22 +253,17 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       alert("Updated successfully");
       //router.push("./openBill");
     }
-  }
+  };
+  //**************** Updating Order Details status Function  Ends ******************/
+
+  //**************** Updating Order data by  status Function  starts ******************/
   const UpdateOrdersData = async () => {
-    
     AHLLBilling.updateOrdersData(apiSchema).then((res) => {
       // console.log(res, "<=======Response from post");
       if (res?.data?.status == "Success") {
         if (getStatus == "closed") {
-          
-
-          //router.push("./closeBill");
         } else if (getStatus == "cancelled") {
-        }
-        // else if (getStatus == "closed") {
-        //   router.push("./closeBill");
-        // }
-        else if (getStatus == "cancelled") {
+        } else if (getStatus == "cancelled") {
           alert("Updated successfully");
           router.push("./cancelledBill");
         } else if (getStatus == "finalized") {
@@ -269,7 +274,10 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         alert("something went wrong");
       }
     });
-  }
+  };
+  //**************** Updating Order data by  status Function  Ends ******************/
+
+  //**************** Creating Payment OrderFunction  Starts ******************/
   const createPaymentOrder = async () => {
     AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
       console.log(`paymentorder:${res.data}`);
@@ -278,19 +286,26 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         localStorage.setItem("orderId", apiSchema?.orderId);
         UpdateOrdersData();
         if (res?.data?.medexOrderId) {
-          let razorpayLink = AHLLBilling.connectRazorpaygateway(res?.data?.medexOrderId, patientDetails?.mobileNo, patientDetails?.emailId, apiData?.patientId);
+          let razorpayLink = AHLLBilling.connectRazorpaygateway(
+            res?.data?.medexOrderId,
+            patientDetails?.mobileNo,
+            patientDetails?.emailId,
+            apiData?.patientId
+          );
           console.log(`razorpayLink:${razorpayLink}`);
           router.push(razorpayLink);
         }
       }
-    })
-  }
+    });
+  };
+  //**************** Creating Payment OrderFunction  Ends ******************/
 
   const updateHandler = async () => {
     if (getStatus == "cancelled" && cancelReason == "") {
       alert("Please say the reason for cancel");
       return;
     }
+
     if (itemPrice === 0) {
       alert("bill amount cant be zero");
       return;
@@ -304,27 +319,18 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       return;
     }
     updateOrderDetails();
-
-
-
-
-
-
-
   };
 
-
-  console.log(apiData, `apidataddd`);
-  console.log(tableItemData, "table item data");
+  // console.log(tableItemData, "table item data");
 
   return (
     <div className="overflow-x-hidden">
       <div>
-        <Billinfo
-          ApiData={apiData}
-          patientDetails={patientDetails}
-          userInfo={userInfo}
-        />
+        {patientDetails === undefined || patientDetails === null ? (
+          ""
+        ) : (
+          <Billinfo patientId={patientId} />
+        )}
       </div>
       <div>
         <BillingDetails
@@ -335,7 +341,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           cancelReason={setCancelReason}
           setPaymentMode={setPaymentMode}
           setPlanId={setPlanId}
-          userInfo={userInfo}
+          // userInfo={userInfo}
+          getPlanType={getPlanType}
           setPlanType={setPlanType}
           setRefferdId={setRefferdId}
           setRefferdName={setRefferdName}
@@ -345,16 +352,17 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           setPlanNameId={setPlanNameId}
           refferdName={refferdName}
           setFinalizedDate={setFinalizedDate}
-          rateCardId={rateCardId}
+          finalizedDate={finalizedDate}
           rateCardName={rateCardName}
           setRateCardId={setRateCardId}
           setTableItemData={setTableItemData}
           setRateCardName={setRateCardName}
-          setRateCardData={setRateCardData}
           rateCard={rateCard}
-          setRateCardNameId={setRateCardNameId}
           isCorporateNames={isCorporateNames}
           visitId={visitId}
+          tableItemData={tableItemData}
+          setOrderDate={setOrderDate}
+          orderDate={orderDate}
         />
       </div>
       <div className="mb-4">
@@ -363,7 +371,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           ApiData={apiData}
           rateCardId={rateCardId}
           rateCardName={rateCardName}
-          setRateCardId={setRateCardId}
           setTableItemData={setTableItemData}
           tableItemData={tableItemData}
           setItemList={setItemList}
@@ -377,7 +384,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           ApiData={apiData}
           itemPrice={itemPrice}
           tableItemData={tableItemData}
-          
         />
       </div>
       <div className="flex justify-end">

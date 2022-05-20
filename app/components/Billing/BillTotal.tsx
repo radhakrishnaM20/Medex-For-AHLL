@@ -1,11 +1,6 @@
-import react, { Fragment, useEffect, useState } from "react";
-// import styles from "../../styles/Home.module.css";
+import react, { Fragment } from "react";
 
-const BillTotal = ({ disablePost, tableItemData, itemPrice }: any) => {
-  // console.log(disablePost, "boolean value");
-
-  // console.log(itemPrice, "<===== itemPRice in billTotal");
-  console.log(tableItemData, "tableItem data in billTotal");
+const BillTotal = ({ tableItemData, itemPrice }: any) => {
   return (
     <Fragment>
       <div className="billTotal-main mt-3 ">
@@ -15,12 +10,17 @@ const BillTotal = ({ disablePost, tableItemData, itemPrice }: any) => {
             <div className="col-span-3 sm:col-span-6 lg:col-span-2"></div>
             <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
               <p className="text-md text-gray-600 text-md font-normal text-sm">
-                Bill Amount : {tableItemData ? itemPrice : "00"}
+                Bill Amount : {tableItemData.length ? itemPrice : "00"}
+              </p>
+            </div>
+            <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
+              <p className="text-md text-gray-600 text-md font-normal text-sm">
+                Billed To Sponsor : {"00"}
               </p>
             </div>
             <div className="col-span-3 sm:col-span-6 lg:col-span-2">
               <p className="text-md text-gray-600 text-md font-normal text-sm">
-                Net Amount : {tableItemData ? itemPrice : "00"}
+                Net Amount To Pay: {tableItemData.length ? itemPrice : "00"}
               </p>
             </div>
           </div>

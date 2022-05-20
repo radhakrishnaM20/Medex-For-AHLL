@@ -9,22 +9,16 @@ const ItemsList = ({
   tableItemData,
   setTableItemData,
   setItemPrice,
-  setRateCardName
+  setRateCardName,
 }: any) => {
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [qty, setQty] = useState(0);
   const [editModal, setEditModal] = useState(false);
 
-  const editmodal = async () => {
-    setEditModal(true);
-  };
   const openmodal = async () => {
     setShowModal(true);
   };
-
-  console.log(tableItemData, `tableItemData ....`);
-  console.log(rateCardName, "rate Card id in Item list Component");
   const deleteItems = async (index: any) => {
     if (tableItemData.length > 1) {
       const delconfirm = confirm("Are you sure want to delete...!");
@@ -33,7 +27,6 @@ const ItemsList = ({
           (value: any) => value.itemId !== index
         );
 
-        console.log(`deleting:${tableItemData}`);
         alert("record deleted successfully...!");
         setTableItemData(newTableItemData);
         setItemPrice(
@@ -62,20 +55,6 @@ const ItemsList = ({
       );
     }
   };
-
-  // const setQuantity = (e: any, idx: any) => {
-  //   if (e.target.value == 0) {
-  //     alert("value cannot be zero");
-  //     e.target.value = tableItemData[idx]?.quantity;
-  //   } else {
-  //     tableItemData[idx].quantity = e.target.value;
-  //     setItemPrice(
-  //       tableItemData.reduce(function (accumulator: any, item: any) {
-  //         return Number(accumulator) + Number(item?.price) * e.target.value;
-  //       }, 0)
-  //     );
-  //   }
-  // };
 
   const quantityDecrementhanler = async (idx: any) => {
     if (tableItemData[idx].quantity > 1) {
@@ -108,13 +87,13 @@ const ItemsList = ({
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      Service Group
+                      Group
                     </th>
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      Service Sub Group
+                      Sub Group
                     </th>
                     <th
                       scope="col"
@@ -126,7 +105,7 @@ const ItemsList = ({
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      PRICE
+                      UNIT PRICE
                     </th>
 
                     <th
@@ -134,6 +113,12 @@ const ItemsList = ({
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
                       QUANTITY
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                    >
+                      PRICE
                     </th>
 
                     <th
@@ -170,6 +155,7 @@ const ItemsList = ({
                 <tbody className="bg-white divide-y divide-gray-200">
                   {tableItemData && tableItemData?.length ? (
                     tableItemData.map((contest: any, idx: any) => {
+                      const message = "No Data Found";
                       return (
                         <tr key={idx}>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -196,12 +182,7 @@ const ItemsList = ({
                               -
                             </button>
                             {tableItemData[idx].quantity}
-                            {/* <input
-                              type="number"
-                              defaultValue={tableItemData[idx].quantity}
-                              className="w-20 py-1 px-2 rounded-lg"
-                              onChange={(e: any) => setQuantity(e, idx)}
-                            /> */}
+
                             <button
                               type="button"
                               onClick={() =>
@@ -212,7 +193,11 @@ const ItemsList = ({
                               +
                             </button>
                           </td>
-
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {Number(
+                              contest?.price * tableItemData[idx].quantity
+                            )}
+                          </td>
                           <td
                             className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
                             colSpan={3}
@@ -220,7 +205,6 @@ const ItemsList = ({
                             <button
                               onClick={() => deleteItems(contest?.itemId)}
                               style={{
-                                // backgroundColor: disablePost ? "#6B7AA1" : "",
                                 pointerEvents: disablePost ? "none" : "initial",
                               }}
                             >
@@ -244,7 +228,9 @@ const ItemsList = ({
                       );
                     })
                   ) : (
-                    <p>No data Found</p>
+                    <tr>
+                      <td>No Data Found</td>
+                    </tr>
                   )}
                 </tbody>
               </table>
@@ -258,15 +244,16 @@ const ItemsList = ({
               {rateCardId ? (
                 <Filter
                   rateCardId={rateCardId}
-                  // setRateCardId={setRateCardId}
+                  rateCardName={rateCardName}
                   setItemPrice={setItemPrice}
                   tableItemData={tableItemData}
                   setTableItemData={setTableItemData}
                   setQty={setQty}
                   qty={qty}
                 />
-              ) : "please select a rate card"}
-
+              ) : (
+                "please select a rate card"
+              )}
             </Modal>
           </div>
         </div>
