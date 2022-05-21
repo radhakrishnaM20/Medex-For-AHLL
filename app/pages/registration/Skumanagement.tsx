@@ -5,48 +5,14 @@ import { useForm } from 'react-hook-form';
 import { array } from 'yup';
 import skuservice from '../../services/sku.service';
 const Skumanagement: NextPage = () => {
-
     let router = useRouter();
-
-  
-
-
-
-    const { register, handleSubmit, formState } = useForm()
-    const { errors } = formState
-    const [TestId, SetTestId] = useState('');
-    const [TestName, SetTestName] = useState('');
-    const [SampleNeeded, SetSampleNeeded] = useState('');
-    const [DepartmentName, SetDepartmentName] = useState('');
-    const [TypeOfSpecimen, SetTypeOfSpecimen] = useState('');
-    const [ConductInReportFormat, SetConductInReportFormat] = useState('');
-    const [ServiceGroupName, SetServiceGroupName] = useState('');
-    const [ServiceSubGroupName, SetServiceSubGroupName] = useState('');
-    const [ConductionApplicable, SetConductionApplicable] = useState('');
-    const [ConductingDoctorMandatory, SetConductingDoctorMandatory] = useState('');
-    const [MandateAdditionalInfo, SetMandateAdditionalInfo] = useState('');
-    const [UnitCharge, SetUnitCharge] = useState('');
-    const [ResultsEntryApplicable, SetResultsEntryApplicable] = useState('');
-    const [InsuranceCategory, SetInsuranceCategory] = useState('');
-    const [PreAuthorizationRequired, SetPreAuthorizationRequired] = useState('');
-    const [AllowRateIncrease, SetAllowRateIncrease] = useState('');
-    const [AllowRateDecrease, SetAllowRateDecrease] = useState('');
-    const [DoNotAutoShareResults, SetDoNotAutoShareResults] = useState('');
-    const [TestDuration, SetTestDuration] = useState('');
-    const [Prescribable, SetPrescribable] = useState('');
-    const [Status, SetStatus] = useState('');
-    const [AddSKUInfo, SetAddSKUInfo] = useState('');
-    //const [Skulist, SetSkulist] = useState([]);
-    let Skulist= Array();
+    const [Skulist, SetSkulist] = useState([]);
     const displaySkulist = async () => {
         const Result = await skuservice.Getskudata();
-        const result = JSON.parse(JSON.stringify(Result));   
-       // console.log(result?.data?.sku)
-      // SetSkulist(result?.data?.sku);
-      Skulist.push(result?.data?.sku);
-      console.log("result",result?.data?.sku)
-      };
-
+        const result = JSON.parse(JSON.stringify(Result));
+        console.log(result?.data?.sku)
+        SetSkulist(result?.data?.sku);
+    };
 
     useEffect(() => {
         getAddSKUInfo();
@@ -83,23 +49,21 @@ const Skumanagement: NextPage = () => {
                             <div className='max-full mx-auto'>
                                 <div className='bg-white  overflow-hidden sm:rounded-lg'>
                                     <div className='px-2 py-5 sm:px-2'>
-                                        <h2 className='text-lg leading-6 font-medium text-gray-900 mb-3'>Sku Banagement Information</h2>
+                                        <h2 className='text-lg leading-6 font-medium text-gray-900 mb-3'>Sku List</h2>
 
                                         <div className='text-right mb-3'>
                                             <button type="button" className="bg-indigo-500 hover:bg-gray-700 text-white font-normal py-2 px-2 ml-6 rounded focus:outline-none focus:shadow-outline" onClick={addAddSKUInfo}>Add Sku</button>
 
                                         </div>
-                                        {"Skulist:: "+ Skulist.length}
+                                    
                                         <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-2 lg:-mx-2">
                                             <div className="inline-block min-w-full py-2 align-middle md:px-2 lg:px-2">
                                                 <div className='overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg'>
                                                     <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
                                                         <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                                                            <th scope="col" className="px-6 py-3">S No</th>
                                                             <th scope="col" className="px-6 py-3">Test Id</th>
-                                                            <th scope="col" className="px-6 py-3">Test Name</th>
-                                                            <th scope="col" className="px-6 py-3">Sample Needed</th>
-                                                            <th scope="col" className="px-6 py-3">Department Name</th>
-                                                            <th scope="col" className="px-6 py-3">Type Of Specimen</th>
+                                                            <th scope="col" className="px-6 py-3">Test Name</th> 
                                                             <th scope="col" className="px-6 py-3">Service Group Name</th>
                                                             <th scope="col" className="px-6 py-3">Service Sub Group Name</th>
                                                             <th scope="col" className="px-6 py-3">Unit Charge</th>
@@ -107,15 +71,20 @@ const Skumanagement: NextPage = () => {
                                                             <th scope="col" className="px-6 py-3">Actions</th>
                                                         </thead>
                                                         <tbody>
-                                                            <td className="px-6 py-4">{ }</td>
-                                                            <td className="px-6 py-4">{ }</td>
-                                                            <td className="px-6 py-4">{ }</td>
-                                                            <td className="px-6 py-4">{ }</td>
-                                                            <td className="px-6 py-4">{ }</td>
-                                                            <td className="px-6 py-4">{ }</td>
-                                                            <td className="px-6 py-4">{ }</td>
-                                                            <td className="px-6 py-4">{ }</td>
-                                                            <td className="px-6 py-4">{ }</td>
+                                                        {Skulist?.map((skudata: any, idx) => (
+                      <tr
+                        key={idx}
+                        className={idx % 2 === 0 ? undefined : "bg-gray-50"}
+                      >
+                        <td className="px-6 py-3 text-sm font-medium text-gray-900">
+                          {idx + 1}
+                        </td>
+                                                            <td className="px-6 py-4">{skudata.test_id}</td>
+                                                            <td className="px-6 py-4">{skudata.TestName }</td>                                                      
+                                                            <td className="px-6 py-4">{skudata.ServiceGroupName }</td>
+                                                            <td className="px-6 py-4">{skudata.ServiceSubGroupName }</td>
+                                                            <td className="px-6 py-4">{ skudata.UnitCharge}</td>
+                                                            <td className="px-6 py-4">{skudata.Status }</td>
                                                             <td className="px-6 py-4">
                                                                 <div className="flex">
                                                                     <a href="#" onClick={editAddSKUInfo}><svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -127,6 +96,8 @@ const Skumanagement: NextPage = () => {
                                                                     </svg></a>
                                                                 </div>
                                                             </td>
+                                                            </tr>
+                                                            ))}
                                                         </tbody>
                                                     </table>
 
