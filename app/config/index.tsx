@@ -310,6 +310,35 @@ class CONFIG {
 
 
 
+  GetSku() {
+    const configObj = {
+      url: "https://content.play.medeintegra.dev",
+      path: {
+       exchangeToken: "ahll/token/exchange",
+        sku: {
+          skulist: "Item/ahll/getSKU",
+        },
+      },
+    };
+    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+      case "play":
+        configObj.url = "https://content.play.medeintegra.dev";
+        break;
+      case "test":
+        configObj.url = "https://content.test.medeintegra.dev";
+        break;
+      case "demo":
+        configObj.url = "https://content.demo.medeintegra.dev";
+        break;
+      case "prod":
+        configObj.url = "https://content.prod.medeintegra.dev";
+        break;
+    }
+    return configObj;
+  }
+
+
+
 }
 const configService = new CONFIG();
 export default configService;
