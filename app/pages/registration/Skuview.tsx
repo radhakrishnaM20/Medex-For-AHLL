@@ -2,21 +2,24 @@ import type { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import skuservice from '../../services/sku.service';
 const Skuview: NextPage = () => {
-
+    const router = useRouter();
+    console.log(router.query.skuId)
     const { register, handleSubmit, formState } = useForm()
     const { errors } = formState
     const [AddSKUInfo, SetAddSKUInfo] = useState('');
     useEffect(() => {
+        getSKUInfo(router?.query?.skuId);
     }, []
     );
 
-    const getAddSKUInfo = async (data: any) => {
-
-        let AddSKUObj = {
-        };
-
-        alert(JSON.stringify(AddSKUObj))
+    const getSKUInfo = async (skuId: any) => {
+        const Result = await skuservice.viewSkudata(skuId);
+        const viewresult = JSON.parse(JSON.stringify(Result));
+      // SetAddSKUInfo(viewresult);
+        //alert(JSON.stringify(viewresult));
+        console.log(viewresult)
     }
   
     return (
@@ -33,7 +36,7 @@ const Skuview: NextPage = () => {
                                 <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
                                     <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Test Id">
                                         Test Id</label>
-                                    <strong>{"item?.fieldName"}</strong>
+                                    <strong>{AddSKUInfo}</strong>
                                 </div>
                                 <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
                                     <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Test Name">

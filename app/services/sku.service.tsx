@@ -19,15 +19,27 @@ class IGetsku {
     });
   }
 
-  Getskudata() {  
-
+  getSkudata() {  
     return axios({
       method: HTTP_METHODS.GET, 
-      url: `${this.skuConfig.url}/${this.skuConfig.path.sku.skulist}`,
-    
+      url: `${this.skuConfig.url}/${this.skuConfig.path.sku.skulist}`,    
     });
   }
+
+  viewSkudata(skuId:string) {  
+    // let utl1 = `${this.skuConfig.url}/${this.skuConfig.path.sku.skuview}?skuId=${skuId}`;
+    // alert(utl1)
+    return axios({
+      method: HTTP_METHODS.POST, 
+      url: `${this.skuConfig.url}/${this.skuConfig.path.sku.skuview}`,  
+      data:{skuId:skuId}  
+    });
+  }
+
+
 }
+
+
 
 const skuservice = new IGetsku();
 export default skuservice;

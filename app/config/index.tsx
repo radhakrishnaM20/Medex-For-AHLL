@@ -279,8 +279,6 @@ class CONFIG {
     }
     return configObj;
   }
-
-
   prismUHIDApi() {
     const configObj = {
       url: "https://oradata.phrdemo.com/api/phr/v1",
@@ -308,8 +306,6 @@ class CONFIG {
     return configObj;
   }
 
-
-
   GetSku() {
     const configObj = {
       url: "https://content.play.medeintegra.dev",
@@ -317,6 +313,7 @@ class CONFIG {
        exchangeToken: "ahll/token/exchange",
         sku: {
           skulist: "Item/ahll/getSKU",
+          skuview:"Item/ahll/getSKUByFilter",
         },
       },
     };
