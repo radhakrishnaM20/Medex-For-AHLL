@@ -13,6 +13,7 @@ import { dateHandlerfunction } from "./ReUsableFunctions";
 import iam from "../../services/iam.service";
 import { date } from "yup";
 import Reffered from "./Reffered";
+import TransactionHistory from "./TransactionHistory";
 
 const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const isCorporateNames = ["APLOLLO", "IBM", "TCS", "HNG"];
@@ -60,6 +61,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   const queryId: any = router.query?.visitId;
   let vistId: any;
+
+  console.log(apiData, " api data in allview");
 
   //**************** getting Oder By Id and Visit Id function Starts ******************/
   console.log(refferdDoctor, refferdName, "reffered doctor name");
@@ -331,6 +334,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           reOpenStatus={reOpenStatus}
           disablePost={disablePost}
           ApiData={apiData}
+          getStatus={getStatus}
           setGetStatus={setGetStatus}
           cancelReason={setCancelReason}
           setPaymentMode={setPaymentMode}
@@ -349,6 +353,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           rateCard={rateCard}
           isCorporateNames={isCorporateNames}
           visitId={visitId}
+          orderId={orderId}
           tableItemData={tableItemData}
           setOrderDate={setOrderDate}
           orderDate={orderDate}
@@ -374,8 +379,11 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           setItemList={setItemList}
           itemList={itemList}
           setItemPrice={setItemPrice}
+          orderId={orderId}
         />
       </div>
+
+      <div className="mb-4">{visitId ? null : <TransactionHistory />}</div>
       <div className="mb-4">
         <BillTotal
           disablePost={disablePost}

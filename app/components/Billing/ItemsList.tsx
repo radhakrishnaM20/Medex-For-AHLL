@@ -9,6 +9,8 @@ const ItemsList = ({
   tableItemData,
   setTableItemData,
   setItemPrice,
+  apiData,
+  orderId,
   setRateCardName,
 }: any) => {
   const [loading, setLoading] = useState(false);
@@ -16,9 +18,11 @@ const ItemsList = ({
   const [qty, setQty] = useState(0);
   const [editModal, setEditModal] = useState(false);
 
+  console.log(apiData, "api data in itemList");
   const openmodal = async () => {
     setShowModal(true);
   };
+
   const deleteItems = async (index: any) => {
     if (tableItemData.length > 1) {
       const delconfirm = confirm("Are you sure want to delete...!");
@@ -120,36 +124,39 @@ const ItemsList = ({
                     >
                       PRICE
                     </th>
-
-                    <th
-                      colSpan={2}
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      Actions
-                    </th>
-                    <th>
-                      <button
-                        onClick={openmodal}
-                        className="mr-3"
-                        disabled={disablePost}
+                    {apiData ? null : (
+                      <th
+                        colSpan={2}
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                       >
-                        <a>
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-6 w-6 text-indigo-600"
-                            viewBox="0 0 20 20"
-                            fill="currentColor"
-                          >
-                            <path
-                              fillRule="evenodd"
-                              d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"
-                              clipRule="evenodd"
-                            />
-                          </svg>
-                        </a>
-                      </button>
-                    </th>
+                        Actions
+                      </th>
+                    )}
+                    {orderId ? null : (
+                      <th>
+                        <button
+                          onClick={openmodal}
+                          className="mr-3"
+                          disabled={disablePost}
+                        >
+                          <a>
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-6 w-6 text-indigo-600"
+                              viewBox="0 0 20 20"
+                              fill="currentColor"
+                            >
+                              <path
+                                fillRule="evenodd"
+                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"
+                                clipRule="evenodd"
+                              />
+                            </svg>
+                          </a>
+                        </button>
+                      </th>
+                    )}
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
@@ -174,56 +181,63 @@ const ItemsList = ({
                             {contest?.price}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            <button
-                              type="button"
-                              onClick={() => quantityDecrementhanler(idx)}
-                              className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                            >
-                              -
-                            </button>
+                            {orderId ? null : (
+                              <button
+                                type="button"
+                                onClick={() => quantityDecrementhanler(idx)}
+                                className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                              >
+                                -
+                              </button>
+                            )}
                             {tableItemData[idx].quantity}
-
-                            <button
-                              type="button"
-                              onClick={() =>
-                                quantityIncrementhanler(idx, contest?.itemId)
-                              }
-                              className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                            >
-                              +
-                            </button>
+                            {orderId ? null : (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  quantityIncrementhanler(idx, contest?.itemId)
+                                }
+                                className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                              >
+                                +
+                              </button>
+                            )}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {Number(
                               contest?.price * tableItemData[idx].quantity
                             )}
                           </td>
-                          <td
-                            className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
-                            colSpan={3}
-                          >
-                            <button
-                              onClick={() => deleteItems(contest?.itemId)}
-                              style={{
-                                pointerEvents: disablePost ? "none" : "initial",
-                              }}
+                          {orderId ? null : (
+                            <td
+                              className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
+                              colSpan={3}
                             >
-                              <a href="#">
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  className="h-6 w-6"
-                                  viewBox="0 0 20 20"
-                                  fill="#E83A14"
-                                >
-                                  <path
-                                    fillRule="evenodd"
-                                    d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                    clipRule="evenodd"
-                                  />
-                                </svg>
-                              </a>
-                            </button>
-                          </td>
+                              <button
+                                onClick={() => deleteItems(contest?.itemId)}
+                                style={{
+                                  pointerEvents: disablePost
+                                    ? "none"
+                                    : "initial",
+                                }}
+                              >
+                                <a href="#">
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-6 w-6"
+                                    viewBox="0 0 20 20"
+                                    fill="#E83A14"
+                                  >
+                                    <path
+                                      fillRule="evenodd"
+                                      d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                      clipRule="evenodd"
+                                    />
+                                  </svg>
+                                </a>
+                              </button>
+                            </td>
+                          )}
                         </tr>
                       );
                     })

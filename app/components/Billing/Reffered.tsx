@@ -106,7 +106,7 @@ function Reffered({
                 aria-labelledby="listbox-label"
               />
               {filteredData.length > 0 && (
-                <ul className="divide-y divide-gray-200 absolute bg-slate-50 z-0 px-4 py-4 w-52 overflow-y-scroll  h-40">
+                <ul className="divide-y divide-gray-200 absolute bg-slate-50 z-0 px-4 py-4 w-52 overflow-y-scroll  h-40 ">
                   {filteredData.map((context: any, idx: any) => {
                     return (
                       <li
