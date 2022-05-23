@@ -7,6 +7,7 @@ import iam from "../../services/iam.service";
 import "react-datepicker/dist/react-datepicker.css";
 import BLOG from "../../services/blob.service";
 import { optionHandler, dateHandlerfunction } from "./ReUsableFunctions";
+import { orderByOrderId } from "../../pages/billing";
 
 interface Props {
   disablePost?: boolean;
@@ -16,6 +17,7 @@ const BillingDetails = ({
   setRateCardId,
   disablePost,
   ApiData,
+  getStatus,
   setGetStatus,
   cancelReason,
   setPaymentMode,
@@ -35,6 +37,7 @@ const BillingDetails = ({
   isCorporateNames,
   setTableItemData,
   visitId,
+  orderId,
   tableItemData,
   orderDate,
   setOrderDate,
@@ -143,6 +146,8 @@ const BillingDetails = ({
     setFlag(isChecked);
   };
 
+  console.log(ApiData, visitId, "api data status");
+
   return (
     <div>
       <div className="flex">
@@ -156,6 +161,9 @@ const BillingDetails = ({
           <div className="flex  justify-around">
             <div className=" inline-block">
               <div className="sm:grid sm:grid-cols-1 px-14  sm:items-start  sm:pt-4">
+                <p className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2">
+                  Current Bill Status: <b>{getStatus}</b>
+                </p>
                 <p className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2">
                   Bill No: <b>{ApiData?.orderId}(Bill Now)</b>
                 </p>
@@ -173,7 +181,7 @@ const BillingDetails = ({
                       setStatus(e.target.value);
                       setGetStatus(e.target.value);
                     }}
-                    disabled={disablePost}
+                    disabled={disablePost || visitId}
                     id="billStatus"
                     name="billStatus"
                     autoComplete="billStatus"
@@ -182,12 +190,13 @@ const BillingDetails = ({
                     className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   >
                     <option hidden>
-                      {ApiData?.status ? ApiData?.status : "open"}
+                      {ApiData?.status ? "Select One" : "open"}
                     </option>
-                    <option>open</option>
                     <option>closed</option>
-                    {/* <option>finalized</option> */}
                     <option>cancelled</option>
+                    {/* <option>open</option> */}
+
+                    {/* <option>finalized</option> */}
                   </select>
                 </div>
               </div>
@@ -433,43 +442,43 @@ const BillingDetails = ({
             ""
           )}
         </div>
-
-        <div className="grid grid-cols-2 shadow-md p-5">
-          <div className="flex mt-5 ml-4">
-            <div>
-              <label
-                htmlFor="ServiceType"
-                className="block text-sm font-medium text-gray-700 mt-2  align-baseline"
-              >
-                {" "}
-                Item Rate Card <span className="text-red-500">*</span> :
-              </label>
+        {orderId ? null : (
+          <div className="grid grid-cols-2 shadow-md p-5">
+            <div className="flex mt-5 ml-4">
+              <div>
+                <label
+                  htmlFor="ServiceType"
+                  className="block text-sm font-medium text-gray-700 mt-2  align-baseline"
+                >
+                  {" "}
+                  Item Rate Card <span className="text-red-500">*</span> :
+                </label>
+              </div>
+              <div>
+                <select
+                  id="serviceType"
+                  className=" block w-100 pl-3 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                  onChange={(e: any) => rateCardHandler(e)}
+                >
+                  <option value="" hidden>
+                    {tableItemData[0]?.rateCard?.rateCardName
+                      ? tableItemData[0]?.rateCard?.rateCardName
+                      : "Select One"}
+                  </option>
+                  {rateCard
+                    ? rateCard.map((context: any, idx: any) => {
+                        return (
+                          <option value={context?.rateCardId} key={idx}>
+                            {context?.rateCardName}
+                          </option>
+                        );
+                      })
+                    : ""}
+                </select>
+              </div>
             </div>
-            <div>
-              <select
-                id="serviceType"
-                className=" block w-100 pl-3 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                onChange={(e: any) => rateCardHandler(e)}
-              >
-                <option value="" hidden>
-                  {tableItemData[0]?.rateCard?.rateCardName
-                    ? tableItemData[0]?.rateCard?.rateCardName
-                    : "Select One"}
-                </option>
-                {rateCard
-                  ? rateCard.map((context: any, idx: any) => {
-                      return (
-                        <option value={context?.rateCardId} key={idx}>
-                          {context?.rateCardName}
-                        </option>
-                      );
-                    })
-                  : ""}
-              </select>
-            </div>
-          </div>
-          <div className="flex mt-5">
-            {/* <div>
+            <div className="flex mt-5">
+              {/* <div>
               <label
                 htmlFor="ServiceType"
                 className="block text-sm font-medium text-gray-700 mt-2  align-baseline"
@@ -498,8 +507,9 @@ const BillingDetails = ({
                   : ""}
               </select>
             </div> */}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
