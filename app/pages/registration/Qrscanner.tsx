@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { NextPage } from "next";
 import useQrCode from "react-qrcode-hook";
 const Qrscanner: NextPage = () => {

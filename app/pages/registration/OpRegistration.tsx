@@ -110,7 +110,7 @@ export default function OpRegistration({ color }: any) {
     setSrc(result.data.data.blobUrl);
     setPicture(false);
   };
-  //**** calculating DOB Based on Age***//
+  //****calculating DOB Based on Age***//
   const CalculateDOB = async (patientage: any, agetype: any) => {
     let diffdays = "" as any;
     let newdob = "" as any;
@@ -132,7 +132,7 @@ export default function OpRegistration({ color }: any) {
     SetDob(finaldob);
   };
 
-  //**** calculating DOB By using Age****//
+  //**** End calculating DOB By using Age****//
 
   //****calculating  Age Based on selected Date****//
   const calculateAge = async (dob: any) => {
@@ -142,6 +142,7 @@ export default function OpRegistration({ color }: any) {
     const newStartDate = new Date(dob);
     const newEndDate = new Date(today);
     let result = moment(newEndDate).diff(newStartDate, "days");
+
     //===days calculation==//
     if (result < 30) {
       SetAge(Math.floor(result));
@@ -156,6 +157,7 @@ export default function OpRegistration({ color }: any) {
       SetMonths("Years");
     }
   };
+  console.log("mnths:" + Months);
   //****Cancel Button Function****//
   const cancelClick = async () => {
     router.push("/");
@@ -294,52 +296,53 @@ export default function OpRegistration({ color }: any) {
 
     //********** Calling Patient Registration API *******//
     //alert("object" + JSON.stringify(object));
+    //console.log("obj:" + JSON.stringify(object));
     const res = await iamService.addUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
     let appUserId = res.data.user.appUserId;
     //  console.log("appUserId : "+appUserId);
     //******** now performing the collection of OP Registration Fee *****//
-    let billingObject = {
-      itemList: [
-        {
-          itemId: "69911134-68a8-42ef-9d63-6d4ea1afd7c8",
-          serviceType: {
-            serviceTypeId: "b05b8d86-c7a8-4db0-abfc-d46bb8ce27F3",
-            serviceTypeName: "Others",
-          },
-          itemDetails: {
-            itemDetailsId: "83dc406e-fe05-44a5-bbef-6e8af1fa7c99",
-            itemDetailsName: "Registration",
-            itemDetailsSpecification: "Registration",
-          },
-          location: {
-            locationId: "93dc406e-fe05-44a5-bbef-6e8af1fa7c57",
-            locationName: "KpHb Colony",
-          },
-          price: 100,
-          quantity: 1,
-          isPaymentRequired: "true",
-          isRemoved: "false",
-          others: "",
-        },
-      ],
-      orderTotalPrice: "100",
-      orderDate: orderdate,
-      discountAmount: "0",
-      couponDetails: "0",
-      patientDetails: [
-        {
-          patientName: PTitle + "." + FName + " " + MName + " " + LName,
-          mobileNo: Mnumber,
-          emailId: Emailid,
-          address: Address + ", " + Area + ", " + Country,
-        },
-      ],
-      status: "Open",
-    };
+    // let billingObject = {
+    //   itemList: [
+    //     {
+    //       itemId: "69911134-68a8-42ef-9d63-6d4ea1afd7c8",
+    //       serviceType: {
+    //         serviceTypeId: "b05b8d86-c7a8-4db0-abfc-d46bb8ce27F3",
+    //         serviceTypeName: "Others",
+    //       },
+    //       itemDetails: {
+    //         itemDetailsId: "83dc406e-fe05-44a5-bbef-6e8af1fa7c99",
+    //         itemDetailsName: "Registration",
+    //         itemDetailsSpecification: "Registration",
+    //       },
+    //       location: {
+    //         locationId: "93dc406e-fe05-44a5-bbef-6e8af1fa7c57",
+    //         locationName: "KpHb Colony",
+    //       },
+    //       price: 100,
+    //       quantity: 1,
+    //       isPaymentRequired: "true",
+    //       isRemoved: "false",
+    //       others: "",
+    //     },
+    //   ],
+    //   orderTotalPrice: "100",
+    //   orderDate: orderdate,
+    //   discountAmount: "0",
+    //   couponDetails: "0",
+    //   patientDetails: [
+    //     {
+    //       patientName: PTitle + "." + FName + " " + MName + " " + LName,
+    //       mobileNo: Mnumber,
+    //       emailId: Emailid,
+    //       address: Address + ", " + Area + ", " + Country,
+    //     },
+    //   ],
+    //   status: "Open",
+    // };
 
     //******** calling registration fee collection API *******//
-    const billingres = await OPOrdersInfo.OPRegistrationFee(billingObject);
+    //const billingres = await OPOrdersInfo.OPRegistrationFee(billingObject);
     //alert("/registration/PatientNewvisit?appuserid=" + appUserId);
     router.push("/registration/PatientNewvisit?appuserid=" + appUserId);
   };
@@ -406,7 +409,7 @@ export default function OpRegistration({ color }: any) {
                           )}
                         </select>
 
-                        <div className="invalid-feedback text-red-500">
+                        <div className="invalid-feedback text-red-500 text-sm">
                           {errors.title?.message}
                         </div>
                       </div>
@@ -432,7 +435,7 @@ export default function OpRegistration({ color }: any) {
                             errors.firstname ? "is-invalid" : ""
                           }`}
                         />
-                        <div className="invalid-feedback text-red-500">
+                        <div className="invalid-feedback text-red-500 text-sm">
                           {errors.firstname?.message}
                         </div>
                       </div>
@@ -475,7 +478,7 @@ export default function OpRegistration({ color }: any) {
                             errors.lname ? "is-invalid" : ""
                           }`}
                         />
-                        <div className="invalid-feedback text-red-500">
+                        <div className="invalid-feedback text-red-500 text-sm">
                           {errors.lname?.message}
                         </div>
                       </div>
@@ -492,21 +495,13 @@ export default function OpRegistration({ color }: any) {
                           type="date"
                           id="dob"
                           autoComplete="Dob"
-                          {...register("dob", {
-                            required: "Select Date Of Birth",
-                          })}
                           onKeyPress={(e) => {
                             e.key === "Enter" && e.preventDefault();
                           }}
                           defaultValue={Dob}
                           onChange={(e) => calculateAge(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                            errors.dob ? "is-invalid" : ""
-                          }`}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         />
-                        <div className="invalid-feedback text-red-500">
-                          {errors.dob?.message}
-                        </div>
                       </div>
                       <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                         <label
@@ -537,7 +532,7 @@ export default function OpRegistration({ color }: any) {
                               id="months"
                               name="months"
                               autoComplete="months"
-                              defaultValue={Months}
+                              value={Months}
                               //onChange={(e) => SetMonths(e.target.value)}
                               onChange={(e) =>
                                 CalculateDOB({ Age }, e.target.value)
@@ -576,7 +571,7 @@ export default function OpRegistration({ color }: any) {
                             )
                           )}
                         </select>
-                        <div className="invalid-feedback text-red-500">
+                        <div className="invalid-feedback text-red-500 text-sm">
                           {errors.gender?.message}
                         </div>
                       </div>
@@ -608,7 +603,7 @@ export default function OpRegistration({ color }: any) {
                           }`}
                           defaultValue={router.query.mobileno}
                         />
-                        <div className="invalid-feedback text-red-500">
+                        <div className="invalid-feedback text-red-500 text-sm">
                           {errors.mobilenumber?.message}
                         </div>
                       </div>
@@ -742,7 +737,7 @@ export default function OpRegistration({ color }: any) {
                             errors.location ? "is-invalid" : ""
                           }`}
                         ></textarea>
-                        <div className="invalid-feedback text-red-500">
+                        <div className="invalid-feedback text-red-500 text-sm">
                           {errors.location?.message}
                         </div>
                       </div>
@@ -895,7 +890,8 @@ export default function OpRegistration({ color }: any) {
                             }}
                             onChange={(e) => SetCity(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                         disabled />
+                            disabled
+                          />
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -913,7 +909,8 @@ export default function OpRegistration({ color }: any) {
                             }}
                             onChange={(e) => SetState(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                         disabled />
+                            disabled
+                          />
                         </div>
                         <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                           <label
@@ -932,7 +929,8 @@ export default function OpRegistration({ color }: any) {
                             }}
                             onChange={(e) => SetCountry(e.target.value)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                         disabled />
+                            disabled
+                          />
                         </div>
                       </div>
                     }
@@ -1086,6 +1084,7 @@ export default function OpRegistration({ color }: any) {
                           id="emailaddress"
                           autoComplete="email-address"
                           {...register("emailaddress", {
+                            required: "Enter Email Id",
                             pattern: {
                               value: /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$/,
                               message: "Enter  Valid Email",
@@ -1099,7 +1098,7 @@ export default function OpRegistration({ color }: any) {
                             errors.emailaddress ? "is-invalid" : ""
                           }`}
                         />
-                        <div className="invalid-feedback text-red-500">
+                        <div className="invalid-feedback text-red-500 text-sm">
                           {errors.emailaddress?.message}
                         </div>
                       </div>

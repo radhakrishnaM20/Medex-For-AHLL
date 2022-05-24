@@ -1,18 +1,33 @@
 import React from "react";
-import axios from "axios";
 import Link from "next/link";
-// import { env } from "process";
 import Router from "next/router";
 import { useEffect, useState } from "react";
 import Pagination from "./Pagination";
-import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
+import { getServiceStatus, paginateIndex } from "./ReUsableFunctions";
+import { useRouter } from "next/router";
+
 function OpenBill() {
+  const router = useRouter();
+  let billStatus: any;
+  if (router?.route == "/billing/cancelledBill") {
+    billStatus = "cancelled";
+  } else if (router?.route == "/billing/openBill") {
+    billStatus = "open";
+  } else if (router?.route == "/billing/closeBill") {
+    billStatus = "closed";
+  } else if (router?.route == "/billing/finalisedBill") {
+    billStatus = "finalized";
+  }
+
+  console.log(billStatus, "billStatus");
+  // console.log(router?.route, "router in open bill");
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState(10);
   const [gettingData, setGettingData] = useState<any>([]);
   const [facilityID, setFacilityID] = useState("");
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -22,16 +37,13 @@ function OpenBill() {
     try {
       setLoading(true);
 
-      const GettingAxios = await AHLLBilling.getOrderByStatus(
-        "open",
+      //================= Created ServiceByStatus Re usable Component named as ServiceByStatus  start ==============//
+      const orderStatus = await getServiceStatus(
+        billStatus,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
-      ).then((response) => {
-        const responseData = JSON.parse(JSON.stringify(response.data));
-        // console.log(responseData, "Response Data in OpenBill");
-        // console.log(responseData.ahllOrder, "Ahllorder data in OpenBill");
-        // const ahllOrdersData = responseData.data.ahllOrder;
-        setGettingData(responseData.ahllPaymentsV2);
-      });
+      );
+      setGettingData(orderStatus?.ahllOrder);
+      //================= Created ServiceByStatus Re usable Component named as ServiceByStatus  Ends ==============//
 
       setLoading(false);
     } catch (error: any) {
@@ -60,13 +72,24 @@ function OpenBill() {
     let dateg = year + "-" + month + "-" + date;
     return dateg;
   };
+
   useEffect(() => {
     getData();
-  }, [setGettingData]);
-  let indexOfLastPost = currentPage * postPerPage;
-  let indexOfFirstPost = indexOfLastPost - postPerPage;
-  let currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+
+  /*====================== Pagination Number Logic method Starts   ====================== */
+  // Re usable Pagination code in ServiceByStatus Component this paginateIndex Function coming from ServieByStatus Component
+
+  const currentPost = paginateIndex(currentPage, postPerPage, gettingData);
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
+
+  //The Orginal Code ==>
+
+  // let indexOfLastPost = currentPage * postPerPage;
+  // let indexOfFirstPost = indexOfLastPost - postPerPage;
+  // let currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
+
+  /*====================== Pagination Number Logic method Ends   ====================== */
 
   return (
     <>
@@ -76,7 +99,10 @@ function OpenBill() {
         <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <h3 className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              <b>Open Bill List</b>
+              {billStatus == "open" ? <b>OPEN BILL LIST</b> : null}
+              {billStatus == "cancelled" ? <b>Cancelled BILL LIST</b> : null}
+              {billStatus == "closed" ? <b>Closed BILL LIST</b> : null}
+              {billStatus == "finalized" ? <b>Finalized BILL LIST</b> : null}
             </h3>
 
             <div className="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
@@ -129,14 +155,10 @@ function OpenBill() {
                     </th>
 
                     <th
-                      colSpan={2}
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      colSpan={3}
+                      className="px-6 py-3 text-center text-xs font-large text-gray-500 uppercase tracking-wider"
                     >
-                      <Link href="../billing/AllComponentViewPage">
-                        <a className="inline-flex justify-center py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                          Create Order
-                        </a>
-                      </Link>
+                      Actions
                     </th>
                   </tr>
                 </thead>
@@ -149,10 +171,10 @@ function OpenBill() {
                             {(currentPage - 1) * postPerPage + (idx + 1)}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.paymentsv2Id}
+                            {contest?.orderId}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {mapOrderDate(contest?.paymentsv2Date)}
+                            {mapOrderDate(contest?.orderDate)}
                           </td>
 
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
@@ -162,34 +184,54 @@ function OpenBill() {
                             {contest?.patientDetails[0]?.mobileNo}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
-                            {contest?.paymentsv2TotalPrice}
+                            {contest?.TotalPrice}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-medium text-gray-900">
                             {contest?.discountAmount}
                           </td>
 
-                          <td
-                            className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
-                            onClick={() => {
-                              Router.push({
-                                pathname: "/billing/AllComponentViewPage",
-                                query: { orderId: contest?.paymentsv2Id },
-                              });
-                            }}
-                          >
-                            <a
-                              href="#"
-                              className="text-indigo-600 hover:text-indigo-900"
+                          {billStatus == "closed" ? (
+                            <td
+                              onClick={() => {
+                                Router.push({
+                                  pathname: "/billing/reOpen",
+                                  query: { orderId: contest?.orderId },
+                                });
+                              }}
+                              className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
                             >
-                              Edit
-                            </a>
-                          </td>
+                              <a
+                                href="#"
+                                className="text-indigo-600 hover:text-indigo-900"
+                              >
+                                ReOpen
+                              </a>
+                            </td>
+                          ) : (
+                            <td
+                              className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                              onClick={() => {
+                                Router.push({
+                                  pathname: "/billing/AllComponentViewPage",
+                                  query: { orderId: contest?.orderId },
+                                });
+                              }}
+                            >
+                              <a
+                                href="#"
+                                className="text-indigo-600 hover:text-indigo-900"
+                              >
+                                Edit
+                              </a>
+                            </td>
+                          )}
+
                           <td
                             className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
                             onClick={() => {
                               Router.push({
                                 pathname: "/billing/viewBills",
-                                query: { orderId: contest?.paymentsv2Id },
+                                query: { orderId: contest?.orderId },
                               });
                             }}
                           >
@@ -200,6 +242,38 @@ function OpenBill() {
                               View
                             </a>
                           </td>
+                          {billStatus == "closed" ? (
+                            <td
+                              className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                              onClick={() => {
+                                Router.push({
+                                  pathname: "/billing/billReciept",
+                                  query: { orderId: contest?.orderId },
+                                });
+                              }}
+                            >
+                              <a
+                                href="#"
+                                className="text-indigo-600 hover:text-indigo-900"
+                              >
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  className="h-6 w-6"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                                  />
+                                </svg>
+                              </a>
+                            </td>
+                          ) : null}
+                          <td></td>
                         </tr>
                       ))
                     : null}
@@ -210,22 +284,26 @@ function OpenBill() {
         </div>
       </div>
       <div className="flex justify-center ">
-        <Pagination
-          postPerPage={postPerPage}
-          totalPosts={gettingData.length}
-          paginate={paginate}
-        />
-        {gettingData.length >= 15 ? (
-          <select
-            onChange={(e) => {
-              paginationOrder(e);
-            }}
-            className="mt-2 block z-10 dropdown-toggle cursor-pointer bg-indigo-50 ml-8 justify-end  m-2  relative  items-center px-4  border text-sm font-medium pl-3 pr-10 py-2  bor  der-gray-300 focus:outline-none  sm:text-sm rounded-md"
-          >
-            <option value="10">10</option>
-            <option value="15">15</option>
-            <option value="20">20</option>
-          </select>
+        {gettingData.length >= 10 ? (
+          <div className="flex">
+            <Pagination
+              postPerPage={postPerPage}
+              totalPosts={gettingData.length}
+              paginate={paginate}
+            />
+            {gettingData.length >= 15 ? (
+              <select
+                onChange={(e) => {
+                  paginationOrder(e);
+                }}
+                className="mt-2 block z-10 dropdown-toggle  cursor-pointer bg-indigo-50 ml-8 justify-end  m-2  relative  items-center px-4  border text-sm font-medium pl-3 pr-10 py-2  bor  der-gray-300 focus:outline-none  sm:text-sm rounded-md"
+              >
+                <option value="10">10</option>
+                <option value="15">15</option>
+                <option value="20">20</option>
+              </select>
+            ) : null}
+          </div>
         ) : (
           ""
         )}

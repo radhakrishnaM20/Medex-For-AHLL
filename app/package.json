@@ -1,7 +1,7 @@
 {
   "name": "app",
   "private": true,
-  "version": "0.0.6",
+  "version": "0.0.7",
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",
@@ -19,9 +19,9 @@
     "@heroicons/react": "^1.0.6",
     "@hookform/resolvers": "^2.8.8",
     "@reduxjs/toolkit": "^1.7.2",
-    "@syncfusion/ej2-react-calendars": "^19.4.55",
     "@tailwindcss/forms": "^0.4.0",
     "@types/moment-precise-range-plugin": "^0.2.0",
+    "@types/react": "^16.14.3",
     "antd": "^4.19.1",
     "axios": "^0.25.0",
     "chart.js": "^3.7.1",
@@ -63,6 +63,7 @@
     "@types/nprogress": "^0.2.0",
     "@types/react": "17.0.38",
     "@types/react-datepicker": "^4.3.4",
+    "@types/react-dom": "^18.0.3",
     "@types/react-tabs": "^2.3.4",
     "@types/styled-components": "^5.1.23",
     "@types/uuid": "^8.3.4",

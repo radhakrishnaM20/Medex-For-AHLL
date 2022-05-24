@@ -1,29 +1,22 @@
-import { useEffect } from "react";
+//@ts-nocheck
+import { useEffect, useState } from "react";
 import style from "./Billing.module.css";
-interface Props {
-  ApiData?: Array<string>;
-}
-const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
-  // const [apiPatientDetails, setApiPatientDetials] = useState(patientDetails);
+import AppUserId from "../../services/getAppUserId.service";
 
-  // console.log(visitId, "VisitID in Billi Info");
-  // console.log(patientDetails, "patientDetails in Billi Info");
-  // console.log(ApiData, "ApiData in Billi Info");
+const Billinfo = ({ patientId }: any) => {
+  const [userInfo, setUserInfo] = useState();
 
-  // const mappingVisitId=()=>{
-  //   visitId.map((res:any)=>{
-  //     return
-  //     console.log(res?.patientDetails,"in function")
-  //   })
-  // }
-  // visitId?.[0].map((res:any)=>{
-
-  //       console.log(res,"in function")
-  //     })
+  const getAppUserId = async (patientId: any) => {
+    const getUserData = await AppUserId.getAppUserInfo(patientId);
+    console.log(
+      getUserData?.data?.user?.appUserInfo,
+      "getting data from user inf0"
+    );
+    setUserInfo(getUserData?.data?.user);
+  };
   useEffect(() => {
-    // mappingVisitId();
-  }, []);
-
+    getAppUserId(patientId);
+  }, [patientId]);
   return (
     <>
       <fieldset className="p-3  border text-sm">
@@ -49,38 +42,29 @@ const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
                 <ul className={style.container_ul}>
                   <li className={style.container_li}>
                     <p className={style.container_b}>Name </p>:
-                    <b>
-                      {" "}
-                      {patientDetails
-                        ? patientDetails?.patientName
-                        : visitId?.[0].patientDetails?.[0].patientName}
-                    </b>
+                    <b> {userInfo?.appUserInfo?.name}</b>
                   </li>
                   <li className={style.container_li}>
                     <p className={style.container_b}> Mobile No. </p>:
-                    <b>
-                      {" "}
-                      {patientDetails
-                        ? patientDetails?.mobileNo
-                        : visitId?.[0].patientDetails?.[0].mobileNo}
-                    </b>
+                    <b> {userInfo?.appUserInfo?.mobileNumber}</b>
                   </li>
                   <li className={style.container_li}>
                     <p className={style.container_b}>Email Id</p>:
-                    <b>
-                      {" "}
-                      {patientDetails
-                        ? patientDetails?.emailId
-                        : visitId?.[0].patientDetails?.[0].emailId}
-                    </b>
+                    <b> {userInfo?.appUserInfo?.email}</b>
                   </li>
                   <li className={style.container_li}>
                     <p className={style.container_b}>Address</p>:
                     <b>
                       {" "}
-                      {patientDetails
-                        ? patientDetails?.address
-                        : visitId?.[0].patientDetails?.[0].address}{" "}
+                      {userInfo?.appUserInfo?.permanentAddress?.address +
+                        "," +
+                        userInfo?.appUserInfo?.permanentAddress?.address1 +
+                        "," +
+                        userInfo?.appUserInfo?.permanentAddress?.pincode +
+                        "," +
+                        userInfo?.appUserInfo?.permanentAddress?.state +
+                        "," +
+                        userInfo?.appUserInfo?.permanentAddress?.country}
                     </b>
                   </li>
                   <br />
@@ -91,18 +75,19 @@ const Billinfo = ({ ApiData, patientDetails, visitId }: any) => {
               <div className="flex items-center">
                 <ul className={style.container_ul}>
                   <li className={style.container_li}>
-                    <p className={style.container_b}>Doctor </p>:
-                    <b> DR. DEVI PRASAD</b>
+                    <p className={style.container_b}>Age </p>:
+                    <b> {userInfo?.appUserInfo?.age}</b>
                   </li>
-                  <br />
+
                   <li className={style.container_li}>
-                    <p className={style.container_b}> Insuarance Co </p>:
-                    <b> CORPORATE COMPANY </b>
+                    <p className={style.container_b}> Gender </p>:
+                    <b> {userInfo?.appUserInfo?.gender} </b>
                   </li>
                   <li className={style.container_li}>
-                    <p className={style.container_b}>Plan Name</p>:
-                    <b>GRANULES INDIA BONTHOPALLY UNIT </b>
+                    <p className={style.container_b}> UHID </p>:
+                    <b> {userInfo?.prismUHID} </b>
                   </li>
+
                   <br />
                 </ul>
               </div>

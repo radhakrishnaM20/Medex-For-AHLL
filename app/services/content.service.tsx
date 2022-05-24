@@ -121,6 +121,20 @@ class Conetnt {
       data,
     });
   }
+  getAhllRateCardServiceGroupFilter(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.getAhllRateCardServiceGroupFilter}`,
+      data,
+    });
+  }
+  getAhllServiceSubGroupByFilter(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.getAhllServiceSubGroupByFilter}`,
+      data,
+    });
+  }
 
   ///===============Item Service and Rate Card Service Calls END ==============///
 }
