@@ -5,7 +5,7 @@ import { toast } from 'react-toastify';
 import { useAppSelector } from "../../redux/hooks";
 
 const ContactInfo = () => {
-    const loggedInUser: any = useAppSelector(state => state.loggedInUserInfo)
+    const loggedInUser: any = useAppSelector(state => state?.loggedInUserInfo)
 
     const [open, setOpen] = useState(false);
     const [facilityDetails, setFacilityDetails] = useState<any>()
@@ -21,16 +21,19 @@ const ContactInfo = () => {
         spocEmail: "",
         spocPhone: ""
     })
-    
+    const [isLoading, setIsLoading] = useState<any>(false)
+
 
     useEffect(() => {
         (async () => {
             try {
-                if (!loggedInUser?.decodedTokenInfo?.facility.facilityId)
+                setIsLoading(true);
+                if (!loggedInUser?.decodedTokenInfo?.facility?.facilityId)
                     return
                 const res = await iamService.getFacilityDetails(loggedInUser?.decodedTokenInfo?.facility?.facilityId)
-                setFacilityDetails(res.data.facility ?? {})
+                setFacilityDetails(res?.data?.facility ?? {})
                 console.log("Facility Details:", res?.data)
+                setIsLoading(false)
             } catch (e) {
                 const message = `Error Fetching details`;
                 console.error(e);
@@ -85,8 +88,8 @@ const ContactInfo = () => {
     }
 
     function isValidDetails(): boolean {
-        return updatedFacilityDetails?.facilityName.length > 0 &&
-            updatedFacilityDetails?.phone?.toString().length == 10 &&
+        return updatedFacilityDetails?.facilityName?.length > 0 &&
+            updatedFacilityDetails?.phone?.toString()?.length == 10 &&
             updatedFacilityDetails?.state?.length > 0 &&
             updatedFacilityDetails?.address?.length > 0 &&
             updatedFacilityDetails?.district?.length > 0 &&
@@ -128,6 +131,9 @@ const ContactInfo = () => {
 
     return (
         <div className="bg-white shadow sm:rounded-lg">
+            {
+                isLoading ? <div className="w-full progress-line"></div> : null
+            }
             <div className="bg-white shadow overflow-hidden sm:rounded-lg sticky top-24">
                 <div className="px-4 py-5 sm:px-6 grid grid-cols-2">
                     <h3 className="text-lg leading-6 font-medium text-gray-900 flex items-center justify-start">Facility Details</h3>
@@ -145,32 +151,32 @@ const ContactInfo = () => {
                         <div className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
                             <div className="bg-gray-100 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">Facility Name</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{facilityDetails?.facilityName || "NA"}</dd>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{facilityDetails?.facilityName || ""}</dd>
                             </div>
 
                             <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">Phone Number</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{facilityDetails?.contactInfo?.phone || "NA"}</dd>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{facilityDetails?.contactInfo?.phone || ""}</dd>
                             </div>
                             <div className="bg-gray-100 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">Address</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{facilityDetails?.contactInfo?.address || "NA"}</dd>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{facilityDetails?.contactInfo?.address || ""}</dd>
                             </div>
                             <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">District</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{facilityDetails?.contactInfo?.district || "NA"}</dd>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{facilityDetails?.contactInfo?.district || ""}</dd>
                             </div>
                             <div className="bg-gray-100 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">State</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{facilityDetails?.contactInfo?.state || "NA"}</dd>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{facilityDetails?.contactInfo?.state || ""}</dd>
                             </div>
                             <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">Country</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{facilityDetails?.contactInfo?.country || "NA"}</dd>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{facilityDetails?.contactInfo?.country || ""}</dd>
                             </div>
                             <div className="bg-gray-100 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">Zipcode</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{facilityDetails?.contactInfo?.zipcode || "NA"}</dd>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{facilityDetails?.contactInfo?.zipcode || ""}</dd>
                             </div>
                         </div>
                     </dl>
@@ -242,6 +248,7 @@ const ContactInfo = () => {
                                                                     setOpen(false);
                                                                 }}
                                                                 className="bg-white mr-1 py-2 px-4 rounded-full hover:bg-gray-200 focus:outline-none "
+                                                                title="Cancel"
                                                             >
                                                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                                                                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -252,6 +259,7 @@ const ContactInfo = () => {
                                                                 type="button"
                                                                 onClick={updateFacility}
                                                                 className="bg-white mr-2 py-2 px-4 rounded-full hover:bg-gray-200 focus:outline-none disabled:opacity-20"
+                                                                title="Update"
                                                             >
                                                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                                                                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
@@ -295,7 +303,7 @@ const ContactInfo = () => {
                                                             className="shadow-sm mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                                                         />
                                                         {
-                                                            updatedFacilityDetails?.phone.toString().length < 10 && updatedFacilityDetails?.phone.toString().length > 0 ? <div className="text-xs text-red-700">Enter a valid Phone Number</div> : null
+                                                            updatedFacilityDetails?.phone?.toString()?.length < 10 && updatedFacilityDetails?.phone?.toString()?.length > 0 ? <div className="text-xs text-red-700">Enter a valid Phone Number</div> : null
                                                         }
                                                     </div>
                                                     <div className="sm:col-span-4">
@@ -378,7 +386,7 @@ const ContactInfo = () => {
                                                             className="shadow-sm mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full  sm:text-sm border-gray-300 rounded-md"
                                                         />
                                                         {
-                                                            updatedFacilityDetails?.contactInfo?.zipcode.toString().length < 6 && updatedFacilityDetails?.contactInfo?.zipcode.toString().length > 0 ? <div className="text-xs text-red-700">Enter a valid ZIPCODE</div> : null
+                                                            updatedFacilityDetails?.contactInfo?.zipcode?.toString()?.length < 6 && updatedFacilityDetails?.contactInfo?.zipcode?.toString()?.length > 0 ? <div className="text-xs text-red-700">Enter a valid ZIPCODE</div> : null
                                                         }
                                                     </div>
 
@@ -437,7 +445,7 @@ const ContactInfo = () => {
                                                             className="shadow-sm mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                                                         />
                                                         {
-                                                            updatedFacilityDetails?.spocPhone?.toString().length < 10 && updatedFacilityDetails?.spocPhone?.toString().length > 0 ? <div className="text-xs text-red-700">Enter a valid Phone Number</div> : null
+                                                            updatedFacilityDetails?.spocPhone?.toString()?.length < 10 && updatedFacilityDetails?.spocPhone?.toString()?.length > 0 ? <div className="text-xs text-red-700">Enter a valid Phone Number</div> : null
                                                         }
                                                     </div>
                                                 </div>

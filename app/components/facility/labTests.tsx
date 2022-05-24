@@ -48,7 +48,7 @@ const LabTests: NextPage = () => {
 
     useEffect(() => {
         (async () => {
-            if (!loggedInUser?.decodedTokenInfo?.facility.facilityId)
+            if (!loggedInUser?.decodedTokenInfo?.facility?.facilityId)
                 return
 
             if (!editOrAddTestDialog && !deleteOrActivateDialog) {
@@ -106,8 +106,8 @@ const LabTests: NextPage = () => {
 
     function changeActiveStatus(itemId: string) {
         itemsMasters?.ahllItems.map((item: any) => {
-            if (item.itemId === itemId) {
-                item.active = !item.active;
+            if (item?.itemId === itemId) {
+                item.active = !item?.active;
             }
         })
     }
@@ -154,7 +154,7 @@ const LabTests: NextPage = () => {
                         itemsMasters?.ahllItems?.filter((test: any) => {
                             if (searchTerm == "" && test?.serviceType?.serviceTypeName === "diagnostics") {
                                 return test
-                            } else if (test?.itemDetails?.itemDetailsName?.toLowerCase().includes(searchTerm.toLowerCase()) && test?.serviceType?.serviceTypeName === "diagnostics") {
+                            } else if (test?.itemDetails?.itemDetailsName?.toLowerCase()?.includes(searchTerm?.toLowerCase()) && test?.serviceType?.serviceTypeName === "diagnostics") {
                                 return test
                             }
                         }).map((test: any, index: any) => (
@@ -167,7 +167,7 @@ const LabTests: NextPage = () => {
                                         <div className='p-1 -mr-2 -mt-1 z-0'>
                                             <ToggleSwitch
                                                 id={test?.itemId}
-                                                checked={test.active}
+                                                checked={test?.active}
                                                 onChange={async () => {
                                                     setSelectedTestValues({ ...test, isTestDeleting: false });
                                                     changeActiveStatus(test?.itemId);
