@@ -124,7 +124,7 @@ const ItemsList = ({
                     >
                       PRICE
                     </th>
-                    {apiData ? null : (
+                    {orderId ? null : (
                       <th
                         colSpan={2}
                         scope="col"
