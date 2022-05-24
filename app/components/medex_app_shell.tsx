@@ -31,7 +31,7 @@ const navigation = [
       { name: "Pre Registration", href: "/registration/Preregistration"},
       { name: "Quick Registration", href: "/registration/Quickregistration"},  
       { name: "Qr Code Registration", href: "/registration/Qrscanner"},  
-      { name: "Referal Management", href: "/registration/Referalmanagement"}, 
+      { name: "Referral Management", href: "/registration/Referalmanagement"}, 
       { name: "SKU Management", href: "/registration/Skumanagement"},      
     ],
   },

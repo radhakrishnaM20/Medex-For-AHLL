@@ -334,7 +334,41 @@ class CONFIG {
     return configObj;
   }
 
+  
+  orders() {
 
+    const configObj = {
+      //url: "https://content.play.medeintegra.dev",
+      url: "http://localhost:3002",
+      path: {      
+       referrals: {
+          listReferrals: "referrals/list",
+          createReferral: "referrals/create",
+          updateReferral: "referrals//referrals/update",
+          viewReferral: "referrals/referral",
+          deleteReferral: "referrals/delete",
+        },
+
+      },
+    };
+
+    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+      case "play":
+        //configObj.url = "https://orders.play.medeintegra.dev";
+        configObj.url = "http://localhost:3002";
+        break;
+      case "test":
+        configObj.url = "https://orders.test.medeintegra.dev";
+        break;
+      case "demo":
+        configObj.url = "https://orders.demo.medeintegra.dev";
+        break;
+      case "prod":
+        configObj.url = "https://orders.medeintegra.dev";
+        break;
+    }
+    return configObj;
+  }
 
 }
 const configService = new CONFIG();
