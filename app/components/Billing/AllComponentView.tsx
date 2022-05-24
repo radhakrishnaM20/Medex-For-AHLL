@@ -45,7 +45,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [visitId, setVisitId] = useState();
   const [finalizedDate, setFinalizedDate] = useState("");
   // const [searchValue, setSearchValue] = useState();
-  const [rateCardId, setRateCardId] = useState();
+  const [rateCardId, setRateCardId] = useState(null);
   const [rateCardName, setRateCardName] = useState("");
   const [userInfo, setUserInfo] = useState();
   const [rateCard, setRateCard] = useState([]);
@@ -54,6 +54,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   // const [isCorporateName, setIsCorporateNames] = useState(isCorporateNames);
   const [stateForRateCard, setStateForRateCard] = useState(false);
   const [patientId, setPatientId] = useState();
+  const [itemsOfSelectedRateCard, setItemsOfSelectedRateCard] = useState("");
 
   const itemsDataList: any = [];
 
@@ -343,6 +344,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           cancelReason={setCancelReason}
           setPaymentMode={setPaymentMode}
           setPlanId={setPlanId}
+          itemsOfSelectedRateCard={itemsOfSelectedRateCard}
+          setItemsOfSelectedRateCard={setItemsOfSelectedRateCard}
           // userInfo={userInfo}
           getPlanType={getPlanType}
           setPlanType={setPlanType}
@@ -351,6 +354,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           setFinalizedDate={setFinalizedDate}
           finalizedDate={finalizedDate}
           rateCardName={rateCardName}
+          rateCardId={rateCardId}
           setRateCardId={setRateCardId}
           setTableItemData={setTableItemData}
           setRateCardName={setRateCardName}
@@ -383,6 +387,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           setItemList={setItemList}
           itemList={itemList}
           setItemPrice={setItemPrice}
+          itemsOfSelectedRateCard={itemsOfSelectedRateCard}
           orderId={orderId}
         />
       </div>

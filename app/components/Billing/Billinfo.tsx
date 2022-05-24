@@ -2,13 +2,36 @@
 import { useEffect, useState } from "react";
 import style from "./Billing.module.css";
 import AppUserId from "../../services/getAppUserId.service";
+import AHLLBilling from "../../services/ahllbilling.service";
+import { useRouter } from "next/router";
+import { useAppSelector } from "../../redux/hooks";
 
 const Billinfo = ({ patientId }: any) => {
   const [userInfo, setUserInfo] = useState();
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+  const router = useRouter();
+
+  let objOrderId = router.query.orderId;
+
+  console.log(
+    loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    objOrderId,
+    "logged in user id in billInfo"
+  );
 
   const getAppUserId = async (patientId: any) => {
+    const getPatientDetailsFromOrderId = await AHLLBilling.getOrdersByOrderId(
+      objOrderId,
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    );
+    console.log(
+      getPatientDetailsFromOrderId?.data?.ahllOrder,
+      "order id api in billinfo"
+    );
     const getUserData = await AppUserId.getAppUserInfo(patientId);
-  
+
     setUserInfo(getUserData?.data?.user);
   };
   useEffect(() => {

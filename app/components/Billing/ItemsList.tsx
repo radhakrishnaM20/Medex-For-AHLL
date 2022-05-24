@@ -9,6 +9,7 @@ const ItemsList = ({
   tableItemData,
   setTableItemData,
   setItemPrice,
+  itemsOfSelectedRateCard,
   apiData,
   orderId,
   setRateCardName,
@@ -60,6 +61,11 @@ const ItemsList = ({
     }
   };
 
+  const autoFillItems = () => {
+    console.log(itemsOfSelectedRateCard, "auto filling");
+    // setTableItemData(itemsOfSelectedRateCard?.item);
+  };
+
   const quantityDecrementhanler = async (idx: any) => {
     if (tableItemData[idx].quantity > 1) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity - 1;
@@ -74,7 +80,16 @@ const ItemsList = ({
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
-      <div className="flex flex-col mt-5">
+      <div className="flex flex-col mt-8 border ">
+        <div className="flex justify-between">
+          <p className="  mt-4 text-gray-600 font-bold">Items</p>
+          <button
+            onClick={autoFillItems}
+            className="  mx-4 mt-4   px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+          >
+            Auto Fill
+          </button>
+        </div>
         <div className="my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow overflow-hidden border-b border-gray-200 ">

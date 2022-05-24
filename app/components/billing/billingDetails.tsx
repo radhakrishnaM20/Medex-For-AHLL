@@ -8,12 +8,14 @@ import "react-datepicker/dist/react-datepicker.css";
 import BLOG from "../../services/blob.service";
 import { optionHandler, dateHandlerfunction } from "./ReUsableFunctions";
 import { orderByOrderId } from "../../pages/billing";
+import IsCorporate from "./isCorporate";
 
 interface Props {
   disablePost?: boolean;
 }
 
 const BillingDetails = ({
+  rateCardId,
   setRateCardId,
   disablePost,
   ApiData,
@@ -24,6 +26,8 @@ const BillingDetails = ({
   reOpenStatus,
   setPlanId,
   setPlanType,
+  itemsOfSelectedRateCard,
+  setItemsOfSelectedRateCard,
 
   refferdName,
   setPlanName,
@@ -42,6 +46,8 @@ const BillingDetails = ({
   orderDate,
   setOrderDate,
 }: any) => {
+  console.log(orderId, `orderId1`);
+
   const current = new Date();
   const BillStatus: any = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
@@ -148,7 +154,6 @@ const BillingDetails = ({
 
   console.log(ApiData, visitId, "api data status");
 
-  console.log(orderId, "order id in billingDetails");
   return (
     <div>
       <div className="flex">
@@ -163,7 +168,7 @@ const BillingDetails = ({
             <div className=" inline-block">
               <div className="sm:grid sm:grid-cols-1 px-14  sm:items-start  sm:pt-4">
                 <p className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2">
-                  Current Bill Status: <b>{ApiData?.status}</b>
+                  Current Bill Status: <b>{getStatus}</b>
                 </p>
                 <p className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2">
                   Bill No: <b>{ApiData?.orderId}(Bill Now)</b>
@@ -194,9 +199,7 @@ const BillingDetails = ({
                       {ApiData?.status ? "Select One" : "open"}
                     </option>
                     <option>closed</option>
-
                     <option>cancelled</option>
-                    <option>partial</option>
                     {/* <option>open</option> */}
 
                     {/* <option>finalized</option> */}
@@ -370,150 +373,20 @@ const BillingDetails = ({
         </div>
       </div>
 
-      <div className="corporate_div">
-        <div className="grid grid-cols-2 p-5 ">
-          <div className="flex mt-5 items-center">
-            <div>
-              <input
-                id="comments"
-                aria-describedby="comments-description"
-                name="comments"
-                type="checkbox"
-                // checked={userInfo}
-                onChange={(e) => checkedhandler(e)}
-                className="focus:ring-indigo-500 h-4 w-4 mr-1 s text-indigo-600 border-gray-300 rounded"
-              />{" "}
-              <label
-                htmlFor="comments"
-                className="font-medium text-gray-700 mt-3"
-              >
-                Is Corporate:
-              </label>
-            </div>
-            <div>
-              {flag ? (
-                <div className="corporate">
-                  <select
-                    id="serviceType"
-                    defaultChecked={true}
-                    // value={userInfo?.user?.appUserInfo?.employment == true ? "checked" : "unchecked"}
-                    onChange={(e) => isCorporateNamesHandler(e)}
-                    className=" m-2 block w-100 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                  >
-                    <option value="">Select one</option>
-                    {isCorporateNames
-                      ? isCorporateNames.map((corporateName: any, idx: any) => {
-                          return (
-                            <option value={idx} key={idx}>
-                              {corporateName}
-                            </option>
-                          );
-                        })
-                      : ""}
-                  </select>
-                </div>
-              ) : (
-                ""
-              )}
-            </div>
-          </div>
-          {flag ? (
-            <div className="flex mt-3 items-center">
-              <div className="file_select">
-                <div className="flex w-100  items-center justify-center bg-grey-lighter">
-                  <label className="w-60 flex flex-col items-center px-3 py-4 bg-white text-blue rounded-lg shadow-lg tracking-wide uppercase border border-blue cursor-pointer ">
-                    <svg
-                      className="w-6 h-6"
-                      fill="currentColor"
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 20 20"
-                    >
-                      <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
-                    </svg>
-                    <span className="mt-2 text-sm">Select a file</span>
-                    <input
-                      type="file"
-                      className="hidden"
-                      onChange={(e) => fileHandler(e)}
-                    />
-                  </label>
-                </div>
-              </div>
-              {/* <input type="file" name="select" id="select" className=" w-100 pl-1 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md" /> */}
-            </div>
-          ) : (
-            ""
-          )}
-        </div>
-        {orderId ? null : (
-          <div className="grid grid-cols-2 shadow-md p-5">
-            <div className="flex mt-5 ml-4">
-              <div>
-                <label
-                  htmlFor="ServiceType"
-                  className="block text-sm font-medium text-gray-700 mt-2  align-baseline"
-                >
-                  {" "}
-                  Item Rate Card <span className="text-red-500">*</span> :
-                </label>
-              </div>
-              <div>
-                <select
-                  id="serviceType"
-                  className=" block w-100 pl-3 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                  onChange={(e: any) => rateCardHandler(e)}
-                >
-                  <option value="" hidden>
-                    {tableItemData[0]?.rateCard?.rateCardName
-                      ? tableItemData[0]?.rateCard?.rateCardName
-                      : "Select One"}
-                  </option>
-                  {rateCard
-                    ? rateCard.map((context: any, idx: any) => {
-                        return (
-                          <option value={context?.rateCardId} key={idx}>
-                            {context?.rateCardName}
-                          </option>
-                        );
-                      })
-                    : ""}
-                </select>
-              </div>
-            </div>
-            <div className="flex mt-5">
-              {/* <div>
-              <label
-                htmlFor="ServiceType"
-                className="block text-sm font-medium text-gray-700 mt-2  align-baseline"
-              >
-                {" "}
-                Doctor Rate Card <span className="text-red-500">*</span> :
-              </label>
-            </div>
-            <div>
-              <select
-                id="serviceType"
-                className=" block w-100 pl-3 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                onChange={(e: any) => rateCardHandler(e)}
-              >
-                <option value="" hidden>
-                  SelectOne
-                </option>
-                {rateCard
-                  ? rateCard.map((context: any, idx: any) => {
-                    return (
-                      <option value={context?.rateCardId} key={idx}>
-                        {context?.rateCardName}
-                      </option>
-                    );
-                  })
-                  : ""}
-              </select>
-            </div> */}
-            </div>
-          </div>
-        )}
-      </div>
+      <IsCorporate
+        setRateCardName={setRateCardName}
+        rateCard={rateCard}
+        isCorporateNames={isCorporateNames}
+        setTableItemData={setTableItemData}
+        visitId={visitId}
+        rateCardId={rateCardId}
+        setRateCardId={setRateCardId}
+        optionHandler={optionHandler}
+        tableItemData={tableItemData}
+        orderId={orderId}
+        itemsOfSelectedRateCard={itemsOfSelectedRateCard}
+        setItemsOfSelectedRateCard={setItemsOfSelectedRateCard}
+      />
     </div>
   );
 };
