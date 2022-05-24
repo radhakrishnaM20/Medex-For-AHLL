@@ -8,6 +8,7 @@ import iamService from "../../services/iam.service";
 const RateCard = () => {
   const loggedInUser: any = useAppSelector((state) => state?.loggedInUserInfo);
 
+  const [isActive, setIsActive] = useState(true)
   const [rateCards, setRateCards] = useState<any>();
   const [facilityDetails, setFacilityDetails] = useState<any>();
   const [open, setOpen] = useState(false);
@@ -15,8 +16,24 @@ const RateCard = () => {
   const cancelButtonRef = useRef(null);
   const [selectedRateCard, setSelectedRateCard] = useState<any>();
   const [isLoading, setIsLoading] = useState<any>(false);
+  const [selectedFile, setSelectedFile] = useState()
 
+  async function getRateCards() {
+    try {
+      const res = await contentService.getRateCard();
+      setRateCards(res?.data?.rateCard ?? []);
+      console.log("Rate cards list", res?.data?.rateCard);
+    } catch (e) {
+      const message = `Error Fetching details`;
+      console.error(e);
+      toast.error(message);
+    }
+  }
   useEffect(() => {
+    getRateCards()
+  },[])
+  useEffect(() => {
+    
     (async () => {
       try {
         if (!open) setIsLoading(true);
@@ -117,18 +134,17 @@ const RateCard = () => {
     console.log(facilityDetails);
   }
 
-  async function getRateCards() {
-    try {
-      const res = await contentService.getRateCard();
-      setRateCards(res?.data?.rateCard ?? []);
-      console.log("Rate cards list", res?.data?.rateCard);
-    } catch (e) {
-      const message = `Error Fetching details`;
-      console.error(e);
-      toast.error(message);
-    }
-  }
+  
 
+  const handleChangeFiles = (event: any) => {
+    setSelectedFile(event.target.files[0]);
+  };
+
+  const activehandler = (e: any) => {
+    let isChecked = e.target.checked;
+    setIsActive(isChecked);
+  };
+ console.log(selectedFile, `selectedfile`)
   return (
     <div className="h-screen shadow sm:rounded-lg">
       {isLoading ? <div className="w-full progress-line"></div> : null}
@@ -167,12 +183,19 @@ const RateCard = () => {
         <div className="bg-gray-100 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
           <dt className="text-sm font-medium text-gray-500">Rate Cards</dt>
           <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-          {facilityDetails?.rateCards?.map((card: any, index: any) => (
-              <dt key={index}>{card?.rateCardName}</dt>
-          ))}
+         
+                            
+                            {rateCards?.map((rateCard: any) => (
+                              <li
+                                key={rateCard?.rateCardId}
+                                value={JSON.stringify(rateCard)}
+                              >
+                                {rateCard?.rateCardName}
+                              </li>
+                            ))}
           </dd>
         </div>
-        <div className="bg-gray-100 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
           <dt className="text-sm font-medium text-gray-500">Invoice Template</dt>
           <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
           <input 
@@ -181,105 +204,53 @@ const RateCard = () => {
           />
           </dd>
         </div>
-      </div>
-      <div className="grid grid-cols-2 gap-10 ml-3 pt-5 mr-3">
-        {facilityDetails?.rateCards?.map((card: any, index: any) => (
-          <div
-            key={index}
-            className="bg-white rounded-xl shadow-md shadow-gray-400"
-          >
-            <dl className="">
-              <div className="flex items-center p-3 -mt-0  -mr-0.5 justify-end space-x-2 ">
-                {/* <div className='p-1 -mr-2 -mt-1 z-0'>
-                                        <ToggleSwitch
-                                            id={test?.itemId}
-                                            checked={test.active}
-                                            onChange={async () => {
-                                                setSelectedTestValues({ ...test, isTestDeleting: false });
-                                                changeActiveStatus(test?.itemId);
-                                                await new Promise(resolve => setTimeout(resolve, 400));
-                                                setDeleteOrActivateDialog(true);
-                                            }}
-                                            optionLabels={["Active", "Inactive"]}
-                                        />
-                                    </div> */}
-                {/* <div>
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setSelectedTestValues({ ...test, isTestEditing: true });
-                                                setEditOrAddTestDialog(true);
-                                            }}
-                                            className="mr-1 bg-white  rounded-lg hover:pt-0.5  focus:outline-none "
-                                        >
-                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                                <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
-                                            </svg>
-                                        </button>
-                                    </div> */}
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedRateCard(card);
-                      setDeleteDialog(true);
-                    }}
-                    className="mr-1 bg-white rounded-full hover:bg-red-200 p-1.5 focus:outline-none "
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-5 w-5 text-red-700"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={2}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                      />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-            </dl>
-            <dl className="flex space-x-2 ml-4 -mt-8">
-              <div className="flex items-center space-x-4 sm:col-span-4">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-6 w-6 text-green-600"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M9 8h6m-5 0a3 3 0 110 6H9l3 3m-3-6h6m6 1a9 9 0 11-18 0 9 9 0 0118 0z"
+        <div className="bg-gray-100 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                        <label
+                          htmlFor="docattach"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Documents To Attach
+                        </label>
+                        <input
+                          type="file"
+                          name="docattach"
+                          multiple
+                          id="docattach"
+                          autoComplete="docattach"
+                          onChange={handleChangeFiles}
+                          className="mt-1"
+                        />
+                      </div>
+                      <div className="bg-White px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                <div className="flex items-center">
+                  <input
+                    id="remember-me"
+                    type="checkbox"
+                    
+                    defaultChecked={isActive}
+                    //value={itemsArray.active == true ? "checked" : "unchecked"}
+                    onChange={(e) => activehandler(e)}
+                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
                   />
-                </svg>
-                <dd className="text-2xl font-medium text-gray-900 sm:mt-0 capitalize">
-                  {card?.rateCardName || "NA"}
-                </dd>
+                  <label
+                    htmlFor="remember-me"
+                    className="ml-2 block text-sm text-gray-900"
+                  >
+                    Active
+                  </label>
+                </div>
+                
               </div>
-            </dl>
-            <dl className="flex space-x-2 ml-4 mt-4">
-              <dt className="text-sm font-medium">Effective From:</dt>
-              <dd className="text-sm text-gray-900 sm:mt-0">
-                {card?.effectiveFrom || "NA"}
-              </dd>
-            </dl>
-            <dl className="flex space-x-2 ml-4 mb-4 mt-2">
-              <dt className="text-sm font-medium">Effective To:</dt>
-              <dd className="text-sm text-gray-900 sm:mt-0">
-                {card?.effectiveTo || "NA"}
-              </dd>
-            </dl>
-          </div>
-        ))}
+              <div className="bg-White px-4 py-5    ">
+                <button
+              className=" p-6 text-white rounded-md bg-indigo-600 hover:bg-indigo-700 focus:outline-none"
+              
+            >
+                Submit
+            </button>
+                </div>
       </div>
+      
       <Transition.Root show={open} as={Fragment}>
         <Dialog
           as="div"
