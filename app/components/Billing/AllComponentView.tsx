@@ -175,6 +175,10 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     setRateCardName(tableItemData[0]?.rateCard?.rateCardName);
   }, [stateForRateCard]);
 
+  const canceRefund = () => {
+    alert("cancel and refund");
+  };
+  console.log(getStatus, "get status");
   //**************** Creating Main API Schema for all Comonents  Starts ******************/
   const apiSchema = {
     patientId: apiData?.patientId,
@@ -393,19 +397,69 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         />
       </div>
       <div className="flex justify-end">
-        <button
-          onClick={updateHandler}
-          disabled={disablePost}
-          style={{
-            backgroundColor: disablePost ? "#6B7AA1" : "",
-            pointerEvents: disablePost ? "none" : "initial",
-            color: disablePost ? "lightgrey" : "",
-          }}
-          type="submit"
-          className="inline-flex justify-center py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-        >
-          {visitId ? "Create" : "Update"}
-        </button>
+        {getStatus === "closed" || getStatus === "cancelled" ? null : (
+          <button
+            onClick={updateHandler}
+            disabled={disablePost}
+            style={{
+              backgroundColor: disablePost ? "#6B7AA1" : "",
+              pointerEvents: disablePost ? "none" : "initial",
+              color: disablePost ? "lightgrey" : "",
+            }}
+            type="submit"
+            className="inline-flex justify-center m-4 py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+          >
+            {visitId ? "Create" : "Update"}
+          </button>
+        )}
+
+        {getStatus === "closed" ? (
+          <button
+            onClick={() => {
+              window.print();
+            }}
+            disabled={disablePost}
+            style={{
+              backgroundColor: disablePost ? "#6B7AA1" : "",
+              pointerEvents: disablePost ? "none" : "initial",
+              color: disablePost ? "lightgrey" : "",
+            }}
+            type="submit"
+            className="inline-flex m-4 justify-center py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+          >
+            Print Invoice
+          </button>
+        ) : null}
+        {getStatus === "closed" ? (
+          <button
+            onClick={updateHandler}
+            disabled={disablePost}
+            style={{
+              backgroundColor: disablePost ? "#6B7AA1" : "",
+              pointerEvents: disablePost ? "none" : "initial",
+              color: disablePost ? "lightgrey" : "",
+            }}
+            type="submit"
+            className="inline-flex m-4 justify-center py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+          >
+            Checkout{" "}
+          </button>
+        ) : null}
+        {getStatus === "cancelled" ? (
+          <button
+            onClick={canceRefund}
+            disabled={disablePost}
+            style={{
+              backgroundColor: disablePost ? "#6B7AA1" : "",
+              pointerEvents: disablePost ? "none" : "initial",
+              color: disablePost ? "lightgrey" : "",
+            }}
+            type="submit"
+            className="inline-flex m-4 justify-center py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+          >
+            Cancel & Refund
+          </button>
+        ) : null}
       </div>
     </div>
   );

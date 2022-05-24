@@ -18,6 +18,12 @@ const BillTotal = ({ tableItemData, itemPrice }: any) => {
                 Billed To Sponsor : {"00"}
               </p>
             </div>
+            <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
+              <p className="text-md text-gray-600 text-md font-normal text-sm">
+                Amount Paid : {"00"}
+              </p>
+            </div>
+
             <div className="col-span-3 sm:col-span-6 lg:col-span-2">
               <p className="text-md text-gray-600 text-md font-normal text-sm">
                 Net Amount To Pay: {tableItemData.length ? itemPrice : "00"}

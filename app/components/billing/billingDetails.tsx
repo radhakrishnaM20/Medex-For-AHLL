@@ -148,6 +148,7 @@ const BillingDetails = ({
 
   console.log(ApiData, visitId, "api data status");
 
+  console.log(orderId, "order id in billingDetails");
   return (
     <div>
       <div className="flex">
@@ -162,7 +163,7 @@ const BillingDetails = ({
             <div className=" inline-block">
               <div className="sm:grid sm:grid-cols-1 px-14  sm:items-start  sm:pt-4">
                 <p className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2">
-                  Current Bill Status: <b>{getStatus}</b>
+                  Current Bill Status: <b>{ApiData?.status}</b>
                 </p>
                 <p className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2">
                   Bill No: <b>{ApiData?.orderId}(Bill Now)</b>
@@ -193,7 +194,9 @@ const BillingDetails = ({
                       {ApiData?.status ? "Select One" : "open"}
                     </option>
                     <option>closed</option>
+
                     <option>cancelled</option>
+                    <option>partial</option>
                     {/* <option>open</option> */}
 
                     {/* <option>finalized</option> */}
@@ -209,7 +212,7 @@ const BillingDetails = ({
                 </label>
                 <div className=" sm:mt-0 sm:col-span-1 mr-2 sm:pr-2">
                   <input
-                    disabled={disablePost}
+                    disabled={true}
                     defaultValue={orderDate}
                     type="date"
                     onChange={(e) => setOrderDate(e.target.value)}
