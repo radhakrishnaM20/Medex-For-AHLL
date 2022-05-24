@@ -28,7 +28,7 @@ const Track = () => {
                 inProgress: [],
                 fulfilled: [],
                 cancelled: [],
-                refund: []
+                // refund: []
             };
             data?.forEach((logObj: any) => {
                 if (logObj?.status === Status.CREATED) {
@@ -46,9 +46,9 @@ const Track = () => {
                 else if (logObj?.status === Status.CANCELLED) {
                     statusesObj.cancelled.push(logObj)
                 }
-                else if (logObj?.status === Status.REFUND) {
-                    statusesObj.refund.push(logObj)
-                }
+                // else if (logObj?.status === Status.REFUND) {
+                //     statusesObj.refund.push(logObj)
+                // }
 
             });
             setOrderData(response?.data?.order)
@@ -61,12 +61,12 @@ const Track = () => {
     return (
         <div>
             <div className='flex justify-center items-center font-medium text-3xl pt-4'>
-                Track Your Order
+                Track Your Fulfillment
             </div>
-            <div className="grid grid-cols-2 gap-4 lg:ml-36 lg:mt-10">
-                {orderData?.medexOrderId ? <div className="text-md text-gray-600"><span className="text-md font-semibold">Order Id: </span>{orderData?.medexOrderId}</div> : null}
+            <div className="grid grid-cols-2 gap-4 lg:ml-20 lg:mt-10">
+                {orderData?.medexOrderId ? <div className="text-md text-gray-600"><span className="text-md font-semibold">Fulfillment Id: </span>{orderData?.medexOrderId}</div> : null}
                 {orderData?.patientInfo ? <div className="text-md text-gray-600"><span className="text-md font-semibold">Patient Name: </span>{orderData?.patientInfo?.title} {orderData?.patientInfo?.firstName} {orderData?.patientInfo?.lastname}</div> : null}
-                {orderData?.orderCategoryInfo ? <div className="text-md text-gray-600"><span className="text-md font-semibold">Order Name: </span>{orderData?.orderCategoryInfo?.orderCategoryName}</div> : null}
+                {orderData?.orderCategoryInfo ? <div className="text-md text-gray-600"><span className="text-md font-semibold">Fulfillment Name: </span>{orderData?.orderCategoryInfo?.orderCategoryName}</div> : null}
                 {orderData?.location ? <div className="text-md text-gray-600"><span className="text-md font-semibold">Location: </span>{orderData?.location?.locationName}</div> : null}
             </div>
             <div className="flow-root mt-12 lg:ml-40">
@@ -402,7 +402,7 @@ const Track = () => {
                     }
 
                     {/* refund section  */}
-                    {statusesArray?.cancelled?.length > 0 ?
+                    {/* {statusesArray?.cancelled?.length > 0 ?
                         <div>
                             {statusesArray?.refund?.length > 0 ? statusesArray?.refund?.map((event: any, eventIdx: any) => (
                                 <li key={eventIdx}>
@@ -461,7 +461,7 @@ const Track = () => {
                                     </div>
                                 </li>}
                         </div>
-                        : null}
+                        : null} */}
                 </ul>
             </div>
         </div>
