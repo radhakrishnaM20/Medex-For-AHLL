@@ -15,7 +15,7 @@ class CONFIG {
 
   ahllbilling() {
     const configObj = {
-      url: "https://payments.play.medeintegra.dev",
+      url: " https://0c6e-183-82-1-143.ngrok.io",
       path: {
         exchangeToken: "ahll/token/exchange",
         ahllOrders: {
@@ -24,25 +24,42 @@ class CONFIG {
           // getOrderByorderId: "orders/ahll/getOrdersByOrderId",
           // getOrderByStatus: "orders/ahll/getPaymentsV2ByStatus",
           // getPDetailsByVisitId: "orders/ahll/getVisitsByVisitId",
-          createOrder: "orders/ahll/order",
-          getOrder: "orders/ahll/getOrder",
-          getOrderByorderId: "orders/ahll/getOrdersByOrderId",
-          getOrderByStatus: "orders/ahll/getOrdersByStatus",
-          getPDetailsByVisitId: "orders/ahll/getVisitsByVisitId",
+          //createOrder: "orders/ahll/order",
+          //getOrder: "orders/ahll/getOrder",
+          //getOrderByorderId: "orders/ahll/getOrdersByOrderId",
+          //getOrderByStatus: "orders/ahll/getOrdersByStatus",
+          //getPDetailsByVisitId: "orders/ahll/getVisitsByVisitId",
+          //comOrderCreate: "com/orders/create",
+          //createReferenceId:"orders/ahll/UpdateOrderIdWithCOMReferrenceIdByFilter",
+          //createPaymentsOrder: "orders/create",
+          //updateMedexOrderByOrderId: "orders/ahll/updateMedexOrderByOrderId",
+          //getSpecificOrderByMedexOrderId: "orders/medexorder",
+          //updateTransactionInfoByOrderId:"orders/ahll/updateTransactionInfoByOrderId",
+
+          createOrder: "orders/create",
+          updateOrder: "orders/update",
+          getOrder: "orders/list",
+
+          getOrderByorderId: "orders/order",
+          getOrderByStatus: "orders/getOrdersByStatus",
+
+          getPDetailsByVisitId: "orders/getVisitsByVisitId",
           comOrderCreate: "com/orders/create",
           createReferenceId:
-            "orders/ahll/UpdateOrderIdWithCOMReferrenceIdByFilter",      
-          createPaymentsOrder:"orders/create",
-          updateMedexOrderByOrderId:"orders/ahll/updateMedexOrderByOrderId",
-          getSpecificOrderByMedexOrderId:"orders/medexorder",
-          updateTransactionInfoByOrderId:"orders/ahll/updateTransactionInfoByOrderId",
+            "orders/ahll/UpdateOrderIdWithCOMReferrenceIdByFilter",
+
+          createPaymentsOrder: "orders/createPayment",
+          updateMedexOrderByOrderId: "orders/updateMedexOrderByOrderId",
+          getSpecificOrderByMedexOrderId: "orders/medexorder",
+          updateTransactionInfoByOrderId:
+            "orders/updateTransactionInfoByOrderId",
         },
       },
     };
 
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
       case "play":
-        configObj.url = "https://payments.play.medeintegra.dev";
+        configObj.url = "https://0c6e-183-82-1-143.ngrok.io";
         break;
       case "test":
         configObj.url = "https://payments.play.medeintegra.dev";
@@ -59,7 +76,7 @@ class CONFIG {
 
   razorPayGateway() {
     const configObj = {
-      url: "https://payments.play.medeintegra.app",      
+      url: "https://payments.play.medeintegra.app",
     };
 
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {

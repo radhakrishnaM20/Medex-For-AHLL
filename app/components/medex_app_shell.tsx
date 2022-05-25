@@ -78,6 +78,13 @@ const navigation = [
       { name: "Rate Card List", href: "../../billing/ratecardlist" },
     ],
   },
+  {
+    name: "Employer",
+    href: "/billing",
+    icon: ClockIcon,
+    current: false,
+    children: [{ name: "settings", href: "/employersettings" }],
+  },
 ];
 const teams = [
   { name: "Engineering", href: "#", bgColorClass: "bg-indigo-500" },

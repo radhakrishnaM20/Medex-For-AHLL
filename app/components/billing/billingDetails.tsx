@@ -45,6 +45,10 @@ const BillingDetails = ({
   tableItemData,
   orderDate,
   setOrderDate,
+  employerDetails,
+  setEmployerDetails,
+  setSelectedEmployerDetails,
+  selectedEmployerSettings,
 }: any) => {
   console.log(orderId, `orderId1`);
 
@@ -168,7 +172,8 @@ const BillingDetails = ({
             <div className=" inline-block">
               <div className="sm:grid sm:grid-cols-1 px-14  sm:items-start  sm:pt-4">
                 <p className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2">
-                  Current Bill Status: <b>{getStatus}</b>
+                  Current Bill Status:{" "}
+                  <b>{ApiData?.status ? ApiData?.status : "Open"}</b>
                 </p>
                 <p className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2">
                   Bill No: <b>{ApiData?.orderId}(Bill Now)</b>
@@ -375,6 +380,7 @@ const BillingDetails = ({
 
       <IsCorporate
         setRateCardName={setRateCardName}
+        ApiData={ApiData}
         rateCard={rateCard}
         isCorporateNames={isCorporateNames}
         setTableItemData={setTableItemData}
@@ -386,6 +392,10 @@ const BillingDetails = ({
         orderId={orderId}
         itemsOfSelectedRateCard={itemsOfSelectedRateCard}
         setItemsOfSelectedRateCard={setItemsOfSelectedRateCard}
+        employerDetails={employerDetails}
+        setEmployerDetails={setEmployerDetails}
+        setSelectedEmployerDetails={setSelectedEmployerDetails}
+        selectedEmployerSettings={selectedEmployerSettings}
       />
     </div>
   );

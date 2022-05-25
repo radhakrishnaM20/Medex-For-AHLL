@@ -133,33 +133,51 @@ const Filter = ({
       : null;
 
     if (!itemStatus) {
-      let newItem = {
+      let lineItem = {
         itemId: items?.item?.itemId,
-        rateCard: {
-          rateCardId: items?.rateCardId,
-          rateCardName: items?.rateCardName,
-        },
-        serviceGroup: {
-          serviceGroupId: items?.item?.serviceGroup?.serviceGroupId,
-          serviceGroupName: items?.item?.serviceGroup?.serviceGroupName,
-        },
-        itemDetails: {
-          itemDetailsId: items?.item?.itemId,
-          itemDetailsName: items?.item?.itemName,
-        },
-        serviceSubGroup: {
-          serviceSubGroupId: items?.item?.serviceSubGroup?.serviceSubGroupId,
-          serviceSubGroupName:
-            items?.item?.serviceSubGroup?.serviceSubGroupName,
-        },
-        price: items?.item?.itemPrice,
+        itemName: items?.item?.itemName,
+
+        unitPrice: items?.item?.itemPrice,
         quantity: 1,
-        isPaymentRequired: "true",
-        isRemoved: "false",
-        others: "",
+        price: items?.item?.itemPrice * 1,
+        group: {
+          groupId: items?.item?.serviceGroup.serviceGroupId,
+          groupName: items?.item?.serviceGroup.serviceGroupName,
+        },
+        subGroup: {
+          subGroupId: items?.item?.serviceSubGroup.serviceSubGroupId,
+          subGroupName: items?.item?.serviceSubGroup.serviceSubGroupName,
+        },
+        remarks: "",
       };
 
-      tableItemData.push(newItem);
+      // let newItem = {
+      //   itemId: items?.item?.itemId,
+      //   rateCard: {
+      //     rateCardId: items?.rateCardId,
+      //     rateCardName: items?.rateCardName,
+      //   },
+      //   serviceGroup: {
+      //     serviceGroupId: items?.item?.serviceGroup?.serviceGroupId,
+      //     serviceGroupName: items?.item?.serviceGroup?.serviceGroupName,
+      //   },
+      //   itemDetails: {
+      //     itemDetailsId: items?.item?.itemId,
+      //     itemDetailsName: items?.item?.itemName,
+      //   },
+      //   serviceSubGroup: {
+      //     serviceSubGroupId: items?.item?.serviceSubGroup?.serviceSubGroupId,
+      //     serviceSubGroupName:
+      //       items?.item?.serviceSubGroup?.serviceSubGroupName,
+      //   },
+      //   price: items?.item?.itemPrice,
+      //   quantity: 1,
+      //   isPaymentRequired: "true",
+      //   isRemoved: "false",
+      //   others: "",
+      // };
+
+      tableItemData.push(lineItem);
     }
 
     setItemPrice(

@@ -1,6 +1,7 @@
 import React from "react";
 
-function TransactionHistory() {
+function TransactionHistory({ apiData }: any) {
+  console.log(apiData, "transaction info in transaction history");
   return (
     <div>
       <div className="billTotal-main mt-3 ">
@@ -43,27 +44,13 @@ function TransactionHistory() {
                   {1}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  2000
+                  {apiData?.transactionInfo?.amount}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  UPI
+                  {apiData?.transactionInfo?.method}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  Success
-                </td>
-              </tr>
-              <tr>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  {2}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  5000
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  Net Banking
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  Processing
+                  {apiData?.transactionInfo?.status}
                 </td>
               </tr>
             </tbody>

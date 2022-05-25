@@ -12,21 +12,26 @@ const IsCorporate: any = ({
 
   setRateCardName,
   rateCard,
+  ApiData,
   isCorporateNames,
   setTableItemData,
   visitId,
   rateCardId,
   setRateCardId,
-  // itemsOfSelectedRateCard,
-  // setItemsOfSelectedRateCard,
+  itemsOfSelectedRateCard,
+  setItemsOfSelectedRateCard,
   optionHandler,
   tableItemData,
+  employerDetails,
+  setSelectedEmployerDetails,
+  selectedEmployerSettings,
 }: any) => {
   const [corporateStatusFlag, setcorporateStatusFlag] = useState(true);
   const [isRetail, setIsRetail] = useState();
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [showModel, setShowModel] = useState(false);
-  const [itemsOfSelectedRateCard, setItemsOfSelectedRateCard] = useState("");
+
+  // const [itemsOfSelectedRateCard, setItemsOfSelectedRateCard] = useState("");
 
   const [rateCardItems, setRateCardItems] = useState();
 
@@ -37,9 +42,8 @@ const IsCorporate: any = ({
     setTableItemData([]);
     console.log(optionsData, "options data value ");
   };
-  console.log(rateCardId, "rate card id");
 
-  console.log(rateCard, `orderId in c`);
+  console.log(ApiData, `orderId in c`);
   const fileHandler = async (event: any) => {
     const file = event.target.files;
     let reader = new FileReader();
@@ -54,10 +58,17 @@ const IsCorporate: any = ({
     rateCardId: rateCardId,
   };
 
+  // const getEmployerSettings = async () => {
+  //   const EmployerSettings = await iamService.getEmployers();
+  //   console.log(EmployerSettings, "EmployerSettings");
+  //   // setEmployerDetails()
+  // };
+
   const getItemsOfRateCard = async () => {
     const getItems = await conetnt.getRateCardByFilter(rateCardIdSchema);
     setItemsOfSelectedRateCard(getItems?.data?.rateCard);
   };
+  // console.log(itemsOfSelectedRateCard,"items of ")
 
   useEffect(() => {
     getItemsOfRateCard();
@@ -72,6 +83,10 @@ const IsCorporate: any = ({
     let isCorporateNamesText =
       event.target.options[event.target.options.selectedIndex].text;
     let isCorporateNamesId = event.target.value;
+    setSelectedEmployerDetails({
+      employeId: isCorporateNamesId,
+      employeName: isCorporateNamesText,
+    });
   };
 
   console.log(isRetail, corporateStatusFlag, `retail`);
@@ -102,6 +117,8 @@ const IsCorporate: any = ({
       setcorporateStatusFlag(true);
     }
   };
+
+  console.log(employerDetails?.employerId, "employer details");
   return (
     <div className="corporate_div">
       <div className="grid grid-cols-2 p-5 ">
@@ -153,15 +170,15 @@ const IsCorporate: any = ({
                   onChange={(e) => isCorporateNamesHandler(e)}
                   className=" m-2 block w-100 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
-                  <option value="">Select one</option>
-                  {isCorporateNames
-                    ? isCorporateNames.map((corporateName: any, idx: any) => {
-                        return (
-                          <option value={idx} key={idx}>
-                            {corporateName}
-                          </option>
-                        );
-                      })
+                  <option value="" hidden>
+                    Select one
+                  </option>
+                  {employerDetails
+                    ? employerDetails?.map((employer: any, idx: any) => (
+                        <option value={employer?.employerId} key={idx}>
+                          {employer?.employerName}
+                        </option>
+                      ))
                     : ""}
                 </select>
               </div>
@@ -217,8 +234,8 @@ const IsCorporate: any = ({
               onChange={(e: any) => rateCardHandler(e)}
             >
               <option value="" hidden>
-                {tableItemData[0]?.rateCard?.rateCardName
-                  ? tableItemData[0]?.rateCard?.rateCardName
+                {ApiData?.rateCardInfo?.rateCardId
+                  ? ApiData?.rateCardInfo?.rateCardName
                   : "Select One"}
               </option>
               {rateCard
@@ -234,12 +251,14 @@ const IsCorporate: any = ({
           </div>
         </div>
         <div className="flex justify-end">
+          {/* {orderId ? null : ( */}
           <button
             onClick={openModel}
             className="inline-flex h-8 items-center mt-8  px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
           >
             View Items
           </button>
+          {/* )} */}
         </div>
       </div>
 

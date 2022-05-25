@@ -1,6 +1,8 @@
 import Modal from "../Billing/Modal";
 import { useState, useEffect, useCallback } from "react";
 import Filter from "./Filter";
+import AddItems from "./AddItems";
+import { table } from "console";
 
 const ItemsList = ({
   rateCardId,
@@ -12,11 +14,12 @@ const ItemsList = ({
   itemsOfSelectedRateCard,
   apiData,
   orderId,
+
   setRateCardName,
 }: any) => {
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
-  const [qty, setQty] = useState(0);
+  const [qty, setQty] = useState(1);
   const [editModal, setEditModal] = useState(false);
 
   console.log(apiData, "api data in itemList");
@@ -29,7 +32,9 @@ const ItemsList = ({
       const delconfirm = confirm("Are you sure want to delete...!");
       if (delconfirm) {
         let newTableItemData = tableItemData.filter(
-          (value: any) => value.itemId !== index
+          (value: any) =>
+            (value?.item?.itemId ? value?.item?.itemId : value?.itemId) !==
+            index
         );
 
         alert("record deleted successfully...!");
@@ -63,9 +68,12 @@ const ItemsList = ({
 
   const autoFillItems = () => {
     console.log(itemsOfSelectedRateCard, "auto filling");
-    // setTableItemData(itemsOfSelectedRateCard?.item);
+    if (rateCardId) {
+      setTableItemData(itemsOfSelectedRateCard);
+    }
   };
-
+  console.log(tableItemData, "table item data pushed");
+  console.log(itemsOfSelectedRateCard, "items of selected rate card");
   const quantityDecrementhanler = async (idx: any) => {
     if (tableItemData[idx].quantity > 1) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity - 1;
@@ -83,12 +91,14 @@ const ItemsList = ({
       <div className="flex flex-col mt-8 border ">
         <div className="flex justify-between">
           <p className="  mt-4 text-gray-600 font-bold">Items</p>
-          <button
-            onClick={autoFillItems}
-            className="  mx-4 mt-4   px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-          >
-            Auto Fill
-          </button>
+          {orderId ? null : (
+            <button
+              onClick={autoFillItems}
+              className="  mx-4 mt-4   px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            >
+              Auto Fill
+            </button>
+          )}
         </div>
         <div className="my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -184,16 +194,24 @@ const ItemsList = ({
                             {idx + 1}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.serviceGroup?.serviceGroupName}
+                            {contest?.lineItems?.group?.groupName
+                              ? contest?.lineItems?.group?.groupName
+                              : contest?.group?.groupName}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.serviceSubGroup?.serviceSubGroupName}
+                            {contest?.item?.subGroup?.subGroupName
+                              ? contest?.item?.subGroup?.subGroupName
+                              : contest?.subGroup?.subGroupName}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.itemDetails?.itemDetailsName}
+                            {contest?.item?.itemName
+                              ? contest?.item?.itemName
+                              : contest?.itemName}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.price}
+                            {contest?.item?.itemPrice
+                              ? contest?.item?.itemPrice
+                              : contest?.price}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {orderId ? null : (
@@ -220,7 +238,9 @@ const ItemsList = ({
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {Number(
-                              contest?.price * tableItemData[idx].quantity
+                              contest?.item?.itemPrice
+                                ? contest?.item?.itemPrice
+                                : contest?.price * tableItemData[idx].quantity
                             )}
                           </td>
                           {orderId ? null : (
@@ -229,7 +249,13 @@ const ItemsList = ({
                               colSpan={3}
                             >
                               <button
-                                onClick={() => deleteItems(contest?.itemId)}
+                                onClick={() =>
+                                  deleteItems(
+                                    contest?.item?.itemId
+                                      ? contest?.item?.itemId
+                                      : contest?.itemId
+                                  )
+                                }
                                 style={{
                                   pointerEvents: disablePost
                                     ? "none"
