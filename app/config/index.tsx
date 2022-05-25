@@ -65,7 +65,7 @@ class CONFIG {
 
   orders() {
     const configObj = {
-      url: "http://localhost:3001",
+      url: "http://localhost:3002",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
