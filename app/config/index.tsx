@@ -42,10 +42,10 @@ class CONFIG {
           addOrUpdateFacility: "facilities/add",
           getFacilities: "facilities",
           getFacilityDetails: "facilities",
-          getFacilityByFacilityId: "facilities/get",
-          getEmployers: "employers",
+          getFacilityByFacilityId:"facilities/get",
+          getEmployers : "employers"
         },
-      },
+      },s
     };
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
       case "play":

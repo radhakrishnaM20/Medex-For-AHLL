@@ -77,6 +77,15 @@ const navigation = [
       { name: "Rate Card", href: "../../billing/rateCard" },
       { name: "Rate Card List", href: "../../billing/ratecardlist" },
     ],
+  }, {
+    name: "Employer",
+    href: "/billing",
+    icon: ClockIcon,
+    current: false,
+    children: [
+      { name: "Employer List", href: "/billing/employersList" },
+      { name: "settings", href: "/billing/employersettings" },
+    ],
   },
   {
     name: "Employer",
