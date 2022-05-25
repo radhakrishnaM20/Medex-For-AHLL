@@ -338,8 +338,8 @@ class CONFIG {
   orders() {
 
     const configObj = {
-      //url: "https://content.play.medeintegra.dev",
-      url: "http://localhost:3002",
+      url: "https://orders.play.medeintegra.dev",
+     // url: "http://localhost:3002",
       path: {      
        referrals: {
           listReferrals: "referrals/list",
@@ -354,8 +354,8 @@ class CONFIG {
 
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
       case "play":
-        //configObj.url = "https://orders.play.medeintegra.dev";
-        configObj.url = "http://localhost:3002";
+        configObj.url = "https://orders.play.medeintegra.dev";
+        //configObj.url = "http://localhost:3002";
         break;
       case "test":
         configObj.url = "https://orders.test.medeintegra.dev";
