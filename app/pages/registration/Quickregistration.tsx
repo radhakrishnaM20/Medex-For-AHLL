@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import Router, { useRouter } from "next/router";
 import React, { useState } from "react";
 import searchloc from "../../services/locationsearch.service";
+import prismresults from "../../services/prismuhid.service";
 export default function Quickregistration() {
   const { register, handleSubmit, formState } = useForm();
   const { errors } = formState;
@@ -26,11 +27,16 @@ export default function Quickregistration() {
   const [State, SetState] = useState("");
   const [Country, SetCountry] = useState("India");
   const [pincode, SetPincode] = useState("");
+  const [locationid, SetLocationid] = useState("");
   const [Emailid, SetEmailid] = useState("");
   let orderdate = Math.round(new Date().getTime() / 1000).toString();
   const [LocationData, setLocationData] = useState([]);
   const [PincodeData, setPincodeData] = useState([]);
   // calculating DOB Based on Age
+  var maximum="99999" as any;
+  var minimum="1" as any;
+  var randomnumber = Math.floor(Math.random() * (maximum - minimum + 1)) + minimum;
+  console.log (randomnumber);
   const CalculateDOB = async (patientage: any, agetype: any) => {
     let diffdays = "" as any;
     let newdob = "" as any;
@@ -99,6 +105,8 @@ export default function Quickregistration() {
     SetCity(e.split("|")[1]);
     SetState(e.split("|")[3]);
     SetArea(e.split("|")[0]);
+    //alert(e.split("|")[5])
+    SetLocationid(e.split("|")[5]);
   };
   //************Search Location Function End**************//
   //************Search Pincode Function Starts************//
@@ -232,6 +240,32 @@ export default function Quickregistration() {
     // };
     //******** calling registration fee collection API *******//
     //const billingres = await OPOrdersInfo.OPRegistrationFee(billingObject);
+
+ let prismobj=
+  {
+    "uhid": "APJ1.123329",
+    "first_name": FName,
+    "middle_name": MName,
+    "last_name": LName,
+    "dob": "1990-05-22T00:00:00",
+    "age": Age + "," + Months,
+    "sex": Gender,
+    "mobile":Mnumber,
+    "phone": Mnumber,
+    "email": Emailid,
+    "address": Address,
+    "state": State,
+    "city": city,
+    "registration_date": new Date(),
+    "billing_date": new Date(),
+    "locationId": locationid,
+    "created_at": new Date(),
+    "updated_at": null,
+    "sugarflag": "N"
+    }
+ 
+    let prismresponse = await prismresults.GetprismUHID(prismobj);
+    alert(prismresponse);
     router.push("/registration/PatientNewvisit?appuserid=" + appUserId);
   };
   //*********** Save Registartion Function End ************//
@@ -569,7 +603,9 @@ export default function Quickregistration() {
                                             "|" +
                                             item?.state +
                                             "|" +
-                                            item?.pincode
+                                            item?.pincode +
+                                            "|" +
+                                            item?._id
                                         )
                                       }
                                     >
