@@ -18,7 +18,7 @@ class Refferals {
     }
 
     createReferral(referraldata: any) {
-        console.log("referraldata :: ", referraldata);
+        //console.log("referraldata :: ", referraldata);
         return axios({
             method: HTTP_METHODS.POST,
             headers: {
@@ -29,8 +29,22 @@ class Refferals {
         });
     }
 
+    updateReferral(referralId:any,referraldata: any) {
+        // console.log("referralId :: ", referralId);
+        // console.log("referraldata :: ", referraldata);
+        // console.log(`${this.config.url}/${this.config.path.referrals.updateReferral}/${referralId}`);
+        return axios({
+            method: HTTP_METHODS.PUT,
+            headers: {
+                "Content-type": "application/json",
+            },
+            url: `${this.config.url}/${this.config.path.referrals.updateReferral}/${referralId}`,
+            data: referraldata,
+        });
+    }
+
     deleteReferral(referralId: any) {
-        console.log("referraldata :: ", referralId);
+     //   console.log("referraldata :: ", referralId);
         return axios({
             method: HTTP_METHODS.DELETE,
             headers: {
@@ -41,7 +55,7 @@ class Refferals {
     }
 
     viewReferral(referralId: any) {
-        console.log("referraldata :: ", referralId);
+      //  console.log("referraldata :: ", referralId);
         return axios(
             {
                 method: HTTP_METHODS.GET,

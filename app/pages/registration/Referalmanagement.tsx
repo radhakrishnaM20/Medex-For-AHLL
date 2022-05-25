@@ -24,7 +24,7 @@ const Referalmanagement: NextPage = () => {
     }
 
     const editReferralInfo = async (refid:any) => {
-        router.push("/registration/Referraledit/refid")
+        router.push(`/registration/Referraledit?refid=${refid}`)
     }
 
     const viewReferralInfo = async (refid:any) => {

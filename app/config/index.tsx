@@ -344,7 +344,7 @@ class CONFIG {
        referrals: {
           listReferrals: "referrals/list",
           createReferral: "referrals/create",
-          updateReferral: "referrals//referrals/update",
+          updateReferral: "referrals/update",
           viewReferral: "referrals/referral",
           deleteReferral: "referrals/delete",
         },
