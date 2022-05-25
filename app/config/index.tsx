@@ -45,7 +45,7 @@ class CONFIG {
           getFacilityByFacilityId:"facilities/get",
           getEmployers : "employers"
         },
-      },s
+      },
     };
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
       case "play":
@@ -79,7 +79,7 @@ class CONFIG {
     };
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
       case "play":
-        configObj.url = "https://payments.play.medeintegra.dev";
+        configObj.url = "https://0c6e-183-82-1-143.ngrok.io";
         break;
       case "test":
         configObj.url = "https://payments.test.medeintegra.dev";

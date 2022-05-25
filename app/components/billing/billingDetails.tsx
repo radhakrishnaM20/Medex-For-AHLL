@@ -48,7 +48,9 @@ const BillingDetails = ({
   employerDetails,
   setEmployerDetails,
   setSelectedEmployerDetails,
+  selectedEmployerDetails,
   selectedEmployerSettings,
+  setSelectedEmployerSettings
 }: any) => {
   console.log(orderId, `orderId1`);
 
@@ -396,6 +398,8 @@ const BillingDetails = ({
         setEmployerDetails={setEmployerDetails}
         setSelectedEmployerDetails={setSelectedEmployerDetails}
         selectedEmployerSettings={selectedEmployerSettings}
+        selectedEmployerDetails={selectedEmployerDetails}
+        setSelectedEmployerSettings={setSelectedEmployerSettings}
       />
     </div>
   );

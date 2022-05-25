@@ -1,8 +1,9 @@
 /* @ts-ignore */
 import React, { useState } from "react";
 import Modal from "../Billing/Modal";
-import ViewRateCardItems from "./viewRateCardItems";
+import ViewRateCardItems from "./ViewRateCardItems";
 import conetnt from "../../services/content.service";
+import employerSettings from "../../services/employer.service";
 
 import { useEffect } from "react";
 import ViewItem from "./ViewItem";
@@ -24,11 +25,15 @@ const IsCorporate: any = ({
   tableItemData,
   employerDetails,
   setSelectedEmployerDetails,
+  selectedEmployerDetails,
   selectedEmployerSettings,
+  setSelectedEmployerSettings,
 }: any) => {
   const [corporateStatusFlag, setcorporateStatusFlag] = useState(true);
   const [isRetail, setIsRetail] = useState();
   const [employeeDocuments, setEmployeeDocuments] = useState({});
+  const [rateCards, setRateCards] = useState([]);
+  const [selectemployerSettings, setSelectemployerSettings] = useState([]);
   const [showModel, setShowModel] = useState(false);
 
   // const [itemsOfSelectedRateCard, setItemsOfSelectedRateCard] = useState("");
@@ -36,11 +41,28 @@ const IsCorporate: any = ({
   const [rateCardItems, setRateCardItems] = useState();
 
   const rateCardHandler = (event: any) => {
+
+    
     const optionsData = optionHandler(event);
     setRateCardName(optionsData[0]);
     setRateCardId(optionsData[1]);
     setTableItemData([]);
+    // const selectedSettings = selectemployerSettings?.data?.aggrement.filter((obj) => {
+    //   alert(obj)
+    //   return obj?.rateCardInfo?.rateCardId === optionsData[1];
+    // });
+    let objSelect:any;
+    const selectedSettings =selectemployerSettings?.data?.aggrement?.map((card:any)=>{
+      
+      if(card.aggrementDetails.rateCardInfo.rateCardId===optionsData[1])
+      {
+        setSelectedEmployerSettings(card);
+        return objSelect=card;
+      }
+      
+      })
     console.log(optionsData, "options data value ");
+    console.log(objSelect, "selectedSettings ");
   };
 
   console.log(ApiData, `orderId in c`);
@@ -58,12 +80,20 @@ const IsCorporate: any = ({
     rateCardId: rateCardId,
   };
 
-  // const getEmployerSettings = async () => {
-  //   const EmployerSettings = await iamService.getEmployers();
-  //   console.log(EmployerSettings, "EmployerSettings");
-  //   // setEmployerDetails()
-  // };
-
+  const getEmployerSettings = async () => {
+    const EmployerSettings:any = await employerSettings.getEmployerSettings(selectedEmployerDetails.employeId);
+    console.log(EmployerSettings, "EmployerSettings");
+    EmployerSettings?.data?.aggrement?.map((card:any)=>(
+      
+      rateCards.push(card.aggrementDetails.rateCardInfo)
+      
+      ))
+      setSelectemployerSettings(EmployerSettings);
+      setRateCards(rateCards);
+      console.log(rateCards,"rateCards");
+    // setEmployerDetails()
+  };
+  
   const getItemsOfRateCard = async () => {
     const getItems = await conetnt.getRateCardByFilter(rateCardIdSchema);
     setItemsOfSelectedRateCard(getItems?.data?.rateCard);
@@ -71,8 +101,9 @@ const IsCorporate: any = ({
   // console.log(itemsOfSelectedRateCard,"items of ")
 
   useEffect(() => {
-    getItemsOfRateCard();
-  }, [rateCardId]);
+    getEmployerSettings();
+    //getItemsOfRateCard();
+  }, [selectedEmployerDetails.employeId]);
 
   console.log(
     rateCardId,
@@ -80,6 +111,7 @@ const IsCorporate: any = ({
     "rate card id in is coprorate component"
   );
   const isCorporateNamesHandler = (event: any) => {
+    setRateCards([]);
     let isCorporateNamesText =
       event.target.options[event.target.options.selectedIndex].text;
     let isCorporateNamesId = event.target.value;
@@ -117,7 +149,7 @@ const IsCorporate: any = ({
       setcorporateStatusFlag(true);
     }
   };
-
+  console.log(rateCards,"rateCards1");
   console.log(employerDetails?.employerId, "employer details");
   return (
     <div className="corporate_div">
@@ -238,15 +270,17 @@ const IsCorporate: any = ({
                   ? ApiData?.rateCardInfo?.rateCardName
                   : "Select One"}
               </option>
-              {rateCard
-                ? rateCard.map((context: any, idx: any) => {
+              {rateCards.length
+                ? rateCards.map((context: any, idx: any) => {
                     return (
                       <option value={context?.rateCardId} key={idx}>
                         {context?.rateCardName}
                       </option>
                     );
                   })
-                : ""}
+                : <option value="">
+                "Select One"
+              </option>}
             </select>
           </div>
         </div>

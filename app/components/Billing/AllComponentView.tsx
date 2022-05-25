@@ -168,6 +168,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   console.log(patientDetails, "gettinaxios");
   console.log(tableItemData, "tableITemData");
   console.log(apiData, "api data in allview");
+  console.log(selectedEmployerSettings,"selectedEmployerSettings");
 
   //**************** getting Oder By Id and Visit Id function Ends ******************/
 
@@ -241,12 +242,12 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     },
     //patientId: apiData?.patientId,
     employerInfo: {
-      employerId: "",
-      employerName: "",
-      employeeIdentityDocuments: "",
-      employerAgreementId: "",
-      employerAgreementName: "",
-      sponsorshipPercent: "",
+      employerId: selectedEmployerSettings?.employerId,
+      employerName: selectedEmployerSettings?.employerName,
+      employeeIdentityDocuments: selectedEmployerSettings?.aggrementDetails?.Uploadeddocuments,
+      employerAgreementId: selectedEmployerSettings?.aggrementDetails?.aggrementId,
+      employerAgreementName: selectedEmployerSettings?.aggrementDetails?.aggrementName,
+      sponsorshipPercent: selectedEmployerSettings?.aggrementDetails?.sponsorShipPercent,
     },
     rateCardInfo: {
       rateCardId: rateCardId,
@@ -330,7 +331,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const updateOrderDetails = () => {
     if (getStatus === "open") {
       if (visitId) {
-        UpdateOrdersData();
+        CreateOrdersData();
         alert("Created successfully");
       } else {
         UpdateOrdersData();
@@ -475,7 +476,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           employerDetails={employerDetails}
           setEmployerDetails={setEmployerDetails}
           setSelectedEmployerDetails={setSelectedEmployerDetails}
-          selectedEmployerSettings={setSelectedEmployerSettings}
+          selectedEmployerDetails={selectedEmployerDetails}
+          selectedEmployerSettings={selectedEmployerSettings}
+          setSelectedEmployerSettings={setSelectedEmployerSettings}
         />
         <Reffered
           disablePost={disablePost}

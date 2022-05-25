@@ -2,7 +2,7 @@ import axios from 'axios';
 import configService from '../config/employerConfig';
 import { HTTP_METHODS } from '../constants';
 
-class Conetnt {
+class EmployerSettings {
     employerConfig = configService.employerService();
 
     constructor() { }
@@ -51,6 +51,12 @@ class Conetnt {
             url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.deleteEmployerAgrementById}/${data}`
         });
     }
+    getEmployerSettings(employerId: string) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.getEmployerSettings}/${employerId}`
+        });
+    }
 }
-const conetnt = new Conetnt();
-export default conetnt;
+const employerSettings = new EmployerSettings();
+export default employerSettings;
