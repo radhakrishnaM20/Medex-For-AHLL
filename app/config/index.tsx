@@ -42,7 +42,13 @@ class CONFIG {
           addOrUpdateFacility: "facilities/add",
           getFacilities: "facilities",
           getFacilityDetails: "facilities",
-          getFacilityByFacilityId:"facilities/get"
+          getFacilityByFacilityId: "facilities/get",
+        },
+        corporate: {
+          getcorporate: "employers",
+          addcorporate: "employers/add",
+          updatecorporate: "employers/employerId",
+          //deletecorporate: "",
         },
       },
     };
@@ -283,7 +289,7 @@ class CONFIG {
     const configObj = {
       url: "https://oradata.phrdemo.com/api/phr/v1",
       path: {
-       exchangeToken: "ahll/token/exchange",
+        exchangeToken: "ahll/token/exchange",
         prism: {
           prismdata: "patientbase/create",
         },
@@ -310,10 +316,10 @@ class CONFIG {
     const configObj = {
       url: "https://content.play.medeintegra.dev",
       path: {
-       exchangeToken: "ahll/token/exchange",
+        exchangeToken: "ahll/token/exchange",
         sku: {
           skulist: "Item/ahll/getSKU",
-          skuview:"Item/ahll/getSKUByFilter",
+          skuview: "Item/ahll/getSKUByFilter",
         },
       },
     };
@@ -334,21 +340,18 @@ class CONFIG {
     return configObj;
   }
 
-  
   orders() {
-
     const configObj = {
       url: "https://orders.play.medeintegra.dev",
-     // url: "http://localhost:3002",
-      path: {      
-       referrals: {
+      // url: "http://localhost:3002",
+      path: {
+        referrals: {
           listReferrals: "referrals/list",
           createReferral: "referrals/create",
           updateReferral: "referrals/update",
           viewReferral: "referrals/referral",
           deleteReferral: "referrals/delete",
         },
-
       },
     };
 
@@ -369,7 +372,6 @@ class CONFIG {
     }
     return configObj;
   }
-
 }
 const configService = new CONFIG();
 export default configService;

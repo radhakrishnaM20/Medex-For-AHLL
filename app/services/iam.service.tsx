@@ -71,6 +71,12 @@ class IAM {
       url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getFacilityByFacilityId}?facilityId=${facilityId}`,
     });
   }
+  getCorporateUserInfo() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.corporate.getcorporate}`,
+    });
+  }
 }
 
 const iamService = new IAM();
