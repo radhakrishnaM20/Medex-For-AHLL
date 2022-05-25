@@ -29,7 +29,6 @@ const CreateOrder = () => {
       block
       w-full
       px-3
-      py-8
       font-sarif
       py-1.5
       text-base
@@ -41,7 +40,7 @@ const CreateOrder = () => {
       transition
       ease-in-out
       m-0
-      focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none w-full"
+      focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
                                     aria-label="Default select example">
                                     <option selected>choose order</option>
                                     <option value="1">Pharmacy</option>

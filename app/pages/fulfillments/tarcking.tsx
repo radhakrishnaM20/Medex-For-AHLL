@@ -1,7 +1,7 @@
 import { CheckIcon } from '@heroicons/react/solid'
 import moment from 'moment';
 import { useEffect, useState } from 'react';
-import paymentsService from '../../services/payments.service';
+import fulfillmentService from '../../services/fulfillments.service';
 import { useRouter } from 'next/router'
 import { Status } from '../../constants/orders.constants';
 
@@ -11,17 +11,17 @@ function classNames(...classes: any) {
 
 const Track = () => {
     const router = useRouter()
-    const { orderId }: any = router.query
-    console.log("object", { orderId })
+    const { fulfillmentId }: any = router.query
+    console.log("object", { fulfillmentId })
     const [statusesArray, setStatusesArray] = useState<any>();
-    const [orderData, setOrderData] = useState<any>()
+    const [fulfillment, setFulfillment] = useState<any>()
     useEffect(() => {
         trackOrder();
     }, [])
 
     const trackOrder = () => {
-        paymentsService.getComOrderTrack(orderId).then((response: any) => {
-            const data = response?.data?.order?.statusLog ?? [];
+        fulfillmentService.getFulfillmentDetails(fulfillmentId).then((response: any) => {
+            const data = response?.data?.fulfillment?.statusLog ?? [];
             let statusesObj: any = {
                 created: [],
                 confirmed: [],
@@ -51,8 +51,8 @@ const Track = () => {
                 // }
 
             });
-            setOrderData(response?.data?.order)
-            console.log("orderData", orderData)
+            setFulfillment(response?.data?.fulfillment)
+            console.log("orderData", fulfillment)
 
             setStatusesArray(statusesObj);
             console.log("StatusLog", statusesObj)
@@ -64,10 +64,10 @@ const Track = () => {
                 Track Your Fulfillment
             </div>
             <div className="grid grid-cols-2 gap-4 lg:ml-20 lg:mt-10">
-                {orderData?.medexOrderId ? <div className="text-md text-gray-600"><span className="text-md font-semibold">Fulfillment Id: </span>{orderData?.medexOrderId}</div> : null}
-                {orderData?.patientInfo ? <div className="text-md text-gray-600"><span className="text-md font-semibold">Patient Name: </span>{orderData?.patientInfo?.title} {orderData?.patientInfo?.firstName} {orderData?.patientInfo?.lastname}</div> : null}
-                {orderData?.orderCategoryInfo ? <div className="text-md text-gray-600"><span className="text-md font-semibold">Fulfillment Name: </span>{orderData?.orderCategoryInfo?.orderCategoryName}</div> : null}
-                {orderData?.location ? <div className="text-md text-gray-600"><span className="text-md font-semibold">Location: </span>{orderData?.location?.locationName}</div> : null}
+                {fulfillment?.fulfillmentId ? <div className="text-md font-semibold "><span className="text-md text-gray-500">Fulfillment Id: </span>{fulfillment?.fulfillmentId}</div> : null}
+                {fulfillment?.customerInfo ? <div className="text-md  font-semibold"><span className="text-md text-gray-500">Customer Name: </span>{fulfillment?.customerInfo?.fullName}</div> : null}
+                {fulfillment?.itemInfo?.itemName ? <div className="text-md font-semibold "><span className="text-md text-gray-500">Item Name: </span>{fulfillment?.itemInfo?.itemName}</div> : null}
+                {fulfillment?.facilityInfo?.facilityName ? <div className="text-md font-semibold "><span className="text-md text-gray-500">Location: </span>{fulfillment?.facilityInfo?.facilityName}</div> : null}
             </div>
             <div className="flow-root mt-12 lg:ml-40">
                 <ul role="list" className="-mb-8">

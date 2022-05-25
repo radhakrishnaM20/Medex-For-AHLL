@@ -3,15 +3,15 @@ import moment from "moment";
 import { Router, useRouter } from "next/router";
 import { Fragment, useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import paymentsService from "../../services/payments.service";
+import fulfillmentsService from "../../services/fulfillments.service";
 import { Status } from '../../constants/orders.constants';
 
-const OrderDetails = () => {
+const FulfillmentDetails = () => {
     const [open, setOpen] = useState<boolean>(false)
     const router = useRouter()
-    const { orderId }: any = router.query
-    console.log("object", { orderId })
-    const [order, SetOrder] = useState<any>()
+    const { fulfillmentId }: any = router.query
+    console.log("object", { fulfillmentId })
+    const [fulfillment, setFulfillment] = useState<any>()
     const [selectedValue, setSelectedValue] = useState<any>("")
     const [subStatus, setSubStatus] = useState<any>("")
     useEffect(() => {
@@ -19,11 +19,11 @@ const OrderDetails = () => {
     }, [])
 
     const ViewOrder = () => {
-        paymentsService.getComOrderTrack(orderId).then((response: any) => {
-            console.log("response nvjbfghdhfgjdnj", response?.data?.order)
-            SetOrder(response?.data?.order ?? [])
+        fulfillmentsService.getFulfillmentDetails(fulfillmentId).then((response: any) => {
+            console.log("response fulfillment", response?.data?.fulfillment)
+            setFulfillment(response?.data?.fulfillment ?? [])
         }).catch(err => {
-            const message = `Error Fetching com orders`;
+            const message = `Error Fetching com fulfillment`;
             console.log(message, err);
             toast.error(message);
         });
@@ -36,12 +36,12 @@ const OrderDetails = () => {
             status: selectedValue,
             subStatus
         }
-        paymentsService.updateComOrderStatus(order?.medexOrderId, body)
+        fulfillmentsService.updateFulfillmentStatus(fulfillment?.itemInfo?.itemId, fulfillment?.orderInfo?.orderId, body)
             .then((response: any) => {
                 console.log('next response', response)
                 toast.success(response?.data?.message);
             }).catch(err => {
-                const message = `Error Updating order status`;
+                const message = `Error Updating fulfillment status`;
                 console.log(message, err);
                 toast.error(message);
             })
@@ -49,20 +49,20 @@ const OrderDetails = () => {
     }
 
     const TrackOrder = () => {
-        console.log('query', { query: { orderId: order?.medexOrderId } }, order)
+        console.log('query', { query: { orderId: fulfillment?.medexOrderId } }, fulfillment)
         router.push({
-            pathname: './ordertarcking',
-            query: { orderId: order?.medexOrderId }
+            pathname: './tarcking',
+            query: { fulfillmentId: fulfillment?.fulfillmentId }
         })
     }
 
-    const openBill = () => {
-        console.log('open bill', { query: { orderId: order?.paymentInfo?.paymentId } })
-        router.push({
-            pathname: '/billing/viewBills',
-            query: { orderId: order?.paymentInfo?.paymentId }
-        })
-    }
+    // const openBill = () => {
+    //     console.log('open bill', { query: { orderId: fulfillment?.paymentInfo?.paymentId } })
+    //     router.push({
+    //         pathname: '/billing/viewBills',
+    //         query: { orderId: fulfillment?.paymentInfo?.paymentId }
+    //     })
+    // }
 
     const openProfile = () => {
         console.log("profile")
@@ -85,130 +85,102 @@ const OrderDetails = () => {
                 </div>
             </div>
             <div className="bg-white px-4 py-4 border-b m-6 border-gray-200 sm:px-6 rounded-lg shadow-md">
-                {order ?
+                {fulfillment ?
                     <div className="mt-2 space-y-2">
                         <h3 className="text-lg leading-6 font-medium text-gray-900">Fulfillment Details</h3>
                         <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start">
                             <span>Fulfillment Id</span>
                             <div className="sm:col-span-2">
-                                <span>{order?.medexOrderId}</span>
+                                <span>{fulfillment?.fulfillmentId ? fulfillment?.fulfillmentId : "--"}</span>
                             </div>
                             <span>Fulfillment Status</span>
                             <div className="sm:mt-0 sm:col-span-2">
-                                <span>{order?.status}</span>
+                                <span>{fulfillment?.status ? fulfillment?.status : "--"}</span>
                             </div>
                         </div>
                     </div> : null}
-                {order?.itemInfo ?
+                {fulfillment?.itemInfo ?
                     <div className="sm:border-t sm:border-gray-200 mt-4">
                         <h3 className="text-lg leading-6 font-medium text-gray-900 pt-4">Item Details</h3>
                         <div className="mt-2 space-y-2">
                             <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start">
-                                <span>Item Name</span>
+                                <span>Name</span>
                                 <div className="sm:mt-0 sm:col-span-2">
-                                    <span className="-mt-4">{order?.itemInfo?.itemName}</span>
+                                    <span className="-mt-4">{fulfillment?.itemInfo?.itemName ? fulfillment?.itemInfo?.itemName : "--"}</span>
                                 </div>
-                                <span>Item Price</span>
+                                <span>Unit Price</span>
                                 <div className="sm:mt-0 sm:col-span-2">
-                                    <span>{order?.itemInfo?.itemPrice}</span>
+                                    <span>{fulfillment?.itemInfo?.unitPrice ? fulfillment?.itemInfo?.unitPrice : "--"}</span>
                                 </div>
-                                <span>Item Quantity</span>
+                                <span>Quantity</span>
                                 <div className="sm:mt-0 sm:col-span-2">
-                                    <span>{order?.itemInfo?.itemQuantity}</span>
+                                    <span>{fulfillment?.itemInfo?.quantity ? fulfillment?.itemInfo?.quantity : "--"}</span>
                                 </div>
-                                <span>service Group</span>
+                                <span>Price</span>
                                 <div className="sm:mt-0 sm:col-span-2">
-                                    <span>{order?.itemInfo?.serviceGroup?.serviceGroupName}</span>
+                                    <span>{fulfillment?.itemInfo?.price ? fulfillment?.itemInfo?.price : "--"}</span>
                                 </div>
-                                <span>service SubGroup</span>
+                                <span>Group</span>
                                 <div className="sm:mt-0 sm:col-span-2">
-                                    <span>{order?.itemInfo?.serviceSubGroup?.serviceSubGroupName}</span>
+                                    <span>{fulfillment?.itemInfo?.group?.groupName ? fulfillment?.itemInfo?.group?.groupName : "--"}</span>
+                                </div>
+                                <span>Sub-Group</span>
+                                <div className="sm:mt-0 sm:col-span-2">
+                                    <span>{fulfillment?.itemInfo?.subGroup?.subGroupName ? fulfillment?.itemInfo?.subGroup?.subGroupName : "--"}</span>
                                 </div>
                             </div>
                         </div>
                     </div> : null}
                 <div className="sm:border-t sm:border-gray-200 mt-4">
                     <div className="flex justify-between pt-4 mr-4">
-                        <h3 className="text-lg leading-6 font-medium text-gray-900 pt-2">Patient Details</h3>
+                        <h3 className="text-lg leading-6 font-medium text-gray-900 pt-2">Customer Details</h3>
                         <button onClick={openProfile} className="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-500 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-2 py-1 text-center mr-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-600 dark:focus:ring-blue-800">
                             Open Profile
                         </button>
                     </div>
                     <div className="mt-2 space-y-2">
                         <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start">
-                            {order?.patientInfo?.patientId ?
+                            {fulfillment?.customerInfo?.medexUid ?
                                 <>
-                                    <span>Patient Id</span>
+                                    <span>Cusomter Id</span>
                                     <div className="sm:col-span-2">
-                                        <span>{order?.patientInfo?.patientId}</span>
+                                        <span>{fulfillment?.customerInfo?.medexUid ? fulfillment?.customerInfo?.medexUid : "--"}</span>
                                     </div> </> : null}
-                            {order?.patientInfo ?
+                            {fulfillment?.customerInfo ?
                                 <>
-                                    <span>Patient Name</span>
+                                    <span>Customer Name</span>
                                     <div className="sm:col-span-2">
-                                        <span className="-mt-2">{order?.patientInfo?.title} {order?.patientInfo?.firstName} {order?.patientInfo?.lastname}</span>
+                                        <span className="-mt-2 capitalize">{fulfillment?.customerInfo?.fullName ? fulfillment?.customerInfo?.fullName : "--"}</span>
                                     </div>
                                     <span>Email</span>
                                     <div className="sm:col-span-2">
-                                        <span className="-mt-2">{order?.patientInfo?.email}</span>
+                                        <span className="-mt-2">{fulfillment?.customerInfo?.email ? fulfillment?.customerInfo?.email : "--"}</span>
                                     </div>
                                     <span>Date-Of-Birth</span>
                                     <div className="sm:col-span-2">
-                                        <span className="-mt-2">{moment.unix(order?.patientInfo?.dob).format('DD-MM-YYYY')}</span>
+                                        <span className="-mt-2">{fulfillment?.customerInfo?.age ? moment.unix(fulfillment?.customerInfo?.age).format('DD-MM-YYYY') : "--"}</span>
                                     </div>
                                     <span>Gender</span>
                                     <div className="sm:col-span-2">
-                                        <span className="-mt-2">{order?.patientInfo?.gender}</span>
-                                    </div> </> : null}
+                                        <span className="-mt-2 capitalize">{fulfillment?.customerInfo?.gender ? fulfillment?.customerInfo?.gender : "--"}</span>
+                                    </div>
+                                    <span>Address</span>
+                                    <div className="sm:col-span-2">
+                                        <span className="-mt-2 capitalize">{fulfillment?.customerInfo?.address ? fulfillment?.customerInfo?.address : "--"}</span>
+                                    </div>
+                                </> : null}
+
                         </div>
                     </div>
-                    {order?.patientInfo?.address ?
-                        <div className="mt-2 space-y-2">
-                            <h4 className="text-lg leading-6 font-medium text-gray-700 pt-2">Address</h4>
-                            <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start">
-                                <span>House No</span>
-                                <div className="sm:col-span-2">
-                                    <span>{order?.patientInfo?.address?.house}</span>
-                                </div>
-                                <span>Location</span>
-                                <div className="sm:col-span-2">
-                                    <span className="-mt-2">{order?.patientInfo?.address?.location}</span>
-                                </div>
-                                <span>Street</span>
-                                <div className="sm:col-span-2">
-                                    <span className="-mt-2">{order?.patientInfo?.address?.street}</span>
-                                </div>
-                                <span>Muncipality</span>
-                                <div className="sm:col-span-2">
-                                    <span className="-mt-2">{order?.patientInfo?.address?.muncipality}</span>
-                                </div>
-                                <span>District</span>
-                                <div className="sm:col-span-2">
-                                    <span className="-mt-2">{order?.patientInfo?.address?.district}</span>
-                                </div>
-                                <span>Zipcode</span>
-                                <div className="sm:col-span-2">
-                                    <span className="-mt-2">{order?.patientInfo?.address?.zipcode}</span>
-                                </div>
-                                <span>State</span>
-                                <div className="sm:col-span-2">
-                                    <span className="-mt-2">{order?.patientInfo?.address?.state}</span>
-                                </div>
-                                <span>Country</span>
-                                <div className="sm:col-span-2">
-                                    <span className="-mt-2">{order?.patientInfo?.address?.country}</span>
-                                </div>
-                            </div>
-                        </div> : null}
                 </div>
-                {order?.location ?
+                {fulfillment?.facilityInfo ?
                     <div className="sm:border-t sm:border-gray-200 mt-4">
                         <div className="space-y-2">
                             <h3 className="text-lg leading-6 font-medium text-gray-900 pt-4 ">Location</h3>
                             <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start">
                                 <span>Location Name</span>
                                 <div className="sm:col-span-2">
-                                    <span>{order?.location?.locationName}</span>
+                                    <span>{fulfillment?.facilityInfo?.facilityName ? fulfillment?.facilityInfo?.facilityName : "--"}</span>
                                 </div>
                             </div>
                         </div>
@@ -304,23 +276,23 @@ const OrderDetails = () => {
                                             Fulfillment Status:
                                         </div>
                                         <div className="font-normal text-gray-600 -ml-20 capitalize text-md tracking-wide">
-                                            {' ' + order?.status}
+                                            {' ' + fulfillment?.status}
                                         </div>
                                         {
-                                            order?.statusLog?.length > 0
+                                            fulfillment?.statusLog?.length > 0
                                                 ?
                                                 <>
                                                     <div className="font-normal text-gray-800 text-md tracking-wide capitalize">
                                                         Sub Status:
                                                     </div>
                                                     <div className="font-normal flex flex-col text-gray-600 -ml-20 capitalize text-md tracking-wide">
-                                                        {order?.statusLog ?
+                                                        {fulfillment?.statusLog ?
                                                             <>
                                                                 <div>
-                                                                    {order?.statusLog?.length > 0 && order?.statusLog[order?.statusLog?.length - 1].subStatus ? `${order?.statusLog[order?.statusLog?.length - 1].subStatus}` : null}
+                                                                    {fulfillment?.statusLog?.length > 0 && fulfillment?.statusLog[fulfillment?.statusLog?.length - 1].subStatus ? `${fulfillment?.statusLog[fulfillment?.statusLog?.length - 1].subStatus}` : null}
                                                                 </div>
                                                                 <div>
-                                                                    {order?.statusLog?.length > 0 && order?.statusLog[order?.statusLog?.length - 1].updatedAt ? `${moment.unix(order?.statusLog[order?.statusLog?.length - 1].updatedAt).format('lll')}` : ""}
+                                                                    {fulfillment?.statusLog?.length > 0 && fulfillment?.statusLog[fulfillment?.statusLog?.length - 1].updatedAt ? `${moment.unix(fulfillment?.statusLog[fulfillment?.statusLog?.length - 1].updatedAt).format('lll')}` : ""}
                                                                 </div>
                                                             </> : "-"}
                                                     </div>
@@ -342,22 +314,22 @@ const OrderDetails = () => {
                                                 aria-label="Default select example">
                                                 <option value={Status.DEFAULT}>Choose Status</option>
 
-                                                {order?.status == Status.IN_PROGRESS || order?.status == Status.FULFILLED || order?.status == Status.CANCELLED ? null :
+                                                {fulfillment?.status == Status.IN_PROGRESS || fulfillment?.status == Status.FULFILLED || fulfillment?.status == Status.CANCELLED ? null :
                                                     <option value={Status.CREATED}>Created</option>}
 
-                                                {order?.status == Status.FULFILLED || order?.status == Status.CANCELLED ? null :
+                                                {fulfillment?.status == Status.FULFILLED || fulfillment?.status == Status.CANCELLED ? null :
                                                     <option value={Status.IN_PROGRESS}>In Progress</option>}
 
-                                                {order?.status == Status.CANCELLED ? null :
+                                                {fulfillment?.status == Status.CANCELLED ? null :
                                                     <option value={Status.FULFILLED}>Fulfilled</option>}
 
-                                                {order?.status == Status.FULFILLED ? null :
+                                                {fulfillment?.status == Status.FULFILLED ? null :
                                                     <>
                                                         <option value={Status.CANCELLED}>Cancelled</option>
                                                     </>}
                                             </select>
                                         </div>
-                                        <div className="space-y-3 font-sarif text-gray-800 font-normal font-lg mt-5 mb-1">Enter Sub Status{order?.status == selectedValue ? <span className="text-red-800 text-bold">*</span> : null}</div>
+                                        <div className="space-y-3 font-sarif text-gray-800 font-normal font-lg mt-5 mb-1">Enter Sub Status{fulfillment?.status == selectedValue ? <span className="text-red-800 text-bold">*</span> : null}</div>
 
                                         <div className="text-lg">
                                             <input
@@ -370,7 +342,7 @@ const OrderDetails = () => {
                                     </div>
                                     <div className="bg-gray-50 p-4  sm:px-6 sm:flex sm:flex-row-reverse">
                                         <button
-                                            disabled={!selectedValue || selectedValue == Status.DEFAULT ? true : order?.status == selectedValue ? subStatus && subStatus?.length > 0 ? false : true : false}
+                                            disabled={!selectedValue || selectedValue == Status.DEFAULT ? true : fulfillment?.status == selectedValue ? subStatus && subStatus?.length > 0 ? false : true : false}
                                             type="submit"
                                             className="w-full disabled:opacity-50 inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm"
                                             onClick={UpdateOrder}
@@ -400,4 +372,4 @@ const OrderDetails = () => {
     )
 }
 
-export default OrderDetails;
+export default FulfillmentDetails;
