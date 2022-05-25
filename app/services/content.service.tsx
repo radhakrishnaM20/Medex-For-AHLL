@@ -53,12 +53,18 @@ class Conetnt {
     });
   }
 
-  getDoctors() {
-    return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.itemMasterConfig.url}/${this.serviceTypeConfig.path.ahllItems.getDoctors}`,
-    });
-  }
+    listAllItems(facilityId: string) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.itemsByFacility}?LocationId=${facilityId}`            
+        });
+    }
+    getDoctors(){
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.itemMasterConfig.url}/${this.serviceTypeConfig.path.ahllItems.getDoctors}`            
+        });
+    }
 
   getDiagnostics() {
     return axios({
