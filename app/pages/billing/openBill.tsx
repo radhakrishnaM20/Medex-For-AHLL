@@ -1,10 +1,10 @@
 import React from "react";
-import OpenBill from "../../components/Billing/OpenBill";
+import BillDetailByStatus from "../../components/Billing/BillDetailByStatus";
 
 function openBill() {
   return (
     <div>
-      <OpenBill />
+      <BillDetailByStatus />
     </div>
   );
 }

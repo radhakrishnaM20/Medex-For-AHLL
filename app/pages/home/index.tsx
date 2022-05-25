@@ -1,3 +1,4 @@
+// @ts-nocheck
 import {UsersIcon } from '@heroicons/react/outline';
 import type { NextPage } from 'next';
 import { useAppSelector } from '../../redux/hooks';
@@ -177,7 +178,7 @@ return (
          
          <div className='bg-white shadow p-4 rounded-md'>
          <h1 className="text-xl font-semibold text-gray-900">Patient In</h1>
-            <Bubblecht/></div>
+            <Bubblecht /></div>
          </div>
    </div>
 

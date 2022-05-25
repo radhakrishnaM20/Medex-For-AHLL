@@ -1,16 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
-import itemService from "../../services/content.service";
-import router from "next/router";
-import Router from "next/router";
-
 import {useRouter} from "next/router";
-import conetnt from "../../services/content.service";
 
 
 
 export default function ItemService( ) {
-  const [itemStatus,setItemStatus] = useState(false);
   const [serviceData, setServiceData] = useState("");
   const [serviceGroup, setServiceGroup] = useState("");
   const [serviceGroupId, setServiceGroupId] = useState('');
@@ -22,12 +16,10 @@ export default function ItemService( ) {
   const [itemDetailsId, setItemDetailsId] = useState("");
   const [itemSpecification, setItemSpecification] = useState("");
   const [isActive, setIsActive] = useState("");
-  const [serviceDataById, SetServiceDataById] = useState("");
   const router = useRouter()
 
   const itemId: any = router.query?.itemId;
 
-  console.log("ItemID", itemId)
   let filterSchema = {
     itemId: itemId
     
@@ -56,7 +48,6 @@ export default function ItemService( ) {
 
   
 
-console.log(serviceData, `service`)
 
   let Schema: any = {
     serviceGroup: {
@@ -84,7 +75,6 @@ console.log(serviceData, `service`)
     // e.preventDefault();
     const objConirm = confirm("Are you sure want to continue ........");
 
-    console.log(`ItemSchema`, Schema);
     // if (objConirm) {
     //   try {
     //     await conetnt.createItemService(Schema).then((res) => {
