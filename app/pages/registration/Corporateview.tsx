@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import iamService from "../../services/iam.service";
 
-const Referalview: NextPage = () => {
+const Corporateview: NextPage = () => {
     let router = useRouter();
     let corporateid = router?.query?.corpid;
     const [CorporateName, SetCorporateName] = useState('');
@@ -75,4 +75,4 @@ const Referalview: NextPage = () => {
             </div>
         </>)
 }
-export default Referalview;
+export default Corporateview;
