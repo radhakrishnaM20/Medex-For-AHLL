@@ -31,14 +31,15 @@ const Corporatedit: NextPage = () => {
     };
     const saveEditCorporateInfo = async (data: any) => {
         let EditCorporateObj = {
-            employerName: data.CorporateName,
-            contactInfo: {
-                spoc: data.SPOCName,
-                phoneNumber: data.SPOCPhoneNo,
-                email: data.SPOCEmailid,
-                address: data.Address,
+            "employerId": corporateid,
+            "employerName": data.CorporateName,
+            "contactInfo": {
+                "spoc": data.SPOCName,
+                "phoneNumber": data.SPOCPhoneNo,
+                "email": data.SPOCEmailid,
+                "address": data.Address,
             },
-            isActive: data.CorporateStatus,
+            "isActive": data.CorporateStatus,
         };
         const result = await iamService.createCorporate(EditCorporateObj);
         if (result.statusText == "Created") {
