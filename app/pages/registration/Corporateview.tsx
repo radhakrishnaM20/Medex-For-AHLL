@@ -5,17 +5,18 @@ import { useForm } from "react-hook-form";
 import iamService from "../../services/iam.service";
 
 const Corporateview: NextPage = () => {
-  let router = useRouter();
-  let corporateid = router?.query?.corpid;
-  const [CorporateName, SetCorporateName] = useState("");
-  const [CorporateSpocName, SetCorporateSpocName] = useState("");
-  const [CorporatePhoneNumber, SetCorporatePhoneNumber] = useState("");
-  const [CorporateEmailid, SetCorporateEmailid] = useState("");
-  const [CorporateAddress, SetCorporateAddress] = useState("");
-  const [CorporateStatus, SetCorporateStatus] = useState<any>();
-  useEffect(() => {
-    getCorporateInfo(corporateid);
-  }, []);
+    let router = useRouter();
+    let corporateid = router?.query?.corpid;
+    const [CorporateName, SetCorporateName] = useState('');
+    const [CorporateSpocName, SetCorporateSpocName] = useState('');
+    const [CorporatePhoneNumber, SetCorporatePhoneNumber] = useState('');
+    const [CorporateEmailid, SetCorporateEmailid] = useState('');
+    const [CorporateAddress, SetCorporateAddress] = useState('');  
+    const [CorporateStatus, SetCorporateStatus] = useState<any>();
+    useEffect(() => {
+        getCorporateInfo(corporateid);
+    }, []
+    );
 
   const getCorporateInfo = async (corporateid: any) => {
     let CorporateObj = await iamService.getCorporateByCorporateId(corporateid);
@@ -94,10 +95,7 @@ const Corporateview: NextPage = () => {
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
-    </>
-  );
-};
+        </>
+        )
+}
 export default Corporateview;
