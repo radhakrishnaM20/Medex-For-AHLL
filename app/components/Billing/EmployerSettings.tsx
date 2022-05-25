@@ -17,6 +17,7 @@ const EmployerSettings = () => {
     //=============Variable section Ends=====================//
 
 
+
     //==============getting Agrement Id From The Employer List Through agrementId Router Function Starts================//
     const router = useRouter();
     const employerAgrementId = router.query.aggrementId;
@@ -87,36 +88,44 @@ const EmployerSettings = () => {
     //=============API Schema Ends=====================//
 
     const getEmployerByAgrementId = async () => {
-        const employerDataByAgrementId = await conetnt.getEmployerByAgrementId(employerAgrementId).then((res: any) => {
-            console.log(res, "sate Set Data ")
-            setaggrementData(res?.data?.aggrement);
-            setAgrimentName(res?.data?.aggrement?.[0]?.aggrementDetails?.aggrementName);
-            setRateCardValue(res?.data?.aggrement?.[0]?.aggrementDetails?.rateCardInfo?.rateCardId);
-            setRateCardText(res?.data?.aggrement?.[0]?.aggrementDetails?.rateCardInfo?.rateCardName);
-            setSponserPErcentage(res?.data?.aggrement?.[0]?.aggrementDetails?.sponsorShipPercent);
-            setCorporateAddress(res?.data?.aggrement?.[0]?.corporateAddress);
-            setEffectiveFrom(res?.data?.aggrement?.[0]?.effectiveFrom);
-            setEffectiveTo(res?.data?.aggrement?.[0]?.effectiveTo);
-            setEmployerId(res?.data?.aggrement?.[0]?.employerId);
-            setEmployerName(res?.data?.aggrement?.[0]?.employerName);
-            setIsActive(res?.data?.aggrement?.[0]?.isActive);
-            setContactName(res?.data?.aggrement?.[0]?.contactInfo?.Name);
-            setContactEmail(res?.data?.aggrement?.[0]?.contactInfo?.email);
-            setContactPhoneNumber(res?.data?.aggrement?.[0]?.contactInfo?.phoneNo);
-            const tableData: any = {
-                agrementName: res?.data?.aggrement?.[0]?.aggrementDetails?.aggrementName,
-                rateCardId: res?.data?.aggrement?.[0]?.aggrementDetails?.rateCardInfo?.rateCardId,
-                rateCardName: res?.data?.aggrement?.[0]?.aggrementDetails?.rateCardInfo?.rateCardName,
-                aggrementId: agrementId,
-                sponserPercentage: res?.data?.aggrement?.[0]?.aggrementDetails?.sponsorShipPercent,
-                documentFile: "Test Doc"
-            }
-            //@ts-ignore
-            employerTableData.push(tableData);
-            setEmployerTableData([...employerTableData]);
-        });
-    }
+        if (employerAgrementId == undefined || employerAgrementId === null) {
 
+        }
+        else {
+            const employerDataByAgrementId = await conetnt.getEmployerByAgrementId(employerAgrementId).then((res: any) => {
+                console.log(res, "sate Set Data ")
+                setaggrementData(res?.data?.aggrement);
+                setAgrimentName(res?.data?.aggrement?.[0]?.aggrementDetails?.aggrementName);
+                setRateCardValue(res?.data?.aggrement?.[0]?.aggrementDetails?.rateCardInfo?.rateCardId);
+                setRateCardText(res?.data?.aggrement?.[0]?.aggrementDetails?.rateCardInfo?.rateCardName);
+                setSponserPErcentage(res?.data?.aggrement?.[0]?.aggrementDetails?.sponsorShipPercent);
+                setCorporateAddress(res?.data?.aggrement?.[0]?.corporateAddress);
+                setEffectiveFrom(res?.data?.aggrement?.[0]?.effectiveFrom);
+                setEffectiveTo(res?.data?.aggrement?.[0]?.effectiveTo);
+                setEmployerId(res?.data?.aggrement?.[0]?.employerId);
+                setEmployerName(res?.data?.aggrement?.[0]?.employerName);
+                setIsActive(res?.data?.aggrement?.[0]?.isActive);
+                setContactName(res?.data?.aggrement?.[0]?.contactInfo?.Name);
+                setContactEmail(res?.data?.aggrement?.[0]?.contactInfo?.email);
+                setContactPhoneNumber(res?.data?.aggrement?.[0]?.contactInfo?.phoneNo);
+                setAgrimentId(res?.data?.aggrement?.[0]?.aggrementDetails?.aggrementId);
+
+                const tableData: any = {
+                    agrementName: res?.data?.aggrement?.[0]?.aggrementDetails?.aggrementName,
+                    rateCardId: res?.data?.aggrement?.[0]?.aggrementDetails?.rateCardInfo?.rateCardId,
+                    rateCardName: res?.data?.aggrement?.[0]?.aggrementDetails?.rateCardInfo?.rateCardName,
+                    aggrementId: res?.data?.aggrement?.[0]?.aggrementDetails?.aggrementId,
+                    sponserPercentage: res?.data?.aggrement?.[0]?.aggrementDetails?.sponsorShipPercent,
+                    documentFile: "Test Doc"
+                }
+                //@ts-ignore
+                employerTableData.push(tableData);
+                setEmployerTableData([...employerTableData]);
+
+            });
+        }
+
+    }
     //=============Calling Employers Form The IAM service Function  Starts=====================//
     const gettingemployerData = async () => {
         const employerApidData = await iamService.getEmployers().then((res) => {
@@ -210,22 +219,22 @@ const EmployerSettings = () => {
                 console.log(response, "createeeeee");
             })
             alert('Data Saved Successfully...!');
-        }else{
+        } else {
             for (let k = 0; k < createingNewEmployer.length; k++) {
-                if(createingNewEmployer[k]?.aggrementDetails?.aggrementId=== undefined || createingNewEmployer[k]?.aggrementDetails?.aggrementId=== null )
-                {
-                    const newEmployer = await conetnt.createEmployer(createingNewEmployer[k]).then((response: any) => {
+                if (createingNewEmployer[k]?.aggrementDetails?.aggrementId === undefined || createingNewEmployer[k]?.aggrementDetails?.aggrementId === null) {
+                    const newEmployer = await conetnt.createEmployer([createingNewEmployer[k]]).then((response: any) => {
                         console.log(response, "created...");
                     })
                 }
-                else{
-                    const updateEmployer = await conetnt.updateEmployerByAgrementId(createingNewEmployer).then((response: any) => {
+                else {
+
+                    const updateEmployer = await conetnt.updateEmployerByAgrementId(createingNewEmployer[k], createingNewEmployer[k]?.aggrementDetails?.aggrementId).then((response: any) => {
                         console.log(response, "updated...");
                     })
                 }
             }
             alert('Data Updated Successfully...!');
-           
+
         }
     }
 
@@ -347,55 +356,51 @@ const EmployerSettings = () => {
                                 </div>
                             </div>
                         </div>
-                        <div className="grid grid-cols-2 py-5 ">
-                            <div className="flex justify-start align-middle">
-                                <div className="flex justify-start mx-3 mt-1">
-                                    <label htmlFor="empId" className="block text-sm font-medium self-center text-gray-700">
-                                        Agrement Name :
-                                    </label>
-                                </div>
-                                <div className="mt-1">
-                                    <input
-                                        type="text"
-                                        name="empname"
-                                        id="empname"
-                                        defaultValue={aggrementData ? aggrementData?.[0]?.aggrementDetails?.aggrementName : agrementName}
-                                        value={agrementName ? agrementName : aggrementData?.[0]?.aggrementDetails?.aggrementName}
-                                        onChange={(e: any) => setAgrimentName(e.target.value)}
-                                        className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                                        placeholder="Agrement Name"
-                                    />
-                                </div>
-                            </div>
-                            <div className="flex justify-start align-middle px-10">
-                                <div className="flex justify-start mx-2">
-                                    <label htmlFor="empName" className="block text-sm font-medium self-center text-gray-700">
-                                        isActive :
-                                    </label>
-                                </div>
-                                <div className="mt-1 flex">
-                                    <input
-                                        type="checkbox"
-                                        name="effectiveDateTo"
-                                        id="effectiveDateTo"
-                                        checked={aggrementData ? aggrementData?.[0]?.isActive : ""}
-                                        onChange={(e: any) => isActiveHandler(e)}
-                                        className="p-2 self-center  block sm:text-sm  rounded-md"
-                                    />
-                                </div>
-                            </div>
-                        </div>
-
                     </div>
                 </div>
 
                 {/*==============Rate Cards Starts=============== */}
 
                 <div className='grid grid-cols-1 '>
-                    <div className='flex rounded-lg  overflow-hidden m-5 my-5 bg-white  p-10'>
-
-                        <div className='flex jsutify-start pr-20'>
-                            <label htmlFor="rateCardName" className='self-center'>
+                    <div className='flex justify-between rounded-lg align-middle  overflow-hidden m-5 my-5 bg-white  p-10'>
+                        <div className="flex justify-start align-middle">
+                            <div className="flex justify-start mx-2">
+                                <label htmlFor="empName" className="block text-sm font-medium self-center text-gray-700">
+                                    isActive :
+                                </label>
+                            </div>
+                            <div className="mt-1 flex">
+                                <input
+                                    type="checkbox"
+                                    name="effectiveDateTo"
+                                    id="effectiveDateTo"
+                                    checked={aggrementData ? aggrementData?.[0]?.isActive : ""}
+                                    onChange={(e: any) => isActiveHandler(e)}
+                                    className="p-2 self-center  block sm:text-sm  rounded-md"
+                                />
+                            </div>
+                        </div>
+                        <div className="flex justify-start align-middle mx-5">
+                            <div className="flex justify-start mx-2 mt-1">
+                                <label htmlFor="empId" className="block text-sm font-medium self-center text-gray-700">
+                                    Agrement Name :
+                                </label>
+                            </div>
+                            <div className="mt-1">
+                                <input
+                                    type="text"
+                                    name="empname"
+                                    id="empname"
+                                    defaultValue={aggrementData ? aggrementData?.[0]?.aggrementDetails?.aggrementName : agrementName}
+                                    value={agrementName ? agrementName : aggrementData?.[0]?.aggrementDetails?.aggrementName}
+                                    onChange={(e: any) => setAgrimentName(e.target.value)}
+                                    className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                                    placeholder="Agrement Name"
+                                />
+                            </div>
+                        </div>
+                        <div className='flex justify-start align-middle '>
+                            <label htmlFor="rateCardName" className='block text-sm font-medium self-center text-gray-700 mx-2'>
                                 RateCard Name :
                             </label>
                             <div>
@@ -405,7 +410,7 @@ const EmployerSettings = () => {
                                     defaultValue={aggrementData ? aggrementData?.[0]?.aggrementDetails?.rateCardInfo?.rateCardId : rateCardValue}
                                     value={rateCardValue ? rateCardValue : aggrementData?.[0]?.aggrementDetails?.rateCardInfo?.rateCardId}
                                     onChange={(event: any) => rateCardDataHandler(event)}
-                                    className="block ml-3 w-full pl-5  text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                                    className="block ml-3 w-full pl-5 self-center  text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                                 >
                                     <option value="">Select One</option>
                                     {rateCardData && rateCardData.map((contest: any, idx: any) => (
@@ -414,8 +419,8 @@ const EmployerSettings = () => {
                                 </select>
                             </div>
                         </div>
-                        <div className='flex'>
-                            <label htmlFor="SponserPercentage" className='self-center'>SponserPercentage :</label>
+                        <div className='flex justify-start align-middle  mx-5'>
+                            <label htmlFor="SponserPercentage" className='block text-sm font-medium self-center mx-2 text-gray-700'>SponserPercentage :</label>
                             <div className="">
                                 <input
                                     type="text"
@@ -423,7 +428,7 @@ const EmployerSettings = () => {
                                     id="empname"
                                     defaultValue={aggrementData ? aggrementData?.[0]?.aggrementDetails?.sponsorShipPercent : ""}
                                     onChange={(e: any) => setSponserPErcentage(e.target.value)}
-                                    className="shadow-sm mx-3 focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                                    className="shadow-sm mx-3 focus:ring-indigo-500 focus:border-indigo-500 block w-20 sm:text-sm border-gray-300 rounded-md"
                                     placeholder="Percentage"
                                 />
                             </div>
@@ -474,8 +479,8 @@ const EmployerSettings = () => {
                                                     Documents
                                                 </th>
 
-                                                <th scope="col" className="relative py-3.5 pl-3 pr-4 sm:pr-6">
-                                                    <span className="sr-only">Edit</span>
+                                                <th scope="col" colSpan={2} className="relative py-3.5 pl-3 pr-4 sm:pr-6">
+                                                    Actions
                                                 </th>
                                             </tr>
                                         </thead>
@@ -494,9 +499,14 @@ const EmployerSettings = () => {
                                                         <input type="file" />
                                                     </td>
                                                     <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
-                                                        <a href="#" className="text-indigo-600 hover:text-indigo-900">
-                                                            Delete<span className="sr-only">, {context?.name}</span>
-                                                        </a>
+                                                        <div className='flex justify-center'>
+                                                            <a href="#" className="text-indigo-600 hover:text-indigo-900">
+                                                                Delete<span className="sr-only">, {context?.name}</span>
+                                                            </a>
+                                                            <a href="#" className="text-indigo-600 mx-2 hover:text-indigo-900">
+                                                                Edit<span className="sr-only">, {context?.name}</span>
+                                                            </a>
+                                                        </div>
                                                     </td>
                                                 </tr>
                                             )) : ""}
@@ -512,8 +522,8 @@ const EmployerSettings = () => {
 
                 {/*==============Contact Cards Starts=============== */}
 
-                <div className='grid grid-cols-2 '>
-                    <div className='flex flex-col rounded-lg  overflow-hidden m-5 bg-white  p-10'>
+                <div className='grid grid-cols-1 '>
+                    <div className='flex  rounded-lg  overflow-hidden m-5 bg-white  p-10'>
                         <h3 className='mb-5 text-2xl text-gray-600 '>Contact One</h3>
                         <div className="flex justify-start align-middle my-5 ">
                             <div className="flex justify-start mx-3 mt-1">
@@ -569,11 +579,11 @@ const EmployerSettings = () => {
                                 />
                             </div>
                         </div>
-                        <div className='flex justify-end'>
+                        {/* <div className='flex justify-end'>
                             <button className='h-8 px-4 m-2 text-sm text-white transition-colors duration-150 bg-indigo-700 rounded-lg focus:shadow-outline hover:bg-indigo-800' onClick={showAlterCardHandler}>{!alterFlag ? "Alternate Contact" : "Hide "}</button>
-                        </div>
+                        </div> */}
                     </div>
-                    {alterFlag ? (
+                    {/* {alterFlag ? (
                         <div className='flex flex-col rounded-lg  overflow-hidden m-5 bg-white  p-10'>
                             <h3 className='mb-5 text-2xl text-gray-600 '>Contact Two</h3>
                             <div className="flex justify-start align-middle my-5">
@@ -628,7 +638,7 @@ const EmployerSettings = () => {
                                 </div>
                             </div>
                         </div>
-                    ) : ""}
+                    ) : ""} */}
                 </div>
                 {/*==============Contact Cards Ends=============== */}
 

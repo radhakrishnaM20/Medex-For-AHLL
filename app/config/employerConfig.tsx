@@ -21,11 +21,11 @@ class CONFIG{
               path:{
                   exchangeToken:"ahll/token/exchange",
                   ahllEmployer:{
-                    createEmployer :"employer/create",
-                    getEmployers:"employer/list",
-                    getEmployerByAgrementid:"employer/aggrement",
-                    updateEmployerByAgrementId :"employer/update",
-                    deleteEmployerAgrementById :"employer/delete"
+                    createEmployer :"employersettings/create",
+                    getEmployers:"employersettings/list",
+                    getEmployerByAgrementid:"employersettings/aggrement",
+                    updateEmployerByAgrementId :"employersettings/update",
+                    deleteEmployerAgrementById :"employersettings/delete"
                   }
               }
           }
