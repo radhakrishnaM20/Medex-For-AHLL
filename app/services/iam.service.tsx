@@ -29,6 +29,7 @@ class IAM {
     });
   }
 
+
   updateUser(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
@@ -70,6 +71,13 @@ class IAM {
       method: HTTP_METHODS.GET,
       url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getFacilityByFacilityId}?facilityId=${facilityId}`,
     });
+  }
+
+  getEmployers(){
+    return axios({
+      method:HTTP_METHODS.GET,
+      url:`${this.iamConfig.url}/${this.iamConfig.path.facilities.getEmployers}`
+    })
   }
 }
 
