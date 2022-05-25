@@ -1,7 +1,7 @@
 import { CheckIcon } from '@heroicons/react/solid'
 import moment from 'moment';
 import { useEffect, useState } from 'react';
-import fulfillmentService from '../../services/fulfillments.service';
+import orderService from '../../services/orders.service';
 import { useRouter } from 'next/router'
 import { Status } from '../../constants/orders.constants';
 
@@ -20,7 +20,7 @@ const Track = () => {
     }, [])
 
     const trackOrder = () => {
-        fulfillmentService.getFulfillmentDetails(fulfillmentId).then((response: any) => {
+        orderService.getFulfillmentDetails(fulfillmentId).then((response: any) => {
             const data = response?.data?.fulfillment?.statusLog ?? [];
             let statusesObj: any = {
                 created: [],

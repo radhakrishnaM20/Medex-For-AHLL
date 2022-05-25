@@ -1,14 +1,14 @@
 import axios from "axios";
 import configService from "../config";
 import { HTTP_METHODS } from "../constants";
-class Fullfillments {
-    fulfillmentsConfig = configService.fulfillments();
+class OrdersService {
+    ordersConfig = configService.orders();
     constructor() { }
 
     getFulfillments(params = {}){
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.fulfillmentsConfig.url}/${this.fulfillmentsConfig.path.fulfillments.listFulfillments}`,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.fulfillments.listFulfillments}`,
             params
         });
     }
@@ -16,7 +16,7 @@ class Fullfillments {
     updateFulfillmentStatus(itemId: string, orderId:string, data: any){
         return axios({
             method: HTTP_METHODS.PUT,
-            url: `${this.fulfillmentsConfig.url}/${this.fulfillmentsConfig.path.fulfillments.fulfillmentUpdate}/${itemId}/${orderId}`,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.fulfillments.fulfillmentUpdate}/${itemId}/${orderId}`,
             data
         });
     }
@@ -24,14 +24,14 @@ class Fullfillments {
     getFulfillmentDetails(fulfillmentId:string){
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.fulfillmentsConfig.url}/${this.fulfillmentsConfig.path.fulfillments.fulfillmentTrack}/${fulfillmentId}`,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.fulfillments.fulfillmentTrack}/${fulfillmentId}`,
         });
     }
 
     createFulfillment(data: any){
         return axios({
             method: HTTP_METHODS.POST,
-            url: `${this.fulfillmentsConfig.url}/${this.fulfillmentsConfig.path.fulfillments.createFulfillment}`,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.fulfillments.createFulfillment}`,
             data
         });
     }
@@ -39,12 +39,12 @@ class Fullfillments {
     getFulfillmentsStatusCounts(params = {}){
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.fulfillmentsConfig.url}/${this.fulfillmentsConfig.path.fulfillments.getFulfillmentsStatusCounts}`,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.fulfillments.getFulfillmentsStatusCounts}`,
             params
         });
     }
 }
 
 
-const fulfillmentsService = new Fullfillments();
-export default fulfillmentsService;
+const orderService = new OrdersService();
+export default orderService;

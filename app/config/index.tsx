@@ -63,7 +63,7 @@ class CONFIG {
     return configObj;
   }
 
-  fulfillments() {
+  orders() {
     const configObj = {
       url: "http://localhost:3001",
       path: {

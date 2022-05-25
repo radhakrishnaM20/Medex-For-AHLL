@@ -3,7 +3,7 @@ import moment from "moment";
 import { Router, useRouter } from "next/router";
 import { Fragment, useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import fulfillmentsService from "../../services/fulfillments.service";
+import orderService from "../../services/orders.service";
 import { Status } from '../../constants/orders.constants';
 
 const FulfillmentDetails = () => {
@@ -19,7 +19,7 @@ const FulfillmentDetails = () => {
     }, [])
 
     const ViewOrder = () => {
-        fulfillmentsService.getFulfillmentDetails(fulfillmentId).then((response: any) => {
+        orderService.getFulfillmentDetails(fulfillmentId).then((response: any) => {
             console.log("response fulfillment", response?.data?.fulfillment)
             setFulfillment(response?.data?.fulfillment ?? [])
         }).catch(err => {
@@ -36,7 +36,7 @@ const FulfillmentDetails = () => {
             status: selectedValue,
             subStatus
         }
-        fulfillmentsService.updateFulfillmentStatus(fulfillment?.itemInfo?.itemId, fulfillment?.orderInfo?.orderId, body)
+        orderService.updateFulfillmentStatus(fulfillment?.itemInfo?.itemId, fulfillment?.orderInfo?.orderId, body)
             .then((response: any) => {
                 console.log('next response', response)
                 toast.success(response?.data?.message);
