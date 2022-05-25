@@ -1,7 +1,7 @@
-import type { NextPage } from 'next';
-import { Router, useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import type { NextPage } from "next";
+import { Router, useRouter } from "next/router";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
 import iamService from "../../services/iam.service";
 
 const Corporateview: NextPage = () => {
@@ -18,61 +18,84 @@ const Corporateview: NextPage = () => {
     }, []
     );
 
-    const getCorporateInfo = async (corporateid: any) => {
-        let CorporateObj = await iamService.getCorporateByCorporateId(corporateid);
-        const result = JSON.parse(JSON.stringify(CorporateObj?.data?.employer));
-        SetCorporateSpocName(result?.['contactInfo']?.['spoc']);
-        SetCorporateName(result?.['employerName']);
-        SetCorporatePhoneNumber(result?.['contactInfo']?.['phoneNumber']);
-        SetCorporateEmailid(result?.['contactInfo']?.['email']);
-        SetCorporateAddress(result?.['contactInfo']?.['address']);
-        SetCorporateStatus(result?.['isActive']);
-    }
+  const getCorporateInfo = async (corporateid: any) => {
+    let CorporateObj = await iamService.getCorporateByCorporateId(corporateid);
+    const result = JSON.parse(JSON.stringify(CorporateObj?.data?.employer));
+    SetCorporateSpocName(result?.["contactInfo"]?.["spoc"]);
+    SetCorporateName(result?.["employerName"]);
+    SetCorporatePhoneNumber(result?.["contactInfo"]?.["phoneNumber"]);
+    SetCorporateEmailid(result?.["contactInfo"]?.["email"]);
+    SetCorporateAddress(result?.["contactInfo"]?.["address"]);
+    SetCorporateStatus(result?.["isActive"]);
+  };
 
-    return (
-        <>
-        
-            <div className='mx-auto px-6 pb-14 mt-4'>
-                <div className='max-full mx-auto'>
-                    <div className='bg-white  overflow-hidden sm:rounded-lg'>
-                        <div className='px-4 py-5 sm:px-6'>
-                            <h2 className='text-lg leading-6 font-medium text-gray-900 mb-3'>Corporate View</h2>
-                            <div className='grid grid-cols-12 gap-6 mb-3'>
-                                <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                    <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="CorporateName">
-                                    Corporate Name</label>
-                                    <strong>{CorporateName}</strong>
-                                </div>
-                                <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                    <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="CorporateSpocName">
-                                        SPOC Name</label>
-                                    <strong>{CorporateSpocName}</strong>
-                                </div>
-                                <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                    <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="CorporatePhoneNumber">
-                                    SPOC Phone Number</label>
-                                    <strong>{CorporatePhoneNumber}</strong>
-                                </div>
-                                <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                    <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="CorporateEmailid">
-                                    SPOC Email id</label>
-                                    <strong>{CorporateEmailid}</strong>
-                                </div>
-                                <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                    <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="CorporateAddress">
-                                        Address</label>
-                                    <strong>{CorporateAddress}</strong>
-                                </div>                                                             
-                                <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                    <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="CorporateStatus">
-                                        Status</label>
-                                    <strong>{""+CorporateStatus}</strong>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+  return (
+    <>
+      <div className="mx-auto px-6 pb-14 mt-4">
+        <div className="max-full mx-auto">
+          <div className="bg-white  overflow-hidden sm:rounded-lg">
+            <div className="px-4 py-5 sm:px-6">
+              <h2 className="text-lg leading-6 font-medium text-gray-900 mb-3">
+                Corporate View
+              </h2>
+              <div className="grid grid-cols-12 gap-6 mb-3">
+                <div className="col-span-6 sm:col-span-3 lg:col-span-3">
+                  <label
+                    className="block text-gray-700 text-sm font-bold mb-2"
+                    htmlFor="CorporateName"
+                  >
+                    Corporate Name
+                  </label>
+                  <strong>{CorporateName}</strong>
                 </div>
+                <div className="col-span-6 sm:col-span-3 lg:col-span-3">
+                  <label
+                    className="block text-gray-700 text-sm font-bold mb-2"
+                    htmlFor="CorporateSpocName"
+                  >
+                    SPOC Name
+                  </label>
+                  <strong>{CorporateSpocName}</strong>
+                </div>
+                <div className="col-span-6 sm:col-span-3 lg:col-span-3">
+                  <label
+                    className="block text-gray-700 text-sm font-bold mb-2"
+                    htmlFor="CorporatePhoneNumber"
+                  >
+                    SPOC Phone Number
+                  </label>
+                  <strong>{CorporatePhoneNumber}</strong>
+                </div>
+                <div className="col-span-6 sm:col-span-3 lg:col-span-3">
+                  <label
+                    className="block text-gray-700 text-sm font-bold mb-2"
+                    htmlFor="CorporateEmailid"
+                  >
+                    SPOC Email id
+                  </label>
+                  <strong>{CorporateEmailid}</strong>
+                </div>
+                <div className="col-span-6 sm:col-span-3 lg:col-span-3">
+                  <label
+                    className="block text-gray-700 text-sm font-bold mb-2"
+                    htmlFor="CorporateAddress"
+                  >
+                    Address
+                  </label>
+                  <strong>{CorporateAddress}</strong>
+                </div>
+                <div className="col-span-6 sm:col-span-3 lg:col-span-3">
+                  <label
+                    className="block text-gray-700 text-sm font-bold mb-2"
+                    htmlFor="CorporateStatus"
+                  >
+                    Status
+                  </label>
+                  <strong>{"" + CorporateStatus}</strong>
+                </div>
+              </div>
             </div>
-        </>)
+        </>
+        )
 }
 export default Corporateview;

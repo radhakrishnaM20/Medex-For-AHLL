@@ -1,10 +1,10 @@
 import axios from "axios";
 import { NextPage } from "next";
-import { Router, useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Router, useRouter } from "next/router";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
 import iamService from "../../services/iam.service";
-const Corporateadd: NextPage = () => {
+const Corporatedit: NextPage = () => {
     let router = useRouter();
     let corporateid = router?.query?.corpid;
     const [CorporateName, SetCorporateName] = useState('');
@@ -18,39 +18,34 @@ const Corporateadd: NextPage = () => {
 
     useEffect(() => {
         getCorporateInfo(corporateid);
-    }, []
-    );
+    }, []);
     const getCorporateInfo = async (corporateid: any) => {
         let CorporateObj = await iamService.getCorporateByCorporateId(corporateid);
         const result = JSON.parse(JSON.stringify(CorporateObj?.data?.employer));
-        SetCorporateSpocName(result?.['contactInfo']?.['spoc']);
-        SetCorporateName(result?.['employerName']);
-        SetCorporatePhoneNumber(result?.['contactInfo']?.['phoneNumber']);
-        SetCorporateEmailid(result?.['contactInfo']?.['email']);
-        SetCorporateAddress(result?.['contactInfo']?.['address']);
-        SetCorporateStatus(result?.['isActive']);
-    }
+        SetCorporateSpocName(result?.["contactInfo"]?.["spoc"]);
+        SetCorporateName(result?.["employerName"]);
+        SetCorporatePhoneNumber(result?.["contactInfo"]?.["phoneNumber"]);
+        SetCorporateEmailid(result?.["contactInfo"]?.["email"]);
+        SetCorporateAddress(result?.["contactInfo"]?.["address"]);
+        SetCorporateStatus(result?.["isActive"]);
+    };
     const saveEditCorporateInfo = async (data: any) => {
-
         let EditCorporateObj = {
-            "employerId": corporateid,
-            "employerName": data.CorporateName,
-            "contactInfo": {
-                "spoc": data.SPOCName,
-                "phoneNumber": data.SPOCPhoneNo,
-                "email": data.SPOCEmailid,
-                "address": data.Address
+            employerName: data.CorporateName,
+            contactInfo: {
+                spoc: data.SPOCName,
+                phoneNumber: data.SPOCPhoneNo,
+                email: data.SPOCEmailid,
+                address: data.Address,
             },
-            "isActive": data.CorporateStatus,
-        };     
-     //   alert(JSON.stringify(EditCorporateObj))   
-        const result = await iamService.updateCorporate(EditCorporateObj);
-        if (result.statusText == 'Created') {
+            isActive: data.CorporateStatus,
+        };
+        const result = await iamService.createCorporate(EditCorporateObj);
+        if (result.statusText == "Created") {
             alert("Corporate Details Updated Succesfully");
         }
-        router.push("/registration/Corporatemanagement")
-    }
-
+        router.push("/registration/Corporatemanagement");
+    };
     return (
         <>
             <div className="mx-auto pt-6 sm:px-6 lg:px-8 h-full">
@@ -107,11 +102,11 @@ const Corporateadd: NextPage = () => {
                                     </div>
                                 </div>
                             </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </>
-    )
+                  </form >
+                </div >
+              </div >          
+          </div> 
+    </>
+  );
 }
-export default Corporateadd
+export default Corporatedit;
