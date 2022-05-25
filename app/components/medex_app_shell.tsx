@@ -45,10 +45,10 @@ const navigation = [
       { name: "Cancelled Bills", href: "../../billing/cancelledBill" },
     ],
   },
-  { name: "Orders", href: "/orders", 
+  { name: "Fulfillments", href: "/fulfillments", 
   icon: ShoppingBagIcon, 
   current: false, children: [
-      { name: "Dashboard", href: "/orders/dashboard" },
+      { name: "Dashboard", href: "/fulfillments/dashboard" },
       // { name: "New Order", href: "/orders/create-order" },
       // { name: "Subscription", href: "/orders/subscription" },
     ]
