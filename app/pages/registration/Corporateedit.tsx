@@ -12,7 +12,7 @@ const Corporateadd: NextPage = () => {
     const [CorporatePhoneNumber, SetCorporatePhoneNumber] = useState('');
     const [CorporateEmailid, SetCorporateEmailid] = useState('');
     const [CorporateAddress, SetCorporateAddress] = useState('');
-    const [CorporateStatus, SetCorporateStatus] = useState<any>();
+    const [CorporateStatus, SetCorporateStatus] = useState('');
     const { register, handleSubmit, formState } = useForm()
     const { errors } = formState
 
@@ -33,6 +33,7 @@ const Corporateadd: NextPage = () => {
     const saveEditCorporateInfo = async (data: any) => {
 
         let EditCorporateObj = {
+            "employerId": corporateid,
             "employerName": data.CorporateName,
             "contactInfo": {
                 "spoc": data.SPOCName,
@@ -41,8 +42,9 @@ const Corporateadd: NextPage = () => {
                 "address": data.Address
             },
             "isActive": data.CorporateStatus,
-        };
-        const result = await iamService.createCorporate(EditCorporateObj);
+        };     
+     //   alert(JSON.stringify(EditCorporateObj))   
+        const result = await iamService.updateCorporate(EditCorporateObj);
         if (result.statusText == 'Created') {
             alert("Corporate Details Updated Succesfully");
         }
@@ -85,15 +87,15 @@ const Corporateadd: NextPage = () => {
                                                     <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
                                                         <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Address">
                                                             Address</label>
-                                                        <input className='shadow appearance-none border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='Address' type='text' placeholder='Address' defaultValue={CorporateAddress} maxLength={10}  {...register('Address', { required: 'Please enter address', })} /> <div className='invalid-feedback text-sm text-red-500'>{errors.Address?.message}</div></div>
+                                                        <input className='shadow appearance-none border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='Address' type='text' placeholder='Address' defaultValue={CorporateAddress} maxLength={155}  {...register('Address', { required: 'Please enter address', })} /> <div className='invalid-feedback text-sm text-red-500'>{errors.Address?.message}</div></div>
 
                                                     <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
                                                         <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="CorporateStatus">
                                                             Is Active</label>
                                                         <select className='shadow  border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='CorporateStatus' defaultValue={CorporateStatus}  {...register('CorporateStatus', { required: 'Please select status', })}>
                                                             <option value="">Select</option>
-                                                            <option value="true">True</option>
-                                                            <option value="false">False</option>
+                                                            <option value="True">True</option>
+                                                            <option value="False">False</option>
                                                         </select><div className='invalid-feedback text-sm text-red-500'>{errors.CorporateStatus?.message}</div> </div>
 
                                                     <div className='col-span-6 sm:col-span-3 lg:col-span-3'>

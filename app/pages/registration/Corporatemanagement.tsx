@@ -14,7 +14,7 @@ const Corporatemanagement: NextPage = () => {
     const corpInfo = await iamService.getCorporates();
     const result = JSON.parse(JSON.stringify(corpInfo));
      SetCorporateInfo(result.data.employers);
-    // console.log("result :: ",result);
+     console.log("result :: ",result);
   };
 
   const addCorporate = async (e: any) => {
@@ -114,9 +114,7 @@ const Corporatemanagement: NextPage = () => {
                                     {corpdata?.contactInfo?.address}
                                   </td>
                                   <td className="px-6 py-3 text-sm font-medium">
-                                    {corpdata?.isActive === false
-                                      ? "False"
-                                      : "True"}
+                                    {corpdata?.isActive}
                                   </td>
                                   <td className="px-6 py-4">
                                     <div className="flex">

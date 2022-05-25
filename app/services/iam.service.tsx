@@ -95,6 +95,18 @@ class IAM {
       data: corporatedata,
   });
   }
+
+  updateCorporate(corporatedata: any)
+  {
+     return axios({
+      method: HTTP_METHODS.POST,
+      headers: {
+          "Content-type": "application/json",
+      },
+      url: `${this.iamConfig.url}/${this.iamConfig.path.corporate.updatecorporate}`,
+      data: corporatedata,
+  });
+  }
 }
 
 const iamService = new IAM();

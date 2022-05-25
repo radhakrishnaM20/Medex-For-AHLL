@@ -48,7 +48,7 @@ class CONFIG {
           getcorporates: "employers",
           getcorporate:"employers",
           addcorporate: "employers/add",
-          updatecorporate: "employers/employerId",
+          updatecorporate: "employers/add",
           //deletecorporate: "",
         },
       },
