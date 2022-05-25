@@ -16,9 +16,8 @@ const Referalview: NextPage = () => {
 
     const getReferralInfo = async (refid:any) => {
 
-        alert("referralid :: "+refid);
+        //alert("referralid :: "+refid);
         let ReferralObj = "";
-
         alert(JSON.stringify(ReferralObj))
     }
 

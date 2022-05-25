@@ -28,7 +28,11 @@ const Referraladd: NextPage = () => {
         };
         //alert(JSON.stringify(AddReferralObj))
         const result = await ReferralService.createReferral(AddReferralObj);
-        alert(JSON.stringify(result))
+        if(result.data.message=='ok')
+        {
+            alert("Referral Details Saved Succesfully");
+        }
+        //alert(JSON.stringify(result.data.message))
         router.push("/registration/Referalmanagement")
     }
 

@@ -50,7 +50,11 @@ const ReferralEdit: NextPage = () => {
         };
      //   alert(JSON.stringify(EditReferralObj))
         const result = await ReferralService.updateReferral(referralid, EditReferralObj);
-        alert(JSON.stringify(result))
+        if(result.data.message=='ok')
+        {
+            alert("Referral Details Updated Succesfully");
+        }
+        //alert(JSON.stringify(result))
         router.push("/registration/Referalmanagement")
         
     }
@@ -101,7 +105,7 @@ const ReferralEdit: NextPage = () => {
                                                     <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
                                                         <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="ReferralStatus">
                                                             Is Active</label>
-                                                        <select className='shadow  border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='ReferralStatus' defaultValue={ReferralStatus} {...register('ReferralStatus', { required: 'Please select status', })}>
+                                                        <select className='shadow  border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='ReferralStatus' defaultValue={ReferralStatus} {...register('ReferralStatus', { required: 'Please select status' })}>
                                                             <option value="">Select</option>
                                                             <option value="True">True</option>
                                                             <option value="False">False</option>
