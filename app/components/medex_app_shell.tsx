@@ -33,10 +33,7 @@ const navigation = [
       { name: "Qr Code Registration", href: "/registration/Qrscanner" },
       { name: "Referral Management", href: "/registration/Referalmanagement" },
       { name: "SKU Management", href: "/registration/Skumanagement" },
-      {
-        name: "Corporate Management",
-        href: "/registration/Corporatemanagement",
-      },
+      { name: "Corporate Management", href: "/registration/Corporatemanagement" },
     ],
   },
   {

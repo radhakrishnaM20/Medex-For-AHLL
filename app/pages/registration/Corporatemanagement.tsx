@@ -2,7 +2,8 @@ import { NextPage } from "next";
 import Router, { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import iamService from "../../services/iam.service";
-const corpManagement: NextPage = () => {
+
+const Corporatemanagement: NextPage = () => {
   let router = useRouter();
   const [corporateInfo, SetCorporateInfo] = useState([]);
   useEffect(() => {
@@ -10,28 +11,28 @@ const corpManagement: NextPage = () => {
   }, []);
 
   const getCorporateInfo = async () => {
-    const corpInfo = await iamService.getCorporateUserInfo();
-    const cresult = JSON.stringify(corpInfo);
-    // SetCorporateInfo(result);
+    const corpInfo = await iamService.getCorporates();
+    const result = JSON.parse(JSON.stringify(corpInfo));
+     SetCorporateInfo(result.data.employers);
+    // console.log("result :: ",result);
   };
 
   const addCorporate = async (e: any) => {
-    router.push("/registration/corporateadd");
+    router.push("/registration/Corporateadd");
   };
 
-  const editCorporateInfo = async (refid: any) => {
-    router.push(`/registration/Corporateedit?refid=${refid}`);
+  const editCorporateInfo = async (corpid: any) => {
+    router.push(`/registration/Corporateedit?corpid=${corpid}`);
   };
 
-  const viewCorporateInfo = async (refid: any) => {
-    router.push(`/registration/Corporateview?refid=${refid}`);
+  const viewCorporateInfo = async (corpid: any) => {
+    router.push(`/registration/Corporateview?corpid=${corpid}`);
   };
-  const deleteCorporateInfo = async (refid: any) => {
-    //const result = await ReferralService.deleteReferral(refid);
+  const deleteCorporateInfo = async (corpid: any) => {
+    //const result = await ReferralService.deleteReferral(corpid);
     // if (result.data.message == "ok") {
     //   alert("Referral Details Deleted Succesfully");
   };
-  router.push("/registration/Referalmanagement");
 
   return (
     <>
@@ -51,7 +52,7 @@ const corpManagement: NextPage = () => {
                         className="bg-indigo-500 hover:bg-gray-700 text-white font-normal py-2 px-2 ml-6 rounded focus:outline-none focus:shadow-outline"
                         onClick={addCorporate}
                       >
-                        Add Referral
+                        Add Corporate
                       </button>
                     </div>
                     <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-2 lg:-mx-2">
@@ -72,7 +73,7 @@ const corpManagement: NextPage = () => {
                                 Phone Number
                               </th>
                               <th scope="col" className="px-6 py-3">
-                                Emil
+                                Email Id
                               </th>
                               <th scope="col" className="px-6 py-3">
                                 Address
@@ -86,7 +87,7 @@ const corpManagement: NextPage = () => {
                               </th>
                             </thead>
                             <tbody className="divide-y divide-gray-200 bg-white">
-                              {corporateInfo?.map((refdata: any, idx: any) => (
+                              {corporateInfo?.map((corpdata: any, idx: any) => (
                                 <tr
                                   key={idx}
                                   className={
@@ -97,25 +98,23 @@ const corpManagement: NextPage = () => {
                                     {idx + 1}
                                   </td>
                                   <td className="px-6 py-3 text-sm font-medium text-gray-900">
-                                    {refdata?.referralName}
+                                    {corpdata?.employerName}
+                                  </td>
+                                 
+                                  <td className="px-6 py-3 text-sm font-medium text-gray-900">
+                                    {corpdata?.contactInfo?.spoc}
                                   </td>
                                   <td className="px-6 py-3 text-sm font-medium text-gray-900">
-                                    {refdata?.referralType}
+                                    {corpdata?.contactInfo?.phoneNumber}
                                   </td>
                                   <td className="px-6 py-3 text-sm font-medium text-gray-900">
-                                    {refdata?.referralSpeciality}
+                                    {corpdata?.contactInfo?.email}
                                   </td>
                                   <td className="px-6 py-3 text-sm font-medium text-gray-900">
-                                    {refdata?.location}
-                                  </td>
-                                  <td className="px-6 py-3 text-sm font-medium text-gray-900">
-                                    {refdata?.contactInfo?.phoneNo}
-                                  </td>
-                                  <td className="px-6 py-3 text-sm font-medium text-gray-900">
-                                    {refdata?.contactInfo?.emailId}
+                                    {corpdata?.contactInfo?.address}
                                   </td>
                                   <td className="px-6 py-3 text-sm font-medium">
-                                    {refdata?.isActive === false
+                                    {corpdata?.isActive === false
                                       ? "False"
                                       : "True"}
                                   </td>
@@ -124,7 +123,7 @@ const corpManagement: NextPage = () => {
                                       <a
                                         href="#"
                                         onClick={(e) =>
-                                          editCorporateInfo(refdata?.referralId)
+                                          editCorporateInfo(corpdata?.employerId)
                                         }
                                       >
                                         <svg
@@ -145,7 +144,7 @@ const corpManagement: NextPage = () => {
                                       <a
                                         href="#"
                                         onClick={(e) =>
-                                          viewCorporateInfo(refdata?.referralId)
+                                          viewCorporateInfo(corpdata?.employerId)
                                         }
                                       >
                                         <svg
@@ -172,7 +171,7 @@ const corpManagement: NextPage = () => {
                                         href="#"
                                         onClick={(e) =>
                                           deleteCorporateInfo(
-                                            refdata?.referralId
+                                            corpdata?.employerId
                                           )
                                         }
                                       >
@@ -211,4 +210,4 @@ const corpManagement: NextPage = () => {
   );
 };
 
-export default corpManagement;
+export default Corporatemanagement;

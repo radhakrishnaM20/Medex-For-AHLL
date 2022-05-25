@@ -45,7 +45,8 @@ class CONFIG {
           getFacilityByFacilityId: "facilities/get",
         },
         corporate: {
-          getcorporate: "employers",
+          getcorporates: "employers",
+          getcorporate:"employers",
           addcorporate: "employers/add",
           updatecorporate: "employers/employerId",
           //deletecorporate: "",

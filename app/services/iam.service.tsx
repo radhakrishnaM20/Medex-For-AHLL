@@ -71,11 +71,29 @@ class IAM {
       url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getFacilityByFacilityId}?facilityId=${facilityId}`,
     });
   }
-  getCorporateUserInfo() {
+  getCorporates() {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.iamConfig.url}/${this.iamConfig.path.corporate.getcorporate}`,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.corporate.getcorporates}`,
     });
+  }
+  getCorporateByCorporateId(corporateId: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.corporate.getcorporate}/${corporateId}`,
+    });
+  }
+
+  createCorporate(corporatedata: any)
+  {
+     return axios({
+      method: HTTP_METHODS.POST,
+      headers: {
+          "Content-type": "application/json",
+      },
+      url: `${this.iamConfig.url}/${this.iamConfig.path.corporate.addcorporate}`,
+      data: corporatedata,
+  });
   }
 }
 
