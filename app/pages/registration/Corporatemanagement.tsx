@@ -23,6 +23,7 @@ const Corporatemanagement: NextPage = () => {
 
   const editCorporateInfo = async (corpid: any) => {
     router.push(`/registration/Corporateedit?corpid=${corpid}`);
+    //router.push(`/registration/Corporateadde?corpid=${corpid}`);
   };
 
   const viewCorporateInfo = async (corpid: any) => {
