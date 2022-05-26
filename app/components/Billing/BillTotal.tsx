@@ -1,8 +1,12 @@
-import react, { Fragment } from "react";
+import react, { Fragment, useEffect } from "react";
 
 const BillTotal = ({ tableItemData, itemPrice }: any) => {
+  useEffect(() => {
+   
+  }, [tableItemData]);
   console.log(tableItemData, "tableItemData");
   return (
+  <div>
     <Fragment>
       <div className="billTotal-main mt-3 ">
         <h4 className="mr-4 text-gray-600 font-bold">Bill Total</h4>
@@ -12,7 +16,10 @@ const BillTotal = ({ tableItemData, itemPrice }: any) => {
             <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
               <p className="text-md text-gray-600 text-md font-normal text-sm">
                 Bill Amount :{" "}
-                {tableItemData.length ? tableItemData[0].price : "00"}
+                {tableItemData.reduce(function (accumulator: any, item: any) {
+            return Number(accumulator) + Number(item?.unitPrice) * item?.quantity;
+          }, 0)}
+                {/* {tableItemData.length ? tableItemData[0].price : "00"} */}
               </p>
             </div>
             <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
@@ -29,7 +36,9 @@ const BillTotal = ({ tableItemData, itemPrice }: any) => {
             <div className="col-span-3 sm:col-span-6 lg:col-span-2">
               <p className="text-md text-gray-600 text-md font-normal text-sm">
                 Net Amount To Pay:{" "}
-                {tableItemData.length ? tableItemData[0].price : "00"}
+                {tableItemData.reduce(function (accumulator: any, item: any) {
+            return Number(accumulator) + Number(item?.unitPrice) * item?.quantity;
+          }, 0)}
               </p>
             </div>
           </div>
@@ -83,6 +92,7 @@ const BillTotal = ({ tableItemData, itemPrice }: any) => {
         </div> */}
       </div>
     </Fragment>
+    </div>
   );
 };
 export default BillTotal;

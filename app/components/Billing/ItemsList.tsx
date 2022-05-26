@@ -41,7 +41,7 @@ const ItemsList = ({
         setTableItemData(newTableItemData);
         setItemPrice(
           newTableItemData.reduce(function (accumulator: any, item: any) {
-            return Number(accumulator) + Number(item?.price);
+            return Number(accumulator) + Number(item?.unitPrice);
           }, 0)
         );
       }
@@ -60,10 +60,11 @@ const ItemsList = ({
       // setQty(tableItemData[idx]?.quantity);
       setItemPrice(
         tableItemData.reduce(function (accumulator: any, item: any) {
-          return Number(accumulator) + Number(item?.price) * item?.quantity;
+          return Number(accumulator) + Number(item?.unitPrice) * item?.quantity;
         }, 0)
       );
     }
+    
   };
 
   const autoFillItems = () => {
@@ -81,7 +82,7 @@ const ItemsList = ({
     }
     setItemPrice(
       tableItemData.reduce(function (accumulator: any, item: any) {
-        return Number(accumulator) + Number(item?.price * item?.quantity);
+        return Number(accumulator) + Number(item?.unitPrice * item?.quantity);
       }, 0)
     );
   };

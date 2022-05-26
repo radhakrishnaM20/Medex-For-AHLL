@@ -4,6 +4,7 @@ import { HTTP_METHODS } from "../constants";
 
 class AHLLBilling {
   ahllbillingConfig = configService.ahllbilling();
+  paymentsConfig=configService.payments();
   razorpayGatewayConfig = configService.razorPayGateway();
   constructor() {}
 
@@ -77,13 +78,13 @@ class AHLLBilling {
   getSpecificOrderByMedexOrderId(medexorderId: string) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getSpecificOrderByMedexOrderId}?medexOrderId=${medexorderId}`,
+      url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.payments.getSpecificOrderByMedexOrderId}?medexOrderId=${medexorderId}`,
     });
   }
   createPaymentsOrder(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
-      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.createPaymentsOrder}`,
+      url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.payments.createPaymentsOrder}`,
       data,
     });
   }
