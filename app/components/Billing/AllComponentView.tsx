@@ -411,7 +411,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
             queryId ? apiData?.patientId : apiData?.customerInfo?.appUserId,
           );
           console.log(razorpayLink, "razorpayLink");
-          //router.push(razorpayLink);
+          router.push(razorpayLink);
         }
       }
     });
