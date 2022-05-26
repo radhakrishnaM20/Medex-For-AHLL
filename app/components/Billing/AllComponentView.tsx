@@ -22,6 +22,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   let currentDate1 = ("0" + current.getDate()).slice(-2);
   let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
   const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
+  let currentDateInUnix = Math.floor(new Date() / 1000);
   const router = useRouter();
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -72,6 +73,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   const queryId: any = router.query?.visitId;
   let vistId: any;
+  let objOrderId: any = router.query.orderId;
 
   console.log(apiData, " api data in allview");
 
@@ -80,7 +82,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const getData = async () => {
     try {
       let GettingAxios;
-      let objOrderId: any = router.query.orderId;
+
       if (router.query.orderId) {
         GettingAxios = await AHLLBilling.getOrdersByOrderId(
           objOrderId,
@@ -88,6 +90,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         );
 
         setApiData(GettingAxios?.data?.orders);
+        setRateCardId(GettingAxios?.data?.orders?.rateCardInfo?.rateCardId);
         setPatientId(GettingAxios?.data?.orders?.customerInfo?.appUserId);
         setGetStatus(GettingAxios.data.orders?.status);
         // setPlanType(GettingAxios.data.ahllOrder?.planType?.planName);
@@ -165,10 +168,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       console.log(error.message);
     }
   };
-  console.log(patientDetails, "gettinaxios");
-  console.log(tableItemData, "tableITemData");
-  console.log(apiData, "api data in allview");
-  console.log(selectedEmployerSettings,"selectedEmployerSettings");
+  console.log(rateCardId, "rate card id in allview");
+  console.log(patientDetails, "patientDetails from visit");
 
   //**************** getting Oder By Id and Visit Id function Ends ******************/
 
@@ -201,13 +202,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     setRateCardName(tableItemData[0]?.rateCard?.rateCardName);
   }, [stateForRateCard]);
 
-  let showTransactionHistory;
-  if (visitId && apiData?.status == "open") {
-    showTransactionHistory = false;
-  } else {
-    showTransactionHistory = true;
-  }
-
   const canceRefund = () => {
     alert("cancel and refund");
   };
@@ -215,19 +209,28 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   //**************** Creating Main API Schema for all Comonents  Starts ******************/
   console.log(currentDate, "current date");
+  let transactionStatus = false;
+  if (visitId && apiData?.status) {
+    transactionStatus = true;
+  }
+  console.log(transactionStatus, "transcation status");
   const apiSchema = {
     clientId: "",
     status: getStatus ? getStatus : "open",
     orderId: queryId ? "" : router.query?.orderId,
     customerInfo: {
-      medexUid: apiData?.patientId,
-      appUserId: apiData?.patientId,
-      appUserDisplayId: apiData?.patientId,
-      fullName: patientDetails?.patientName,
+      medexUid: queryId ? apiData?.patientId : patientDetails?.medexUid,
+      appUserId: queryId ? apiData?.patientId : patientDetails?.appUserId,
+      appUserDisplayId: queryId
+        ? apiData?.patientId
+        : patientDetails?.appUserDisplayId,
+      fullName: queryId
+        ? patientDetails?.patientName
+        : patientDetails?.fullName,
       age: patientDetails?.age,
       gender: patientDetails?.gender,
-      email: patientDetails?.emailId,
-      phone: patientDetails?.mobileNo,
+      email: queryId ? patientDetails?.emailId : patientDetails?.email,
+      phone: queryId ? patientDetails?.mobileNo : patientDetails?.phone,
       address: patientDetails?.address,
       uhid: patientDetails?.uhid,
     },
@@ -244,10 +247,14 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     employerInfo: {
       employerId: selectedEmployerSettings?.employerId,
       employerName: selectedEmployerSettings?.employerName,
-      employeeIdentityDocuments: selectedEmployerSettings?.aggrementDetails?.Uploadeddocuments,
-      employerAgreementId: selectedEmployerSettings?.aggrementDetails?.aggrementId,
-      employerAgreementName: selectedEmployerSettings?.aggrementDetails?.aggrementName,
-      sponsorshipPercent: selectedEmployerSettings?.aggrementDetails?.sponsorShipPercent,
+      employeeIdentityDocuments:
+        selectedEmployerSettings?.aggrementDetails?.Uploadeddocuments,
+      employerAgreementId:
+        selectedEmployerSettings?.aggrementDetails?.aggrementId,
+      employerAgreementName:
+        selectedEmployerSettings?.aggrementDetails?.aggrementName,
+      sponsorshipPercent:
+        selectedEmployerSettings?.aggrementDetails?.sponsorShipPercent,
     },
     rateCardInfo: {
       rateCardId: rateCardId,
@@ -273,7 +280,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     customerToPay: "",
     amountPaid: "",
     openInfo: {
-      openedAt: "",
+      openedAt: currentDateInUnix,
       openedBy: "",
       description: "",
     },
@@ -502,12 +509,13 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           itemList={itemList}
           setItemPrice={setItemPrice}
           itemsOfSelectedRateCard={itemsOfSelectedRateCard}
+          setItemsOfSelectedRateCard={setItemsOfSelectedRateCard}
           orderId={orderId}
         />
       </div>
 
       <div className="mb-4">
-        {visitId ? null : <TransactionHistory apiData={apiData} />}
+        <TransactionHistory apiData={apiData} />
       </div>
       <div className="mb-4">
         <BillTotal

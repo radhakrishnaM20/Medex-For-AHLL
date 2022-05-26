@@ -42,8 +42,8 @@ function ViewRateCardItems({ itemsOfSelectedRateCard, rateCardId }: any) {
           <tbody className="bg-white divide-y  divide-gray-200">
             {/* //need to change a validatioin for rateCardId or
             itemsOfSelectedRateCard */}
-            {rateCardId ? (
-              itemsOfSelectedRateCard.map((selectedRateCardItems: any) => {
+            {itemsOfSelectedRateCard ? (
+              itemsOfSelectedRateCard?.map((selectedRateCardItems: any) => {
                 return (
                   <tr>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">

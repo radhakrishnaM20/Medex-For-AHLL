@@ -41,8 +41,6 @@ const IsCorporate: any = ({
   const [rateCardItems, setRateCardItems] = useState();
 
   const rateCardHandler = (event: any) => {
-
-    
     const optionsData = optionHandler(event);
     setRateCardName(optionsData[0]);
     setRateCardId(optionsData[1]);
@@ -51,16 +49,15 @@ const IsCorporate: any = ({
     //   alert(obj)
     //   return obj?.rateCardInfo?.rateCardId === optionsData[1];
     // });
-    let objSelect:any;
-    const selectedSettings =selectemployerSettings?.data?.aggrement?.map((card:any)=>{
-      
-      if(card.aggrementDetails.rateCardInfo.rateCardId===optionsData[1])
-      {
-        setSelectedEmployerSettings(card);
-        return objSelect=card;
+    let objSelect: any;
+    const selectedSettings = selectemployerSettings?.data?.aggrement?.map(
+      (card: any) => {
+        if (card.aggrementDetails.rateCardInfo.rateCardId === optionsData[1]) {
+          setSelectedEmployerSettings(card);
+          return (objSelect = card);
+        }
       }
-      
-      })
+    );
     console.log(optionsData, "options data value ");
     console.log(objSelect, "selectedSettings ");
   };
@@ -81,29 +78,32 @@ const IsCorporate: any = ({
   };
 
   const getEmployerSettings = async () => {
-    const EmployerSettings:any = await employerSettings.getEmployerSettings(selectedEmployerDetails.employeId);
+    const EmployerSettings: any = await employerSettings.getEmployerSettings(
+      selectedEmployerDetails.employeId
+    );
     console.log(EmployerSettings, "EmployerSettings");
-    EmployerSettings?.data?.aggrement?.map((card:any)=>(
-      
+    EmployerSettings?.data?.aggrement?.map((card: any) =>
       rateCards.push(card.aggrementDetails.rateCardInfo)
-      
-      ))
-      setSelectemployerSettings(EmployerSettings);
-      setRateCards(rateCards);
-      console.log(rateCards,"rateCards");
+    );
+    setSelectemployerSettings(EmployerSettings);
+    setRateCards(rateCards);
     // setEmployerDetails()
   };
-  
   const getItemsOfRateCard = async () => {
     const getItems = await conetnt.getRateCardByFilter(rateCardIdSchema);
     setItemsOfSelectedRateCard(getItems?.data?.rateCard);
   };
   // console.log(itemsOfSelectedRateCard,"items of ")
+  console.log(itemsOfSelectedRateCard, "itemsOfSelectedRateCard");
 
   useEffect(() => {
     getEmployerSettings();
     //getItemsOfRateCard();
   }, [selectedEmployerDetails.employeId]);
+
+  useEffect(() => {
+    getItemsOfRateCard();
+  }, [rateCardId]);
 
   console.log(
     rateCardId,
@@ -112,6 +112,7 @@ const IsCorporate: any = ({
   );
   const isCorporateNamesHandler = (event: any) => {
     setRateCards([]);
+    setItemsOfSelectedRateCard("");
     let isCorporateNamesText =
       event.target.options[event.target.options.selectedIndex].text;
     let isCorporateNamesId = event.target.value;
@@ -123,7 +124,9 @@ const IsCorporate: any = ({
 
   console.log(isRetail, corporateStatusFlag, `retail`);
 
-  const openModel = () => setShowModel(true);
+  const openModel = () => {
+    setShowModel(true);
+  };
 
   const checkedhandler = (e: any) => {
     let isChecked = e.target.checked;
@@ -149,7 +152,7 @@ const IsCorporate: any = ({
       setcorporateStatusFlag(true);
     }
   };
-  console.log(rateCards,"rateCards1");
+  console.log(rateCards, "rateCards1");
   console.log(employerDetails?.employerId, "employer details");
   return (
     <div className="corporate_div">
@@ -161,6 +164,7 @@ const IsCorporate: any = ({
               aria-describedby="comments-description"
               name="comments"
               type="checkbox"
+              disabled={orderId ? true : false}
               checked={corporateStatusFlag}
               defaultChecked={corporateStatusFlag}
               onChange={(e) => checkedhandler(e)}
@@ -175,6 +179,7 @@ const IsCorporate: any = ({
           </div>
           <div className="justify-between	px-6">
             <input
+              disabled={orderId ? true : false}
               id="comments"
               aria-describedby="comments-description"
               name="comments"
@@ -198,12 +203,13 @@ const IsCorporate: any = ({
                 <select
                   id="serviceType"
                   defaultChecked={true}
+                  disabled={orderId ? true : false}
                   // value={userInfo?.user?.appUserInfo?.employment == true ? "checked" : "unchecked"}
                   onChange={(e) => isCorporateNamesHandler(e)}
                   className=" m-2 block w-100 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
                   <option value="" hidden>
-                    Select one
+                    {ApiData?.employerInfo?.employerName}
                   </option>
                   {employerDetails
                     ? employerDetails?.map((employer: any, idx: any) => (
@@ -259,9 +265,10 @@ const IsCorporate: any = ({
               Item Rate Card <span className="text-red-500">*</span> :
             </label>
           </div>
-          <div>
+          <div className="flex">
             <select
               id="serviceType"
+              disabled={orderId ? true : false}
               className=" block w-100 pl-3 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
               onChange={(e: any) => rateCardHandler(e)}
             >
@@ -270,29 +277,25 @@ const IsCorporate: any = ({
                   ? ApiData?.rateCardInfo?.rateCardName
                   : "Select One"}
               </option>
-              {rateCards.length
-                ? rateCards.map((context: any, idx: any) => {
-                    return (
-                      <option value={context?.rateCardId} key={idx}>
-                        {context?.rateCardName}
-                      </option>
-                    );
-                  })
-                : <option value="">
-                "Select One"
-              </option>}
+              {rateCards.length ? (
+                rateCards.map((context: any, idx: any) => {
+                  return (
+                    <option value={context?.rateCardId} key={idx}>
+                      {context?.rateCardName}
+                    </option>
+                  );
+                })
+              ) : (
+                <option value="">no data found</option>
+              )}
             </select>
+            <a
+              onClick={openModel}
+              className="underline text-blue-800 mt-2 mr-2 cursor-pointer "
+            >
+              View Items
+            </a>
           </div>
-        </div>
-        <div className="flex justify-end">
-          {/* {orderId ? null : ( */}
-          <button
-            onClick={openModel}
-            className="inline-flex h-8 items-center mt-8  px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-          >
-            View Items
-          </button>
-          {/* )} */}
         </div>
       </div>
 

@@ -50,7 +50,7 @@ const BillingDetails = ({
   setSelectedEmployerDetails,
   selectedEmployerDetails,
   selectedEmployerSettings,
-  setSelectedEmployerSettings
+  setSelectedEmployerSettings,
 }: any) => {
   console.log(orderId, `orderId1`);
 
