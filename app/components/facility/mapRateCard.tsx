@@ -1,3 +1,6 @@
+// @ts-nocheck
+
+
 import { Dialog, Transition } from "@headlessui/react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
@@ -6,7 +9,6 @@ import contentService from "../../services/content.service";
 import iamService from "../../services/iam.service";
 
 import { nanoid } from "nanoid";
-import blobService from "../../services/blob.service";
 
 
 const RateCard = () => {

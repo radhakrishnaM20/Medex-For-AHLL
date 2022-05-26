@@ -19,9 +19,9 @@ class CONFIG {
       path: {
         exchangeToken: "ahll/token/exchange",
         ahllfacility: {
-          list: "facility/list",
-          create: "facility/create",
-          update: "facility/update",
+          getFacilityRateCardList: "facility/list",
+          createFacilityRatecards: "facility/create",
+          updateFacilityRatecards: "facility/update",
         },
       },
     };
