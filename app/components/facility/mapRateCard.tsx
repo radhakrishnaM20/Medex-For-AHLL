@@ -5,10 +5,14 @@ import { useAppSelector } from "../../redux/hooks";
 import contentService from "../../services/content.service";
 import iamService from "../../services/iam.service";
 
+import { nanoid } from "nanoid";
+import blobService from "../../services/blob.service";
+
+
 const RateCard = () => {
   const loggedInUser: any = useAppSelector((state) => state?.loggedInUserInfo);
 
-  const [isActive, setIsActive] = useState(true)
+  const [isActive, setIsActive] = useState(true);
   const [rateCards, setRateCards] = useState<any>();
   const [facilityDetails, setFacilityDetails] = useState<any>();
   const [open, setOpen] = useState(false);
@@ -16,7 +20,33 @@ const RateCard = () => {
   const cancelButtonRef = useRef(null);
   const [selectedRateCard, setSelectedRateCard] = useState<any>();
   const [isLoading, setIsLoading] = useState<any>(false);
-  const [selectedFile, setSelectedFile] = useState()
+  const [selectedFile, setSelectedFile] = useState<any>();
+  const [rateCard, setRateCard] = useState<any>();
+  const [invoiceTemplate, setInvoiceTemplate] = useState(null)
+
+  const handleChangeFiles = (event: any) => {
+    setSelectedFile(event.target.files);
+    // setIsSelected(true);
+  };
+  
+
+  const imageUploadBloghandler = async () => {
+    const formData = new FormData();
+    formData.append("file", selectedFile);
+    console.log(selectedFile, `selectedfile`)
+    const photoid = nanoid();
+    const data = {
+      photoid: photoid,
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: formData,
+    };
+    //const uploadResult = await blobService.uploadBlob(data);
+    //const result = JSON.parse(JSON.stringify(uploadResult));
+    console.log(data, `resultttt`)
+  }
+  
+
 
   async function getRateCards() {
     try {
@@ -30,10 +60,10 @@ const RateCard = () => {
     }
   }
   useEffect(() => {
-    getRateCards()
-  },[])
-  useEffect(() => {
+    getRateCards();
     
+  }, []);
+  useEffect(() => {
     (async () => {
       try {
         if (!open) setIsLoading(true);
@@ -91,6 +121,8 @@ const RateCard = () => {
       rateCards: facilityDetails?.rateCards,
     };
 
+    
+
     try {
       const res = await iamService.addOrUpdateFacility(body);
 
@@ -134,17 +166,54 @@ const RateCard = () => {
     console.log(facilityDetails);
   }
 
-  
+  let selectedrateCards = rateCard;
 
-  const handleChangeFiles = (event: any) => {
-    setSelectedFile(event.target.files[0]);
+  const facilityMapSchema = {
+    facilityId: facilityDetails?.facilityId,
+    facilityName: facilityDetails?.facilityName,
+    rateCards: selectedrateCards,
+    isActive: isActive,
+    inVoiceTemplate: invoiceTemplate,
+    logo:selectedFile
+}
+
+    const onSubmit = async (e: any) => {
+        imageUploadBloghandler()
+        console.log(facilityMapSchema)
+    }
+  const onRateDetailsHandler = async (e: any) => {
+    let val = ([].slice.call(e.target.selectedOptions).map(item => item.text));
+    let itemTypeVal = ([].slice.call(e.target.selectedOptions).map(item => item.value));
+    
+    
+    const res = val.map(function(v, i) {
+        return {
+            
+                rateCard: v,
+                rateCardId: itemTypeVal[i]
+            
+         
+        };
+      })
+      
+
+    
+     setRateCard(res);
   };
+  console.log(facilityDetails, `onRateDetailsHandler`)
 
+ 
+
+  
+  
+ 
+
+  
   const activehandler = (e: any) => {
     let isChecked = e.target.checked;
     setIsActive(isChecked);
   };
- console.log(selectedFile, `selectedfile`)
+  console.log(selectedFile, `selectedfile`);
   return (
     <div className="h-screen shadow sm:rounded-lg">
       {isLoading ? <div className="w-full progress-line"></div> : null}
@@ -183,74 +252,82 @@ const RateCard = () => {
         <div className="bg-gray-100 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
           <dt className="text-sm font-medium text-gray-500">Rate Cards</dt>
           <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-         
-                            
-                            {rateCards?.map((rateCard: any) => (
-                              <li
-                                key={rateCard?.rateCardId}
-                                value={JSON.stringify(rateCard)}
-                              >
-                                {rateCard?.rateCardName}
-                              </li>
-                            ))}
+            <select
+              multiple
+              id="location"
+              name="location"
+              // value={true}
+              className="mt-1 w-10/12 block pl-3 pr-10 py-2 text-base capitalize border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+              onChange={e => onRateDetailsHandler(e)}
+            >
+              <option key="0" value={0}>
+                Please Select
+              </option>
+              {rateCards?.map((rateCard: any) => (
+                <option
+                  key={rateCard?.rateCardId}
+                  value={rateCard?.rateCardId}
+                >
+                  {rateCard?.rateCardName}
+                </option>
+              ))}
+            </select>
           </dd>
         </div>
         <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-          <dt className="text-sm font-medium text-gray-500">Invoice Template</dt>
+          <dt className="text-sm font-medium text-gray-500">
+            Invoice Template
+          </dt>
           <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-          <input 
-                                    className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm$"
-
-          />
+            <input className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm$"
+            onChange={(e)=>setInvoiceTemplate(e.target.value)}
+            />
           </dd>
         </div>
         <div className="bg-gray-100 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                        <label
-                          htmlFor="docattach"
-                          className="block text-sm font-medium text-gray-700"
-                        >
-                          Documents To Attach
-                        </label>
-                        <input
-                          type="file"
-                          name="docattach"
-                          multiple
-                          id="docattach"
-                          autoComplete="docattach"
-                          onChange={handleChangeFiles}
-                          className="mt-1"
-                        />
-                      </div>
-                      <div className="bg-White px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                <div className="flex items-center">
-                  <input
-                    id="remember-me"
-                    type="checkbox"
-                    
-                    defaultChecked={isActive}
-                    //value={itemsArray.active == true ? "checked" : "unchecked"}
-                    onChange={(e) => activehandler(e)}
-                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
-                  />
-                  <label
-                    htmlFor="remember-me"
-                    className="ml-2 block text-sm text-gray-900"
-                  >
-                    Active
-                  </label>
-                </div>
-                
-              </div>
-              <div className="bg-White px-4 py-5    ">
-                <button
-              className=" p-6 text-white rounded-md bg-indigo-600 hover:bg-indigo-700 focus:outline-none"
-              
+          <label
+            htmlFor="docattach"
+            className="block text-sm font-medium text-gray-700"
+          >
+            Documents To Attach
+          </label>
+          <input
+            type="file"
+            name="docattach"
+            multiple
+            id="docattach"
+            autoComplete="docattach"
+            onChange={handleChangeFiles}
+            className="mt-1"
+          />
+        </div>
+        <div className="bg-White px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+          <div className="flex items-center">
+            <input
+              id="remember-me"
+              type="checkbox"
+              defaultChecked={isActive}
+              //value={itemsArray.active == true ? "checked" : "unchecked"}
+              onChange={(e) => activehandler(e)}
+              className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+            />
+            <label
+              htmlFor="remember-me"
+              className="ml-2 block text-sm text-gray-900"
             >
-                Submit
-            </button>
-                </div>
+              Active
+            </label>
+          </div>
+        </div>
+        <div className="bg-White px-4 py-5    ">
+          <button className=" p-3 px-4 text-white rounded-md bg-indigo-600 hover:bg-indigo-700 focus:outline-none"
+          onClick={onSubmit}
+          >
+            Submit
+          </button>
+        </div>
       </div>
-      
+
       <Transition.Root show={open} as={Fragment}>
         <Dialog
           as="div"
