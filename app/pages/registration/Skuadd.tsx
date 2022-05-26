@@ -83,7 +83,7 @@ const Skuadd: NextPage = () => {
                                                     <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
                                                         <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Test Name">
                                                             Test Name</label>
-                                                        <input className='shadow appearance-none border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='TestName' type='text' placeholder='Test Name' defaultValue='' maxLength={65}  {...register('TestName')} /> <div className='invalid-feedback text-sm text-red-500'>{errors.TestName?.message}</div></div>
+                                                        <input className='shadow appearance-none border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='TestName' type='text' placeholder='Test Name' defaultValue='' maxLength={65}  {...register('TestName' , { required: 'Please Enter TestName', })} /> <div className='invalid-feedback text-sm text-red-500'>{errors.TestName?.message}</div></div>
 
                                                     <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
                                                         <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Sample Needed">
@@ -215,8 +215,8 @@ const Skuadd: NextPage = () => {
                                                             <option value="Inactive">Inactive</option>
                                                         </select><div className='invalid-feedback text-sm text-red-500'>{errors.Status?.message}</div> </div>
 
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <input className='mt-5 bg-gray-100 shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='submit' name='submit' type='submit' />
+                                                    <div className='col-span-12 text-right'>
+                                                        <input className='mt-5 cursor-pointer bg-indigo-700 shadow appearance-none border rounded py-2 px-3 text-gray-100 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='submit' name='submit' type='submit' />
                                                     </div>
                                                 </>
                                             </div>
