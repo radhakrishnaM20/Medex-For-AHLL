@@ -39,20 +39,24 @@ function TransactionHistory({ apiData }: any) {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              <tr>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  {1}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  {apiData?.transactionInfo?.amount}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  {apiData?.transactionInfo?.method}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  {apiData?.transactionInfo?.status}
-                </td>
-              </tr>
+            {apiData?.payments
+                    ? apiData?.payments?.map((contest: any, idx: any) => (
+                      <tr key={idx}>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {idx+1}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {contest?.paymentAmount/100}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {contest?.paymentMode}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {contest?.paymentStatus}
+                      </td>
+                    </tr>
+                  
+                    )):null}
             </tbody>
           </table>
         </div>

@@ -122,7 +122,7 @@ const Filter = ({
       ? tableItemData.map((res: any, idx: any) => {
           compareId = res?.itemDetails?.itemDetailsId;
 
-          if (res?.itemDetails?.itemDetailsId === items?.item?.itemId) {
+          if (res?.itemDetails?.itemDetailsId === items?.itemId) {
             itemStatus = true;
             const delconfirm = confirm("Are you sure want to Add Another ...!");
             if (delconfirm) {
@@ -151,31 +151,7 @@ const Filter = ({
         remarks: "",
       };
 
-      // let newItem = {
-      //   itemId: items?.item?.itemId,
-      //   rateCard: {
-      //     rateCardId: items?.rateCardId,
-      //     rateCardName: items?.rateCardName,
-      //   },
-      //   serviceGroup: {
-      //     serviceGroupId: items?.item?.serviceGroup?.serviceGroupId,
-      //     serviceGroupName: items?.item?.serviceGroup?.serviceGroupName,
-      //   },
-      //   itemDetails: {
-      //     itemDetailsId: items?.item?.itemId,
-      //     itemDetailsName: items?.item?.itemName,
-      //   },
-      //   serviceSubGroup: {
-      //     serviceSubGroupId: items?.item?.serviceSubGroup?.serviceSubGroupId,
-      //     serviceSubGroupName:
-      //       items?.item?.serviceSubGroup?.serviceSubGroupName,
-      //   },
-      //   price: items?.item?.itemPrice,
-      //   quantity: 1,
-      //   isPaymentRequired: "true",
-      //   isRemoved: "false",
-      //   others: "",
-      // };
+      //
 
       tableItemData.push(lineItem);
     }

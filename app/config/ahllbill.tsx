@@ -74,6 +74,41 @@ class CONFIG {
     return configObj;
   }
 
+  payments() {
+    const configObj = {
+      url: " https://payments.play.medeintegra.dev",
+      path: {
+        exchangeToken: "ahll/token/exchange",
+        payments: {
+          comOrderCreate: "com/orders/create",
+          createReferenceId:
+            "orders/ahll/UpdateOrderIdWithCOMReferrenceIdByFilter",
+          createPaymentsOrder: "orders/create",
+          updateMedexOrderByOrderId: "orders/updateMedexOrderByOrderId",
+          getSpecificOrderByMedexOrderId: "orders/medexorder",
+          updateTransactionInfoByOrderId:
+            "orders/updateTransactionInfoByOrderId",
+        },
+      },
+    };
+
+    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+      case "play":
+        configObj.url = "https://payments.play.medeintegra.dev";
+        break;
+      case "test":
+        configObj.url = "https://payments.play.medeintegra.dev";
+        break;
+      case "demo":
+        configObj.url = "https://payments.play.medeintegra.dev";
+        break;
+      case "prod":
+        configObj.url = "https://payments.play.medeintegra.dev";
+        break;
+    }
+    return configObj;
+  }
+
   razorPayGateway() {
     const configObj = {
       url: "https://payments.play.medeintegra.app",

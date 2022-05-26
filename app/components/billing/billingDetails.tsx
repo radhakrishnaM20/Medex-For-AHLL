@@ -15,6 +15,7 @@ interface Props {
 }
 
 const BillingDetails = ({
+  loggedInUser,
   rateCardId,
   setRateCardId,
   disablePost,
@@ -382,6 +383,7 @@ const BillingDetails = ({
 
       <IsCorporate
         setRateCardName={setRateCardName}
+        loggedInUser={loggedInUser}
         ApiData={ApiData}
         rateCard={rateCard}
         isCorporateNames={isCorporateNames}

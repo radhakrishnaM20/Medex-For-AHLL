@@ -66,6 +66,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [selectedEmployerSettings, setSelectedEmployerSettings] = useState<any>(
     []
   );
+  const [partialAmount, setpartialAmount] = useState(0);
   console.log(selectedEmployerDetails, "isCorporateNamesText");
   const itemsDataList: any = [];
 
@@ -198,7 +199,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
   console.log(patientDetails?.appUserId, "patient id all view");
   useEffect(() => {
-    setRateCardId(tableItemData[0]?.rateCard?.rateCardId);
+    // setRateCardId(tableItemData[0]?.rateCard?.rateCardId);
     setRateCardName(tableItemData[0]?.rateCard?.rateCardName);
   }, [stateForRateCard]);
 
@@ -219,20 +220,24 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     status: getStatus ? getStatus : "open",
     orderId: queryId ? "" : router.query?.orderId,
     customerInfo: {
-      medexUid: queryId ? apiData?.patientId : patientDetails?.medexUid,
-      appUserId: queryId ? apiData?.patientId : patientDetails?.appUserId,
+      medexUid: queryId ? apiData?.patientId : apiData?.customerInfo?.medexUid,
+      appUserId: queryId
+        ? apiData?.patientId
+        : apiData?.customerInfo?.appUserId,
       appUserDisplayId: queryId
         ? apiData?.patientId
-        : patientDetails?.appUserDisplayId,
+        : apiData?.customerInfo?.appUserDisplayId,
       fullName: queryId
         ? patientDetails?.patientName
-        : patientDetails?.fullName,
-      age: patientDetails?.age,
-      gender: patientDetails?.gender,
-      email: queryId ? patientDetails?.emailId : patientDetails?.email,
-      phone: queryId ? patientDetails?.mobileNo : patientDetails?.phone,
-      address: patientDetails?.address,
-      uhid: patientDetails?.uhid,
+        : apiData?.customerInfo?.fullName,
+      age: queryId ? patientDetails?.age : apiData?.customerInfo?.age,
+      gender: queryId ? patientDetails?.gender : apiData?.customerInfo?.gender,
+      email: queryId ? patientDetails?.emailId : apiData?.customerInfo?.email,
+      phone: queryId ? patientDetails?.mobileNo : apiData?.customerInfo?.phone,
+      address: queryId
+        ? patientDetails?.address
+        : apiData?.customerInfo?.address,
+      uhid: queryId ? patientDetails?.uhid : apiData?.customerInfo?.uhid,
     },
     facilityInfo: {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -274,7 +279,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     //   planNameId: planNameId,
     //   planName: planName,
     // },
-    totalAmount: itemPrice ? itemPrice : apiData?.TotalPrice,
+    totalAmount: partialAmount || itemPrice ? itemPrice : apiData?.TotalPrice,
     //orderDate: orderDate,
     employerToPay: "",
     customerToPay: "",
@@ -319,10 +324,10 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   //**************** Creating Main API Schema for all Comonents  Starts ******************/
   console.log("apiSchema", apiSchema);
   const objPackageList: any = [];
-  tableItemData.map((items: any) => {
+  tableItemData?.map((items: any) => {
     const packageschema = {
       packageId: items?.itemId,
-      packageName: items?.itemDetails?.itemDetailsName,
+      packageName: items?.itemName,
       amountInPaise: items?.price * items?.quantity * 100,
     };
     objPackageList.push(packageschema);
@@ -331,8 +336,12 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     merchantId: "GPuff1BvjdrgN8",
     packageList: objPackageList,
     redirectUrl: "http://localhost:3000/billing/paymentsuccess",
-    userReferenceId: apiData?.patientId,
+    userReferenceId: queryId
+      ? apiData?.patientId
+      : apiData?.customerInfo?.appUserId,
+    extraInfo: partialAmount ? partialAmount : 0,
   };
+  console.log(apiData, "comOrderSchema");
 
   //**************** Updating Order Details  status Function  Starts ******************/
   const updateOrderDetails = () => {
@@ -408,14 +417,15 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       if (res?.data?.medexOrderId) {
         apiSchema.medexorderId = res?.data?.medexOrderId;
         localStorage.setItem("orderId", apiSchema?.orderId);
-        UpdateOrdersData();
+        //UpdateOrdersData();
         if (res?.data?.medexOrderId) {
           let razorpayLink = AHLLBilling.connectRazorpaygateway(
             res?.data?.medexOrderId,
-            patientDetails?.mobileNo,
-            patientDetails?.emailId,
-            apiData?.patientId
+            queryId ? patientDetails?.mobileNo : apiData?.customerInfo?.phone,
+            queryId ? patientDetails?.emailId : apiData?.customerInfo?.email,
+            queryId ? apiData?.patientId : apiData?.customerInfo?.appUserId
           );
+          console.log(razorpayLink, "razorpayLink");
           router.push(razorpayLink);
         }
       }
@@ -443,6 +453,12 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     }
     updateOrderDetails();
   };
+  const partialPayHandler = async () => {
+    createPaymentOrder();
+  };
+  const partialAmountChange = async (e) => {
+    setpartialAmount(e.target.value);
+  };
 
   return (
     <div className="overflow-x-hidden">
@@ -451,6 +467,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       </div>
       <div>
         <BillingDetails
+          loggedInUser={loggedInUser}
           reOpenStatus={reOpenStatus}
           disablePost={disablePost}
           ApiData={apiData}
@@ -524,22 +541,55 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           itemPrice={itemPrice}
           tableItemData={tableItemData}
         />
+        <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+          <label
+            htmlFor="country"
+            className="block text-sm text-right font-small text-gray-700 sm:mt-px sm:pt-2"
+          >
+            Partial Amount :
+          </label>
+          <div className=" sm:mt-0 sm:col-span-1 sm:pr-5">
+            <input
+              onChange={(e) => partialAmountChange(e)}
+              disabled={disablePost}
+              type="text"
+              name="partialAmount"
+              className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+            ></input>
+          </div>
+        </div>
       </div>
       <div className="flex justify-end">
         {getStatus === "closed" || getStatus === "cancelled" ? null : (
-          <button
-            onClick={updateHandler}
-            disabled={disablePost}
-            style={{
-              backgroundColor: disablePost ? "#6B7AA1" : "",
-              pointerEvents: disablePost ? "none" : "initial",
-              color: disablePost ? "lightgrey" : "",
-            }}
-            type="submit"
-            className="inline-flex justify-center m-4 py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-          >
-            {visitId ? "Create" : "Update"}
-          </button>
+          <div>
+            <button
+              onClick={updateHandler}
+              disabled={disablePost}
+              style={{
+                backgroundColor: disablePost ? "#6B7AA1" : "",
+                pointerEvents: disablePost ? "none" : "initial",
+                color: disablePost ? "lightgrey" : "",
+              }}
+              type="submit"
+              className="inline-flex justify-center m-4 py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            >
+              {visitId ? "Create" : "Update"}
+            </button>
+
+            <button
+              onClick={partialPayHandler}
+              disabled={disablePost}
+              style={{
+                backgroundColor: disablePost ? "#6B7AA1" : "",
+                pointerEvents: disablePost ? "none" : "initial",
+                color: disablePost ? "lightgrey" : "",
+              }}
+              type="submit"
+              className="inline-flex justify-center m-4 py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            >
+              {"Partial Pay"}
+            </button>
+          </div>
         )}
 
         {getStatus === "closed" ? (

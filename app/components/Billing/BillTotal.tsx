@@ -17,60 +17,61 @@ const BillTotal = ({ tableItemData, itemPrice, ApiData }: any) => {
 
   console.log(tableItemData, itemPrice, "tableItemData in bill total");
   return (
-    <Fragment>
-      <div className="billTotal-main mt-3 ">
-        <h4 className="mr-4 text-gray-600 font-bold">Bill Total</h4>
-        <div className="billTotal-main__child border p-6">
-          <div className="grid grid-cols-12 gap-x-6 gap-y-6">
-            <div className="col-span-3 sm:col-span-6 lg:col-span-2"></div>
-            <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
-              <p className="text-md text-gray-600 text-md font-normal text-sm">
-                Bill Amount :{" "}
-                {ApiData?.totalAmount
-                  ? ApiData?.totalAmount
-                  : tableItemData.reduce(function (
-                      accumulator: any,
-                      item: any
-                    ) {
-                      return (
-                        Number(accumulator) +
-                        Number(item?.unitPrice) * item?.quantity
-                      );
-                    },
-                    0)}
-              </p>
-            </div>
-            <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
-              <p className="text-md text-gray-600 text-md font-normal text-sm">
-                Billed To Sponsor : {"00"}
-              </p>
-            </div>
-            <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
-              <p className="text-md text-gray-600 text-md font-normal text-sm">
-                Amount Paid : {"00"}
-              </p>
-            </div>
+    <div>
+      <Fragment>
+        <div className="billTotal-main mt-3 ">
+          <h4 className="mr-4 text-gray-600 font-bold">Bill Total</h4>
+          <div className="billTotal-main__child border p-6">
+            <div className="grid grid-cols-12 gap-x-6 gap-y-6">
+              <div className="col-span-3 sm:col-span-6 lg:col-span-2"></div>
+              <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
+                <p className="text-md text-gray-600 text-md font-normal text-sm">
+                  Bill Amount :{" "}
+                  {ApiData?.totalAmount
+                    ? ApiData?.totalAmount
+                    : tableItemData.reduce(function (
+                        accumulator: any,
+                        item: any
+                      ) {
+                        return (
+                          Number(accumulator) +
+                          Number(item?.unitPrice) * item?.quantity
+                        );
+                      },
+                      0)}
+                </p>
+              </div>
+              <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
+                <p className="text-md text-gray-600 text-md font-normal text-sm">
+                  Billed To Sponsor : {"00"}
+                </p>
+              </div>
+              <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
+                <p className="text-md text-gray-600 text-md font-normal text-sm">
+                  Amount Paid : {"00"}
+                </p>
+              </div>
 
-            <div className="col-span-3 sm:col-span-6 lg:col-span-2">
-              <p className="text-md text-gray-600 text-md font-normal text-sm">
-                Net Amount To Pay:{" "}
-                {ApiData?.totalAmount
-                  ? ApiData?.totalAmount
-                  : tableItemData.reduce(function (
-                      accumulator: any,
-                      item: any
-                    ) {
-                      return (
-                        Number(accumulator) +
-                        Number(item?.unitPrice) * item?.quantity
-                      );
-                    },
-                    0)}
-              </p>
+              <div className="col-span-3 sm:col-span-6 lg:col-span-2">
+                <p className="text-md text-gray-600 text-md font-normal text-sm">
+                  Net Amount To Pay:{" "}
+                  {ApiData?.totalAmount
+                    ? ApiData?.totalAmount
+                    : tableItemData.reduce(function (
+                        accumulator: any,
+                        item: any
+                      ) {
+                        return (
+                          Number(accumulator) +
+                          Number(item?.unitPrice) * item?.quantity
+                        );
+                      },
+                      0)}
+                </p>
+              </div>
             </div>
           </div>
-        </div>
-        {/* <div className="flex justify-end">
+          {/* <div className="flex justify-end">
           <div className="grid grid-cols-12 gap-6">
             <div className="col-span-3 sm:col-span-6 lg:col-span-4"></div>
             <div className="col-span-3 sm:col-span-6 lg:col-span-8">
@@ -117,8 +118,9 @@ const BillTotal = ({ tableItemData, itemPrice, ApiData }: any) => {
             </div>
           </div>
         </div> */}
-      </div>
-    </Fragment>
+        </div>
+      </Fragment>
+    </div>
   );
 };
 export default BillTotal;

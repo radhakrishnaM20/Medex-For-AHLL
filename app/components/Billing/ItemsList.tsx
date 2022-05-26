@@ -27,6 +27,30 @@ const ItemsList = ({
     setShowModal(true);
   };
 
+  useEffect(() => {
+    if (tableItemData[0]?.itemId === undefined) {
+      const tempTableItemData = tableItemData?.map((contest: any) => ({
+        itemId: contest?.item?.itemId,
+        itemName: contest?.item?.itemName,
+        unitPrice: contest?.item?.itemPrice,
+        quantity: 1,
+        price: contest?.item?.itemPrice,
+        group: {
+          groupId: contest?.item?.serviceGroup?.serviceGroupId,
+          groupName: contest?.item?.serviceGroup?.serviceGroupName,
+        },
+        subGroup: {
+          subGroupId: contest?.item?.serviceSubGroup?.serviceSubGroupId,
+          subGroupName: contest?.item?.serviceSubGroup?.serviceSubGroupName,
+        },
+        remarks: "",
+      }));
+      setTableItemData(tempTableItemData);
+    }
+  }, [!tableItemData[0]?.itemId && tableItemData[0]?.item?.itemId]);
+
+  console.log(tableItemData, "table item data from auto fill");
+
   const deleteItems = async (index: any) => {
     if (tableItemData.length > 1) {
       const delconfirm = confirm("Are you sure want to delete...!");
@@ -41,7 +65,7 @@ const ItemsList = ({
         setTableItemData(newTableItemData);
         setItemPrice(
           newTableItemData.reduce(function (accumulator: any, item: any) {
-            return Number(accumulator) + Number(item?.price);
+            return Number(accumulator) + Number(item?.unitPrice);
           }, 0)
         );
       }
@@ -60,16 +84,17 @@ const ItemsList = ({
       // setQty(tableItemData[idx]?.quantity);
       setItemPrice(
         tableItemData.reduce(function (accumulator: any, item: any) {
-          return Number(accumulator) + Number(item?.price) * item?.quantity;
+          return Number(accumulator) + Number(item?.unitPrice) * item?.quantity;
         }, 0)
       );
     }
   };
 
   const autoFillItems = () => {
-    console.log(itemsOfSelectedRateCard, "auto filling");
     if (rateCardId) {
       setTableItemData(itemsOfSelectedRateCard);
+    } else {
+      alert("please select rate card");
     }
   };
   console.log(tableItemData, "table item data pushed");
@@ -81,7 +106,7 @@ const ItemsList = ({
     }
     setItemPrice(
       tableItemData.reduce(function (accumulator: any, item: any) {
-        return Number(accumulator) + Number(item?.price * item?.quantity);
+        return Number(accumulator) + Number(item?.unitPrice * item?.quantity);
       }, 0)
     );
   };
@@ -194,13 +219,14 @@ const ItemsList = ({
                             {idx + 1}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.lineItems?.group?.groupName
-                              ? contest?.lineItems?.group?.groupName
+                            {contest?.item?.serviceGroup?.serviceGroupName
+                              ? contest?.item?.serviceGroup?.serviceGroupName
                               : contest?.group?.groupName}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.item?.subGroup?.subGroupName
-                              ? contest?.item?.subGroup?.subGroupName
+                            {contest?.item?.serviceSubGroup?.serviceSubGroupName
+                              ? contest?.item?.serviceSubGroup
+                                  ?.serviceSubGroupName
                               : contest?.subGroup?.subGroupName}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
