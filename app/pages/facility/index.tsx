@@ -1,15 +1,16 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import Products from "../../components/facility/products"
 import Services from "../../components/facility/services"
 import LabTests from "../../components/facility/labTests"
 import ContactInfo from "../../components/facility/contactInfo"
-import iamService from "../../services/iam.service"
 import { useAppSelector } from "../../redux/hooks"
+import RateCard from "../../components/facility/mapRateCard"
 
 
 const tabs = [
     { id: 0, name: 'Contact Info', current: false },
-    { id: 1, name: 'Lab Tests', current: false },
+    // { id: 1, name: 'Lab Tests', current: false },
+    { id: 1, name: 'Rate Cards', current: false },
     { id: 2, name: 'Products', current: false },
     { id: 3, name: 'Services', current: false },
     { id: 4, name: 'Doctors', current: false },
@@ -19,32 +20,11 @@ function classNames(...classes: any) {
     return classes.filter(Boolean).join(' ')
 }
 
-export default function TabsHome(data: any) {
-    // console.log(data)
-    const [index, setIndex] = useState(0)
-    const [isFacilityUpdated, setIsFacilityUpdated] = useState<any>(true);
-    const [facilityDetails, setFacilityDetails] = useState<any>(null)
+export default function TabsHome() {
+    const [index, setIndex] = useState(0);
 
-    const loggedInUser: any = useAppSelector(state => state.loggedInUserInfo)
+    const loggedInUser: any = useAppSelector(state => state?.loggedInUserInfo)
     console.log({ manageFacilityComponent: loggedInUser })
-
-
-    useEffect(() => {
-        (async () => {
-            try {
-                if (!loggedInUser?.decodedTokenInfo?.facility.facilityId || !isFacilityUpdated)
-                    return
-                // console.log("facilityId:", loggedInUser?.decodedTokenInfo?.facility.facilityId)
-                const res = await iamService.getFacilityDetails(loggedInUser?.decodedTokenInfo?.facility?.facilityId)
-                setFacilityDetails(res.data.facility)
-                setIsFacilityUpdated(false)
-
-                console.log("Facility Details:", res.data)
-            } catch (e) {
-                console.error(e);
-            }
-        })();
-    }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, isFacilityUpdated]);
 
     const handler = (id: any) => {
         setIndex(id)
@@ -52,8 +32,8 @@ export default function TabsHome(data: any) {
 
     return (
         <div className="mb-3">
-            <div className="sticky top-0 z-1 bg-gray-50">
-                <div className="text-2xl m-4">
+            <div className="sticky top-0 z-20 bg-gray-50̀">
+                <div className="text-2xl font-medium m-4">
                     Facility Information:
                 </div>
                 <div>
@@ -68,7 +48,7 @@ export default function TabsHome(data: any) {
                             className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                         >
                             {tabs.map((tab) => (
-                                <option key={tab.id} >{tab.name}</option>
+                                <option key={tab?.id} >{tab?.name}</option>
                             ))}
                         </select>
                     </div>
@@ -77,16 +57,16 @@ export default function TabsHome(data: any) {
                             <nav className="-mb-px flex space-x-8" aria-label="Tabs">
                                 {tabs.map((tab) => (
                                     <a
-                                        key={tab.id}
+                                        key={tab?.id}
 
                                         className={classNames(
-                                            tab.id == index
+                                            tab?.id == index
                                                 ? 'border-indigo-500 text-indigo-600 hover:cursor-pointer'
                                                 : 'border-transparent text-gray-500 hover:text-gray-700 hover:cursor-pointer hover:border-gray-300', 'whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm'
                                         )}
-                                        onClick={() => handler(tab.id)}
+                                        onClick={() => handler(tab?.id)}
                                     >
-                                        {tab.name}
+                                        {tab?.name}
                                     </a>
                                 ))}
                             </nav>
@@ -96,12 +76,17 @@ export default function TabsHome(data: any) {
             </div>
             <div>
                 {
-                    index == 0 ? <ContactInfo {...facilityDetails} setIsFacilityUpdated={setIsFacilityUpdated}/> : null
+                    index == 0 ? <ContactInfo /> : null
                 }
             </div>
+            {/* <div>
+                {
+                    index == 1 ? <LabTests /> : null
+                }
+            </div> */}
             <div>
                 {
-                    index == 1 ? <LabTests {...facilityDetails} /> : null
+                    index == 1 ? <RateCard /> : null
                 }
             </div>
             <div>

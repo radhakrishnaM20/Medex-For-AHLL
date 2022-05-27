@@ -64,16 +64,16 @@ class CONFIG {
     return configObj;
   }
 
-  payments() {
+  orders() {
     const configObj = {
       url: "http://localhost:3001",
       path: {
-        com: {
-          listOrders: "com/orders/list",
-          createOrder: "com/orders/create",
-          orderUpdate: "com/orders/updateOrderStatus",
-          orderTrack: "com/orders/get",
-          getOrdersStatusCounts: "com/orders/statusCounts",
+        fulfillments: {
+          listFulfillments: "fulfillments/list",
+          createFulfillment: "fulfillments/create",
+          fulfillmentUpdate: "fulfillments/updateStatus",
+          fulfillmentTrack: "fulfillments/get",
+          getFulfillmentsStatusCounts: "fulfillments/statusCounts",
         },
       },
     };
@@ -82,13 +82,13 @@ class CONFIG {
         configObj.url = "https://0c6e-183-82-1-143.ngrok.io";
         break;
       case "test":
-        configObj.url = "https://payments.test.medeintegra.dev";
+        configObj.url = "https://orders.test.medeintegra.dev";
         break;
       case "demo":
-        configObj.url = "https://payments.demo.medeintegra.dev";
+        configObj.url = "https://orders.demo.medeintegra.dev";
         break;
       case "prod":
-        configObj.url = "https://payments.medeintegra.dev";
+        configObj.url = "https://orders.medeintegra.dev";
         break;
     }
     return configObj;
