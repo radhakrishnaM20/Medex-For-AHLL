@@ -34,9 +34,7 @@ const IsCorporate: any = ({
   selectedEmployerSettings,
   setSelectedEmployerSettings,
 }: any) => {
-  const [corporateStatusFlag, setcorporateStatusFlag] = useState(() =>
-    ApiData?.employerInfo ? true : false
-  );
+  const [corporateStatusFlag, setcorporateStatusFlag] = useState();
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [rateCards, setRateCards] = useState([]);
   const [selectemployerSettings, setSelectemployerSettings] = useState([]);
@@ -211,8 +209,10 @@ const IsCorporate: any = ({
               aria-describedby="comments-description"
               name="comments"
               type="checkbox"
-              defaultChecked={isRetail}
-              checked={isRetail}
+              defaultChecked={
+                ApiData?.employerInfo?.employerId ? false : isRetail
+              }
+              checked={ApiData?.employerInfo?.employerId ? false : isRetail}
               onChange={(e) => retailcheckedhandler(e)}
               className="focus:ring-indigo-500 h-4 w-4 mr-1 s text-indigo-600 border-gray-300 rounded"
             />{" "}
@@ -230,7 +230,9 @@ const IsCorporate: any = ({
               name="comments"
               type="checkbox"
               disabled={orderId ? true : false}
-              checked={corporateStatusFlag}
+              checked={
+                ApiData?.employerInfo?.employerId ? true : corporateStatusFlag
+              }
               defaultChecked={corporateStatusFlag}
               onChange={(e) => checkedhandler(e)}
               className="focus:ring-indigo-500 h-4 w-4 mr-1 s text-indigo-600 border-gray-300 rounded"
@@ -244,7 +246,7 @@ const IsCorporate: any = ({
           </div>
 
           <div>
-            {corporateStatusFlag ? (
+            {ApiData?.employerInfo?.employerId ? (
               <div className="corporate">
                 <select
                   id="serviceType"

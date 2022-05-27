@@ -99,15 +99,20 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
         setApiData(GettingAxios?.data?.orders);
         setSponserToPay(
-          (GettingAxios?.data?.orders?.totalAmount *
-            GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent) /
-            100
+          GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent
+            ? (GettingAxios?.data?.orders?.totalAmount *
+                GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent) /
+                100
+            : 0
         );
         setNetAmountToPay(
-          GettingAxios?.data?.orders?.totalAmount -
-            (GettingAxios?.data?.orders?.totalAmount *
-              GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent) /
-              100
+          GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent
+            ? GettingAxios?.data?.orders?.totalAmount -
+                (GettingAxios?.data?.orders?.totalAmount *
+                  GettingAxios?.data?.orders?.employerInfo
+                    ?.sponsorshipPercent) /
+                  100
+            : GettingAxios?.data?.orders?.totalAmount
         );
         setRateCardId(GettingAxios?.data?.orders?.rateCardInfo?.rateCardId);
         setPatientId(GettingAxios?.data?.orders?.customerInfo?.appUserId);
@@ -188,7 +193,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       console.log(error.message);
     }
   };
-
+  console.log(netAmountToPay, "net amount to pay in order id");
   useEffect(() => {
     setSponsorToPayInVisit(
       (itemPrice *
@@ -204,6 +209,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     netAmountToPayInVisit,
     "payment in all view"
   );
+
+  console.log(itemPrice, "item price for retail");
   //**************** getting Oder By Id and Visit Id function Ends ******************/
 
   //**************** getting User Facility ID  function Starts ******************/

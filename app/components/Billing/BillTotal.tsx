@@ -71,7 +71,9 @@ const BillTotal = ({
                       itemPrice * calculateNetAmount} */}
                   {ApiData?.totalAmount
                     ? netAmountToPay
-                    : netAmountToPayInVisit}
+                    : netAmountToPayInVisit
+                    ? netAmountToPayInVisit
+                    : itemPrice}
                 </p>
               </div>
             </div>
