@@ -55,7 +55,7 @@ const BillTotal = ({
 
               <div className="col-span-3 sm:col-span-6 lg:col-span-2">
                 <p className="text-md text-gray-600 text-md font-normal text-sm">
-                  Net Amount To Pay:{" "}
+                  Net Amount To Pay:
                   {/* {ApiData?.totalAmount
                     ? ApiData?.totalAmount
                     : // : tableItemData.reduce(function (

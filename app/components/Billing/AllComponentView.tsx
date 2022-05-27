@@ -105,14 +105,24 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
                 100
             : 0
         );
+        let transactionHistory =
+          GettingAxios?.data?.orders?.payments.reduce(function (
+            accumulator: any,
+            item: any
+          ) {
+            return Number(accumulator) + Number(item?.paymentAmount);
+          },
+          0) / 100;
+        console.log("transactionHistory", transactionHistory);
         setNetAmountToPay(
           GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent
             ? GettingAxios?.data?.orders?.totalAmount -
                 (GettingAxios?.data?.orders?.totalAmount *
                   GettingAxios?.data?.orders?.employerInfo
                     ?.sponsorshipPercent) /
-                  100
-            : GettingAxios?.data?.orders?.totalAmount
+                  100 -
+                transactionHistory
+            : GettingAxios?.data?.orders?.totalAmount - transactionHistory
         );
         setRateCardId(GettingAxios?.data?.orders?.rateCardInfo?.rateCardId);
         setPatientId(GettingAxios?.data?.orders?.customerInfo?.appUserId);
@@ -384,7 +394,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     userReferenceId: queryId
       ? apiData?.patientId
       : apiData?.customerInfo?.appUserId,
-    extraInfo: partialAmount ? partialAmount*100 : 0,
+    extraInfo: partialAmount ? partialAmount * 100 : 0,
   };
   console.log(apiData, "comOrderSchema");
 
@@ -594,23 +604,27 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           sponsorToPayInVisit={sponsorToPayInVisit}
           netAmountToPayInVisit={netAmountToPayInVisit}
         />
-        <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
-          <label
-            htmlFor="country"
-            className="block text-sm text-right font-small text-gray-700 sm:mt-px sm:pt-2"
-          >
-            Partial Amount :
-          </label>
-          <div className=" sm:mt-0 sm:col-span-1 sm:pr-5">
-            <input
-              onChange={(e) => partialAmountChange(e)}
-              disabled={disablePost}
-              type="text"
-              name="partialAmount"
-              className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-            ></input>
+        {netAmountToPay > apiData?.totalAmount ? (
+          <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+            <label
+              htmlFor="country"
+              className="block text-sm text-right font-small text-gray-700 sm:mt-px sm:pt-2"
+            >
+              Partial Amount :
+            </label>
+            <div className=" sm:mt-0 sm:col-span-1 sm:pr-5">
+              <input
+                onChange={(e) => partialAmountChange(e)}
+                disabled={disablePost}
+                type="text"
+                name="partialAmount"
+                className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              ></input>
+            </div>
           </div>
-        </div>
+        ) : (
+          <p className="text-center font-bold">Total Payment Done</p>
+        )}
       </div>
       <div className="flex justify-end">
         {getStatus === "closed" || getStatus === "cancelled" ? null : (
