@@ -42,7 +42,9 @@ const BillTotal = ({
               <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
                 <p className="text-md text-gray-600 text-md font-normal text-sm">
                   Billed To Sponsor :{" "}
-                  {ApiData?.totalAmount ? sponsorToPay : sponsorToPayInVisit}
+                  {Math.trunc(
+                    ApiData?.totalAmount ? sponsorToPay : sponsorToPayInVisit
+                  )}
                 </p>
               </div>
               <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
@@ -69,11 +71,13 @@ const BillTotal = ({
                       //   },
                       //   0)
                       itemPrice * calculateNetAmount} */}
-                  {ApiData?.totalAmount
-                    ? netAmountToPay
-                    : netAmountToPayInVisit
-                    ? netAmountToPayInVisit
-                    : itemPrice}
+                  {Math.trunc(
+                    ApiData?.totalAmount
+                      ? netAmountToPay
+                      : netAmountToPayInVisit
+                      ? netAmountToPayInVisit
+                      : itemPrice
+                  )}
                 </p>
               </div>
             </div>
