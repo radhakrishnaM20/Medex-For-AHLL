@@ -11,10 +11,13 @@ const Referraladd: NextPage = () => {
 
   useEffect(() => {}, []);
 
+  //********CancelButton Function********//
   const cancelClick = async () => {
     router.push("./Referalmanagement");
   };
+  //*********END***************//
 
+  //********Referral Dara Save API************//
   const saveAddReferralInfo = async (data: any) => {
     let AddReferralObj = {
       referralName: data.ReferralName,
@@ -27,14 +30,16 @@ const Referraladd: NextPage = () => {
       },
       isActive: data.ReferralStatus,
     };
-    //alert(JSON.stringify(AddReferralObj))
+
     const result = await ReferralService.createReferral(AddReferralObj);
     if (result.data.message == "ok") {
       alert("Referral Details Saved Succesfully");
     }
-    //alert(JSON.stringify(result.data.message))
+
     router.push("/registration/Referalmanagement");
   };
+
+  //************END*************************//
 
   return (
     <>
