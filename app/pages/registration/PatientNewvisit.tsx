@@ -15,7 +15,7 @@ import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
 import "react-tabs/style/react-tabs.css";
 import { route } from "next/dist/server/router";
 export default function PatientNewvisit({ color }: any, e: any) {
-  const { register, handleSubmit, formState } = useForm();
+  const { register, handleSubmit, formState, setValue } = useForm();
   const { errors } = formState;
   const [userdatafull, setUserData] = useState<any>("");
   const [AppUserId, SetAppUserId] = useState<string>();
@@ -171,6 +171,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
     SetCity(e.split("|")[1]);
     SetState(e.split("|")[3]);
     SetPincode(e.split("|")[4]);
+    setValue("pincode", e.split("|")[4]);
     SetArea(e.split("|")[0]);
   };
   //********** Search Location Function End ***********//
@@ -194,6 +195,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
     SetCity(e.split("|")[1]);
     SetState(e.split("|")[3]);
     SetArea(e.split("|")[0]);
+    setValue("area", e.split("|")[0]);
   };
 
   //********** Search Pincode Function End ************//
@@ -1085,16 +1087,19 @@ export default function PatientNewvisit({ color }: any, e: any) {
                           <input
                             type="text"
                             id="area"
-                            name="area"
                             value={Area ? Area : ""}
+                            {...register("area", {
+                              required: "Enter Area",
+                            })}
                             onKeyPress={(e) => {
                               e.key === "Enter" && e.preventDefault();
                             }}
                             onChange={searchLocation}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                            required
                           />
-
+                          <div className="invalid-feedback text-red-500 text-sm">
+                            {errors.area?.message}
+                          </div>
                           {
                             <>
                               <ul
@@ -1155,10 +1160,15 @@ export default function PatientNewvisit({ color }: any, e: any) {
                               }
                             }}
                             value={Pincode ? Pincode : ""}
+                            {...register("pincode", {
+                              required: "Enter Pincode",
+                            })}
                             onChange={searchpincode}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           />
-
+                          <div className="invalid-feedback text-red-500 text-sm">
+                            {errors.pincode?.message}
+                          </div>
                           {
                             <>
                               <ul

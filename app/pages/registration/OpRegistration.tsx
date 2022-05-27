@@ -215,6 +215,7 @@ export default function OpRegistration({ color }: any) {
     SetCity(e.split("|")[1]);
     SetState(e.split("|")[3]);
     SetArea(e.split("|")[0]);
+    setValue("area", e.split("|")[0]);
   };
   //*********** Search Pincode Function End ***************//
   console.log("MNumber : : " + Mnumber);
