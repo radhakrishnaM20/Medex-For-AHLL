@@ -42,7 +42,14 @@ class CONFIG {
           addOrUpdateFacility: "facilities/add",
           getFacilities: "facilities",
           getFacilityDetails: "facilities",
-          getFacilityByFacilityId:"facilities/get"
+          getFacilityByFacilityId: "facilities/get",
+        },
+        corporate: {
+          getcorporates: "employers",
+          getcorporate:"employers",
+          addcorporate: "employers/add",
+          updatecorporate: "employers/add",
+          //deletecorporate: "",
         },
       },
     };
@@ -290,7 +297,7 @@ class CONFIG {
     const configObj = {
       url: "https://oradata.phrdemo.com/api/phr/v1",
       path: {
-       exchangeToken: "ahll/token/exchange",
+        exchangeToken: "ahll/token/exchange",
         prism: {
           prismdata: "patientbase/create",
         },
@@ -317,10 +324,10 @@ class CONFIG {
     const configObj = {
       url: "https://content.play.medeintegra.dev",
       path: {
-       exchangeToken: "ahll/token/exchange",
+        exchangeToken: "ahll/token/exchange",
         sku: {
           skulist: "Item/ahll/getSKU",
-          skuview:"Item/ahll/getSKUByFilter",
+          skuview: "Item/ahll/getSKUByFilter",
         },
       },
     };

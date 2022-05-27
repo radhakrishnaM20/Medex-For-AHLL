@@ -19,7 +19,7 @@ const videoConstraints = {
 };
 
 export default function OpRegistration({ color }: any) {
-  const { register, handleSubmit, formState } = useForm();
+  const { register, handleSubmit, formState, setValue } = useForm();
   const { errors } = formState;
   const router = useRouter();
   const [PTitle, SetPTitle] = useState("");
@@ -188,6 +188,7 @@ export default function OpRegistration({ color }: any) {
   const showLocationDetails = async (e: any) => {
     setLocationData([]);
     SetPincode(e.split("|")[4]);
+    setValue("pincode", e.split("|")[4]);
     SetCity(e.split("|")[1]);
     SetState(e.split("|")[3]);
     SetArea(e.split("|")[0]);
@@ -214,6 +215,7 @@ export default function OpRegistration({ color }: any) {
     SetCity(e.split("|")[1]);
     SetState(e.split("|")[3]);
     SetArea(e.split("|")[0]);
+    setValue("area", e.split("|")[0]);
   };
   //*********** Search Pincode Function End ***************//
   console.log("MNumber : : " + Mnumber);
@@ -757,10 +759,15 @@ export default function OpRegistration({ color }: any) {
                           onKeyPress={(e) => {
                             e.key === "Enter" && e.preventDefault();
                           }}
+                          {...register("area", {
+                            required: "Enter AREA",
+                          })}
                           onChange={searchLocation}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         />
-
+                        <div className="invalid-feedback text-red-500 text-sm">
+                          {errors.area?.message}
+                        </div>
                         {
                           //***** Binding Search Location API Data to Area textbox ********//
                           <>
@@ -823,10 +830,15 @@ export default function OpRegistration({ color }: any) {
                             }
                           }}
                           value={pincode ? pincode : ""}
+                          {...register("pincode", {
+                            required: "Enter pincode",
+                          })}
                           onChange={searchpincode}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         />
-
+                        <div className="invalid-feedback text-red-500 text-sm">
+                          {errors.pincode?.message}
+                        </div>
                         {
                           //***** Binding Search Pincode API Data to  Pincode textbox ********//
                           <>
