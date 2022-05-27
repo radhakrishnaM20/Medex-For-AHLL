@@ -384,7 +384,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     userReferenceId: queryId
       ? apiData?.patientId
       : apiData?.customerInfo?.appUserId,
-    extraInfo: partialAmount ? partialAmount : 0,
+    extraInfo: partialAmount ? partialAmount*100 : 0,
   };
   console.log(apiData, "comOrderSchema");
 
