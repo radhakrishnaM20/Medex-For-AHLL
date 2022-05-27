@@ -98,38 +98,79 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         );
 
         setApiData(GettingAxios?.data?.orders);
-        setSponserToPay(
-          GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent
-            ? (GettingAxios?.data?.orders?.totalAmount *
+        let apiDataItemList = GettingAxios.data.orders.lineItems;
+        // setSponserToPay(
+        //   GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent
+        //     ? (GettingAxios?.data?.orders?.totalAmount *
+        //         GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent) /
+        //         100
+        //     : 0
+        // );
+        // let transactionHistory =
+        //   GettingAxios?.data?.orders?.payments.reduce(function (
+        //     accumulator: any,
+        //     item: any
+        //   ) {
+        //     return Number(accumulator) + Number(item?.paymentAmount);
+        //   },
+        //   0) / 100;
+        // console.log("transactionHistory", transactionHistory);
+        // setNetAmountToPay(
+        //   GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent
+        //     ? GettingAxios?.data?.orders?.totalAmount -
+        //         (GettingAxios?.data?.orders?.totalAmount *
+        //           GettingAxios?.data?.orders?.employerInfo
+        //             ?.sponsorshipPercent) /
+        //           100 -
+        //         transactionHistory
+        //     : GettingAxios?.data?.orders?.totalAmount - transactionHistory
+        // );
+        if (GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent === undefined || GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent === null) {          
+          setNetAmountToPay(apiDataItemList.reduce(function (accumulator: any, item: any) {
+            return (
+              Number(accumulator) + Number(item?.unitPrice) * item?.quantity
+            );
+          }, 0))
+          setSponserToPay(0);
+        }
+        else {
+          setSponserToPay(
+            GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent
+              ? (GettingAxios?.data?.orders?.totalAmount *
                 GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent) /
-                100
-            : 0
-        );
-        let transactionHistory =
-          GettingAxios?.data?.orders?.payments.reduce(function (
-            accumulator: any,
-            item: any
-          ) {
-            return Number(accumulator) + Number(item?.paymentAmount);
-          },
-          0) / 100;
-        console.log("transactionHistory", transactionHistory);
-        setNetAmountToPay(
-          GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent
-            ? GettingAxios?.data?.orders?.totalAmount -
-                (GettingAxios?.data?.orders?.totalAmount *
-                  GettingAxios?.data?.orders?.employerInfo
-                    ?.sponsorshipPercent) /
-                  100 -
-                transactionHistory
-            : GettingAxios?.data?.orders?.totalAmount - transactionHistory
-        );
+              100
+              : 0
+          );
+          setNetAmountToPay(
+            GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent
+              ? GettingAxios?.data?.orders?.totalAmount -
+              (GettingAxios?.data?.orders?.totalAmount *
+                GettingAxios?.data?.orders?.employerInfo
+                  ?.sponsorshipPercent) /
+              100 -
+              transactionHistory
+              : GettingAxios?.data?.orders?.totalAmount - transactionHistory
+          );
+        }
+        if (GettingAxios?.data?.orders?.payments === undefined || GettingAxios?.data?.orders?.payments == null) {
+        }
+        else {
+          let transactionHistory =
+            GettingAxios?.data?.orders?.payments.reduce(function (
+              accumulator: any,
+              item: any
+            ) {
+              return Number(accumulator) + Number(item?.paymentAmount);
+            },
+              0) / 100;
+          console.log("transactionHistory", transactionHistory);
+        }
         setRateCardId(GettingAxios?.data?.orders?.rateCardInfo?.rateCardId);
         setPatientId(GettingAxios?.data?.orders?.customerInfo?.appUserId);
         setGetStatus(GettingAxios.data.orders?.status);
         // setPlanType(GettingAxios.data.ahllOrder?.planType?.planName);
         // setVisitId(GettingAxios.data.ahllOrder.vistId);
-        let apiDataItemList = GettingAxios.data.orders.lineItems;
+        
         setPatientDetails(GettingAxios.data.orders.customerInfo);
         setTableItemData(apiDataItemList ? apiDataItemList : []);
 
@@ -606,7 +647,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           sponsorToPayInVisit={sponsorToPayInVisit}
           netAmountToPayInVisit={netAmountToPayInVisit}
         />
-        {netAmountToPay < apiData?.totalAmount || queryId ? (
+        {netAmountToPay <= apiData?.totalAmount || queryId ? (
           <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
             <label
               htmlFor="country"
