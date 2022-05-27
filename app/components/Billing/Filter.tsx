@@ -122,7 +122,7 @@ const Filter = ({
       ? tableItemData.map((res: any, idx: any) => {
           compareId = res?.itemDetails?.itemDetailsId;
 
-          if (res?.itemDetails?.itemDetailsId === items?.itemId) {
+          if (res?.itemDetails?.itemDetailsId === items?.item?.itemId) {
             itemStatus = true;
             const delconfirm = confirm("Are you sure want to Add Another ...!");
             if (delconfirm) {

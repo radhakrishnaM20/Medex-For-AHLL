@@ -59,6 +59,10 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [patientId, setPatientId] = useState();
   const [itemsOfSelectedRateCard, setItemsOfSelectedRateCard] = useState("");
   const [employerDetails, setEmployerDetails] = useState();
+  const [sponsorToPay, setSponserToPay] = useState();
+  const [netAmountToPay, setNetAmountToPay] = useState();
+  const [sponsorToPayInVisit, setSponsorToPayInVisit] = useState(0);
+  const [netAmountToPayInVisit, setNetAmountToPayInVisit] = useState(0);
   const [selectedEmployerDetails, setSelectedEmployerDetails] = useState({
     employeId: null,
     employeName: null,
@@ -94,6 +98,17 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         );
 
         setApiData(GettingAxios?.data?.orders);
+        setSponserToPay(
+          (GettingAxios?.data?.orders?.totalAmount *
+            GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent) /
+            100
+        );
+        setNetAmountToPay(
+          GettingAxios?.data?.orders?.totalAmount -
+            (GettingAxios?.data?.orders?.totalAmount *
+              GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent) /
+              100
+        );
         setRateCardId(GettingAxios?.data?.orders?.rateCardInfo?.rateCardId);
         setPatientId(GettingAxios?.data?.orders?.customerInfo?.appUserId);
         setGetStatus(GettingAxios.data.orders?.status);
@@ -123,7 +138,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           setItemPrice(
             apiDataItemList.reduce(function (accumulator: any, item: any) {
               return (
-                Number(accumulator) + Number(item?.unitPrice * item?.quantity)
+                Number(accumulator) + Number(item?.unitPrice) * item?.quantity
               );
             }, 0)
           );
@@ -147,6 +162,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
         setApiData(GettingAxios.data.ahllVisit);
         setPatientId(GettingAxios.data.ahllVisit.patientId);
+
         setGetStatus("open");
         setPlanType(GettingAxios.data.ahllVisit?.planType?.planName);
         setVisitId(queryId);
@@ -172,9 +188,22 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       console.log(error.message);
     }
   };
-  console.log(rateCardId, "rate card id in allview");
-  console.log(patientDetails, "patientDetails from visit");
 
+  useEffect(() => {
+    setSponsorToPayInVisit(
+      (itemPrice *
+        selectedEmployerSettings?.aggrementDetails?.sponsorShipPercent) /
+        100
+    );
+    setNetAmountToPayInVisit(
+      sponsorToPayInVisit ? itemPrice - sponsorToPayInVisit : 0
+    );
+  }, [itemPrice, sponsorToPayInVisit]);
+  console.log(
+    sponsorToPayInVisit,
+    netAmountToPayInVisit,
+    "payment in all view"
+  );
   //**************** getting Oder By Id and Visit Id function Ends ******************/
 
   //**************** getting User Facility ID  function Starts ******************/
@@ -210,6 +239,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     alert("cancel and refund");
   };
   console.log(getStatus, "get status");
+  console.log(sponsorToPay, "sponser pay");
 
   //**************** Creating Main API Schema for all Comonents  Starts ******************/
   console.log(currentDate, "current date");
@@ -284,8 +314,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     // },
     totalAmount: partialAmount || itemPrice ? itemPrice : apiData?.TotalPrice,
     //orderDate: orderDate,
-    employerToPay: "",
-    customerToPay: "",
+    employerToPay: queryId ? sponsorToPayInVisit : sponsorToPay,
+    customerToPay: queryId ? netAmountToPayInVisit : netAmountToPay,
     amountPaid: "",
     openInfo: {
       openedAt: apiData?.openInfo?.openedAt
@@ -327,7 +357,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     //medexorderId: "",
   };
   //**************** Creating Main API Schema for all Comonents  Starts ******************/
+  console.log(itemPrice, "amount passing in visit");
   console.log("apiSchema", apiSchema);
+  console.log(selectedEmployerSettings, "selectedEmployerSettings");
   console.log(currentDateInUnix, "order in unix ");
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {
@@ -549,6 +581,11 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           ApiData={apiData}
           itemPrice={itemPrice}
           tableItemData={tableItemData}
+          sponsorToPay={sponsorToPay}
+          netAmountToPay={netAmountToPay}
+          selectedEmployerSettings={selectedEmployerSettings}
+          sponsorToPayInVisit={sponsorToPayInVisit}
+          netAmountToPayInVisit={netAmountToPayInVisit}
         />
         <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
           <label

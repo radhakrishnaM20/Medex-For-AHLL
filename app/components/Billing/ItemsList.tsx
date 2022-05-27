@@ -22,6 +22,7 @@ const ItemsList = ({
   const [showModal, setShowModal] = useState(false);
   const [qty, setQty] = useState(1);
   const [editModal, setEditModal] = useState(false);
+  const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
 
   console.log(apiData, "api data in itemList");
   const openmodal = async () => {
@@ -47,7 +48,13 @@ const ItemsList = ({
         remarks: "",
       }));
       setTableItemData(tempTableItemData);
+      setItemsForAutoFill(true);
     }
+    setItemPrice(
+      tableItemData.reduce(function (accumulator: any, item: any) {
+        return Number(accumulator) + Number(item?.unitPrice) * item?.quantity;
+      }, 0)
+    );
   }, [!tableItemData[0]?.itemId && tableItemData[0]?.item?.itemId]);
 
   console.log(tableItemData, "table item data from auto fill");
@@ -107,7 +114,7 @@ const ItemsList = ({
     }
     setItemPrice(
       tableItemData.reduce(function (accumulator: any, item: any) {
-        return Number(accumulator) + Number(item?.unitPrice * item?.quantity);
+        return Number(accumulator) + Number(item?.unitPrice) * item?.quantity;
       }, 0)
     );
   };

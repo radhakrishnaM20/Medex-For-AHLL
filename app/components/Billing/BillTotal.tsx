@@ -1,7 +1,16 @@
 import react, { Fragment, useState } from "react";
 import { useEffect } from "react";
 
-const BillTotal = ({ tableItemData, itemPrice, ApiData }: any) => {
+const BillTotal = ({
+  tableItemData,
+  itemPrice,
+  ApiData,
+  sponsorToPay,
+  netAmountToPay,
+  selectedEmployerSettings,
+  sponsorToPayInVisit,
+  netAmountToPayInVisit,
+}: any) => {
   const [totalAmountFromAutoFill, setTotalAmountFromAutoFill] = useState();
   let amount;
   const totalAmountFromTable = () =>
@@ -13,8 +22,8 @@ const BillTotal = ({ tableItemData, itemPrice, ApiData }: any) => {
     totalAmountFromTable();
   }, []);
 
-  console.log(amount, "totalAmountFromAutoFill");
-
+  let calculateNetAmount = ApiData?.employerInfo?.sponsorshipPercent / 100;
+  console.log(sponsorToPayInVisit, netAmountToPayInVisit, "calculateNetAmount");
   console.log(tableItemData, itemPrice, "tableItemData in bill total");
   return (
     <div>
@@ -27,23 +36,13 @@ const BillTotal = ({ tableItemData, itemPrice, ApiData }: any) => {
               <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
                 <p className="text-md text-gray-600 text-md font-normal text-sm">
                   Bill Amount :{" "}
-                  {ApiData?.totalAmount
-                    ? ApiData?.totalAmount
-                    : tableItemData.reduce(function (
-                        accumulator: any,
-                        item: any
-                      ) {
-                        return (
-                          Number(accumulator) +
-                          Number(item?.unitPrice) * item?.quantity
-                        );
-                      },
-                      0)}
+                  {ApiData?.totalAmount ? ApiData?.totalAmount : itemPrice}
                 </p>
               </div>
               <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
                 <p className="text-md text-gray-600 text-md font-normal text-sm">
-                  Billed To Sponsor : {"00"}
+                  Billed To Sponsor :{" "}
+                  {ApiData?.totalAmount ? sponsorToPay : sponsorToPayInVisit}
                 </p>
               </div>
               <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
@@ -55,18 +54,24 @@ const BillTotal = ({ tableItemData, itemPrice, ApiData }: any) => {
               <div className="col-span-3 sm:col-span-6 lg:col-span-2">
                 <p className="text-md text-gray-600 text-md font-normal text-sm">
                   Net Amount To Pay:{" "}
-                  {ApiData?.totalAmount
+                  {/* {ApiData?.totalAmount
                     ? ApiData?.totalAmount
-                    : tableItemData.reduce(function (
-                        accumulator: any,
-                        item: any
-                      ) {
-                        return (
-                          Number(accumulator) +
-                          Number(item?.unitPrice) * item?.quantity
-                        );
-                      },
-                      0)}
+                    : // : tableItemData.reduce(function (
+                      //     accumulator: any,
+                      //     item: any
+                      //   ) {
+                      //     return (
+                      //       Number(accumulator) +
+                      //       Number(item?.unitPrice) *
+                      //         item?.quantity *
+                      //         calculateNetAmount
+                      //     );
+                      //   },
+                      //   0)
+                      itemPrice * calculateNetAmount} */}
+                  {ApiData?.totalAmount
+                    ? netAmountToPay
+                    : netAmountToPayInVisit}
                 </p>
               </div>
             </div>
