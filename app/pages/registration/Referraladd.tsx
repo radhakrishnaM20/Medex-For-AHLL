@@ -214,8 +214,8 @@ const Referraladd: NextPage = () => {
                               })}
                             >
                               <option value="">Select</option>
-                              <option value="true">True</option>
-                              <option value="false">False</option>
+                              <option value="True">True</option>
+                              <option value="False">False</option>
                             </select>
                             <div className="invalid-feedback text-sm text-red-500">
                               {errors.ReferralStatus?.message}
