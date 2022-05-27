@@ -237,6 +237,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     console.log(getEmployerDetail, "empllyer service called");
     // setEmployerDetails()
   };
+  console.log(patientDetails?.fullName, "full name in order id");
   //**************** getting User Facility ID  function Ends ******************/
 
   //**************** getting User App User ID  function Starts ******************/
@@ -375,6 +376,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   };
   //**************** Creating Main API Schema for all Comonents  Starts ******************/
   console.log(itemPrice, "amount passing in visit");
+  console.log(patientDetails, "patient details in all vicw");
   console.log("apiSchema", apiSchema);
   console.log(selectedEmployerSettings, "selectedEmployerSettings");
   console.log(currentDateInUnix, "order in unix ");
@@ -604,7 +606,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           sponsorToPayInVisit={sponsorToPayInVisit}
           netAmountToPayInVisit={netAmountToPayInVisit}
         />
-        {netAmountToPay > apiData?.totalAmount ? (
+        {netAmountToPay < apiData?.totalAmount || queryId ? (
           <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
             <label
               htmlFor="country"

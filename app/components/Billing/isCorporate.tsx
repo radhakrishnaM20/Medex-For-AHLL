@@ -246,7 +246,7 @@ const IsCorporate: any = ({
           </div>
 
           <div>
-            {ApiData?.employerInfo?.employerId ? (
+            {ApiData?.employerInfo?.employerId || corporateStatusFlag ? (
               <div className="corporate">
                 <select
                   id="serviceType"
