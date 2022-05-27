@@ -63,6 +63,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     employeId: null,
     employeName: null,
   });
+  const [isRetail, setIsRetail] = useState(() =>
+    apiData?.employerInfo ? false : true
+  );
   const [selectedEmployerSettings, setSelectedEmployerSettings] = useState<any>(
     []
   );
@@ -285,7 +288,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     customerToPay: "",
     amountPaid: "",
     openInfo: {
-      openedAt: currentDateInUnix,
+      openedAt: apiData?.openInfo?.openedAt
+        ? apiData?.openInfo?.openedAt
+        : currentDateInUnix,
       openedBy: "",
       description: "",
     },
@@ -323,6 +328,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   };
   //**************** Creating Main API Schema for all Comonents  Starts ******************/
   console.log("apiSchema", apiSchema);
+  console.log(currentDateInUnix, "order in unix ");
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {
     const packageschema = {
@@ -503,6 +509,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           selectedEmployerDetails={selectedEmployerDetails}
           selectedEmployerSettings={selectedEmployerSettings}
           setSelectedEmployerSettings={setSelectedEmployerSettings}
+          isRetail={isRetail}
+          setIsRetail={setIsRetail}
         />
         <Reffered
           disablePost={disablePost}
@@ -528,11 +536,12 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           itemsOfSelectedRateCard={itemsOfSelectedRateCard}
           setItemsOfSelectedRateCard={setItemsOfSelectedRateCard}
           orderId={orderId}
+          isRetail={isRetail}
         />
       </div>
 
       <div className="mb-4">
-        <TransactionHistory apiData={apiData} />
+        {visitId ? null : <TransactionHistory apiData={apiData} />}
       </div>
       <div className="mb-4">
         <BillTotal

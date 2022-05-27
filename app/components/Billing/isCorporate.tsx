@@ -15,6 +15,8 @@ const IsCorporate: any = ({
   loggedInUser,
 
   setRateCardName,
+  isRetail,
+  setIsRetail,
   rateCard,
   ApiData,
   isCorporateNames,
@@ -35,9 +37,6 @@ const IsCorporate: any = ({
   const [corporateStatusFlag, setcorporateStatusFlag] = useState(() =>
     ApiData?.employerInfo ? true : false
   );
-  const [isRetail, setIsRetail] = useState(() =>
-    ApiData?.employerInfo ? false : true
-  );
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [rateCards, setRateCards] = useState([]);
   const [selectemployerSettings, setSelectemployerSettings] = useState([]);
@@ -47,6 +46,7 @@ const IsCorporate: any = ({
   // const [itemsOfSelectedRateCard, setItemsOfSelectedRateCard] = useState("");
 
   const [rateCardItems, setRateCardItems] = useState();
+  console.log(isRetail, "ratails status");
 
   const rateCardHandler = (event: any) => {
     const optionsData = optionHandler(event);
@@ -102,17 +102,22 @@ const IsCorporate: any = ({
   const getRetailRateCard = async () => {
     setRateCards([]);
     let getRateCardFromCorporate: any = [];
+    console.log(
+      "retial function getting called",
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    );
     const getRateCardByRetail = await facilityService.getFacilityRateCardList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
     setRateCardByRetail(getRateCardByRetail?.data);
-    getRateCardByRetail?.data?.facility[0]?.rateCardInfo.map((card: any) =>
+    getRateCardByRetail?.data?.facility[0]?.rateCardInfo?.map((card: any) =>
       getRateCardFromCorporate.push(card)
     );
     setRateCards(getRateCardFromCorporate);
 
     console.log(
       getRateCardByRetail?.data?.facility[0]?.rateCardInfo,
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       "calling get retail rate card"
     );
   };
@@ -163,7 +168,7 @@ const IsCorporate: any = ({
     });
   };
 
-  console.log(isRetail, corporateStatusFlag, `retail`);
+  console.log(isRetail, `retail`);
 
   const openModel = () => {
     setShowModel(true);
@@ -199,25 +204,6 @@ const IsCorporate: any = ({
     <div className="corporate_div">
       <div className="grid grid-cols-2 p-5 ">
         <div className="flex mt-5 items-center">
-          <div>
-            <input
-              id="comments"
-              aria-describedby="comments-description"
-              name="comments"
-              type="checkbox"
-              disabled={orderId ? true : false}
-              checked={corporateStatusFlag}
-              defaultChecked={corporateStatusFlag}
-              onChange={(e) => checkedhandler(e)}
-              className="focus:ring-indigo-500 h-4 w-4 mr-1 s text-indigo-600 border-gray-300 rounded"
-            />{" "}
-            <label
-              htmlFor="comments"
-              className="font-medium text-gray-700 mt-3"
-            >
-              Is Corporate:
-            </label>
-          </div>
           <div className="justify-between	px-6">
             <input
               disabled={orderId ? true : false}
@@ -235,6 +221,25 @@ const IsCorporate: any = ({
               className="font-medium text-gray-700 mt-3"
             >
               Is Retail:
+            </label>
+          </div>
+          <div>
+            <input
+              id="comments"
+              aria-describedby="comments-description"
+              name="comments"
+              type="checkbox"
+              disabled={orderId ? true : false}
+              checked={corporateStatusFlag}
+              defaultChecked={corporateStatusFlag}
+              onChange={(e) => checkedhandler(e)}
+              className="focus:ring-indigo-500 h-4 w-4 mr-1 s text-indigo-600 border-gray-300 rounded"
+            />{" "}
+            <label
+              htmlFor="comments"
+              className="font-medium text-gray-700 mt-3"
+            >
+              Is Corporate:
             </label>
           </div>
 

@@ -14,6 +14,7 @@ const ItemsList = ({
   itemsOfSelectedRateCard,
   apiData,
   orderId,
+  isRetail,
 
   setRateCardName,
 }: any) => {
@@ -116,7 +117,7 @@ const ItemsList = ({
       <div className="flex flex-col mt-8 border ">
         <div className="flex justify-between">
           <p className="  mt-4 text-gray-600 font-bold">Items</p>
-          {orderId ? null : (
+          {orderId || isRetail === true ? null : (
             <button
               onClick={autoFillItems}
               className="  mx-4 mt-4   px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"

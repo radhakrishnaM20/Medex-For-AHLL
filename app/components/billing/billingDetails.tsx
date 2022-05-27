@@ -29,6 +29,8 @@ const BillingDetails = ({
   setPlanType,
   itemsOfSelectedRateCard,
   setItemsOfSelectedRateCard,
+  isRetail,
+  setIsRetail,
 
   refferdName,
   setPlanName,
@@ -402,6 +404,8 @@ const BillingDetails = ({
         selectedEmployerSettings={selectedEmployerSettings}
         selectedEmployerDetails={selectedEmployerDetails}
         setSelectedEmployerSettings={setSelectedEmployerSettings}
+        isRetail={isRetail}
+        setIsRetail={setIsRetail}
       />
     </div>
   );

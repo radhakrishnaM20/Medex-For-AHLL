@@ -68,7 +68,7 @@ function ViewRateCardItems({ itemsOfSelectedRateCard, rateCardId }: any) {
                 );
               })
             ) : (
-              <p className="justify-center">Please select a Rate Card</p>
+              <p className="text-center font-bold">Please select a Rate Card</p>
             )}
           </tbody>
         </table>
