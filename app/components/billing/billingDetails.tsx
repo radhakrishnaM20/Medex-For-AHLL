@@ -133,6 +133,7 @@ const BillingDetails = ({
     reader.readAsDataURL(file[0]);
     reader.onload = (e) => {
       const imageData = { file: e.target?.result };
+      // console.log(e.target?.result," Image Result");
       setEmployeeDocuments(imageData);
     };
   };
