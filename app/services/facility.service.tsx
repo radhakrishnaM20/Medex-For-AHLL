@@ -20,13 +20,13 @@ class Conetnt {
         });
     }
 
-    getFacilityRateCardList() {
+    getFacilityRateCardList(facilityId:any) {
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.employerConfig.url}/${this.employerConfig.path.ahllfacility.getFacilityRateCardList}`
+            url: `${this.employerConfig.url}/${this.employerConfig.path.ahllfacility.getFacilityRateCardList}?facilityId=${facilityId}`
         });
     }
-    createFacilityRatecards(data: any) {
+    createFacilityRatecards(data: any, facilityId:any) {
         return axios({
             method: HTTP_METHODS.POST,
             url: `${this.employerConfig.url}/${this.employerConfig.path.ahllfacility.createFacilityRatecards}`,
@@ -34,10 +34,10 @@ class Conetnt {
         });
     }
    
-    updateFacilityRatecards(data: any) {
+    updateFacilityRatecards(data: any,facilityId:any) {
         return axios({
-            method: HTTP_METHODS.POST,
-            url: `${this.employerConfig.url}/${this.employerConfig.path.ahllfacility.updateFacilityRatecards}`,
+            method: HTTP_METHODS.PATCH,
+            url: `${this.employerConfig.url}/${this.employerConfig.path.ahllfacility.updateFacilityRatecards}/${facilityId}`,
             data
         });
     }

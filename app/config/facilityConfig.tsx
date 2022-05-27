@@ -15,7 +15,8 @@ class CONFIG {
 
   facilitySettings() {
     const configObj = {
-      url: "https://orders.play.medeintegra.dev/",
+      url: "https://0c6e-183-82-1-143.ngrok.io",
+     // url: "https://orders.play.medeintegra.dev/",
       path: {
         exchangeToken: "ahll/token/exchange",
         ahllfacility: {
