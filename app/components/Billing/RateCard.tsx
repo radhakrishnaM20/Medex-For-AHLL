@@ -34,7 +34,7 @@ function RateCard() {
   const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
 
   const getSkuData = async () => {
-    setLoading(true);
+    setLoading(false);
     if (rateCardId) {
       const getSku = await conetnt.getRateCardByFilter(rateCardIdSchema);
       setSkuValu(getSku?.data?.rateCard);

@@ -6,7 +6,7 @@ import moment from "moment";
 import { Disclosure } from '@headlessui/react'
 import { ChevronDownIcon } from '@heroicons/react/outline'
 import NProgress from "nprogress";
-import paymentsService from '../../services/payments.service';
+import orderService from '../../services/orders.service';
 import { toast } from 'react-toastify';
 import { Status } from '../../constants/orders.constants';
 import 'antd/dist/antd.css';
@@ -34,8 +34,8 @@ const Mainbody = () => {
     const [dailogData, setDailogData] = useState<any>()
     const [selectedValue, setSelectedValue] = useState<any>("")
     const [subStatus, setSubStatus] = useState<any>("")
-    const [orders, setOrders] = useState<Array<any>>([])
-    const [totalOrders, setTotalOrders] = useState<number>(0);
+    const [fulfillments, setFulfillments] = useState<Array<any>>([])
+    const [totalFulfillments, setTotalFulfillments] = useState<number>(0);
     const [statusOrders, setstatusOrders] = useState<Array<any>>([])
     const [statusCounts, setStatusCounts] = useState<any>({
         created: 0, confirmed: 0, "in progress": 0, fulfilled: 0
@@ -55,13 +55,13 @@ const Mainbody = () => {
             count.current = 1;
         }
         else if (action === Constants.LASTPAGE) {
-            count.current = totalOrders % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) : Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) + 1;
+            count.current = totalFulfillments % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) : Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) + 1;
         }
         else if (action === Constants.NEXTPAGE) {
-            const endPage = Math.floor(totalOrders / Constants.ITEMS_PER_PAGE);
+            const endPage = Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE);
 
-            (count.current == (totalOrders % Constants.ITEMS_PER_PAGE == 0 ? endPage : endPage + 1)) ?
-                (totalOrders % Constants.ITEMS_PER_PAGE == 0 ? endPage : endPage + 1) :
+            (count.current == (totalFulfillments % Constants.ITEMS_PER_PAGE == 0 ? endPage : endPage + 1)) ?
+                (totalFulfillments % Constants.ITEMS_PER_PAGE == 0 ? endPage : endPage + 1) :
                 count.current = count.current + 1;
             console.log('count', count.current)
         }
@@ -135,15 +135,15 @@ const Mainbody = () => {
         console.log({ filters, statusCountFilters });
         NProgress.start();
         Promise.all([
-            paymentsService.getComOrders(filters),
-            paymentsService.getComOrdersStatusCounts(statusCountFilters)
-        ]).then(([ordersReponse, statusCountsReponse]: any) => {
+            orderService.getFulfillments(filters),
+            orderService.getFulfillmentsStatusCounts(statusCountFilters)
+        ]).then(([fulfillmentsReponse, statusCountsReponse]: any) => {
             NProgress.done();
-            console.log('com orders response', ordersReponse)
-            console.log('com orders status counts response', statusCountsReponse)
-            setOrders(ordersReponse?.data?.orders ?? [])
-            setstatusOrders(ordersReponse?.data?.orders ?? [])
-            setTotalOrders(ordersReponse?.data?.totalDocs)
+            console.log('Fullfillments response', fulfillmentsReponse)
+            console.log('Fullfillments status counts response', statusCountsReponse)
+            setFulfillments(fulfillmentsReponse?.data?.fulfillments ?? [])
+            setstatusOrders(fulfillmentsReponse?.data?.fulfillments ?? [])
+            setTotalFulfillments(fulfillmentsReponse?.data?.totalDocs)
             setStatusCounts(statusCountsReponse?.data?.statusCounts);
             console.log("status counts", statusCounts)
         }).catch(err => {
@@ -164,12 +164,12 @@ const Mainbody = () => {
             subStatus
         }
         NProgress.start();
-        paymentsService.updateComOrderStatus(dailogData?.medexOrderId, body)
+        orderService.updateFulfillmentStatus(dailogData?.itemInfo?.itemId, dailogData?.orderInfo?.orderId, body)
             .then((response: any) => {
                 NProgress.done();
                 console.log('next response', response)
                 toast.success(response?.data?.message);
-            }).catch(err => {
+            }).catch((err:any) => {
                 NProgress.done();
                 const message = `Error Updating order status`;
                 console.log(message, err);
@@ -181,15 +181,15 @@ const Mainbody = () => {
     const TrackOrder = (data: any) => {
         // Router.push(`/ordertarcking/`)
         Router.push({
-            pathname: './ordertarcking',
-            query: { orderId: data?.medexOrderId }
+            pathname: './tarcking',
+            query: { fulfillmentId: data?.fulfillmentId }
         })
     }
 
     const ViewOrder = (data: any) => {
         Router.push({
-            pathname: './orderDetails',
-            query: { orderId: data?.medexOrderId }
+            pathname: './fulfillmentDetails',
+            query: { fulfillmentId: data?.fulfillmentId }
         })
     }
 
@@ -249,7 +249,7 @@ const Mainbody = () => {
                             </div>
                         </div>
                     </div>
-                    <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md ml-4">
+                    <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md ml-4 mr-8">
                         <div>
                             <div className="flex flex-row">
                                 <div className="w-6 bg-red-600 -mb-2"></div>
@@ -260,7 +260,7 @@ const Mainbody = () => {
                             </div>
                         </div>
                     </div>
-                    <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md ml-4 mr-8">
+                    {/* <div className="w-1/4 rounded-xl bg-white overflow-hidden shadow-md ml-4 mr-8">
                         <div>
                             <div className="flex flex-row">
                                 <div className="w-6 bg-orange-300 -mb-2"></div>
@@ -270,7 +270,7 @@ const Mainbody = () => {
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </div> */}
                 </div>
             </div>
             <div className="flex flex-row justify-between m-2 pt-6">
@@ -335,8 +335,8 @@ const Mainbody = () => {
 
                             </button>
                             <button
-                                disabled={totalOrders == 0 || count.current == (totalOrders % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) : Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) + 1) ? true : false}
-                                className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${totalOrders == 0 || count.current == (totalOrders % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) : Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) + 1) ? 'text-gray-400' : 'hover:bg-gray-100 text-gray-700'}`}
+                                disabled={totalFulfillments == 0 || count.current == (totalFulfillments % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) : Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) + 1) ? true : false}
+                                className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${totalFulfillments == 0 || count.current == (totalFulfillments % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) : Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) + 1) ? 'text-gray-400' : 'hover:bg-gray-100 text-gray-700'}`}
                                 onClick={() => listOrders(Constants.NEXTPAGE)}
                                 title='Next'
                             >
@@ -345,8 +345,8 @@ const Mainbody = () => {
                                 </svg>
                             </button>
                             <button
-                                disabled={totalOrders == 0 || count.current == (totalOrders % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) : Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) + 1) ? true : false}
-                                className={`inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${totalOrders == 0 || count.current == (totalOrders % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) : Math.floor((totalOrders / Constants.ITEMS_PER_PAGE)) + 1) ? 'text-gray-400' : 'hover:bg-gray-100 text-gray-700'}`}
+                                disabled={totalFulfillments == 0 || count.current == (totalFulfillments % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) : Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) + 1) ? true : false}
+                                className={`inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${totalFulfillments == 0 || count.current == (totalFulfillments % Constants.ITEMS_PER_PAGE == 0 ? Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) : Math.floor((totalFulfillments / Constants.ITEMS_PER_PAGE)) + 1) ? 'text-gray-400' : 'hover:bg-gray-100 text-gray-700'}`}
                                 onClick={() => listOrders(Constants.LASTPAGE)}
                             >
                                 Last Page
@@ -358,9 +358,9 @@ const Mainbody = () => {
                     </div>
                     <p className="text-md text-gray-700 py-2 lg:ml-4 mr-3 mt-2">
                         Showing {' '}
-                        <span className="font-medium">{totalOrders == 0 ? 0 : (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}</span> to {' '}
-                        <span className="font-medium">{count.current * Constants.ITEMS_PER_PAGE > totalOrders ? totalOrders : count.current * Constants.ITEMS_PER_PAGE}</span> of{' '}
-                        <span className="font-medium">{totalOrders}</span> results
+                        <span className="font-medium">{totalFulfillments == 0 ? 0 : (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}</span> to {' '}
+                        <span className="font-medium">{count.current * Constants.ITEMS_PER_PAGE > totalFulfillments ? totalFulfillments : count.current * Constants.ITEMS_PER_PAGE}</span> of{' '}
+                        <span className="font-medium">{totalFulfillments}</span> results
                     </p>
                 </div>
             </div>
@@ -383,13 +383,13 @@ const Mainbody = () => {
                                 <option value={Status.IN_PROGRESS}>In Progress</option>
                                 <option value={Status.FULFILLED}>Fulfilled</option>
                                 <option value={Status.CANCELLED}>Cancelled</option>
-                                <option value={Status.REFUND}>Refund</option>
+                                {/* <option value={Status.REFUND}>Refund</option> */}
                             </select>
                         </div>
                     </div>
                 </div> : null}
                 <dl className="space-y-3">
-                    {orders?.length > 0 && orders?.map((item: any, index: number) => (
+                    {fulfillments?.length > 0 && fulfillments?.map((item: any, index: number) => (
                         <Disclosure as="div" key={index}
                             className="w-100 pt-6 bg-white shadow-lg rounded-lg space-y-6 mt-8 m-4">
                             {({ open }) => (
@@ -399,27 +399,27 @@ const Mainbody = () => {
                                             className="text-left w-full flex justify-between font-semibold items-start text-gray-900">
                                             <div className="ml-3 grid grid-cols-5 gap-6 w-full">
                                                 <div className="">
-                                                    <div className="text-lg text-gray-700 pt-2 pb-1">Order Name</div>
-                                                    <div className="text-sm text-gray-600 font-normal pt-1 pb-4">{item?.itemInfo?.itemName}</div>
+                                                    <div className="text-lg text-gray-700 pt-2 pb-1">Item Name</div>
+                                                    <div className="text-sm text-gray-600 font-normal pt-1 pb-4">{item?.itemInfo?.itemName ? item?.itemInfo?.itemName : "--"}</div>
                                                 </div>
                                                 <div className="lg:ml-6">
-                                                    <div className="text-lg text-gray-700 pt-2 pb-1">User Name</div>
-                                                    <div className="text-md text-gray-600 font-normal pt-1 pb-4">{item?.patientInfo?.firstName} {item?.patientInfo?.lastname}</div>
+                                                    <div className="text-lg text-gray-700 pt-2 pb-1">Customer Name</div>
+                                                    <div className="text-md text-gray-600 font-normal pt-1 pb-4">{item?.customerInfo?.fullName ? item?.customerInfo?.fullName : "--"}</div>
                                                 </div>
                                                 <div className="pl-10">
-                                                    <div className="text-lg text-gray-700 pt-2 pb-1">Order Date</div>
+                                                    <div className="text-lg text-gray-700 pt-2 pb-1">Fulfillment Date</div>
                                                     <div className="text-md text-gray-600 font-normal pt-1 pb-2">{moment.unix(item?.metaInfo?.createdAt).format('DD-MM-YYYY')}</div>
                                                 </div>
-                                                <div className="lg:ml-20">
-                                                    <div className="text-lg text-gray-700 pt-2 pb-1"> Order Status</div>
+                                                <div className="lg:ml-10">
+                                                    <div className="text-lg text-gray-700 pt-2 pb-1">Fulfillment Status</div>
                                                     <div className="text-md text-gray-600 font-normal pt-1 pb-4 capitalize">{item?.status === Status.IN_PROGRESS ? "In Progress" : item?.status}</div>
                                                 </div>
-                                                <div className="pt-4 lg:ml-24 mt-2">
+                                                <div className="pt-4 lg:ml-14 mt-2">
                                                     {/* <ChevronDownIcon
                                                         className={classNames(open ? '-rotate-180' : 'rotate-0', 'h-6 w-6 transform')}
                                                         aria-hidden="true"
                                                     /> */}
-                                                    <a onClick={() => ViewOrder(item)} className="cursor:alias -ml-10 bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-2 px-2 border border-blue-400 rounded">View Order</a>
+                                                    <a onClick={() => ViewOrder(item)} className="cursor:alias -ml-10 bg-trasnparent hover:bg-blue-500 text-blue-500 text-md hover:text-white font-normal font-sarif py-2 px-2 border border-blue-400 rounded">View Fulfillment</a>
                                                     {/* <button onClick={() => ViewOrder(item)} className="cursor:alias -ml-10 bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded">View Order</button> */}
                                                 </div>
                                             </div>
@@ -428,27 +428,28 @@ const Mainbody = () => {
                                     <Disclosure.Panel as="dd" className="pr-12">
                                         <div className="grid grid-cols-4 gap-4 ml-3 pb-4">
                                             <div>
-                                                <div className="text-gray-700 text-lg font-medium">Patient Information</div>
-                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Name: </span>{item?.patientInfo?.title} {item?.patientInfo?.firstName} {item?.patientInfo?.lastname}</div>
-                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Date-of-birth: </span>{moment.unix(item?.metaInfo?.createdAt).format('DD-MM-YYYY')}</div>
-                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Email: </span>{item?.patientInfo?.email} </div>
-                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Phone: </span>{item?.patientInfo?.phone} </div>
+                                                <div className="text-gray-700 text-lg font-medium">Customer Information</div>
+                                                <div className="text-gray-700 pt-1 capitalize"><span className="text-gray-500">Name: </span>{item?.customerInfo?.fullName ? item?.customerInfo?.fullName : "--"}</div>
+                                                <div className="text-gray-700 pt-1"><span className="text-gray-500">Date of Birth: </span>{item?.customerInfo?.age ? moment.unix(item?.customerInfo?.age).format('DD-MM-YYYY') : "--"}</div>
+                                                <div className="text-gray-700 pt-1"><span className="text-gray-500">Email: </span>{item?.customerInfo?.email ? item?.customerInfo?.email : "--"} </div>
+                                                <div className="text-gray-700 pt-1 capitalize"><span className="text-gray-500">Gender: </span>{item?.customerInfo?.gender ? item?.customerInfo?.gender : "--"} </div>
                                             </div>
                                             <div className="lg:ml-10">
                                                 <div className="text-gray-700 text-lg font-medium">Item Details</div>
-                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Item Name: </span>{item?.itemInfo?.itemName}</div>
-                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Item Price: </span>{item?.itemInfo?.itemPrice}</div>
-                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Item Quantity: </span>{item?.itemInfo?.itemQuantity}</div>
-                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Service Group: </span>{item?.itemInfo?.serviceGroup?.serviceGroupName}</div>
-                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Service SubGroup: </span>{item?.itemInfo?.serviceSubGroup?.serviceSubGroupName}</div>
+                                                <div className="text-gray-700 pt-1"><span className="text-gray-500">Name: </span>{item?.itemInfo?.itemName ? item?.itemInfo?.itemName : "--"}</div>
+                                                <div className="text-gray-700 pt-1"><span className="text-gray-500">Unit Price: </span>{item?.itemInfo?.unitPrice ? item?.itemInfo?.unitPrice : "--"}</div>
+                                                <div className="text-gray-700 pt-1"><span className="text-gray-500">Quantity: </span>{item?.itemInfo?.quantity ? item?.itemInfo?.quantity : "--"}</div>
+                                                <div className="text-gray-700 pt-1"><span className="text-gray-500">Total Price: </span>{item?.itemInfo?.price ? item?.itemInfo?.price : "--"}</div>
+                                                <div className="text-gray-700 pt-1"><span className="text-gray-500">Group: </span>{item?.itemInfo?.group?.groupName ? item?.itemInfo?.group?.groupName : "--"}</div>
+                                                <div className="text-gray-700 pt-1"><span className="text-gray-500">Sub-Group: </span>{item?.itemInfo?.subGroup?.subGroupName ? item?.itemInfo?.subGroup?.subGroupName : "--"}</div>
                                             </div>
                                             <div className="lg:ml-10">
                                                 <div className="text-gray-700 text-lg font-medium">Location</div>
-                                                <div className="text-gray-500 pt-1"><span className="text-gray-700">Location Name: </span>{item?.location?.locationName}</div>
+                                                <div className="text-gray-700 pt-1"><span className="text-gray-500">Location Name: </span>{item?.facilityInfo?.facilityName}</div>
                                             </div>
                                             <div className="lg:mt-3 ml-auto mr-0">
-                                                <button onClick={() => TrackOrder(item)} className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-4 border border-blue-400 rounded w-40">Track Order</button><br />
-                                                <button onClick={() => openDailog(item)} className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-3 border border-blue-400 rounded mt-2 w-40">Update Order</button>
+                                                <button onClick={() => TrackOrder(item)} className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-4 border border-blue-400 rounded w-40">Track Fulfillment</button><br />
+                                                <button onClick={() => openDailog(item)} className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-3 border border-blue-400 rounded mt-2 w-40">Update Fulfillment</button>
                                             </div>
                                         </div>
                                     </Disclosure.Panel>
@@ -456,7 +457,7 @@ const Mainbody = () => {
                             )}
                         </Disclosure>
                     ))}
-                    {!orders?.length && <div className='flex justify-center text-gray-500 text-lg'>No orders found</div>}
+                    {!fulfillments?.length && <div className='flex justify-center text-gray-500 text-lg'>No Fulfillments found</div>}
                 </dl>
                 <div className='relative top-0 right-0'>
                     <Transition.Root show={open} as={Fragment}>
@@ -496,7 +497,7 @@ const Mainbody = () => {
                                     <div className="relative inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
                                         <div className="flex items-start justify-between p-5 border-b border-solid border-blueGray-200 rounded-t">
                                             <div className='text-xl items-center ml-1 justify-center font-medium leading-normal text-gray-800'>
-                                                Update Order Status
+                                                Update Fulfillment Status
                                             </div>
                                             <button
                                                 type="button"
@@ -514,7 +515,7 @@ const Mainbody = () => {
                                         </div>
                                         <div className='grid grid-cols-2 gap-3 p-6'>
                                             <div className="font-normal text-gray-800 text-md tracking-wide capitalize">
-                                                Order Status:
+                                                Fulfillment Status:
                                             </div>
                                             <div className="font-normal text-gray-600 -ml-20 capitalize text-md tracking-wide">
                                                 {' ' + dailogData?.status}
@@ -555,29 +556,26 @@ const Mainbody = () => {
                                                     aria-label="Default select example">
                                                     <option value={Status.DEFAULT}>Choose Status</option>
 
-                                                    {dailogData?.status == Status.IN_PROGRESS || dailogData?.status == Status.FULFILLED || dailogData?.status == Status.CANCELLED || dailogData?.status == Status.REFUND ? null :
+                                                    {dailogData?.status == Status.IN_PROGRESS || dailogData?.status == Status.FULFILLED || dailogData?.status == Status.CANCELLED ? null :
                                                         <option value={Status.CREATED}>Created</option>}
 
-                                                    {dailogData?.status == Status.FULFILLED || dailogData?.status == Status.CANCELLED || dailogData?.status == Status.REFUND ? null :
+                                                    {dailogData?.status == Status.FULFILLED || dailogData?.status == Status.CANCELLED ? null :
                                                         <option value={Status.IN_PROGRESS}>In Progress</option>}
 
-                                                    {dailogData?.status == Status.CANCELLED || dailogData?.status == Status.REFUND ? null :
+                                                    {dailogData?.status == Status.CANCELLED ? null :
                                                         <option value={Status.FULFILLED}>Fulfilled</option>}
 
                                                     {dailogData?.status == Status.FULFILLED ? null :
                                                         <>
-                                                            {dailogData?.status == Status.REFUND ? null :
-                                                                <option value={Status.CANCELLED}>Cancelled</option>}
-                                                            {
-                                                                dailogData?.status == Status.CREATED || dailogData?.status == Status.IN_PROGRESS ? null : <option value={Status.REFUND}>Refund</option>
-                                                            }
+                                                            <option value={Status.CANCELLED}>Cancelled</option>
                                                         </>}
+
                                                 </select>
                                             </div>
                                             <div className="space-y-3 font-sarif text-gray-800 font-normal font-lg mt-5 mb-1">Enter Sub Status{dailogData?.status == selectedValue ? <span className="text-red-800 text-bold">*</span> : null}</div>
 
                                             <div className="text-lg">
-                                                <input 
+                                                <input
                                                     value={subStatus}
                                                     onChange={(e: any) => { setSubStatus(e.target.value) }}
                                                     className="form-select appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
