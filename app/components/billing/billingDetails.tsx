@@ -1,32 +1,37 @@
 import React, { useState } from "react";
 import { useEffect } from "react";
 
-import itemMaster from "../../services/content.service";
 import { useAppSelector } from "../../redux/hooks";
 import iam from "../../services/iam.service";
 
 import "react-datepicker/dist/react-datepicker.css";
 import BLOG from "../../services/blob.service";
 import { optionHandler, dateHandlerfunction } from "./ReUsableFunctions";
+import { orderByOrderId } from "../../pages/billing";
+import IsCorporate from "./isCorporate";
 
 interface Props {
   disablePost?: boolean;
 }
 
 const BillingDetails = ({
+  loggedInUser,
+  rateCardId,
   setRateCardId,
   disablePost,
   ApiData,
+  getStatus,
   setGetStatus,
   cancelReason,
   setPaymentMode,
   reOpenStatus,
   setPlanId,
   setPlanType,
-  setRefferdId,
-  setRefferdName,
-  setRefferdDocorId,
-  setRefferdDocor,
+  itemsOfSelectedRateCard,
+  setItemsOfSelectedRateCard,
+  isRetail,
+  setIsRetail,
+
   refferdName,
   setPlanName,
   getPlanType,
@@ -39,67 +44,27 @@ const BillingDetails = ({
   isCorporateNames,
   setTableItemData,
   visitId,
+  orderId,
   tableItemData,
   orderDate,
   setOrderDate,
+  employerDetails,
+  setEmployerDetails,
+  setSelectedEmployerDetails,
+  selectedEmployerDetails,
+  selectedEmployerSettings,
+  setSelectedEmployerSettings,
 }: any) => {
-  // const convertUnixToOrderDate = () => {
-  //   let ts = ApiData?.orderDate;
+  console.log(orderId, `orderId1`);
 
-  //   let ts_ms = ts * 1000;
-
-  //   let date_ob = new Date(ts_ms);
-
-  //   let year = date_ob.getFullYear();
-
-  //   let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
-
-  //   let date = ("0" + date_ob.getDate()).slice(-2);
-
-  //   const dateg = year + "-" + month + "-" + date;
-  //   let getDate = ApiData?.finalizedDate;
-
-  //   let ts_ms_2 = getDate * 1000;
-
-  //   let date_ob_2 = new Date(ts_ms_2);
-
-  //   let yearForFinalized = date_ob_2.getFullYear();
-
-  //   let monthOfFinalized = ("0" + (date_ob.getMonth() + 1)).slice(-2);
-
-  //   let dateOfFinalized = ("0" + date_ob.getDate()).slice(-2);
-
-  //   const dateForFinalized =
-  //     ApiData?.finalizedDate == null
-  //       ? null
-  //       : yearForFinalized + "-" + monthOfFinalized + "-" + dateOfFinalized;
-  //   setOrderDate(dateg);
-  //   setFinalizedDate(dateForFinalized);
-  // };
-
-  // useEffect(() => {
-  //   convertUnixToOrderDate();
-
-  // }, [ApiData]);
-  console.log(
-    orderDate,
-    finalizedDate,
-    "Order date and final date in Billing Comp"
-  );
   const current = new Date();
   const BillStatus: any = ApiData?.status;
   const [reOpenReason, setReOpenReason] = useState("");
   const [status, setStatus] = useState(BillStatus);
-  const [data, setData] = useState([]);
-  const arrayOfData: any = [];
   const [flag, setFlag] = useState(false);
   const [employeeCorporateId, setEmployeeCorporateId] = useState();
   const [employeeCorporateName, setEmployeeCorporateName] = useState();
   const [employeeDocuments, setEmployeeDocuments] = useState({});
-
-  const loggedInUser: any = useAppSelector(
-    (state: any) => state.loggedInUserInfo
-  );
 
   //*************RateCard Corporate Employee Schema and value and text Method Starts ************ */
   const rateCardCorporateEmployeeSchema = {
@@ -180,35 +145,14 @@ const BillingDetails = ({
     setPlanType(optionsData[0]);
     setPlanId(optionsData[1]);
   };
-  const getRefferdBy = (e: any) => {
-    const optionsData = optionHandler(e);
-    setRefferdName(optionsData[0]);
-    setRefferdId(optionsData[1]);
-  };
-  const getDoctorIdName = (e: any) => {
-    const optionsData = optionHandler(e);
-    setRefferdDocor(optionsData[0]);
-    setRefferdDocorId(optionsData[1]);
-  };
 
-  async function callItemMasterAPI() {
-    const GettingAxios = await itemMaster.getItemsData();
-    setData(GettingAxios.data.ahllItems);
-    GettingAxios.data.ahllItems.map((doctors: any, i: any) => {
-      let doctorName = doctors?.itemDetails?.itemDetailsName;
-      arrayOfData.push(doctorName);
-    });
-  }
   const rateCardHandler = (event: any) => {
     const optionsData = optionHandler(event);
     setRateCardName(optionsData[0]);
     setRateCardId(optionsData[1]);
     setTableItemData([]);
   };
-  console.log(finalizedDate, "finailized date");
-  useEffect(() => {
-    callItemMasterAPI();
-  }, []);
+
   useEffect(() => {
     setGetStatus("open");
   }, [visitId]);
@@ -217,98 +161,8 @@ const BillingDetails = ({
     let isChecked = e.target.checked;
     setFlag(isChecked);
   };
-  const SuggestionsList = (props: any) => {
-    const {
-      suggestions,
-      inputValue,
-      onSelectSuggestion,
-      displaySuggestions,
-      selectedSuggestion,
-    } = props;
 
-    if (inputValue && displaySuggestions) {
-      if (suggestions.length > 0) {
-        return (
-          <ul className="suggestions-list">
-            {suggestions.map((suggestion: any, index: any) => {
-              const isSelected = selectedSuggestion === index;
-              const classname = `suggestion ${isSelected ? "selected" : ""}`;
-              return (
-                <li
-                  key={index}
-                  className={classname}
-                  onClick={() => onSelectSuggestion(index)}
-                >
-                  {suggestion}
-                </li>
-              );
-            })}
-          </ul>
-        );
-      }
-    }
-    return <></>;
-  };
-  const Autocomplete = (props: any) => {
-    const { settingDoctorName } = props;
-    const [inputValue, setInputValue] = React.useState("");
-    const [filteredSuggestions, setFilteredSuggestions] = React.useState([]);
-    const [selectedSuggestion, setSelectedSuggestion] = React.useState(0);
-    const [displaySuggestions, setDisplaySuggestions] = React.useState(false);
-
-    // const suggestions: any = ["google", "usegoogle"];
-
-    // const newInputValue:any = []
-    const onChange = (event: any) => {
-      event.preventDefault();
-      const value = event.target.value;
-      setInputValue(value);
-      settingDoctorName(value);
-
-      // console.log(`arrayOfData :${JSON.stringify(data)}`);
-      const filteredSuggestions: any = data
-        .map((contest: any, idx: any) => contest.itemDetails?.itemDetailsName)
-        .filter((suggestion: any) =>
-          suggestion.toLowerCase().includes(value.toLowerCase())
-        );
-      setFilteredSuggestions(filteredSuggestions);
-      setDisplaySuggestions(true);
-      // console.log(filteredSuggestions, "ilteredSuggestions");
-    };
-
-    const onSelectSuggestion = (index: any) => {
-      setSelectedSuggestion(index);
-      setInputValue(filteredSuggestions[index]);
-      setFilteredSuggestions([]);
-      setDisplaySuggestions(false);
-      settingDoctorName(filteredSuggestions[index]);
-    };
-    return (
-      <>
-        {/* <form> */}
-        <div className="search-ber">
-          <input
-            className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-            id="reset-this-parent"
-            type="text"
-            name="q"
-            placeholder="Search the web..."
-            onChange={(e: any) => onChange(e)}
-            value={inputValue}
-            autoComplete="off"
-          />
-        </div>
-        {/* </form> */}
-        <SuggestionsList
-          inputValue={inputValue}
-          selectedSuggestion={selectedSuggestion}
-          onSelectSuggestion={onSelectSuggestion}
-          displaySuggestions={displaySuggestions}
-          suggestions={filteredSuggestions}
-        />
-      </>
-    );
-  };
+  console.log(ApiData, visitId, "api data status");
 
   return (
     <div>
@@ -324,8 +178,44 @@ const BillingDetails = ({
             <div className=" inline-block">
               <div className="sm:grid sm:grid-cols-1 px-14  sm:items-start  sm:pt-4">
                 <p className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2">
+                  Current Bill Status:{" "}
+                  <b>{ApiData?.status ? ApiData?.status : "Open"}</b>
+                </p>
+                <p className="block text-sm font-small text-gray-700 sm:mt-px sm:pt-2">
                   Bill No: <b>{ApiData?.orderId}(Bill Now)</b>
                 </p>
+              </div>
+              <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+                <label
+                  htmlFor="Bill status"
+                  className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
+                >
+                  Bill status:
+                </label>
+                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                  <select
+                    onChange={(e) => {
+                      setStatus(e.target.value);
+                      setGetStatus(e.target.value);
+                    }}
+                    disabled={disablePost || visitId}
+                    id="billStatus"
+                    name="billStatus"
+                    autoComplete="billStatus"
+                    //value={ApiData.status}
+                    // placeholder={ApiData.status}
+                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  >
+                    <option hidden>
+                      {ApiData?.status ? "Select One" : "open"}
+                    </option>
+                    <option>closed</option>
+                    <option>cancelled</option>
+                    {/* <option>open</option> */}
+
+                    {/* <option>finalized</option> */}
+                  </select>
+                </div>
               </div>
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
@@ -336,7 +226,7 @@ const BillingDetails = ({
                 </label>
                 <div className=" sm:mt-0 sm:col-span-1 mr-2 sm:pr-2">
                   <input
-                    disabled={disablePost}
+                    disabled={true}
                     defaultValue={orderDate}
                     type="date"
                     onChange={(e) => setOrderDate(e.target.value)}
@@ -394,67 +284,12 @@ const BillingDetails = ({
                   </select>
                 </div>
               </div> */}
-
-              <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
-                <label
-                  htmlFor="Bill status"
-                  className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
-                >
-                  Bill status:
-                </label>
-                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                  <select
-                    onChange={(e) => {
-                      setStatus(e.target.value);
-                      setGetStatus(e.target.value);
-                    }}
-                    disabled={disablePost}
-                    id="billStatus"
-                    name="billStatus"
-                    autoComplete="billStatus"
-                    //value={ApiData.status}
-                    // placeholder={ApiData.status}
-                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  >
-                    <option hidden>
-                      {ApiData?.status ? ApiData?.status : "open"}
-                    </option>
-                    <option>open</option>
-                    <option>closed</option>
-                    <option>finalized</option>
-                    <option>cancelled</option>
-                  </select>
-                </div>
-              </div>
-              <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
-                <label
-                  htmlFor="payment status"
-                  className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
-                >
-                  Referred By:
-                </label>
-                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                  <select
-                    onChange={(e) => {
-                      getRefferdBy(e);
-                    }}
-                    disabled={disablePost}
-                    id="payment"
-                    name="payment"
-                    autoComplete="payment-status"
-                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  >
-                    <option value={101}>Self</option>
-                    <option value={102}>Doctor</option>
-                  </select>
-                </div>
-              </div>
             </div>
 
             <div className="inline ">
               <br></br>
               <br></br>
-              <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+              {/* <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="country"
                   className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
@@ -470,7 +305,7 @@ const BillingDetails = ({
                     className="max-w-sm focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   />
                 </div>
-              </div>
+              </div> */}
 
               <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
@@ -501,22 +336,6 @@ const BillingDetails = ({
                   </select>
                 </div>
               </div>
-
-              {refferdName === "Doctor" ? (
-                <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
-                  <label
-                    htmlFor="payment status"
-                    className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2 "
-                  >
-                    Doctor :
-                  </label>
-                  <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                    <Autocomplete settingDoctorName={setRefferdDocor} />
-                  </div>
-                </div>
-              ) : (
-                ""
-              )}
 
               {status === "cancelled" ? (
                 <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
@@ -564,149 +383,31 @@ const BillingDetails = ({
           </div>
         </div>
       </div>
-      <div className="corporate_div">
-        <div className="grid grid-cols-2 p-5 ">
-          <div className="flex mt-5 items-center">
-            <div>
-              <input
-                id="comments"
-                aria-describedby="comments-description"
-                name="comments"
-                type="checkbox"
-                // checked={userInfo}
-                onChange={(e) => checkedhandler(e)}
-                className="focus:ring-indigo-500 h-4 w-4 mr-1 s text-indigo-600 border-gray-300 rounded"
-              />{" "}
-              <label
-                htmlFor="comments"
-                className="font-medium text-gray-700 mt-3"
-              >
-                Is Corporate:
-              </label>
-            </div>
-            <div>
-              {flag ? (
-                <div className="corporate">
-                  <select
-                    id="serviceType"
-                    defaultChecked={true}
-                    // value={userInfo?.user?.appUserInfo?.employment == true ? "checked" : "unchecked"}
-                    onChange={(e) => isCorporateNamesHandler(e)}
-                    className=" m-2 block w-100 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                  >
-                    <option value="">Select one</option>
-                    {isCorporateNames
-                      ? isCorporateNames.map((corporateName: any, idx: any) => {
-                          return (
-                            <option value={idx} key={idx}>
-                              {corporateName}
-                            </option>
-                          );
-                        })
-                      : ""}
-                  </select>
-                </div>
-              ) : (
-                ""
-              )}
-            </div>
-          </div>
-          {flag ? (
-            <div className="flex mt-3 items-center">
-              <div className="file_select">
-                <div className="flex w-100  items-center justify-center bg-grey-lighter">
-                  <label className="w-60 flex flex-col items-center px-3 py-4 bg-white text-blue rounded-lg shadow-lg tracking-wide uppercase border border-blue cursor-pointer ">
-                    <svg
-                      className="w-6 h-6"
-                      fill="currentColor"
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 20 20"
-                    >
-                      <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
-                    </svg>
-                    <span className="mt-2 text-sm">Select a file</span>
-                    <input
-                      type="file"
-                      className="hidden"
-                      onChange={(e) => fileHandler(e)}
-                    />
-                  </label>
-                </div>
-              </div>
-              {/* <input type="file" name="select" id="select" className=" w-100 pl-1 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md" /> */}
-            </div>
-          ) : (
-            ""
-          )}
-        </div>
 
-        <div className="grid grid-cols-2 shadow-md p-5">
-          <div className="flex mt-5 ml-4">
-            <div>
-              <label
-                htmlFor="ServiceType"
-                className="block text-sm font-medium text-gray-700 mt-2  align-baseline"
-              >
-                {" "}
-                Item Rate Card <span className="text-red-500">*</span> :
-              </label>
-            </div>
-            <div>
-              <select
-                id="serviceType"
-                className=" block w-100 pl-3 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                onChange={(e: any) => rateCardHandler(e)}
-              >
-                <option value="" hidden>
-                  {tableItemData[0]?.rateCard?.rateCardName
-                    ? tableItemData[0]?.rateCard?.rateCardName
-                    : "Select One"}
-                </option>
-                {rateCard
-                  ? rateCard.map((context: any, idx: any) => {
-                      return (
-                        <option value={context?.rateCardId} key={idx}>
-                          {context?.rateCardName}
-                        </option>
-                      );
-                    })
-                  : ""}
-              </select>
-            </div>
-          </div>
-          <div className="flex mt-5">
-            {/* <div>
-              <label
-                htmlFor="ServiceType"
-                className="block text-sm font-medium text-gray-700 mt-2  align-baseline"
-              >
-                {" "}
-                Doctor Rate Card <span className="text-red-500">*</span> :
-              </label>
-            </div>
-            <div>
-              <select
-                id="serviceType"
-                className=" block w-100 pl-3 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                onChange={(e: any) => rateCardHandler(e)}
-              >
-                <option value="" hidden>
-                  SelectOne
-                </option>
-                {rateCard
-                  ? rateCard.map((context: any, idx: any) => {
-                    return (
-                      <option value={context?.rateCardId} key={idx}>
-                        {context?.rateCardName}
-                      </option>
-                    );
-                  })
-                  : ""}
-              </select>
-            </div> */}
-          </div>
-        </div>
-      </div>
+      <IsCorporate
+        setRateCardName={setRateCardName}
+        loggedInUser={loggedInUser}
+        ApiData={ApiData}
+        rateCard={rateCard}
+        isCorporateNames={isCorporateNames}
+        setTableItemData={setTableItemData}
+        visitId={visitId}
+        rateCardId={rateCardId}
+        setRateCardId={setRateCardId}
+        optionHandler={optionHandler}
+        tableItemData={tableItemData}
+        orderId={orderId}
+        itemsOfSelectedRateCard={itemsOfSelectedRateCard}
+        setItemsOfSelectedRateCard={setItemsOfSelectedRateCard}
+        employerDetails={employerDetails}
+        setEmployerDetails={setEmployerDetails}
+        setSelectedEmployerDetails={setSelectedEmployerDetails}
+        selectedEmployerSettings={selectedEmployerSettings}
+        selectedEmployerDetails={selectedEmployerDetails}
+        setSelectedEmployerSettings={setSelectedEmployerSettings}
+        isRetail={isRetail}
+        setIsRetail={setIsRetail}
+      />
     </div>
   );
 };
