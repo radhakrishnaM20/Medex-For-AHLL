@@ -50,7 +50,9 @@ const Corporateview: NextPage = () => {
                   >
                     Corporate Name
                   </label>
-                  <strong className="text-sm">{CorporateName}</strong>
+                  <strong className="text-sm font-semibold">
+                    {CorporateName}
+                  </strong>
                 </div>
                 <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                   <label
@@ -59,7 +61,9 @@ const Corporateview: NextPage = () => {
                   >
                     SPOC Name
                   </label>
-                  <strong className="text-sm">{CorporateSpocName}</strong>
+                  <strong className="text-sm font-semibold">
+                    {CorporateSpocName}
+                  </strong>
                 </div>
                 <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                   <label
@@ -68,7 +72,9 @@ const Corporateview: NextPage = () => {
                   >
                     SPOC Phone Number
                   </label>
-                  <strong className="text-sm">{CorporatePhoneNumber}</strong>
+                  <strong className="text-sm font-semibold">
+                    {CorporatePhoneNumber}
+                  </strong>
                 </div>
                 <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                   <label
@@ -77,7 +83,9 @@ const Corporateview: NextPage = () => {
                   >
                     SPOC Email id
                   </label>
-                  <strong className="text-sm">{CorporateEmailid}</strong>
+                  <strong className="text-sm font-semibold">
+                    {CorporateEmailid}
+                  </strong>
                 </div>
                 <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                   <label
@@ -86,7 +94,9 @@ const Corporateview: NextPage = () => {
                   >
                     Address
                   </label>
-                  <strong className="text-sm">{CorporateAddress}</strong>
+                  <strong className="text-sm font-semibold">
+                    {CorporateAddress}
+                  </strong>
                 </div>
                 <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                   <label
@@ -95,7 +105,9 @@ const Corporateview: NextPage = () => {
                   >
                     Status
                   </label>
-                  <strong className="text-sm">{CorporateStatus}</strong>
+                  <strong className="text-sm font-semibold">
+                    {CorporateStatus}
+                  </strong>
                 </div>
                 <div className="col-span-6 sm:col-span-3 lg:col-span-3 mt-5">
                   <button
