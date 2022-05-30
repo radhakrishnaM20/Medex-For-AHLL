@@ -9,6 +9,7 @@ const BillTotal = ({
   netAmountToPay,
   selectedEmployerSettings,
   sponsorToPayInVisit,
+  transactionHistoryPayment,
   netAmountToPayInVisit,
 }: any) => {
   const [totalAmountFromAutoFill, setTotalAmountFromAutoFill] = useState();
@@ -21,6 +22,8 @@ const BillTotal = ({
   useEffect(() => {
     totalAmountFromTable();
   }, []);
+
+  console.log(netAmountToPay, "net amount to pay in billTotal");
 
   let calculateNetAmount = ApiData?.employerInfo?.sponsorshipPercent / 100;
   console.log(sponsorToPayInVisit, netAmountToPayInVisit, "calculateNetAmount");
@@ -42,14 +45,12 @@ const BillTotal = ({
               <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
                 <p className="text-md text-gray-600 text-md font-normal text-sm">
                   Billed To Sponsor :{" "}
-                  {Math.trunc(
-                    ApiData?.totalAmount ? sponsorToPay : sponsorToPayInVisit
-                  )}
+                  {ApiData?.totalAmount ? sponsorToPay : sponsorToPayInVisit}
                 </p>
               </div>
               <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
                 <p className="text-md text-gray-600 text-md font-normal text-sm">
-                  Amount Paid : {"00"}
+                  Amount Paid : {transactionHistoryPayment}
                 </p>
               </div>
 
@@ -71,13 +72,11 @@ const BillTotal = ({
                       //   },
                       //   0)
                       itemPrice * calculateNetAmount} */}
-                  {Math.trunc(
-                    ApiData?.totalAmount
-                      ? netAmountToPay
-                      : netAmountToPayInVisit
-                      ? netAmountToPayInVisit
-                      : itemPrice
-                  )}
+                  {ApiData?.totalAmount
+                    ? netAmountToPay
+                    : netAmountToPayInVisit
+                    ? netAmountToPayInVisit
+                    : itemPrice}
                 </p>
               </div>
             </div>

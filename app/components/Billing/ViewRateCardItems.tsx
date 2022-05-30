@@ -6,8 +6,16 @@ function ViewRateCardItems({ itemsOfSelectedRateCard, rateCardId }: any) {
   return (
     <div>
       <div
-      // className="shadow m-auto  border-b  overflow-y-auto   border-gray-200 sm:rounded-lg w-full"
-      // style={{ height: "500px" }}
+        className={
+          itemsOfSelectedRateCard.length > 10
+            ? "shadow m-auto  border-b  overflow-y-auto   border-gray-200 sm:rounded-lg w-full"
+            : "shadow"
+        }
+        style={
+          itemsOfSelectedRateCard.length > 10
+            ? { height: "500px" }
+            : { height: "auto" }
+        }
       >
         <table className="w-full divide-y  divide-gray-200">
           <thead className="bg-gray-50">

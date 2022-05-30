@@ -59,10 +59,11 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [patientId, setPatientId] = useState();
   const [itemsOfSelectedRateCard, setItemsOfSelectedRateCard] = useState("");
   const [employerDetails, setEmployerDetails] = useState();
-  const [sponsorToPay, setSponserToPay] = useState();
-  const [netAmountToPay, setNetAmountToPay] = useState();
+  const [sponsorToPay, setSponserToPay] = useState(0);
+  const [netAmountToPay, setNetAmountToPay] = useState(0);
   const [sponsorToPayInVisit, setSponsorToPayInVisit] = useState(0);
   const [netAmountToPayInVisit, setNetAmountToPayInVisit] = useState(0);
+  const [transactionHistoryPayment, setTransactionHistoryPayment] = useState(0);
   const [selectedEmployerDetails, setSelectedEmployerDetails] = useState({
     employeId: null,
     employeName: null,
@@ -99,78 +100,20 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
         setApiData(GettingAxios?.data?.orders);
         let apiDataItemList = GettingAxios.data.orders.lineItems;
-        // setSponserToPay(
-        //   GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent
-        //     ? (GettingAxios?.data?.orders?.totalAmount *
-        //         GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent) /
-        //         100
-        //     : 0
-        // );
-        // let transactionHistory =
-        //   GettingAxios?.data?.orders?.payments.reduce(function (
-        //     accumulator: any,
-        //     item: any
-        //   ) {
-        //     return Number(accumulator) + Number(item?.paymentAmount);
-        //   },
-        //   0) / 100;
-        // console.log("transactionHistory", transactionHistory);
-        // setNetAmountToPay(
-        //   GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent
-        //     ? GettingAxios?.data?.orders?.totalAmount -
-        //         (GettingAxios?.data?.orders?.totalAmount *
-        //           GettingAxios?.data?.orders?.employerInfo
-        //             ?.sponsorshipPercent) /
-        //           100 -
-        //         transactionHistory
-        //     : GettingAxios?.data?.orders?.totalAmount - transactionHistory
-        // );
-        if (GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent === undefined || GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent === null) {          
-          setNetAmountToPay(apiDataItemList.reduce(function (accumulator: any, item: any) {
-            return (
-              Number(accumulator) + Number(item?.unitPrice) * item?.quantity
-            );
-          }, 0))
-          setSponserToPay(0);
-        }
-        else {
-          setSponserToPay(
-            GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent
-              ? (GettingAxios?.data?.orders?.totalAmount *
-                GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent) /
-              100
-              : 0
-          );
-          setNetAmountToPay(
-            GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent
-              ? GettingAxios?.data?.orders?.totalAmount -
-              (GettingAxios?.data?.orders?.totalAmount *
-                GettingAxios?.data?.orders?.employerInfo
-                  ?.sponsorshipPercent) /
-              100 -
-              transactionHistory
-              : GettingAxios?.data?.orders?.totalAmount - transactionHistory
-          );
-        }
-        if (GettingAxios?.data?.orders?.payments === undefined || GettingAxios?.data?.orders?.payments == null) {
-        }
-        else {
-          let transactionHistory =
-            GettingAxios?.data?.orders?.payments.reduce(function (
-              accumulator: any,
-              item: any
-            ) {
-              return Number(accumulator) + Number(item?.paymentAmount);
-            },
-              0) / 100;
-          console.log("transactionHistory", transactionHistory);
-        }
+        let settinSponsorToPay = GettingAxios?.data?.orders?.employerInfo
+          ?.sponsorshipPercent
+          ? (GettingAxios?.data?.orders?.totalAmount *
+              GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent) /
+            100
+          : 0;
+        setSponserToPay(Math.round(settinSponsorToPay));
+
         setRateCardId(GettingAxios?.data?.orders?.rateCardInfo?.rateCardId);
         setPatientId(GettingAxios?.data?.orders?.customerInfo?.appUserId);
         setGetStatus(GettingAxios.data.orders?.status);
         // setPlanType(GettingAxios.data.ahllOrder?.planType?.planName);
         // setVisitId(GettingAxios.data.ahllOrder.vistId);
-        
+
         setPatientDetails(GettingAxios.data.orders.customerInfo);
         setTableItemData(apiDataItemList ? apiDataItemList : []);
 
@@ -244,24 +187,24 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       console.log(error.message);
     }
   };
-  console.log(netAmountToPay, "net amount to pay in order id");
-  useEffect(() => {
-    setSponsorToPayInVisit(
-      (itemPrice *
-        selectedEmployerSettings?.aggrementDetails?.sponsorShipPercent) /
-        100
-    );
-    setNetAmountToPayInVisit(
-      sponsorToPayInVisit ? itemPrice - sponsorToPayInVisit : 0
-    );
-  }, [itemPrice, sponsorToPayInVisit]);
-  console.log(
-    sponsorToPayInVisit,
-    netAmountToPayInVisit,
-    "payment in all view"
-  );
+  //getting transactionHistoyrPayment
+  const getTrasactionHistoryPayment = () => {
+    let transactionHistory = apiData?.payments
+      ? apiData?.payments?.reduce(function (accumulator: any, item: any) {
+          return Number(accumulator) + Number(item?.paymentAmount);
+        }, 0) / 100
+      : 0;
+    setTransactionHistoryPayment(transactionHistory);
+    let netAmountToPay = apiData?.employerInfo?.sponsorshipPercent
+      ? Number(apiData?.totalAmount) -
+        (Number(apiData?.totalAmount) *
+          Number(apiData?.employerInfo?.sponsorshipPercent)) /
+          100 -
+        Number(transactionHistory)
+      : Number(apiData?.totalAmount) - Number(transactionHistory);
+    setNetAmountToPay(Math.round(netAmountToPay));
+  };
 
-  console.log(itemPrice, "item price for retail");
   //**************** getting Oder By Id and Visit Id function Ends ******************/
 
   //**************** getting User Facility ID  function Starts ******************/
@@ -290,23 +233,34 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
   console.log(patientDetails?.appUserId, "patient id all view");
   useEffect(() => {
-    // setRateCardId(tableItemData[0]?.rateCard?.rateCardId);
     setRateCardName(tableItemData[0]?.rateCard?.rateCardName);
   }, [stateForRateCard]);
 
+  useEffect(() => {
+    let settingSponsorToPayInVisit = itemPrice
+      ? (itemPrice *
+          selectedEmployerSettings?.aggrementDetails?.sponsorShipPercent) /
+        100
+      : 0;
+    setSponsorToPayInVisit(Math.round(settingSponsorToPayInVisit));
+    let settingNetAmountInVisit = sponsorToPayInVisit
+      ? itemPrice - sponsorToPayInVisit
+      : 0;
+    setNetAmountToPayInVisit(Math.round(settingNetAmountInVisit));
+  }, [itemPrice, sponsorToPayInVisit]);
+
+  useEffect(() => {
+    getTrasactionHistoryPayment();
+  }, [apiData]);
   const canceRefund = () => {
     alert("cancel and refund");
   };
-  console.log(getStatus, "get status");
-  console.log(sponsorToPay, "sponser pay");
 
   //**************** Creating Main API Schema for all Comonents  Starts ******************/
-  console.log(currentDate, "current date");
   let transactionStatus = false;
   if (visitId && apiData?.status) {
     transactionStatus = true;
   }
-  console.log(transactionStatus, "transcation status");
   const apiSchema = {
     clientId: "",
     status: getStatus ? getStatus : "open",
@@ -374,8 +328,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     totalAmount: partialAmount || itemPrice ? itemPrice : apiData?.TotalPrice,
     //orderDate: orderDate,
     employerToPay: queryId ? sponsorToPayInVisit : sponsorToPay,
-    customerToPay: queryId ? netAmountToPayInVisit : netAmountToPay,
-    amountPaid: "",
+    customerToPay: Number(transactionHistoryPayment),
+    amountPaid: queryId ? netAmountToPayInVisit : netAmountToPay,
     openInfo: {
       openedAt: apiData?.openInfo?.openedAt
         ? apiData?.openInfo?.openedAt
@@ -556,7 +510,17 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   };
   const partialAmountChange = async (e) => {
     setpartialAmount(e.target.value);
+    if (e.target.value > netAmountToPay) {
+      alert("you are paying more than the bill amount");
+
+      e.target.value = netAmountToPay || netAmountToPayInVisit;
+    }
+    //   if (e.target.value > netAmountToPayInVisit) {
+    //     alert("you are paying more than the bill amount");
+    //     e.target.value = netAmountToPayInVisit;
+    //   }
   };
+  console.log(netAmountToPayInVisit, "net amount to pay in visit");
 
   return (
     <div className="overflow-x-hidden">
@@ -629,6 +593,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           setItemsOfSelectedRateCard={setItemsOfSelectedRateCard}
           orderId={orderId}
           isRetail={isRetail}
+          setpartialAmount={setpartialAmount}
         />
       </div>
 
@@ -639,15 +604,16 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         <BillTotal
           disablePost={disablePost}
           ApiData={apiData}
-          itemPrice={itemPrice}
+          itemPrice={Number(itemPrice)}
           tableItemData={tableItemData}
-          sponsorToPay={sponsorToPay}
-          netAmountToPay={netAmountToPay}
+          sponsorToPay={Number(sponsorToPay)}
+          netAmountToPay={Number(netAmountToPay)}
           selectedEmployerSettings={selectedEmployerSettings}
-          sponsorToPayInVisit={sponsorToPayInVisit}
-          netAmountToPayInVisit={netAmountToPayInVisit}
+          sponsorToPayInVisit={Number(sponsorToPayInVisit)}
+          netAmountToPayInVisit={Number(netAmountToPayInVisit)}
+          transactionHistoryPayment={Number(transactionHistoryPayment)}
         />
-        {netAmountToPay <= apiData?.totalAmount || queryId ? (
+        {netAmountToPay <= 0 ? null : (
           <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
             <label
               htmlFor="country"
@@ -665,8 +631,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
               ></input>
             </div>
           </div>
-        ) : (
-          <p className="text-center font-bold">Total Payment Done</p>
         )}
       </div>
       <div className="flex justify-end">

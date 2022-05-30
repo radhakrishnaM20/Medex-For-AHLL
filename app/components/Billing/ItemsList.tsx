@@ -15,6 +15,8 @@ const ItemsList = ({
   apiData,
   orderId,
   isRetail,
+  setpartialAmount,
+  partialAmountChange,
 
   setRateCardName,
 }: any) => {
@@ -59,21 +61,20 @@ const ItemsList = ({
 
   console.log(tableItemData, "table item data from auto fill");
 
-  const deleteItems = async (index: any) => {
+  const deleteItems = async (index: any, e: any) => {
+    e.preventDefault();
+
     if (tableItemData.length > 1) {
       const delconfirm = confirm("Are you sure want to delete...!");
       if (delconfirm) {
         let newTableItemData = tableItemData.filter(
-          (value: any) =>
-            (value?.item?.itemId ? value?.item?.itemId : value?.itemId) !==
-            index
+          (value: any) => value.itemId !== index
         );
 
-        alert("record deleted successfully...!");
         setTableItemData(newTableItemData);
         setItemPrice(
           newTableItemData.reduce(function (accumulator: any, item: any) {
-            return Number(accumulator) + Number(item?.unitPrice);
+            return Number(accumulator) + Number(item?.price);
           }, 0)
         );
       }
@@ -283,11 +284,12 @@ const ItemsList = ({
                               colSpan={3}
                             >
                               <button
-                                onClick={() =>
+                                onClick={(e) =>
                                   deleteItems(
                                     contest?.item?.itemId
                                       ? contest?.item?.itemId
-                                      : contest?.itemId
+                                      : contest?.itemId,
+                                    e
                                   )
                                 }
                                 style={{
