@@ -89,6 +89,7 @@ const Corporatedit: NextPage = () => {
                               htmlFor="CorporateName"
                             >
                               Corporate Name
+                              <span className="text-red-600">*</span>
                             </label>
                             <input
                               id="CorporateName"
@@ -112,7 +113,7 @@ const Corporatedit: NextPage = () => {
                               className="block text-sm font-medium text-gray-700"
                               htmlFor="SPOCName"
                             >
-                              SPOC Name
+                              SPOC Name <span className="text-red-600">*</span>
                             </label>
                             <input
                               className="shadow appearance-none border border-gray-300 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline"
@@ -135,7 +136,7 @@ const Corporatedit: NextPage = () => {
                               className="block text-sm font-medium text-gray-700"
                               htmlFor="SPOCPhoneNo"
                             >
-                              Mobile No
+                              Mobile No <span className="text-red-600">*</span>
                             </label>
                             <input
                               className="shadow appearance-none border border-gray-300 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline"
@@ -158,7 +159,7 @@ const Corporatedit: NextPage = () => {
                               className="block text-sm font-medium text-gray-700"
                               htmlFor="SPOCEmailid"
                             >
-                              Email id
+                              Email id <span className="text-red-600">*</span>
                             </label>
                             <input
                               className="shadow appearance-none border border-gray-300 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline"
@@ -186,7 +187,7 @@ const Corporatedit: NextPage = () => {
                               className="block text-sm font-medium text-gray-700"
                               htmlFor="Address"
                             >
-                              Address
+                              Address <span className="text-red-600">*</span>
                             </label>
                             <input
                               className="shadow appearance-none border border-gray-300 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline"
@@ -209,7 +210,7 @@ const Corporatedit: NextPage = () => {
                               className="block text-sm font-medium text-gray-700"
                               htmlFor="CorporateStatus"
                             >
-                              Is Active
+                              Is Active <span className="text-red-600">*</span>
                             </label>
                             <select
                               className="shadow  border border-gray-300 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline"
