@@ -58,7 +58,7 @@ const EmployerSettings = () => {
     const [alterContactName, setAlterContactName] = useState();
     const [agrementId, setAgrimentId] = useState();
     const [agrementName, setAgrimentName] = useState();
-    const [sponserPercentage, setSponserPErcentage] = useState();
+    const [sponsorShipPercent, SetSponsorShipPercent] = useState();
     const [employerTableData, setEmployerTableData] = useState([]);
     const [getEmpByAgrementId, setEmpByAgrementId] = useState();
     const [aggrementData, setaggrementData] = useState([]);
@@ -113,7 +113,7 @@ const EmployerSettings = () => {
                 setAgrimentName(res?.data?.aggrement?.[0]?.aggrementDetails?.aggrementName);
                 setRateCardValue(res?.data?.aggrement?.[0]?.aggrementDetails?.rateCardInfo?.rateCardId);
                 setRateCardText(res?.data?.aggrement?.[0]?.aggrementDetails?.rateCardInfo?.rateCardName);
-                setSponserPErcentage(res?.data?.aggrement?.[0]?.aggrementDetails?.sponsorShipPercent);
+                SetSponsorShipPercent(res?.data?.aggrement?.[0]?.aggrementDetails?.sponsorShipPercent);
                 setCorporateAddress(res?.data?.aggrement?.[0]?.corporateAddress);
                 setEffectiveFrom(res?.data?.aggrement?.[0]?.effectiveFrom);
                 setEffectiveTo(res?.data?.aggrement?.[0]?.effectiveTo);
@@ -204,7 +204,7 @@ const EmployerSettings = () => {
                         rateCardId: employerTableData[k]?.rateCardId,
                         rateCardName: employerTableData[k]?.rateCardName,
                     },
-                    sponsorShipPercent: employerTableData[k]?.sponserPercentage,
+                    sponsorShipPercent: employerTableData[k]?.sponsorShipPercent,
                     Uploadeddocuments:  employerTableData[k]?.doucmentUploadFileURL
                 },
                 corporateAddress: corporateAddress,
@@ -246,7 +246,7 @@ const EmployerSettings = () => {
             rateCardId: rateCardValue,
             rateCardName: rateCardtext,
             aggrementId: null,
-            sponserPercentage: sponserPercentage,
+            sponsorShipPercent: sponsorShipPercent,
             documentFile: imageUrl,
             isActive: true
         }
@@ -261,7 +261,7 @@ const EmployerSettings = () => {
     // const employersAggrementsArray:any = [];
     const getAgrementsByEmployerId = async () => {
         const aggrementsData = await conetnt.getEmployerByEmployerId(employerId).then((res: any) => {
-            // SetEmployersAggrementsArray(response.data.aggrement);
+            console.log(res);
 
             for (let j = 0; j < res?.data?.aggrement.length; j++) {
                 const tableData: any = {
@@ -269,7 +269,7 @@ const EmployerSettings = () => {
                     rateCardId: res?.data?.aggrement?.[j]?.aggrementDetails?.rateCardInfo?.rateCardId,
                     rateCardName: res?.data?.aggrement?.[j]?.aggrementDetails?.rateCardInfo?.rateCardName,
                     aggrementId: res?.data?.aggrement?.[j]?.aggrementDetails?.aggrementId,
-                    sponserPercentage: res?.data?.aggrement?.[j]?.sponsorShipPercent,
+                    sponsorShipPercent: res?.data?.aggrement?.[j]?.aggrementDetails?.sponsorShipPercent,
                     documentFile: res?.data?.aggrement?.[j]?.documentFile,
                     isActive: res?.data?.aggrement?.[j]?.isActive
                 }
@@ -291,7 +291,7 @@ const EmployerSettings = () => {
             console.log(context?.agrementName, context?.rateCardName, context?.sponserPercentage, "Name");
             setAgrimentName(context?.agrementName);
             setRateCardValue(context?.rateCardId);
-            setSponserPErcentage(context?.sponserPercentage);
+            SetSponsorShipPercent(context?.sponsorShipPercent);
             setTrail(1)
             setEditIndex(idx);
         console.log(editIndex,"editindex edit");
@@ -308,12 +308,12 @@ const EmployerSettings = () => {
             employerTableData[editIndex].isActive = true;
             employerTableData[editIndex].agrementName = agrementName;
             employerTableData[editIndex].rateCardId = rateCardValue;
-            employerTableData[editIndex].sponserPercentage = sponserPercentage;
+            employerTableData[editIndex].sponsorShipPercent = sponsorShipPercent;
             employerTableData[editIndex].Uploadeddocuments = imageData;
             setEmployerTableData([...employerTableData]);
             setAgrimentName("");
             setRateCardValue("");
-            setSponserPErcentage("");
+            SetSponsorShipPercent("");
             setDocumentuploadFile("")
         }
         else {
@@ -324,12 +324,12 @@ const EmployerSettings = () => {
     //==================Get Agremets By Employer ID  Function Starts============//
 
     const tableDeleteHandler = async (context, idx) => {
-        const deleteTableData = await conetnt.deleteEmployerByAgrementId(context?.aggrementDetails?.aggrementId).then((res: any) => {
+        const deleteTableData = await conetnt.deleteEmployerByAgrementId(context?.aggrementId).then((res: any) => {
             alert("Item Deleted Successful...!")
             // employerTableData[idx].isActive = false;
             // console.log(employerTableData[idx].isActive, "Active");
             const splicedArray = employerTableData.splice(idx, 1);
-            setIsActive(false);
+           // setIsActive(false);
             setEmployerTableData([...employerTableData])
             console.log("Spliced Array");
         })
@@ -516,8 +516,8 @@ const EmployerSettings = () => {
                                     id="empname"
                                     disabled={isFlag}
                                     // defaultValue={aggrementData ? aggrementData?.[0]?.aggrementDetails?.sponsorShipPercent : ""}
-                                    defaultValue={trail > 0 ? sponserPercentage : ""}
-                                    onChange={(e: any) => setSponserPErcentage(e.target.value)}
+                                    defaultValue={trail > 0 ? sponsorShipPercent : ""}
+                                    onChange={(e: any) => SetSponsorShipPercent(e.target.value)}
                                     className="shadow-sm mx-3 focus:ring-indigo-500 focus:border-indigo-500 block w-20 sm:text-sm border-gray-300 rounded-md"
                                     placeholder="Percentage"
                                 />
@@ -529,7 +529,7 @@ const EmployerSettings = () => {
                         <div>
                             <div className="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
                                 <button
-                                    type="button" onClick={imageUploadBloghandler}
+                                    type="button" onClick={onAgrementSubmitHandler}
                                     disabled={isFlag}
                                     className="inline-flex items-center justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto"
                                 >
@@ -586,7 +586,7 @@ const EmployerSettings = () => {
                                                         {context?.agrementName}
                                                     </td>
                                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.rateCardName}</td>
-                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.sponserPercentage}</td>
+                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.sponsorShipPercent}</td>
                                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                                         {/* <input type="file" onChange={(e) => handleChangeFiles(e)} /> */}
                                                         Test
