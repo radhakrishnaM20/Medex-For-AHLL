@@ -17,7 +17,7 @@ const Corporateview: NextPage = () => {
     getCorporateInfo(corporateid);
   }, []);
 
-  //***Get Corporate Details API****//
+  //***Get Corporate Data API****//
   const getCorporateInfo = async (corporateid: any) => {
     let CorporateObj = await iamService.getCorporateByCorporateId(corporateid);
     const result = JSON.parse(JSON.stringify(CorporateObj?.data?.employer));
@@ -28,11 +28,14 @@ const Corporateview: NextPage = () => {
     SetCorporateAddress(result?.["contactInfo"]?.["address"]);
     SetCorporateStatus(result?.["isActive"]);
   };
+  //*************END***************//
 
   //**** Cancel Button function***//
   const cancelClick = async () => {
     router.push("./Corporatemanagement");
   };
+  //**********END******************//
+
   return (
     <>
       <div className="mx-auto px-6 pb-14 mt-4">
