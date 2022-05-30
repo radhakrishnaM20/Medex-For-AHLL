@@ -5,6 +5,9 @@ module.exports = {
     outputStandalone: true,
   },
   images: {
-    domains: ['https://blob.play.medeintegra.dev/', 'blob.play.medeintegra.dev']
-  }
-}
+    domains: [
+      "https://blob.play.medeintegra.dev/",
+      "blob.play.medeintegra.dev",
+    ],
+  },
+};
