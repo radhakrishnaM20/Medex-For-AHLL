@@ -7,17 +7,17 @@ import iamService from "../../services/iam.service";
 const Corporateview: NextPage = () => {
   let router = useRouter();
   let corporateid = router?.query?.corpid;
-  const [CorporateName, SetCorporateName] = useState('');
-  const [CorporateSpocName, SetCorporateSpocName] = useState('');
-  const [CorporatePhoneNumber, SetCorporatePhoneNumber] = useState('');
-  const [CorporateEmailid, SetCorporateEmailid] = useState('');
-  const [CorporateAddress, SetCorporateAddress] = useState('');
+  const [CorporateName, SetCorporateName] = useState("");
+  const [CorporateSpocName, SetCorporateSpocName] = useState("");
+  const [CorporatePhoneNumber, SetCorporatePhoneNumber] = useState("");
+  const [CorporateEmailid, SetCorporateEmailid] = useState("");
+  const [CorporateAddress, SetCorporateAddress] = useState("");
   const [CorporateStatus, SetCorporateStatus] = useState<boolean>();
   useEffect(() => {
     getCorporateInfo(corporateid);
-  }, []
-  );
+  }, []);
 
+  //***Get Corporate Details API****//
   const getCorporateInfo = async (corporateid: any) => {
     let CorporateObj = await iamService.getCorporateByCorporateId(corporateid);
     const result = JSON.parse(JSON.stringify(CorporateObj?.data?.employer));
@@ -29,6 +29,10 @@ const Corporateview: NextPage = () => {
     SetCorporateStatus(result?.["isActive"]);
   };
 
+  //**** Cancel Button function***//
+  const cancelClick = async () => {
+    router.push("./Corporatemanagement");
+  };
   return (
     <>
       <div className="mx-auto px-6 pb-14 mt-4">
@@ -41,7 +45,7 @@ const Corporateview: NextPage = () => {
               <div className="grid grid-cols-12 gap-6 mb-3">
                 <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                   <label
-                    className="block text-gray-700 text-sm font-bold mb-2"
+                    className="block text-sm font-medium text-gray-700"
                     htmlFor="CorporateName"
                   >
                     Corporate Name
@@ -50,7 +54,7 @@ const Corporateview: NextPage = () => {
                 </div>
                 <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                   <label
-                    className="block text-gray-700 text-sm font-bold mb-2"
+                    className="block text-sm font-medium text-gray-700"
                     htmlFor="CorporateSpocName"
                   >
                     SPOC Name
@@ -59,7 +63,7 @@ const Corporateview: NextPage = () => {
                 </div>
                 <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                   <label
-                    className="block text-gray-700 text-sm font-bold mb-2"
+                    className="block text-sm font-medium text-gray-700"
                     htmlFor="CorporatePhoneNumber"
                   >
                     SPOC Phone Number
@@ -68,7 +72,7 @@ const Corporateview: NextPage = () => {
                 </div>
                 <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                   <label
-                    className="block text-gray-700 text-sm font-bold mb-2"
+                    className="block text-sm font-medium text-gray-700"
                     htmlFor="CorporateEmailid"
                   >
                     SPOC Email id
@@ -77,7 +81,7 @@ const Corporateview: NextPage = () => {
                 </div>
                 <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                   <label
-                    className="block text-gray-700 text-sm font-bold mb-2"
+                    className="block text-sm font-medium text-gray-700"
                     htmlFor="CorporateAddress"
                   >
                     Address
@@ -86,19 +90,28 @@ const Corporateview: NextPage = () => {
                 </div>
                 <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                   <label
-                    className="block text-gray-700 text-sm font-bold mb-2"
+                    className="block text-sm font-medium text-gray-700"
                     htmlFor="CorporateStatus"
                   >
                     Status
                   </label>
                   <strong>{CorporateStatus}</strong>
                 </div>
+                <div className="col-span-6 sm:col-span-3 lg:col-span-3 mt-5">
+                  <button
+                    type="button"
+                    onClick={cancelClick}
+                    className="inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:col-start-1 sm:text-sm mr-2"
+                  >
+                    Cancel
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-          </div>
         </div>
-      </>
-      )
-}
-      export default Corporateview;
+      </div>
+    </>
+  );
+};
+export default Corporateview;

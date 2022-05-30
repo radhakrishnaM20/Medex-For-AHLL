@@ -13,8 +13,8 @@ const Corporatemanagement: NextPage = () => {
   const getCorporateInfo = async () => {
     const corpInfo = await iamService.getCorporates();
     const result = JSON.parse(JSON.stringify(corpInfo));
-     SetCorporateInfo(result.data.employers);
-     console.log("result :: ",result);
+    SetCorporateInfo(result.data.employers);
+    console.log("result :: ", result);
   };
 
   const addCorporate = async (e: any) => {
@@ -23,6 +23,7 @@ const Corporatemanagement: NextPage = () => {
 
   const editCorporateInfo = async (corpid: any) => {
     router.push(`/registration/Corporateedit?corpid=${corpid}`);
+    //router.push(`/registration/Corporateadde?corpid=${corpid}`);
   };
 
   const viewCorporateInfo = async (corpid: any) => {
@@ -100,7 +101,7 @@ const Corporatemanagement: NextPage = () => {
                                   <td className="px-6 py-3 text-sm font-medium text-gray-900">
                                     {corpdata?.employerName}
                                   </td>
-                                 
+
                                   <td className="px-6 py-3 text-sm font-medium text-gray-900">
                                     {corpdata?.contactInfo?.spoc}
                                   </td>
@@ -121,7 +122,9 @@ const Corporatemanagement: NextPage = () => {
                                       <a
                                         href="#"
                                         onClick={(e) =>
-                                          editCorporateInfo(corpdata?.employerId)
+                                          editCorporateInfo(
+                                            corpdata?.employerId
+                                          )
                                         }
                                       >
                                         <svg
@@ -142,7 +145,9 @@ const Corporatemanagement: NextPage = () => {
                                       <a
                                         href="#"
                                         onClick={(e) =>
-                                          viewCorporateInfo(corpdata?.employerId)
+                                          viewCorporateInfo(
+                                            corpdata?.employerId
+                                          )
                                         }
                                       >
                                         <svg
