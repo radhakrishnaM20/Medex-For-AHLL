@@ -64,13 +64,18 @@ const EmployerSettings = () => {
     const [aggrementData, setaggrementData] = useState([]);
     const [doucmentUploadFile, setDocumentuploadFile] = useState([]);
     const [doucmentUploadFileURL, setDocumentuploadFileURL] = useState();
+    const [employersAggrementsArray, SetEmployersAggrementsArray] = useState([]);
+    const [trail, setTrail] = useState(0)
+    const [editIndex, setEditIndex] = useState(-1)
+    
 
-
+    //let employerTableData = [];
 
     //=============State Setting Ends=====================//
 
     const handleChangeFiles = (event: any) => {
-        setDocumentuploadFile(event.target.files[0])
+        setDocumentuploadFile(event.target.files[0]);
+        console.log(event.target.files[0] ,"Image File");
     }
 
     const imageUploadBloghandler = async () => {
@@ -87,42 +92,13 @@ const EmployerSettings = () => {
         const result = JSON.parse(JSON.stringify(uploadResult));
         const imageData = result?.data?.data?.blobUrl;
         setDocumentuploadFileURL(imageData);
+        console.log(imageData,"image Data ");
+        onAgrementSubmitHandler(imageData)
     }
-    console.log(doucmentUploadFileURL, "StateURL")
-
 
     //=============Document Upload Function  Ends=====================//
 
 
-
-    //=============API Schema Starts=====================//
-    const employerSchema = {
-        employerId: employerId,
-        employerName: employerName,
-        contactInfo: {
-            phoneNo: contactPhoneNumber,
-            email: contactEmail,
-            Name: contactName
-        },
-        aggrementDetails: {
-            aggrementId: agrementId,
-            aggrementName: agrementName,
-            rateCardInfo: {
-                rateCardId: rateCardValue,
-                rateCardName: rateCardtext,
-            },
-            sponsorShipPercent: sponserPercentage,
-            Uploadeddocuments: doucmentUploadFileURL
-        },
-        corporateAddress: corporateAddress,
-        isActive: isActive,
-        effectiveFrom: effectiveFrom,
-        effectiveTo: effectiveTo,
-        appId: appId,
-    }
-
-
-    //=============API Schema Ends=====================//
 
     const getEmployerByAgrementId = async () => {
         if (employerAgrementId == undefined || employerAgrementId === null) {
@@ -130,7 +106,7 @@ const EmployerSettings = () => {
         }
         else {
             const employerDataByAgrementId = await conetnt.getEmployerByAgrementId(employerAgrementId).then((res: any) => {
-                console.log(res, "Response Data....");
+                console.log(res?.data?.aggrement?.[0]?.employerId, "Checking Employe Id in Aggrement....");
                 uploadDocumentArray.push(doucmentUploadFileURL);
                 console.log(uploadDocumentArray, "Upload Doc ")
                 setaggrementData(res?.data?.aggrement);
@@ -149,20 +125,6 @@ const EmployerSettings = () => {
                 setContactPhoneNumber(res?.data?.aggrement?.[0]?.contactInfo?.phoneNo);
                 setAgrimentId(res?.data?.aggrement?.[0]?.aggrementDetails?.aggrementId);
                 setDocumentuploadFileURL(doucmentUploadFileURL);
-
-                const tableData: any = {
-                    agrementName: res?.data?.aggrement?.[0]?.aggrementDetails?.aggrementName,
-                    rateCardId: res?.data?.aggrement?.[0]?.aggrementDetails?.rateCardInfo?.rateCardId,
-                    rateCardName: res?.data?.aggrement?.[0]?.aggrementDetails?.rateCardInfo?.rateCardName,
-                    aggrementId: res?.data?.aggrement?.[0]?.aggrementDetails?.aggrementId,
-                    sponserPercentage: res?.data?.aggrement?.[0]?.aggrementDetails?.sponsorShipPercent,
-                    documentFile: doucmentUploadFileURL
-                }
-                //@ts-ignore
-                employerTableData.push(tableData);
-                setEmployerTableData([...employerTableData]);
-                console.log(employerTableData, "EMP Table Data TEst Console");
-
             });
         }
 
@@ -179,7 +141,6 @@ const EmployerSettings = () => {
     //=============Calling Employers Form The IAM service Function  Ends=====================//
 
 
-    //=============Document Upload Function  Starts=====================//
 
     //=============Alternate Card  Starts=====================//
     const showAlterCardHandler = (event: any) => {
@@ -193,13 +154,12 @@ const EmployerSettings = () => {
     const getRateCardData = async () => {
         const apiData = await itemMaster.getRateCard();
         setRateCardData(apiData?.data?.rateCard);
-        console.log(apiData?.data?.rateCard, "RateCard Data Un Rate Card Emplo ")
     };
     //=============RateCard Api Data  Ends=====================//
 
 
     //=============Employer Options Data {getting reusable Function from ReusableFunctions Component } Starts=====================//
-    const employerNameHandler = (event: any) => {
+    const employerNameHandler = async (event: any) => {
         const employerOptions = optionHandler(event);
         setEmployerId(employerOptions[1])
         setEmployerName(employerOptions[0]);
@@ -209,7 +169,7 @@ const EmployerSettings = () => {
 
 
     //=============RateCard Options Data {getting reusable Function from ReusableFunctions Component } Starts=====================//
-    const rateCardDataHandler = (event: any) => {
+    const rateCardDataHandler = async (event: any) => {
         const rateCardOptions = optionHandler(event);
         setRateCardValue(rateCardOptions[1]);
         setRateCardText(rateCardOptions[0]);
@@ -219,14 +179,14 @@ const EmployerSettings = () => {
 
 
     //=============isActive Check box Functions Starts=====================//
-    const isActiveHandler = (event: any) => {
+    const isActiveHandler = async (event: any) => {
         setIsActive(event.target.checked);
     }
     //=============isActive Check box Functions Ends=====================//
 
 
     //=============Create Employer Functions Starts=====================//
-    const createEmployerHandler = async () => {
+    const createEmployerHandler = async (imageurl) => {
 
         for (let k = 0; k < employerTableData.length; k++) {
             const employerSchema = {
@@ -245,7 +205,7 @@ const EmployerSettings = () => {
                         rateCardName: employerTableData[k]?.rateCardName,
                     },
                     sponsorShipPercent: employerTableData[k]?.sponserPercentage,
-                    Uploadeddocuments: employerTableData[k]?.documentFile
+                    Uploadeddocuments:  employerTableData[k]?.doucmentUploadFileURL
                 },
                 corporateAddress: corporateAddress,
                 isActive: isActive,
@@ -254,79 +214,139 @@ const EmployerSettings = () => {
                 appId: appId,
             }
             createingNewEmployer.push(employerSchema);
+            console.log("createingNewEmployer", employerSchema[k]);
         }
         console.log("createingNewEmployer", createingNewEmployer);
-
-        if (employerAgrementId === undefined || employerAgrementId === null) {
-            const newEmployer = await conetnt.createEmployer(createingNewEmployer).then((response: any) => {
-                console.log(response, "createeeeee");
-            })
-            alert('Data Saved Successfully...!');
-        } else {
             for (let k = 0; k < createingNewEmployer.length; k++) {
                 if (createingNewEmployer[k]?.aggrementDetails?.aggrementId === undefined || createingNewEmployer[k]?.aggrementDetails?.aggrementId === null) {
+                    console.log(createingNewEmployer[k],"employer schema")
                     const newEmployer = await conetnt.createEmployer([createingNewEmployer[k]]).then((response: any) => {
                         console.log(response, "created...");
                     })
                 }
                 else {
                     const updateEmployer = await conetnt.updateEmployerByAgrementId(createingNewEmployer[k], createingNewEmployer[k]?.aggrementDetails?.aggrementId).then((response: any) => {
-                        console.log(createingNewEmployer[k],createingNewEmployer[k]?.aggrementDetails?.aggrementId, "updated...");
+                        console.log(createingNewEmployer[k], createingNewEmployer[k]?.aggrementDetails?.aggrementId, "updated...");
+                        //console.log()
                     })
                 }
             }
             alert('Data Updated Successfully...!');
 
-        }
+        // }
     }
 
     //=============Create Employer  Functions Starts=====================//
 
 
     //================== Add data In table Handler starts ================//
-    const addDataTableHandler = () => {
-
+    const addDataTableHandler = async (imageUrl:any) => {
         const tableData: any = {
             agrementName: agrementName,
             rateCardId: rateCardValue,
             rateCardName: rateCardtext,
             aggrementId: null,
             sponserPercentage: sponserPercentage,
-            documentFile: doucmentUploadFileURL
+            documentFile: imageUrl,
+            isActive: true
         }
         //@ts-ignore
         employerTableData.push(tableData);
+        //SetEmployersAggrementsArray(employerTableData);
         setEmployerTableData([...employerTableData]);
         console.log(employerTableData, "Test Emp Table Data")
 
     }
 
+    // const employersAggrementsArray:any = [];
+    const getAgrementsByEmployerId = async () => {
+        const aggrementsData = await conetnt.getEmployerByEmployerId(employerId).then((res: any) => {
+            // SetEmployersAggrementsArray(response.data.aggrement);
+
+            for (let j = 0; j < res?.data?.aggrement.length; j++) {
+                const tableData: any = {
+                    agrementName: res?.data?.aggrement?.[j]?.aggrementDetails?.aggrementName,
+                    rateCardId: res?.data?.aggrement?.[j]?.aggrementDetails?.rateCardInfo?.rateCardId,
+                    rateCardName: res?.data?.aggrement?.[j]?.aggrementDetails?.rateCardInfo?.rateCardName,
+                    aggrementId: res?.data?.aggrement?.[j]?.aggrementDetails?.aggrementId,
+                    sponserPercentage: res?.data?.aggrement?.[j]?.sponsorShipPercent,
+                    documentFile: res?.data?.aggrement?.[j]?.documentFile,
+                    isActive: res?.data?.aggrement?.[j]?.isActive
+                }
+                //@ts-ignore
+                employerTableData.push(tableData);
+            }
+
+            setEmployerTableData([...employerTableData]);
+            console.log(employerTableData, "Table Data ");
+        })
+        return aggrementsData;
+    }
+    //==================Get Agremets By Employer ID  Function Ends============//
+
+
+    //==================Table Edit  Function Starts============//
+    const tableEditHandler = async (context, idx) => {
+            console.log(context, "Context");
+            console.log(context?.agrementName, context?.rateCardName, context?.sponserPercentage, "Name");
+            setAgrimentName(context?.agrementName);
+            setRateCardValue(context?.rateCardId);
+            setSponserPErcentage(context?.sponserPercentage);
+            setTrail(1)
+            setEditIndex(idx);
+        console.log(editIndex,"editindex edit");
+    }
+    //==================Table Edit  Function Ends============//
+
+
     //==================Add Data in table Handler Function Ends============//
 
 
-    const onAgrementSubmitHandler = () => {
-        addDataTableHandler();
+    const onAgrementSubmitHandler = async (imageData:any) => {
+        console.log(editIndex,"editIndex");
+        if (editIndex >=0) {
+            employerTableData[editIndex].isActive = true;
+            employerTableData[editIndex].agrementName = agrementName;
+            employerTableData[editIndex].rateCardId = rateCardValue;
+            employerTableData[editIndex].sponserPercentage = sponserPercentage;
+            employerTableData[editIndex].Uploadeddocuments = imageData;
+            setEmployerTableData([...employerTableData]);
+            setAgrimentName("");
+            setRateCardValue("");
+            setSponserPErcentage("");
+            setDocumentuploadFile("")
+        }
+        else {
+            addDataTableHandler(imageData);
+        }
+
+    }
+    //==================Get Agremets By Employer ID  Function Starts============//
+
+    const tableDeleteHandler = async (context, idx) => {
+        const deleteTableData = await conetnt.deleteEmployerByAgrementId(context?.aggrementDetails?.aggrementId).then((res: any) => {
+            alert("Item Deleted Successful...!")
+            // employerTableData[idx].isActive = false;
+            // console.log(employerTableData[idx].isActive, "Active");
+            const splicedArray = employerTableData.splice(idx, 1);
+            setIsActive(false);
+            setEmployerTableData([...employerTableData])
+            console.log("Spliced Array");
+        })
     }
 
-    const tableEditHandler = (context, idx) => {
-        if (idx + 1) {
-            console.log(context, "Checking rate Card ID ");
-        } else {
-            console.log("Not Matched")
-        }
-    }
 
     useEffect(() => {
         getRateCardData();
         gettingemployerData();
         setAppId(loggedInUser?.appId);
         getEmployerByAgrementId();
-    }, [loggedInUser?.appId])
+        getAgrementsByEmployerId();
+    }, [loggedInUser?.appId, employerId])
 
 
     return (
         <Fragment>
-
             <form>
 
                 <div className='grid grid-cols-1  '>
@@ -442,9 +462,7 @@ const EmployerSettings = () => {
 
                 <div className='grid grid-cols-1 '>
                     <div className='flex justify-between rounded-lg align-middle  overflow-hidden m-5 my-5 bg-white  p-10'>
-                        <div className='flex justify-start align-middle'>
-                            <input type="file" onChange={(e) => handleChangeFiles(e)} />
-                        </div>
+
                         <div className="flex justify-start align-middle mx-5">
                             <div className="flex justify-start mx-2 mt-1">
                                 <label htmlFor="empId" className="block text-sm font-medium self-center text-gray-700">
@@ -457,15 +475,16 @@ const EmployerSettings = () => {
                                     name="empname"
                                     id="empname"
                                     disabled={isFlag}
-                                    defaultValue={aggrementData ? aggrementData?.[0]?.aggrementDetails?.aggrementName : agrementName}
-                                    value={agrementName ? agrementName : aggrementData?.[0]?.aggrementDetails?.aggrementName}
+                                    defaultValue={trail > 0 ? agrementName : ""}
+                                    // defaultValue={aggrementData ? aggrementData?.[0]?.aggrementDetails?.aggrementName : agrementName}
+                                    // value={agrementName ? agrementName : aggrementData?.[0]?.aggrementDetails?.aggrementName}
                                     onChange={(e: any) => setAgrimentName(e.target.value)}
                                     className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                                     placeholder="Agrement Name"
                                 />
                             </div>
                         </div>
-                        <div className='flex justify-start align-middle '>
+                        <div className='flex justify-start  '>
                             <label htmlFor="rateCardName" className='block text-sm font-medium self-center text-gray-700 mx-2'>
                                 RateCard Name :
                             </label>
@@ -474,8 +493,10 @@ const EmployerSettings = () => {
                                     id="location"
                                     name="location"
                                     disabled={isFlag}
-                                    defaultValue={aggrementData ? aggrementData?.[0]?.aggrementDetails?.rateCardInfo?.rateCardId : rateCardValue}
-                                    value={rateCardValue ? rateCardValue : aggrementData?.[0]?.aggrementDetails?.rateCardInfo?.rateCardId}
+                                    defaultValue={trail > 0 ? rateCardValue : ""}
+
+                                    // defaultValue={aggrementData ? aggrementData?.[0]?.aggrementDetails?.rateCardInfo?.rateCardId : rateCardValue}
+                                    value={trail > 0 ? rateCardValue : ""}
                                     onChange={(event: any) => rateCardDataHandler(event)}
                                     className="block ml-3 w-full pl-5 self-center  text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                                 >
@@ -494,21 +515,25 @@ const EmployerSettings = () => {
                                     name="empname"
                                     id="empname"
                                     disabled={isFlag}
-                                    defaultValue={aggrementData ? aggrementData?.[0]?.aggrementDetails?.sponsorShipPercent : ""}
+                                    // defaultValue={aggrementData ? aggrementData?.[0]?.aggrementDetails?.sponsorShipPercent : ""}
+                                    defaultValue={trail > 0 ? sponserPercentage : ""}
                                     onChange={(e: any) => setSponserPErcentage(e.target.value)}
                                     className="shadow-sm mx-3 focus:ring-indigo-500 focus:border-indigo-500 block w-20 sm:text-sm border-gray-300 rounded-md"
                                     placeholder="Percentage"
                                 />
                             </div>
                         </div>
+                        <div className='flex justify-start align-middle'>
+                            <input type="file" className='self-center' onChange={(e) => handleChangeFiles(e)} />
+                        </div>
                         <div>
                             <div className="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
                                 <button
-                                    type="button" onClick={onAgrementSubmitHandler}
+                                    type="button" onClick={imageUploadBloghandler}
                                     disabled={isFlag}
                                     className="inline-flex items-center justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto"
                                 >
-                                    Add Agrement
+                                    {trail > 0 ? "Update" : "Add"}
                                 </button>
                             </div>
                         </div>
@@ -553,10 +578,8 @@ const EmployerSettings = () => {
                                                 </th>
                                             </tr>
                                         </thead>
-                                        { }
                                         <tbody className="divide-y divide-gray-200 bg-white">
-
-                                            {employerTableData ? employerTableData.map((context: any, idx: any) => (
+                                            {employerTableData.length > 0 ? employerTableData.map((context: any, idx: any) => (
                                                 <tr key={idx}>
                                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{idx + 1}</td>
                                                     <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
@@ -570,7 +593,7 @@ const EmployerSettings = () => {
                                                     </td>
                                                     <td className="relative whitespace-nowrap  py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6" disabled={isFlag}>
                                                         <div className='flex justify-center'>
-                                                            <a href="#" className="text-indigo-600 hover:text-indigo-900">
+                                                            <a href="#" className="text-indigo-600 hover:text-indigo-900" onClick={() => tableDeleteHandler(context, idx)}>
                                                                 Delete
                                                             </a>
                                                             <a href="#" className="text-indigo-600 mx-2 hover:text-indigo-900" onClick={() => tableEditHandler(context, idx)}>
@@ -579,7 +602,7 @@ const EmployerSettings = () => {
                                                         </div>
                                                     </td>
                                                 </tr>
-                                            )) : ""}
+                                            )) : <div className='grid grid-cols-1 text-center my-5 '><p>No Data Found</p></div>}
                                         </tbody>
                                     </table>
                                 </div>

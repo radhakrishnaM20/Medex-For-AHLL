@@ -10,7 +10,7 @@ const EmployersList = () => {
     //=============Getting All Employers List Function Starts================//
     const getAllEmployersList = async () => {
         const allEmployers = await conetnt.getEmployersList().then((response: any) => {
-            console.log(response?.data?.aggrement);
+            // console.log(response?.data?.aggrement);
             setEmployersList(response?.data?.aggrement);
         })
         return allEmployers;
@@ -101,6 +101,7 @@ const EmployersList = () => {
                                                 onClick={() => {
                                                     router.push({
                                                         pathname: "/billing/employersettings",
+                                                        // query: { aggrementId: context?.aggrementDetails?.aggrementId },
                                                         query: { aggrementId: context?.aggrementDetails?.aggrementId },
 
                                                     });

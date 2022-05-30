@@ -46,6 +46,12 @@ class Conetnt {
             data
         });
     }
+    getEmployerByEmployerId(employerid:any){
+        return axios({
+            method:HTTP_METHODS.GET,
+            url:`${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.getEmployerByEmployerId}/${employerid}`
+        })
+    }
     deleteEmployerByAgrementId(data: any) {
         return axios({
             method: HTTP_METHODS.DELETE,

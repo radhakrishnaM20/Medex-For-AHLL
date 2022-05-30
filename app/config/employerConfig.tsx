@@ -25,7 +25,8 @@ class CONFIG{
                     getEmployers:"employersettings/list",
                     getEmployerByAgrementid:"employersettings/aggrement",
                     updateEmployerByAgrementId :"employersettings/update",
-                    deleteEmployerAgrementById :"employersettings/delete"
+                    deleteEmployerAgrementById :"employersettings/delete",
+                    getEmployerByEmployerId :"employersettings/employer"
                   }
               }
           }
