@@ -3,7 +3,7 @@ import moment from "moment";
 import { Router, useRouter } from "next/router";
 import { Fragment, useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import orderService from "../../services/orders.service";
+import fulfillmentService from "../../services/fulfillment.service";
 import { Status } from '../../constants/orders.constants';
 
 const FulfillmentDetails = () => {
@@ -19,7 +19,7 @@ const FulfillmentDetails = () => {
     }, [])
 
     const ViewOrder = () => {
-        orderService.getFulfillmentDetails(fulfillmentId).then((response: any) => {
+        fulfillmentService.getFulfillmentDetails(fulfillmentId).then((response: any) => {
             console.log("response fulfillment", response?.data?.fulfillment)
             setFulfillment(response?.data?.fulfillment ?? [])
         }).catch(err => {
@@ -36,7 +36,7 @@ const FulfillmentDetails = () => {
             status: selectedValue,
             subStatus
         }
-        orderService.updateFulfillmentStatus(fulfillment?.itemInfo?.itemId, fulfillment?.orderInfo?.orderId, body)
+        fulfillmentService.updateFulfillmentStatus(fulfillment?.itemInfo?.itemId, fulfillment?.orderInfo?.orderId, body)
             .then((response: any) => {
                 console.log('next response', response)
                 toast.success(response?.data?.message);
@@ -56,23 +56,25 @@ const FulfillmentDetails = () => {
         })
     }
 
-    // const openBill = () => {
-    //     console.log('open bill', { query: { orderId: fulfillment?.paymentInfo?.paymentId } })
-    //     router.push({
-    //         pathname: '/billing/viewBills',
-    //         query: { orderId: fulfillment?.paymentInfo?.paymentId }
-    //     })
-    // }
+    const openBill = () => {
+        router.push({
+            pathname: '/billing/viewBills',
+            query: { orderId: fulfillment.orderInfo?.orderId }
+        })
+    }
 
     const openProfile = () => {
-        console.log("profile")
-        return toast.info("Under construction")
+        router.push({
+            pathname: '/registration/PatientNewvisit',
+            query: { appuserid: fulfillment?.customerInfo?.appUserId }
+        })
+        // return toast.info("Under construction")
     }
 
     return (
         <div>
             <div className="flex justify-between items-center m-8">
-                <div className="lg:ml-96 text-2xl flex font-bold">Fulfillment Details</div>
+                <div className="lg:ml-96 text-2xl flex font-bold">Item Fulfillment</div>
                 <div className="flex">
                     <button onClick={TrackOrder}
                         className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2">Track
@@ -99,6 +101,27 @@ const FulfillmentDetails = () => {
                             </div>
                         </div>
                     </div> : null}
+                {fulfillment?.orderInfo ?
+                    <div className="sm:border-t sm:border-gray-200 mt-4">
+                        <div className="flex justify-between pt-4 mr-4">
+                            <h3 className="text-lg leading-6 font-medium text-gray-900 pt-2">Order Details</h3>
+                            <button onClick={openBill} className="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-500 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-2 py-1 text-center mr-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-600 dark:focus:ring-blue-800">
+                                View Order
+                            </button>
+                        </div>
+                        <div className="mt-2 space-y-2">
+                            <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start">
+                                <span>Order Id</span>
+                                <div className="sm:col-span-2">
+                                    <span>{fulfillment.orderInfo?.orderId ? fulfillment.orderInfo?.orderId : "--"}</span>
+                                </div>
+                                <span>Order Closed At</span>
+                                <div className="sm:mt-0 sm:col-span-2">
+                                    <span>{fulfillment.orderInfo?.orderClosedAt ? moment.unix(fulfillment.orderInfo?.orderClosedAt).format('DD-MM-YYYY') : "--"}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div> : null}
                 {fulfillment?.itemInfo ?
                     <div className="sm:border-t sm:border-gray-200 mt-4">
                         <h3 className="text-lg leading-6 font-medium text-gray-900 pt-4">Item Details</h3>
@@ -110,21 +133,21 @@ const FulfillmentDetails = () => {
                                 </div>
                                 <span>Unit Price</span>
                                 <div className="sm:mt-0 sm:col-span-2">
-                                    <span>{fulfillment?.itemInfo?.unitPrice ? fulfillment?.itemInfo?.unitPrice : "--"}</span>
+                                    <span>{fulfillment?.itemInfo?.unitPrice ? fulfillment?.itemInfo?.unitPrice.toFixed(2) : "--"}</span>
                                 </div>
                                 <span>Quantity</span>
                                 <div className="sm:mt-0 sm:col-span-2">
-                                    <span>{fulfillment?.itemInfo?.quantity ? fulfillment?.itemInfo?.quantity : "--"}</span>
+                                    <span>{fulfillment?.itemInfo?.quantity ? fulfillment?.itemInfo?.quantity.toFixed(2) : "--"}</span>
                                 </div>
                                 <span>Price</span>
                                 <div className="sm:mt-0 sm:col-span-2">
-                                    <span>{fulfillment?.itemInfo?.price ? fulfillment?.itemInfo?.price : "--"}</span>
+                                    <span>{fulfillment?.itemInfo?.price ? fulfillment?.itemInfo?.price.toFixed(2) : "--"}</span>
                                 </div>
                                 <span>Group</span>
                                 <div className="sm:mt-0 sm:col-span-2">
                                     <span>{fulfillment?.itemInfo?.group?.groupName ? fulfillment?.itemInfo?.group?.groupName : "--"}</span>
                                 </div>
-                                <span>Sub-Group</span>
+                                <span>Sub Group</span>
                                 <div className="sm:mt-0 sm:col-span-2">
                                     <span>{fulfillment?.itemInfo?.subGroup?.subGroupName ? fulfillment?.itemInfo?.subGroup?.subGroupName : "--"}</span>
                                 </div>
@@ -176,9 +199,9 @@ const FulfillmentDetails = () => {
                 {fulfillment?.facilityInfo ?
                     <div className="sm:border-t sm:border-gray-200 mt-4">
                         <div className="space-y-2">
-                            <h3 className="text-lg leading-6 font-medium text-gray-900 pt-4 ">Location</h3>
+                            <h3 className="text-lg leading-6 font-medium text-gray-900 pt-4 ">Facility Details</h3>
                             <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start">
-                                <span>Location Name</span>
+                                <span>Facility Name</span>
                                 <div className="sm:col-span-2">
                                     <span>{fulfillment?.facilityInfo?.facilityName ? fulfillment?.facilityInfo?.facilityName : "--"}</span>
                                 </div>

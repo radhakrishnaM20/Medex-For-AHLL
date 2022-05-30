@@ -6,7 +6,7 @@ import moment from "moment";
 import { Disclosure } from '@headlessui/react'
 import { ChevronDownIcon } from '@heroicons/react/outline'
 import NProgress from "nprogress";
-import orderService from '../../services/orders.service';
+import fulfillmentService from '../../services/fulfillment.service';
 import { toast } from 'react-toastify';
 import { Status } from '../../constants/orders.constants';
 import 'antd/dist/antd.css';
@@ -135,8 +135,8 @@ const Mainbody = () => {
         console.log({ filters, statusCountFilters });
         NProgress.start();
         Promise.all([
-            orderService.getFulfillments(filters),
-            orderService.getFulfillmentsStatusCounts(statusCountFilters)
+            fulfillmentService.getFulfillments(filters),
+            fulfillmentService.getFulfillmentsStatusCounts(statusCountFilters)
         ]).then(([fulfillmentsReponse, statusCountsReponse]: any) => {
             NProgress.done();
             console.log('Fullfillments response', fulfillmentsReponse)
@@ -164,7 +164,7 @@ const Mainbody = () => {
             subStatus
         }
         NProgress.start();
-        orderService.updateFulfillmentStatus(dailogData?.itemInfo?.itemId, dailogData?.orderInfo?.orderId, body)
+        fulfillmentService.updateFulfillmentStatus(dailogData?.itemInfo?.itemId, dailogData?.orderInfo?.orderId, body)
             .then((response: any) => {
                 NProgress.done();
                 console.log('next response', response)

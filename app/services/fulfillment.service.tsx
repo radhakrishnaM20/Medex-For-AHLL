@@ -1,14 +1,15 @@
 import axios from "axios";
 import configService from "../config";
 import { HTTP_METHODS } from "../constants";
-class OrdersService {
+class FulfillmentService {
     ordersConfig = configService.orders();
+    config = this.ordersConfig.path.fulfillments;
     constructor() { }
 
     getFulfillments(params = {}){
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.ordersConfig.url}/${this.ordersConfig.path.fulfillments.listFulfillments}`,
+            url: `${this.ordersConfig.url}/${this.config.listFulfillments}`,
             params
         });
     }
@@ -16,7 +17,7 @@ class OrdersService {
     updateFulfillmentStatus(itemId: string, orderId:string, data: any){
         return axios({
             method: HTTP_METHODS.PUT,
-            url: `${this.ordersConfig.url}/${this.ordersConfig.path.fulfillments.fulfillmentUpdate}/${itemId}/${orderId}`,
+            url: `${this.ordersConfig.url}/${this.config.fulfillmentUpdate}/${itemId}/${orderId}`,
             data
         });
     }
@@ -24,14 +25,14 @@ class OrdersService {
     getFulfillmentDetails(fulfillmentId:string){
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.ordersConfig.url}/${this.ordersConfig.path.fulfillments.fulfillmentTrack}/${fulfillmentId}`,
+            url: `${this.ordersConfig.url}/${this.config.fulfillmentTrack}/${fulfillmentId}`,
         });
     }
 
     createFulfillment(data: any){
         return axios({
             method: HTTP_METHODS.POST,
-            url: `${this.ordersConfig.url}/${this.ordersConfig.path.fulfillments.createFulfillment}`,
+            url: `${this.ordersConfig.url}/${this.config.createFulfillment}`,
             data
         });
     }
@@ -39,12 +40,12 @@ class OrdersService {
     getFulfillmentsStatusCounts(params = {}){
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.ordersConfig.url}/${this.ordersConfig.path.fulfillments.getFulfillmentsStatusCounts}`,
+            url: `${this.ordersConfig.url}/${this.config.getFulfillmentsStatusCounts}`,
             params
         });
     }
 }
 
 
-const orderService = new OrdersService();
-export default orderService;
+const fulfillmentService = new FulfillmentService();
+export default fulfillmentService;
