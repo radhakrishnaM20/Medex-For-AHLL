@@ -57,21 +57,6 @@ const BillTotal = ({
               <div className="col-span-3 sm:col-span-6 lg:col-span-2">
                 <p className="text-md text-gray-600 text-md font-normal text-sm">
                   Net Amount To Pay:
-                  {/* {ApiData?.totalAmount
-                    ? ApiData?.totalAmount
-                    : // : tableItemData.reduce(function (
-                      //     accumulator: any,
-                      //     item: any
-                      //   ) {
-                      //     return (
-                      //       Number(accumulator) +
-                      //       Number(item?.unitPrice) *
-                      //         item?.quantity *
-                      //         calculateNetAmount
-                      //     );
-                      //   },
-                      //   0)
-                      itemPrice * calculateNetAmount} */}
                   {ApiData?.totalAmount
                     ? netAmountToPay
                     : netAmountToPayInVisit

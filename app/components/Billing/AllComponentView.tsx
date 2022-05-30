@@ -81,7 +81,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   //**************** Getting Query From The Router Params  ******************/
 
   const queryId: any = router.query?.visitId;
-  let vistId: any;
   let objOrderId: any = router.query.orderId;
 
   console.log(apiData, " api data in allview");
@@ -328,8 +327,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     totalAmount: partialAmount || itemPrice ? itemPrice : apiData?.TotalPrice,
     //orderDate: orderDate,
     employerToPay: queryId ? sponsorToPayInVisit : sponsorToPay,
-    customerToPay: Number(transactionHistoryPayment),
-    amountPaid: queryId ? netAmountToPayInVisit : netAmountToPay,
+    customerToPay: queryId ? netAmountToPayInVisit : netAmountToPay,
+    amountPaid: Number(transactionHistoryPayment),
     openInfo: {
       openedAt: apiData?.openInfo?.openedAt
         ? apiData?.openInfo?.openedAt
