@@ -241,31 +241,31 @@ export default function Quickregistration() {
     //******** calling registration fee collection API *******//
     //const billingres = await OPOrdersInfo.OPRegistrationFee(billingObject);
 
- let prismobj=
-  {
-    "uhid": "APJ1.123329",
-    "first_name": FName,
-    "middle_name": MName,
-    "last_name": LName,
-    "dob": "1990-05-22T00:00:00",
-    "age": Age + "," + Months,
-    "sex": Gender,
-    "mobile":Mnumber,
-    "phone": Mnumber,
-    "email": Emailid,
-    "address": Address,
-    "state": State,
-    "city": city,
-    "registration_date": new Date(),
-    "billing_date": new Date(),
-    "locationId": locationid,
-    "created_at": new Date(),
-    "updated_at": null,
-    "sugarflag": "N"
-    }
+//  let prismobj=
+//   {
+//     "uhid": "APJ1.123329",
+//     "first_name": FName,
+//     "middle_name": MName,
+//     "last_name": LName,
+//     "dob": "1990-05-22T00:00:00",
+//     "age": Age + "," + Months,
+//     "sex": Gender,
+//     "mobile":Mnumber,
+//     "phone": Mnumber,
+//     "email": Emailid,
+//     "address": Address,
+//     "state": State,
+//     "city": city,
+//     "registration_date": new Date(),
+//     "billing_date": new Date(),
+//     "locationId": locationid,
+//     "created_at": new Date(),
+//     "updated_at": null,
+//     "sugarflag": "N"
+//     }
  
-    let prismresponse = await prismresults.GetprismUHID(prismobj);
-    alert(prismresponse);
+//     let prismresponse = await prismresults.GetprismUHID(prismobj);
+//     alert(prismresponse);
     router.push("/registration/PatientNewvisit?appuserid=" + appUserId);
   };
   //*********** Save Registartion Function End ************//
