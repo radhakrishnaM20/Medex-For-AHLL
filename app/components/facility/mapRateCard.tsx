@@ -1,18 +1,17 @@
 // @ts-nocheck
 
-
 import { Dialog, Transition } from "@headlessui/react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { useAppSelector } from "../../redux/hooks";
 import contentService from "../../services/content.service";
 import facilityService from "../../services/facility.service";
-import blobService from "../../services/blob.service"
-
+import blobService from "../../services/blob.service";
+import Image from 'next/image';
+import { useRouter } from "next/router";
 import iamService from "../../services/iam.service";
 
 import { nanoid } from "nanoid";
-
 
 const RateCard = () => {
   const loggedInUser: any = useAppSelector((state) => state?.loggedInUserInfo);
@@ -28,24 +27,20 @@ const RateCard = () => {
   const [selectedFile, setSelectedFile] = useState<any>();
   const [rateCard, setRateCard] = useState<any>();
   const [blobUrl, setBlobUrl] = useState<any>();
-  const [invoiceTemplate, setInvoiceTemplate] = useState(null)
+  const [invoiceTemplate, setInvoiceTemplate] = useState<any>();
   const [facilityRateCard, setFacilityRateCard] = useState<any>();
-  const [facilityCard, setFacilityCard] = useState<any>();
-  const [FacilityrateCardId, setFacilityRateCardId] = useState<any>();
-  
+  const router = useRouter();
+
   const handleChangeFiles = (event: any) => {
     setSelectedFile(event.target.files[0]);
-    
+
     // setIsSelected(true);
   };
-  console.log(selectedFile!==undefined?selectedFile.name:null,'file name in console')
   const handleOpenFileInput = () => {
     inputRef.current.click();
   };
 
-
   const imageUploadBloghandler = async () => {
-    
     const formData = new FormData();
     formData.append("file", selectedFile);
     const photoid = nanoid();
@@ -57,82 +52,75 @@ const RateCard = () => {
     };
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
-    setBlobUrl(result.data.data.blobUrl)
-    console.log(result, `resultttt`)
-     if(result?.status == 201) {
-     onSubmitHandler(result.data.data.blobUrl)
-      
-    } 
+    setBlobUrl(result.data.data.blobUrl);
+    console.log(result, `resultttt`);
+    if (result?.status == 201) {
+      onSubmitHandler(result.data.data.blobUrl);
+    }
+  };
 
-
-  }
-
-
-  console.log(blobUrl, `blob`)
+  console.log(blobUrl, `blob`);
 
   const onSubmitHandler = async (urlBlob: any) => {
-    
-  const facilityMapSchema = {
-    appId:"",
-    facilityId: facilityDetails?.facilityId,
-    facilityName: facilityDetails?.facilityName,
-    rateCardInfo: rateCard,
-    isActive: isActive,
-    invoiceTemplate: invoiceTemplate,
-    logo:urlBlob,
-    activePaymentGateway:""
-}
-const updateFacilityMapSchema = {
-  facilityName: facilityDetails?.facilityName,
-  rateCardInfo: rateCard,
-  isActive: isActive,
-  invoiceTemplate: invoiceTemplate,
-  logo:urlBlob,
-  activePaymentGateway:"",
-  appId:""
-
-}
-    if(facilityRateCard) {
-      const result = await facilityService.updateFacilityRatecards(updateFacilityMapSchema, facilityDetails?.facilityId)
-      console.log(result, `update map request`)
-    }else{
-    
-      const result = await facilityService.createFacilityRatecards(facilityMapSchema, facilityDetails?.facilityId)
-      console.log(result, `create map request`)
+    const facilityMapSchema = {
+      appId: "",
+      facilityId: facilityDetails?.facilityId,
+      facilityName: facilityDetails?.facilityName,
+      rateCardInfo: rateCard,
+      isActive: isActive,
+      invoiceTemplate: invoiceTemplate,
+      logo: urlBlob,
+      activePaymentGateway: "",
+    };
+    const updateFacilityMapSchema = {
+      facilityName: facilityDetails?.facilityName,
+      rateCardInfo: rateCard,
+      isActive: isActive,
+      invoiceTemplate: invoiceTemplate,
+      logo: urlBlob,
+      activePaymentGateway: "",
+      appId: "",
+    };
+    if (facilityRateCard) {
+      const result = await facilityService.updateFacilityRatecards(
+        updateFacilityMapSchema,
+        facilityDetails?.facilityId
+      );
+     if(result?.data?.status == "Success") {
+       alert("updated successfully")
+       router.push("./")
+     }
+     else {
+       alert("failed to update facility")
+     }
+      console.log(result, `update map request`);
+    } else {
+      const result = await facilityService.createFacilityRatecards(
+        facilityMapSchema,
+        facilityDetails?.facilityId
+      );
+      if(result?.data?.status == "Success") {
+        alert("created successfully")
+        router.push("./")
+      }
+      else {
+        alert("failed to update facility")
+      }
+      console.log(result, `create map request`);
     }
-    console.log(facilityMapSchema,'facility schema--->')
-    console.log(updateFacilityMapSchema,'update facility schema--->')
+    console.log(facilityMapSchema, "facility schema--->");
+    console.log(updateFacilityMapSchema, "update facility schema--->");
+  };
 
-  }
-
-
-  // let selectedrateCards = rateCard;
-
-
-
-let data = facilityDetails?.facilityId
-const getRateCardList = async() => {
-  console.log(data, `data`)
-    const result = await facilityService.getFacilityRateCardList(data)
-    console.log(result?.data, `rate card list`)
-    setFacilityRateCard(result?.data?.facility[0]?.rateCardInfo)
-    setInvoiceTemplate(result?.data?.facility[0]?.invoiceTemplate)
-    setBlobUrl(result?.data?.facility[0]?.logo)
-    setRateCard(result?.data?.facility[0]?.rateCardInfo)
-    
-   
-      
-
-  
-  
-}
-    
-
-
-
-
- console.log(facilityRateCard, `FacilityRateCard`)
-
+  let data = facilityDetails?.facilityId;
+  const getRateCardList = async () => {
+    console.log(data, `data`);
+    const result = await facilityService.getFacilityRateCardList(data);
+    setFacilityRateCard(result?.data?.facility[0]?.rateCardInfo);
+    setInvoiceTemplate(result?.data?.facility[0]?.invoiceTemplate);
+    setBlobUrl(result?.data?.facility[0]?.logo);
+    // setRateCard(result?.data?.facility[0]?.rateCardInfo);
+  };
 
   async function getRateCards() {
     try {
@@ -147,8 +135,7 @@ const getRateCardList = async() => {
   }
   useEffect(() => {
     getRateCards();
-    getRateCardList()
-    
+    getRateCardList();
   }, [facilityDetails?.facilityId]);
   useEffect(() => {
     (async () => {
@@ -208,8 +195,6 @@ const getRateCardList = async() => {
       rateCards: facilityDetails?.rateCards,
     };
 
-    
-
     try {
       const res = await iamService.addOrUpdateFacility(body);
 
@@ -253,48 +238,27 @@ const getRateCardList = async() => {
     console.log(facilityDetails);
   }
 
-  
+  const onSubmit = async (e: any) => {
+    imageUploadBloghandler();
 
-    const onSubmit = async (e: any) => {
-        imageUploadBloghandler()
-        
-
-        
-       // const result = await facilityService.updateFacilityRatecards(facilityMapSchema, facilityDetails?.facilityId)
-                
-        
-        
-    }
-    console.log(blobUrl)
+    // const result = await facilityService.updateFacilityRatecards(facilityMapSchema, facilityDetails?.facilityId)
+  };
   const onRateDetailsHandler = async (e: any) => {
-    let val = ([].slice.call(e.target.selectedOptions).map(item => item.text));
-    let itemTypeVal = ([].slice.call(e.target.selectedOptions).map(item => item.value));
-    
-    
-    const res = val.map(function(v, i) {
-        return {
-            
-                rateCardName: v,
-                rateCardId: itemTypeVal[i]
-            
-         
-        };
-      })
-      
-    
-     setRateCard(res);
-    };
+    let val = [].slice.call(e.target.selectedOptions).map((item) => item.text);
+    let itemTypeVal = [].slice
+      .call(e.target.selectedOptions)
+      .map((item) => item.value);
 
-  
- 
+    const res = val.map(function (v, i) {
+      return {
+        rateCardName: v,
+        rateCardId: itemTypeVal[i],
+      };
+    });
 
- 
+    setRateCard([...res]);
+  };
 
-  
-  
- 
-
-  
   const activehandler = (e: any) => {
     let isChecked = e.target.checked;
     setIsActive(isChecked);
@@ -339,28 +303,27 @@ const getRateCardList = async() => {
           <dt className="text-sm font-medium text-gray-500">Rate Cards</dt>
           <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
             <select
-              multiple
+              multiple={true}
               id="location"
               name="location"
-              defaultValue={rateCard?.map(el=>el.rateCardId)}
-              //value={facilityRateCard?.map(el=>el.rateCardId)}
-              className="mt-1 w-10/12 block pl-3 pr-10 py-2 text-base capitalize border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-              onChange={e => onRateDetailsHandler(e)}
+              defaultValue={facilityRateCard?.map((el) => el.rateCardId)}
+              value={
+                rateCard
+                  ? rateCard.map((el) => el.rateCardId)
+                  : facilityRateCard?.map((el) => el.rateCardId)
+              }
+              className="mt-2 w-10/12 block pl-5 pr-10 py-4 text-base capitalize border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+              onChange={(e) => onRateDetailsHandler(e)}
             >
               <option key="0" value={0}>
                 Please Select
               </option>
-              
+
               {rateCards?.map((rateCard: any) => (
-                <option
-                key={rateCard?.rateCardId}
-                value={rateCard?.rateCardId}
-                
-                >
-                {rateCard?.rateCardName}
+                <option key={rateCard?.rateCardId} value={rateCard?.rateCardId}>
+                  {rateCard?.rateCardName}
                 </option>
-            ))}
-             
+              ))}
             </select>
           </dd>
         </div>
@@ -369,24 +332,30 @@ const getRateCardList = async() => {
             Invoice Template
           </dt>
           <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-            <input 
-            defaultValue={invoiceTemplate}
-            
-            className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm$"
-            onChange={(e)=>setInvoiceTemplate(e.target.value)}
+            <input
+              defaultValue={invoiceTemplate}
+              className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm$"
+              onChange={(e) => setInvoiceTemplate(e.target.value)}
             />
           </dd>
         </div>
-        <div className="bg-gray-100 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <div className="bg-gray-100 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-1 sm:px-6">
           <label
             htmlFor="docattach"
             className="block text-sm font-medium text-gray-700"
           >
             Documents To Attach
           </label>
-          <button className="px-6 mx-w- h-10 text-white rounded-md bg-indigo-600 hover:bg-indigo-700 focus:outline-none" onClick={handleOpenFileInput}>select files</button>
-          {(selectedFile?.name)?selectedFile.name:blobUrl
-          }
+          <button
+            className="px-6 w-32 h-10 text-white rounded-md bg-indigo-600 hover:bg-indigo-700 focus:outline-none"
+            onClick={handleOpenFileInput}
+          >
+            select files
+          </button>
+          {blobUrl ? <Image src={blobUrl} height={200}
+                width={100} alt="blobUrl"/> : selectedFile?.name ? selectedFile.name : blobUrl}
+          
+          {/* {selectedFile?.name ? selectedFile.name : blobUrl} */}
           <input
             ref={inputRef}
             type="file"
@@ -397,6 +366,7 @@ const getRateCardList = async() => {
             autoComplete="docattach"
             onChange={handleChangeFiles}
             className="mt-1 hidden"
+            required
           />
         </div>
         <div className="bg-White px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
@@ -418,8 +388,9 @@ const getRateCardList = async() => {
           </div>
         </div>
         <div className="bg-White px-4 py-5    ">
-          <button className=" p-3 px-4 text-white rounded-md bg-indigo-600 hover:bg-indigo-700 focus:outline-none"
-          onClick={onSubmit}
+          <button
+            className=" p-3 px-4 text-white rounded-md bg-indigo-600 hover:bg-indigo-700 focus:outline-none"
+            onClick={onSubmit}
           >
             Submit
           </button>
