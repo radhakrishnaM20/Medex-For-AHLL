@@ -80,6 +80,29 @@ function RateCardList() {
   <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
 </svg>
                     </button>
+
+
+                    <button
+                      type="button"
+                      className="ml-3 bg-indigo-50 text-indigo-400 hover:bg-indigo-100 py-1 px-1 border border-transparent rounded-md text-center font-medium"
+                      onClick={() => {
+                        Router.push({
+                          pathname: "/billing/ratecardClone",
+                          query: { rateCardId: contest?.rateCardId },
+                        });
+                      }}
+                    >
+                      <div className="flex">
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+</svg>
+                        <span>clone</span>
+                        </div>
+          </button>
+
+
+
+
                   </div>
                   </div>
                 </div>
