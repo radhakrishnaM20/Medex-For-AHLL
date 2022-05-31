@@ -32,7 +32,7 @@
     "moment": "^2.29.1",
     "moment-precise-range-plugin": "^1.3.0",
     "moment-timezone": "^0.5.34",
-    "nanoid": "^3.3.1",
+    "nanoid": "^3.3.4",
     "next": "12.0.7",
     "nprogress": "^0.2.0",
     "query-string": "^7.1.1",

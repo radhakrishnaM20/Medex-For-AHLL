@@ -83,14 +83,7 @@ const navigation = [
       { name: "Employer List", href: "/billing/employersList" },
       { name: "settings", href: "/billing/employersettings" },
     ],
-  },
-  {
-    name: "Employer",
-    href: "/billing",
-    icon: ClockIcon,
-    current: false,
-    children: [{ name: "settings", href: "/employersettings" }],
-  },
+  }
 ];
 const teams = [
   { name: "Engineering", href: "#", bgColorClass: "bg-indigo-500" },
