@@ -188,16 +188,16 @@ const EmployerSettings = () => {
 
     // ================form Validation Function starts==========//
 
-    const formValidationsHanlder = async () => {
-        if (corporateAddress === " " || corporateAddress === undefined || corporateAddress === null) {
-            console.log("Corporate Address Is null Please Enter address...!");
-            setErrorMessage("Please Enter Address Field..!");
-        }
-        if (contactName.length >= 3 || contactName === null || contactName === undefined) {
-            console.log("Corporate Name Is null Please Enter Name...!");
-            setErrorMessage("Please Enter Name Field..!");
-        }
-    }
+    // const formValidationsHanlder = async () => {
+    //     if (corporateAddress === " " || corporateAddress === undefined || corporateAddress === null) {
+    //         console.log("Corporate Address Is null Please Enter address...!");
+    //         setErrorMessage("Please Enter Address Field..!");
+    //     }
+    //     if (contactName.length >= 3 || contactName === null || contactName === undefined) {
+    //         console.log("Corporate Name Is null Please Enter Name...!");
+    //         setErrorMessage("Please Enter Name Field..!");
+    //     }
+    // }
     // ================form Validation Function Ends==========//
 
     //=============Create Employer Functions Starts=====================//
@@ -231,7 +231,7 @@ const EmployerSettings = () => {
             createingNewEmployer.push(employerSchema);
             console.log("createingNewEmployer", employerSchema[k]);
         }
-        formValidationsHanlder();
+        // formValidationsHanlder();
         console.log("createingNewEmployer", createingNewEmployer);
         for (let k = 0; k < createingNewEmployer.length; k++) {
             if (createingNewEmployer[k]?.aggrementDetails?.aggrementId === undefined || createingNewEmployer[k]?.aggrementDetails?.aggrementId === null) {
