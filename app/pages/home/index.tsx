@@ -5,6 +5,7 @@ import { useAppSelector } from '../../redux/hooks';
 import styles from '../../styles/Home.module.css';
 import Bubblecht from "../Graphs/donutchart"
 import Barcht from "../Graphs/barchart"
+import Image from 'next/image';
 const people = [
    {
      name: 'Walton',
@@ -231,7 +232,7 @@ return (
                       <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm sm:pl-6">
                         <div className="flex items-center">
                           <div className="h-10 w-10 flex-shrink-0">
-                            <img className="h-10 w-10 rounded-full" src={person.image} alt="" />
+                            <Image className="h-10 w-10 rounded-full" src={person.image} alt="" />
                           </div>
                           <div className="ml-4">
                             <div className="font-medium text-gray-900">{person.name}</div>
@@ -275,7 +276,7 @@ return (
       <ul role="list" className="divide-y divide-gray-200">
       {people.map((person) => (
         <li key={person.email} className="py-4 flex">
-          <img className="h-10 w-10 rounded-full" src={person.image} alt="" />
+          <Image className="h-10 w-10 rounded-full" src={person.image} alt="" />
           <div className="ml-3">
             <p className="text-sm font-medium text-gray-900">{person.name}</p>
             <p className="text-sm text-gray-500">{person.email}</p>

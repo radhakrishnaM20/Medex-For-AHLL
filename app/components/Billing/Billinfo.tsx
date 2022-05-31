@@ -2,21 +2,40 @@
 import { useEffect, useState } from "react";
 import style from "./Billing.module.css";
 import AppUserId from "../../services/getAppUserId.service";
+import AHLLBilling from "../../services/ahllbilling.service";
+import { useRouter } from "next/router";
+import { useAppSelector } from "../../redux/hooks";
 
-const Billinfo = ({ patientId }: any) => {
+const Billinfo = ({ patientDetails }: any) => {
   const [userInfo, setUserInfo] = useState();
+  const [patientInfo, setPatientInfo] = useState();
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+  const router = useRouter();
 
-  const getAppUserId = async (patientId: any) => {
-    const getUserData = await AppUserId.getAppUserInfo(patientId);
-    console.log(
-      getUserData?.data?.user?.appUserInfo,
-      "getting data from user inf0"
-    );
-    setUserInfo(getUserData?.data?.user);
+  let objOrderId = router.query.orderId;
+
+  console.log(
+    loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    objOrderId,
+    "logged in user id in billInfo"
+  );
+
+  const getAppUserId = async (patientDetails: any) => {
+    // const getPatientDetailsFromOrderId = await AHLLBilling.getOrdersByOrderId(
+    //   objOrderId,
+    //   loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    // );
+    //setPatientInfo(getPatientDetailsFromOrderId?.data?.orders);
+    //const getUserData = await AppUserId.getAppUserInfo(patientId);
+    //setUserInfo(getUserData?.data?.user);
   };
-  useEffect(() => {
-    getAppUserId(patientId);
-  }, [patientId]);
+  // useEffect(() => {
+  //   getAppUserId(patientId);
+  // }, [patientId]);
+  console.log(patientDetails, "patient id in bill");
+  //console.log(userInfo, "patient name from orderId");
   return (
     <>
       <fieldset className="p-3  border text-sm">
@@ -42,30 +61,34 @@ const Billinfo = ({ patientId }: any) => {
                 <ul className={style.container_ul}>
                   <li className={style.container_li}>
                     <p className={style.container_b}>Name </p>:
-                    <b> {userInfo?.appUserInfo?.name}</b>
+                    <b>
+                      {" "}
+                      {patientDetails?.fullName
+                        ? patientDetails?.fullName
+                        : patientDetails?.patientName}
+                    </b>
                   </li>
                   <li className={style.container_li}>
                     <p className={style.container_b}> Mobile No. </p>:
-                    <b> {userInfo?.appUserInfo?.mobileNumber}</b>
+                    <b>
+                      {" "}
+                      {patientDetails?.phone
+                        ? patientDetails?.phone
+                        : patientDetails?.mobileNo}
+                    </b>
                   </li>
                   <li className={style.container_li}>
                     <p className={style.container_b}>Email Id</p>:
-                    <b> {userInfo?.appUserInfo?.email}</b>
+                    <b>
+                      {" "}
+                      {patientDetails?.email
+                        ? patientDetails?.email
+                        : patientDetails?.emailId}
+                    </b>
                   </li>
                   <li className={style.container_li}>
                     <p className={style.container_b}>Address</p>:
-                    <b>
-                      {" "}
-                      {userInfo?.appUserInfo?.permanentAddress?.address +
-                        "," +
-                        userInfo?.appUserInfo?.permanentAddress?.address1 +
-                        "," +
-                        userInfo?.appUserInfo?.permanentAddress?.pincode +
-                        "," +
-                        userInfo?.appUserInfo?.permanentAddress?.state +
-                        "," +
-                        userInfo?.appUserInfo?.permanentAddress?.country}
-                    </b>
+                    <b> {patientDetails?.address}</b>
                   </li>
                   <br />
                 </ul>
@@ -76,16 +99,16 @@ const Billinfo = ({ patientId }: any) => {
                 <ul className={style.container_ul}>
                   <li className={style.container_li}>
                     <p className={style.container_b}>Age </p>:
-                    <b> {userInfo?.appUserInfo?.age}</b>
+                    <b> {patientDetails?.age}</b>
                   </li>
 
                   <li className={style.container_li}>
                     <p className={style.container_b}> Gender </p>:
-                    <b> {userInfo?.appUserInfo?.gender} </b>
+                    <b> {patientDetails?.gender} </b>
                   </li>
                   <li className={style.container_li}>
                     <p className={style.container_b}> UHID </p>:
-                    <b> {userInfo?.prismUHID} </b>
+                    <b> {patientDetails?.uhid} </b>
                   </li>
 
                   <br />

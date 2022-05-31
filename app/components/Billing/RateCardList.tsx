@@ -11,7 +11,6 @@ function RateCardList() {
     const apiData = await itemMaster.getRateCard();
     setCardApiData(apiData?.data?.rateCard);
   };
-  console.log(cardApiData, "card api data");
   useEffect(() => {
     getRateCardData();
   }, []);

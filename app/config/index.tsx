@@ -42,7 +42,8 @@ class CONFIG {
           addOrUpdateFacility: "facilities/add",
           getFacilities: "facilities",
           getFacilityDetails: "facilities",
-          getFacilityByFacilityId:"facilities/get"
+          getFacilityByFacilityId:"facilities/get",
+          getEmployers : "employers"
         },
       },
     };
@@ -78,7 +79,7 @@ class CONFIG {
     };
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
       case "play":
-        configObj.url = "https://orders.play.medeintegra.dev";
+        configObj.url = "https://0c6e-183-82-1-143.ngrok.io";
         break;
       case "test":
         configObj.url = "https://orders.test.medeintegra.dev";
@@ -149,19 +150,19 @@ class CONFIG {
   }
   opordersapp() {
     const configObj = {
-      url: "https://payments.play.medeintegra.dev",
+      url: "https://0c6e-183-82-1-143.ngrok.io",
       path: {
         exchangeToken: "ahll/token/exchange",
         oporders: {
           placeneworder: "/orders/ahll/paymentsV2",
-          getordersbypatient: "orders/ahll/getOrdersByPatientId",
-          patientnewvisit: "orders/ahll/visits",
+          getordersbypatient: "orders/getOrdersByPatientId",
+          patientnewvisit: "orders/visits",
         },
       },
     };
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
       case "play":
-        configObj.url = "https://payments.play.medeintegra.dev";
+        configObj.url = "https://0c6e-183-82-1-143.ngrok.io";
         break;
       case "test":
         configObj.url = "https://payments.test.medeintegra.dev";
