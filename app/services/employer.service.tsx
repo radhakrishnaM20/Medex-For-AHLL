@@ -39,11 +39,18 @@ class EmployerSettings {
             url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.getEmployerByAgrementid}/${data}`
         });
     }
-    updateEmployerByAgrementId(data: any) {
+    updateEmployerByAgrementId(data: any , agrementId:any) {
         return axios({
             method: HTTP_METHODS.PATCH,
-            url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.updateEmployerByAgrementId}/${data}`
+            url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.updateEmployerByAgrementId}/${agrementId}`,
+            data
         });
+    }
+    getEmployerByEmployerId(employerid:any){
+        return axios({
+            method:HTTP_METHODS.GET,
+            url:`${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.getEmployerByEmployerId}/${employerid}`
+        })
     }
     deleteEmployerByAgrementId(data: any) {
         return axios({

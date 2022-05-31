@@ -9,14 +9,13 @@ import moment from "moment";
 import { useForm } from "react-hook-form";
 import Openorders from "./Openorders";
 import ClosedOrders from "./Closedorders";
-import Image from "next/image";
 import PatientAppointments from "./AppointmentsList";
 import searchloc from "../../services/locationsearch.service";
 import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
 import "react-tabs/style/react-tabs.css";
 import { route } from "next/dist/server/router";
 export default function PatientNewvisit({ color }: any, e: any) {
-  const { register, handleSubmit, formState } = useForm();
+  const { register, handleSubmit, formState, setValue } = useForm();
   const { errors } = formState;
   const [userdatafull, setUserData] = useState<any>("");
   const [AppUserId, SetAppUserId] = useState<string>();
@@ -50,7 +49,6 @@ export default function PatientNewvisit({ color }: any, e: any) {
   const [Emailid, SetEmailid] = useState<string>();
   const [LocationData, setLocationData] = useState([]);
   const [PincodeData, setPincodeData] = useState([]);
-  const [Uhid, SetUhid] = useState<string>();
 
   const router = useRouter();
   const displayuserDetails = async () => {
@@ -97,7 +95,6 @@ export default function PatientNewvisit({ color }: any, e: any) {
     SetMonths("Years" || patage[1]);
     // setUserData
     // (userInfo.data.user);
-    SetUhid(patientData?.data?.user?.prismUHID);
   };
 
   //**** calculating DOB Based on Age***//
@@ -174,6 +171,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
     SetCity(e.split("|")[1]);
     SetState(e.split("|")[3]);
     SetPincode(e.split("|")[4]);
+    setValue("pincode", e.split("|")[4]);
     SetArea(e.split("|")[0]);
   };
   //********** Search Location Function End ***********//
@@ -197,6 +195,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
     SetCity(e.split("|")[1]);
     SetState(e.split("|")[3]);
     SetArea(e.split("|")[0]);
+    setValue("area", e.split("|")[0]);
   };
 
   //********** Search Pincode Function End ************//
@@ -294,9 +293,6 @@ export default function PatientNewvisit({ color }: any, e: any) {
             Country +
             ", " +
             Pincode,
-          age: Age,
-          gender: Gender,
-          uhid: Uhid,
         },
       ],
       facilityId: localStorage.getItem("facilityId"),
@@ -719,9 +715,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             <option value="">Select</option>
                             {regdata?.patregMasterData?.Titles.map(
                               (item: any, idx: any) => (
-                                <option value={item} key={idx}>
-                                  {item}
-                                </option>
+                                <option value={item}>{item}</option>
                               )
                             )}
                           </select>
@@ -869,11 +863,11 @@ export default function PatientNewvisit({ color }: any, e: any) {
                                 onChange={(e) =>
                                   CalculateDOB({ Age }, e.target.value)
                                 }
-                                className=" h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                                className="focus:ring-indigo-500 focus:border-indigo-500 h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                               >
                                 <option value="Years">Years</option>
                                 <option value="Months">Months</option>
-                                <option value="Days">Days</option>
+                                <option value="Day's">Day's</option>
                               </select>
                             </div>
                           </div>
@@ -900,9 +894,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             <option value="">Select</option>
                             {regdata?.patregMasterData?.Gender.map(
                               (item: any, idx: any) => (
-                                <option value={item} key={idx}>
-                                  {item}
-                                </option>
+                                <option value={item}>{item}</option>
                               )
                             )}
                           </select>
@@ -1095,16 +1087,19 @@ export default function PatientNewvisit({ color }: any, e: any) {
                           <input
                             type="text"
                             id="area"
-                            name="area"
                             value={Area ? Area : ""}
+                            {...register("area", {
+                              required: "Enter Area",
+                            })}
                             onKeyPress={(e) => {
                               e.key === "Enter" && e.preventDefault();
                             }}
                             onChange={searchLocation}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                            required
                           />
-
+                          <div className="invalid-feedback text-red-500 text-sm">
+                            {errors.area?.message}
+                          </div>
                           {
                             <>
                               <ul
@@ -1165,10 +1160,15 @@ export default function PatientNewvisit({ color }: any, e: any) {
                               }
                             }}
                             value={Pincode ? Pincode : ""}
+                            {...register("pincode", {
+                              required: "Enter Pincode",
+                            })}
                             onChange={searchpincode}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                           />
-
+                          <div className="invalid-feedback text-red-500 text-sm">
+                            {errors.pincode?.message}
+                          </div>
                           {
                             <>
                               <ul
@@ -1291,9 +1291,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             <option value="">Select</option>
                             {regdata?.patregMasterData?.BloodGroups.map(
                               (item: any, idx: any) => (
-                                <option value={item} key={idx}>
-                                  {item}
-                                </option>
+                                <option value={item}>{item}</option>
                               )
                             )}
                           </select>
@@ -1316,9 +1314,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             <option value="">Select</option>
                             {regdata?.patregMasterData?.Maritalstatus.map(
                               (item: any, idx: any) => (
-                                <option value={item} key={idx}>
-                                  {item}
-                                </option>
+                                <option value={item}>{item}</option>
                               )
                             )}
                           </select>
@@ -1341,9 +1337,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             <option value="">Select</option>
                             {regdata?.patregMasterData?.Religion.map(
                               (item: any, idx: any) => (
-                                <option value={item} key={idx}>
-                                  {item}
-                                </option>
+                                <option value={item}>{item}</option>
                               )
                             )}
                           </select>
@@ -1386,9 +1380,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             <option value="">Select</option>
                             {regdata?.patregMasterData?.MembershipTypes.map(
                               (item: any, idx: any) => (
-                                <option value={item} key={idx}>
-                                  {item}
-                                </option>
+                                <option value={item}>{item}</option>
                               )
                             )}
                           </select>
@@ -1416,9 +1408,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             <option value="">Select</option>
                             {regdata?.patregMasterData?.PreferredLanguage.map(
                               (item: any, idx: any) => (
-                                <option value={item} key={idx}>
-                                  {item}
-                                </option>
+                                <option value={item}>{item}</option>
                               )
                             )}
                           </select>
