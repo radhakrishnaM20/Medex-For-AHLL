@@ -59,7 +59,7 @@ function OpenBill() {
   };
 
   const mapOrderDate = (orderDate: any) => {
-    let ts: any = 1653554149;
+    let ts: any = orderDate;
 
     let ts_ms = ts * 1000;
 
