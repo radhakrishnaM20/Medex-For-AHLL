@@ -93,7 +93,7 @@ const Referalmanagement: NextPage = () => {
                                                                         {refdata?.contactInfo?.emailId}
                                                                     </td>
                                                                     <td className="px-6 py-3 text-sm font-medium">
-                                                                        {refdata?.isActive === false ? ("False") : ("True")}
+                                                                        {refdata?.isActive}
                                                                     </td>
                                                                     <td className="px-6 py-4">
                                                                         <div className="flex">
