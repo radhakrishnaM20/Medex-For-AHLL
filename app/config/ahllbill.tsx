@@ -15,7 +15,7 @@ class CONFIG {
 
   ahllbilling() {
     const configObj = {
-      url: " https://0c6e-183-82-1-143.ngrok.io",
+      url: " https://orders.play.medeintegra.dev",
       path: {
         exchangeToken: "ahll/token/exchange",
         ahllOrders: {
@@ -59,7 +59,8 @@ class CONFIG {
 
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
       case "play":
-        configObj.url = "https://0c6e-183-82-1-143.ngrok.io";
+        // configObj.url = "https://0c6e-183-82-1-143.ngrok.io";
+        configObj.url = "https://orders.play.medeintegra.dev";
         break;
       case "test":
         configObj.url = "https://payments.play.medeintegra.dev";

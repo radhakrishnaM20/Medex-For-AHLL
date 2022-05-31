@@ -1,5 +1,6 @@
 //@ts-nocheck
 import { Fragment, useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import itemMaster from "../../services/content.service";
 import { optionHandler } from './ReUsableFunctions';
 import conetnt from '../../services/employer.service';
@@ -67,7 +68,8 @@ const EmployerSettings = () => {
     const [employersAggrementsArray, SetEmployersAggrementsArray] = useState([]);
     const [trail, setTrail] = useState(0)
     const [editIndex, setEditIndex] = useState(-1)
-    
+    const [errorMessage, setErrorMessage] = useState("");
+
 
     //let employerTableData = [];
 
@@ -75,7 +77,7 @@ const EmployerSettings = () => {
 
     const handleChangeFiles = (event: any) => {
         setDocumentuploadFile(event.target.files[0]);
-        console.log(event.target.files[0] ,"Image File");
+        console.log(event.target.files[0], "Image File");
     }
 
     const imageUploadBloghandler = async () => {
@@ -92,7 +94,7 @@ const EmployerSettings = () => {
         const result = JSON.parse(JSON.stringify(uploadResult));
         const imageData = result?.data?.data?.blobUrl;
         setDocumentuploadFileURL(imageData);
-        console.log(imageData,"image Data ");
+        console.log(imageData, "image Data ");
         onAgrementSubmitHandler(imageData)
     }
 
@@ -184,6 +186,19 @@ const EmployerSettings = () => {
     }
     //=============isActive Check box Functions Ends=====================//
 
+    // ================form Validation Function starts==========//
+
+    const formValidationsHanlder = async () => {
+        if (corporateAddress === " " || corporateAddress === undefined || corporateAddress === null) {
+            console.log("Corporate Address Is null Please Enter address...!");
+            setErrorMessage("Please Enter Address Field..!");
+        }
+        if (contactName.length >= 3 || contactName === null || contactName === undefined) {
+            console.log("Corporate Name Is null Please Enter Name...!");
+            setErrorMessage("Please Enter Name Field..!");
+        }
+    }
+    // ================form Validation Function Ends==========//
 
     //=============Create Employer Functions Starts=====================//
     const createEmployerHandler = async (imageurl) => {
@@ -205,7 +220,7 @@ const EmployerSettings = () => {
                         rateCardName: employerTableData[k]?.rateCardName,
                     },
                     sponsorShipPercent: employerTableData[k]?.sponsorShipPercent,
-                    Uploadeddocuments:  employerTableData[k]?.doucmentUploadFileURL
+                    Uploadeddocuments: employerTableData[k]?.doucmentUploadFileURL
                 },
                 corporateAddress: corporateAddress,
                 isActive: isActive,
@@ -216,22 +231,23 @@ const EmployerSettings = () => {
             createingNewEmployer.push(employerSchema);
             console.log("createingNewEmployer", employerSchema[k]);
         }
+        formValidationsHanlder();
         console.log("createingNewEmployer", createingNewEmployer);
-            for (let k = 0; k < createingNewEmployer.length; k++) {
-                if (createingNewEmployer[k]?.aggrementDetails?.aggrementId === undefined || createingNewEmployer[k]?.aggrementDetails?.aggrementId === null) {
-                    console.log(createingNewEmployer[k],"employer schema")
-                    const newEmployer = await conetnt.createEmployer([createingNewEmployer[k]]).then((response: any) => {
-                        console.log(response, "created...");
-                    })
-                }
-                else {
-                    const updateEmployer = await conetnt.updateEmployerByAgrementId(createingNewEmployer[k], createingNewEmployer[k]?.aggrementDetails?.aggrementId).then((response: any) => {
-                        console.log(createingNewEmployer[k], createingNewEmployer[k]?.aggrementDetails?.aggrementId, "updated...");
-                        //console.log()
-                    })
-                }
+        for (let k = 0; k < createingNewEmployer.length; k++) {
+            if (createingNewEmployer[k]?.aggrementDetails?.aggrementId === undefined || createingNewEmployer[k]?.aggrementDetails?.aggrementId === null) {
+                // console.log(createingNewEmployer[k],"employer schema")
+                const newEmployer = await conetnt.createEmployer([createingNewEmployer[k]]).then((response: any) => {
+                    console.log(response, "created...");
+                })
             }
-            alert('Data Updated Successfully...!');
+            else {
+                const updateEmployer = await conetnt.updateEmployerByAgrementId(createingNewEmployer[k], createingNewEmployer[k]?.aggrementDetails?.aggrementId).then((response: any) => {
+                    console.log(createingNewEmployer[k], createingNewEmployer[k]?.aggrementDetails?.aggrementId, "updated...");
+                    //console.log()
+                })
+            }
+        }
+        alert('Data Updated Successfully...!');
 
         // }
     }
@@ -240,7 +256,7 @@ const EmployerSettings = () => {
 
 
     //================== Add data In table Handler starts ================//
-    const addDataTableHandler = async (imageUrl:any) => {
+    const addDataTableHandler = async (imageUrl: any) => {
         const tableData: any = {
             agrementName: agrementName,
             rateCardId: rateCardValue,
@@ -287,14 +303,14 @@ const EmployerSettings = () => {
 
     //==================Table Edit  Function Starts============//
     const tableEditHandler = async (context, idx) => {
-            console.log(context, "Context");
-            console.log(context?.agrementName, context?.rateCardName, context?.sponserPercentage, "Name");
-            setAgrimentName(context?.agrementName);
-            setRateCardValue(context?.rateCardId);
-            SetSponsorShipPercent(context?.sponsorShipPercent);
-            setTrail(1)
-            setEditIndex(idx);
-        console.log(editIndex,"editindex edit");
+        console.log(context, "Context");
+        console.log(context?.agrementName, context?.rateCardName, context?.sponserPercentage, "Name");
+        setAgrimentName(context?.agrementName);
+        setRateCardValue(context?.rateCardId);
+        SetSponsorShipPercent(context?.sponsorShipPercent);
+        setTrail(1)
+        setEditIndex(idx);
+        console.log(editIndex, "editindex edit");
     }
     //==================Table Edit  Function Ends============//
 
@@ -302,9 +318,9 @@ const EmployerSettings = () => {
     //==================Add Data in table Handler Function Ends============//
 
 
-    const onAgrementSubmitHandler = async (imageData:any) => {
-        console.log(editIndex,"editIndex");
-        if (editIndex >=0) {
+    const onAgrementSubmitHandler = async (imageData: any) => {
+        console.log(editIndex, "editIndex");
+        if (editIndex >= 0) {
             employerTableData[editIndex].isActive = true;
             employerTableData[editIndex].agrementName = agrementName;
             employerTableData[editIndex].rateCardId = rateCardValue;
@@ -329,7 +345,7 @@ const EmployerSettings = () => {
             // employerTableData[idx].isActive = false;
             // console.log(employerTableData[idx].isActive, "Active");
             const splicedArray = employerTableData.splice(idx, 1);
-           // setIsActive(false);
+            // setIsActive(false);
             setEmployerTableData([...employerTableData])
             console.log("Spliced Array");
         })
@@ -395,6 +411,7 @@ const EmployerSettings = () => {
                                         className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                                         placeholder="address"
                                     />
+                                    <p className='p-1 mb-1 text-sm text-red-700 rounded-lg dark:text-red-800'>{errorMessage}</p>
                                 </div>
                             </div>
                         </div>
@@ -656,6 +673,7 @@ const EmployerSettings = () => {
                                     className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                                     placeholder="Name"
                                 />
+                                <p className='p-1 mb-1 text-sm text-red-700 rounded-lg dark:text-red-800'>{errorMessage}</p>
                             </div>
                         </div>
                         <div className="flex justify-start align-middle my-5">
