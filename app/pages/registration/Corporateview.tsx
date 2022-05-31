@@ -17,7 +17,7 @@ const Corporateview: NextPage = () => {
     getCorporateInfo(corporateid);
   }, []);
 
-  //***Get Corporate Details API****//
+  //***Get Corporate Data API****//
   const getCorporateInfo = async (corporateid: any) => {
     let CorporateObj = await iamService.getCorporateByCorporateId(corporateid);
     const result = JSON.parse(JSON.stringify(CorporateObj?.data?.employer));
@@ -28,11 +28,14 @@ const Corporateview: NextPage = () => {
     SetCorporateAddress(result?.["contactInfo"]?.["address"]);
     SetCorporateStatus(result?.["isActive"]);
   };
+  //*************END***************//
 
   //**** Cancel Button function***//
   const cancelClick = async () => {
     router.push("./Corporatemanagement");
   };
+  //**********END******************//
+
   return (
     <>
       <div className="mx-auto px-6 pb-14 mt-4">
@@ -50,7 +53,9 @@ const Corporateview: NextPage = () => {
                   >
                     Corporate Name
                   </label>
-                  <strong>{CorporateName}</strong>
+                  <strong className="text-sm font-semibold">
+                    {CorporateName}
+                  </strong>
                 </div>
                 <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                   <label
@@ -59,7 +64,9 @@ const Corporateview: NextPage = () => {
                   >
                     SPOC Name
                   </label>
-                  <strong>{CorporateSpocName}</strong>
+                  <strong className="text-sm font-semibold">
+                    {CorporateSpocName}
+                  </strong>
                 </div>
                 <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                   <label
@@ -68,7 +75,9 @@ const Corporateview: NextPage = () => {
                   >
                     SPOC Phone Number
                   </label>
-                  <strong>{CorporatePhoneNumber}</strong>
+                  <strong className="text-sm font-semibold">
+                    {CorporatePhoneNumber}
+                  </strong>
                 </div>
                 <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                   <label
@@ -77,7 +86,9 @@ const Corporateview: NextPage = () => {
                   >
                     SPOC Email id
                   </label>
-                  <strong>{CorporateEmailid}</strong>
+                  <strong className="text-sm font-semibold">
+                    {CorporateEmailid}
+                  </strong>
                 </div>
                 <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                   <label
@@ -86,7 +97,9 @@ const Corporateview: NextPage = () => {
                   >
                     Address
                   </label>
-                  <strong>{CorporateAddress}</strong>
+                  <strong className="text-sm font-semibold">
+                    {CorporateAddress}
+                  </strong>
                 </div>
                 <div className="col-span-6 sm:col-span-3 lg:col-span-3">
                   <label
@@ -95,7 +108,9 @@ const Corporateview: NextPage = () => {
                   >
                     Status
                   </label>
-                  <strong>{CorporateStatus}</strong>
+                  <strong className="text-sm font-semibold">
+                    {CorporateStatus}
+                  </strong>
                 </div>
                 <div className="col-span-6 sm:col-span-3 lg:col-span-3 mt-5">
                   <button

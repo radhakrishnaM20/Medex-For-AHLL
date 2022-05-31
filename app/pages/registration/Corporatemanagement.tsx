@@ -10,12 +10,14 @@ const Corporatemanagement: NextPage = () => {
     getCorporateInfo();
   }, []);
 
+  //******Get Corporate Data API**********//
   const getCorporateInfo = async () => {
     const corpInfo = await iamService.getCorporates();
     const result = JSON.parse(JSON.stringify(corpInfo));
     SetCorporateInfo(result.data.employers);
     console.log("result :: ", result);
   };
+  //***********END**************//
 
   const addCorporate = async (e: any) => {
     router.push("/registration/Corporateadd");
@@ -23,7 +25,6 @@ const Corporatemanagement: NextPage = () => {
 
   const editCorporateInfo = async (corpid: any) => {
     router.push(`/registration/Corporateedit?corpid=${corpid}`);
-    //router.push(`/registration/Corporateadde?corpid=${corpid}`);
   };
 
   const viewCorporateInfo = async (corpid: any) => {
