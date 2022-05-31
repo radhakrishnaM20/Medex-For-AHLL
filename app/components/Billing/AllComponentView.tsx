@@ -208,6 +208,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     setNetAmountToPay(Math.round(netAmountToPay));
   };
 
+  console.log(netAmountToPay, "net amount to pay");
+
   //**************** getting Oder By Id and Visit Id function Ends ******************/
 
   //**************** getting User Facility ID  function Starts ******************/
@@ -225,6 +227,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     // setEmployerDetails()
   };
   console.log(patientDetails?.fullName, "full name in order id");
+
   //**************** getting User Facility ID  function Ends ******************/
 
   //**************** getting User App User ID  function Starts ******************/
@@ -333,8 +336,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     totalAmount: partialAmount || itemPrice ? itemPrice : apiData?.TotalPrice,
     //orderDate: orderDate,
     employerToPay: queryId ? sponsorToPayInVisit : sponsorToPay,
-    customerToPay: Number(transactionHistoryPayment),
-    amountPaid: queryId ? netAmountToPayInVisit : netAmountToPay,
+    customerToPay: queryId ? netAmountToPayInVisit : netAmountToPay,
+    amountPaid: Number(transactionHistoryPayment) + Number(partialAmount),
     openInfo: {
       openedAt: queryId ? unixTimestamp : apiData?.openInfo?.openedAt,
       openedBy: "",
