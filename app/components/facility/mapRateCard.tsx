@@ -285,8 +285,8 @@ const RateCard = () => {
           >
             select files
           </button>
-          {blobUrl ? <Image src={blobUrl} height={200}
-                width={100} alt="blobUrl"/> : selectedFile?.name ? selectedFile.name : blobUrl}
+          {blobUrl ?<div className="w-70" > <Image src={blobUrl} height = "100"
+                width="100" alt="blobUrl"/> </div>: selectedFile?.name ? selectedFile.name  : blobUrl}
           
           {/* {selectedFile?.name ? selectedFile.name : blobUrl} */}
           <input
