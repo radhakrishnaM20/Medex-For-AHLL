@@ -22,7 +22,10 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   let currentDate1 = ("0" + current.getDate()).slice(-2);
   let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
   const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
-  let currentDateInUnix = Math.floor(new Date() / 1000);
+  const dateStr = currentDate;
+  const date = new Date(dateStr);
+  const timestampInMs = date.getTime();
+  const unixTimestamp = Math.floor(timestampInMs / 1000);
   const router = useRouter();
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -81,6 +84,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   //**************** Getting Query From The Router Params  ******************/
 
   const queryId: any = router.query?.visitId;
+  let vistId: any;
   let objOrderId: any = router.query.orderId;
 
   console.log(apiData, " api data in allview");
@@ -241,7 +245,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           selectedEmployerSettings?.aggrementDetails?.sponsorShipPercent) /
         100
       : 0;
-    setSponsorToPayInVisit(Math.round(settingSponsorToPayInVisit));
+    setSponsorToPayInVisit(
+      settingSponsorToPayInVisit ? Math.round(settingSponsorToPayInVisit) : 0
+    );
     let settingNetAmountInVisit = sponsorToPayInVisit
       ? itemPrice - sponsorToPayInVisit
       : 0;
@@ -327,12 +333,10 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     totalAmount: partialAmount || itemPrice ? itemPrice : apiData?.TotalPrice,
     //orderDate: orderDate,
     employerToPay: queryId ? sponsorToPayInVisit : sponsorToPay,
-    customerToPay: queryId ? netAmountToPayInVisit : netAmountToPay,
-    amountPaid: Number(transactionHistoryPayment),
+    customerToPay: Number(transactionHistoryPayment),
+    amountPaid: queryId ? netAmountToPayInVisit : netAmountToPay,
     openInfo: {
-      openedAt: apiData?.openInfo?.openedAt
-        ? apiData?.openInfo?.openedAt
-        : currentDateInUnix,
+      openedAt: queryId ? unixTimestamp : apiData?.openInfo?.openedAt,
       openedBy: "",
       description: "",
     },
@@ -373,7 +377,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   console.log(patientDetails, "patient details in all vicw");
   console.log("apiSchema", apiSchema);
   console.log(selectedEmployerSettings, "selectedEmployerSettings");
-  console.log(currentDateInUnix, "order in unix ");
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {
     const packageschema = {
@@ -566,6 +569,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           setSelectedEmployerSettings={setSelectedEmployerSettings}
           isRetail={isRetail}
           setIsRetail={setIsRetail}
+          currentDate={currentDate}
         />
         <Reffered
           disablePost={disablePost}

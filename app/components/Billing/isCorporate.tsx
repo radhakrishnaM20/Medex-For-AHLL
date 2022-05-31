@@ -317,9 +317,9 @@ const IsCorporate: any = ({
             </label>
           </div>
           <div className="flex">
-            {rateCard || orderId ? null : (
+            {/* {rateCard || orderId ? null : (
               <div className="w-4 h-4 mt-3 ml-2 border-b-2 border-gray-900 rounded-full animate-spin"></div>
-            )}
+            )} */}
 
             <select
               id="serviceType"

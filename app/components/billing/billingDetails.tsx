@@ -9,6 +9,7 @@ import BLOG from "../../services/blob.service";
 import { optionHandler, dateHandlerfunction } from "./ReUsableFunctions";
 import { orderByOrderId } from "../../pages/billing";
 import IsCorporate from "./isCorporate";
+import { getDatasetAtEvent } from "react-chartjs-2";
 
 interface Props {
   disablePost?: boolean;
@@ -31,7 +32,7 @@ const BillingDetails = ({
   setItemsOfSelectedRateCard,
   isRetail,
   setIsRetail,
-
+  unixTimestamp,
   refferdName,
   setPlanName,
   getPlanType,
@@ -46,14 +47,13 @@ const BillingDetails = ({
   visitId,
   orderId,
   tableItemData,
-  orderDate,
-  setOrderDate,
   employerDetails,
   setEmployerDetails,
   setSelectedEmployerDetails,
   selectedEmployerDetails,
   selectedEmployerSettings,
   setSelectedEmployerSettings,
+  currentDate,
 }: any) => {
   console.log(orderId, `orderId1`);
 
@@ -65,6 +65,7 @@ const BillingDetails = ({
   const [employeeCorporateId, setEmployeeCorporateId] = useState();
   const [employeeCorporateName, setEmployeeCorporateName] = useState();
   const [employeeDocuments, setEmployeeDocuments] = useState({});
+  const [unixToDate, setUnixToDate] = useState("");
 
   //*************RateCard Corporate Employee Schema and value and text Method Starts ************ */
   const rateCardCorporateEmployeeSchema = {
@@ -161,8 +162,16 @@ const BillingDetails = ({
     setFlag(isChecked);
   };
 
-  console.log(ApiData, visitId, "api data status");
+  const getDataFromApi = () => {
+    const getDate = dateHandlerfunction(ApiData).then((res) => {
+      console.log(res?.[0], "date from api converted");
+      setUnixToDate(res?.[0]);
+    });
+  };
 
+  useEffect(() => {
+    getDataFromApi();
+  }, [ApiData?.openInfo?.openedAt]);
   return (
     <div>
       <div className="flex">
@@ -226,9 +235,8 @@ const BillingDetails = ({
                 <div className=" sm:mt-0 sm:col-span-1 mr-2 sm:pr-2">
                   <input
                     disabled={true}
-                    defaultValue={orderDate}
+                    defaultValue={visitId ? currentDate : unixToDate}
                     type="date"
-                    onChange={(e) => setOrderDate(e.target.value)}
                     className="max-w-sm focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   />
                 </div>
