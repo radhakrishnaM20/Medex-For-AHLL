@@ -84,30 +84,33 @@ class IAM {
     });
   }
 
-  createCorporate(corporatedata: any)
-  {
-     return axios({
+  createCorporate(corporatedata: any) {
+    return axios({
       method: HTTP_METHODS.POST,
       headers: {
-          "Content-type": "application/json",
+        "Content-type": "application/json",
       },
       url: `${this.iamConfig.url}/${this.iamConfig.path.corporate.addcorporate}`,
       data: corporatedata,
-  });
+    });
   }
 
-  updateCorporate(corporatedata: any)
-  {
-     return axios({
+  updateCorporate(corporatedata: any) {
+    return axios({
       method: HTTP_METHODS.POST,
       headers: {
-          "Content-type": "application/json",
+        "Content-type": "application/json",
       },
       url: `${this.iamConfig.url}/${this.iamConfig.path.corporate.updatecorporate}`,
       data: corporatedata,
-  });
+    });
+  }
+  getEmployers() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getEmployers}`,
+    });
   }
 }
-
 const iamService = new IAM();
 export default iamService;

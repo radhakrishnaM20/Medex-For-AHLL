@@ -17,6 +17,7 @@
     "incremental": true,
     "strictNullChecks": true
   },
+  
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "pages/registration/donutchart.js", "pages/Graphs/barchart.js","../../itemListMaster.tsx"],
  
   "exclude": ["node_modules"]
