@@ -34,10 +34,10 @@ const IsCorporate: any = ({
   selectedEmployerSettings,
   setSelectedEmployerSettings,
 }: any) => {
-  const [corporateStatusFlag, setcorporateStatusFlag] = useState();
+  const [corporateStatusFlag, setcorporateStatusFlag] = useState<boolean>();
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [rateCards, setRateCards] = useState([]);
-  const [selectemployerSettings, setSelectemployerSettings] = useState([]);
+  const [selectemployerSettings, setSelectemployerSettings] = useState<any>([]);
   const [showModel, setShowModel] = useState(false);
   const [rateCardByRetail, setRateCardByRetail] = useState();
 
