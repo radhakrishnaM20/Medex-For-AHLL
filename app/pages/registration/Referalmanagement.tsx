@@ -15,6 +15,7 @@ const Referalmanagement: NextPage = () => {
 
         const refInfo = await ReferralService.listReferrals();
         const result = JSON.parse(JSON.stringify(refInfo?.data?.referral));
+        console.log("result  :: ",result);
         SetReferralInfo(result);
     }
 
@@ -39,6 +40,7 @@ const Referalmanagement: NextPage = () => {
 
     return (
         <>
+        
             <div className="mx-auto pt-6 sm:px-6 lg:px-8 h-full">
                 <div className="mx-auto h-full">
                     <div className="bg-white px-4 py-4 shadow rounded-lg mb-2">
@@ -50,6 +52,7 @@ const Referalmanagement: NextPage = () => {
                                         <div className='text-right mb-3'>
                                             <button type="button" className="bg-indigo-500 hover:bg-gray-700 text-white font-normal py-2 px-2 ml-6 rounded focus:outline-none focus:shadow-outline" onClick={addReferralInfo}>Add Referral</button>
                                         </div>
+                                        
                                         <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-2 lg:-mx-2">
                                             <div className="inline-block min-w-full py-2 align-middle md:px-2 lg:px-2">
                                                 <div className='overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg'>
@@ -67,6 +70,7 @@ const Referalmanagement: NextPage = () => {
                                                         </thead>
                                                         <tbody className="divide-y divide-gray-200 bg-white">
                                                             {ReferralInfo?.map((refdata: any, idx: any) => (
+                                                                
                                                                 <tr
                                                                     key={idx}
                                                                     className={idx % 2 === 0 ? undefined : "bg-gray-50"}
@@ -93,7 +97,7 @@ const Referalmanagement: NextPage = () => {
                                                                         {refdata?.contactInfo?.emailId}
                                                                     </td>
                                                                     <td className="px-6 py-3 text-sm font-medium">
-                                                                        {refdata?.isActive}
+                                                                        {refdata?.isActive ===true?("True"):("False")}
                                                                     </td>
                                                                     <td className="px-6 py-4">
                                                                         <div className="flex">
