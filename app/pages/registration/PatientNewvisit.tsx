@@ -715,7 +715,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             <option value="">Select</option>
                             {regdata?.patregMasterData?.Titles.map(
                               (item: any, idx: any) => (
-                                <option value={item}>{item}</option>
+                                <option value={item} key={idx}>{item}</option>
                               )
                             )}
                           </select>
@@ -867,7 +867,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                               >
                                 <option value="Years">Years</option>
                                 <option value="Months">Months</option>
-                                <option value="Day's">Day's</option>
+                                <option value="Day's">Day&#39;s</option>
                               </select>
                             </div>
                           </div>
@@ -894,7 +894,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             <option value="">Select</option>
                             {regdata?.patregMasterData?.Gender.map(
                               (item: any, idx: any) => (
-                                <option value={item}>{item}</option>
+                                <option value={item} key={idx}>{item}</option>
                               )
                             )}
                           </select>
@@ -1291,7 +1291,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             <option value="">Select</option>
                             {regdata?.patregMasterData?.BloodGroups.map(
                               (item: any, idx: any) => (
-                                <option value={item}>{item}</option>
+                                <option value={item} key={idx}>{item}</option>
                               )
                             )}
                           </select>
@@ -1314,7 +1314,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             <option value="">Select</option>
                             {regdata?.patregMasterData?.Maritalstatus.map(
                               (item: any, idx: any) => (
-                                <option value={item}>{item}</option>
+                                <option value={item} key={idx}>{item}</option>
                               )
                             )}
                           </select>
@@ -1337,7 +1337,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             <option value="">Select</option>
                             {regdata?.patregMasterData?.Religion.map(
                               (item: any, idx: any) => (
-                                <option value={item}>{item}</option>
+                                <option value={item} key={idx}>{item}</option>
                               )
                             )}
                           </select>
@@ -1380,7 +1380,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             <option value="">Select</option>
                             {regdata?.patregMasterData?.MembershipTypes.map(
                               (item: any, idx: any) => (
-                                <option value={item}>{item}</option>
+                                <option value={item} key={idx}>{item}</option>
                               )
                             )}
                           </select>
@@ -1408,7 +1408,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             <option value="">Select</option>
                             {regdata?.patregMasterData?.PreferredLanguage.map(
                               (item: any, idx: any) => (
-                                <option value={item}>{item}</option>
+                                <option value={item} key={idx}>{item}</option>
                               )
                             )}
                           </select>

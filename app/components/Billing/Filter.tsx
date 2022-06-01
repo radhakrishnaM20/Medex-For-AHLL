@@ -120,9 +120,9 @@ const Filter = ({
     let itemStatus: boolean = false;
     tableItemData
       ? tableItemData.map((res: any, idx: any) => {
-          compareId = res?.itemDetails?.itemDetailsId;
+          compareId = res?.itemId;
 
-          if (res?.itemDetails?.itemDetailsId === items?.item?.itemId) {
+          if (res?.itemId === items?.item?.itemId) {
             itemStatus = true;
             const delconfirm = confirm("Are you sure want to Add Another ...!");
             if (delconfirm) {
@@ -133,33 +133,27 @@ const Filter = ({
       : null;
 
     if (!itemStatus) {
-      let newItem = {
+      let lineItem = {
         itemId: items?.item?.itemId,
-        rateCard: {
-          rateCardId: items?.rateCardId,
-          rateCardName: items?.rateCardName,
-        },
-        serviceGroup: {
-          serviceGroupId: items?.item?.serviceGroup?.serviceGroupId,
-          serviceGroupName: items?.item?.serviceGroup?.serviceGroupName,
-        },
-        itemDetails: {
-          itemDetailsId: items?.item?.itemId,
-          itemDetailsName: items?.item?.itemName,
-        },
-        serviceSubGroup: {
-          serviceSubGroupId: items?.item?.serviceSubGroup?.serviceSubGroupId,
-          serviceSubGroupName:
-            items?.item?.serviceSubGroup?.serviceSubGroupName,
-        },
-        price: items?.item?.itemPrice,
+        itemName: items?.item?.itemName,
+
+        unitPrice: items?.item?.itemPrice,
         quantity: 1,
-        isPaymentRequired: "true",
-        isRemoved: "false",
-        others: "",
+        price: items?.item?.itemPrice * 1,
+        group: {
+          groupId: items?.item?.serviceGroup.serviceGroupId,
+          groupName: items?.item?.serviceGroup.serviceGroupName,
+        },
+        subGroup: {
+          subGroupId: items?.item?.serviceSubGroup.serviceSubGroupId,
+          subGroupName: items?.item?.serviceSubGroup.serviceSubGroupName,
+        },
+        remarks: "",
       };
 
-      tableItemData.push(newItem);
+      //
+
+      tableItemData.push(lineItem);
     }
 
     setItemPrice(
@@ -253,36 +247,40 @@ const Filter = ({
         />
       </form>
 
-      <ul
-        role="list"
-        className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
-      >
-        {filterData
-          ? filterData.map((eachitems: any) => {
-              return (
-                <li
-                  key={eachitems.itemId}
-                  onClick={() => {
-                    addFilteredItems(eachitems);
-                  }}
-                  className="col-span-1 bg-white rounded-lg cursor-pointer shadow divide-y divide-gray-200"
-                >
-                  <div className="w-full flex items-center justify-between p-6 space-x-6">
-                    <div className="flex-1 truncate">
-                      <div className="flex items-center space-x-3">
-                        <h3 className="text-gray-900 text-sm font-medium truncate">
-                          {eachitems?.rateCardName}
-                        </h3>
-                        <p className="flex-shrink-0 inline-block px-2 py-0.5 text-green-800 text-xs font-medium bg-green-100 rounded-full">
-                          {eachitems?.item?.itemName}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </li>
-              );
-            })
-          : null}
+      <ul role="list">
+        <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+          <table className="min-w-full divide-y divide-gray-300">
+            <tbody className="divide-y divide-gray-200 bg-white">
+              {filterData
+                ? filterData.map((eachitems: any) => {
+                    return (
+                      <li
+                        key={eachitems.itemId}
+                        onClick={() => {
+                          addFilteredItems(eachitems);
+                        }}
+                        className="col-span-1 bg-white rounded-lg cursor-pointer shadow divide-y divide-gray-200 hover:bg-slate-300 active:bg-slate-300 focus:outline-none focus:ring focus:ring-slate-700"
+                      >
+                        <tr className="">
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <p>{eachitems?.item?.itemName}</p>
+                          </td>
+                          <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
+                            -
+                          </td>
+                          <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
+                            <span className="inline-flex rounded-full bg-green-100 px-2 text-xs font-semibold leading-5 text-green-800">
+                              ₹ {eachitems?.item?.itemPrice}
+                            </span>
+                          </td>
+                        </tr>
+                      </li>
+                    );
+                  })
+                : null}
+            </tbody>
+          </table>
+        </div>
       </ul>
     </div>
   );

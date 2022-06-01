@@ -43,13 +43,15 @@ class CONFIG {
           getFacilities: "facilities",
           getFacilityDetails: "facilities",
           getFacilityByFacilityId: "facilities/get",
+          getEmployers: "employers",
         },
         corporate: {
           getcorporates: "employers",
-          getcorporate:"employers",
+          getcorporate: "employers",
           addcorporate: "employers/add",
           updatecorporate: "employers/add",
           //deletecorporate: "",
+          getFacilityByFacilityId: "facilities/get",
         },
       },
     };
@@ -163,19 +165,19 @@ class CONFIG {
   }
   opordersapp() {
     const configObj = {
-      url: "https://payments.play.medeintegra.dev",
+      url: "https://orders.play.medeintegra.dev",
       path: {
         exchangeToken: "ahll/token/exchange",
         oporders: {
           placeneworder: "/orders/ahll/paymentsV2",
-          getordersbypatient: "orders/ahll/getOrdersByPatientId",
-          patientnewvisit: "orders/ahll/visits",
+          getordersbypatient: "orders/getOrdersByPatientId",
+          patientnewvisit: "orders/visits",
         },
       },
     };
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
       case "play":
-        configObj.url = "https://payments.play.medeintegra.dev";
+        configObj.url = "https://orders.play.medeintegra.dev";
         break;
       case "test":
         configObj.url = "https://payments.test.medeintegra.dev";
@@ -347,7 +349,6 @@ class CONFIG {
     }
     return configObj;
   }
-
 }
 const configService = new CONFIG();
 export default configService;

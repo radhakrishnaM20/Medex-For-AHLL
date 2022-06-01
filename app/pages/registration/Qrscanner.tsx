@@ -1,4 +1,5 @@
 // @ts-nocheck
+import Image from 'next/image'
 import { NextPage } from "next";
 import useQrCode from "react-qrcode-hook";
 const Qrscanner: NextPage = () => {
