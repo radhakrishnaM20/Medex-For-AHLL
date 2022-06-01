@@ -61,7 +61,7 @@ const ReferralEdit: NextPage = () => {
         phoneNo: data.ReferralMobileNo,
         emailId: data.ReferralEmailid,
       },
-      isActive: data.ReferralStatus,
+      isActive: data.ReferralStatus === 'True' ? true : false,
     };
 
     const result = await ReferralService.updateReferral(
