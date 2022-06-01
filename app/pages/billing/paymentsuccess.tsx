@@ -96,34 +96,34 @@ const PaymentSuccess = () => {
             },
           };
           console.log(`createOrder:${JSON.stringify(createOrder)}`);
+/*
+          commented by RK due to we no need to push order items to com because we are using pubsub API in the backend services.
+          Please note it if you enable below code
 
-          // commented by RK due to we no need to push order items to com because we are using pubsub API in the backend services.
-          //Please note it if you enable below code
-
-          // AHLLBilling.comOrderCreate(createOrder).then((comRes) => {
-          //   if (res.status === 201) {
-          //     let refSchema = {
-          //       filter: {
-          //         orderId: res?.data?.ahllOrder?.orderId,
-          //         facilityId: res?.data?.ahllOrder?.facilityId,
-          //         "itemList.itemId": item?.itemId,
-          //       },
-          //       comreferrenceId: comRes?.data?.data?.medexOrderId,
-          //     };
-          //     if (
-          //       refSchema.filter.orderId == null ||
-          //       refSchema.filter.facilityId == null ||
-          //       refSchema.comreferrenceId == null
-          //     ) {
-          //       alert("something went wrong please fill data properly!!");
-          //     } else {
-          //       AHLLBilling.createReferenceId(refSchema).then((refRes) => {
-          //         console.log(refRes?.data, "refSchema to referrence id");
-          //       });
-          //     }
-          //   }
-          // });
-
+          AHLLBilling.comOrderCreate(createOrder).then((comRes) => {
+            if (res.status === 201) {
+              let refSchema = {
+                filter: {
+                  orderId: res?.data?.ahllOrder?.orderId,
+                  facilityId: res?.data?.ahllOrder?.facilityId,
+                  "itemList.itemId": item?.itemId,
+                },
+                comreferrenceId: comRes?.data?.data?.medexOrderId,
+              };
+              if (
+                refSchema.filter.orderId == null ||
+                refSchema.filter.facilityId == null ||
+                refSchema.comreferrenceId == null
+              ) {
+                alert("something went wrong please fill data properly!!");
+              } else {
+                AHLLBilling.createReferenceId(refSchema).then((refRes) => {
+                  console.log(refRes?.data, "refSchema to referrence id");
+                });
+              }
+            }
+          });
+*/
         });
         alert("Updated successfully");
         router.push("./openBill");
