@@ -12,6 +12,7 @@ import { Dialog, Transition } from "@headlessui/react";
 import Router, { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
 import searchloc from "../../services/locationsearch.service";
+import Image from "next/image";
 const videoConstraints = {
   width: 300,
   height: 200,
@@ -19,7 +20,7 @@ const videoConstraints = {
 };
 
 export default function OpRegistration({ color }: any) {
-  const { register, handleSubmit, formState } = useForm();
+  const { register, handleSubmit, formState, setValue } = useForm();
   const { errors } = formState;
   const router = useRouter();
   const [PTitle, SetPTitle] = useState("");
@@ -188,6 +189,7 @@ export default function OpRegistration({ color }: any) {
   const showLocationDetails = async (e: any) => {
     setLocationData([]);
     SetPincode(e.split("|")[4]);
+    setValue("pincode", e.split("|")[4]);
     SetCity(e.split("|")[1]);
     SetState(e.split("|")[3]);
     SetArea(e.split("|")[0]);
@@ -214,6 +216,7 @@ export default function OpRegistration({ color }: any) {
     SetCity(e.split("|")[1]);
     SetState(e.split("|")[3]);
     SetArea(e.split("|")[0]);
+    setValue("area", e.split("|")[0]);
   };
   //*********** Search Pincode Function End ***************//
   console.log("MNumber : : " + Mnumber);
@@ -404,7 +407,7 @@ export default function OpRegistration({ color }: any) {
                           <option value="">Select</option>
                           {regdata?.patregMasterData?.Titles.map(
                             (item: any, idx: any) => (
-                              <option value={item}>{item}</option>
+                              <option value={item} key={idx}>{item}</option>
                             )
                           )}
                         </select>
@@ -537,11 +540,11 @@ export default function OpRegistration({ color }: any) {
                               onChange={(e) =>
                                 CalculateDOB({ Age }, e.target.value)
                               }
-                              className="focus:ring-indigo-500 focus:border-indigo-500 h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                              className="h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             >
                               <option value="Years">Years</option>
                               <option value="Months">Months</option>
-                              <option value="Day's">Day's</option>
+                              <option value="Days">Days</option>
                             </select>
                           </div>
                         </div>
@@ -567,7 +570,7 @@ export default function OpRegistration({ color }: any) {
                           <option value="">Select</option>
                           {regdata?.patregMasterData?.Gender.map(
                             (item: any, idx: any) => (
-                              <option value={item}>{item}</option>
+                              <option value={item} key={idx}>{item}</option>
                             )
                           )}
                         </select>
@@ -757,10 +760,15 @@ export default function OpRegistration({ color }: any) {
                           onKeyPress={(e) => {
                             e.key === "Enter" && e.preventDefault();
                           }}
+                          {...register("area", {
+                            required: "Enter AREA",
+                          })}
                           onChange={searchLocation}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         />
-
+                        <div className="invalid-feedback text-red-500 text-sm">
+                          {errors.area?.message}
+                        </div>
                         {
                           //***** Binding Search Location API Data to Area textbox ********//
                           <>
@@ -823,10 +831,15 @@ export default function OpRegistration({ color }: any) {
                             }
                           }}
                           value={pincode ? pincode : ""}
+                          {...register("pincode", {
+                            required: "Enter pincode",
+                          })}
                           onChange={searchpincode}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         />
-
+                        <div className="invalid-feedback text-red-500 text-sm">
+                          {errors.pincode?.message}
+                        </div>
                         {
                           //***** Binding Search Pincode API Data to  Pincode textbox ********//
                           <>
@@ -952,7 +965,7 @@ export default function OpRegistration({ color }: any) {
                           <option value="">Select</option>
                           {regdata?.patregMasterData?.BloodGroups.map(
                             (item: any, idx: any) => (
-                              <option value={item}>{item}</option>
+                              <option value={item} key={idx}>{item}</option>
                             )
                           )}
                         </select>
@@ -974,7 +987,7 @@ export default function OpRegistration({ color }: any) {
                           <option value="">Select</option>
                           {regdata?.patregMasterData?.Maritalstatus.map(
                             (item: any, idx: any) => (
-                              <option value={item}>{item}</option>
+                              <option value={item} key={idx}>{item}</option>
                             )
                           )}
                         </select>
@@ -996,7 +1009,7 @@ export default function OpRegistration({ color }: any) {
                           <option value="">Select</option>
                           {regdata?.patregMasterData?.Religion.map(
                             (item: any, idx: any) => (
-                              <option value={item}>{item}</option>
+                              <option value={item} key={idx}>{item}</option>
                             )
                           )}
                         </select>
@@ -1040,7 +1053,7 @@ export default function OpRegistration({ color }: any) {
                           <option value="">Select</option>
                           {regdata?.patregMasterData?.MembershipTypes.map(
                             (item: any, idx: any) => (
-                              <option value={item}>{item}</option>
+                              <option value={item} key={idx}>{item}</option>
                             )
                           )}
                         </select>
@@ -1067,7 +1080,7 @@ export default function OpRegistration({ color }: any) {
                           <option value="">Select</option>
                           {regdata?.patregMasterData?.PreferredLanguage.map(
                             (item: any, idx: any) => (
-                              <option value={item}>{item}</option>
+                              <option value={item} key={idx}>{item}</option>
                             )
                           )}
                         </select>
@@ -1116,7 +1129,7 @@ export default function OpRegistration({ color }: any) {
                     </button>
                     <button
                       type="submit"
-                      className="bg-cyan-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500  shadow-lg shadow-cyan-500/50"
+                      className="bg-cyan-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500  shadow-cyan-500/50"
                     >
                       Save
                     </button>

@@ -6,8 +6,9 @@ import { useForm } from "react-hook-form";
 import Router, { useRouter } from "next/router";
 import React, { useState } from "react";
 import searchloc from "../../services/locationsearch.service";
+import prismresults from "../../services/prismuhid.service";
 export default function Quickregistration() {
-  const { register, handleSubmit, formState } = useForm();
+  const { register, handleSubmit, formState, setValue } = useForm();
   const { errors } = formState;
   const router = useRouter();
   const [PTitle, SetPTitle] = useState("");
@@ -26,11 +27,17 @@ export default function Quickregistration() {
   const [State, SetState] = useState("");
   const [Country, SetCountry] = useState("India");
   const [pincode, SetPincode] = useState("");
+  const [locationid, SetLocationid] = useState("");
   const [Emailid, SetEmailid] = useState("");
   let orderdate = Math.round(new Date().getTime() / 1000).toString();
   const [LocationData, setLocationData] = useState([]);
   const [PincodeData, setPincodeData] = useState([]);
   // calculating DOB Based on Age
+  var maximum = "99999" as any;
+  var minimum = "1" as any;
+  var randomnumber =
+    Math.floor(Math.random() * (maximum - minimum + 1)) + minimum;
+  console.log(randomnumber);
   const CalculateDOB = async (patientage: any, agetype: any) => {
     let diffdays = "" as any;
     let newdob = "" as any;
@@ -96,9 +103,11 @@ export default function Quickregistration() {
   const showLocationDetails = async (e: any) => {
     setLocationData([]);
     SetPincode(e.split("|")[4]);
+    setValue("pincode", e.split("|")[4]);
     SetCity(e.split("|")[1]);
     SetState(e.split("|")[3]);
     SetArea(e.split("|")[0]);
+    SetLocationid(e.split("|")[5]);
   };
   //************Search Location Function End**************//
   //************Search Pincode Function Starts************//
@@ -121,6 +130,7 @@ export default function Quickregistration() {
     SetCity(e.split("|")[1]);
     SetState(e.split("|")[3]);
     SetArea(e.split("|")[0]);
+    setValue("area", e.split("|")[0]);
   };
   //*********** Search Pincode Function End ***************//
 
@@ -232,6 +242,32 @@ export default function Quickregistration() {
     // };
     //******** calling registration fee collection API *******//
     //const billingres = await OPOrdersInfo.OPRegistrationFee(billingObject);
+
+//  let prismobj=
+//   {
+//     "uhid": "APJ1.123329",
+//     "first_name": FName,
+//     "middle_name": MName,
+//     "last_name": LName,
+//     "dob": "1990-05-22T00:00:00",
+//     "age": Age + "," + Months,
+//     "sex": Gender,
+//     "mobile":Mnumber,
+//     "phone": Mnumber,
+//     "email": Emailid,
+//     "address": Address,
+//     "state": State,
+//     "city": city,
+//     "registration_date": new Date(),
+//     "billing_date": new Date(),
+//     "locationId": locationid,
+//     "created_at": new Date(),
+//     "updated_at": null,
+//     "sugarflag": "N"
+//     }
+ 
+//     let prismresponse = await prismresults.GetprismUHID(prismobj);
+//     alert(prismresponse);
     router.push("/registration/PatientNewvisit?appuserid=" + appUserId);
   };
   //*********** Save Registartion Function End ************//
@@ -271,7 +307,7 @@ export default function Quickregistration() {
                           <option value="">Select</option>
                           {regdata?.patregMasterData?.Titles.map(
                             (item: any, idx: any) => (
-                              <option value={item}>{item}</option>
+                              <option value={item} key={idx}>{item}</option>
                             )
                           )}
                         </select>
@@ -407,7 +443,7 @@ export default function Quickregistration() {
                             >
                               <option value="Years">Years</option>
                               <option value="Months">Months</option>
-                              <option value="Day's">Day's</option>
+                              <option value="Days">Days</option>
                             </select>
                           </div>
                         </div>
@@ -433,7 +469,7 @@ export default function Quickregistration() {
                           <option value="">Select</option>
                           {regdata?.patregMasterData?.Gender.map(
                             (item: any, idx: any) => (
-                              <option value={item}>{item}</option>
+                              <option value={item} key={idx}>{item}</option>
                             )
                           )}
                         </select>
@@ -543,9 +579,15 @@ export default function Quickregistration() {
                           onKeyPress={(e) => {
                             e.key === "Enter" && e.preventDefault();
                           }}
+                          {...register("area", {
+                            required: "Enter Area",
+                          })}
                           onChange={searchLocation}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         />
+                        <div className="invalid-feedback text-red-500 text-sm">
+                          {errors.area?.message}
+                        </div>
 
                         {
                           //***** Binding Search Location API Data to Area textbox ********//
@@ -569,7 +611,9 @@ export default function Quickregistration() {
                                             "|" +
                                             item?.state +
                                             "|" +
-                                            item?.pincode
+                                            item?.pincode +
+                                            "|" +
+                                            item?._id
                                         )
                                       }
                                     >
@@ -608,10 +652,15 @@ export default function Quickregistration() {
                             }
                           }}
                           value={pincode ? pincode : ""}
+                          {...register("pincode", {
+                            required: "Enter pincode",
+                          })}
                           onChange={searchpincode}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         />
-
+                        <div className="invalid-feedback text-red-500 text-sm">
+                          {errors.pincode?.message}
+                        </div>
                         {
                           //***** Binding Search Pincode API Data to  Pincode textbox ********//
                           <>
