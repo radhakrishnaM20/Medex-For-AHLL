@@ -103,8 +103,8 @@ const Referalview: NextPage = () => {
                     htmlFor="Status"
                   >
                     Status
-                  </label>
-                  <strong>{ReferralStatus}</strong>
+                  </label> 
+                  <strong>{ReferralStatus ===true?("True"):("False")}</strong>
                 </div>
                 <div className="col-span-6 sm:col-span-3 lg:col-span-3 mt-5">
                   <button
