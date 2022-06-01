@@ -4,7 +4,7 @@ import { NextPage } from "next";
 import useQrCode from "react-qrcode-hook";
 const Qrscanner: NextPage = () => {
   //const qrCode = useQrCode("http://localhost:3000/registration/Quickregistration");
-  const qrCode = useQrCode("http://google.com");
+  const qrCode = useQrCode("https://google.com");
   return (
     <>
       <div className="mx-auto pt-6 sm:px-6 lg:px-8 h-full">

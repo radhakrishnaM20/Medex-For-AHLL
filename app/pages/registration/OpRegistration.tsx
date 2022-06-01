@@ -362,7 +362,7 @@ export default function OpRegistration({ color }: any) {
                     Op Registration
                   </h3>
                   <div className="pr-6">
-                    <Image
+                    <img
                       className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 m-auto"
                       src={patientphotosrc}
                       alt=""
@@ -1250,7 +1250,7 @@ export default function OpRegistration({ color }: any) {
                                         />
                                       </div>
                                     ) : (
-                                      <Image src={image} alt="test-ilustartion" />
+                                      <img src={image} alt="test-ilustartion" />
                                     )}
                                     <br />
                                     <button
