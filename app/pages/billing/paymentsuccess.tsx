@@ -44,7 +44,7 @@ const PaymentSuccess = () => {
     };
 
     AHLLBilling.updateTransactionInfoByOrderId(apiSchema).then((res) => {
-      // console.log(res, "<=======Response from post");
+      console.log(res, "<=======Response from post");
       if (res?.data?.status == "Success") {
         res?.data?.ahllOrder?.itemList?.map((item: any) => {
           let createOrder = {
