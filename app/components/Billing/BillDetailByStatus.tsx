@@ -20,8 +20,6 @@ function OpenBill() {
     billStatus = "finalized";
   }
 
-  console.log(billStatus, "billStatus");
-  // console.log(router?.route, "router in open bill");
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState(10);
@@ -33,24 +31,28 @@ function OpenBill() {
   );
 
   const getData = async () => {
+    const orderStatus = await getServiceStatus(
+      billStatus,
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    );
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     try {
       setLoading(true);
 
       //================= Created ServiceByStatus Re usable Component named as ServiceByStatus  start ==============//
-      const orderStatus = await getServiceStatus(
-        billStatus,
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId
-      );
-      setGettingData(orderStatus?.ahllOrder);
-      //================= Created ServiceByStatus Re usable Component named as ServiceByStatus  Ends ==============//
 
+      console.log(orderStatus?.ahllOrder, "orderStatus");
+      if (orderStatus?.ahllOrder?.length) {
+        setGettingData(orderStatus.ahllOrder);
+      }
+      //================= Created ServiceByStatus Re usable Component named as ServiceByStatus  Ends ==============//
+      // alert(JSON.stringify(gettingData));
       setLoading(false);
     } catch (error: any) {
       console.log(error.message);
     }
   };
-
+  console.log(gettingData, "getting data");
   const paginationOrder = (e: any) => {
     let val = e.target.value;
     setPostPerPage(val);
@@ -74,7 +76,7 @@ function OpenBill() {
   };
 
   useEffect(() => {
-    getData();
+    if (loggedInUser?.decodedTokenInfo?.facility?.facilityId) getData();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   /*====================== Pagination Number Logic method Starts   ====================== */
@@ -90,6 +92,7 @@ function OpenBill() {
   // let currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
 
   /*====================== Pagination Number Logic method Ends   ====================== */
+  console.log(gettingData, "current post");
 
   return (
     <>
@@ -147,12 +150,12 @@ function OpenBill() {
                     >
                       OrderPrice
                     </th>
-                    <th
+                    {/* <th
                       scope="col"
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
                       Discount Amount
-                    </th>
+                    </th> */}
 
                     <th
                       colSpan={3}
@@ -174,21 +177,23 @@ function OpenBill() {
                             {contest?.orderId}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {mapOrderDate(contest?.orderDate)}
+                            {contest?.openInfo?.openedAt
+                              ? mapOrderDate(contest?.openInfo?.openedAt)
+                              : ""}
                           </td>
 
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
-                            {contest?.patientDetails[0]?.patientName}
+                            {contest?.customerInfo?.fullName}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
-                            {contest?.patientDetails[0]?.mobileNo}
+                            {contest?.customerInfo?.phone}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
-                            {contest?.TotalPrice}
+                            {contest?.totalAmount}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-medium text-gray-900">
+                          {/* <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-medium text-gray-900">
                             {contest?.discountAmount}
-                          </td>
+                          </td> */}
 
                           {billStatus == "closed" ? (
                             <td
@@ -284,7 +289,7 @@ function OpenBill() {
         </div>
       </div>
       <div className="flex justify-center ">
-        {gettingData.length >= 10 ? (
+        {gettingData?.length >= 10 ? (
           <div className="flex">
             <Pagination
               postPerPage={postPerPage}

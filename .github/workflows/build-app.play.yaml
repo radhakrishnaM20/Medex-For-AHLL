@@ -1,0 +1,94 @@
+name: 'Build And Deploy PLAY'
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: 'Title for the release'
+        required: false
+      version:
+        description: 'Version to release'
+        required: true
+      description:
+        description: 'Description for the release'
+        required: false
+
+jobs:
+  build:
+    name: 'Build Container'
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Build:checkout"
+        uses: actions/checkout@v2
+
+      - name: Setup GIT
+        run: |
+          git config --global user.email "rahulvinod.u@apollohospitals.com"
+          git config --global user.name "Rahul Vinod"
+
+      - name: Bump version
+        run: |
+          cd ./app
+          npm version patch
+          curr_version="$(node -p "require('./package.json').version")"
+          cd ..
+          git add -A
+          git commit -m "play version : $curr_version"
+          git push https://${{secrets.GA_REPO_TOKEN}}@github.com/Health-Net-Global/MedeX-For-AHLL
+
+      - name: Login to ghcr
+        uses: docker/login-action@v1
+        with:
+          registry: ghcr.io
+          username: ${{ secrets.GHCR_USERNAME }}
+          password: ${{ secrets.GHCR_PASSWORD }}
+
+      - name: "Publish to GHCR"
+        run: |
+          cd app
+          touch .env.local
+          echo "NEXT_PUBLIC_MEDE_ENV=play
+          NEXT_PUBLIC_AUTH0_ORIGIN=https://ahll.play.medeintegra.app
+          NEXT_PUBLIC_AUTH0_DOMAIN=auth.sandbox.medeintegra.dev
+          NEXT_PUBLIC_AUTH0_CLIENT_ID=fj0H4TsKg2jouxfTAEmaZrEyf4204v9Y
+          NEXT_PUBLIC_IAM_EXCHANGE_URL=https://iam.play.medeintegra.dev/ahll/token/exchange
+          " >> .env.local
+          npm run-script publish:ghcr:play
+
+  deploy:
+    name: 'Deploy to Play'
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: "deploy"
+        uses: azure/login@v1
+        with:
+          creds: '${{ secrets.MEDEX_SANDBOX_AZURE_CREDENTIALS }}'
+
+      - name: Set GHCR authentication
+        uses: azure/appservice-settings@v1
+        with:
+          app-name: 'medex-play-ahll-app'
+          app-settings-json: |
+            [
+              {
+                "name": "DOCKER_REGISTRY_SERVER_PASSWORD",
+                "value": "${{ secrets.GHCR_PASSWORD }}",
+                "slotSetting": false
+              },
+              {
+                "name": "DOCKER_REGISTRY_SERVER_URL",
+                "value": "https://ghcr.io",
+                "slotSetting": false
+              },
+              {
+                "name": "DOCKER_REGISTRY_SERVER_USERNAME",
+                "value": "${{ secrets.GHCR_USERNAME  }}",
+                "slotSetting": false
+              }
+            ]
+
+      - uses: azure/webapps-deploy@v2
+        with:
+          app-name: 'medex-play-ahll-app'
+          slot-name: 'production'
+          images: 'ghcr.io/health-net-global/medex-for-ahll-play:${{ github.event.inputs.version }}'

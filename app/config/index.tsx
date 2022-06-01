@@ -42,7 +42,16 @@ class CONFIG {
           addOrUpdateFacility: "facilities/add",
           getFacilities: "facilities",
           getFacilityDetails: "facilities",
-          getFacilityByFacilityId:"facilities/get"
+          getFacilityByFacilityId: "facilities/get",
+          getEmployers: "employers",
+        },
+        corporate: {
+          getcorporates: "employers",
+          getcorporate: "employers",
+          addcorporate: "employers/add",
+          updatecorporate: "employers/add",
+          //deletecorporate: "",
+          getFacilityByFacilityId: "facilities/get",
         },
       },
     };
@@ -65,7 +74,7 @@ class CONFIG {
 
   orders() {
     const configObj = {
-      url: "http://localhost:3001",
+      url: "http://localhost:3002",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -73,6 +82,13 @@ class CONFIG {
           fulfillmentUpdate: "fulfillments/updateStatus",
           fulfillmentTrack: "fulfillments/get",
           getFulfillmentsStatusCounts: "fulfillments/statusCounts",
+        },
+        referrals: {
+          listReferrals: "referrals/list",
+          createReferral: "referrals/create",
+          updateReferral: "referrals/update",
+          viewReferral: "referrals/referral",
+          deleteReferral: "referrals/delete",
         },
       },
     };
@@ -149,19 +165,19 @@ class CONFIG {
   }
   opordersapp() {
     const configObj = {
-      url: "https://payments.play.medeintegra.dev",
+      url: "https://orders.play.medeintegra.dev",
       path: {
         exchangeToken: "ahll/token/exchange",
         oporders: {
           placeneworder: "/orders/ahll/paymentsV2",
-          getordersbypatient: "orders/ahll/getOrdersByPatientId",
-          patientnewvisit: "orders/ahll/visits",
+          getordersbypatient: "orders/getOrdersByPatientId",
+          patientnewvisit: "orders/visits",
         },
       },
     };
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
       case "play":
-        configObj.url = "https://payments.play.medeintegra.dev";
+        configObj.url = "https://orders.play.medeintegra.dev";
         break;
       case "test":
         configObj.url = "https://payments.test.medeintegra.dev";
@@ -275,6 +291,60 @@ class CONFIG {
         break;
       case "prod":
         configObj.url = "https://communication.prod.medeintegra.dev";
+        break;
+    }
+    return configObj;
+  }
+  prismUHIDApi() {
+    const configObj = {
+      url: "https://oradata.phrdemo.com/api/phr/v1",
+      path: {
+        exchangeToken: "ahll/token/exchange",
+        prism: {
+          prismdata: "patientbase/create",
+        },
+      },
+    };
+    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+      case "play":
+        configObj.url = "https://oradata.phrdemo.com/api/phr/v1";
+        break;
+      case "test":
+        configObj.url = "https://oradata.phrdemo.com/api/phr/v1";
+        break;
+      case "demo":
+        configObj.url = "https://oradata.phrdemo.com/api/phr/v1";
+        break;
+      case "prod":
+        configObj.url = "https://oradata.phrdemo.com/api/phr/v1";
+        break;
+    }
+    return configObj;
+  }
+
+  GetSku() {
+    const configObj = {
+      url: "https://content.play.medeintegra.dev",
+      path: {
+        exchangeToken: "ahll/token/exchange",
+        sku: {
+          skulist: "Item/ahll/getSKU",
+          skuview: "Item/ahll/getSKUByFilter",
+        },
+      },
+    };
+    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+      case "play":
+        configObj.url = "https://content.play.medeintegra.dev";
+        break;
+      case "test":
+        configObj.url = "https://content.test.medeintegra.dev";
+        break;
+      case "demo":
+        configObj.url = "https://content.demo.medeintegra.dev";
+        break;
+      case "prod":
+        configObj.url = "https://content.prod.medeintegra.dev";
         break;
     }
     return configObj;

@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "next lint",
     "version:patch": "npm version patch",
-    "publish:ghcr": "docker build -t medex-for-ahll:$npm_package_version .; docker tag medex-for-ahll:$npm_package_version ghcr.io/health-net-global/medex-for-ahll:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll:$npm_package_version"
+    "publish:ghcr": "docker build -t medex-for-ahll:$npm_package_version .; docker tag medex-for-ahll:$npm_package_version ghcr.io/health-net-global/medex-for-ahll:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll:$npm_package_version",
+    "publish:ghcr:play": "docker build -t medex-for-ahll-play:$npm_package_version .; docker tag medex-for-ahll-play:$npm_package_version mohammedbabushaik/medex-for-ahll-play:$npm_package_version; docker push mohammedbabushaik/medex-for-ahll-play:$npm_package_version",
+    "publish:ghcr:test": "docker build -t medex-for-ahll-test:$npm_package_version .; docker tag medex-for-ahll-test:$npm_package_version mohammedbabushaik/medex-for-ahll-test:$npm_package_version; docker push mohammedbabushaik/medex-for-ahll-test:$npm_package_version"
   },
   "dependencies": {
     "@auth0/auth0-react": "^1.9.0",
@@ -32,7 +34,7 @@
     "moment": "^2.29.1",
     "moment-precise-range-plugin": "^1.3.0",
     "moment-timezone": "^0.5.34",
-    "nanoid": "^3.3.1",
+    "nanoid": "^3.3.4",
     "next": "12.0.7",
     "nprogress": "^0.2.0",
     "query-string": "^7.1.1",
@@ -44,6 +46,7 @@
     "react-export-excel": "^0.5.3",
     "react-hook-form": "^7.27.1",
     "react-icons": "^4.3.1",
+    "react-is": "^18.1.0",
     "react-moment": "^1.1.1",
     "react-multi-carousel": "^2.8.0",
     "react-multi-select-component": "^4.2.3",
@@ -67,7 +70,7 @@
     "@types/react-tabs": "^2.3.4",
     "@types/styled-components": "^5.1.23",
     "@types/uuid": "^8.3.4",
-    "autoprefixer": "^10.4.1",
+    "autoprefixer": "^10.4.7",
     "eslint": "8.5.0",
     "eslint-config-next": "12.0.7",
     "postcss": "^8.4.5",
