@@ -101,7 +101,7 @@ const Track = () => {
                                         <p className="text-lg capitalize">
                                             {event?.status}
                                         </p>
-                                        <p className="text-sm pb-2 -mt-3 text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
+                                        <p className="text-sm pb-2 text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
                                     </div>
                                 </div>
                                     :
@@ -173,7 +173,7 @@ const Track = () => {
                                                     <p className="text-lg capitalize">
                                                         {event?.status}
                                                     </p>
-                                                    <p className="text-sm pb-2 -mt-3 text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
+                                                    <p className="text-sm pb-2  text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
                                                 </div>
                                             </div>
                                             :
@@ -293,7 +293,7 @@ const Track = () => {
                                                         <p className="text-lg capitalize">
                                                             {event?.status}
                                                         </p>
-                                                        <p className="text-sm  pb-2 -mt-3 text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
+                                                        <p className="text-sm  pb-2  text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
                                                     </div>
                                                 </div>
                                             </div>
@@ -352,7 +352,7 @@ const Track = () => {
                                                     <p className="text-lg capitalize">
                                                         {event?.status}
                                                     </p>
-                                                    <p className="text-sm -mt-3 text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
+                                                    <p className="text-sm  text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
                                                 </div>
                                             </div>
                                             : null}
