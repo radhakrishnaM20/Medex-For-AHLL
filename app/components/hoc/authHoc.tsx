@@ -16,7 +16,7 @@ export default function withAuthHoc(WrappedComponent: any) {
   console.log("Environment",process.env.NEXT_PUBLIC_MEDE_ENV)
   console.log("Other Env variable",process.env.TEST_VARIABLE)
 
-  return (props: any) => {
+  return function AuthComponent(props: any) {
     const {
       isAuthenticated,
       isLoading,

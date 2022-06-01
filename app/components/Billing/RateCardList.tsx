@@ -19,7 +19,7 @@ function RateCardList() {
       <div className="grid sm:grid-cols-1 md:grid-cols-4 lg:grid-cols-4 gap-6 p-3">
         {cardApiData
           ? cardApiData.map((contest: any, idx: any) => (
-              <div className="flex">
+              <div className="flex"  key={idx}>
                 <div className="block p-3 rounded-lg  hover:shadow-lg bg-white w-full">
                   <h5 className="text-gray-900 text-lg leading-tight font-medium mb-2 capitalize">
                     {contest?.rateCardName}
