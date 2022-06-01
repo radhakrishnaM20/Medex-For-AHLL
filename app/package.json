@@ -44,6 +44,7 @@
     "react-export-excel": "^0.5.3",
     "react-hook-form": "^7.27.1",
     "react-icons": "^4.3.1",
+    "react-is": "^18.1.0",
     "react-moment": "^1.1.1",
     "react-multi-carousel": "^2.8.0",
     "react-multi-select-component": "^4.2.3",

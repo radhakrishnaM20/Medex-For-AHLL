@@ -19,6 +19,10 @@ const Openorders: NextPage = () => {
         b.status.localeCompare(a.status)
       )
     );
+
+  console.log(ordersResult?.data?.ahllOrder);
+
+
   };
   useEffect(() => {
     Ordersbyid();
@@ -70,6 +74,12 @@ const Openorders: NextPage = () => {
                         scope="col"
                         className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
+                        Service sub Group
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
                         Amount (in Rs.)
                       </th>
                       <th
@@ -100,18 +110,24 @@ const Openorders: NextPage = () => {
                             {OpenOrdersData?.orderId}
                           </td>
                           <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                            {moment(new Date(OpenOrdersData?.orderDate * 1000))
+                            {moment(new Date(OpenOrdersData?.metaInfo?.createdAt * 1000))
                               .utc(true)
                               .format("YYYY-MM-DD hh:mm:ss")}
                           </td>
                           <td className="px-6 py-4 text-sm font-medium text-gray-900">
                             {
-                              OpenOrdersData?.itemList?.[0].serviceGroup
-                                ?.serviceGroupName
+                              OpenOrdersData?.lineItems?.[0]
+                                ?.group?.groupName
                             }
                           </td>
                           <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                            {OpenOrdersData?.TotalPrice}
+                            {
+                              OpenOrdersData?.lineItems?.[0]
+                                ?.subGroup?.subGroupName
+                            }
+                          </td>
+                          <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                            {OpenOrdersData?.totalAmount}
                           </td>
                           <td className="px-6 py-4 text-sm font-medium text-gray-900">
                             {OpenOrdersData?.status}
