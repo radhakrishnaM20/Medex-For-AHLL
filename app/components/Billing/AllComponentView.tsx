@@ -261,7 +261,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     getTrasactionHistoryPayment();
   }, [apiData]);
   const canceRefund = () => {
-    alert("cancel and refund");
+    alert("cancel is in progress");
   };
 
   //**************** Creating Main API Schema for all Comonents  Starts ******************/
@@ -392,7 +392,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const comOrderSchema = {
     merchantId: "GPuff1BvjdrgN8",
     packageList: objPackageList,
-    redirectUrl: "http://localhost:3000/billing/paymentsuccess",
+    redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
     userReferenceId: queryId
       ? apiData?.patientId
       : apiData?.customerInfo?.appUserId,
@@ -625,7 +625,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
               htmlFor="country"
               className="block text-sm text-right font-small text-gray-700 sm:mt-px sm:pt-2"
             >
-              Partial Amount :
+              Pay Amount :
             </label>
             <div className=" sm:mt-0 sm:col-span-1 sm:pr-5">
               <input
@@ -653,8 +653,13 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
               type="submit"
               className="inline-flex justify-center m-4 py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
             >
-              {visitId ? "Create" : "Update"}
+              {visitId ? "Save" : "Update"}
             </button>
+            {visitId ? (
+              <button className="inline-flex justify-center m-4 py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                Estimation
+              </button>
+            ) : null}
 
             <button
               onClick={partialPayHandler}
@@ -667,7 +672,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
               type="submit"
               className="inline-flex justify-center m-4 py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
             >
-              {"Partial Pay"}
+              {"Check Out"}
             </button>
           </div>
         )}
