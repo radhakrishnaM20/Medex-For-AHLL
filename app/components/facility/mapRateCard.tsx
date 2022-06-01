@@ -1,13 +1,12 @@
 // @ts-nocheck
 
-
 import { Fragment, useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { useAppSelector } from "../../redux/hooks";
 import contentService from "../../services/content.service";
 import facilityService from "../../services/facility.service";
 import blobService from "../../services/blob.service";
-import Image from 'next/image';
+import Image from "next/image";
 import { useRouter } from "next/router";
 import iamService from "../../services/iam.service";
 
@@ -20,9 +19,9 @@ const RateCard = () => {
   const [rateCards, setRateCards] = useState<any>();
   const [facilityDetails, setFacilityDetails] = useState<any>();
   const [open, setOpen] = useState(false);
-  
+
   const cancelButtonRef = useRef(null);
-  const [facilityId, setFacilityId] = useState()
+  const [facilityId, setFacilityId] = useState();
   const [isLoading, setIsLoading] = useState<any>(false);
   const [selectedFile, setSelectedFile] = useState<any>();
   const [rateCard, setRateCard] = useState<any>();
@@ -112,36 +111,32 @@ const RateCard = () => {
   };
 
   const imageUploadBloghandler = async () => {
-    if(selectedFile){
+    if (selectedFile) {
       const formData = new FormData();
-    formData.append("file", selectedFile);
-    const photoid = nanoid();
-    const data = {
-      photoid: photoid,
-      thumbnailWidth: 65,
-      thumbnailHeight: 65,
-      file: formData,
-    };
-    const uploadResult = await blobService.uploadBlob(data);
-    const result = JSON.parse(JSON.stringify(uploadResult));
-    setBlobUrl(result.data.data.blobUrl);
-    console.log(result, `resultttt`);
-    if (result?.status == 201) {
-      onSubmitHandler(result.data.data.blobUrl);
+      formData.append("file", selectedFile);
+      const photoid = nanoid();
+      const data = {
+        photoid: photoid,
+        thumbnailWidth: 65,
+        thumbnailHeight: 65,
+        file: formData,
+      };
+      const uploadResult = await blobService.uploadBlob(data);
+      const result = JSON.parse(JSON.stringify(uploadResult));
+      setBlobUrl(result.data.data.blobUrl);
+      console.log(result, `resultttt`);
+      if (result?.data?.status === "Ok") {
+        onSubmitHandler(result?.data?.data?.blobUrl);
+      } else {
+        onSubmitHandler();
+      }
     }
-    }else{
-      onSubmitHandler();
-    }
-    
   };
   const onSubmit = async (e: any) => {
     imageUploadBloghandler();
 
     // const result = await facilityService.updateFacilityRatecards(facilityMapSchema, facilityDetails?.facilityId)
   };
-
-  
-
 
   const onSubmitHandler = async (urlBlob: any) => {
     const facilityMapSchema = {
@@ -159,7 +154,7 @@ const RateCard = () => {
       rateCardInfo: rateCard,
       isActive: isActive,
       invoiceTemplate: invoiceTemplate,
-      logo: blobUrl,
+      logo: urlBlob,
       activePaymentGateway: "",
       appId: "",
     };
@@ -168,25 +163,23 @@ const RateCard = () => {
         updateFacilityMapSchema,
         facilityDetails?.facilityId
       );
-     if(result?.data?.status == "Success") {
-       alert("updated successfully")
-       router.push("./")
-     }
-     else {
-       alert("failed to update facility")
-     }
+      if (result?.data?.status == "Success") {
+        alert("updated successfully");
+        router.push("./");
+      } else {
+        alert("failed to update facility");
+      }
       console.log(result, `update map request`);
     } else {
       const result = await facilityService.createFacilityRatecards(
         facilityMapSchema,
         facilityDetails?.facilityId
       );
-      if(result?.data?.status == "Success") {
-        alert("created successfully")
-        router.push("./")
-      }
-      else {
-        alert("failed to update facility")
+      if (result?.data?.status == "Success") {
+        alert("created successfully");
+        router.push("./");
+      } else {
+        alert("failed to update facility");
       }
       console.log(result, `create map request`);
     }
@@ -194,18 +187,6 @@ const RateCard = () => {
     console.log(updateFacilityMapSchema, "update facility schema--->");
   };
 
-  
-
-  
-  
-  
-
- 
-
-  
-  
-
-  
   console.log(selectedFile, `selectedfile`);
   return (
     <div className="h-screen shadow sm:rounded-lg">
@@ -216,7 +197,6 @@ const RateCard = () => {
             Facility Rate Cards
           </h3>
           {/* <p className="mt-1 max-w-2xl text-sm text-gray-500">Personal details and application.</p> */}
-          
         </div>
       </div>
       <div>
@@ -285,10 +265,21 @@ const RateCard = () => {
           >
             select files
           </button>
-          {blobUrl ?<div className="w-70" > <Image src={blobUrl} height = "100"
-                width="100" alt="blobUrl"/> </div>: selectedFile?.name ? selectedFile.name  : blobUrl}
-          
-          {/* {selectedFile?.name ? selectedFile.name : blobUrl} */}
+          {blobUrl ? (
+            <div className="w-70">
+              {" "}
+              <Image
+                src={blobUrl}
+                height="100"
+                width="100"
+                alt="blobUrl"
+              />{" "}
+            </div>
+          ) : selectedFile?.name ? (
+            selectedFile.name
+          ) : (
+            blobUrl
+          )}
           <input
             ref={inputRef}
             type="file"
@@ -329,8 +320,6 @@ const RateCard = () => {
           </button>
         </div>
       </div>
-
-     
     </div>
   );
 };

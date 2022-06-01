@@ -51,9 +51,9 @@ function ViewRateCardItems({ itemsOfSelectedRateCard, rateCardId }: any) {
             {/* //need to change a validatioin for rateCardId or
             itemsOfSelectedRateCard */}
             {itemsOfSelectedRateCard ? (
-              itemsOfSelectedRateCard?.map((selectedRateCardItems: any) => {
+              itemsOfSelectedRateCard?.map((selectedRateCardItems: any, idx: number) => {
                 return (
-                  <tr>
+                  <tr key={idx}>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {
                         selectedRateCardItems?.item?.serviceGroup

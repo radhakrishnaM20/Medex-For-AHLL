@@ -61,7 +61,7 @@ export const dateHandlerfunction = async (apiData: any) => {
   let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
   const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
 
-  let ts = await apiData?.orderDate;
+  let ts = await apiData?.openInfo?.openedAt;
 
   let ts_ms = ts * 1000;
 
@@ -74,7 +74,9 @@ export const dateHandlerfunction = async (apiData: any) => {
   let date = ("0" + date_ob.getDate()).slice(-2);
 
   const dateg =
-    apiData?.orderDate == null ? currentDate : year + "-" + month + "-" + date;
+    apiData?.openInfo?.openedAt == null
+      ? currentDate
+      : year + "-" + month + "-" + date;
   let getDate = apiData?.finalizedDate;
 
   let ts_ms_2 = getDate * 1000;
