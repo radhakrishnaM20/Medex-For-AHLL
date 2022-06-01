@@ -12,7 +12,7 @@ const Qrscanner: NextPage = () => {
           <div className="bg-white px-4 py-4 shadow rounded-lg mb-2">
             <h1 className="text-lg leading-6 font-medium text-gray-900 mb-3">Op Registration (QR Code)</h1>
 
-            <div className="text-center"><Image alt="qr code" className="m-auto" src={qrCode} /><h5>Please scan QR Code For Registration</h5></div>
+            <div className="text-center"><img alt="qr code" className="m-auto" src={qrCode} /><h5>Please scan QR Code For Registration</h5></div>
           </div>
         </div>
       </div>
