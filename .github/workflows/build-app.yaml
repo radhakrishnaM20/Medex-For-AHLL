@@ -1,4 +1,4 @@
-name: 'Build And Deploy'
+name: 'Build And Deploy PLAY'
 on:
   workflow_dispatch:
     inputs:
@@ -32,7 +32,7 @@ jobs:
           curr_version="$(node -p "require('./package.json').version")"
           cd ..
           git add -A
-          git commit -m $curr_version
+          git commit -m "play version : $curr_version"
           git push https://${{secrets.GA_REPO_TOKEN}}@github.com/Health-Net-Global/MedeX-For-AHLL
 
       - name: Login to ghcr
@@ -45,7 +45,14 @@ jobs:
       - name: "Publish to GHCR"
         run: |
           cd app
-          npm run-script publish:ghcr
+          touch .env.local
+          echo "NEXT_PUBLIC_MEDE_ENV=play
+          NEXT_PUBLIC_AUTH0_ORIGIN=https://ahll.play.medeintegra.app
+          NEXT_PUBLIC_AUTH0_DOMAIN=auth.sandbox.medeintegra.dev
+          NEXT_PUBLIC_AUTH0_CLIENT_ID=fj0H4TsKg2jouxfTAEmaZrEyf4204v9Y
+          NEXT_PUBLIC_IAM_EXCHANGE_URL=https://iam.play.medeintegra.dev/ahll/token/exchange
+          " >> .env.local
+          npm run-script publish:ghcr:play
 
   deploy:
     name: 'Deploy to Play'
@@ -84,4 +91,4 @@ jobs:
         with:
           app-name: 'medex-play-ahll-app'
           slot-name: 'production'
-          images: 'ghcr.io/health-net-global/medex-for-ahll:${{ github.event.inputs.version }}'
+          images: 'ghcr.io/health-net-global/medex-for-ahll-play:${{ github.event.inputs.version }}'
