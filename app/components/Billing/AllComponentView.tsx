@@ -392,7 +392,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const comOrderSchema = {
     merchantId: "GPuff1BvjdrgN8",
     packageList: objPackageList,
-    redirectUrl: `${process.env.NEXT_PUBLIC_REDIRECTURL}/billing/paymentsuccess`,
+    redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
     userReferenceId: queryId
       ? apiData?.patientId
       : apiData?.customerInfo?.appUserId,

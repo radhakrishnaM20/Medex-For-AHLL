@@ -50,7 +50,6 @@ jobs:
           NEXT_PUBLIC_AUTH0_ORIGIN=https://ahll.play.medeintegra.app
           NEXT_PUBLIC_AUTH0_DOMAIN=auth.sandbox.medeintegra.dev
           NEXT_PUBLIC_AUTH0_CLIENT_ID=fj0H4TsKg2jouxfTAEmaZrEyf4204v9Y
-          NEXT_PUBLIC_IAM_EXCHANGE_URL=https://iam.play.medeintegra.dev/ahll/token/exchange
           " >> .env.local
           npm run-script publish:ghcr:play
 
