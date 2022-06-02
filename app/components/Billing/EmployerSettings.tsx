@@ -9,8 +9,18 @@ import { useRouter } from 'next/router';
 import iamService from '../../services/iam.service';
 import blobService from '../../services/blob.service';
 import { nanoid } from 'nanoid';
+import employerSettings from '../../services/employer.service';
 
 const EmployerSettings = () => {
+
+    //=============useForm Reach Rook form  section Starts=====================//
+    const {
+        register,
+        handleSubmit,
+        setError,
+        formState: { errors }
+    } = useForm();
+    //=============useForm Reach Rook form  section Starts=====================//
 
 
     //=============Variable section Starts=====================//
@@ -22,11 +32,10 @@ const EmployerSettings = () => {
     //=============Variable section Ends=====================//
 
 
-
     //==============getting Agrement Id From The Employer List Through agrementId Router Function Starts================//
     const router = useRouter();
     const employerAgrementId = router.query.aggrementId;
-    const isFlag: any = router.query.flagStatus;
+    let isFlag: boolean = router.query.flagStatus;
     //==============getting Agrement Id From The Employer List Through agrementId Router Function Ends================//
 
 
@@ -71,8 +80,6 @@ const EmployerSettings = () => {
     const [errorMessage, setErrorMessage] = useState("");
 
 
-    //let employerTableData = [];
-
     //=============State Setting Ends=====================//
 
     const handleChangeFiles = (event: any) => {
@@ -93,6 +100,7 @@ const EmployerSettings = () => {
         const uploadResult = await blobService.uploadBlob(data);
         const result = JSON.parse(JSON.stringify(uploadResult));
         const imageData = result?.data?.data?.blobUrl;
+        console.log(imageData, "Image Data URL")
         setDocumentuploadFileURL(imageData);
         console.log(imageData, "image Data ");
         onAgrementSubmitHandler(imageData)
@@ -101,6 +109,7 @@ const EmployerSettings = () => {
     //=============Document Upload Function  Ends=====================//
 
 
+    //=============getEmployerByAgrementId Function  Starts=====================//
 
     const getEmployerByAgrementId = async () => {
         if (employerAgrementId == undefined || employerAgrementId === null) {
@@ -129,8 +138,10 @@ const EmployerSettings = () => {
                 setDocumentuploadFileURL(doucmentUploadFileURL);
             });
         }
-
     }
+    //=============getEmployerByAgrementId Function  Starts=====================//
+
+
     //=============Calling Employers Form The IAM service Function  Starts=====================//
     const gettingemployerData = async () => {
         const employerApidData = await iamService.getEmployers().then((res) => {
@@ -165,9 +176,20 @@ const EmployerSettings = () => {
         const employerOptions = optionHandler(event);
         setEmployerId(employerOptions[1])
         setEmployerName(employerOptions[0]);
-        console.log(employerOptions[1], employerOptions[0], "adasd");
+        testRateCardsFromEmployer(event.target.value);
     }
     //=============RateCard Options Data {getting reusable Function from ReusableFunctions Component } Ends=====================//
+
+
+    //=============RateCard Data From Eployer ID Function  Starts=====================//
+
+    const testRateCardsFromEmployer = async (e: any) => {
+        const rateCardsFormEmployer = await employerSettings.getEmployerSettings(e).then((response: any) => {
+            console.log(response?.data?.aggrement, "Dataaaa");
+            setRateCardData(response?.data?.aggrement);
+        })
+    }
+    //=============RateCard Data From Eployer ID Function  Ends=====================//
 
 
     //=============RateCard Options Data {getting reusable Function from ReusableFunctions Component } Starts=====================//
@@ -201,7 +223,7 @@ const EmployerSettings = () => {
     // ================form Validation Function Ends==========//
 
     //=============Create Employer Functions Starts=====================//
-    const createEmployerHandler = async (imageurl) => {
+    const createEmployerHandler = async (data) => {
 
         for (let k = 0; k < employerTableData.length; k++) {
             const employerSchema = {
@@ -229,26 +251,26 @@ const EmployerSettings = () => {
                 appId: appId,
             }
             createingNewEmployer.push(employerSchema);
-            console.log("createingNewEmployer", employerSchema[k]);
+            console.log(data, "Form Data Using react Hook Form");
         }
         // formValidationsHanlder();
         console.log("createingNewEmployer", createingNewEmployer);
-        for (let k = 0; k < createingNewEmployer.length; k++) {
-            if (createingNewEmployer[k]?.aggrementDetails?.aggrementId === undefined || createingNewEmployer[k]?.aggrementDetails?.aggrementId === null) {
-                // console.log(createingNewEmployer[k],"employer schema")
-                const newEmployer = await conetnt.createEmployer([createingNewEmployer[k]]).then((response: any) => {
-                    console.log(response, "created...");
-                })
-            }
-            else {
-                const updateEmployer = await conetnt.updateEmployerByAgrementId(createingNewEmployer[k], createingNewEmployer[k]?.aggrementDetails?.aggrementId).then((response: any) => {
-                    console.log(createingNewEmployer[k], createingNewEmployer[k]?.aggrementDetails?.aggrementId, "updated...");
-                    //console.log()
-                })
-            }
-        }
-        alert('Data Updated Successfully...!');
-
+        // for (let k = 0; k < createingNewEmployer.length; k++) {
+        //     if (createingNewEmployer[k]?.aggrementDetails?.aggrementId === undefined || createingNewEmployer[k]?.aggrementDetails?.aggrementId === null) {
+        //         const newEmployer = await conetnt.createEmployer([createingNewEmployer[k]]).then((response: any) => {
+        //             if(response.status === 201){
+        //                 console.log(response, "created...");
+        //                 alert('Data Created Successfully...!');
+        //                 router.push('/billing/employersList');
+        //             }
+        //         })
+        //     }
+        //     else {
+        //         const updateEmployer = await conetnt.updateEmployerByAgrementId(createingNewEmployer[k], createingNewEmployer[k]?.aggrementDetails?.aggrementId).then((response: any) => {
+        //             console.log(createingNewEmployer[k], createingNewEmployer[k]?.aggrementDetails?.aggrementId, "updated...");
+        //             alert('Data Updated Successfully...!');
+        //         })
+        //     }
         // }
     }
 
@@ -274,11 +296,9 @@ const EmployerSettings = () => {
 
     }
 
-    // const employersAggrementsArray:any = [];
+    // console.log()
     const getAgrementsByEmployerId = async () => {
         const aggrementsData = await conetnt.getEmployerByEmployerId(employerId).then((res: any) => {
-            console.log(res);
-
             for (let j = 0; j < res?.data?.aggrement.length; j++) {
                 const tableData: any = {
                     agrementName: res?.data?.aggrement?.[j]?.aggrementDetails?.aggrementName,
@@ -292,7 +312,6 @@ const EmployerSettings = () => {
                 //@ts-ignore
                 employerTableData.push(tableData);
             }
-
             setEmployerTableData([...employerTableData]);
             console.log(employerTableData, "Table Data ");
         })
@@ -303,21 +322,16 @@ const EmployerSettings = () => {
 
     //==================Table Edit  Function Starts============//
     const tableEditHandler = async (context, idx) => {
-        console.log(context, "Context");
-        console.log(context?.agrementName, context?.rateCardName, context?.sponserPercentage, "Name");
         setAgrimentName(context?.agrementName);
         setRateCardValue(context?.rateCardId);
         SetSponsorShipPercent(context?.sponsorShipPercent);
         setTrail(1)
         setEditIndex(idx);
-        console.log(editIndex, "editindex edit");
     }
     //==================Table Edit  Function Ends============//
 
 
     //==================Add Data in table Handler Function Ends============//
-
-
     const onAgrementSubmitHandler = async (imageData: any) => {
         console.log(editIndex, "editIndex");
         if (editIndex >= 0) {
@@ -339,21 +353,20 @@ const EmployerSettings = () => {
     }
     //==================Get Agremets By Employer ID  Function Starts============//
 
+
+    //==================Table Item Delete Handler Function Starts============//
     const tableDeleteHandler = async (context, idx) => {
         const deleteTableData = await conetnt.deleteEmployerByAgrementId(context?.aggrementId).then((res: any) => {
             alert("Item Deleted Successful...!")
-            // employerTableData[idx].isActive = false;
-            // console.log(employerTableData[idx].isActive, "Active");
             const splicedArray = employerTableData.splice(idx, 1);
-            // setIsActive(false);
             setEmployerTableData([...employerTableData])
-            console.log("Spliced Array");
         })
     }
-
+    //==================Table Item Delete Handler Function Starts============//
 
     useEffect(() => {
-        getRateCardData();
+        // getRateCardData();
+
         gettingemployerData();
         setAppId(loggedInUser?.appId);
         getEmployerByAgrementId();
@@ -363,7 +376,7 @@ const EmployerSettings = () => {
 
     return (
         <Fragment>
-            <form>
+            <form onSubmit={handleSubmit(createEmployerHandler)}>
 
                 <div className='grid grid-cols-1  '>
                     <div className='flex flex-col rounded-lg overflow-hidden mx-5  bg-white  p-10'>
@@ -379,12 +392,13 @@ const EmployerSettings = () => {
 
                                     <select
                                         id="empName"
-                                        disabled={isFlag}
+                                        // disabled={isFlag}
                                         onChange={(e: any) => employerNameHandler(e)}
                                         defaultValue={aggrementData ? aggrementData?.[0]?.employerId : employerId}
                                         value={employerId ? employerId : aggrementData?.[0]?.employerId}
-                                        name="empName"
-                                        className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md" >
+                                        name="employerName"
+                                        // {...register('employerName' ,{required:true})}
+                                        className={isFlag ? "pointer-events-none shadow-sm focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"} >
                                         <option value=" ">Select One </option>
                                         {employerApiData && employerApiData.map((context: any, idx: any) => (
                                             <option key={idx} value={context?.employerId} >{context?.employerName} </option>
@@ -402,13 +416,14 @@ const EmployerSettings = () => {
                                 <div className="mt-1">
                                     <input
                                         type="text"
-                                        name="phone_number"
-                                        id="phoneNumber"
-                                        disabled={isFlag}
+                                        name="corporateAddress"
+                                        id="corporateAddress"
+                                        // disabled={isFlag}
+                                        {...register('corporateAddress', { required: true })}
                                         defaultValue={aggrementData ? aggrementData?.[0]?.corporateAddress : corporateAddress}
                                         value={corporateAddress ? corporateAddress : aggrementData?.[0]?.corporateAddress}
                                         onChange={(e: any) => setCorporateAddress(e.target.value)}
-                                        className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                                        className={isFlag ? "pointer-events-none shadow-sm focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"}
                                         placeholder="address"
                                     />
                                     <p className='p-1 mb-1 text-sm text-red-700 rounded-lg dark:text-red-800'>{errorMessage}</p>
@@ -427,11 +442,12 @@ const EmployerSettings = () => {
                                     <input
                                         type="date"
                                         name="effectiveDateFrom"
-                                        disabled={isFlag}
+                                        // disabled={isFlag}
                                         id="effectiveDateFrom"
+                                        {...register('effectiveDateFrom', { required: true })}
                                         defaultValue={aggrementData ? aggrementData?.[0]?.effectiveFrom : ""}
                                         onChange={(e: any) => setEffectiveFrom(e.target.value)}
-                                        className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                                        className={isFlag ? "pointer-events-none shadow-sm focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"}
                                     />
                                 </div>
                             </div>
@@ -447,9 +463,10 @@ const EmployerSettings = () => {
                                         disabled={isFlag}
                                         name="effectiveDateTo"
                                         id="effectiveDateTo"
+                                        {...register('effectiveDateTo', { required: true })}
                                         defaultValue={aggrementData ? aggrementData?.[0]?.effectiveTo : ""}
                                         onChange={(e: any) => setEffectiveTo(e.target.value)}
-                                        className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                                        className={isFlag ? "pointer-events-none shadow-sm focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"}
                                     />
                                 </div>
                                 <div className="flex justify-start align-middle">
@@ -461,9 +478,10 @@ const EmployerSettings = () => {
                                     <div className="mt-1 flex">
                                         <input
                                             type="checkbox"
-                                            name="effectiveDateTo"
-                                            id="effectiveDateTo"
+                                            name="active"
+                                            id="active"
                                             disabled={isFlag}
+                                            {...register('active', { required: true })}
                                             checked={aggrementData ? aggrementData?.[0]?.isActive : ""}
                                             onChange={(e: any) => isActiveHandler(e)}
                                             className="p-2 self-center  block sm:text-sm  rounded-md"
@@ -489,10 +507,11 @@ const EmployerSettings = () => {
                             <div className="mt-1">
                                 <input
                                     type="text"
-                                    name="empname"
-                                    id="empname"
+                                    name="aggrementName"
+                                    id="aggrementName"
                                     disabled={isFlag}
                                     defaultValue={trail > 0 ? agrementName : ""}
+                                    {...register('aggrementName', { required: true })}
                                     // defaultValue={aggrementData ? aggrementData?.[0]?.aggrementDetails?.aggrementName : agrementName}
                                     // value={agrementName ? agrementName : aggrementData?.[0]?.aggrementDetails?.aggrementName}
                                     onChange={(e: any) => setAgrimentName(e.target.value)}
@@ -518,9 +537,10 @@ const EmployerSettings = () => {
                                     className="block ml-3 w-full pl-5 self-center  text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                                 >
                                     <option value="">Select One</option>
-                                    {rateCardData && rateCardData.map((contest: any, idx: any) => (
-                                        <option key={idx} value={contest?.rateCardId}>{contest?.rateCardName}</option>
-                                    ))}
+                                    {rateCardData.length ? rateCardData.map((contest: any, idx: any) => (
+                                        <option key={idx} value={contest?.aggrementDetails?.rateCardInfo?.rateCardId}>{contest?.aggrementDetails?.rateCardInfo?.rateCardName}</option>
+                                    )) : <option >No Data</option>
+                                    }
                                 </select>
                             </div>
                         </div>
@@ -529,11 +549,12 @@ const EmployerSettings = () => {
                             <div className="">
                                 <input
                                     type="text"
-                                    name="empname"
-                                    id="empname"
+                                    name="sponserPercentage"
+                                    id="sponserPercentage"
                                     disabled={isFlag}
                                     // defaultValue={aggrementData ? aggrementData?.[0]?.aggrementDetails?.sponsorShipPercent : ""}
                                     defaultValue={trail > 0 ? sponsorShipPercent : ""}
+                                    // {...register('sponserPercentage',{required:true})}
                                     onChange={(e: any) => SetSponsorShipPercent(e.target.value)}
                                     className="shadow-sm mx-3 focus:ring-indigo-500 focus:border-indigo-500 block w-20 sm:text-sm border-gray-300 rounded-md"
                                     placeholder="Percentage"
@@ -541,14 +562,14 @@ const EmployerSettings = () => {
                             </div>
                         </div>
                         <div className='flex justify-start align-middle'>
-                            <input type="file" className='self-center' onChange={(e) => handleChangeFiles(e)} />
+                            <input type="file" className='self-center' disabled={isFlag} onChange={(e) => handleChangeFiles(e)} />
                         </div>
                         <div>
                             <div className="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
                                 <button
                                     type="button" onClick={onAgrementSubmitHandler}
-                                    disabled={isFlag}
-                                    className="inline-flex items-center justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto"
+                                    // disabled={isFlag}
+                                    className={isFlag ? " pointer-events-none rounded-md border border-transparent bg-indigo-400 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto" : "inline-flex items-center justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto"}
                                 >
                                     {trail > 0 ? "Update" : "Add"}
                                 </button>
@@ -609,14 +630,16 @@ const EmployerSettings = () => {
                                                         Test
                                                     </td>
                                                     <td className="relative whitespace-nowrap  py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6" disabled={isFlag}>
+
                                                         <div className='flex justify-center'>
-                                                            <a href="#" className="text-indigo-600 hover:text-indigo-900" onClick={() => tableDeleteHandler(context, idx)}>
+                                                            <a href="#" className={isFlag ? "pointer-events-none text-indigo-400 hover:text-indigo-900 mx-2" : "text-indigo-600 hover:text-indigo-900  mx-2"} onClick={() => tableDeleteHandler(context, idx)}>
                                                                 Delete
                                                             </a>
-                                                            <a href="#" className="text-indigo-600 mx-2 hover:text-indigo-900" onClick={() => tableEditHandler(context, idx)}>
+                                                            <a href="#" className={isFlag ? "pointer-events-none text-indigo-400 hover:text-indigo-900 mx-2" : "text-indigo-600 hover:text-indigo-900 mx-2"} onClick={() => tableEditHandler(context, idx)}>
                                                                 Edit
                                                             </a>
                                                         </div>
+
                                                     </td>
                                                 </tr>
                                             )) : <div className='grid grid-cols-1 text-center my-5 '><p>No Data Found</p></div>}
@@ -646,12 +669,13 @@ const EmployerSettings = () => {
                             <div className="mt-1">
                                 <input
                                     type="text"
-                                    name="empname"
-                                    id="empname"
-                                    disabled={isFlag}
+                                    name="phoneNumber"
+                                    id="phoneNumber"
+                                    // {...register('phoneNumber' ,{required:true})}
+                                    // disabled={isFlag}
                                     defaultValue={aggrementData ? aggrementData?.[0]?.contactInfo?.phoneNo : ""}
                                     onChange={(e: any) => setContactPhoneNumber(e.target.value)}
-                                    className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                                    className={isFlag ? "pointer-events-none shadow-sm focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"}
                                     placeholder="Phone Number"
                                 />
                             </div>
@@ -665,12 +689,13 @@ const EmployerSettings = () => {
                             <div className="mt-1">
                                 <input
                                     type="text"
-                                    name="name"
-                                    id="name"
-                                    disabled={isFlag}
+                                    name="contactName"
+                                    id="contactName"
+                                    // {...register('contactName' ,{required:true})}
+                                    // disabled={isFlag}
                                     defaultValue={aggrementData ? aggrementData?.[0]?.contactInfo?.Name : ""}
                                     onChange={(e: any) => setContactName(e.target.value)}
-                                    className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                                    className={isFlag ? "pointer-events-none shadow-sm focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"}
                                     placeholder="Name"
                                 />
                                 <p className='p-1 mb-1 text-sm text-red-700 rounded-lg dark:text-red-800'>{errorMessage}</p>
@@ -685,19 +710,18 @@ const EmployerSettings = () => {
                             <div className="mt-1">
                                 <input
                                     type="email"
-                                    name="email"
-                                    id="email"
-                                    disabled={isFlag}
+                                    name="contactEmail"
+                                    id="contactEmail"
+                                    // {...register('contactEmail' ,{required:true})}
+                                    // disabled={isFlag}
                                     defaultValue={aggrementData ? aggrementData?.[0]?.contactInfo?.email : ""}
                                     onChange={(e: any) => setContactEmail(e.target.value)}
-                                    className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                                    className={isFlag ? "pointer-events-none shadow-sm focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"}
                                     placeholder="Email "
                                 />
                             </div>
                         </div>
-                        {/* <div className='flex justify-end'>
-                            <button className='h-8 px-4 m-2 text-sm text-white transition-colors duration-150 bg-indigo-700 rounded-lg focus:shadow-outline hover:bg-indigo-800' onClick={showAlterCardHandler}>{!alterFlag ? "Alternate Contact" : "Hide "}</button>
-                        </div> */}
+
                     </div>
                     {/* {alterFlag ? (
                         <div className='flex flex-col rounded-lg  overflow-hidden m-5 bg-white  p-10'>
@@ -759,7 +783,7 @@ const EmployerSettings = () => {
                 {/*==============Contact Cards Ends=============== */}
 
                 <div className='flex justify-end px-5'>
-                    <button type="button" disabled={isFlag} className="text-white w-40 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 mr-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800" onClick={() => createEmployerHandler()}>Submit</button>
+                    <button type="submit" className={isFlag ? "pointer-events-none text-white w-40 bg-blue-400 hover:bg-blue-400 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 mr-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800" : "text-white w-40 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 mr-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"} >Submit</button>
                 </div>
 
             </form>
