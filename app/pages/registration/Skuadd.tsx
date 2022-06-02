@@ -1,5 +1,6 @@
 import { NextPage } from "next";
 import { useRouter } from 'next/router';
+import React from "react";
 import { useEffect, useRef, useState, useLayoutEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import skuservice from '../../services/sku.service';
@@ -14,6 +15,11 @@ const Skuadd: NextPage = () => {
     const { register, handleSubmit, formState } = useForm()
     const { errors } = formState
     let router = useRouter();
+    const [status, setStatus] = React.useState(0) // 0: no show, 1: show yes, 2: show no.
+
+    const radioHandler = (status:any) => {
+      setStatus(status);
+    };
     const [Skulist, SetSkulist] = useState([]);
     const displaySkulist = async () => {
         const Result = await skuservice.getSkudata();
@@ -78,14 +84,14 @@ const Skuadd: NextPage = () => {
                                             <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
                                                 <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Sku Type">
                                                     Sku Type
-                                                </label>  <input className='mr-1' id='Skutype' type='radio' defaultValue='item'{...register('Skutype', { required: 'Please Select Sku Type', })} /> Item
-                                                <input className='mr-1 ml-10' id='Skutype' type='radio' defaultValue='package'{...register('Skutype', { required: 'Please Select Sku Type', })} /> Package
+                                                </label>  <input className='mr-1' id='Skutype' type='radio' defaultValue='item'{...register('Skutype', { required: 'Please Select Sku Type', })} checked={status === 1} onClick={(e) => radioHandler(1)} /> Item
+                                                <input className='mr-1 ml-10' id='Skutype' type='radio' defaultValue='package'{...register('Skutype', { required: 'Please Select Sku Type', })} checked={status === 2} onClick={(e) => radioHandler(2)} /> Package
                                                 <div className='invalid-feedback text-sm text-red-500'>{errors.Skutype?.message}</div>
                                             </div>
                                         </div>
                                     </div>
 
-
+                                   
 
                                     <div className='bg-white  overflow-hidden sm:rounded-lg mb-2'>
                                         <div className='px-4 py-5 sm:px-6'>
@@ -144,50 +150,68 @@ const Skuadd: NextPage = () => {
                                     </div>
 
 
-                                    <div className='bg-white  overflow-hidden sm:rounded-lg mb-2'>
-                                        <div className='px-4 py-5 sm:px-6'>
-
-                                        <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-2 lg:-mx-2" style={{maxHeight:300}} >
-                                            <div className="inline-block min-w-full py-2 align-middle md:px-2 lg:px-2">
-                                                <div className='overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg'>
-                                                    <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-                                                        <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                                                            <th scope="col" className="px-6 py-3"> <input type="checkbox" /> </th>
-                                                            <th scope="col" className="px-6 py-3">Test Id</th>
-                                                            <th scope="col" className="px-6 py-3">Test Name</th> 
-                                                            <th scope="col" className="px-6 py-3">Service Group Name</th>
-                                                            <th scope="col" className="px-6 py-3">Service Sub Group Name</th>
-                                                            <th scope="col" className="px-6 py-3">Unit Charge</th>
-                                                          
-                                                        </thead>
-                                                        <tbody>
-                                                        {Skulist?.map((skudata: any, idx) => (
-                      <tr
-                        key={idx}
-                        className={idx % 2 === 0 ? undefined : "bg-gray-50"}
-                      >
-                        <td className="px-6 py-3 text-sm font-medium text-gray-900">
-                        <input type="checkbox" />
-                        </td>
-                                                            <td className="px-6 py-4">{skudata.test_id}</td>
-                                                            <td className="px-6 py-4">{skudata.TestName }</td>                                                      
-                                                            <td className="px-6 py-4">{skudata.ServiceGroupName }</td>
-                                                            <td className="px-6 py-4">{skudata.ServiceSubGroupName }</td>
-                                                            <td className="px-6 py-4">{ skudata.UnitCharge}</td>
-                                                        
-                                                            </tr>
-                                                            ))}
-                                                        </tbody>
-                                                    </table>
-
-                                                </div>
-                                            </div>
-                                        </div>
 
 
-                                        </div>
-                                    </div>
+                                 
+                                   {status === 2 && 
+                                   
+                                   <div className='bg-white  overflow-hidden sm:rounded-lg mb-2'>
+                                   <div className='px-4 py-5 sm:px-6'>
 
+                                   <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-2 lg:-mx-2" style={{maxHeight:300}} >
+                                       <div className="inline-block min-w-full py-2 align-middle md:px-2 lg:px-2">
+                                           <div className='overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg'>
+                                               <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                                                   <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                                                       <th scope="col" className="px-6 py-3"> <input type="checkbox" /> </th>
+                                                       <th scope="col" className="px-6 py-3">Test Id</th>
+                                                       <th scope="col" className="px-6 py-3">Test Name</th> 
+                                                       <th scope="col" className="px-6 py-3">Service Group Name</th>
+                                                       <th scope="col" className="px-6 py-3">Service Sub Group Name</th>
+                                                       <th scope="col" className="px-6 py-3">Unit Charge</th>
+                                                     
+                                                   </thead>
+                                                   <tbody>
+                                                   {Skulist?.map((skudata: any, idx) => (
+                 <tr
+                   key={idx}
+                   className={idx % 2 === 0 ? undefined : "bg-gray-50"}
+                 >
+                   <td className="px-6 py-3 text-sm font-medium text-gray-900">
+                   <input type="checkbox" />
+                   </td>
+                                                       <td className="px-6 py-4">{skudata.test_id}</td>
+                                                       <td className="px-6 py-4">{skudata.TestName }</td>                                                      
+                                                       <td className="px-6 py-4">{skudata.ServiceGroupName }</td>
+                                                       <td className="px-6 py-4">{skudata.ServiceSubGroupName }</td>
+                                                       <td className="px-6 py-4">{ skudata.UnitCharge}</td>
+                                                   
+                                                       </tr>
+                                                       ))}
+                                                   </tbody>
+                                               </table>
+
+                                           </div>
+                                       </div>
+                                   </div>
+
+
+                                   </div>
+                               </div>
+
+
+                                   }
+
+
+
+
+
+
+
+
+
+
+                                  
 
 
                                     <div className='w-100 text-right'>
