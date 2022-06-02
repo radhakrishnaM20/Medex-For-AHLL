@@ -1,36 +1,33 @@
 import { NextPage } from "next";
 import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, useLayoutEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import skuservice from '../../services/sku.service';
+
+
+
+
 const Skuadd: NextPage = () => {
+  
+
 
     const { register, handleSubmit, formState } = useForm()
     const { errors } = formState
-    const [TestId, SetTestId] = useState('');
-    const [TestName, SetTestName] = useState('');
-    const [SampleNeeded, SetSampleNeeded] = useState('');
-    const [DepartmentName, SetDepartmentName] = useState('');
-    const [TypeOfSpecimen, SetTypeOfSpecimen] = useState('');
-    const [ConductInReportFormat, SetConductInReportFormat] = useState('');
-    const [ServiceGroupName, SetServiceGroupName] = useState('');
-    const [ServiceSubGroupName, SetServiceSubGroupName] = useState('');
-    const [ConductionApplicable, SetConductionApplicable] = useState('');
-    const [ConductingDoctorMandatory, SetConductingDoctorMandatory] = useState('');
-    const [MandateAdditionalInfo, SetMandateAdditionalInfo] = useState('');
-    const [UnitCharge, SetUnitCharge] = useState('');
-    const [ResultsEntryApplicable, SetResultsEntryApplicable] = useState('');
-    const [InsuranceCategory, SetInsuranceCategory] = useState('');
-    const [PreAuthorizationRequired, SetPreAuthorizationRequired] = useState('');
-    const [AllowRateIncrease, SetAllowRateIncrease] = useState('');
-    const [AllowRateDecrease, SetAllowRateDecrease] = useState('');
-    const [DoNotAutoShareResults, SetDoNotAutoShareResults] = useState('');
-    const [TestDuration, SetTestDuration] = useState('');
-    const [Prescribable, SetPrescribable] = useState('');
-    const [Status, SetStatus] = useState('');
+    let router = useRouter();
+    const [Skulist, SetSkulist] = useState([]);
+    const displaySkulist = async () => {
+        const Result = await skuservice.getSkudata();
+        const result = JSON.parse(JSON.stringify(Result));
+      //  console.log(result?.data?.sku)
+        SetSkulist(result?.data?.sku);
+    };
 
-    useEffect(() => {
+    useEffect(() => {  
+        displaySkulist();
     }, []
     );
+
+  
 
     const saveAddSKUInfo = async (data: any) => {
 
@@ -65,163 +62,139 @@ const Skuadd: NextPage = () => {
         <>
             <div className="mx-auto pt-6 sm:px-6 lg:px-8 h-full">
                 <div className="mx-auto h-full">
-                    <div className="bg-white py-4 shadow rounded-lg mb-2">
+                    <div className="py-4 rounded-lg mb-2">
 
                         <form method='POST' onSubmit={handleSubmit(saveAddSKUInfo)}>
                             <div className='mx-auto'>
                                 <div className='max-full mx-auto'>
-                                    <div className='bg-white  overflow-hidden sm:rounded-lg'>
+
+
+                                    <h2 className='text-lg leading-6 font-medium text-gray-900 mb-3'>Add SKU</h2>
+
+
+                                    <div className='bg-white  overflow-hidden sm:rounded-lg mb-2'>
                                         <div className='px-4 py-5 sm:px-6'>
-                                            <h2 className='text-lg leading-6 font-medium text-gray-900 mb-3'>Add SKU</h2>
-                                            <div className='grid grid-cols-12 gap-6 mb-3'>
-                                                <>
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Test Id">
-                                                            Test Id</label>
-                                                        <input className='shadow appearance-none border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='TestId' type='text' placeholder='Test Id' defaultValue='' maxLength={15}  {...register('TestId', { required: 'Please Enter TestId', })} /> <div className='invalid-feedback text-sm text-red-500'>{errors.TestId?.message}</div></div>
 
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Test Name">
-                                                            Test Name</label>
-                                                        <input className='shadow appearance-none border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='TestName' type='text' placeholder='Test Name' defaultValue='' maxLength={65}  {...register('TestName' , { required: 'Please Enter TestName', })} /> <div className='invalid-feedback text-sm text-red-500'>{errors.TestName?.message}</div></div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Sample Needed">
-                                                            Sample Needed</label>
-                                                        <select className='shadow  border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='SampleNeeded'  {...register('SampleNeeded', { required: 'Please Select Sample Needed', })}>
-                                                            <option value="">Select</option>
-                                                            <option value="Yes">Yes</option>
-                                                            <option value="No">No</option>
-                                                        </select><div className='invalid-feedback text-sm text-red-500'>{errors.SampleNeeded?.message}</div> </div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Department Name">
-                                                            Department Name</label>
-                                                        <select className='shadow  border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='DepartmentName'  {...register('DepartmentName', { required: 'Please Select Department Name', })}>
-                                                            <option value="">Select</option>
-                                                            <option value="N/A">N/A</option>
-                                                        </select><div className='invalid-feedback text-sm text-red-500'>{errors.DepartmentName?.message}</div> </div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Type Of Specimen">
-                                                            Type Of Specimen</label>
-                                                        <input className='shadow appearance-none border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='TypeOfSpecimen' type='text' placeholder='Type Of Specimen' defaultValue='N/A' maxLength={50}  {...register('TypeOfSpecimen')} /> <div className='invalid-feedback text-sm text-red-500'>{errors.TypeOfSpecimen?.message}</div></div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Conduct In Report Format">
-                                                            Conduct In Report Format</label>
-                                                        <input className='shadow appearance-none border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='ConductInReportFormat' type='text' placeholder='Conduct In Report Format' defaultValue='N/A' maxLength={10}  {...register('ConductInReportFormat')} /> <div className='invalid-feedback text-sm text-red-500'>{errors.ConductInReportFormat?.message}</div></div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Service Group Name">
-                                                            Service Group Name</label>
-                                                        <select className='shadow  border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='ServiceGroupName'  {...register('ServiceGroupName', { required: 'Please Select Service Group Name', })}>
-                                                            <option value="">Select</option>
-                                                            <option value="N/A">N/A</option>
-                                                        </select><div className='invalid-feedback text-sm text-red-500'>{errors.ServiceGroupName?.message}</div> </div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Service Sub Group Name">
-                                                            Service Sub Group Name</label>
-                                                        <select className='shadow  border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='ServiceSubGroupName'  {...register('ServiceSubGroupName', { required: 'Please Select Service Sub Group Name', })}>
-                                                            <option value="">Select</option>
-                                                            <option value="N/A">N/A</option>
-                                                        </select><div className='invalid-feedback text-sm text-red-500'>{errors.ServiceSubGroupName?.message}</div> </div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Conduction Applicable">
-                                                            Conduction Applicable
-                                                        </label>  <input className='' id='Conduction Applicable' type='radio' defaultValue='Yes'{...register('ConductionApplicable', { required: 'Please Select Conduction Applicable', })} />Yes
-                                                        <input className='' id='Conduction Applicable' type='radio' defaultValue='No'{...register('ConductionApplicable', { required: 'Please Select Conduction Applicable', })} />No
-                                                        <div className='invalid-feedback text-sm text-red-500'>{errors.ConductionApplicable?.message}</div> </div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Conducting Doctor Mandatory">
-                                                            Conducting Doctor Mandatory
-                                                        </label>  <input className='' id='Conducting Doctor Mandatory' type='radio' defaultValue='Yes'{...register('ConductingDoctorMandatory', { required: 'Please Select Conducting Doctor Mandatory', })} />Yes
-                                                        <input className='' id='Conducting Doctor Mandatory' type='radio' defaultValue='No'{...register('ConductingDoctorMandatory', { required: 'Please Select Conducting Doctor Mandatory', })} />No
-                                                        <div className='invalid-feedback text-sm text-red-500'>{errors.ConductingDoctorMandatory?.message}</div> </div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Mandate Additional Info">
-                                                            Mandate Additional Info
-                                                        </label>  <input className='' id='Mandate Additional Info' type='radio' defaultValue='Yes'{...register('MandateAdditionalInfo', { required: 'Please Select Mandate Additional Info', })} />Yes
-                                                        <input className='' id='Mandate Additional Info' type='radio' defaultValue='No'{...register('MandateAdditionalInfo', { required: 'Please Select Mandate Additional Info', })} />No
-                                                        <div className='invalid-feedback text-sm text-red-500'>{errors.MandateAdditionalInfo?.message}</div> </div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Unit Charge">
-                                                            Unit Charge</label>
-                                                        <input className='shadow appearance-none border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='UnitCharge' type='text' placeholder='Unit Charge' defaultValue='0' maxLength={10}  {...register('UnitCharge')} /> <div className='invalid-feedback text-sm text-red-500'>{errors.UnitCharge?.message}</div></div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Results Entry Applicable">
-                                                            Results Entry Applicable
-                                                        </label>  <input className='' id='Results Entry Applicable' type='radio' defaultValue='TRUE'{...register('ResultsEntryApplicable', { required: 'Please Select Results Entry Applicable', })} />TRUE
-                                                        <input className='' id='Results Entry Applicable' type='radio' defaultValue='FALSE'{...register('ResultsEntryApplicable', { required: 'Please Select Results Entry Applicable', })} />FALSE
-                                                        <div className='invalid-feedback text-sm text-red-500'>{errors.ResultsEntryApplicable?.message}</div> </div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Insurance Category">
-                                                            Insurance Category</label>
-                                                        <input className='shadow appearance-none border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='InsuranceCategory' type='text' placeholder='Insurance Category' defaultValue='N/A' maxLength={65}  {...register('InsuranceCategory')} /> <div className='invalid-feedback text-sm text-red-500'>{errors.InsuranceCategory?.message}</div></div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Pre Authorization Required">
-                                                            Pre Authorization Required
-                                                        </label>  <input className='' id='Pre Authorization Required' type='radio' defaultValue='Yes'{...register('PreAuthorizationRequired', { required: 'Please Select Pre Authorization Required', })} />Yes
-                                                        <input className='' id='Pre Authorization Required' type='radio' defaultValue='No'{...register('PreAuthorizationRequired', { required: 'Please Select Pre Authorization Required', })} />No
-                                                        <div className='invalid-feedback text-sm text-red-500'>{errors.PreAuthorizationRequired?.message}</div> </div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Allow Rate Increase">
-                                                            Allow Rate Increase
-                                                        </label>  <input className='' id='Allow Rate Increase' type='radio' defaultValue='TRUE'{...register('AllowRateIncrease', { required: 'Please Select Allow Rate Increase', })} />TRUE
-                                                        <input className='' id='Allow Rate Increase' type='radio' defaultValue='FALSE'{...register('AllowRateIncrease', { required: 'Please Select Allow Rate Increase', })} />FALSE
-                                                        <div className='invalid-feedback text-sm text-red-500'>{errors.AllowRateIncrease?.message}</div> </div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Allow Rate Decrease">
-                                                            Allow Rate Decrease
-                                                        </label>  <input className='' id='Allow Rate Decrease' type='radio' defaultValue='TRUE'{...register('AllowRateDecrease', { required: 'Please Select Allow Rate Decrease', })} />TRUE
-                                                        <input className='' id='Allow Rate Decrease' type='radio' defaultValue='FALSE'{...register('AllowRateDecrease', { required: 'Please Select Allow Rate Decrease', })} />FALSE
-                                                        <div className='invalid-feedback text-sm text-red-500'>{errors.AllowRateDecrease?.message}</div> </div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Do Not Auto Share Results">
-                                                            Do Not Auto Share Results
-                                                        </label>  <input className='' id='Do Not Auto Share Results' type='radio' defaultValue='TRUE'{...register('DoNotAutoShareResults', { required: 'Please Select Do Not Auto Share Results', })} />TRUE
-                                                        <input className='' id='Do Not Auto Share Results' type='radio' defaultValue='FALSE'{...register('DoNotAutoShareResults', { required: 'Please Select Do Not Auto Share Results', })} />FALSE
-                                                        <div className='invalid-feedback text-sm text-red-500'>{errors.DoNotAutoShareResults?.message}</div> </div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Test Duration">
-                                                            Test Duration</label>
-                                                        <input className='shadow appearance-none border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='TestDuration' type='text' placeholder='Test Duration' defaultValue='0' maxLength={3}  {...register('TestDuration')} /> <div className='invalid-feedback text-sm text-red-500'>{errors.TestDuration?.message}</div></div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Prescribable">
-                                                            Prescribable
-                                                        </label>  <input className='' id='Prescribable' type='radio' defaultValue='TRUE'{...register('Prescribable', { required: 'Please Select Prescribable', })} />TRUE
-                                                        <input className='' id='Prescribable' type='radio' defaultValue='FALSE'{...register('Prescribable', { required: 'Please Select Prescribable', })} />FALSE
-                                                        <div className='invalid-feedback text-sm text-red-500'>{errors.Prescribable?.message}</div> </div>
-
-                                                    <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                        <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Status">
-                                                            Status</label>
-                                                        <select className='shadow  border border-gray-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='Status'  {...register('Status', { required: 'Please Select Status', })}>
-                                                            <option value="">Select</option>
-                                                            <option value="Active">Active</option>
-                                                            <option value="Inactive">Inactive</option>
-                                                        </select><div className='invalid-feedback text-sm text-red-500'>{errors.Status?.message}</div> </div>
-
-                                                    <div className='col-span-12 text-right'>
-                                                        <input className='mt-5 cursor-pointer bg-indigo-700 shadow appearance-none border rounded py-2 px-3 text-gray-100 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='submit' name='submit' type='submit' />
-                                                    </div>
-                                                </>
+                                            <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
+                                                <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Sku Type">
+                                                    Sku Type
+                                                </label>  <input className='mr-1' id='Skutype' type='radio' defaultValue='item'{...register('Skutype', { required: 'Please Select Sku Type', })} /> Item
+                                                <input className='mr-1 ml-10' id='Skutype' type='radio' defaultValue='package'{...register('Skutype', { required: 'Please Select Sku Type', })} /> Package
+                                                <div className='invalid-feedback text-sm text-red-500'>{errors.Skutype?.message}</div>
                                             </div>
                                         </div>
                                     </div>
+
+
+
+                                    <div className='bg-white  overflow-hidden sm:rounded-lg mb-2'>
+                                        <div className='px-4 py-5 sm:px-6'>
+
+                                            <div className='grid grid-cols-12 gap-6 mb-3'>
+                                                <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
+                                                    <label className='block text-sm font-medium text-gray-700' htmlFor="Skuname">
+                                                        Name</label>
+                                                    <input className='mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm' id='Skuname' type='text' placeholder='Sku Name' defaultValue='' maxLength={15}  {...register('Skuname', { required: 'Please Enter Name', })} />
+                                                    <div className='invalid-feedback text-sm text-red-500'>{errors.Skuname?.message}</div>
+                                                </div>
+
+                                                <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
+                                                    <label className='block text-sm font-medium text-gray-700' htmlFor="Code">
+                                                        Code</label>
+                                                    <input className='mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm' id='Code' type='text' placeholder='Code' defaultValue='' maxLength={65}  {...register('Code', { required: 'Please Enter Code', })} />
+                                                    <div className='invalid-feedback text-sm text-red-500'>{errors.Code?.message}</div>
+                                                </div>
+
+                                                <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
+                                                    <label className='block text-sm font-medium text-gray-700' htmlFor="Description">
+                                                        Description</label>
+                                                    <input className='mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm' id='Description' type='text' placeholder='Description' defaultValue='' maxLength={65}  {...register('Description', { required: 'Please Enter Description', })} />
+                                                    <div className='invalid-feedback text-sm text-red-500'>{errors.Description?.message}</div>
+                                                </div>
+
+                                                <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
+                                                    <label className='block text-sm font-medium text-gray-700' htmlFor="Test Name">
+                                                        Price</label>
+                                                    <input className='mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm' id='Price' type='text' placeholder='Price' defaultValue='' maxLength={65}  {...register('Price', { required: 'Please Enter Price', })} />
+                                                    <div className='invalid-feedback text-sm text-red-500'>{errors.Price?.message}</div>
+                                                </div>
+
+                                                <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
+                                                    <label className='block text-sm font-medium text-gray-700' htmlFor="Group">
+                                                        Group</label>
+                                                    <select className='mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm' id='Group'  {...register('Group', { required: 'Please Select Group', })}>
+                                                        <option value="">Select</option>
+                                                        <option value="Yes">Yes</option>
+                                                        <option value="No">No</option>
+                                                    </select><div className='invalid-feedback text-sm text-red-500'>{errors.Group?.message}</div> </div>
+
+                                                <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
+                                                    <label className='block text-sm font-medium text-gray-700' htmlFor="Subgroup">
+                                                        Sub Group</label>
+                                                    <select className='mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm' id='Subgroup'  {...register('Subgroup', { required: 'Please Select Sub Group', })}>
+                                                        <option value="">Select</option>
+                                                        <option value="N/A">N/A</option>
+                                                    </select>
+                                                    <div className='invalid-feedback text-sm text-red-500'>{errors.Subgroup?.message}</div> </div>
+
+                                            
+
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                    <div className='bg-white  overflow-hidden sm:rounded-lg mb-2'>
+                                        <div className='px-4 py-5 sm:px-6'>
+
+                                        <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-2 lg:-mx-2" style={{maxHeight:300}} >
+                                            <div className="inline-block min-w-full py-2 align-middle md:px-2 lg:px-2">
+                                                <div className='overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg'>
+                                                    <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                                                        <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                                                            <th scope="col" className="px-6 py-3"> <input type="checkbox" /> </th>
+                                                            <th scope="col" className="px-6 py-3">Test Id</th>
+                                                            <th scope="col" className="px-6 py-3">Test Name</th> 
+                                                            <th scope="col" className="px-6 py-3">Service Group Name</th>
+                                                            <th scope="col" className="px-6 py-3">Service Sub Group Name</th>
+                                                            <th scope="col" className="px-6 py-3">Unit Charge</th>
+                                                          
+                                                        </thead>
+                                                        <tbody>
+                                                        {Skulist?.map((skudata: any, idx) => (
+                      <tr
+                        key={idx}
+                        className={idx % 2 === 0 ? undefined : "bg-gray-50"}
+                      >
+                        <td className="px-6 py-3 text-sm font-medium text-gray-900">
+                        <input type="checkbox" />
+                        </td>
+                                                            <td className="px-6 py-4">{skudata.test_id}</td>
+                                                            <td className="px-6 py-4">{skudata.TestName }</td>                                                      
+                                                            <td className="px-6 py-4">{skudata.ServiceGroupName }</td>
+                                                            <td className="px-6 py-4">{skudata.ServiceSubGroupName }</td>
+                                                            <td className="px-6 py-4">{ skudata.UnitCharge}</td>
+                                                        
+                                                            </tr>
+                                                            ))}
+                                                        </tbody>
+                                                    </table>
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+
+                                        </div>
+                                    </div>
+
+
+
+                                    <div className='w-100 text-right'>
+                                                    <input className='mt-5 cursor-pointer bg-indigo-700 shadow appearance-none border rounded py-2 px-3 text-gray-100 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='submit' name='submit' type='submit' />
+                                                </div>
+
+
                                 </div>
                             </div>
                         </form>
