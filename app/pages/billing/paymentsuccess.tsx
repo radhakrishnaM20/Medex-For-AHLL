@@ -123,7 +123,6 @@ const PaymentSuccess = () => {
           //     }
           //   }
           // });
-
         });
         alert("Updated successfully");
         router.push("./openBill");
