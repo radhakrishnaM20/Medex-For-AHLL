@@ -82,6 +82,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const itemsDataList: any = [];
 
   //**************** Getting Query From The Router Params  ******************/
+  console.log(getStatus,"status of ordr")
 
   const queryId: any = router.query?.visitId;
   let vistId: any;
