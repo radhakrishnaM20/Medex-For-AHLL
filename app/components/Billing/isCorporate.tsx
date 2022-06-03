@@ -158,6 +158,7 @@ const IsCorporate: any = ({
   const isCorporateNamesHandler = (event: any) => {
     setRateCards([]);
     setItemsOfSelectedRateCard([]);
+    setTableItemData([]);
     let isCorporateNamesText =
       event.target.options[event.target.options.selectedIndex].text;
     let isCorporateNamesId = event.target.value;
@@ -178,6 +179,7 @@ const IsCorporate: any = ({
     if (isChecked == true) {
       setcorporateStatusFlag(isChecked);
       setIsRetail(false);
+      setTableItemData([]);
     }
     if (isChecked == false) {
       setcorporateStatusFlag(isChecked);
@@ -191,6 +193,7 @@ const IsCorporate: any = ({
     if (isChecked == true) {
       setIsRetail(isChecked);
       setcorporateStatusFlag(false);
+      setTableItemData([]);
     }
     if (isChecked == false) {
       setIsRetail(isChecked);
