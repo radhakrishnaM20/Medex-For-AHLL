@@ -10,6 +10,7 @@ import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import { dateHandlerfunction } from "./ReUsableFunctions";
 import iamService from "../../services/iam.service";
+import Router from "next/router";
 
 import iam from "../../services/iam.service";
 import { date } from "yup";
@@ -82,7 +83,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const itemsDataList: any = [];
 
   //**************** Getting Query From The Router Params  ******************/
-  console.log(getStatus,"status of ordr")
+  console.log(getStatus, "status of ordr");
 
   const queryId: any = router.query?.visitId;
   let vistId: any;
@@ -262,7 +263,10 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     getTrasactionHistoryPayment();
   }, [apiData]);
   const canceRefund = () => {
-    alert("cancel is in progress");
+    Router.push({
+      pathname: "creditNote",
+      query: { orderId },
+    });
   };
 
   //**************** Creating Main API Schema for all Comonents  Starts ******************/
@@ -435,9 +439,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   //**************** Updating Order data by  status Function  starts ******************/
   const CreateOrdersData = () => {
     AHLLBilling.createOrdersData(apiSchema).then((res) => {
-      console.log(JSON.stringify(res),"res");
+      console.log(JSON.stringify(res), "res");
       if (res?.data?.status == "Success") {
-        apiSchema.orderId=res?.data?.orderId;
+        apiSchema.orderId = res?.data?.orderId;
         if (getStatus == "closed") {
         } else if (getStatus == "cancelled") {
         } else if (getStatus == "cancelled") {
@@ -473,7 +477,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   //**************** Creating Payment OrderFunction  Starts ******************/
   const createPaymentOrder = async () => {
-    queryId ? CreateOrdersData():"";
+    queryId ? CreateOrdersData() : "";
     AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
       if (res?.data?.medexOrderId) {
         apiSchema.medexorderId = res?.data?.medexOrderId;
