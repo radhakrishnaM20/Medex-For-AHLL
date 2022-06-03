@@ -434,7 +434,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   //**************** Updating Order data by  status Function  starts ******************/
   const CreateOrdersData = () => {
     AHLLBilling.createOrdersData(apiSchema).then((res) => {
+      console.log(JSON.stringify(res),"res");
       if (res?.data?.status == "Success") {
+        apiSchema.orderId=res?.data?.orderId;
         if (getStatus == "closed") {
         } else if (getStatus == "cancelled") {
         } else if (getStatus == "cancelled") {
@@ -470,6 +472,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   //**************** Creating Payment OrderFunction  Starts ******************/
   const createPaymentOrder = async () => {
+    queryId ? CreateOrdersData():"";
     AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
       if (res?.data?.medexOrderId) {
         apiSchema.medexorderId = res?.data?.medexOrderId;
