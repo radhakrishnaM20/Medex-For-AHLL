@@ -1,5 +1,6 @@
 import { NextPage } from "next";
 import { useRouter } from 'next/router';
+import { exit } from "process";
 import React from "react";
 import { useEffect, useRef, useState, useLayoutEffect } from 'react';
 import { useForm } from 'react-hook-form';
@@ -16,11 +17,11 @@ const Skuadd: NextPage = () => {
     const radioHandler = (status: any) => {
         setStatus(status);
     };
-    const [Skulist, SetSkulist] = useState([]);
+    const [Skulist, SetSkulist] = useState<any>([]);
+    const [SkuTPrice, SetSkuTotalPrice] = useState<any>(100);
     const displaySkulist = async () => {
         const Result = await skuservice.getSkudata();
         const result = JSON.parse(JSON.stringify(Result));
-        //  console.log(result?.data?.sku)
         SetSkulist(result?.data?.sku);
     };
 
@@ -35,7 +36,6 @@ const Skuadd: NextPage = () => {
         for (let i = 0; i < inputs.length; i++) {
             const skuitemdtls = JSON.stringify(Skulist[i]);
             if (inputs[i].checked == true) {
-                //inputs[i].checked = true;
                 itemstr.push(skuitemdtls);
             }
         }
@@ -52,37 +52,67 @@ const Skuadd: NextPage = () => {
             "skuPrice": insData.Price,
             "isActive": true
         };
-       // alert("Insert SKU Data :: " + JSON.stringify(SKUOBJ));
+        // alert("Insert SKU Data :: " + JSON.stringify(SKUOBJ));
         const result = await skuservice.createSKU(SKUOBJ);
         //alert("Insert String :: " + result.statusText);
         if (result.statusText == "Created") {
             alert("SKU Details Saved Succesfully");
-          }
+        }
     }
 
 
     const checkallSKUS = async () => {
         var inputs: any = document.getElementsByName('testchbox');
         const selallsku = document.getElementById("selectallskus") as HTMLInputElement;
-        if (selallsku.checked == true) {
+        const skutotalprice = document.getElementById("Price") as HTMLInputElement;
+        skutotalprice.defaultValue = "0";
+        if (selallsku?.checked == true) {
             for (let i = 0; i < inputs.length; i++) {
-                const skuitemdtls = JSON.stringify(Skulist[i]);
                 inputs[i].checked = true;
-                //   itemstr.push(skuitemdtls);
+                // const skutotalprice = document.getElementById("Price") as HTMLInputElement;
+                skutotalprice.defaultValue = Number(skutotalprice.defaultValue) + Number(Skulist[i].skuPrice);
             }
         }
         else {
             for (let i = 0; i < inputs.length; i++) {
                 inputs[i].checked = false;
             }
+            skutotalprice.defaultValue = "0";
+
         }
     }
 
     const checkoneSKU = async (skuid: any) => {
         var inputs: any = document.getElementsByName('testchbox');
         const selallsku = document.getElementById("testchbox" + skuid) as HTMLInputElement;
+        const selectallskus = document.getElementById("selectallskus") as HTMLInputElement;
+        const skutotalprice = document.getElementById("Price") as HTMLInputElement;
+        let selall = 1;
+        for (let i = 0; i < inputs.length; i++) {
+            if (inputs[i].checked == true) {
+                selall = 0;
+            }
+            if (inputs[i].checked == false) {
+                selall = 1;
+                exit;
+            }
+        }
+        alert(selall)
+        if (selall == 0) {
+            alert("fdsfd also")
+            selectallskus.checked = false;
+        }
+        if (selall == 1) {
+            alert("fdsfd")
+            selectallskus.checked = true;
+        }
+
         if (selallsku.checked == true) {
             inputs[skuid].checked = true;
+            skutotalprice.defaultValue = Number(skutotalprice.defaultValue) + Number(Skulist[skuid].skuPrice);
+        }
+        else {
+            skutotalprice.defaultValue = Number(skutotalprice.defaultValue) - Number(Skulist[skuid].skuPrice);
         }
     }
 
@@ -143,7 +173,7 @@ const Skuadd: NextPage = () => {
                                                 <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
                                                     <label className='block text-sm font-medium text-gray-700' htmlFor="Test Name">
                                                         Price</label>
-                                                    <input className='mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm' id='Price' type='text' placeholder='Price' defaultValue='' maxLength={65}  {...register('Price', { required: 'Please Enter Price', })} />
+                                                    <input className='mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm' id='Price' type='text' placeholder='Price' defaultValue={""} maxLength={15}  {...register('Price', { required: 'Please Enter Price', })} />
                                                     <div className='invalid-feedback text-sm text-red-500'>{errors.Price?.message}</div>
                                                 </div>
 
@@ -181,7 +211,7 @@ const Skuadd: NextPage = () => {
                                                         <div className='overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg'>
                                                             <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
                                                                 <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                                                                    <th scope="col" className="px-6 py-3"> <input type="checkbox" onChange={checkallSKUS} /> </th>
+                                                                    <th scope="col" className="px-6 py-3"> <input type="checkbox" id="selectallskus" onChange={checkallSKUS} /> </th>
                                                                     <th scope="col" className="px-6 py-3">SKU Code</th>
                                                                     <th scope="col" className="px-6 py-3">SKU Type</th>
                                                                     <th scope="col" className="px-6 py-3">SKU Name</th>
@@ -192,13 +222,13 @@ const Skuadd: NextPage = () => {
 
                                                                 </thead>
                                                                 <tbody>
-                                                                    {Skulist?.map((skudata: any, idx) => (
+                                                                    {Skulist?.map((skudata: any, idx: number) => (
                                                                         <tr
                                                                             key={idx}
                                                                             className={idx % 2 === 0 ? undefined : "bg-gray-50"}
                                                                         >
                                                                             <td className="px-6 py-3 text-sm font-medium text-gray-900">
-                                                                                <input type="checkbox" id={"testchbox" + idx} name={"testchbox"} value={idx} />
+                                                                                <input type="checkbox" id={"testchbox" + idx} name={"testchbox"} value={idx} onClick={(e) => checkoneSKU(idx)} />
 
                                                                             </td>
                                                                             <td className="px-6 py-4">{skudata.skuCode}</td>
@@ -224,18 +254,6 @@ const Skuadd: NextPage = () => {
 
 
                                     }
-
-
-
-
-
-
-
-
-
-
-
-
 
                                     <div className='w-100 text-right'>
                                         <input className='mt-5 cursor-pointer bg-indigo-700 shadow appearance-none border rounded py-2 px-3 text-gray-100 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='submit' name='submit' type='submit' />
