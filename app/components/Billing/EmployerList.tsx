@@ -12,6 +12,7 @@ const EmployersList = () => {
         const allEmployers = await conetnt.getEmployersList().then((response: any) => {
             if (response.statusText === 'OK' && response.status === 200) {
                 setEmployersList(response?.data?.aggrement);
+                console.log(response,"Response From Employers List")
             }
         })
         return allEmployers;
@@ -69,24 +70,24 @@ const EmployersList = () => {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-200 bg-white">
-                                    {employersList && employersList.map((context: any, idx: any) => (
+                                    {employersList.length ?employersList.map((context: any, idx: any) => (
                                         <tr key={idx}>
                                             <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
                                                 {idx + 1}
                                             </td>
-                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.employerName}</td>
-                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.aggrementDetails?.aggrementName}</td>
-                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.aggrementDetails?.rateCardInfo?.rateCardName}</td>
-                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.contactInfo?.phoneNo}</td>
-                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.contactInfo?.email}</td>
-                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.contactInfo?.Name}</td>
+                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.employerInfo?.employerName}</td>
+                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.agreementName}</td>
+                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.rateCardInfo?.rateCardName}</td>
+                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">Test</td>
+                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">Test</td>
+                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">Test</td>
                                             <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.isActive.toString()}</td>
                                             <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"
 
                                                 onClick={() => {
                                                     router.push({
                                                         pathname: "/billing/employersettings",
-                                                        query: { aggrementId: context?.aggrementDetails?.aggrementId, flagStatus: true },
+                                                        query: { aggrementId: context?.agreementId, flagStatus: true },
                                                     });
                                                 }}
                                             >
@@ -102,8 +103,7 @@ const EmployersList = () => {
                                                 onClick={() => {
                                                     router.push({
                                                         pathname: "/billing/employersettings",
-                                                        // query: { aggrementId: context?.aggrementDetails?.aggrementId },
-                                                        query: { aggrementId: context?.aggrementDetails?.aggrementId },
+                                                        query: { aggrementId: context?.agreementId },
 
                                                     });
                                                 }}
@@ -115,13 +115,8 @@ const EmployersList = () => {
                                                     Edit
                                                 </a>
                                             </td>
-                                            {/* <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
-                                                <a href="#" className="text-indigo-600 hover:text-indigo-900">
-                                                    Edit<span className="sr-only">, {person.name}</span>
-                                                </a>
-                                            </td> */}
                                         </tr>
-                                    ))}
+                                    )):<p className="p-5 m-5 flex justify-center align-middle">No Data Found..!</p>}
                                 </tbody>
                             </table>
                         </div>

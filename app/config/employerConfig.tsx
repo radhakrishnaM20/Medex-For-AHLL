@@ -20,13 +20,14 @@ class CONFIG {
       path: {
         exchangeToken: "ahll/token/exchange",
         ahllEmployer: {
-          createEmployer: "employersettings/create",
-          getEmployers: "employersettings/list",
-          getEmployerByAgrementid: "employersettings/aggrement",
-          updateEmployerByAgrementId: "employersettings/update",
-          deleteEmployerAgrementById: "employersettings/delete",
-          getEmployerSettings: "employersettings/employer",
-          getEmployerByEmployerId: "employersettings/employer"
+          createEmployer: "employeraggrements/create",
+          getEmployers: "employeraggrements/list",
+          getEmployerByAgrementid: "employeraggrements/aggrement",
+          updateEmployerByAgrementId: "employeraggrements/update",
+          deleteEmployerAgrementById: "employeraggrements/delete",
+          getEmployerSettings: "employeraggrements/employer",
+          getEmployerByEmployerId: "employeraggrements/employer",
+          // getRateCard: "rateCard/list",
         },
       },
     };
