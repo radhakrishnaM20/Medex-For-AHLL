@@ -32,6 +32,21 @@ export default function Quickregistration() {
   let orderdate = Math.round(new Date().getTime() / 1000).toString();
   const [LocationData, setLocationData] = useState([]);
   const [PincodeData, setPincodeData] = useState([]);
+
+ // corporate employee
+
+ const [Corpempname, SetCorpempname] =  useState<any>([]);
+ const [Corpempid, SetCorpempid] =  useState<any>([]);
+ const [Corpemptype, SetCorpemptype] =  useState<any>([]);
+ const [SfileList, setsFileList] = useState<any>("");
+ const [isFilePicked1, setIsSelected1] = useState<any>("false");
+
+
+    //***** Document corporate employee upload Change Function ****//
+    const handleChangeFiles1 = (event: any) => {
+      setsFileList(event.target.files);
+      setIsSelected1(true);
+    };
   // calculating DOB Based on Age
   var maximum = "99999" as any;
   var minimum = "1" as any;
@@ -768,6 +783,115 @@ export default function Quickregistration() {
                         </div>
                       </div>
                     }
+
+                    <h5 className="leading-6 font-medium text-gray-900 mb-2 mt-5">
+                                        Employer Info (For Coorporate Customers)
+                      </h5>
+                    <div className="grid grid-cols-12 gap-6 mb-3">
+                    <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                      <label
+                        htmlFor="Name of the Employer"
+                        className="block text-sm font-medium text-gray-700"
+                      >
+                        Name of the Employer
+                      </label>
+                      <input
+                        type="text"
+                        id="corpempname"
+                        autoComplete="Name of the Employer"
+                        {...register("corpempname", {
+                          required: "Enter Employee Name",
+                        })}
+                        onKeyPress={(e) => {
+                          e.key === "Enter" && e.preventDefault();
+                        }}
+                      
+                        onChange={(e) => SetCorpempname(e.target.value)}
+                        className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                          errors.corpempname ? "is-invalid" : ""
+                        }`} 
+                      />
+
+                        <div className="invalid-feedback text-red-500 text-sm">
+                          {errors.corpempname?.message}
+                        </div>
+
+
+                    </div>
+
+                    <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                      <label
+                        htmlFor="Employer Type"
+                        className="block text-sm font-medium text-gray-700"
+                      >
+                        Employer Type
+                      </label>
+                      <select
+                        id="corpemptype"                       
+                        autoComplete="Employer Type"    
+                        {...register("corpemptype", {
+                          required: "Select Employer Type",
+                        })} 
+                        onChange={(e) => SetCorpemptype(e.target.value)}
+                        className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                          errors.corpemptype ? "is-invalid" : ""
+                        }`}  
+                      >
+                        <option value="">Select</option>
+                        <option value="Corporate">Corporate</option>
+                        <option value="Private">Private</option>
+                        <option value="Government">Government</option>
+                      </select>
+
+                      <div className="invalid-feedback text-red-500 text-sm">
+                          {errors.corpemptype?.message}
+                        </div>
+                    </div>
+
+                    <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                      <label
+                        htmlFor="Employee ID"
+                        className="block text-sm font-medium text-gray-700"
+                      >
+                        Employee ID
+                      </label>
+                      <input
+                        type="text"
+                        id="corpempid"                       
+                        autoComplete="Employee ID"  
+                        {...register("corpempid", {
+                          required: "Enter Employee Id",
+                        })} 
+                        onChange={(e) => SetCorpempid(e.target.value)}
+                        className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                          errors.corpempid ? "is-invalid" : ""
+                        }`}  
+                      />
+           
+                        <div className="invalid-feedback text-red-500 text-sm">
+                          {errors.corpempid?.message}
+                        </div>
+                    </div>
+                    <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Supportingdoc"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                        Supporting document for Proof
+                        </label>
+                        <input
+                          type="file"   
+                          multiple  
+                          id="Supportingdoc"   
+                          name="Supportingdoc"                     
+                          className="mt-1"
+                          onChange={handleChangeFiles1}
+                        />
+                      </div>
+                   </div>    
+           
+
+
                     <div className="pt-5">
                       <div className="flex justify-end">
                         <button
