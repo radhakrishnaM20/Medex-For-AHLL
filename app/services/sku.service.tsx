@@ -35,6 +35,15 @@ class IGetsku {
       data:{skuId:skuId}  
     });
   }
+  createSKU(skudata:any) {     
+        let utl1 = `${this.skuConfig.url}/${this.skuConfig.path.sku.skucreate}`;
+    alert(utl1) 
+    return axios({
+      method: HTTP_METHODS.POST, 
+      url: `${this.skuConfig.url}/${this.skuConfig.path.sku.skucreate}`,  
+      data:skudata  
+    });
+  }
 
 
 }

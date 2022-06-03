@@ -5,11 +5,7 @@ import { useEffect, useRef, useState, useLayoutEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import skuservice from '../../services/sku.service';
 
-
-
-
 const Skuadd: NextPage = () => {
-  
 
 
     const { register, handleSubmit, formState } = useForm()
@@ -17,51 +13,77 @@ const Skuadd: NextPage = () => {
     let router = useRouter();
     const [status, setStatus] = React.useState(0) // 0: no show, 1: show yes, 2: show no.
 
-    const radioHandler = (status:any) => {
-      setStatus(status);
+    const radioHandler = (status: any) => {
+        setStatus(status);
     };
     const [Skulist, SetSkulist] = useState([]);
     const displaySkulist = async () => {
         const Result = await skuservice.getSkudata();
         const result = JSON.parse(JSON.stringify(Result));
-      //  console.log(result?.data?.sku)
+        //  console.log(result?.data?.sku)
         SetSkulist(result?.data?.sku);
     };
 
-    useEffect(() => {  
+    useEffect(() => {
         displaySkulist();
     }, []
     );
 
-  
-
-    const saveAddSKUInfo = async (data: any) => {
-
-        let AddSKUObj = {
-            "TestId": data.TestId,
-            "TestName": data.TestName,
-            "SampleNeeded": data.SampleNeeded,
-            "DepartmentName": data.DepartmentName,
-            "TypeOfSpecimen": data.TypeOfSpecimen,
-            "ConductInReportFormat": data.ConductInReportFormat,
-            "ServiceGroupName": data.ServiceGroupName,
-            "ServiceSubGroupName": data.ServiceSubGroupName,
-            "ConductionApplicable": data.ConductionApplicable,
-            "ConductingDoctorMandatory": data.ConductingDoctorMandatory,
-            "MandateAdditionalInfo": data.MandateAdditionalInfo,
-            "UnitCharge": data.UnitCharge,
-            "ResultsEntryApplicable": data.ResultsEntryApplicable,
-            "InsuranceCategory": data.InsuranceCategory,
-            "PreAuthorizationRequired": data.PreAuthorizationRequired,
-            "AllowRateIncrease": data.AllowRateIncrease,
-            "AllowRateDecrease": data.AllowRateDecrease,
-            "DoNotAutoShareResults": data.DoNotAutoShareResults,
-            "TestDuration": data.TestDuration,
-            "Prescribable": data.Prescribable,
-            "Status": data.Status,
+    const saveAddSKUInfo = async (insData: any) => {
+        var inputs: any = document.getElementsByName('testchbox');
+        let itemstr = [];
+        for (let i = 0; i < inputs.length; i++) {
+            const skuitemdtls = JSON.stringify(Skulist[i]);
+            if (inputs[i].checked == true) {
+                //inputs[i].checked = true;
+                itemstr.push(skuitemdtls);
+            }
+        }
+        // alert("Insert String :: " + itemstr);
+        let SKUOBJ = {
+            "clientId": "1",
+            "skuName": insData.Skuname,
+            "skuCode": insData.Skucode,
+            "skuDescription": insData.Description,
+            "skuGroup": { "skuGroupId": "", "skuGroupName": insData.Group },
+            "skuSubGroup": { "skuSubGroupId": "", "skuSubGroupName": insData.Subgroup },
+            "skuType": insData.Skutype,
+            "inclusions": itemstr,
+            "skuPrice": insData.Price,
+            "isActive": true
         };
+       // alert("Insert SKU Data :: " + JSON.stringify(SKUOBJ));
+        const result = await skuservice.createSKU(SKUOBJ);
+        //alert("Insert String :: " + result.statusText);
+        if (result.statusText == "Created") {
+            alert("SKU Details Saved Succesfully");
+          }
+    }
 
-        alert(JSON.stringify(AddSKUObj))
+
+    const checkallSKUS = async () => {
+        var inputs: any = document.getElementsByName('testchbox');
+        const selallsku = document.getElementById("selectallskus") as HTMLInputElement;
+        if (selallsku.checked == true) {
+            for (let i = 0; i < inputs.length; i++) {
+                const skuitemdtls = JSON.stringify(Skulist[i]);
+                inputs[i].checked = true;
+                //   itemstr.push(skuitemdtls);
+            }
+        }
+        else {
+            for (let i = 0; i < inputs.length; i++) {
+                inputs[i].checked = false;
+            }
+        }
+    }
+
+    const checkoneSKU = async (skuid: any) => {
+        var inputs: any = document.getElementsByName('testchbox');
+        const selallsku = document.getElementById("testchbox" + skuid) as HTMLInputElement;
+        if (selallsku.checked == true) {
+            inputs[skuid].checked = true;
+        }
     }
 
     return (
@@ -91,7 +113,7 @@ const Skuadd: NextPage = () => {
                                         </div>
                                     </div>
 
-                                   
+
 
                                     <div className='bg-white  overflow-hidden sm:rounded-lg mb-2'>
                                         <div className='px-4 py-5 sm:px-6'>
@@ -105,10 +127,10 @@ const Skuadd: NextPage = () => {
                                                 </div>
 
                                                 <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
-                                                    <label className='block text-sm font-medium text-gray-700' htmlFor="Code">
+                                                    <label className='block text-sm font-medium text-gray-700' htmlFor="Skucode">
                                                         Code</label>
-                                                    <input className='mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm' id='Code' type='text' placeholder='Code' defaultValue='' maxLength={65}  {...register('Code', { required: 'Please Enter Code', })} />
-                                                    <div className='invalid-feedback text-sm text-red-500'>{errors.Code?.message}</div>
+                                                    <input className='mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm' id='Skucode' type='text' placeholder='Code' defaultValue='' maxLength={65}  {...register('Skucode', { required: 'Please Enter Skucode', })} />
+                                                    <div className='invalid-feedback text-sm text-red-500'>{errors.Skucode?.message}</div>
                                                 </div>
 
                                                 <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
@@ -143,80 +165,81 @@ const Skuadd: NextPage = () => {
                                                     </select>
                                                     <div className='invalid-feedback text-sm text-red-500'>{errors.Subgroup?.message}</div> </div>
 
-                                            
+
 
                                             </div>
                                         </div>
                                     </div>
 
+                                    {status === 2 &&
+
+                                        <div className='bg-white  overflow-hidden sm:rounded-lg mb-2'>
+                                            <div className='px-4 py-5 sm:px-6'>
+
+                                                <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-2 lg:-mx-2" style={{ maxHeight: 300 }} >
+                                                    <div className="inline-block min-w-full py-2 align-middle md:px-2 lg:px-2">
+                                                        <div className='overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg'>
+                                                            <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                                                                <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                                                                    <th scope="col" className="px-6 py-3"> <input type="checkbox" onChange={checkallSKUS} /> </th>
+                                                                    <th scope="col" className="px-6 py-3">SKU Code</th>
+                                                                    <th scope="col" className="px-6 py-3">SKU Type</th>
+                                                                    <th scope="col" className="px-6 py-3">SKU Name</th>
+                                                                    <th scope="col" className="px-6 py-3">Description</th>
+                                                                    <th scope="col" className="px-6 py-3">Service Group Name</th>
+                                                                    <th scope="col" className="px-6 py-3">Service Sub Group Name</th>
+                                                                    <th scope="col" className="px-6 py-3">Price</th>
+
+                                                                </thead>
+                                                                <tbody>
+                                                                    {Skulist?.map((skudata: any, idx) => (
+                                                                        <tr
+                                                                            key={idx}
+                                                                            className={idx % 2 === 0 ? undefined : "bg-gray-50"}
+                                                                        >
+                                                                            <td className="px-6 py-3 text-sm font-medium text-gray-900">
+                                                                                <input type="checkbox" id={"testchbox" + idx} name={"testchbox"} value={idx} />
+
+                                                                            </td>
+                                                                            <td className="px-6 py-4">{skudata.skuCode}</td>
+                                                                            <td className="px-6 py-4">{skudata.skuType}</td>
+                                                                            <td className="px-6 py-4">{skudata.skuName}</td>
+                                                                            <td className="px-6 py-4">{skudata.skuDescription}</td>
+                                                                            <td className="px-6 py-4">{skudata.skuGroup.skuGroupName}</td>
+                                                                            <td className="px-6 py-4">{skudata.skuSubGroup.skuSubGroupName}</td>
+                                                                            <td className="px-6 py-4">{skudata.skuPrice}</td>
+
+                                                                        </tr>
+                                                                    ))}
+                                                                </tbody>
+                                                            </table>
+
+                                                        </div>
+                                                    </div>
+                                                </div>
 
 
-
-                                 
-                                   {status === 2 && 
-                                   
-                                   <div className='bg-white  overflow-hidden sm:rounded-lg mb-2'>
-                                   <div className='px-4 py-5 sm:px-6'>
-
-                                   <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-2 lg:-mx-2" style={{maxHeight:300}} >
-                                       <div className="inline-block min-w-full py-2 align-middle md:px-2 lg:px-2">
-                                           <div className='overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg'>
-                                               <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-                                                   <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                                                       <th scope="col" className="px-6 py-3"> <input type="checkbox" /> </th>
-                                                       <th scope="col" className="px-6 py-3">Test Id</th>
-                                                       <th scope="col" className="px-6 py-3">Test Name</th> 
-                                                       <th scope="col" className="px-6 py-3">Service Group Name</th>
-                                                       <th scope="col" className="px-6 py-3">Service Sub Group Name</th>
-                                                       <th scope="col" className="px-6 py-3">Unit Charge</th>
-                                                     
-                                                   </thead>
-                                                   <tbody>
-                                                   {Skulist?.map((skudata: any, idx) => (
-                 <tr
-                   key={idx}
-                   className={idx % 2 === 0 ? undefined : "bg-gray-50"}
-                 >
-                   <td className="px-6 py-3 text-sm font-medium text-gray-900">
-                   <input type="checkbox" />
-                   </td>
-                                                       <td className="px-6 py-4">{skudata.test_id}</td>
-                                                       <td className="px-6 py-4">{skudata.TestName }</td>                                                      
-                                                       <td className="px-6 py-4">{skudata.ServiceGroupName }</td>
-                                                       <td className="px-6 py-4">{skudata.ServiceSubGroupName }</td>
-                                                       <td className="px-6 py-4">{ skudata.UnitCharge}</td>
-                                                   
-                                                       </tr>
-                                                       ))}
-                                                   </tbody>
-                                               </table>
-
-                                           </div>
-                                       </div>
-                                   </div>
+                                            </div>
+                                        </div>
 
 
-                                   </div>
-                               </div>
-
-
-                                   }
-
-
-
-
-
+                                    }
 
 
 
 
 
-                                  
+
+
+
+
+
+
 
 
                                     <div className='w-100 text-right'>
-                                                    <input className='mt-5 cursor-pointer bg-indigo-700 shadow appearance-none border rounded py-2 px-3 text-gray-100 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='submit' name='submit' type='submit' />
-                                                </div>
+                                        <input className='mt-5 cursor-pointer bg-indigo-700 shadow appearance-none border rounded py-2 px-3 text-gray-100 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='submit' name='submit' type='submit' />
+                                    </div>
 
 
                                 </div>
