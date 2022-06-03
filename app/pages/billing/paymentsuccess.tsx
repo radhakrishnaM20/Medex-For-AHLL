@@ -44,7 +44,7 @@ const PaymentSuccess = () => {
     };
 
     AHLLBilling.updateTransactionInfoByOrderId(apiSchema).then((res) => {
-      // console.log(res, "<=======Response from post");
+      console.log(res, "<=======Response from post");
       if (res?.data?.status == "Success") {
         res?.data?.ahllOrder?.itemList?.map((item: any) => {
           let createOrder = {
@@ -96,7 +96,7 @@ const PaymentSuccess = () => {
             },
           };
           console.log(`createOrder:${JSON.stringify(createOrder)}`);
-/*
+          /*
           commented by RK due to we no need to push order items to com because we are using pubsub API in the backend services.
           Please note it if you enable below code
 
