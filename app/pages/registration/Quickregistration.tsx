@@ -35,9 +35,9 @@ export default function Quickregistration() {
 
  // corporate employee
 
- const [Corpempname, SetCorpempname] =  useState<any>([]);
- const [Corpempid, SetCorpempid] =  useState<any>([]);
- const [Corpemptype, SetCorpemptype] =  useState<any>([]);
+ const [Corpempname, SetCorpempname] =  useState<any>("");
+ const [Corpempid, SetCorpempid] =  useState<any>("");
+ const [Corpemptype, SetCorpemptype] =  useState<any>("");
  const [SfileList, setsFileList] = useState<any>("");
  const [isFilePicked1, setIsSelected1] = useState<any>("false");
 
@@ -197,6 +197,12 @@ export default function Quickregistration() {
           pincode: pincode,
           nationality: "N/A",
           country: Country,
+        },
+        employerInfo: {
+          employerId:Corpempid ,
+          employerName: Corpempname,
+          employerType: Corpemptype,
+          documents: ""
         },
         isCurrentAddressPermanent: false,
         heightInCm: "N/A",
@@ -787,19 +793,19 @@ export default function Quickregistration() {
                     <h5 className="leading-6 font-medium text-gray-900 mb-2 mt-5">
                                         Employer Info (For Coorporate Customers)
                       </h5>
-                    <div className="grid grid-cols-12 gap-6 mb-3">
+                      <div className="grid grid-cols-12 gap-6 mb-3">
                     <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                       <label
                         htmlFor="Name of the Employer"
                         className="block text-sm font-medium text-gray-700"
                       >
-                        Name of the Employer
+                        Name of the Employer <span className="text-red-600">*</span>
                       </label>
                       <input
                         type="text"
-                        id="corpempname"
+                        id="Corpempname"
                         autoComplete="Name of the Employer"
-                        {...register("corpempname", {
+                        {...register("Corpempname", {
                           required: "Enter Employee Name",
                         })}
                         onKeyPress={(e) => {
@@ -808,12 +814,12 @@ export default function Quickregistration() {
                       
                         onChange={(e) => SetCorpempname(e.target.value)}
                         className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                          errors.corpempname ? "is-invalid" : ""
+                          errors.Corpempname ? "is-invalid" : ""
                         }`} 
                       />
 
                         <div className="invalid-feedback text-red-500 text-sm">
-                          {errors.corpempname?.message}
+                          {errors.Corpempname?.message}
                         </div>
 
 
@@ -824,17 +830,17 @@ export default function Quickregistration() {
                         htmlFor="Employer Type"
                         className="block text-sm font-medium text-gray-700"
                       >
-                        Employer Type
+                        Employer Type <span className="text-red-600">*</span>
                       </label>
                       <select
-                        id="corpemptype"                       
+                        id="Corpemptype"                       
                         autoComplete="Employer Type"    
-                        {...register("corpemptype", {
+                        {...register("Corpemptype", {
                           required: "Select Employer Type",
                         })} 
                         onChange={(e) => SetCorpemptype(e.target.value)}
                         className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                          errors.corpemptype ? "is-invalid" : ""
+                          errors.Corpemptype ? "is-invalid" : ""
                         }`}  
                       >
                         <option value="">Select</option>
@@ -844,7 +850,7 @@ export default function Quickregistration() {
                       </select>
 
                       <div className="invalid-feedback text-red-500 text-sm">
-                          {errors.corpemptype?.message}
+                          {errors.Corpemptype?.message}
                         </div>
                     </div>
 
@@ -853,23 +859,23 @@ export default function Quickregistration() {
                         htmlFor="Employee ID"
                         className="block text-sm font-medium text-gray-700"
                       >
-                        Employee ID
+                        Employee ID <span className="text-red-600">*</span>
                       </label>
                       <input
                         type="text"
-                        id="corpempid"                       
+                        id="Corpempid"                       
                         autoComplete="Employee ID"  
-                        {...register("corpempid", {
+                        {...register("Corpempid", {
                           required: "Enter Employee Id",
                         })} 
                         onChange={(e) => SetCorpempid(e.target.value)}
                         className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                          errors.corpempid ? "is-invalid" : ""
+                          errors.Corpempid ? "is-invalid" : ""
                         }`}  
                       />
            
                         <div className="invalid-feedback text-red-500 text-sm">
-                          {errors.corpempid?.message}
+                          {errors.Corpempid?.message}
                         </div>
                     </div>
                     <div className="col-span-6 sm:col-span-3 lg:col-span-4">
@@ -888,8 +894,7 @@ export default function Quickregistration() {
                           onChange={handleChangeFiles1}
                         />
                       </div>
-                   </div>    
-           
+                   </div>  
 
 
                     <div className="pt-5">

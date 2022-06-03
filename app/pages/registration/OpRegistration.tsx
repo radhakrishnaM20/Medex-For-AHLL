@@ -66,9 +66,9 @@ export default function OpRegistration({ color }: any) {
   const [PincodeData, setPincodeData] = useState([]);
  // corporate employee
 
- const [Corpempname, SetCorpempname] =  useState<any>([]);
- const [Corpempid, SetCorpempid] =  useState<any>([]);
- const [Corpemptype, SetCorpemptype] =  useState<any>([]);
+ const [Corpempname, SetCorpempname] =  useState<any>("");
+ const [Corpempid, SetCorpempid] =  useState<any>("");
+ const [Corpemptype, SetCorpemptype] =  useState<any>("");
  const [SfileList, setsFileList] = useState<any>("");
  const [isFilePicked1, setIsSelected1] = useState<any>("false");
   //  camera code
@@ -283,6 +283,12 @@ export default function OpRegistration({ color }: any) {
           nationality: "N/A",
           country: Country,
         },
+        employerInfo: {
+          employerId:Corpempid ,
+          employerName: Corpempname,
+          employerType: Corpemptype,
+          documents: ""
+        },
         isCurrentAddressPermanent: false,
         heightInCm: "N/A",
         weightInKg: "N/A",
@@ -312,11 +318,17 @@ export default function OpRegistration({ color }: any) {
     //********** upload multiple  Documents End ********//
 
     //********** Calling Patient Registration API *******//
-    //alert("object" + JSON.stringify(object));
+   alert("object" + JSON.stringify(object));
     //console.log("obj:" + JSON.stringify(object));
+
+
     const res = await iamService.addUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
     let appUserId = res.data.user.appUserId;
+
+
+    
+
     //  console.log("appUserId : "+appUserId);
     //******** now performing the collection of OP Registration Fee *****//
     // let billingObject = {
@@ -1152,13 +1164,13 @@ export default function OpRegistration({ color }: any) {
                         htmlFor="Name of the Employer"
                         className="block text-sm font-medium text-gray-700"
                       >
-                        Name of the Employer
+                        Name of the Employer <span className="text-red-600">*</span>
                       </label>
                       <input
                         type="text"
-                        id="corpempname"
+                        id="Corpempname"
                         autoComplete="Name of the Employer"
-                        {...register("corpempname", {
+                        {...register("Corpempname", {
                           required: "Enter Employee Name",
                         })}
                         onKeyPress={(e) => {
@@ -1167,12 +1179,12 @@ export default function OpRegistration({ color }: any) {
                       
                         onChange={(e) => SetCorpempname(e.target.value)}
                         className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                          errors.corpempname ? "is-invalid" : ""
+                          errors.Corpempname ? "is-invalid" : ""
                         }`} 
                       />
 
                         <div className="invalid-feedback text-red-500 text-sm">
-                          {errors.corpempname?.message}
+                          {errors.Corpempname?.message}
                         </div>
 
 
@@ -1183,17 +1195,17 @@ export default function OpRegistration({ color }: any) {
                         htmlFor="Employer Type"
                         className="block text-sm font-medium text-gray-700"
                       >
-                        Employer Type
+                        Employer Type <span className="text-red-600">*</span>
                       </label>
                       <select
-                        id="corpemptype"                       
+                        id="Corpemptype"                       
                         autoComplete="Employer Type"    
-                        {...register("corpemptype", {
+                        {...register("Corpemptype", {
                           required: "Select Employer Type",
                         })} 
                         onChange={(e) => SetCorpemptype(e.target.value)}
                         className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                          errors.corpemptype ? "is-invalid" : ""
+                          errors.Corpemptype ? "is-invalid" : ""
                         }`}  
                       >
                         <option value="">Select</option>
@@ -1203,7 +1215,7 @@ export default function OpRegistration({ color }: any) {
                       </select>
 
                       <div className="invalid-feedback text-red-500 text-sm">
-                          {errors.corpemptype?.message}
+                          {errors.Corpemptype?.message}
                         </div>
                     </div>
 
@@ -1212,23 +1224,23 @@ export default function OpRegistration({ color }: any) {
                         htmlFor="Employee ID"
                         className="block text-sm font-medium text-gray-700"
                       >
-                        Employee ID
+                        Employee ID <span className="text-red-600">*</span>
                       </label>
                       <input
                         type="text"
-                        id="corpempid"                       
+                        id="Corpempid"                       
                         autoComplete="Employee ID"  
-                        {...register("corpempid", {
+                        {...register("Corpempid", {
                           required: "Enter Employee Id",
                         })} 
                         onChange={(e) => SetCorpempid(e.target.value)}
                         className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                          errors.corpempid ? "is-invalid" : ""
+                          errors.Corpempid ? "is-invalid" : ""
                         }`}  
                       />
            
                         <div className="invalid-feedback text-red-500 text-sm">
-                          {errors.corpempid?.message}
+                          {errors.Corpempid?.message}
                         </div>
                     </div>
                     <div className="col-span-6 sm:col-span-3 lg:col-span-4">
