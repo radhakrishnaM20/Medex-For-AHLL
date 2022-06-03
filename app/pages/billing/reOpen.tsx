@@ -1,7 +1,7 @@
 import React from "react";
 import AllComponentView from "../../components/Billing/AllComponentView";
 import { useRouter } from "next/router";
-function reOpen() {
+function ReOpen() {
   const router = useRouter();
   const { orderId } = router.query;
   return (
@@ -11,4 +11,4 @@ function reOpen() {
   );
 }
 
-export default reOpen;
+export default ReOpen;

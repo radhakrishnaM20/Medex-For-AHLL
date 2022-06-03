@@ -31,6 +31,12 @@ const navigation = [
       { name: "Pre Registration", href: "/registration/Preregistration" },
       { name: "Quick Registration", href: "/registration/Quickregistration" },
       { name: "Qr Code Registration", href: "/registration/Qrscanner" },
+      { name: "Referral Management", href: "/registration/Referalmanagement" },
+      { name: "SKU Management", href: "/registration/Skumanagement" },
+      {
+        name: "Corporate Management",
+        href: "/registration/Corporatemanagement",
+      },
     ],
   },
   {
@@ -45,9 +51,12 @@ const navigation = [
       { name: "Cancelled Bills", href: "../../billing/cancelledBill" },
     ],
   },
-  { name: "Fulfillments", href: "/fulfillments", 
-  icon: ShoppingBagIcon, 
-  current: false, children: [
+  {
+    name: "Fulfillments",
+    href: "/fulfillments",
+    icon: ShoppingBagIcon,
+    current: false,
+    children: [
       { name: "Dashboard", href: "/fulfillments/dashboard" },
       // { name: "New Order", href: "/orders/create-order" },
       // { name: "Subscription", href: "/orders/subscription" },
@@ -74,7 +83,8 @@ const navigation = [
       { name: "Rate Card", href: "../../billing/rateCard" },
       { name: "Rate Card List", href: "../../billing/ratecardlist" },
     ],
-  }, {
+  },
+  {
     name: "Employer",
     href: "/billing",
     icon: ClockIcon,
@@ -83,7 +93,7 @@ const navigation = [
       { name: "Employer List", href: "/billing/employersList" },
       { name: "settings", href: "/billing/employersettings" },
     ],
-  }
+  },
 ];
 const teams = [
   { name: "Engineering", href: "#", bgColorClass: "bg-indigo-500" },
