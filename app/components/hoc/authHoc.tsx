@@ -3,6 +3,7 @@ import React, { useCallback } from "react";
 import jwt_decode from "jwt-decode";
 import iamService from "../../services/iam.service";
 import { useAppDispatch } from "../../redux/hooks";
+import * as packageJson from '../../package.json';
 import {
   storeDecodedTokenInfo,
   storeLoggedInUserInfo,
@@ -14,7 +15,7 @@ import LoginPage from "../../pages/login";
 export default function withAuthHoc(WrappedComponent: any) {
   console.log("Auth hoc rendered");
   console.log("Environment",process.env.NEXT_PUBLIC_MEDE_ENV)
-  console.log("Other Env variable",process.env.TEST_VARIABLE)
+  console.log("App Version:",packageJson.version)
 
   return function AuthComponent(props: any) {
     const {
