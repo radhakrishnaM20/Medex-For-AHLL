@@ -24,7 +24,7 @@ const EmployerSettings = () => {
 
 
     //=============Variable section Starts=====================//
-    const mainHeading = 'Employer Settings';
+    const mainHeading = 'Employer Options';
     let settingDataInTable: any = [];
     const createingNewEmployer: any = [];
     const uploadDocumentArray: any = [];
@@ -380,7 +380,7 @@ const EmployerSettings = () => {
 
                 <div className='grid grid-cols-1  '>
                     <div className='flex flex-col rounded-lg overflow-hidden mx-5  bg-white  p-10'>
-                        <h3 className="text-2xl leading-6 font-medium text-gray-600 ">{mainHeading}</h3>
+                        <h3 className="text-2xl leading-6 pb-3 font-medium text-gray-600 ">{mainHeading}</h3>
                         <div className="grid grid-cols-2 py-5 ">
                             <div className="flex justify-start align-middle">
                                 <div className="flex justify-start align-middle mx-3">
@@ -397,6 +397,7 @@ const EmployerSettings = () => {
                                         defaultValue={aggrementData ? aggrementData?.[0]?.employerId : employerId}
                                         value={employerId ? employerId : aggrementData?.[0]?.employerId}
                                         name="employerName"
+                                        placeholder='Employer Name'
                                         // {...register('employerName' ,{required:true})}
                                         className={isFlag ? "pointer-events-none shadow-sm focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"} >
                                         <option value=" ">Select One </option>
@@ -499,11 +500,11 @@ const EmployerSettings = () => {
                     <div className='flex justify-between rounded-lg align-middle  overflow-hidden m-5 my-5 bg-white  p-10'>
 
                         <div className="flex justify-start align-middle mx-5">
-                            <div className="flex justify-start mx-2 mt-1">
+                            {/* <div className="flex justify-start mx-2 mt-1">
                                 <label htmlFor="empId" className="block text-sm font-medium self-center text-gray-700">
                                     Agrement Name :
                                 </label>
-                            </div>
+                            </div> */}
                             <div className="mt-1">
                                 <input
                                     type="text"
@@ -521,9 +522,9 @@ const EmployerSettings = () => {
                             </div>
                         </div>
                         <div className='flex justify-start  '>
-                            <label htmlFor="rateCardName" className='block text-sm font-medium self-center text-gray-700 mx-2'>
+                            {/* <label htmlFor="rateCardName" className='block text-sm font-medium self-center text-gray-700 mx-2'>
                                 RateCard Name :
-                            </label>
+                            </label> */}
                             <div>
                                 <select
                                     id="location"
@@ -531,12 +532,12 @@ const EmployerSettings = () => {
                                     disabled={isFlag}
                                     defaultValue={trail > 0 ? rateCardValue : ""}
 
-                                    // defaultValue={aggrementData ? aggrementData?.[0]?.aggrementDetails?.rateCardInfo?.rateCardId : rateCardValue}
+                                    defaultValue={aggrementData ? aggrementData?.[0]?.aggrementDetails?.rateCardInfo?.rateCardId : rateCardValue}
                                     value={trail > 0 ? rateCardValue : ""}
                                     onChange={(event: any) => rateCardDataHandler(event)}
-                                    className="block ml-3 w-full pl-5 self-center  text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                                    className="block  w-full pl-5 self-center  text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                                 >
-                                    <option value="">Select One</option>
+                                    <option value="">Select RateCard</option>
                                     {rateCardData.length ? rateCardData.map((contest: any, idx: any) => (
                                         <option key={idx} value={contest?.aggrementDetails?.rateCardInfo?.rateCardId}>{contest?.aggrementDetails?.rateCardInfo?.rateCardName}</option>
                                     )) : <option >No Data</option>
@@ -545,7 +546,7 @@ const EmployerSettings = () => {
                             </div>
                         </div>
                         <div className='flex justify-start align-middle  mx-5'>
-                            <label htmlFor="SponserPercentage" className='block text-sm font-medium self-center mx-2 text-gray-700'>SponserPercentage :</label>
+                            {/* <label htmlFor="SponserPercentage" className='block text-sm font-medium self-center mx-2 text-gray-700'>SponserPercentage :</label> */}
                             <div className="">
                                 <input
                                     type="text"
@@ -556,15 +557,13 @@ const EmployerSettings = () => {
                                     defaultValue={trail > 0 ? sponsorShipPercent : ""}
                                     // {...register('sponserPercentage',{required:true})}
                                     onChange={(e: any) => SetSponsorShipPercent(e.target.value)}
-                                    className="shadow-sm mx-3 focus:ring-indigo-500 focus:border-indigo-500 block w-20 sm:text-sm border-gray-300 rounded-md"
+                                    className="shadow-sm  focus:ring-indigo-500 focus:border-indigo-500 block sm:text-sm border-gray-300 rounded-md"
                                     placeholder="Percentage"
                                 />
                             </div>
                         </div>
                         <div className='flex justify-start align-middle'>
                             <input type="file" className='self-center' disabled={isFlag} onChange={(e) => handleChangeFiles(e)} />
-                        </div>
-                        <div>
                             <div className="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
                                 <button
                                     type="button" onClick={onAgrementSubmitHandler}
@@ -585,7 +584,7 @@ const EmployerSettings = () => {
                 <div className="px-4 sm:px-6 lg:px-8 my-3">
                     <div className="sm:flex sm:items-center">
                         <div className="sm:flex-auto">
-                            <h1 className="text-xl font-semibold text-gray-700 ml-6">Agrement & Rate Card Details</h1>
+                            <h1 className="text-xl font-semibold text-gray-700 ml-6">Agrement Details</h1>
                         </div>
                     </div>
                     <div className="mt-8 flex flex-col">
