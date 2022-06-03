@@ -189,6 +189,11 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
     let isChecked = e.target.checked;
     setIsActive(isChecked);
   };
+
+  const invoiceGenerator = () =>{
+      const bs64 = btoa('welcome mahita')
+      console.log(bs64)
+  }
   return (
     <Fragment>
       <div className="min-h-full flex flex-col justify-center py-12 sm:px-6 lg:px-8">
@@ -431,7 +436,13 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                   </label>
                 </div>
               </div>
-
+                    <button
+                    style={{
+                      backgroundColor: status ? "#6B7AA1" : "",
+                      pointerEvents: status ? "none" : "initial",
+                      color: status ? "lightgray" : "",
+                    }}
+                    onClick={invoiceGenerator}>Invoice</button>
               <div>
                 {status2 ? (
                   <button
@@ -461,6 +472,7 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                   >
                     Add Item
                   </button>
+                  
                 )}
               </div>
             </form>
