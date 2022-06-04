@@ -255,10 +255,11 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     );
     let settingNetAmountInVisit = sponsorToPayInVisit
       ? itemPrice - sponsorToPayInVisit
-      : 0;
+      : itemPrice;
     setNetAmountToPayInVisit(Math.round(settingNetAmountInVisit));
   }, [itemPrice, sponsorToPayInVisit]);
 
+  console.log(itemPrice, "item price in visit");
   useEffect(() => {
     getTrasactionHistoryPayment();
   }, [apiData]);

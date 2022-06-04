@@ -1,7 +1,9 @@
+//@ts-nocheck
 import React, { useEffect } from "react";
 import Billinfo from "./Billinfo";
 import AHLLBilling from "../../services/ahllbilling.service";
 import fulfillmentService from "../../services/fulfillment.service";
+import creditNoteService from "../../services/creditNote.service";
 import { useAppSelector } from "../../redux/hooks";
 import { useState } from "react";
 import { useRouter } from "next/router";
@@ -11,11 +13,15 @@ function CreditNote() {
   const [patientInfo, setPatientInfo] = useState();
   const [amountToRefundToPatient, setamountToRefundToPatient] = useState(0);
   const [amountToRefundToEmployer, setamountToRefundToEmployer] = useState(0);
+  const [lineItemsData, setLineItemsData] = useState([]);
+  const [patientPaidAmount, setPatientPaidAmount] = useState(0);
+
   const router = useRouter();
   const orderId: any = router.query.orderId;
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+
   //calling orderId service
   const getOrderIdDetails = async () => {
     const getDataFromOrderId = await AHLLBilling.getOrdersByOrderId(
@@ -24,8 +30,14 @@ function CreditNote() {
     );
     setOrderData(getDataFromOrderId?.data?.orders);
     setPatientInfo(getDataFromOrderId?.data?.orders?.customerInfo);
-    let refundAmount = getDataFromOrderId?.data?.orders?.totalAmount;
-    // setamountToRefundToPatient(refundAmount);
+
+    let patientPaid = orderData?.payments
+      ? orderData?.payments?.reduce(function (accumulator: any, item: any) {
+          return Number(accumulator) + Number(item?.paymentAmount) / 100;
+        }, 0)
+      : 0;
+    setPatientPaidAmount(patientPaid);
+
     const getStatusFromFulfilment = await fulfillmentService.listFulfillments(
       orderId
     );
@@ -35,20 +47,34 @@ function CreditNote() {
   useEffect(() => {
     getOrderIdDetails();
   }, [orderId]);
-
+  let line: any;
   //itemcheck funtion of checkbox
   const onItemCheck = (e: any, items: any) => {
+    let lineItems = [
+      {
+        itemId: "",
+        itemName: "",
+        unitPrice: "",
+        price: "",
+        quantity: "",
+        group: { groupId: "", groupName: "" },
+        subGroup: { subGroupId: "", subGroupName: "", remarks: "" },
+      },
+    ];
+
     let tempList = orderData?.lineItems;
     tempList.map((selectedItem: any) => {
       if (selectedItem?.itemId === items?.itemId) {
         if (e.target.checked) {
-          let updateRefundAmountToPatient: any =
-            amountToRefundToPatient +
-            Number(items?.price) * items?.quantity -
-            (Number(items?.price) *
-              items?.quantity *
-              Number(orderData?.employerInfo?.sponsorshipPercent)) /
-              100;
+          let updateRefundAmountToPatient: any = orderData?.employerInfo
+            ?.sponsorshipPercent
+            ? amountToRefundToPatient +
+              Number(items?.price) * items?.quantity -
+              (Number(items?.price) *
+                items?.quantity *
+                Number(orderData?.employerInfo?.sponsorshipPercent)) /
+                100
+            : amountToRefundToPatient + Number(items?.price) * items?.quantity;
           setamountToRefundToPatient(Math.round(updateRefundAmountToPatient));
 
           let updateRefundableAmountToEmployer: any =
@@ -60,24 +86,37 @@ function CreditNote() {
           setamountToRefundToEmployer(
             Math.round(updateRefundableAmountToEmployer)
           );
-          console.log(Number(orderData?.customerToPay), "customer to pay");
-          console.log(
-            orderData?.payments?.reduce(function (accumulator: any, item: any) {
-              return Number(accumulator) + Number(item?.paymentAmount) / 100;
-            }, 0),
-            "paid amount"
-          );
-          console.log(
-            Math.round(updateRefundAmountToPatient),
-            "refund to patient"
-          );
+
+          lineItems = {
+            itemId: items?.itemId,
+            itemName: items?.itemName,
+            unitPrice: items?.unitPrice,
+            price: items?.price,
+            quantity: items?.quantity,
+            group: {
+              groupId: items?.group?.groupId,
+              groupName: items?.group?.groupName,
+            },
+            subGroup: {
+              subGroupId: items?.subGroup?.subGroupId,
+              subGroupName: items?.subGroup?.subGroupName,
+              remarks: "",
+            },
+          };
+
+          console.log(lineItems, "line items in func");
+          lineItemsData.push(lineItems);
+          setLineItemsData(lineItemsData);
         } else {
-          let updateRefundAmountToPatient: any =
-            Number(amountToRefundToPatient) -
-            (Number(items?.price) -
-              (Number(items?.price) *
-                Number(orderData?.employerInfo?.sponsorshipPercent)) /
-                100);
+          let updateRefundAmountToPatient: any = orderData?.employerInfo
+            ?.sponsorshipPercent
+            ? Number(amountToRefundToPatient) -
+              (Number(items?.price) * items?.quantity -
+                (Number(items?.price) *
+                  Number(orderData?.employerInfo?.sponsorshipPercent)) /
+                  100)
+            : Number(amountToRefundToPatient) -
+              Number(items?.price) * items?.quantity;
           setamountToRefundToPatient(Math.round(updateRefundAmountToPatient));
 
           let updateRefundableAmountToEmployer: any =
@@ -92,8 +131,54 @@ function CreditNote() {
         }
       }
     });
-    console.log(e, "e value from checkbox");
   };
+
+  console.log(patientPaidAmount, "patient paid amount");
+
+  //schema for creating creditNote
+  const creditNoteShema = {
+    invoiceId: "",
+    orderId: orderId,
+    clientId: "",
+    status: "",
+    customerInfo: {
+      medexUid: orderData?.customerInfo?.medexUid,
+      appUserId: orderData?.customerInfo?.appUserId,
+      appUserDisplayId: orderData?.customerInfo?.appUserDisplayId,
+      fullName: orderData?.customerInfo?.fullName,
+      age: "",
+      gender: "",
+      email: orderData?.customerInfo?.email,
+      phone: orderData?.customerInfo?.phone,
+      address: orderData?.customerInfo?.address,
+      uhid: "",
+    },
+    employerInfo: {
+      employerId: orderData?.employerInfo?.employerId
+        ? orderData?.employerInfo?.employerId
+        : "",
+      employerName: orderData?.employerInfo?.employerName
+        ? orderData?.employerInfo?.employerName
+        : "",
+      employeeIdentityDocuments: ["", ""],
+    },
+    facilityInfo: {
+      facilityId: orderData?.facilityInfo?.facilityId,
+      facilityName: orderData?.facilityInfo?.facilityName,
+      facilityType: "",
+    },
+    lineItems: lineItemsData,
+    templateInfo: { templateId: "", templateName: "" },
+    notes: "",
+  };
+
+  //create new credit note service
+  const createCredit = () => {
+    console.log(creditNoteShema, "creditNoteShema");
+    const result = creditNoteService.createCreditNote(creditNoteShema);
+    console.log(result, "post schema of credit");
+  };
+  console.log(amountToRefundToPatient, "amount to refund to patient");
   return (
     <div>
       <Billinfo patientDetails={patientInfo} />
@@ -225,65 +310,95 @@ function CreditNote() {
         </h1>
         <h1>
           Patient Paid Amount :
-          {orderData?.payments?.reduce(function (accumulator: any, item: any) {
-            return Number(accumulator) + Number(item?.paymentAmount) / 100;
-          }, 0)}
+          {orderData?.payments
+            ? orderData?.payments?.reduce(function (
+                accumulator: any,
+                item: any
+              ) {
+                return Number(accumulator) + Number(item?.paymentAmount) / 100;
+              },
+              0)
+            : 0}
         </h1>
         <h1 className="ml-4">
           Pending Amount :
-          {Number(orderData?.customerToPay) -
-            orderData?.payments?.reduce(function (accumulator: any, item: any) {
-              return Number(accumulator) + Number(item?.paymentAmount) / 100;
-            }, 0)}
-        </h1>
-        <h1>
-          Sponsor To Refund :{" "}
-          <span className="">{amountToRefundToEmployer}</span>
-        </h1>
-        <h1 className="mr-4">
-          Customer To Refund :{" "}
-          <span className="">
-            {Number(orderData?.customerToPay) ===
-            Number(amountToRefundToPatient)
-              ? orderData?.payments?.reduce(function (
-                  accumulator: any,
-                  item: any
-                ) {
-                  return (
-                    Number(accumulator) + Number(item?.paymentAmount) / 100
-                  );
-                },
-                0)
-              : 0}
-          </span>
-        </h1>
-        <h1 className="mr-4">
-          Customer To Pay :{}
-          <span className="">
-            {Number(orderData?.customerToPay) -
-              Number(amountToRefundToPatient) -
+          {orderData?.payments
+            ? Number(orderData?.customerToPay) -
               orderData?.payments?.reduce(function (
                 accumulator: any,
                 item: any
               ) {
                 return Number(accumulator) + Number(item?.paymentAmount) / 100;
               },
-              0) <=
-            0
-              ? 0
-              : Number(orderData?.customerToPay) -
-                Number(amountToRefundToPatient) -
-                orderData?.payments?.reduce(function (
-                  accumulator: any,
-                  item: any
-                ) {
-                  return (
-                    Number(accumulator) + Number(item?.paymentAmount) / 100
-                  );
-                },
-                0)}
+              0)
+            : Number(orderData?.customerToPay) - patientPaidAmount}
+        </h1>
+        <h1>
+          Sponsor To Refund :{" "}
+          <span className="">
+            {orderData?.employerInfo?.employerAgreementId
+              ? amountToRefundToEmployer
+              : 0}
           </span>
         </h1>
+        <h1 className="mr-4">
+          Customer To Refund :{" "}
+          <span className="">
+            {orderData?.payments
+              ? Number(orderData?.customerToPay) ===
+                Number(amountToRefundToPatient)
+                ? orderData?.payments?.reduce(function (
+                    accumulator: any,
+                    item: any
+                  ) {
+                    return (
+                      Number(accumulator) + Number(item?.paymentAmount) / 100
+                    );
+                  },
+                  0)
+                : 0
+              : 0}
+          </span>
+        </h1>
+        <h1 className="mr-4">
+          Customer To Pay :{}
+          <span className="">
+            {orderData?.payments
+              ? Number(orderData?.customerToPay) -
+                  Number(amountToRefundToPatient) -
+                  orderData?.payments?.reduce(function (
+                    accumulator: any,
+                    item: any
+                  ) {
+                    return (
+                      Number(accumulator) + Number(item?.paymentAmount) / 100
+                    );
+                  },
+                  0) <=
+                0
+                ? 0
+                : Number(orderData?.customerToPay) -
+                  Number(amountToRefundToPatient) -
+                  orderData?.payments?.reduce(function (
+                    accumulator: any,
+                    item: any
+                  ) {
+                    return (
+                      Number(accumulator) + Number(item?.paymentAmount) / 100
+                    );
+                  },
+                  0)
+              : orderData?.customerToPay - amountToRefundToPatient}
+          </span>
+        </h1>
+      </div>
+      <div className=" flex justify-end m-8">
+        <button
+          onClick={createCredit}
+          className="bg-blue-500 hover:bg-blue-400 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded"
+        >
+          Create Credit
+        </button>
       </div>
     </div>
   );
