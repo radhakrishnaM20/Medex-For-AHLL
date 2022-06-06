@@ -298,6 +298,8 @@ export default function PatientNewvisit({ color }: any, e: any) {
           patientName: PTitle + "." + FName + " " + MName + " " + LName,
           mobileNo: Mnumber,
           emailId: Emailid,
+          age: Age + "," + Months,
+          gender: Gender,
           address:
             Address +
             ", " +
