@@ -47,8 +47,7 @@ export const paginateIndex = (
 
 //================ Option text and value  Function starts=============//
 export const optionHandler = (event: any) => {
-  const optionText =
-    event.target.options[event.target.options.selectedIndex].text;
+  const optionText =event.target.options[event.target.options.selectedIndex].text;
   const optionValue = event.target.value;
   return [optionText, optionValue];
 };
