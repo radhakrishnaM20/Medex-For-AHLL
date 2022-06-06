@@ -58,10 +58,10 @@ const Filter = ({
       };
     }
     if (serviceGroup) {
-      contentData["item.serviceGroup.serviceGroupName"] = serviceGroup;
+      contentData["item.group.groupName"] = serviceGroup;
     }
     if (serviceSubGroup) {
-      contentData["item.serviceSubGroup.serviceSubGroupName"] = serviceSubGroup;
+      contentData["item.subGroup.subGroupName"] = serviceSubGroup;
     }
     const searchResult: any = await conetnt.getRateCardByFilter(contentData);
     setFilterData(searchResult?.data?.rateCard);
@@ -73,9 +73,12 @@ const Filter = ({
     let contentData: any = {
       rateCardId: rateCardId,
     };
-    const searchResult: any = await conetnt.getAhllRateCardServiceGroupFilter(
-      contentData
-    );
+    console.log(contentData, "rate card id in filter");
+    const searchResult: any = await conetnt
+      .getRateCardServiceGroupFilter(contentData)
+      .then((res) => {
+        console.log(res, "response from servicegroupfilter");
+      });
     searchResult?.data?.rateCard.map((res: any) => {
       setServiceGroups1(res?.serviceGroupName);
     });
@@ -86,9 +89,9 @@ const Filter = ({
   const subGroupService = async (rateCardId: any, serviceGroup: any) => {
     let contentData: any = {
       rateCardId: rateCardId,
-      "item.serviceGroup.serviceGroupName": serviceGroup,
+      "item.group.groupName": serviceGroup,
     };
-    const searchResult: any = await conetnt.getAhllServiceSubGroupByFilter(
+    const searchResult: any = await conetnt.getServiceSubGroupByFilter(
       contentData
     );
     searchResult?.data?.rateCard.map((res: any) => {

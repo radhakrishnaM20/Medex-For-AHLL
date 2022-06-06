@@ -21,7 +21,7 @@ class CONFIG {
         ahllItems: {
           getItemService: "Item/ahll/getItemService",
           createItemService: "Item/ahll/createItemService",
-          getItemServiceById: "Item/ahll/getItemServiceByItemId"
+          getItemServiceById: "Item/ahll/getItemServiceByItemId",
         },
       },
     };
@@ -31,18 +31,17 @@ class CONFIG {
 
   ratecard() {
     const configObj = {
-      url: "https://content.play.medeintegra.dev",
+      // url: "https://content.play.medeintegra.dev",
+      url: "https://orders.play.medeintegra.dev",
       path: {
         exchangeToken: "ahll/token/exchange",
         ahllItems: {
-          getRateCard: "Item/ahll/getRateCard",
-          createRateCard: "Item/ahll/createRateCard",
-          getRateCardByFilter: "Item/ahll/getRateCardByFilter",
-          getSku:"Item/ahll/getSKU",
-          getAhllRateCardServiceGroupFilter:"Item/ahll/getAhllRateCardServiceGroupFilter",
-          getAhllServiceSubGroupByFilter:"Item/ahll/getAhllServiceSubGroupByFilter"
-
-
+          getRateCard: "rateCard/list",
+          createRateCard: "rateCard/create",
+          getRateCardByFilter: "rateCard/ratecard",
+          getSku: "skus/list",
+          getRateCardServiceGroupFilter: "getAhllRateCardServiceGroupFilter",
+          getServiceSubGroupByFilter: "getAhllServiceSubGroupByFilter",
         },
       },
     };

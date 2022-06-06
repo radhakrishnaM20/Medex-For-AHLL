@@ -46,8 +46,8 @@ const RateCard = () => {
   async function getRateCards() {
     try {
       const res = await contentService.getRateCard();
-      setRateCards(res?.data?.rateCard ?? []);
-      console.log("Rate cards list", res?.data?.rateCard);
+      setRateCards(res?.data?.rateCards ?? []);
+      console.log("Rate cards list in map rate card", res?.data?.rateCards);
     } catch (e) {
       const message = `Error Fetching details`;
       console.error(e);

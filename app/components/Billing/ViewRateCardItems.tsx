@@ -1,6 +1,10 @@
 import conetnt from "../../services/content.service";
 
-function ViewRateCardItems({ itemsOfSelectedRateCard, rateCardId }: any) {
+function ViewRateCardItems({
+  itemsOfSelectedRateCard,
+  rateCardId,
+  agreementLineItems,
+}: any) {
   console.log(itemsOfSelectedRateCard, rateCardId, "rate card id in view");
   console.log(rateCardId, "rate card id passed");
   return (
@@ -50,31 +54,27 @@ function ViewRateCardItems({ itemsOfSelectedRateCard, rateCardId }: any) {
           <tbody className="bg-white divide-y  divide-gray-200">
             {/* //need to change a validatioin for rateCardId or
             itemsOfSelectedRateCard */}
-            {itemsOfSelectedRateCard ? (
-              itemsOfSelectedRateCard?.map((selectedRateCardItems: any, idx: number) => {
-                return (
-                  <tr key={idx}>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {
-                        selectedRateCardItems?.item?.serviceGroup
-                          ?.serviceGroupName
-                      }
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-left">
-                      {
-                        selectedRateCardItems?.item?.serviceSubGroup
-                          ?.serviceSubGroupName
-                      }
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-left">
-                      {selectedRateCardItems?.item?.itemName}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-left">
-                      {selectedRateCardItems?.item?.itemPrice}
-                    </td>
-                  </tr>
-                );
-              })
+            {agreementLineItems ? (
+              agreementLineItems?.skus?.map(
+                (selectedRateCardItems: any, idx: number) => {
+                  return (
+                    <tr key={idx}>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {selectedRateCardItems?.skuGroup?.skuGroupName}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-left">
+                        {selectedRateCardItems?.skuSubGroup?.skuSubGroupName}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-left">
+                        {selectedRateCardItems?.skuName}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-left">
+                        {selectedRateCardItems?.skuPrice}
+                      </td>
+                    </tr>
+                  );
+                }
+              )
             ) : (
               <p className="text-center font-bold">Please select a Rate Card</p>
             )}

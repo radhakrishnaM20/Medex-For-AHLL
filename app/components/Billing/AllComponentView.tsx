@@ -58,7 +58,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [rateCard, setRateCard] = useState([]);
   const [orderDate, setOrderDate] = useState("");
   const [rateCardData, setRateCardData] = useState();
-  // const [isCorporateName, setIsCorporateNames] = useState(isCorporateNames);
+  const [agreementLineItems, setAgreementLineItems] = useState();
   const [stateForRateCard, setStateForRateCard] = useState(false);
   const [patientId, setPatientId] = useState();
   const [itemsOfSelectedRateCard, setItemsOfSelectedRateCard] = useState("");
@@ -68,6 +68,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [sponsorToPayInVisit, setSponsorToPayInVisit] = useState(0);
   const [netAmountToPayInVisit, setNetAmountToPayInVisit] = useState(0);
   const [transactionHistoryPayment, setTransactionHistoryPayment] = useState(0);
+  const [corporateStatusFlag, setcorporateStatusFlag] = useState<boolean>();
+
   const [selectedEmployerDetails, setSelectedEmployerDetails] = useState({
     employeId: null,
     employeName: null,
@@ -310,16 +312,12 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     },
     //patientId: apiData?.patientId,
     employerInfo: {
-      employerId: selectedEmployerSettings?.employerId,
-      employerName: selectedEmployerSettings?.employerName,
-      employeeIdentityDocuments:
-        selectedEmployerSettings?.aggrementDetails?.Uploadeddocuments,
-      employerAgreementId:
-        selectedEmployerSettings?.aggrementDetails?.aggrementId,
-      employerAgreementName:
-        selectedEmployerSettings?.aggrementDetails?.aggrementName,
-      sponsorshipPercent:
-        selectedEmployerSettings?.aggrementDetails?.sponsorShipPercent,
+      employerId: selectedEmployerSettings?.employerInfo?.employerId,
+      employerName: selectedEmployerSettings?.employerInfo?.employerName,
+      employeeIdentityDocuments: selectedEmployerSettings?.documents,
+      employerAgreementId: selectedEmployerSettings?.agreementId,
+      employerAgreementName: selectedEmployerSettings?.agreementName,
+      sponsorshipPercent: selectedEmployerSettings?.sponsorshipPercent,
     },
     rateCardInfo: {
       rateCardId: rateCardId,
@@ -381,6 +379,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     //   : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     //medexorderId: "",
   };
+  console.log(apiSchema, "api schema passing");
   //**************** Creating Main API Schema for all Comonents  Starts ******************/
   console.log(itemPrice, "amount passing in visit");
   console.log(patientDetails, "patient details in all vicw");
@@ -582,6 +581,11 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           isRetail={isRetail}
           setIsRetail={setIsRetail}
           currentDate={currentDate}
+          agreementLineItems={agreementLineItems}
+          setAgreementLineItems={setAgreementLineItems}
+          corporateStatusFlag={corporateStatusFlag}
+          setcorporateStatusFlag={setcorporateStatusFlag}
+          setItemPrice={setItemPrice}
         />
         <Reffered
           disablePost={disablePost}
@@ -609,6 +613,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           orderId={orderId}
           isRetail={isRetail}
           setpartialAmount={setpartialAmount}
+          agreementLineItems={agreementLineItems}
+          setAgreementLineItems={setAgreementLineItems}
+          corporateStatusFlag={corporateStatusFlag}
         />
       </div>
 

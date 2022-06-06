@@ -182,29 +182,31 @@ function CreditNote() {
   return (
     <div>
       <Billinfo patientDetails={patientInfo} />
-      <div className="border  w-full mt-4 ">
-        <h1>Employer Details</h1>
-        <div className="flex justify-between">
-          <h1 className="font-bold ml-4">
-            Employer Name:{" "}
-            <span className="font-light ml-2">
-              {orderData?.employerInfo?.employerName}
-            </span>
-          </h1>
-          <h1 className="font-bold">
-            Employer Id:{" "}
-            <span className="font-light ml-2">
-              {orderData?.employerInfo?.employerAgreementId}
-            </span>
-          </h1>
-          <h1 className="font-bold mr-4">
-            Sponsorship Percentage:{" "}
-            <span className="font-light ml-2">
-              {orderData?.employerInfo?.sponsorshipPercent}%
-            </span>
-          </h1>
+      {orderData?.employerInfo?.employerAgreementId ? (
+        <div className="border  w-full mt-4 ">
+          <h1>Employer Details</h1>
+          <div className="flex justify-between">
+            <h1 className="font-bold ml-4">
+              Employer Name:{" "}
+              <span className="font-light ml-2">
+                {orderData?.employerInfo?.employerName}
+              </span>
+            </h1>
+            <h1 className="font-bold">
+              Employer Id:{" "}
+              <span className="font-light ml-2">
+                {orderData?.employerInfo?.employerAgreementId}
+              </span>
+            </h1>
+            <h1 className="font-bold mr-4">
+              Sponsorship Percentage:{" "}
+              <span className="font-light ml-2">
+                {orderData?.employerInfo?.sponsorshipPercent}%
+              </span>
+            </h1>
+          </div>
         </div>
-      </div>
+      ) : null}
       <div className="mt-4">
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-200">
