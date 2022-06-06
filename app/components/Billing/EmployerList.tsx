@@ -10,8 +10,9 @@ const EmployersList = () => {
     //=============Getting All Employers List Function Starts================//
     const getAllEmployersList = async () => {
         const allEmployers = await conetnt.getEmployersList().then((response: any) => {
-            // console.log(response?.data?.aggrement);
-            setEmployersList(response?.data?.aggrement);
+            if (response.statusText === 'OK' && response.status === 200) {
+                setEmployersList(response?.data?.aggrement);
+            }
         })
         return allEmployers;
     }
@@ -29,7 +30,7 @@ const EmployersList = () => {
                 <div className="sm:flex-auto">
                     <h1 className="text-xl font-semibold text-gray-900">Employers List </h1>
                 </div>
-             
+
             </div>
             <div className="mt-8 flex flex-col">
                 <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
@@ -85,7 +86,7 @@ const EmployersList = () => {
                                                 onClick={() => {
                                                     router.push({
                                                         pathname: "/billing/employersettings",
-                                                        query: {aggrementId: context?.aggrementDetails?.aggrementId , flagStatus:true },
+                                                        query: { aggrementId: context?.aggrementDetails?.aggrementId, flagStatus: true },
                                                     });
                                                 }}
                                             >
