@@ -14,7 +14,11 @@ import searchloc from "../../services/locationsearch.service";
 import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
 import "react-tabs/style/react-tabs.css";
 import { route } from "next/dist/server/router";
+import blobservice from "../../services/blob.service";
+import { nanoid } from "nanoid";
 export default function PatientNewvisit({ color }: any, e: any) {
+  let facilityId = localStorage.getItem("facilityId");
+  //console.log(localStorage.getItem("facilityId"));
   const { register, handleSubmit, formState, setValue } = useForm();
   const { errors } = formState;
   const [userdatafull, setUserData] = useState<any>("");
@@ -55,7 +59,21 @@ export default function PatientNewvisit({ color }: any, e: any) {
   const [Corpempname, SetCorpempname] =  useState<any>("");
   const [Corpempid, SetCorpempid] =  useState<any>("");
   const [Corpemptype, SetCorpemptype] =  useState<any>("");
-
+  const [CorpempFile, setcorpempFile] = useState<any>("");
+  const [isFilePicked1, setIsSelected1] = useState<any>("false");
+  const [corporateInfo, SetCorporateInfo] = useState([]);
+  const [Corpempupload ,setCorpempupload] = useState<any>("");
+   //******Get Corporate Data API**********//
+   const getCorporateInfo = async () => {
+    const corpInfo = await iamService.getCorporates();
+    const result = JSON.parse(JSON.stringify(corpInfo));
+    SetCorporateInfo(result.data.employers);
+    console.log("result :: ", result);
+  };
+  const handleChangeFiles1 = (event: any) => {
+    setcorpempFile(event.target.files[0]);
+    setIsSelected1(true);
+  };
   const router = useRouter();
   const displayuserDetails = async () => {
     const userInfo = await userinfo.getAppUserInfo(router.query.appuserid);
@@ -92,7 +110,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
     SetCorpempname(patientData?.data?.user?.appUserInfo?.employerInfo?.employerName)
     SetCorpempid(patientData?.data?.user?.appUserInfo?.employerInfo?.employerId)
     SetCorpemptype(patientData?.data?.user?.appUserInfo?.employerInfo?.employerType)
-  
+    setCorpempupload(patientData?.data?.user?.appUserInfo?.employerInfo?.documents)
     SetDpPhoto(
       patientData?.data?.user?.appUserInfo?.dp ||
         patientData?.data?.user?.appUserInfo?.capturePicture
@@ -229,7 +247,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
         dobInEpoch: Dob,
         gender: Gender,
         dp: DpPhoto,
-        centerId: "10",
+        centerId: facilityId,
         personalInfo: {
           maritalStatus: Mstatus,
           mothersMaidenName: "N/A",
@@ -264,7 +282,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
           employerId:Corpempid ,
           employerName: Corpempname,
           employerType: Corpemptype,
-          documents: ""
+          documents: Corpempupload,
         },
         isCurrentAddressPermanent: false,
         heightInCm: "N/A",
@@ -277,6 +295,23 @@ export default function PatientNewvisit({ color }: any, e: any) {
         capturePicture: DpPhoto,
       },
     };
+
+
+
+    var formData = new FormData();
+    formData.append("file", CorpempFile);
+    const photoid = nanoid();
+    const data = {
+      photoid: photoid,
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: formData,
+    }
+    const corpdocument = await blobservice.uploadBlob(data);
+    const corpempresult = JSON.parse(JSON.stringify(corpdocument));
+    setCorpempupload(corpempresult.data.data.blobUrl);
+  //********** upload multiple  Documents End ********//
+
     //    alert("appuserid : " + JSON.stringify(object));
     //****** Calling Update Patient Inforamtion API ******//
     const res = await iamService.updateUser(object);
@@ -289,6 +324,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
   //********* Update Patient Information Function End *******//
   useEffect(() => {
     displayuserDetails();
+    getCorporateInfo();
   }, []);
   const Placeorder = async () => {
     let billingObject = {
@@ -1480,24 +1516,24 @@ export default function PatientNewvisit({ color }: any, e: any) {
                       >
                         Name of the Employer <span className="text-red-600">*</span>
                       </label>
-                      <input
-                        type="text"
+                      <select
                         id="Corpempname"
                         defaultValue={Corpempname}     
                         autoComplete="Name of the Employer"
                         {...register("Corpempname", {
                           required: "Enter Employee Name",
-                        })}
-                        onKeyPress={(e) => {
-                          e.key === "Enter" && e.preventDefault();
-                        }}
-                      
+                        })}                       
                         onChange={(e) => SetCorpempname(e.target.value)}
                         className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                           errors.Corpempname ? "is-invalid" : ""
                         }`} 
-                      />
-
+                      >
+                              <option value="">Select</option>
+                               {corporateInfo?.map((corpdata: any, idx: any) => (
+                              <option value={corpdata?.employerId} key={idx}> {corpdata?.employerName}</option>
+                            )
+                          )}
+                        </select>
                         <div className="invalid-feedback text-red-500 text-sm">
                           {errors.Corpempname?.message}
                         </div>
@@ -1561,20 +1597,25 @@ export default function PatientNewvisit({ color }: any, e: any) {
                         </div>
                     </div>
                     <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                        <label
+                    <label
                           htmlFor="Supportingdoc"
                           className="block text-sm font-medium text-gray-700"
                         >
-                        Supporting document for Proof
+                          Supporting document for Proof
                         </label>
                         <input
-                          type="file"   
-                          multiple  
-                          id="Supportingdoc"   
-                          name="Supportingdoc"                     
+                          type="file"                    
+                          id="Supportingdoc"
+                          {...register("Supportingdoc", {
+                            required: "Attach Supporting document ",
+                          })}
                           className="mt-1"
-                         
+                          onChange={handleChangeFiles1}
                         />
+
+<div className="invalid-feedback text-red-500 text-sm">
+                          {errors.Supportingdoc?.message}
+                        </div>
                       </div>
                    </div>  
 
