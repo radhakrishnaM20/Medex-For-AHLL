@@ -19,7 +19,8 @@ const EmployerSettings = () => {
     let settingDataInTable: any = [];
     const createingNewEmployer: any = [];
     const uploadDocumentArray: any = [];
-    let skuSchemaData: any = [];
+    // let skuSchemaData: any = [];
+    const [ skuSchemaData , setSkuSchemaData] = useState([]);
     //=============Variable section Ends=====================//
 
 
@@ -162,13 +163,14 @@ const EmployerSettings = () => {
 
     //=============Aggrement Check Book Function adn updated schema  Starts=====================//
     const aggrementListCheckBoxHandler = (e, context, idx) => {
+        console.log(context,"context");
         if (e.target.checked) {
             console.log(context, "CheckBox Handler");
             setChangeRateCardName(context?.rateCardName);
             cardItemsArray.push(context);
             setCardItemArray(cardItemsArray);
-            sku.push(mainSchema);
-            setSku(sku);
+            // sku.push(mainSchema);
+            // setSku(sku);
 
             let skuSchema =
             {
@@ -190,12 +192,15 @@ const EmployerSettings = () => {
             }
 
             skuSchemaData.push(skuSchema);
+            setSkuSchemaData(skuSchemaData);
         }
         else {
-            skuSchemaData.pop(context?.item?.itemId);
+            setTestSku.pop(context?.item?.itemId);
             console.log(skuSchemaData.length, "skuSchemaData");
             console.log(context?.item?.itemId, "unchecked item value");
         }
+        // console.log(setTestSku ,"skuSchema Data ")
+
 
     }
 
@@ -298,8 +303,8 @@ const EmployerSettings = () => {
 
 
     //=============Create Employer Functions Starts=====================//
-    const createEmployerHandler = async (data) => {
-        console.log(aggrementData?.[0]?.employerInfo?.employerId, "aggrementData?.[0]?.employerInfo?.employerId");
+    const createEmployerHandler = async () => {
+        console.log(skuSchemaData, "aggrementData?.[0]?.employerInfo?.employerId");
         const aggrementSchema = {
             "clientId": appId,
             "agreementName": agrementName,
@@ -324,6 +329,7 @@ const EmployerSettings = () => {
                 }
             ]
         }
+        console.log(aggrementSchema,"aggrementSchema");
 
         const newEmployer = await conetnt.createEmployer([aggrementSchema]).then((response: any) => {
             if (response.status === 201) {
@@ -600,9 +606,6 @@ const EmployerSettings = () => {
                         </div>
                     </div>
                 </div>
-
-
-
                 {/*==============Rate Cards Starts=============== */}
 
                 <div className='grid grid-cols-1 '>
