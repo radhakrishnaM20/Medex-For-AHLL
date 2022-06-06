@@ -64,6 +64,12 @@ class EmployerSettings {
             url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.getEmployerSettings}/${employerId}`
         });
     }
+    // getAllRateCards(){
+    //     return axios({
+    //         method:HTTP_METHODS.GET,
+    //         url:`${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.getRateCard}`
+    //     })
+    // }
 }
 const employerSettings = new EmployerSettings();
 export default employerSettings;
