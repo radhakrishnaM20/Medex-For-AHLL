@@ -548,18 +548,19 @@ const EmployerSettings = () => {
                                         id="empName"
                                         // disabled={isFlag}
                                         onChange={(e: any) => onChangeEmployerNameHandler(e)}
-                                        value={aggrementData ? aggrementData?.[0]?.employerInfo?.employerId : employerId}
-                                        defaultValue={employerId ? employerId : aggrementData?.[0]?.employerInfo?.employerId}
+                                        value={aggrementData ? aggrementData?.[0]?.employerInfo?.employerId: employerId}
+                                        defaultValue={ employerId ? employerId : aggrementData?.[0]?.employerInfo?.employerId}
                                         name="employerName"
                                         placeholder='Employer Name'
                                         className={isFlag ? "pointer-events-none shadow-sm focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-60 sm:text-sm border-gray-300 rounded-md" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-60 sm:text-sm border-gray-300 rounded-md"} >
                                         <option value=" ">Select One </option>
                                         {employerApiData && employerApiData.map((context: any, idx: any) => (
+                                            
                                             <option key={idx} value={context?.employerId} >{context?.employerName} </option>
                                         ))}
                                     </select>
                                 </div>
-                            </div>
+                            </div>  
                             <div className="flex justify-start align-middle">
                                 <div className="flex justify-start mx-3 mt-1">
                                     <label htmlFor="empId" className="block text-sm font-medium self-center text-gray-700">
@@ -742,25 +743,11 @@ const EmployerSettings = () => {
                     <div>
                         <textarea
                             onChange={(e) => insturactionsHandler(e)}
-                            className="
-                                        form-control
-                                        block
-                                        w-full
-                                        px-3
-                                        py-1.5
-                                        text-base
-                                        font-normal
-                                        text-gray-700
-                                        bg-white bg-clip-padding
-                                        border border-solid border-gray-300
-                                        rounded
-                                        transition
-                                        ease-in-out
-                                        m-0
-                                        focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none
-      "
+                            className={ `${isFlag ? "pointer-events-none form-control block focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none  w-full  m-0 px-3 py-1.5 text-base font-normal text-gray-700 bg-gray-100 bg-clip-padding border border-solid border-gray-300 rounded transition  ease-in-out" :"form-control block focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none  w-full  m-0 px-3 py-1.5 text-base font-normal text-gray-700 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition  ease-in-out" }`}
                             id="instructionsFroBilling"
                             rows="3"
+                            dis
+                            defaultValue={aggrementData?.[0]?.instructionsForBilling}
                             placeholder="Instructions For Billing"
                         ></textarea>
                     </div>

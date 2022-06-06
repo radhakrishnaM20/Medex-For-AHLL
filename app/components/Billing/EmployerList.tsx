@@ -79,7 +79,7 @@ const EmployersList = () => {
                                                 onClick={() => {
                                                     router.push({
                                                         pathname: "/billing/employersettings",
-                                                        query: { agreementId: context?.agreementId, flagStatus: true },
+                                                        query: { employerId: context?.employerInfo?.employerId, flagStatus: true },
                                                     });
                                                 }}
                                             >
