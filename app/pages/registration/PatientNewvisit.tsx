@@ -56,6 +56,15 @@ export default function PatientNewvisit({ color }: any, e: any) {
   const [Corpempid, SetCorpempid] =  useState<any>("");
   const [Corpemptype, SetCorpemptype] =  useState<any>("");
 
+  const [corporateInfo, SetCorporateInfo] = useState([]);
+   //******Get Corporate Data API**********//
+   const getCorporateInfo = async () => {
+    const corpInfo = await iamService.getCorporates();
+    const result = JSON.parse(JSON.stringify(corpInfo));
+    SetCorporateInfo(result.data.employers);
+    console.log("result :: ", result);
+  };
+
   const router = useRouter();
   const displayuserDetails = async () => {
     const userInfo = await userinfo.getAppUserInfo(router.query.appuserid);
@@ -289,6 +298,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
   //********* Update Patient Information Function End *******//
   useEffect(() => {
     displayuserDetails();
+    getCorporateInfo();
   }, []);
   const Placeorder = async () => {
     let billingObject = {
@@ -1478,24 +1488,24 @@ export default function PatientNewvisit({ color }: any, e: any) {
                       >
                         Name of the Employer <span className="text-red-600">*</span>
                       </label>
-                      <input
-                        type="text"
+                      <select
                         id="Corpempname"
                         defaultValue={Corpempname}     
                         autoComplete="Name of the Employer"
                         {...register("Corpempname", {
                           required: "Enter Employee Name",
-                        })}
-                        onKeyPress={(e) => {
-                          e.key === "Enter" && e.preventDefault();
-                        }}
-                      
+                        })}                       
                         onChange={(e) => SetCorpempname(e.target.value)}
                         className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
                           errors.Corpempname ? "is-invalid" : ""
                         }`} 
-                      />
-
+                      >
+                              <option value="">Select</option>
+                               {corporateInfo?.map((corpdata: any, idx: any) => (
+                              <option value={corpdata?.employerId} key={idx}> {corpdata?.employerName}</option>
+                            )
+                          )}
+                        </select>
                         <div className="invalid-feedback text-red-500 text-sm">
                           {errors.Corpempname?.message}
                         </div>
