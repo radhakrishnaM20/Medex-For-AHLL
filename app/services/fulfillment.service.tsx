@@ -22,6 +22,14 @@ class FulfillmentService {
         });
     }
 
+    updateItemStatus(fulfillmentId: string, itemId:string, data: any){
+        return axios({
+            method: HTTP_METHODS.PUT,
+            url: `${this.ordersConfig.url}/${this.config.itemUpdate}/${fulfillmentId}/inclusions/${itemId}/updateStatus`,
+            data
+        });
+    }
+
     getFulfillmentDetails(fulfillmentId:string){
         return axios({
             method: HTTP_METHODS.GET,
