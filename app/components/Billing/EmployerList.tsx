@@ -11,7 +11,8 @@ const EmployersList = () => {
     const getAllEmployersList = async () => {
         const allEmployers = await conetnt.getEmployersList().then((response: any) => {
             if (response.statusText === 'OK' && response.status === 200) {
-                setEmployersList(response?.data?.aggrement);
+                setEmployersList(response?.data?.agreement);
+                console.log(response?.data?.agreement,"Response From Employers List")
             }
         })
         return allEmployers;
@@ -29,8 +30,7 @@ const EmployersList = () => {
             <div className="sm:flex sm:items-center">
                 <div className="sm:flex-auto">
                     <h1 className="text-xl font-semibold text-gray-900">Employers List </h1>
-                </div>
-
+                </div>  
             </div>
             <div className="mt-8 flex flex-col">
                 <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
@@ -52,14 +52,9 @@ const EmployersList = () => {
                                             RateCard Name
                                         </th>
                                         <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                            Ph.No
+                                            SponserShipPercentage
                                         </th>
-                                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                            Email
-                                        </th>
-                                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                            Name
-                                        </th>
+                                      
                                         <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                                             Status
                                         </th>
@@ -69,24 +64,22 @@ const EmployersList = () => {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-200 bg-white">
-                                    {employersList && employersList.map((context: any, idx: any) => (
+                                    {employersList?.length ?employersList.map((context: any, idx: any) => (
                                         <tr key={idx}>
                                             <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
                                                 {idx + 1}
                                             </td>
-                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.employerName}</td>
-                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.aggrementDetails?.aggrementName}</td>
-                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.aggrementDetails?.rateCardInfo?.rateCardName}</td>
-                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.contactInfo?.phoneNo}</td>
-                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.contactInfo?.email}</td>
-                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.contactInfo?.Name}</td>
+                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.employerInfo?.employerName}</td>
+                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.agreementName}</td>
+                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.rateCardInfo?.rateCardName}</td>
+                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.sponsorshipPercent}</td>
                                             <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.isActive.toString()}</td>
                                             <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"
 
                                                 onClick={() => {
                                                     router.push({
                                                         pathname: "/billing/employersettings",
-                                                        query: { aggrementId: context?.aggrementDetails?.aggrementId, flagStatus: true },
+                                                        query: { employerId: context?.employerInfo?.employerId, flagStatus: true },
                                                     });
                                                 }}
                                             >
@@ -102,8 +95,7 @@ const EmployersList = () => {
                                                 onClick={() => {
                                                     router.push({
                                                         pathname: "/billing/employersettings",
-                                                        // query: { aggrementId: context?.aggrementDetails?.aggrementId },
-                                                        query: { aggrementId: context?.aggrementDetails?.aggrementId },
+                                                        query: { employerId: context?.employerInfo?.employerId },
 
                                                     });
                                                 }}
@@ -115,13 +107,8 @@ const EmployersList = () => {
                                                     Edit
                                                 </a>
                                             </td>
-                                            {/* <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
-                                                <a href="#" className="text-indigo-600 hover:text-indigo-900">
-                                                    Edit<span className="sr-only">, {person.name}</span>
-                                                </a>
-                                            </td> */}
                                         </tr>
-                                    ))}
+                                    )):<p className="p-5 m-5 flex justify-center align-middle">No Data Found..!</p>}
                                 </tbody>
                             </table>
                         </div>
