@@ -1,6 +1,8 @@
 // @ts-nocheck
 
 import Billinfo from "./Billinfo";
+import jsPDF from "jspdf";
+
 import BillingDetails from "./billingDetails";
 import ItemsList from "./ItemsList";
 import BillTotal from "./BillTotal";
@@ -15,6 +17,7 @@ import iam from "../../services/iam.service";
 import { date } from "yup";
 import Reffered from "./Reffered";
 import TransactionHistory from "./TransactionHistory";
+import {EstimationInvoice} from "../InvoiceTemplates/templates"
 
 const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const isCorporateNames = ["APLOLLO", "IBM", "TCS", "HNG"];
@@ -488,6 +491,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       }
     });
   };
+
+
   //**************** Creating Payment OrderFunction  Ends ******************/
   console.log(getStatus, "status in open bill");
   const updateHandler = async () => {
@@ -527,6 +532,38 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   };
   console.log(netAmountToPayInVisit, "net amount to pay in visit");
 
+
+  const invoiceGenerator = () => {
+    console.log(tableItemData,`11111111111111111111111111111111`)
+    const bs64 = btoa(EstimationInvoice(patientDetails));
+    
+    const content = atob(bs64);
+
+    let doc = new jsPDF("p", "pt","a4");
+    doc.setProperties({
+      title: 'Estimation Bill',
+      
+      
+      creator: 'AhLL'
+     });
+    
+    
+    // console.log("content", content);
+    doc.html(content, {
+      
+      x: 28,
+      y: 18,
+      html2canvas: {
+          scale: 0.95,
+      },
+      
+      callback: (pdf) => {
+        
+        doc.output("dataurlnewwindow");
+        //doc.save("estimationBill")
+      },
+    });
+  };
   return (
     <div className="overflow-x-hidden">
       <div>
@@ -655,6 +692,15 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
             >
               {visitId ? "Create" : "Update"}
             </button>
+            {visitId ?
+            <button
+            style={{
+              backgroundColor: status ? "#6B7AA1" : "",
+              pointerEvents: status ? "none" : "initial",
+              color: status ? "lightgray" : "",
+            }}
+            onClick={invoiceGenerator}
+          >Estimate</button> : ""}
 
             <button
               onClick={partialPayHandler}
