@@ -698,7 +698,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
             Print Invoice
           </button>
         ) : null}
-        {getStatus === "closed" ? (
+        {/* {getStatus === "closed" ? (
           <button
             onClick={updateHandler}
             disabled={disablePost}
@@ -712,7 +712,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           >
             Checkout{" "}
           </button>
-        ) : null}
+        ) : null} */}
         {getStatus === "cancelled" ? (
           <button
             onClick={canceRefund}
