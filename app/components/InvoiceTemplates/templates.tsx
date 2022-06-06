@@ -9,19 +9,19 @@
 
 
 
-export const EstimationInvoice =(patientDetails:any) => {
+export const EstimationInvoice =(patientDetails:any, tableItemData:any, itemData:any, itemPrice) => {
+	let tableData = tableItemData
+	
+console.log(itemPrice)
+ 
   return `
 
   <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
   <html xmlns="http://www.w3.org/1999/xhtml">
   <head>
-  <title></title>
+  <title>Document</title>
   
-  <style>
-  body{
-    background-color: red;
-  }
-  </style>
+  
   </head>
   <body>
 
@@ -45,11 +45,11 @@ export const EstimationInvoice =(patientDetails:any) => {
         </div>
         
 		</div>
-		<div style="display:block;"></div>
-        
-		
-       
-       <table style="width:100%">
+	
+        <div style="border-left: 32rem solid #bbb">
+		</div>
+
+       <table style="width:100% padding-bottom:2rem">
   <tr style="width:100%;"   >
     <th style=" font-size:12px; margin: 0.9em; overflow: hidden; height:30px;
     white-space: nowrap; text-align:center; padding-right:5em ">S. No</th>
@@ -57,36 +57,30 @@ export const EstimationInvoice =(patientDetails:any) => {
     <th style=" font-size:12px; text-align:center; margin: 0.7em; overflow: hidden; height:30px;
     white-space: nowrap; padding-right:5em" >Item Details</th>
     <th style=" font-size:12px; text-align:center; overflow: hidden; height:30px;
-    white-space: nowrap; margin: 0.7em; padding-right:5em" >Unit Price</th>
-    <th style=" font-size:12px; text-align:center; margin: 0.7em; padding-right:5em; height:30px" >Quantity</th>
-    <th style="font-size:12px; text-align:center; margin: 0.7em; padding-right:5em; height:30px" >Price</th>
+    white-space: nowrap; margin: 0.7em; padding-right:2em" >Unit Price</th>
+    <th style=" font-size:12px; text-align:center; margin: 0.7em; padding-right:-1em; height:30px" >Quantity</th>
+    <th style="font-size:12px; text-align:center; margin: 0.7em; padding-right:4em; height:30px" >Price</th>
   </tr>
-  <tr style="width:100%; "  >
-    <td style=" font-size:10px; text-align:center; font-family: Tahoma, sans-serif; overflow: hidden; height:30px; 
-    white-space: nowrap;  margin: 0.7em; font-weight:normal; padding-right:5em ">S. No</td>
-    <td style=" font-size:10px; text-align:center; font-family: Tahoma, sans-serif; font-weight:normal; margin: 0.7em; padding-right:5em; height:30px;" >Group</th> 
-    <td style=" font-size:10px; font-family: Tahoma, sans-serif; font-weight:normal;  margin: overflow: hidden; height:30px;
-     0.7em; padding-right:5em; width:30px; "  >Item Details</td>
-    <td style=" font-size:10px; font-family: Tahoma, sans-serif; font-weight:normal; margin: overflow: hidden; height:30px;
-     0.7em; padding-right:5em" >Unit Price</td>
-    <td style=" font-size:10px; font-family: Tahoma, sans-serif; font-weight:normal; margin: 0.7em; text-align:center; padding-right:6em; height:30px;" >Quantity</td>
-    <td style="font-size:10px; font-family: Tahoma, sans-serif; font-weight:normal; margin: 0.7em; padding-right:6em; height:30px;" >Price</td>
-  </tr>
+ `+`
+   ${itemData}`+`
   
   
 </table>
+
+
+
 
 <table style="margin-top:4rem;" >
 <tr style="width:100%; "  >
     <td style=" font-size:10px; text-align:center; font-family: Tahoma, sans-serif; overflow: hidden; height:30px; 
-    white-space: nowrap;  margin: 0.7em; font-weight:normal; overflow: hidden; padding-right:5em ">Bill Amount</td>
-    <td style=" font-size:10px; text-align:center; font-family: Tahoma, sans-serif; overflow: hidden; font-weight:normal; white-space: nowrap; margin: 0.7em; padding-right:5em; height:30px;" >Billed to sponsor</th> 
-    <td style=" font-size:10px; font-family: Tahoma, sans-serif; font-weight:normal;  white-space: nowrap;   overflow: hidden; height:30px;
-     0.7em; padding-right:5em; width:30px; "  >Amount Paid</td>
+    white-space: nowrap;  margin: 0.7em; font-weight:normal; overflow: hidden; padding-right:5em ">Bill Amount : ${itemPrice}</td>
+    
    
   </tr>
 </table>
 
+<div style="border-left: 32rem solid #bbb">
+		</div>
 
        
        

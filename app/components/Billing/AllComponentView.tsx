@@ -542,8 +542,35 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
 
   const invoiceGenerator = () => {
-    console.log(tableItemData,`11111111111111111111111111111111`)
-    const bs64 = btoa(EstimationInvoice(patientDetails));
+    console.log(itemPrice, "total amount")
+    console.log(sponsorToPay, "total amount")
+    console.log(netAmountToPayInVisit, "total amount")
+
+    
+
+   const itemData =  tableItemData.map((itemData: any,idx:any) =>(
+		
+	
+		`
+		<tr key=${idx} style="width:100%; "  >
+		<td style=" font-size:10px; text-align:center; font-family: Tahoma, sans-serif; overflow: hidden; height:30px; 
+		white-space: nowrap;  margin: 0.7em; font-weight:normal; padding-right:5em ">${idx+1}</td>
+		<td style=" font-size:10px; text-align:center; font-family: Tahoma, sans-serif; font-weight:normal; margin: 0.7em; padding-right:5em; height:30px;" >${itemData?.group?.groupName}</td> 
+		<td style=" font-size:10px; font-family: Tahoma, sans-serif; font-weight:normal;  margin: overflow: hidden; height:30px;
+		 0.7em; padding-right:5em; width:30px; "  >${itemData?.itemName}</td>
+		<td style=" font-size:10px; font-family: Tahoma, sans-serif; font-weight:normal; margin: overflow: hidden; height:30px;
+		 0.7em; padding-right:-4em" >${itemData?.unitPrice}</td>
+		<td style=" font-size:10px; font-family: Tahoma, sans-serif; font-weight:normal; margin: 0.7em; text-align:center; padding-right:4em; height:30px;" >${itemData?.quantity}</td>
+		<td style="font-size:10px; font-family: Tahoma, sans-serif; font-weight:normal; margin: 0.7em; padding-right:4em; height:30px;" >${itemData?.price}</td>
+	  </tr>
+    
+    `
+	  )) 
+
+    
+
+    console.log(tableItemData, `itemData`)
+    const bs64 = btoa(EstimationInvoice(patientDetails, tableItemData, itemData,itemPrice, sponsorToPay, netAmountToPayInVisit));
     
     const content = atob(bs64);
 
@@ -710,11 +737,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
             </button>
             {visitId ?
             <button
-            style={{
-              backgroundColor: status ? "#6B7AA1" : "",
-              pointerEvents: status ? "none" : "initial",
-              color: status ? "lightgray" : "",
-            }}
+            className="inline-flex justify-center m-4 py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+
             onClick={invoiceGenerator}
           >Estimate</button> : ""}
 
