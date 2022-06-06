@@ -542,15 +542,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
 
   const invoiceGenerator = () => {
-    console.log(itemPrice, "total amount")
-    console.log(sponsorToPay, "total amount")
-    console.log(netAmountToPayInVisit, "total amount")
-
-    
-
    const itemData =  tableItemData.map((itemData: any,idx:any) =>(
-		
-	
+
 		`
 		<tr key=${idx} style="width:100%; "  >
 		<td style=" font-size:10px; text-align:center; font-family: Tahoma, sans-serif; overflow: hidden; height:30px; 
@@ -567,9 +560,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     `
 	  )) 
 
-    
-
-    console.log(tableItemData, `itemData`)
     const bs64 = btoa(EstimationInvoice(patientDetails, tableItemData, itemData,itemPrice, sponsorToPay, netAmountToPayInVisit));
     
     const content = atob(bs64);
@@ -577,14 +567,11 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     let doc = new jsPDF("p", "pt","a4");
     doc.setProperties({
       title: 'Estimation Bill',
-      
-      
+           
       creator: 'AhLL'
      });
     
-    
-    // console.log("content", content);
-    doc.html(content, {
+        doc.html(content, {
       
       x: 28,
       y: 18,
@@ -595,7 +582,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       callback: (pdf) => {
         
         doc.output("dataurlnewwindow");
-        //doc.save("estimationBill")
+        doc.save("estimationBill")
       },
     });
   };

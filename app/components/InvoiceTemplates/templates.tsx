@@ -10,9 +10,7 @@
 
 
 export const EstimationInvoice =(patientDetails:any, tableItemData:any, itemData:any, itemPrice) => {
-	let tableData = tableItemData
 	
-console.log(itemPrice)
  
   return `
 
@@ -61,8 +59,7 @@ console.log(itemPrice)
     <th style=" font-size:12px; text-align:center; margin: 0.7em; padding-right:-1em; height:30px" >Quantity</th>
     <th style="font-size:12px; text-align:center; margin: 0.7em; padding-right:4em; height:30px" >Price</th>
   </tr>
- `+`
-   ${itemData}`+`
+   ${itemData}
   
   
 </table>
