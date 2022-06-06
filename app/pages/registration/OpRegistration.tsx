@@ -9,8 +9,8 @@ import { useForm } from "react-hook-form";
 import Webcam from "react-webcam";
 import blobService from "../../services/blob.service";
 import { Dialog, Transition } from "@headlessui/react";
-import Router, { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
+import Router, { useRouter } from "next/router";
 import searchloc from "../../services/locationsearch.service";
 import Image from "next/image";
 const videoConstraints = {
@@ -20,6 +20,8 @@ const videoConstraints = {
 };
 
 export default function OpRegistration({ color }: any) {
+  let facilityId = localStorage.getItem("facilityId");
+  //console.log(localStorage.getItem("facilityId"));
   const { register, handleSubmit, formState, setValue } = useForm();
   const { errors } = formState;
   const router = useRouter();
@@ -265,7 +267,7 @@ export default function OpRegistration({ color }: any) {
         dobInEpoch: pdob,
         gender: Gender,
         dp: patientphotosrc,
-        centerId: "10",
+        centerId: facilityId,
         personalInfo: {
           relationType: Kinrelation,
           relativeName: Kinname,
@@ -300,7 +302,7 @@ export default function OpRegistration({ color }: any) {
           employerId:Corpempid ,
           employerName: Corpempname,
           employerType: Corpemptype,
-          documents: ""
+          documents: Corpempupload,
         },
         isCurrentAddressPermanent: false,
         heightInCm: "N/A",
