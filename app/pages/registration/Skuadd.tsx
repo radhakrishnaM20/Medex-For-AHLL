@@ -7,13 +7,10 @@ import { useForm } from 'react-hook-form';
 import skuservice from '../../services/sku.service';
 
 const Skuadd: NextPage = () => {
-
-
     const { register, handleSubmit, formState } = useForm()
     const { errors } = formState
     let router = useRouter();
     const [status, setStatus] = React.useState(0) // 0: no show, 1: show yes, 2: show no.
-
     const radioHandler = (status: any) => {
         setStatus(status);
     };
@@ -24,12 +21,10 @@ const Skuadd: NextPage = () => {
         const result = JSON.parse(JSON.stringify(Result));
         SetSkulist(result?.data?.sku);
     };
-
     useEffect(() => {
         displaySkulist();
     }, []
     );
-
     const saveAddSKUInfo = async (insData: any) => {
         var inputs: any = document.getElementsByName('testchbox');
         let itemstr = [];
@@ -49,7 +44,7 @@ const Skuadd: NextPage = () => {
             "skuSubGroup": { "skuSubGroupId": "", "skuSubGroupName": insData.Subgroup },
             "skuType": insData.Skutype,
             "inclusions": itemstr,
-            "skuPrice": insData.Price,
+            "skuPrice": Number(insData.Price),
             "isActive": true
         };
         // alert("Insert SKU Data :: " + JSON.stringify(SKUOBJ));
@@ -59,8 +54,6 @@ const Skuadd: NextPage = () => {
             alert("SKU Details Saved Succesfully");
         }
     }
-
-
     const checkallSKUS = async () => {
         var inputs: any = document.getElementsByName('testchbox');
         const selallsku = document.getElementById("selectallskus") as HTMLInputElement;
@@ -70,7 +63,7 @@ const Skuadd: NextPage = () => {
             for (let i = 0; i < inputs.length; i++) {
                 inputs[i].checked = true;
                 // const skutotalprice = document.getElementById("Price") as HTMLInputElement;
-                skutotalprice.defaultValue = Number(skutotalprice.defaultValue) + Number(Skulist[i].skuPrice);
+                skutotalprice.defaultValue = Number(skutotalprice.defaultValue) + Number(Skulist[i].skuPrice) + '';
             }
         }
         else {
@@ -81,58 +74,43 @@ const Skuadd: NextPage = () => {
 
         }
     }
-
     const checkoneSKU = async (skuid: any) => {
         var inputs: any = document.getElementsByName('testchbox');
         const selallsku = document.getElementById("testchbox" + skuid) as HTMLInputElement;
         const selectallskus = document.getElementById("selectallskus") as HTMLInputElement;
         const skutotalprice = document.getElementById("Price") as HTMLInputElement;
-        let selall = 1;
+        const noofitems = inputs.length;
+        let noofitemssel = 0;
         for (let i = 0; i < inputs.length; i++) {
             if (inputs[i].checked == true) {
-                selall = 0;
-            }
-            if (inputs[i].checked == false) {
-                selall = 1;
-                exit;
+                noofitemssel = noofitemssel + 1;
             }
         }
-        alert(selall)
-        if (selall == 0) {
-            alert("fdsfd also")
-            selectallskus.checked = false;
-        }
-        if (selall == 1) {
-            alert("fdsfd")
+        if (noofitemssel == noofitems) {
             selectallskus.checked = true;
         }
-
+        if (noofitemssel != noofitems) {
+            selectallskus.checked = false;
+        }
         if (selallsku.checked == true) {
             inputs[skuid].checked = true;
-            skutotalprice.defaultValue = Number(skutotalprice.defaultValue) + Number(Skulist[skuid].skuPrice);
+            skutotalprice.defaultValue = Number(skutotalprice.defaultValue) + Number(Skulist[skuid].skuPrice) + '';
         }
         else {
-            skutotalprice.defaultValue = Number(skutotalprice.defaultValue) - Number(Skulist[skuid].skuPrice);
+            skutotalprice.defaultValue = Number(skutotalprice.defaultValue) - Number(Skulist[skuid].skuPrice) + '';
         }
     }
-
     return (
         <>
             <div className="mx-auto pt-6 sm:px-6 lg:px-8 h-full">
                 <div className="mx-auto h-full">
                     <div className="py-4 rounded-lg mb-2">
-
                         <form method='POST' onSubmit={handleSubmit(saveAddSKUInfo)}>
                             <div className='mx-auto'>
                                 <div className='max-full mx-auto'>
-
-
                                     <h2 className='text-lg leading-6 font-medium text-gray-900 mb-3'>Add SKU</h2>
-
-
                                     <div className='bg-white  overflow-hidden sm:rounded-lg mb-2'>
                                         <div className='px-4 py-5 sm:px-6'>
-
                                             <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
                                                 <label className='block text-gray-700 text-sm font-bold mb-2' htmlFor="Sku Type">
                                                     Sku Type
@@ -142,12 +120,8 @@ const Skuadd: NextPage = () => {
                                             </div>
                                         </div>
                                     </div>
-
-
-
                                     <div className='bg-white  overflow-hidden sm:rounded-lg mb-2'>
                                         <div className='px-4 py-5 sm:px-6'>
-
                                             <div className='grid grid-cols-12 gap-6 mb-3'>
                                                 <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
                                                     <label className='block text-sm font-medium text-gray-700' htmlFor="Skuname">
@@ -155,28 +129,24 @@ const Skuadd: NextPage = () => {
                                                     <input className='mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm' id='Skuname' type='text' placeholder='Sku Name' defaultValue='' maxLength={15}  {...register('Skuname', { required: 'Please Enter Name', })} />
                                                     <div className='invalid-feedback text-sm text-red-500'>{errors.Skuname?.message}</div>
                                                 </div>
-
                                                 <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
                                                     <label className='block text-sm font-medium text-gray-700' htmlFor="Skucode">
                                                         Code</label>
                                                     <input className='mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm' id='Skucode' type='text' placeholder='Code' defaultValue='' maxLength={65}  {...register('Skucode', { required: 'Please Enter Skucode', })} />
                                                     <div className='invalid-feedback text-sm text-red-500'>{errors.Skucode?.message}</div>
                                                 </div>
-
                                                 <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
                                                     <label className='block text-sm font-medium text-gray-700' htmlFor="Description">
                                                         Description</label>
                                                     <input className='mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm' id='Description' type='text' placeholder='Description' defaultValue='' maxLength={65}  {...register('Description', { required: 'Please Enter Description', })} />
                                                     <div className='invalid-feedback text-sm text-red-500'>{errors.Description?.message}</div>
                                                 </div>
-
                                                 <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
                                                     <label className='block text-sm font-medium text-gray-700' htmlFor="Test Name">
                                                         Price</label>
                                                     <input className='mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm' id='Price' type='text' placeholder='Price' defaultValue={""} maxLength={15}  {...register('Price', { required: 'Please Enter Price', })} />
                                                     <div className='invalid-feedback text-sm text-red-500'>{errors.Price?.message}</div>
                                                 </div>
-
                                                 <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
                                                     <label className='block text-sm font-medium text-gray-700' htmlFor="Group">
                                                         Group</label>
@@ -185,7 +155,6 @@ const Skuadd: NextPage = () => {
                                                         <option value="Yes">Yes</option>
                                                         <option value="No">No</option>
                                                     </select><div className='invalid-feedback text-sm text-red-500'>{errors.Group?.message}</div> </div>
-
                                                 <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
                                                     <label className='block text-sm font-medium text-gray-700' htmlFor="Subgroup">
                                                         Sub Group</label>
@@ -194,18 +163,12 @@ const Skuadd: NextPage = () => {
                                                         <option value="N/A">N/A</option>
                                                     </select>
                                                     <div className='invalid-feedback text-sm text-red-500'>{errors.Subgroup?.message}</div> </div>
-
-
-
                                             </div>
                                         </div>
                                     </div>
-
                                     {status === 2 &&
-
                                         <div className='bg-white  overflow-hidden sm:rounded-lg mb-2'>
                                             <div className='px-4 py-5 sm:px-6'>
-
                                                 <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-2 lg:-mx-2" style={{ maxHeight: 300 }} >
                                                     <div className="inline-block min-w-full py-2 align-middle md:px-2 lg:px-2">
                                                         <div className='overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg'>
@@ -219,7 +182,6 @@ const Skuadd: NextPage = () => {
                                                                     <th scope="col" className="px-6 py-3">Service Group Name</th>
                                                                     <th scope="col" className="px-6 py-3">Service Sub Group Name</th>
                                                                     <th scope="col" className="px-6 py-3">Price</th>
-
                                                                 </thead>
                                                                 <tbody>
                                                                     {Skulist?.map((skudata: any, idx: number) => (
@@ -229,7 +191,6 @@ const Skuadd: NextPage = () => {
                                                                         >
                                                                             <td className="px-6 py-3 text-sm font-medium text-gray-900">
                                                                                 <input type="checkbox" id={"testchbox" + idx} name={"testchbox"} value={idx} onClick={(e) => checkoneSKU(idx)} />
-
                                                                             </td>
                                                                             <td className="px-6 py-4">{skudata.skuCode}</td>
                                                                             <td className="px-6 py-4">{skudata.skuType}</td>
@@ -238,38 +199,26 @@ const Skuadd: NextPage = () => {
                                                                             <td className="px-6 py-4">{skudata.skuGroup.skuGroupName}</td>
                                                                             <td className="px-6 py-4">{skudata.skuSubGroup.skuSubGroupName}</td>
                                                                             <td className="px-6 py-4">{skudata.skuPrice}</td>
-
                                                                         </tr>
                                                                     ))}
                                                                 </tbody>
                                                             </table>
-
                                                         </div>
                                                     </div>
                                                 </div>
-
-
                                             </div>
                                         </div>
-
-
                                     }
-
                                     <div className='w-100 text-right'>
                                         <input className='mt-5 cursor-pointer bg-indigo-700 shadow appearance-none border rounded py-2 px-3 text-gray-100 mb-3 leading-tight focus:outline-none focus:shadow-outline' id='submit' name='submit' type='submit' />
                                     </div>
-
-
                                 </div>
                             </div>
                         </form>
-
-
                     </div>
                 </div>
             </div>
         </>
     )
-
 }
 export default Skuadd
