@@ -34,6 +34,7 @@ const ItemsList = ({
   const openmodal = async () => {
     setShowModal(true);
   };
+
   useEffect(() => {
     if (tableItemData[0]?.itemId === undefined) {
       const tempTableItemData = tableItemData?.map((itemDetails: any) => ({

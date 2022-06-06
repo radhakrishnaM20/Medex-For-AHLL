@@ -38,10 +38,12 @@ class CONFIG {
         ahllItems: {
           getRateCard: "rateCard/list",
           createRateCard: "rateCard/create",
-          getRateCardByFilter: "rateCard/ratecard",
+          getRateCardByFilter: "rateCard/getRateCardByFilter",
+
           getSku: "skus/list",
-          getRateCardServiceGroupFilter: "getAhllRateCardServiceGroupFilter",
-          getServiceSubGroupByFilter: "getAhllServiceSubGroupByFilter",
+          getRateCardServiceGroupFilter:
+            "rateCard/getRateCardServiceGroupFilter",
+          getServiceSubGroupByFilter: "rateCard/getServiceSubGroupByFilter",
         },
       },
     };

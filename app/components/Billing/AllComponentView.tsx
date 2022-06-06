@@ -248,9 +248,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   useEffect(() => {
     let settingSponsorToPayInVisit = itemPrice
-      ? (itemPrice *
-          selectedEmployerSettings?.aggrementDetails?.sponsorShipPercent) /
-        100
+      ? (itemPrice * selectedEmployerSettings?.sponsorshipPercent) / 100
       : 0;
     setSponsorToPayInVisit(
       settingSponsorToPayInVisit ? Math.round(settingSponsorToPayInVisit) : 0

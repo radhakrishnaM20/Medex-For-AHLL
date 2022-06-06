@@ -38,6 +38,7 @@ const IsCorporate: any = ({
   corporateStatusFlag,
   setcorporateStatusFlag,
   setAgreementLineItems,
+  setItemPrice,
 }: any) => {
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [rateCards, setRateCards] = useState([]);
@@ -85,10 +86,10 @@ const IsCorporate: any = ({
   };
 
   const rateCardHandler = (event: any) => {
+    setTableItemData([]);
     const optionsData = optionHandler(event);
     setRateCardName(optionsData[0]);
     setRateCardId(optionsData[1]);
-    setTableItemData([]);
 
     let lineItems = {
       itemId: "",
@@ -153,6 +154,14 @@ const IsCorporate: any = ({
         console.log(lineItemData, "line items after selecting rate card");
       }
     });
+    setItemPrice(
+      tableItemData.reduce(function (accumulator: any, item: any) {
+        return (
+          Number(accumulator) +
+          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+        );
+      }, 0)
+    );
     console.log(tableItemData, "table item data in corporate");
 
     let objSelect: any;
@@ -182,7 +191,7 @@ const IsCorporate: any = ({
     };
     console.log(rateCardIdSchema, "rateCardIdSchema");
     if (rateCardId) {
-      const getItems = await conetnt.getRateCardByFilter(rateCardId);
+      const getItems = await conetnt.getRateCardByFilter(rateCardIdSchema);
       setItemsOfSelectedRateCard(getItems?.data?.rateCard);
     }
   };
@@ -232,6 +241,7 @@ const IsCorporate: any = ({
   console.log(agreementLineItems, "agreement lin items");
 
   const checkedhandler = (e: any) => {
+    setTableItemData([]);
     let isChecked = e.target.checked;
     if (isChecked == true) {
       setcorporateStatusFlag(isChecked);
@@ -241,6 +251,7 @@ const IsCorporate: any = ({
     if (isChecked == false) {
       setcorporateStatusFlag(isChecked);
       setIsRetail(true);
+      setTableItemData([]);
     }
   };
   // console.log(isRetail,corporateStatusFlag, `retail`)
@@ -255,6 +266,7 @@ const IsCorporate: any = ({
     if (isChecked == false) {
       setIsRetail(isChecked);
       setcorporateStatusFlag(true);
+      setTableItemData([]);
     }
   };
   console.log(rateCards, "rateCards1");

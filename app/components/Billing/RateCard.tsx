@@ -114,7 +114,8 @@ function RateCard() {
     //   return;
     // }
 
-    const passValues = selectedList.map((list: any) => {
+    const passValues = selectedList.map((list: any, idx: any) => {
+      console.log(list, "list of passing to rate card");
       let SubGroup = {
         subGroupId: "",
         subGroupName: list?.ServiceGroupName,
@@ -125,18 +126,19 @@ function RateCard() {
       };
       let Item = {
         itemId: list?.skuId,
-        itemName: list?.TestName,
+        itemName: list?.skuName,
         itemDescription: list?.skuDescription ? list?.skuDescription : "",
-        itemPrice: list?.UnitCharge,
-        itemQuantity: list?.itemQuantity,
+        itemPrice: list?.skuPrice,
+        itemQuantity: list?.itemQuantity ? list?.itemQuantity : 1,
         itemCode: list?.skuCode,
 
         group: Group,
         subGroup: SubGroup,
         itemType: list?.skuType,
 
-        inclusions: [],
+        inclusions: list?.inclusions,
       };
+      console.log(passValues, "passvalies");
 
       return {
         // rateCardName: e.rateCardName,

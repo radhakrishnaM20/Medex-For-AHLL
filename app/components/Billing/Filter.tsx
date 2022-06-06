@@ -106,7 +106,7 @@ const Filter = ({
     if (e.target.value.length > 0) {
       let contentData: any = {
         rateCardId: rateCardId,
-        "item.itemName": { $regex: `.*${e.target.value}.*`, $options: "i" },
+        "itemInfo.itemName": { $regex: `.*${e.target.value}.*`, $options: "i" },
       };
       const searchResult: any = await conetnt.getRateCardByFilter(contentData);
       setFilterData(searchResult?.data?.rateCard);
@@ -137,24 +137,51 @@ const Filter = ({
 
     if (!itemStatus) {
       let lineItem = {
-        itemId: items?.item?.itemId,
-        itemName: items?.item?.itemName,
+        // itemId: items?.item?.itemId,
+        // itemName: items?.item?.itemName,
 
-        unitPrice: items?.item?.itemPrice,
-        quantity: 1,
-        price: items?.item?.itemPrice * 1,
+        // unitPrice: items?.item?.itemPrice,
+        // quantity: 1,
+        // price: items?.item?.itemPrice * 1,
+        // group: {
+        //   groupId: items?.item?.serviceGroup.serviceGroupId,
+        //   groupName: items?.item?.serviceGroup.serviceGroupName,
+        // },
+        // subGroup: {
+        //   subGroupId: items?.item?.serviceSubGroup.serviceSubGroupId,
+        //   subGroupName: items?.item?.serviceSubGroup.serviceSubGroupName,
+        // },
+        // remarks: "",
+
+        itemId: items?.itemInfo?.itemId,
+        itemName: items?.itemInfo?.itemName,
+        itemCode: items?.itemInfo?.itemCode,
+        itemDescription: items?.itemInfo?.itemDescription,
+        itemType: items?.itemInfo?.itemType,
+        inclusions: items?.inclusions ? items?.inclusions : [],
+        status: "", // will be added in fulfillments
+        statusLog: [], // will be added in fulfillments
+        unitPrice: items?.itemInfo?.itemPrice,
+        quantity: items?.itemInfo?.itemQuantity
+          ? items?.itemInfo?.itemQuantity
+          : 1,
+        price:
+          items?.itemInfo?.itemPrice *
+          (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1),
         group: {
-          groupId: items?.item?.serviceGroup.serviceGroupId,
-          groupName: items?.item?.serviceGroup.serviceGroupName,
+          groupId: items?.skuGroup?.skuGroupId,
+          groupName: items?.skuGroup?.skuGroupName,
         },
         subGroup: {
-          subGroupId: items?.item?.serviceSubGroup.serviceSubGroupId,
-          subGroupName: items?.item?.serviceSubGroup.serviceSubGroupName,
+          subGroupId: items?.skuSubGroup?.skuSubGroupId,
+          subGroupName: items?.skuSubGroup?.skuSubGroupName,
         },
-        remarks: "",
+        remarks: "string",
       };
 
       //
+
+      console.log(lineItem, "line items data");
 
       tableItemData.push(lineItem);
     }
