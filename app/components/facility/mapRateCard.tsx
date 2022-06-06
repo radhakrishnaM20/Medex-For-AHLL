@@ -47,7 +47,7 @@ const RateCard = () => {
     try {
       const res = await contentService.getRateCard();
       setRateCards(res?.data?.rateCards ?? []);
-      console.log("Rate cards list", res?.data?.rateCards);
+      console.log("Rate cards list in map rate card", res?.data?.rateCards);
     } catch (e) {
       const message = `Error Fetching details`;
       console.error(e);
@@ -111,7 +111,6 @@ const RateCard = () => {
   };
 
   const imageUploadBloghandler = async () => {
-    
     if (selectedFile) {
       const formData = new FormData();
       formData.append("file", selectedFile);
@@ -126,7 +125,6 @@ const RateCard = () => {
       const result = JSON.parse(JSON.stringify(uploadResult));
       setBlobUrl(result.data.data.blobUrl);
       console.log(result, `resultttt`);
-      
       if (result?.data?.status === "Ok") {
         onSubmitHandler(result?.data?.data?.blobUrl);
       } else {
@@ -135,14 +133,12 @@ const RateCard = () => {
     }
   };
   const onSubmit = async (e: any) => {
-    
     imageUploadBloghandler();
 
     // const result = await facilityService.updateFacilityRatecards(facilityMapSchema, facilityDetails?.facilityId)
   };
 
   const onSubmitHandler = async (urlBlob: any) => {
-    alert("hi")
     const facilityMapSchema = {
       appId: "",
       facilityId: facilityDetails?.facilityId,

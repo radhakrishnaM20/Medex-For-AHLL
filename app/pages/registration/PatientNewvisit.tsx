@@ -109,7 +109,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
       newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
     }
     if (agetype === "Months") {
-      alert("patientage.Age " + patientage.Age);
+     // alert("patientage.Age " + patientage.Age);
       diffdays = patientage.Age * 30; //computing in days
       newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
     }
@@ -119,7 +119,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
     }
     finaldob = moment(newdob).format("yyyy-MM-DD");
     SetDob(finaldob);
-    alert("New Dob : " + Dob);
+   // alert("New Dob : " + Dob);
   };
 
   //***Calculating Patient Age****//
@@ -265,7 +265,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
     const res = await iamService.updateUser(object);
     // alert(JSON.stringify(object));
     const result = JSON.parse(JSON.stringify(res.data));
-    alert(result.message);
+    //alert(result.message);
     Router.push("/registration/PatientNewvisit?appuserid=" + AppUserId);
     setOpen(false);
   };
@@ -298,7 +298,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
       facilityId: localStorage.getItem("facilityId"),
     };
     const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
-    alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
+    //alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
     Router.push(
       "../billing/AllComponentViewPage?visitId=" + visitdetails.data.ahllVisitId
     );

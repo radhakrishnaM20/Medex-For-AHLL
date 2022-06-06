@@ -12,6 +12,7 @@ import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import { dateHandlerfunction } from "./ReUsableFunctions";
 import iamService from "../../services/iam.service";
+import Router from "next/router";
 
 import iam from "../../services/iam.service";
 import { date } from "yup";
@@ -60,7 +61,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [rateCard, setRateCard] = useState([]);
   const [orderDate, setOrderDate] = useState("");
   const [rateCardData, setRateCardData] = useState();
-  // const [isCorporateName, setIsCorporateNames] = useState(isCorporateNames);
+  const [agreementLineItems, setAgreementLineItems] = useState();
   const [stateForRateCard, setStateForRateCard] = useState(false);
   const [patientId, setPatientId] = useState();
   const [itemsOfSelectedRateCard, setItemsOfSelectedRateCard] = useState("");
@@ -70,6 +71,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [sponsorToPayInVisit, setSponsorToPayInVisit] = useState(0);
   const [netAmountToPayInVisit, setNetAmountToPayInVisit] = useState(0);
   const [transactionHistoryPayment, setTransactionHistoryPayment] = useState(0);
+  const [corporateStatusFlag, setcorporateStatusFlag] = useState<boolean>();
+
   const [selectedEmployerDetails, setSelectedEmployerDetails] = useState({
     employeId: null,
     employeName: null,
@@ -85,6 +88,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const itemsDataList: any = [];
 
   //**************** Getting Query From The Router Params  ******************/
+  console.log(getStatus, "status of ordr");
 
   const queryId: any = router.query?.visitId;
   let vistId: any;
@@ -256,15 +260,19 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     );
     let settingNetAmountInVisit = sponsorToPayInVisit
       ? itemPrice - sponsorToPayInVisit
-      : 0;
+      : itemPrice;
     setNetAmountToPayInVisit(Math.round(settingNetAmountInVisit));
   }, [itemPrice, sponsorToPayInVisit]);
 
+  console.log(itemPrice, "item price in visit");
   useEffect(() => {
     getTrasactionHistoryPayment();
   }, [apiData]);
   const canceRefund = () => {
-    alert("cancel and refund");
+    Router.push({
+      pathname: "creditNote",
+      query: { orderId },
+    });
   };
 
   //**************** Creating Main API Schema for all Comonents  Starts ******************/
@@ -307,16 +315,12 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     },
     //patientId: apiData?.patientId,
     employerInfo: {
-      employerId: selectedEmployerSettings?.employerId,
-      employerName: selectedEmployerSettings?.employerName,
-      employeeIdentityDocuments:
-        selectedEmployerSettings?.aggrementDetails?.Uploadeddocuments,
-      employerAgreementId:
-        selectedEmployerSettings?.aggrementDetails?.aggrementId,
-      employerAgreementName:
-        selectedEmployerSettings?.aggrementDetails?.aggrementName,
-      sponsorshipPercent:
-        selectedEmployerSettings?.aggrementDetails?.sponsorShipPercent,
+      employerId: selectedEmployerSettings?.employerInfo?.employerId,
+      employerName: selectedEmployerSettings?.employerInfo?.employerName,
+      employeeIdentityDocuments: selectedEmployerSettings?.documents,
+      employerAgreementId: selectedEmployerSettings?.agreementId,
+      employerAgreementName: selectedEmployerSettings?.agreementName,
+      sponsorshipPercent: selectedEmployerSettings?.sponsorshipPercent,
     },
     rateCardInfo: {
       rateCardId: rateCardId,
@@ -378,6 +382,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     //   : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     //medexorderId: "",
   };
+  console.log(apiSchema, "api schema passing");
   //**************** Creating Main API Schema for all Comonents  Starts ******************/
   console.log(itemPrice, "amount passing in visit");
   console.log(patientDetails, "patient details in all vicw");
@@ -395,7 +400,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const comOrderSchema = {
     merchantId: "GPuff1BvjdrgN8",
     packageList: objPackageList,
-    redirectUrl: "http://localhost:3000/billing/paymentsuccess",
+    redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
     userReferenceId: queryId
       ? apiData?.patientId
       : apiData?.customerInfo?.appUserId,
@@ -437,7 +442,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   //**************** Updating Order data by  status Function  starts ******************/
   const CreateOrdersData = () => {
     AHLLBilling.createOrdersData(apiSchema).then((res) => {
+      console.log(JSON.stringify(res), "res");
       if (res?.data?.status == "Success") {
+        apiSchema.orderId = res?.data?.orderId;
         if (getStatus == "closed") {
         } else if (getStatus == "cancelled") {
         } else if (getStatus == "cancelled") {
@@ -473,6 +480,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   //**************** Creating Payment OrderFunction  Starts ******************/
   const createPaymentOrder = async () => {
+    queryId ? CreateOrdersData() : "";
     AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
       if (res?.data?.medexOrderId) {
         apiSchema.medexorderId = res?.data?.medexOrderId;
@@ -610,6 +618,11 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           isRetail={isRetail}
           setIsRetail={setIsRetail}
           currentDate={currentDate}
+          agreementLineItems={agreementLineItems}
+          setAgreementLineItems={setAgreementLineItems}
+          corporateStatusFlag={corporateStatusFlag}
+          setcorporateStatusFlag={setcorporateStatusFlag}
+          setItemPrice={setItemPrice}
         />
         <Reffered
           disablePost={disablePost}
@@ -637,6 +650,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           orderId={orderId}
           isRetail={isRetail}
           setpartialAmount={setpartialAmount}
+          agreementLineItems={agreementLineItems}
+          setAgreementLineItems={setAgreementLineItems}
+          corporateStatusFlag={corporateStatusFlag}
         />
       </div>
 
@@ -662,7 +678,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
               htmlFor="country"
               className="block text-sm text-right font-small text-gray-700 sm:mt-px sm:pt-2"
             >
-              Partial Amount :
+              Pay Amount :
             </label>
             <div className=" sm:mt-0 sm:col-span-1 sm:pr-5">
               <input
@@ -690,7 +706,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
               type="submit"
               className="inline-flex justify-center m-4 py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
             >
-              {visitId ? "Create" : "Update"}
+              {visitId ? "Save" : "Update"}
             </button>
             {visitId ?
             <button
@@ -713,7 +729,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
               type="submit"
               className="inline-flex justify-center m-4 py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
             >
-              {"Partial Pay"}
+              {"Check Out"}
             </button>
           </div>
         )}
@@ -735,7 +751,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
             Print Invoice
           </button>
         ) : null}
-        {getStatus === "closed" ? (
+        {/* {getStatus === "closed" ? (
           <button
             onClick={updateHandler}
             disabled={disablePost}
@@ -749,7 +765,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           >
             Checkout{" "}
           </button>
-        ) : null}
+        ) : null} */}
         {getStatus === "cancelled" ? (
           <button
             onClick={canceRefund}

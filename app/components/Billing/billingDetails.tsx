@@ -53,7 +53,12 @@ const BillingDetails = ({
   selectedEmployerDetails,
   selectedEmployerSettings,
   setSelectedEmployerSettings,
+  agreementLineItems,
+  corporateStatusFlag,
+  setcorporateStatusFlag,
+  setAgreementLineItems,
   currentDate,
+  setItemPrice,
 }: any) => {
   console.log(orderId, `orderId1`);
 
@@ -415,6 +420,11 @@ const BillingDetails = ({
         setSelectedEmployerSettings={setSelectedEmployerSettings}
         isRetail={isRetail}
         setIsRetail={setIsRetail}
+        agreementLineItems={agreementLineItems}
+        setAgreementLineItems={setAgreementLineItems}
+        corporateStatusFlag={corporateStatusFlag}
+        setcorporateStatusFlag={setcorporateStatusFlag}
+        setItemPrice={setItemPrice}
       />
     </div>
   );

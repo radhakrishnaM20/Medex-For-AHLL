@@ -15,6 +15,9 @@ const ItemsList = ({
   apiData,
   orderId,
   isRetail,
+  corporateStatusFlag,
+  agreementLineItems,
+  setAgreementLineItems,
   setpartialAmount,
   partialAmountChange,
 
@@ -27,37 +30,52 @@ const ItemsList = ({
   const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
 
   console.log(apiData, "api data in itemList");
+
   const openmodal = async () => {
     setShowModal(true);
   };
-
   useEffect(() => {
     if (tableItemData[0]?.itemId === undefined) {
-      const tempTableItemData = tableItemData?.map((contest: any) => ({
-        itemId: contest?.item?.itemId,
-        itemName: contest?.item?.itemName,
-        unitPrice: contest?.item?.itemPrice,
-        quantity: 1,
-        price: contest?.item?.itemPrice,
+      const tempTableItemData = tableItemData?.map((itemDetails: any) => ({
+        itemId: itemDetails?.skuId,
+        itemName: itemDetails?.skuName,
+        itemCode: itemDetails?.skuCode,
+        itemDescription: itemDetails?.skuDescription,
+        itemType: itemDetails?.skuType,
+        inclusions: itemDetails?.inclusions ? itemDetails?.inclusions : [],
+        status: "", // will be added in fulfillments
+        statusLog: [], // will be added in fulfillments
+        unitPrice: itemDetails?.skuPrice,
+        quantity: itemDetails?.quantity ? itemDetails?.quantity : 1,
+        price:
+          itemDetails?.skuPrice *
+          (itemDetails?.quantity ? itemDetails?.quantity : 1),
         group: {
-          groupId: contest?.item?.serviceGroup?.serviceGroupId,
-          groupName: contest?.item?.serviceGroup?.serviceGroupName,
+          groupId: itemDetails?.skuGroup?.skuGroupId,
+          groupName: itemDetails?.skuGroup?.skuGroupName,
         },
         subGroup: {
-          subGroupId: contest?.item?.serviceSubGroup?.serviceSubGroupId,
-          subGroupName: contest?.item?.serviceSubGroup?.serviceSubGroupName,
+          subGroupId: itemDetails?.skuSubGroup?.skuSubGroupId,
+          subGroupName: itemDetails?.skuSubGroup?.skuSubGroupName,
         },
-        remarks: "",
+        remarks: "string",
       }));
+      console.log(tempTableItemData, "temp table item data");
       setTableItemData(tempTableItemData);
       setItemsForAutoFill(true);
     }
+    console.log(tableItemData, "use effect calling");
     setItemPrice(
       tableItemData.reduce(function (accumulator: any, item: any) {
-        return Number(accumulator) + Number(item?.unitPrice) * item?.quantity;
+        return (
+          Number(accumulator) +
+          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+        );
       }, 0)
     );
-  }, [!tableItemData[0]?.itemId && tableItemData[0]?.item?.itemId]);
+  }, [
+    (tableItemData[0]?.itemId && tableItemData[0]?.item?.itemId) || rateCardId,
+  ]);
 
   console.log(tableItemData, "table item data from auto fill");
 
@@ -93,19 +111,24 @@ const ItemsList = ({
       // setQty(tableItemData[idx]?.quantity);
       setItemPrice(
         tableItemData.reduce(function (accumulator: any, item: any) {
-          return Number(accumulator) + Number(item?.unitPrice) * item?.quantity;
+          return (
+            Number(accumulator) +
+            Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+          );
         }, 0)
       );
     }
   };
 
-  const autoFillItems = () => {
-    if (rateCardId) {
-      setTableItemData(itemsOfSelectedRateCard);
-    } else {
-      alert("please select rate card");
-    }
-  };
+  // const autoFillItems = () => {
+  //   console.log(itemsOfSelectedRateCard, "itemsOfSelectedRateCard");
+  //   if (rateCardId) {
+  //     setTableItemData(itemsOfSelectedRateCard);
+  //   } else {
+  //     alert("please select rate card");
+  //   }
+  // };
+  console.log(corporateStatusFlag, "corporateStatusFlag in item list");
   console.log(tableItemData, "table item data pushed");
   console.log(itemsOfSelectedRateCard, "items of selected rate card");
   const quantityDecrementhanler = async (idx: any) => {
@@ -115,7 +138,10 @@ const ItemsList = ({
     }
     setItemPrice(
       tableItemData.reduce(function (accumulator: any, item: any) {
-        return Number(accumulator) + Number(item?.unitPrice) * item?.quantity;
+        return (
+          Number(accumulator) +
+          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+        );
       }, 0)
     );
   };
@@ -125,14 +151,6 @@ const ItemsList = ({
       <div className="flex flex-col mt-8 border ">
         <div className="flex justify-between">
           <p className="  mt-4 text-gray-600 font-bold">Items</p>
-          {orderId || isRetail === true ? null : (
-            <button
-              onClick={autoFillItems}
-              className="  mx-4 mt-4   px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-            >
-              Auto Fill
-            </button>
-          )}
         </div>
         <div className="my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -183,7 +201,7 @@ const ItemsList = ({
                     >
                       PRICE
                     </th>
-                    {orderId ? null : (
+                    {orderId || corporateStatusFlag ? null : (
                       <th
                         colSpan={2}
                         scope="col"
@@ -192,7 +210,7 @@ const ItemsList = ({
                         Actions
                       </th>
                     )}
-                    {orderId ? null : (
+                    {orderId || corporateStatusFlag ? null : (
                       <th>
                         <button
                           onClick={openmodal}
@@ -246,10 +264,10 @@ const ItemsList = ({
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.item?.itemPrice
                               ? contest?.item?.itemPrice
-                              : contest?.price}
+                              : contest?.unitPrice}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {orderId ? null : (
+                            {orderId || corporateStatusFlag ? null : (
                               <button
                                 type="button"
                                 onClick={() => quantityDecrementhanler(idx)}
@@ -259,7 +277,7 @@ const ItemsList = ({
                               </button>
                             )}
                             {tableItemData[idx].quantity}
-                            {orderId ? null : (
+                            {orderId || corporateStatusFlag ? null : (
                               <button
                                 type="button"
                                 onClick={() =>
@@ -278,7 +296,7 @@ const ItemsList = ({
                                 : contest?.price * tableItemData[idx].quantity
                             )}
                           </td>
-                          {orderId ? null : (
+                          {orderId || corporateStatusFlag ? null : (
                             <td
                               className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
                               colSpan={3}
