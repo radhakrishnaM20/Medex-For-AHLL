@@ -62,12 +62,14 @@ const Skumanagement: NextPage = () => {
                                                     <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
                                                         <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
                                                             <th scope="col" className="px-6 py-3">S No</th>
-                                                            <th scope="col" className="px-6 py-3">Test Id</th>
-                                                            <th scope="col" className="px-6 py-3">Test Name</th> 
-                                                            <th scope="col" className="px-6 py-3">Service Group Name</th>
-                                                            <th scope="col" className="px-6 py-3">Service Sub Group Name</th>
-                                                            <th scope="col" className="px-6 py-3">Unit Charge</th>
-                                                            <th scope="col" className="px-6 py-3">Status</th>
+                                                            <th scope="col" className="px-6 py-3">SKU Code</th>
+                                                                    <th scope="col" className="px-6 py-3">SKU Type</th>
+                                                                    <th scope="col" className="px-6 py-3">SKU Name</th>
+                                                                    <th scope="col" className="px-6 py-3">Description</th>
+                                                                    <th scope="col" className="px-6 py-3">Service Group Name</th>
+                                                                    <th scope="col" className="px-6 py-3">Service Sub Group Name</th>
+                                                                    <th scope="col" className="px-6 py-3">Price</th>
+                                                           
                                                             <th scope="col" className="px-6 py-3">Actions</th>
                                                         </thead>
                                                         <tbody>
@@ -79,12 +81,14 @@ const Skumanagement: NextPage = () => {
                         <td className="px-6 py-3 text-sm font-medium text-gray-900">
                           {idx + 1}
                         </td>
-                                                            <td className="px-6 py-4">{skudata.test_id}</td>
-                                                            <td className="px-6 py-4">{skudata.TestName }</td>                                                      
-                                                            <td className="px-6 py-4">{skudata.ServiceGroupName }</td>
-                                                            <td className="px-6 py-4">{skudata.ServiceSubGroupName }</td>
-                                                            <td className="px-6 py-4">{ skudata.UnitCharge}</td>
-                                                            <td className="px-6 py-4">{skudata.Status }</td>
+                        <td className="px-6 py-4">{skudata.skuCode}</td>
+                                                                            <td className="px-6 py-4">{skudata.skuType}</td>
+                                                                            <td className="px-6 py-4">{skudata.skuName}</td>
+                                                                            <td className="px-6 py-4">{skudata.skuDescription}</td>
+                                                                            <td className="px-6 py-4">{skudata.skuGroup.skuGroupName}</td>
+                                                                            <td className="px-6 py-4">{skudata.skuSubGroup.skuSubGroupName}</td>
+                                                                            <td className="px-6 py-4">{skudata.skuPrice}</td>
+                                                                           
                                                             <td className="px-6 py-4">
                                                                 <div className="flex">
                                                                     <a href="#" onClick={editAddSKUInfo}><svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
