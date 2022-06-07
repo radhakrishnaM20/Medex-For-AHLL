@@ -689,9 +689,9 @@ const FulfillmentDetails = () => {
                             leaveFrom="opacity-100 translate-y-0 sm:scale-100"
                             leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
                         >
-                            <div className="relative inline-block transform transition-all lg:mt-24 w-3/4 h-[30rem] bg-white rounded-lg text-left overflow-hidden shadow-xl fixed overflow-y-scroll">
+                            <div className="relative inline-block transform transition-all lg:mt-24 w-[48rem] h-[30rem] bg-white rounded-lg text-left overflow-hidden shadow-xl fixed overflow-y-scroll">
                                 <div className="flex items-start justify-between p-3 mt-5 rounded-t">
-                                    <div className='text-xl items-center ml-4 justify-center font-medium leading-normal text-gray-800'>
+                                    <div className='text-xl items-center lg:ml-64 justify-center font-medium leading-normal text-gray-800'>
                                         Track Your Item
                                     </div>
                                     <button
@@ -708,11 +708,11 @@ const FulfillmentDetails = () => {
                                 </div>
                                 <div className="flex items-start justify-between p-2 border-solid  border-blueGray-200 rounded-t">
                                     <div>
-                                        <div className="grid grid-cols-2 lg:ml-6 gap-32 lg:mt-4">
-                                            {selectedTrackingItem?.itemInfo?.itemId || selectedTrackingItem?.itemId ? <div className="text-md  font-semibold"><span className="text-md text-gray-500">Item Name: </span>{selectedTrackingItem?.itemInfo?.itemId || selectedTrackingItem?.itemId}</div> : null}
-                                            {selectedTrackingItem?.itemInfo?.itemName || selectedTrackingItem?.itemName ? <div className="text-md  font-semibold"><span className="text-md text-gray-500">Item Name: </span>{selectedTrackingItem?.itemInfo?.itemName || selectedTrackingItem?.itemName}</div> : null}
+                                        <div className="grid grid-cols-2 lg:ml-16 gap-32 lg:mt-4">
+                                            {selectedTrackingItem?.itemInfo?.itemId || selectedTrackingItem?.itemId ? <div className="text-lg  font-normal"><span className="text-md text-gray-500">Item Name: </span>{selectedTrackingItem?.itemInfo?.itemId || selectedTrackingItem?.itemId}</div> : null}
+                                            {selectedTrackingItem?.itemInfo?.itemName || selectedTrackingItem?.itemName ? <div className="text-lg  font-normal"><span className="text-md text-gray-500">Item Name: </span>{selectedTrackingItem?.itemInfo?.itemName || selectedTrackingItem?.itemName}</div> : null}
                                         </div>
-                                        <div className="flow-root mt-6 lg:ml-16">
+                                        <div className="flow-root mt-10 lg:ml-16">
                                             <ul role="list" className="">
                                                 {/* create section */}
                                                 {statusesArray?.created?.length > 0 ? statusesArray?.created?.map((event: any, eventIdx: any) => (
@@ -802,7 +802,7 @@ const FulfillmentDetails = () => {
                                                                                     <span className="absolute mt-4 top-4 left-4 -ml-px w-0.5 h-10 z-0 bg-indigo-500" aria-hidden="true" />
                                                                                     :
                                                                                     null}
-                                                                                <span className={event?.status == Status.IN_PROGRESS ? 'h-8 w-8 bg-indigo-500 rounded-full flex items-center justify-center ' : 'h-8 w-8 bg-gray-300 rounded-full flex items-center justify-center'}>
+                                                                                <span className={event?.status == Status.IN_PROGRESS ? 'h-8 w-8 mt-2 bg-indigo-500 rounded-full flex items-center justify-center ' : 'h-8 w-8 bg-gray-300 rounded-full flex items-center justify-center'}>
 
                                                                                     {event?.status == Status.IN_PROGRESS ?
                                                                                         <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -812,7 +812,7 @@ const FulfillmentDetails = () => {
                                                                                         null}
                                                                                 </span>
                                                                             </div>
-                                                                            <div className="min-w-0 flex-1  flex justify-center flex-col ">
+                                                                            <div className="min-w-0 flex-1 mt-2  flex justify-center flex-col ">
                                                                                 <p className="text-lg capitalize">
                                                                                     {event?.status}
                                                                                 </p>
@@ -829,7 +829,7 @@ const FulfillmentDetails = () => {
                                                                                 {eventIdx === statusesArray?.inProgress?.length - 1 && statusesArray?.fulfilled?.length === 0 ? <span className=' ml-2.5 h-3 w-3 z-10  bg-indigo-500 rounded-full'></span> : null}
 
                                                                                 <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
-                                                                                    <p className={eventIdx === statusesArray?.inProgress?.length - 1 && statusesArray?.fulfilled?.length == 0 ? "text-sm text-gray-500 capitalize ml-1.5 font-bold" : "text-sm ml-10 text-gray-500 capitalize"}>
+                                                                                    <p className={eventIdx === statusesArray?.inProgress?.length - 1 && statusesArray?.fulfilled?.length == 0 ? "text-sm text-gray-500 capitalize ml-1.5 font-bold" : "text-sm ml-10  text-gray-500 capitalize"}>
                                                                                         {event?.subStatus + ", " + moment.unix(event?.updatedAt).format('lll')}
                                                                                     </p>
                                                                                 </div>
