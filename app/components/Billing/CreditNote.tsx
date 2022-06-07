@@ -80,7 +80,8 @@ function CreditNote() {
                 items?.quantity *
                 Number(orderData?.employerInfo?.sponsorshipPercent)) /
                 100
-            : amountToRefundToPatient + Number(items?.price) * items?.quantity;
+            : amountToRefundToPatient +
+              Number(items?.price) * Number(items?.quantity);
           setamountToRefundToPatient(Math.round(updateRefundAmountToPatient));
           setSelectedItemPrice(
             Number(items?.price) * items?.quantity + selectedItemPrice
