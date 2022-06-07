@@ -125,7 +125,7 @@ const Filter = ({
       ? tableItemData.map((res: any, idx: any) => {
           compareId = res?.itemId;
 
-          if (res?.itemId === items?.item?.itemId) {
+          if (res?.itemId === items?.itemInfo?.itemId) {
             itemStatus = true;
             const delconfirm = confirm("Are you sure want to Add Another ...!");
             if (delconfirm) {
@@ -293,14 +293,14 @@ const Filter = ({
                       >
                         <tr className="">
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            <p>{eachitems?.item?.itemName}</p>
+                            <p>{eachitems?.itemInfo?.itemName}</p>
                           </td>
                           <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
                             -
                           </td>
                           <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
                             <span className="inline-flex rounded-full bg-green-100 px-2 text-xs font-semibold leading-5 text-green-800">
-                              ₹ {eachitems?.item?.itemPrice}
+                              ₹ {eachitems?.itemInfo?.itemPrice}
                             </span>
                           </td>
                         </tr>

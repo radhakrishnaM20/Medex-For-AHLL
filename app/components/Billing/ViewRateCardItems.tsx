@@ -2,11 +2,10 @@ import conetnt from "../../services/content.service";
 
 function ViewRateCardItems({
   itemsOfSelectedRateCard,
-  rateCardId,
   agreementLineItems,
+  tableItemData,
 }: any) {
-  console.log(itemsOfSelectedRateCard, rateCardId, "rate card id in view");
-  console.log(rateCardId, "rate card id passed");
+  console.log(agreementLineItems, "agreement line items in view");
   return (
     <div>
       <div
@@ -54,29 +53,55 @@ function ViewRateCardItems({
           <tbody className="bg-white divide-y  divide-gray-200">
             {/* //need to change a validatioin for rateCardId or
             itemsOfSelectedRateCard */}
-            {agreementLineItems ? (
-              agreementLineItems?.skus?.map(
-                (selectedRateCardItems: any, idx: number) => {
-                  return (
-                    <tr key={idx}>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {selectedRateCardItems?.skuGroup?.skuGroupName}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-left">
-                        {selectedRateCardItems?.skuSubGroup?.skuSubGroupName}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-left">
-                        {selectedRateCardItems?.skuName}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-left">
-                        {selectedRateCardItems?.skuPrice}
-                      </td>
-                    </tr>
-                  );
-                }
-              )
+            {tableItemData.length ? (
+              tableItemData.map((selectedRateCardItems: any, idx: number) => {
+                return (
+                  <tr key={idx}>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {selectedRateCardItems?.group?.groupName}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-left">
+                      {selectedRateCardItems?.subGroup?.subGroupName}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-left">
+                      {selectedRateCardItems?.itemName}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-left">
+                      {selectedRateCardItems?.unitPrice}
+                    </td>
+                  </tr>
+                );
+              })
+            ) : agreementLineItems ? (
+              (agreementLineItems?.skus
+                ? agreementLineItems?.skus
+                : agreementLineItems
+              ).map((selectedRateCardItems: any, idx: any) => (
+                <tr key={idx}>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {selectedRateCardItems?.skuGroup?.skuGroupName
+                      ? selectedRateCardItems?.skuGroup?.skuGroupName
+                      : selectedRateCardItems?.itemInfo?.group?.gropuName}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-left">
+                    {selectedRateCardItems?.skuSubGroup?.skuSubGroupName
+                      ? selectedRateCardItems?.skuSubGroup?.skuSubGroupName
+                      : selectedRateCardItems?.itemInfo?.subGroup?.subGroupName}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-left">
+                    {selectedRateCardItems?.skuName
+                      ? selectedRateCardItems?.skuName
+                      : selectedRateCardItems?.itemInfo?.itemName}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-left">
+                    {selectedRateCardItems?.skuPrice
+                      ? selectedRateCardItems?.skuPrice
+                      : selectedRateCardItems?.itemInfo?.itemPrice}
+                  </td>
+                </tr>
+              ))
             ) : (
-              <p className="text-center font-bold">Please select a Rate Card</p>
+              <p>Please select a rate card</p>
             )}
           </tbody>
         </table>

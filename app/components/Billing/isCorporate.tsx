@@ -48,13 +48,12 @@ const IsCorporate: any = ({
   const [agreementData, setAgreementData] = useState([]);
   const [lineItemData, setLineItemData] = useState([]);
 
-  const [rateCardItems, setRateCardItems] = useState();
-  console.log(isRetail, "ratails status");
-
   const getEmployerSettings = async () => {
     setRateCards([]);
     const EmployerSettings: any = await employerSettings.getEmployerSettings(
-      selectedEmployerDetails.employeId
+      orderId
+        ? ApiData?.employerInfo?.employerId
+        : selectedEmployerDetails.employeId
     );
     console.log(EmployerSettings, "EmployerSettings data of ratecard");
     let getRateCardFromCorporate: any = [];
@@ -64,6 +63,7 @@ const IsCorporate: any = ({
     setSelectemployerSettings(EmployerSettings);
     setAgreementData(EmployerSettings?.data?.agreement);
     setRateCards(getRateCardFromCorporate);
+    console.log(getRateCardFromCorporate, "ratecards in corp");
     console.log(
       selectemployerSettings,
       "selesected employer setting in set function"
@@ -83,13 +83,18 @@ const IsCorporate: any = ({
       getRateCardFromRetail.push(card)
     );
     setRateCards(getRateCardFromRetail);
+    console.log(getRateCardFromRetail, "ratecards in retail");
   };
+
+  console.log(rateCards, `rateCards`);
 
   const rateCardHandler = (event: any) => {
     setTableItemData([]);
     const optionsData = optionHandler(event);
+
     setRateCardName(optionsData[0]);
     setRateCardId(optionsData[1]);
+    getItemsOfRateCard(optionsData[1]);
 
     let lineItems = {
       itemId: "",
@@ -115,7 +120,7 @@ const IsCorporate: any = ({
     };
     let lineItemsArray: any = [];
     agreementData.map((contest: any) => {
-      if (rateCardId === contest?.agreementId) {
+      if (optionsData[1] === contest?.agreementId) {
         setAgreementLineItems(contest);
 
         console.log(contest, "contest data in map");
@@ -149,7 +154,9 @@ const IsCorporate: any = ({
           lineItemsArray.push(lineItems);
         });
         setLineItemData(lineItemsArray);
-        setTableItemData(lineItemsArray);
+        if (corporateStatusFlag) {
+          setTableItemData(lineItemsArray);
+        }
 
         console.log(lineItemData, "line items after selecting rate card");
       }
@@ -185,14 +192,14 @@ const IsCorporate: any = ({
     };
   };
 
-  const getItemsOfRateCard = async () => {
+  const getItemsOfRateCard = async (rateCardId: any) => {
     const rateCardIdSchema = {
       rateCardId: rateCardId,
     };
-    console.log(rateCardIdSchema, "rateCardIdSchema");
     if (rateCardId) {
       const getItems = await conetnt.getRateCardByFilter(rateCardIdSchema);
       setItemsOfSelectedRateCard(getItems?.data?.rateCard);
+      setAgreementLineItems(getItems?.data?.rateCard);
     }
   };
   // console.log(itemsOfSelectedRateCard,"items of ")
@@ -202,9 +209,9 @@ const IsCorporate: any = ({
   //   //getItemsOfRateCard();
   // }, [SeDetails.employeId]);
   console.log(corporateStatusFlag, "corporate flag");
-  useEffect(() => {
-    getItemsOfRateCard();
-  }, [rateCardId]);
+  // useEffect(() => {
+  //   getItemsOfRateCard();
+  // }, [rateCardId]);
 
   useEffect(() => {
     if (corporateStatusFlag) {
@@ -219,13 +226,14 @@ const IsCorporate: any = ({
     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
   ]);
   const isCorporateNamesHandler = (event: any) => {
+    // getEmployerSettings();
     setRateCards([]);
     setItemsOfSelectedRateCard([]);
     setTableItemData([]);
     let isCorporateNamesText =
       event.target.options[event.target.options.selectedIndex].text;
     let isCorporateNamesId = event.target.value;
-    console.log(event.target.value, "rate card id in selected employe");
+    getItemsOfRateCard(isCorporateNamesId);
     setSelectedEmployerDetails({
       employeId: isCorporateNamesId,
       employeName: isCorporateNamesText,
@@ -238,10 +246,10 @@ const IsCorporate: any = ({
     setShowModel(true);
   };
   console.log(itemsOfSelectedRateCard, "itemsOfSelectedRateCard");
-  console.log(agreementLineItems, "agreement lin items");
 
   const checkedhandler = (e: any) => {
     setTableItemData([]);
+    setAgreementLineItems([]);
     let isChecked = e.target.checked;
     if (isChecked == true) {
       setcorporateStatusFlag(isChecked);
@@ -257,6 +265,10 @@ const IsCorporate: any = ({
   // console.log(isRetail,corporateStatusFlag, `retail`)
 
   const retailcheckedhandler = (e: any) => {
+    setAgreementLineItems([]);
+    setTableItemData([]);
+    setItemPrice(0);
+    setSelectedEmployerSettings([]);
     let isChecked = e.target.checked;
     if (isChecked == true) {
       setIsRetail(isChecked);
@@ -270,6 +282,7 @@ const IsCorporate: any = ({
     }
   };
   console.log(rateCards, "rateCards1");
+  console.log(agreementLineItems, "agreementLineItems");
   console.log(employerDetails?.employerId, "employer details");
   return (
     <div className="corporate_div">
@@ -444,6 +457,7 @@ const IsCorporate: any = ({
           itemsOfSelectedRateCard={itemsOfSelectedRateCard}
           agreementLineItems={agreementLineItems}
           rateCardId={rateCardId}
+          tableItemData={tableItemData}
         />
       </Modal>
     </div>
