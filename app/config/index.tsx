@@ -325,27 +325,28 @@ class CONFIG {
 
   GetSku() {
     const configObj = {
-      url: "https://content.play.medeintegra.dev",
+      url: "https://orders.play.medeintegra.dev",
       path: {
         exchangeToken: "ahll/token/exchange",
         sku: {
-          skulist: "Item/ahll/getSKU",
-          skuview: "Item/ahll/getSKUByFilter",
+          skulist: "skus/list",
+          skucreate: "skus/create",
+          skuview: "skus/sku/",
         },
       },
     };
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
       case "play":
-        configObj.url = "https://content.play.medeintegra.dev";
+        configObj.url = "https://orders.play.medeintegra.dev";
         break;
       case "test":
-        configObj.url = "https://content.test.medeintegra.dev";
+        configObj.url = "https://orders.test.medeintegra.dev";
         break;
       case "demo":
-        configObj.url = "https://content.demo.medeintegra.dev";
+        configObj.url = "https://orders.demo.medeintegra.dev";
         break;
       case "prod":
-        configObj.url = "https://content.prod.medeintegra.dev";
+        configObj.url = "https://orders.prod.medeintegra.dev";
         break;
     }
     return configObj;

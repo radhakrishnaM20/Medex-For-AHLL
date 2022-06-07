@@ -10,6 +10,7 @@ import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import { dateHandlerfunction } from "./ReUsableFunctions";
 import iamService from "../../services/iam.service";
+import Router from "next/router";
 
 import iam from "../../services/iam.service";
 import { date } from "yup";
@@ -57,7 +58,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [rateCard, setRateCard] = useState([]);
   const [orderDate, setOrderDate] = useState("");
   const [rateCardData, setRateCardData] = useState();
-  // const [isCorporateName, setIsCorporateNames] = useState(isCorporateNames);
+  const [agreementLineItems, setAgreementLineItems] = useState();
   const [stateForRateCard, setStateForRateCard] = useState(false);
   const [patientId, setPatientId] = useState();
   const [itemsOfSelectedRateCard, setItemsOfSelectedRateCard] = useState("");
@@ -67,6 +68,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [sponsorToPayInVisit, setSponsorToPayInVisit] = useState(0);
   const [netAmountToPayInVisit, setNetAmountToPayInVisit] = useState(0);
   const [transactionHistoryPayment, setTransactionHistoryPayment] = useState(0);
+  const [corporateStatusFlag, setcorporateStatusFlag] = useState<boolean>();
+
   const [selectedEmployerDetails, setSelectedEmployerDetails] = useState({
     employeId: null,
     employeName: null,
@@ -82,7 +85,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const itemsDataList: any = [];
 
   //**************** Getting Query From The Router Params  ******************/
-  console.log(getStatus,"status of ordr")
+  console.log(getStatus, "status of ordr");
 
   const queryId: any = router.query?.visitId;
   let vistId: any;
@@ -111,7 +114,11 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
             100
           : 0;
         setSponserToPay(Math.round(settinSponsorToPay));
-
+        setcorporateStatusFlag(
+          GettingAxios?.data?.orders?.employerInfo?.employerAgreementId
+            ? true
+            : false
+        );
         setRateCardId(GettingAxios?.data?.orders?.rateCardInfo?.rateCardId);
         setPatientId(GettingAxios?.data?.orders?.customerInfo?.appUserId);
         setGetStatus(GettingAxios.data.orders?.status);
@@ -245,24 +252,26 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   useEffect(() => {
     let settingSponsorToPayInVisit = itemPrice
-      ? (itemPrice *
-          selectedEmployerSettings?.aggrementDetails?.sponsorShipPercent) /
-        100
+      ? (itemPrice * selectedEmployerSettings?.sponsorshipPercent) / 100
       : 0;
     setSponsorToPayInVisit(
       settingSponsorToPayInVisit ? Math.round(settingSponsorToPayInVisit) : 0
     );
     let settingNetAmountInVisit = sponsorToPayInVisit
       ? itemPrice - sponsorToPayInVisit
-      : 0;
+      : itemPrice;
     setNetAmountToPayInVisit(Math.round(settingNetAmountInVisit));
   }, [itemPrice, sponsorToPayInVisit]);
 
+  console.log(itemPrice, "item price in visit");
   useEffect(() => {
     getTrasactionHistoryPayment();
   }, [apiData]);
   const canceRefund = () => {
-    alert("cancel is in progress");
+    Router.push({
+      pathname: "creditNote",
+      query: { orderId },
+    });
   };
 
   //**************** Creating Main API Schema for all Comonents  Starts ******************/
@@ -305,16 +314,12 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     },
     //patientId: apiData?.patientId,
     employerInfo: {
-      employerId: selectedEmployerSettings?.employerId,
-      employerName: selectedEmployerSettings?.employerName,
-      employeeIdentityDocuments:
-        selectedEmployerSettings?.aggrementDetails?.Uploadeddocuments,
-      employerAgreementId:
-        selectedEmployerSettings?.aggrementDetails?.aggrementId,
-      employerAgreementName:
-        selectedEmployerSettings?.aggrementDetails?.aggrementName,
-      sponsorshipPercent:
-        selectedEmployerSettings?.aggrementDetails?.sponsorShipPercent,
+      employerId: selectedEmployerSettings?.employerInfo?.employerId,
+      employerName: selectedEmployerSettings?.employerInfo?.employerName,
+      employeeIdentityDocuments: selectedEmployerSettings?.documents,
+      employerAgreementId: selectedEmployerSettings?.agreementId,
+      employerAgreementName: selectedEmployerSettings?.agreementName,
+      sponsorshipPercent: selectedEmployerSettings?.sponsorshipPercent,
     },
     rateCardInfo: {
       rateCardId: rateCardId,
@@ -376,6 +381,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     //   : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     //medexorderId: "",
   };
+  console.log(apiSchema, "api schema passing");
   //**************** Creating Main API Schema for all Comonents  Starts ******************/
   console.log(itemPrice, "amount passing in visit");
   console.log(patientDetails, "patient details in all vicw");
@@ -435,9 +441,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   //**************** Updating Order data by  status Function  starts ******************/
   const CreateOrdersData = () => {
     AHLLBilling.createOrdersData(apiSchema).then((res) => {
-      console.log(JSON.stringify(res),"res");
+      console.log(JSON.stringify(res), "res");
       if (res?.data?.status == "Success") {
-        apiSchema.orderId=res?.data?.orderId;
+        apiSchema.orderId = res?.data?.orderId;
         if (getStatus == "closed") {
         } else if (getStatus == "cancelled") {
         } else if (getStatus == "cancelled") {
@@ -473,7 +479,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   //**************** Creating Payment OrderFunction  Starts ******************/
   const createPaymentOrder = async () => {
-    queryId ? CreateOrdersData():"";
+    queryId ? CreateOrdersData() : "";
     AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
       if (res?.data?.medexOrderId) {
         apiSchema.medexorderId = res?.data?.medexOrderId;
@@ -577,6 +583,11 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           isRetail={isRetail}
           setIsRetail={setIsRetail}
           currentDate={currentDate}
+          agreementLineItems={agreementLineItems}
+          setAgreementLineItems={setAgreementLineItems}
+          corporateStatusFlag={corporateStatusFlag}
+          setcorporateStatusFlag={setcorporateStatusFlag}
+          setItemPrice={setItemPrice}
         />
         <Reffered
           disablePost={disablePost}
@@ -604,6 +615,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           orderId={orderId}
           isRetail={isRetail}
           setpartialAmount={setpartialAmount}
+          agreementLineItems={agreementLineItems}
+          setAgreementLineItems={setAgreementLineItems}
+          corporateStatusFlag={corporateStatusFlag}
         />
       </div>
 

@@ -9,5 +9,11 @@ module.exports = {
       "https://blob.play.medeintegra.dev/",
       "blob.play.medeintegra.dev",
     ],
+    rewrites: async () => [
+      {
+        source: "/public/invoice.html",
+        destination: "/pages/api/invoice.js",
+      },
+    ],
   },
 };
