@@ -22,6 +22,7 @@ const BillTotal = ({
   useEffect(() => {
     totalAmountFromTable();
   }, []);
+  console.log(itemPrice, "item price");
   return (
     <div>
       <Fragment>

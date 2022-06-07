@@ -9,6 +9,7 @@ import facilityService from "../../services/facility.service";
 import { useEffect } from "react";
 import ViewItem from "./ViewItem";
 import { useForm } from "react-hook-form";
+import EmployerSettings from "./EmployerSettings";
 
 const IsCorporate: any = ({
   orderId,
@@ -33,45 +34,154 @@ const IsCorporate: any = ({
   selectedEmployerDetails,
   selectedEmployerSettings,
   setSelectedEmployerSettings,
+  agreementLineItems,
+  corporateStatusFlag,
+  setcorporateStatusFlag,
+  setAgreementLineItems,
+  setItemPrice,
 }: any) => {
-  const [corporateStatusFlag, setcorporateStatusFlag] = useState<boolean>();
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [rateCards, setRateCards] = useState([]);
   const [selectemployerSettings, setSelectemployerSettings] = useState<any>([]);
   const [showModel, setShowModel] = useState(false);
   const [rateCardByRetail, setRateCardByRetail] = useState();
+  const [agreementData, setAgreementData] = useState([]);
+  const [lineItemData, setLineItemData] = useState([]);
 
-  // const [itemsOfSelectedRateCard, setItemsOfSelectedRateCard] = useState("");
+  const getEmployerSettings = async () => {
+    setRateCards([]);
+    const EmployerSettings: any = await employerSettings.getEmployerSettings(
+      orderId
+        ? ApiData?.employerInfo?.employerId
+        : selectedEmployerDetails.employeId
+    );
+    console.log(EmployerSettings, "EmployerSettings data of ratecard");
+    let getRateCardFromCorporate: any = [];
+    EmployerSettings?.data?.agreement?.map((card: any) =>
+      getRateCardFromCorporate.push(card)
+    );
+    setSelectemployerSettings(EmployerSettings);
+    setAgreementData(EmployerSettings?.data?.agreement);
+    setRateCards(getRateCardFromCorporate);
+    console.log(getRateCardFromCorporate, "ratecards in corp");
+    console.log(
+      selectemployerSettings,
+      "selesected employer setting in set function"
+    );
+    // setEmployerDetails()
+  };
+  const getRetailRateCard = async () => {
+    setRateCards([]);
+    let getRateCardFromRetail: any = [];
 
-  const [rateCardItems, setRateCardItems] = useState();
-  console.log(isRetail, "ratails status");
+    const getRateCardByRetail = await facilityService.getFacilityRateCardList(
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    );
+    console.log(getRateCardByRetail, "rate card data by retial");
+    setRateCardByRetail(getRateCardByRetail?.data);
+    getRateCardByRetail?.data?.facility[0]?.rateCardInfo?.map((card: any) =>
+      getRateCardFromRetail.push(card)
+    );
+    setRateCards(getRateCardFromRetail);
+    console.log(getRateCardFromRetail, "ratecards in retail");
+  };
+
+  console.log(rateCards, `rateCards`);
 
   const rateCardHandler = (event: any) => {
+    setTableItemData([]);
     const optionsData = optionHandler(event);
+
     setRateCardName(optionsData[0]);
     setRateCardId(optionsData[1]);
-    setTableItemData([]);
+    getItemsOfRateCard(optionsData[1]);
 
-    // const selectedSettings = selectemployerSettings?.data?.aggrement.filter((obj) => {
-    //   alert(obj)
-    //   return obj?.rateCardInfo?.rateCardId === optionsData[1];
-    // });
+    let lineItems = {
+      itemId: "",
+      itemName: "",
+      itemCode: "string",
+      itemDescription: "",
+      itemType: "",
+      inclusions: [],
+      status: "",
+      statusLog: [],
+      unitPrice: "",
+      price: 0,
+      quantity: 1,
+      group: {
+        groupId: "",
+        groupName: "",
+      },
+      subGroup: {
+        subGroupId: "",
+        subGroupName: "",
+      },
+      remarks: "string",
+    };
+    let lineItemsArray: any = [];
+    agreementData.map((contest: any) => {
+      if (optionsData[1] === contest?.agreementId) {
+        setAgreementLineItems(contest);
+
+        console.log(contest, "contest data in map");
+
+        contest?.skus?.map((itemDetails: any) => {
+          lineItems = {
+            itemId: itemDetails?.skuId,
+            itemName: itemDetails?.skuName,
+            itemCode: itemDetails?.skuCode,
+            itemDescription: itemDetails?.skuDescription,
+            itemType: itemDetails?.skuType,
+            inclusions: itemDetails?.inclusions ? itemDetails?.inclusions : [],
+            status: "", // will be added in fulfillments
+            statusLog: [], // will be added in fulfillments
+            unitPrice: itemDetails?.skuPrice,
+            quantity: itemDetails?.quantity ? itemDetails?.quantity : 1,
+            price:
+              itemDetails?.skuPrice *
+              (itemDetails?.quantity ? itemDetails?.quantity : 1),
+            group: {
+              groupId: itemDetails?.skuGroup?.skuGroupId,
+              groupName: itemDetails?.skuGroup?.skuGroupName,
+            },
+            subGroup: {
+              subGroupId: itemDetails?.skuSubGroup?.skuSubGroupId,
+              subGroupName: itemDetails?.skuSubGroup?.skuSubGroupName,
+            },
+            remarks: "string",
+          };
+
+          lineItemsArray.push(lineItems);
+        });
+        setLineItemData(lineItemsArray);
+        if (corporateStatusFlag) {
+          setTableItemData(lineItemsArray);
+        }
+
+        console.log(lineItemData, "line items after selecting rate card");
+      }
+    });
+    setItemPrice(
+      tableItemData.reduce(function (accumulator: any, item: any) {
+        return (
+          Number(accumulator) +
+          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+        );
+      }, 0)
+    );
+    console.log(tableItemData, "table item data in corporate");
+
     let objSelect: any;
-    const selectedSettings = selectemployerSettings?.data?.aggrement?.map(
+
+    const selectedSettings = selectemployerSettings?.data?.agreement?.map(
       (card: any) => {
-        if (
-          card?.aggrementDetails?.rateCardInfo?.rateCardId === optionsData[1]
-        ) {
+        if (card?.agreementId === optionsData[1]) {
           setSelectedEmployerSettings(card);
           return (objSelect = card);
         }
       }
     );
-    console.log(optionsData, "options data value ");
-    console.log(objSelect, "selectedSettings ");
   };
-
-  console.log(ApiData, `orderId in c`);
   const fileHandler = async (event: any) => {
     const file = event.target.files;
     let reader = new FileReader();
@@ -82,54 +192,14 @@ const IsCorporate: any = ({
     };
   };
 
-  console.log(corporateStatusFlag, "corporatestateflag");
-  const getEmployerSettings = async () => {
-    setRateCards([]);
-    const EmployerSettings: any = await employerSettings.getEmployerSettings(
-      selectedEmployerDetails.employeId
-    );
-    console.log(EmployerSettings, "EmployerSettings");
-    let getRateCardFromCorporate: any = [];
-    EmployerSettings?.data?.aggrement?.map((card: any) =>
-      getRateCardFromCorporate.push(card?.aggrementDetails?.rateCardInfo)
-    );
-    setSelectemployerSettings(EmployerSettings);
-    setRateCards(getRateCardFromCorporate);
-    // setEmployerDetails()
-  };
-  const getRetailRateCard = async () => {
-    setRateCards([]);
-    let getRateCardFromCorporate: any = [];
-    console.log(
-      "retial function getting called",
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    );
-
-    const getRateCardByRetail = await facilityService.getFacilityRateCardList(
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    );
-    setRateCardByRetail(getRateCardByRetail?.data);
-    getRateCardByRetail?.data?.facility[0]?.rateCardInfo?.map((card: any) =>
-      getRateCardFromCorporate.push(card)
-    );
-    setRateCards(getRateCardFromCorporate);
-
-    console.log(
-      getRateCardByRetail?.data?.facility[0]?.rateCardInfo,
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      "calling get retail rate card"
-    );
-  };
-
-  console.log(rateCards, "rate card from retails");
-  const getItemsOfRateCard = async () => {
+  const getItemsOfRateCard = async (rateCardId: any) => {
     const rateCardIdSchema = {
       rateCardId: rateCardId,
     };
-    console.log(rateCardIdSchema, "rateCardIdSchema");
     if (rateCardId) {
       const getItems = await conetnt.getRateCardByFilter(rateCardIdSchema);
       setItemsOfSelectedRateCard(getItems?.data?.rateCard);
+      setAgreementLineItems(getItems?.data?.rateCard);
     }
   };
   // console.log(itemsOfSelectedRateCard,"items of ")
@@ -137,11 +207,11 @@ const IsCorporate: any = ({
   // useEffect(() => {
   //   getEmployerSettings();
   //   //getItemsOfRateCard();
-  // }, [selectedEmployerDetails.employeId]);
+  // }, [SeDetails.employeId]);
   console.log(corporateStatusFlag, "corporate flag");
-  useEffect(() => {
-    getItemsOfRateCard();
-  }, [rateCardId]);
+  // useEffect(() => {
+  //   getItemsOfRateCard();
+  // }, [rateCardId]);
 
   useEffect(() => {
     if (corporateStatusFlag) {
@@ -156,12 +226,14 @@ const IsCorporate: any = ({
     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
   ]);
   const isCorporateNamesHandler = (event: any) => {
+    // getEmployerSettings();
     setRateCards([]);
     setItemsOfSelectedRateCard([]);
     setTableItemData([]);
     let isCorporateNamesText =
       event.target.options[event.target.options.selectedIndex].text;
     let isCorporateNamesId = event.target.value;
+    getItemsOfRateCard(isCorporateNamesId);
     setSelectedEmployerDetails({
       employeId: isCorporateNamesId,
       employeName: isCorporateNamesText,
@@ -173,8 +245,11 @@ const IsCorporate: any = ({
   const openModel = () => {
     setShowModel(true);
   };
+  console.log(itemsOfSelectedRateCard, "itemsOfSelectedRateCard");
 
   const checkedhandler = (e: any) => {
+    setTableItemData([]);
+    setAgreementLineItems([]);
     let isChecked = e.target.checked;
     if (isChecked == true) {
       setcorporateStatusFlag(isChecked);
@@ -184,11 +259,16 @@ const IsCorporate: any = ({
     if (isChecked == false) {
       setcorporateStatusFlag(isChecked);
       setIsRetail(true);
+      setTableItemData([]);
     }
   };
   // console.log(isRetail,corporateStatusFlag, `retail`)
 
   const retailcheckedhandler = (e: any) => {
+    setAgreementLineItems([]);
+    setTableItemData([]);
+    setItemPrice(0);
+    setSelectedEmployerSettings([]);
     let isChecked = e.target.checked;
     if (isChecked == true) {
       setIsRetail(isChecked);
@@ -198,9 +278,11 @@ const IsCorporate: any = ({
     if (isChecked == false) {
       setIsRetail(isChecked);
       setcorporateStatusFlag(true);
+      setTableItemData([]);
     }
   };
   console.log(rateCards, "rateCards1");
+  console.log(agreementLineItems, "agreementLineItems");
   console.log(employerDetails?.employerId, "employer details");
   return (
     <div className="corporate_div">
@@ -338,8 +420,17 @@ const IsCorporate: any = ({
               {rateCards.length ? (
                 rateCards.map((context: any, idx: any) => {
                   return (
-                    <option value={context?.rateCardId} key={idx}>
-                      {context?.rateCardName}
+                    <option
+                      value={
+                        context?.agreementId
+                          ? context?.agreementId
+                          : context?.rateCardId
+                      }
+                      key={idx}
+                    >
+                      {context?.agreementName
+                        ? context?.agreementName
+                        : context?.rateCardName}
                     </option>
                   );
                 })
@@ -364,7 +455,9 @@ const IsCorporate: any = ({
       >
         <ViewRateCardItems
           itemsOfSelectedRateCard={itemsOfSelectedRateCard}
+          agreementLineItems={agreementLineItems}
           rateCardId={rateCardId}
+          tableItemData={tableItemData}
         />
       </Modal>
     </div>
