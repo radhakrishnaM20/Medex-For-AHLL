@@ -22,10 +22,18 @@ class FulfillmentService {
     });
   }
 
-  getFulfillmentDetails(fulfillmentId: string) {
+  updateItemStatus(fulfillmentId: string, itemId:string, data: any){
     return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.config.fulfillmentTrack}/${fulfillmentId}`,
+        method: HTTP_METHODS.PUT,
+        url: `${this.ordersConfig.url}/${this.config.itemUpdate}/${fulfillmentId}/inclusions/${itemId}/updateStatus`,
+        data
+    });
+  }
+
+  getFulfillmentDetails(fulfillmentId:string){
+    return axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.ordersConfig.url}/${this.config.fulfillmentTrack}/${fulfillmentId}`,
     });
   }
 
