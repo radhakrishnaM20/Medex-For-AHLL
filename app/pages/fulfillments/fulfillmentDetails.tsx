@@ -17,7 +17,6 @@ const FulfillmentDetails = () => {
     const { fulfillmentId }: any = router.query
     console.log("object", { fulfillmentId })
     const [fulfillment, setFulfillment] = useState<any>()
-    const [item, setItem] = useState<any>()
     const [selectedItem, setSelectedItem] = useState<any>({});
     const [selectedTrackingItem, setSelectedTrackingItem] = useState<any>();
     const [selectedValue, setSelectedValue] = useState<any>("")
@@ -32,7 +31,6 @@ const FulfillmentDetails = () => {
         fulfillmentService.getFulfillmentDetails(fulfillmentId).then((response: any) => {
             console.log("response fulfillment", response?.data)
             setFulfillment(response?.data?.fulfillment ?? {})
-            setItem(response?.data?.fulfillment?.itemInfo?.inclusions)
         }).catch(err => {
             const message = `Error Fetching com fulfillment`;
             console.log(message, err);
@@ -92,6 +90,7 @@ const FulfillmentDetails = () => {
             .then((response: any) => {
                 console.log('next response', response)
                 toast.success(response?.data?.message);
+                ViewOrder();
             }).catch(err => {
                 const message = `Error Updating fulfillment status`;
                 console.log(message, err);
@@ -104,10 +103,11 @@ const FulfillmentDetails = () => {
             status: selectedValue,
             subStatus
         }
-        fulfillmentService.updateItemStatus(fulfillment?.fulfillmentId, fulfillment?.itemInfo?.inclusions[0]?.itemId, body)
+        fulfillmentService.updateItemStatus(fulfillment?.fulfillmentId, selectedItem.itemId, body)
             .then((response: any) => {
                 console.log('next response', response)
                 toast.success(response?.data?.message);
+                ViewOrder();
             }).catch(err => {
                 const message = `Error Updating Item status`;
                 console.log(message, err);
@@ -241,7 +241,7 @@ const FulfillmentDetails = () => {
                                                 <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Update</th>
                                             </tr>
                                         </thead>
-                                        {item?.map((item: any, index: number) => (
+                                        {fulfillment.itemInfo?.inclusions?.map((item: any, index: number) => (
                                             <tbody className="divide-y divide-gray-200 bg-white" key={index}>
                                                 <tr>
                                                     <td className="hidden whitespace-nowrap px-3 py-4 text-sm text-gray-500 sm:table-cell">{item?.itemName}</td>
