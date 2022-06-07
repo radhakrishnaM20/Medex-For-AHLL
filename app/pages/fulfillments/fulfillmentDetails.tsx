@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 import fulfillmentService from "../../services/fulfillment.service";
 import { Status } from '../../constants/orders.constants';
 import { NoStyleItemContext } from "antd/lib/form/context";
+import { AnyObject } from "immer/dist/internal";
 
 const FulfillmentDetails = () => {
     const [open, setOpen] = useState<boolean>(false)
@@ -40,7 +41,8 @@ const FulfillmentDetails = () => {
     const openDailog = () => {
         setOpen(true)
     }
-    const openTrackDailog = (item:any) => {
+    const openItemTrackDailog = (item:any) => {
+        console.log("openItemTrackDailog",item)
         let statusesObj: any = {
             created: [],
             confirmed: [],
@@ -68,6 +70,41 @@ const FulfillmentDetails = () => {
         });
         setStatusesArray(statusesObj);
         setTrackOpen(true)
+    }
+    const OpenTrackDailog = (item:any) => {
+        console.log("item",item)
+        // console.log('query', { query: { orderId: fulfillment?.medexOrderId } }, fulfillment)
+        // router.push({
+        //     pathname: './tarcking',
+        //     query: { fulfillmentId: fulfillment?.fulfillmentId }
+        // })
+        let statusesObj: any = {
+            created: [],
+            confirmed: [],
+            inProgress: [],
+            fulfilled: [],
+            cancelled: [],
+        };
+        setStatusesArray(item);
+        item?.statusLog?.forEach((logObj: any) => {
+            if (logObj?.status === Status.CREATED) {
+                statusesObj.created.push(logObj)
+            }
+            else if (logObj?.status === Status.CONFIRMED) {
+                statusesObj.confirmed.push(logObj)
+            }
+            else if (logObj?.status === Status.IN_PROGRESS) {
+                statusesObj.inProgress.push(logObj)
+            }
+            else if (logObj?.status === Status.FULFILLED) {
+                statusesObj.fulfilled.push(logObj)
+            }
+            else if (logObj?.status === Status.CANCELLED) {
+                statusesObj.cancelled.push(logObj)
+            }
+        });
+        setStatusesArray(statusesObj);
+        setTrackOrder(true)
     }
     const openupdateDailog = () => {
         setUpdateOpen(true)
@@ -112,41 +149,6 @@ const FulfillmentDetails = () => {
         setUpdateOpen(false)
     }
 
-    const TrackOrder = () => {
-        // console.log('query', { query: { orderId: fulfillment?.medexOrderId } }, fulfillment)
-        // router.push({
-        //     pathname: './tarcking',
-        //     query: { fulfillmentId: fulfillment?.fulfillmentId }
-        // })
-        let statusesObj: any = {
-            created: [],
-            confirmed: [],
-            inProgress: [],
-            fulfilled: [],
-            cancelled: [],
-        };
-        statusesArray?.statusLog?.forEach((logObj: any) => {
-            if (logObj?.status === Status.CREATED) {
-                statusesObj.created.push(logObj)
-            }
-            else if (logObj?.status === Status.CONFIRMED) {
-                statusesObj.confirmed.push(logObj)
-            }
-            else if (logObj?.status === Status.IN_PROGRESS) {
-                statusesObj.inProgress.push(logObj)
-            }
-            else if (logObj?.status === Status.FULFILLED) {
-                statusesObj.fulfilled.push(logObj)
-            }
-            else if (logObj?.status === Status.CANCELLED) {
-                statusesObj.cancelled.push(logObj)
-            }
-        });
-        setStatusesArray(statusesObj);
-        console.log("trackorder", statusesArray)
-        setTrackOrder(true)
-    }
-
     const openBill = () => {
         router.push({
             pathname: '/billing/viewBills',
@@ -168,8 +170,7 @@ const FulfillmentDetails = () => {
                 <div className="lg:ml-96 text-2xl flex font-bold">Item Fulfillment</div>
                 <div className="flex">
                     <button onClick={() => {
-                        setStatusesArray(item);
-                        TrackOrder();
+                        OpenTrackDailog(fulfillment);
                     }}
                         className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2">Track
                         Fulfillment
@@ -280,7 +281,7 @@ const FulfillmentDetails = () => {
                                                     <td className="hidden whitespace-nowrap px-3 py-4 text-sm text-gray-500 lg:table-cell">{item?.itemDescription}</td>
                                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                                         <button onClick={() => {
-                                                            openTrackDailog(item);
+                                                            openItemTrackDailog(item);
 
                                                         }} className="text-indigo-600 text-md font-medium hover:text-indigo-800">
                                                             Track
@@ -686,9 +687,9 @@ const FulfillmentDetails = () => {
                     </Dialog>
                 </Transition.Root >
             </div>
-            <div className='relative top-0 right-0'>
+            {/* <div className='relative top-0 right-0'> */}
                 <Transition.Root show={trackOpen} as={Fragment}>
-                    <Dialog as="div" className="fixed z-30 inset-0 overflow-y-auto"
+                    <Dialog as="div" className="fixed z-30 inset-0"
                         onClose={() => {
                             setTrackOpen(false);
                         }}
@@ -719,7 +720,7 @@ const FulfillmentDetails = () => {
                                 leaveFrom="opacity-100 translate-y-0 sm:scale-100"
                                 leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
                             >
-                                <div className="relative inline-block transform transition-all lg:mt-24 w-3/4 h-4/5 bg-white rounded-lg text-left overflow-hidden shadow-xl fixed overflow-y-auto">
+                                <div className="relative inline-block transform transition-all lg:mt-24 w-3/4 h-[30rem] bg-white rounded-lg text-left overflow-hidden shadow-xl fixed overflow-y-scroll">
                                     <div className="flex items-start justify-between p-3 mt-5 rounded-t">
                                         <div className='text-xl items-center ml-4 justify-center font-medium leading-normal text-gray-800'>
                                             Track Your Item
@@ -1081,10 +1082,10 @@ const FulfillmentDetails = () => {
                         </div>
                     </Dialog>
                 </Transition.Root >
-            </div>
-            <div className='relative top-0 right-0'>
+            {/* </div> */}
+            {/* <div className='relative top-0 right-0'> */}
                 <Transition.Root show={trackOrder} as={Fragment}>
-                    <Dialog as="div" className="fixed z-30 inset-0 overflow-y-auto"
+                    <Dialog as="div" className="fixed z-30 inset-0"
                         onClose={() => {
                             setTrackOrder(false);
                         }}
@@ -1115,7 +1116,7 @@ const FulfillmentDetails = () => {
                                 leaveFrom="opacity-100 translate-y-0 sm:scale-100"
                                 leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
                             >
-                                <div className="relative inline-block transform transition-all lg:mt-24 w-3/4 h-4/5 bg-white rounded-lg text-left overflow-hidden shadow-xl fixed overflow-y-auto">
+                                <div className="relative inline-block transform transition-all lg:mt-24 w-3/4 h-4/5 bg-white rounded-lg text-left overflow-hidden shadow-xl fixed overflow-y-scroll">
                                     <div className="flex items-start justify-between  p-3 mt-5 rounded-t">
                                         <div className='text-xl items-center ml-4 justify-center font-medium leading-normal text-gray-800'>
                                             Track Your Fulfillment
@@ -1473,7 +1474,7 @@ const FulfillmentDetails = () => {
                         </div>
                     </Dialog>
                 </Transition.Root >
-            </div>
+            {/* </div> */}
         </div>
     )
 }
