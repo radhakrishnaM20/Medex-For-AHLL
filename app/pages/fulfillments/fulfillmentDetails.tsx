@@ -717,7 +717,8 @@ const FulfillmentDetails = () => {
                                                 {/* create section */}
                                                 {statusesArray?.created?.length > 0 ? statusesArray?.created?.map((event: any, eventIdx: any) => (
                                                     <li key={eventIdx} className=''>
-                                                        <div className={statusesArray?.created?.length == 1 ? "relative pb-4" : event.subStatus ? "relative pb-5" : statusesArray?.inProgress?.length > 0 ? event.subStatus || event.subStatus == "" ? "relative pb-0" : "relative pb-3" : statusesArray?.cancelled?.length > 0 ? "relative pb-2" : "relative"}>
+                                                        {/* <div className={statusesArray?.created?.length == 1 ? "relative pb-4" : event.subStatus ? "relative pb-5" : statusesArray?.inProgress?.length > 0 ? event.subStatus || event.subStatus == "" ? "relative pb-0" : "relative pb-3" : statusesArray?.cancelled?.length > 0 ? "relative pb-2" : "relative"}> */}
+                                                        <div className={statusesArray?.created?.length == 1 ? "relative pb-9" : event.subStatus ? "relative pb-10" : statusesArray?.inProgress?.length > 0 ? event.subStatus || event.subStatus == "" ? "relative pb-0" : "relative pb-2" : statusesArray?.cancelled?.length > 0 ? "relative pb-10" : "relative"}>
                                                             {/* lines */}
                                                             <span className={statusesArray?.cancelled?.length > 0 ? "absolute top-4 left-4 -ml-px h-4 z-10 w-0.5 bg-indigo-500" : "absolute top-4 left-4 -ml-px h-full z-0 w-0.5 bg-gray-200"} aria-hidden="true" />
                                                             {eventIdx == 0 ? <div className="relative flex space-x-3 z-20">
@@ -751,21 +752,37 @@ const FulfillmentDetails = () => {
                                                                 null}
                                                             {
                                                                 event?.subStatus ?
-                                                                    <div className="">
-                                                                        <span className="absolute top-0 left-4 -ml-px w-0.5 h-full bg-indigo-500" aria-hidden="true" />
+                                                                <>
+                                                                    {/* <div className="">
+                                                                        <span className="absolute top-0 left-4 -ml-px w-0.5 h-full bg-indigo-500 mb-3" aria-hidden="true" />
 
                                                                         <div className="absolute flex space-x-3 items-center justify-center">
 
                                                                             {eventIdx === statusesArray?.created?.length - 1 && statusesArray?.inProgress?.length === 0 ? statusesArray?.cancelled?.length > 0 ? null : <span className=' ml-2.5 h-3 w-3 z-10 -mt-4 bg-indigo-500 rounded-full'></span> : null}
 
-                                                                            <div className="min-w-0 flex-1 flex justify-between space-x-4">
-                                                                                <p className={eventIdx === statusesArray?.created?.length - 1 && statusesArray?.inProgress?.length == 0 ? statusesArray?.cancelled?.length > 0 ? "text-sm ml-10 text-gray-500 capitalize" : "text-sm text-gray-500 capitalize ml-1.5 font-bold" : "text-sm ml-10 text-gray-500 capitalize"}>
+                                                                            <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                                                                                <p className={eventIdx === statusesArray?.created?.length - 1 && statusesArray?.inProgress?.length == 0 ? "text-sm text-gray-500 capitalize ml-1.5 font-bold" : "text-sm ml-10 text-gray-500 capitalize"}>
                                                                                     {event?.subStatus + ", " + moment.unix(event?.updatedAt).format('lll')}
                                                                                 </p>
                                                                             </div>
                                                                         </div>
+                                                                    </div> */}
+                                                                    <div>
+                                                                            <span className="absolute top-0 left-4 -ml-px w-0.5 h-full bg-indigo-500 mb-3" aria-hidden="true" />
+                                                                            <div className="absolute flex space-x-3 items-center justify-center">
 
-                                                                    </div>
+                                                                                {eventIdx === statusesArray?.created?.length - 1 && statusesArray?.inProgress?.length === 0 ? <span className=' ml-2.5 h-3 w-3 z-10  bg-indigo-500 rounded-full'></span> : null}
+
+                                                                                <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                                                                                    <p className={eventIdx === statusesArray?.created?.length - 1 && statusesArray?.inProgress?.length == 0 ? "text-sm text-gray-500 capitalize ml-1.5 font-bold" : "text-sm ml-10  text-gray-500 capitalize"}>
+                                                                                        {event?.subStatus + ", " + moment.unix(event?.updatedAt).format('lll')}
+                                                                                    </p>
+                                                                                </div>
+
+                                                                            </div>
+                                                                        </div>
+                                                                    </>
+                                                                    
 
                                                                     :
                                                                     <div><span className="absolute  top-4 left-4 -ml-px w-0.5 h-full z-0 bg-indigo-500" aria-hidden="true" /></div>
@@ -802,7 +819,7 @@ const FulfillmentDetails = () => {
                                                                                     <span className="absolute mt-4 top-4 left-4 -ml-px w-0.5 h-10 z-0 bg-indigo-500" aria-hidden="true" />
                                                                                     :
                                                                                     null}
-                                                                                <span className={event?.status == Status.IN_PROGRESS ? 'h-8 w-8 mt-2 bg-indigo-500 rounded-full flex items-center justify-center ' : 'h-8 w-8 bg-gray-300 rounded-full flex items-center justify-center'}>
+                                                                                <span className={event?.status == Status.IN_PROGRESS ? 'h-8 w-8 bg-indigo-500 rounded-full flex items-center justify-center ' : 'h-8 w-8 bg-gray-300 rounded-full flex items-center justify-center'}>
 
                                                                                     {event?.status == Status.IN_PROGRESS ?
                                                                                         <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -812,7 +829,7 @@ const FulfillmentDetails = () => {
                                                                                         null}
                                                                                 </span>
                                                                             </div>
-                                                                            <div className="min-w-0 flex-1 mt-2  flex justify-center flex-col ">
+                                                                            <div className="min-w-0 flex-1 flex justify-center flex-col ">
                                                                                 <p className="text-lg capitalize">
                                                                                     {event?.status}
                                                                                 </p>
