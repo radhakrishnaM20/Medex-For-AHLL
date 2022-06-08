@@ -752,38 +752,20 @@ const FulfillmentDetails = () => {
                                                                 null}
                                                             {
                                                                 event?.subStatus ?
-                                                                <>
-                                                                    {/* <div className="">
-                                                                        <span className="absolute top-0 left-4 -ml-px w-0.5 h-full bg-indigo-500 mb-3" aria-hidden="true" />
-
-                                                                        <div className="absolute flex space-x-3 items-center justify-center">
-
-                                                                            {eventIdx === statusesArray?.created?.length - 1 && statusesArray?.inProgress?.length === 0 ? statusesArray?.cancelled?.length > 0 ? null : <span className=' ml-2.5 h-3 w-3 z-10 -mt-4 bg-indigo-500 rounded-full'></span> : null}
-
-                                                                            <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
-                                                                                <p className={eventIdx === statusesArray?.created?.length - 1 && statusesArray?.inProgress?.length == 0 ? "text-sm text-gray-500 capitalize ml-1.5 font-bold" : "text-sm ml-10 text-gray-500 capitalize"}>
-                                                                                    {event?.subStatus + ", " + moment.unix(event?.updatedAt).format('lll')}
-                                                                                </p>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div> */}
                                                                     <div>
                                                                             <span className="absolute top-0 left-4 -ml-px w-0.5 h-full bg-indigo-500 mb-3" aria-hidden="true" />
                                                                             <div className="absolute flex space-x-3 items-center justify-center">
 
-                                                                                {eventIdx === statusesArray?.created?.length - 1 && statusesArray?.inProgress?.length === 0 ? <span className=' ml-2.5 h-3 w-3 z-10  bg-indigo-500 rounded-full'></span> : null}
+                                                                                {eventIdx === statusesArray?.created?.length - 1 && statusesArray?.inProgress?.length === 0 && statusesArray?.cancelled?.length == 0 ? <span className=' ml-2.5 h-3 w-3 z-10  bg-indigo-500 rounded-full'></span> : null}
 
                                                                                 <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
-                                                                                    <p className={eventIdx === statusesArray?.created?.length - 1 && statusesArray?.inProgress?.length == 0 ? "text-sm text-gray-500 capitalize ml-1.5 font-bold" : "text-sm ml-10  text-gray-500 capitalize"}>
+                                                                                    <p className={eventIdx === statusesArray?.created?.length - 1 && statusesArray?.inProgress?.length == 0 && statusesArray?.cancelled?.length == 0 ? "text-sm text-gray-500 capitalize ml-1.5 font-bold" : "text-sm ml-10 text-gray-500 capitalize"}>
                                                                                         {event?.subStatus + ", " + moment.unix(event?.updatedAt).format('lll')}
                                                                                     </p>
                                                                                 </div>
 
                                                                             </div>
                                                                         </div>
-                                                                    </>
-                                                                    
-
                                                                     :
                                                                     <div><span className="absolute  top-4 left-4 -ml-px w-0.5 h-full z-0 bg-indigo-500" aria-hidden="true" /></div>
                                                             }
@@ -881,9 +863,10 @@ const FulfillmentDetails = () => {
                                                     statusesArray?.inProgress?.length > 0 ? statusesArray?.inProgress?.map((event: any, eventIdx: any) => (
                                                         <div key={eventIdx}>
                                                             <li>
-                                                                <div className={statusesArray?.inProgress?.length == 1 ? "relative pb-9" : event.subStatus ? "relative pb-10" : statusesArray?.fulfilled?.length > 0 ? event.subStatus || event.subStatus == "" ? "relative pb-0" : "relative pb-6" : statusesArray?.cancelled?.length > 0 ? "relative pb-2" : "relative"}>
+                                                                {/* <div className={statusesArray?.inProgress?.length == 1 ? "relative pb-9" : event.subStatus ? "relative pb-10" : statusesArray?.fulfilled?.length > 0 ? event.subStatus || event.subStatus == "" ? "relative pb-0" : "relative pb-6" : statusesArray?.cancelled?.length > 0 ? "relative pb-2" : "relative"}> */}
+                                                                <div className={statusesArray?.inProgress?.length == 1 ? "relative pb-9" : event.subStatus ? "relative pb-10" : statusesArray?.fulfilled?.length > 0 ? event.subStatus || event.subStatus == "" ? "relative pb-0" : "relative pb-2" : statusesArray?.cancelled?.length > 0 ? "relative pb-2" : "relative"}>
                                                                     {/* lines */}
-                                                                    <span className={statusesArray?.cancelled?.length > 0 ? "absolute top-4 left-4 -ml-px h-10 z-10 w-0.5 bg-indigo-500" : "absolute top-4 left-4 -ml-px h-full z-0 w-0.5 bg-gray-200"} aria-hidden="true" />
+                                                                    <span className={statusesArray?.cancelled?.length > 0 ? "absolute top-4 left-4 -ml-px h-full z-10 w-0.5 bg-indigo-500" : "absolute top-4 left-4 -ml-px h-full z-0 w-0.5 bg-gray-200"} aria-hidden="true" />
                                                                     {eventIdx == 0 ?
                                                                         <div className="relative flex space-x-3 z-40">
                                                                             {/* check Icon  */}
@@ -901,7 +884,7 @@ const FulfillmentDetails = () => {
                                                                                 <p className="text-lg capitalize">
                                                                                     {event?.status === Status.IN_PROGRESS ? "In Progress" : null}
                                                                                 </p>
-                                                                                <p className="text-sm pb-2 -mt-3 text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
+                                                                                <p className="text-sm pb-2 text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
                                                                             </div>
                                                                         </div>
                                                                         :
@@ -913,7 +896,7 @@ const FulfillmentDetails = () => {
 
                                                                                 {eventIdx === statusesArray?.inProgress?.length - 1 && statusesArray?.fulfilled?.length == 0 && statusesArray?.cancelled?.length == 0 ? <span className=' ml-2.5 h-3 w-3 z-10  bg-indigo-500 rounded-full'></span> : null}
 
-                                                                                <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4 -mt-4">
+                                                                                <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
                                                                                     <p className={eventIdx === statusesArray?.inProgress?.length - 1 && statusesArray?.fulfilled?.length == 0 && statusesArray?.cancelled?.length == 0 ? "text-sm text-gray-500 capitalize ml-1.5 font-bold" : "text-sm ml-10 text-gray-500 capitalize"}>
                                                                                         {event?.subStatus + ", " + moment.unix(event?.updatedAt).format('lll')}
                                                                                     </p>
@@ -1071,4 +1054,4 @@ const FulfillmentDetails = () => {
     )
 }
 
-export default FulfillmentDetails;
+export default FulfillmentDetails; 
