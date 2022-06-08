@@ -117,7 +117,11 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
             100
           : 0;
         setSponserToPay(Math.round(settinSponsorToPay));
-
+        setcorporateStatusFlag(
+          GettingAxios?.data?.orders?.employerInfo?.employerAgreementId
+            ? true
+            : false
+        );
         setRateCardId(GettingAxios?.data?.orders?.rateCardInfo?.rateCardId);
         setPatientId(GettingAxios?.data?.orders?.customerInfo?.appUserId);
         setGetStatus(GettingAxios.data.orders?.status);
@@ -251,9 +255,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   useEffect(() => {
     let settingSponsorToPayInVisit = itemPrice
-      ? (itemPrice *
-          selectedEmployerSettings?.aggrementDetails?.sponsorShipPercent) /
-        100
+      ? (itemPrice * selectedEmployerSettings?.sponsorshipPercent) / 100
       : 0;
     setSponsorToPayInVisit(
       settingSponsorToPayInVisit ? Math.round(settingSponsorToPayInVisit) : 0

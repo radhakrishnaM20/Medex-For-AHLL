@@ -3,11 +3,19 @@ import OPOrdersInfo from "../../services/OPordersinfo.service";
 import regdata from "../../public/data/registration_masters.json";
 import moment from "moment";
 import { useForm } from "react-hook-form";
+import React, { Fragment, useEffect, useState } from "react";
 import Router, { useRouter } from "next/router";
-import React, { useState } from "react";
 import searchloc from "../../services/locationsearch.service";
 import prismresults from "../../services/prismuhid.service";
+import blobservice from "../../services/blob.service";
+import { nanoid } from "nanoid";
 export default function Quickregistration() {
+
+  // facility id
+
+  let facilityId = localStorage.getItem("facilityId");
+  //console.log(localStorage.getItem("facilityId"));
+
   const { register, handleSubmit, formState, setValue } = useForm();
   const { errors } = formState;
   const router = useRouter();
@@ -32,12 +40,40 @@ export default function Quickregistration() {
   let orderdate = Math.round(new Date().getTime() / 1000).toString();
   const [LocationData, setLocationData] = useState([]);
   const [PincodeData, setPincodeData] = useState([]);
+
+  // corporate employee
+
+  const [Corpempname, SetCorpempname] = useState<any>("");
+  const [Corpempid, SetCorpempid] = useState<any>("");
+  const [Corpemptype, SetCorpemptype] = useState<any>("");
+  const [CorpempFile, setcorpempFile] = useState<any>("");
+  const [isFilePicked1, setIsSelected1] = useState<any>("false");
+  const [Corpempupload ,setCorpempupload] = useState<any>("");
+  const [corporateInfo, SetCorporateInfo] = useState([]);
+  useEffect(() => {
+    getCorporateInfo();
+  }, []);
+
+  //******Get Corporate Data API**********//
+  const getCorporateInfo = async () => {
+    const corpInfo = await iamService.getCorporates();
+    const result = JSON.parse(JSON.stringify(corpInfo));
+    SetCorporateInfo(result.data.employers);
+    console.log("result :: ", result);
+  };
+  //***********END**************//
+  //***** Document corporate employee upload Change Function ****//
+  const handleChangeFiles1 = (event: any) => {
+    setcorpempFile(event.target.files[0]);
+    setIsSelected1(true);
+  };
+  console.log(CorpempFile);
   // calculating DOB Based on Age
   var maximum = "99999" as any;
   var minimum = "1" as any;
   var randomnumber =
     Math.floor(Math.random() * (maximum - minimum + 1)) + minimum;
-  console.log(randomnumber);
+  //console.log(randomnumber);
   const CalculateDOB = async (patientage: any, agetype: any) => {
     let diffdays = "" as any;
     let newdob = "" as any;
@@ -152,7 +188,7 @@ export default function Quickregistration() {
         dobInEpoch: pdob,
         gender: Gender,
         dp: "N/A",
-        centerId: "10",
+        centerId: facilityId,
         personalInfo: {
           relationType: "N/A",
           relativeName: "N/A",
@@ -183,6 +219,12 @@ export default function Quickregistration() {
           nationality: "N/A",
           country: Country,
         },
+        employerInfo: {
+          employerId: Corpempid,
+          employerName: Corpempname,
+          employerType: Corpemptype,
+          documents: Corpempupload,
+        },
         isCurrentAddressPermanent: false,
         heightInCm: "N/A",
         weightInKg: "N/A",
@@ -194,12 +236,31 @@ export default function Quickregistration() {
         capturePicture: "NO",
       },
     };
-    //********** upload multiple  Documents End ********//
+  //********* upload multiple Documents Starts *********//
+ 
+    var formData = new FormData();
+    formData.append("file", CorpempFile);
+    const photoid = nanoid();
+    const data = {
+      photoid: photoid,
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: formData,
+    }
+    const corpdocument = await blobservice.uploadBlob(data);
+    const corpempresult = JSON.parse(JSON.stringify(corpdocument));
+    setCorpempupload(corpempresult.data.data.blobUrl);
+  //********** upload multiple  Documents End ********//
+
+ // alert("object" + JSON.stringify(object));
 
     //********** Calling Patient Registration API *******//
+
     const res = await iamService.addUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
     let appUserId = res.data.user.appUserId;
+
+
     //  console.log("appUserId : "+appUserId);
     //******** now performing the collection of OP Registration Fee *****//
     // let billingObject = {
@@ -243,31 +304,31 @@ export default function Quickregistration() {
     //******** calling registration fee collection API *******//
     //const billingres = await OPOrdersInfo.OPRegistrationFee(billingObject);
 
-//  let prismobj=
-//   {
-//     "uhid": "APJ1.123329",
-//     "first_name": FName,
-//     "middle_name": MName,
-//     "last_name": LName,
-//     "dob": "1990-05-22T00:00:00",
-//     "age": Age + "," + Months,
-//     "sex": Gender,
-//     "mobile":Mnumber,
-//     "phone": Mnumber,
-//     "email": Emailid,
-//     "address": Address,
-//     "state": State,
-//     "city": city,
-//     "registration_date": new Date(),
-//     "billing_date": new Date(),
-//     "locationId": locationid,
-//     "created_at": new Date(),
-//     "updated_at": null,
-//     "sugarflag": "N"
-//     }
- 
-//     let prismresponse = await prismresults.GetprismUHID(prismobj);
-//     alert(prismresponse);
+    //  let prismobj=
+    //   {
+    //     "uhid": "APJ1.123329",
+    //     "first_name": FName,
+    //     "middle_name": MName,
+    //     "last_name": LName,
+    //     "dob": "1990-05-22T00:00:00",
+    //     "age": Age + "," + Months,
+    //     "sex": Gender,
+    //     "mobile":Mnumber,
+    //     "phone": Mnumber,
+    //     "email": Emailid,
+    //     "address": Address,
+    //     "state": State,
+    //     "city": city,
+    //     "registration_date": new Date(),
+    //     "billing_date": new Date(),
+    //     "locationId": locationid,
+    //     "created_at": new Date(),
+    //     "updated_at": null,
+    //     "sugarflag": "N"
+    //     }
+
+    //     let prismresponse = await prismresults.GetprismUHID(prismobj);
+    //     alert(prismresponse);
     router.push("/registration/PatientNewvisit?appuserid=" + appUserId);
   };
   //*********** Save Registartion Function End ************//
@@ -299,9 +360,8 @@ export default function Quickregistration() {
                           {...register("title", {
                             required: "Select Title",
                           })}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                            errors.title ? "in-valid" : ""
-                          }`}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.title ? "in-valid" : ""
+                            }`}
                           onChange={(e) => SetPTitle(e.target.value)}
                         >
                           <option value="">Select</option>
@@ -334,9 +394,8 @@ export default function Quickregistration() {
                             e.key === "Enter" && e.preventDefault();
                           }}
                           onChange={(e) => SetFname(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                            errors.firstname ? "is-invalid" : ""
-                          }`}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.firstname ? "is-invalid" : ""
+                            }`}
                         />
                         <div className="invalid-feedback text-red-500 text-sm">
                           {errors.firstname?.message}
@@ -377,9 +436,8 @@ export default function Quickregistration() {
                             e.key === "Enter" && e.preventDefault();
                           }}
                           onChange={(e) => SetLname(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                            errors.lname ? "is-invalid" : ""
-                          }`}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.lname ? "is-invalid" : ""
+                            }`}
                         />
                         <div className="invalid-feedback text-red-500 text-sm">
                           {errors.lname?.message}
@@ -462,9 +520,8 @@ export default function Quickregistration() {
                             required: "Select Gender",
                           })}
                           onChange={(e) => SetGender(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                            errors.gender ? "is-invalid" : ""
-                          }`}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.gender ? "is-invalid" : ""
+                            }`}
                         >
                           <option value="">Select</option>
                           {regdata?.patregMasterData?.Gender.map(
@@ -500,9 +557,8 @@ export default function Quickregistration() {
                           }}
                           maxLength={10}
                           onChange={(e) => SetMnumber(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                            errors.mobilenumber ? "is-invalid" : ""
-                          }`}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.mobilenumber ? "is-invalid" : ""
+                            }`}
                           defaultValue={router.query.mobileno}
                         />
                         <div className="invalid-feedback text-red-500 text-sm">
@@ -531,9 +587,8 @@ export default function Quickregistration() {
                             e.key === "Enter" && e.preventDefault();
                           }}
                           onChange={(e) => SetEmailid(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                            errors.emailaddress ? "is-invalid" : ""
-                          }`}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.emailaddress ? "is-invalid" : ""
+                            }`}
                         />
                         <div className="invalid-feedback text-red-500 text-sm">
                           {errors.emailaddress?.message}
@@ -555,9 +610,8 @@ export default function Quickregistration() {
                             required: "Enter Address",
                           })}
                           onChange={(e) => SetAddress(e.target.value)}
-                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                            errors.location ? "is-invalid" : ""
-                          }`}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.location ? "is-invalid" : ""
+                            }`}
                         ></textarea>
                         <div className="invalid-feedback text-red-500 text-sm">
                           {errors.location?.message}
@@ -604,16 +658,16 @@ export default function Quickregistration() {
                                       onClick={(e) =>
                                         showLocationDetails(
                                           item?.localityName +
-                                            "|" +
-                                            item?.subDistrict +
-                                            "|" +
-                                            item?.district +
-                                            "|" +
-                                            item?.state +
-                                            "|" +
-                                            item?.pincode +
-                                            "|" +
-                                            item?._id
+                                          "|" +
+                                          item?.subDistrict +
+                                          "|" +
+                                          item?.district +
+                                          "|" +
+                                          item?.state +
+                                          "|" +
+                                          item?.pincode +
+                                          "|" +
+                                          item?._id
                                         )
                                       }
                                     >
@@ -676,14 +730,14 @@ export default function Quickregistration() {
                                       onClick={(e) =>
                                         showPincodeDetails(
                                           pitem?.localityName +
-                                            "|" +
-                                            pitem?.subDistrict +
-                                            "|" +
-                                            pitem?.district +
-                                            "|" +
-                                            pitem?.state +
-                                            "|" +
-                                            pitem?.pincode
+                                          "|" +
+                                          pitem?.subDistrict +
+                                          "|" +
+                                          pitem?.district +
+                                          "|" +
+                                          pitem?.state +
+                                          "|" +
+                                          pitem?.pincode
                                         )
                                       }
                                     >
@@ -768,6 +822,116 @@ export default function Quickregistration() {
                         </div>
                       </div>
                     }
+
+                    <h5 className="leading-6 font-medium text-gray-900 mb-2 mt-5">
+                      Employer Info (For Coorporate Customers)
+                    </h5>
+                    <div className="grid grid-cols-12 gap-6 mb-3">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Name of the Employer"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Name of the Employer <span className="text-red-600">*</span>
+                        </label>
+                        <select
+                          id="Corpempname"
+                          autoComplete="Name of the Employer"
+                          {...register("Corpempname", {
+                            required: "Enter Employee Name",
+                          })}                      
+
+                          onChange={(e) => SetCorpempname(e.target.value)}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.Corpempname ? "is-invalid" : ""
+                            }`}
+                        >
+                               <option value="">Select</option>
+                               {corporateInfo?.map((corpdata: any, idx: any) => (
+                              <option value={corpdata?.employerId} key={idx}> {corpdata?.employerName}</option>
+                            )
+                          )}
+                        </select>
+
+                        <div className="invalid-feedback text-red-500 text-sm">
+                          {errors.Corpempname?.message}
+                        </div>
+
+
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Employer Type"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Employer Type <span className="text-red-600">*</span>
+                        </label>
+                        <select
+                          id="Corpemptype"
+                          autoComplete="Employer Type"
+                          {...register("Corpemptype", {
+                            required: "Select Employer Type",
+                          })}
+                          onChange={(e) => SetCorpemptype(e.target.value)}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.Corpemptype ? "is-invalid" : ""
+                            }`}
+                        >
+                          <option value="">Select</option>
+                          <option value="Corporate">Corporate</option>
+                          <option value="Private">Private</option>
+                          <option value="Government">Government</option>
+                        </select>
+                        <div className="invalid-feedback text-red-500 text-sm">
+                          {errors.Corpemptype?.message}
+                        </div>
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Employee ID"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Employee ID <span className="text-red-600">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          id="Corpempid"
+                          autoComplete="Employee ID"
+                          {...register("Corpempid", {
+                            required: "Enter Employee Id",
+                          })}
+                          onChange={(e) => SetCorpempid(e.target.value)}
+                          className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.Corpempid ? "is-invalid" : ""
+                            }`}
+                        />
+
+                        <div className="invalid-feedback text-red-500 text-sm">
+                          {errors.Corpempid?.message}
+                        </div>
+                      </div>
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Supportingdoc"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Supporting document for Proof
+                        </label>
+                        <input
+                          type="file"                    
+                          id="Supportingdoc"
+                          {...register("Supportingdoc", {
+                            required: "Attach Supporting document ",
+                          })}
+                          className="mt-1"
+                          onChange={handleChangeFiles1}
+                        />
+
+<div className="invalid-feedback text-red-500 text-sm">
+                          {errors.Supportingdoc?.message}
+                        </div>
+                      </div>
+                    </div>
+
                     <div className="pt-5">
                       <div className="flex justify-end">
                         <button

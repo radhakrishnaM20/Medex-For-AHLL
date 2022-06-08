@@ -22,12 +22,11 @@ class CONFIG {
         ahllEmployer: {
           createEmployer: "employer-agreements/create",
           getEmployers: "employer-agreements/list",
-          getEmployerByAgrementid: "employer-agreements/agreement",
+          getEmployerByAgrementid: "employer-agreements/aggrement",
           updateEmployerByAgrementId: "employer-agreements/update",
           deleteEmployerAgrementById: "employer-agreements/delete",
           getEmployerSettings: "employer-agreements/employer",
           getEmployerByEmployerId: "employer-agreements/employer",
-          // getRateCard: "rateCard/list",
         },
       },
     };

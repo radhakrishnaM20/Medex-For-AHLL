@@ -96,8 +96,9 @@ class Conetnt {
   }
   getRateCardByFilter(data: any) {
     return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.getRateCardByFilter}/${data}`,
+      method: HTTP_METHODS.POST,
+      url: `${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.getRateCardByFilter}`,
+      data,
     });
   }
   getItemService() {
