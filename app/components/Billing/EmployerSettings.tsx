@@ -1,6 +1,5 @@
 //@ts-nocheck
 import { Fragment, useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
 import itemMaster from "../../services/content.service";
 import { optionHandler } from './ReUsableFunctions';
 import conetnt from '../../services/employer.service';
@@ -16,10 +15,7 @@ const EmployerSettings = () => {
 
     //=============Variable section Starts=====================//
     const mainHeading = 'Employer Options';
-    let settingDataInTable: any = [];
-    const createingNewEmployer: any = [];
     const uploadDocumentArray: any = [];
-    // let skuSchemaData: any = [];
     const [skuSchemaData, setSkuSchemaData] = useState([]);
     //=============Variable section Ends=====================//
 
@@ -102,7 +98,53 @@ const EmployerSettings = () => {
         const employerDataByAgrementId = await conetnt.getEmployerByEmployerId(employerQueryId).then((res: any) => {
             console.log(res, "Checking Employe Id in Aggrement....");
             uploadDocumentArray.push(doucmentUploadFileURL);
-            setaggrementData(res?.data?.agreement);
+            let skuLoopArray: any = [];
+            res?.data?.agreement.map((context, idx) => {
+                for (let lop = 0; lop < context?.skus?.length; lop++) {
+                    let skuSchema =
+                    {
+                        "skuId": context?.skus?.[lop]?.skuId,
+                        "skuName": context?.skus?.[lop]?.skuName,
+                        "skuCode": "",
+                        "skuDescription": instructionsBilling,
+                        "skuGroup": {
+                            "skuGroupId": context?.skus?.[lop]?.skuGroup?.skuGroupId,
+                            "skuGroupName": context?.skus?.[lop]?.skuGroup?.skuGroupName
+                        },
+                        "skuSubGroup": {
+                            "skuSubGroupId": context?.skus?.[lop]?.skuSubGroup?.skuSubGroupId,
+                            "skuSubGroupName": context?.skus?.[lop]?.skuSubGroup?.skuSubGroupName
+                        },
+                        "skuType": "",
+                        "skuPrice": context?.skus?.[lop]?.skuPrice,
+                        "isActive": context?.skus?.[lop]?.isActive
+                    }
+                    skuLoopArray.push(skuSchema);
+                }
+                const agreementtableData: any = {
+                    agreementName: context?.agreementName,
+                    effectiveFrom: context?.effectiveFrom,
+                    effectiveTo: context?.effectiveTo,
+                    rateCardInfo: {
+                        rateCardId: context?.rateCardInfo?.rateCardId,//rateCardValue,
+                        rateCardName: context?.rateCardInfo?.rateCardName,
+                    },
+                    skus: skuLoopArray,
+                    employerInfo: {
+                        employerId: context?.employerInfo?.employerId,
+                        employerName: context?.employerInfo?.employerName
+                    },
+                    aggrementId: context?.agreementId,
+                    sponsorshipPercent: context?.sponsorshipPercent,
+                    documents: context?.documents,
+                    isActive: context?.isActive,
+                    instructionsForBilling: context?.instructionsBilling
+                }
+                console.log(agreementtableData, "agreementtableData");
+                console.log(skuLoopArray, "loopArray");
+                aggrementData.push(agreementtableData);
+                setaggrementData([...aggrementData]);
+            })
             setAgrimentName(res?.data?.agreement?.agreementName);
             setRateCardValue(res?.data?.agreement?.rateCardInfo?.rateCardId);
             setRateCardText(res?.data?.agreement?.rateCardInfo?.rateCardName);
@@ -154,11 +196,12 @@ const EmployerSettings = () => {
     const [chechBoxStatus, setCheckBoxStatus] = useState(false);
 
     const aggrementListCheckBoxHandler = (e, context, idx) => {
-        // singleRateCard[idx].checked = e.target.checked;
-        console.log(context,`1111`)
-        console.log(e.target.checked, idx ,"unchecked item value");
-        
-        // setSingleRateCard(singleRateCard);
+        e.preventDefault();
+        singleRateCard[idx].checked = e.target.checked;
+        console.log(singleRateCard[idx].checked, "singleRateCard[idx].checked ");
+        console.log(context, `1111`)
+        console.log(e.target.checked, idx, "unchecked item value");
+
         if (e.target.checked) {
             console.log(context, "CheckBox Handler");
             setChangeRateCardName(context?.rateCardName);
@@ -186,36 +229,10 @@ const EmployerSettings = () => {
             setSkuSchemaData(skuSchemaData);
             console.log(skuSchema, "SKU Schema ")
         }
+        console.log(employerTableData, "table in edit")
 
-        else {
-            //skuSchemaData.pop(context?.item?.itemId);
-            
-        }
-    }
+        return setSingleRateCard([...singleRateCard]);
 
-    const mainSchema = {
-        "clientId": appId,
-        "agreementName": agrementName,
-        "sponsorshipPercent": sponsorShipPercent,
-        "effectiveFrom": effectiveFrom,
-        "effectiveTo": effectiveTo,
-        "skus": skuSchemaData,
-        "employerInfo": {
-            "employerId": employerId,
-            "employerName": employerName
-        },
-        "rateCardInfo": {
-            "rateCardId": rateCardValue,
-            "rateCardName": rateCardtext
-        },
-        "instructionsForBilling": instructionsBilling,
-        "isActive": true,
-        "documents": [
-            {
-                "name": "Doc",
-                "url": doucmentUploadFileURL
-            }
-        ]
     }
     //=============Aggrement Check Book Function adn updated schema  Ends=====================//
 
@@ -259,6 +276,8 @@ const EmployerSettings = () => {
         setRateCardText(rateCardOptions[0]);
         getSingleRateCardByFilter(rateCardOptions[1]);
         console.log(rateCardOptions[1], rateCardOptions[0], "rate Card Options")
+        console.log(singleRateCard, "singleRateCard");
+        console.log(aggrementData, "aggrementData");
     }
     //=============RateCard Options Data {getting reusable Function from ReusableFunctions Component } Ends=====================//
 
@@ -273,12 +292,11 @@ const EmployerSettings = () => {
         return rateCardList;
     }
     //=============== get All Rate Cards Call From Conetent Service Fro Conent Ends ===============//
-    const [isTrue, setIsTrue] = useState(false)
     const getSingleRateCardByFilter = async (rateCardId, context) => {
 
-        let testArray:any = []
+        let testArray: any = []
         const singleRateCardData = await contentService.getRateCardByFilter({ rateCardId: rateCardId }).then((response: any) => {
-                    
+            console.log(response, "singleArray")
             for (var i = 0; i < response?.data?.rateCard?.length; i++) {
                 const rateCardSchema = {
                     checked: false,
@@ -310,25 +328,18 @@ const EmployerSettings = () => {
             console.log(response?.data?.rateCard?.[0]?.rateCardName, "ratecardname");
             setChangeRateCardName(response?.data?.rateCard?.[0]?.rateCardName);
         })
-        
-        console.log(testArray, `testArray`)
 
+        // console.log(singleRateCard, `testArray`)
         for (let lop = 0; lop < context?.skus.length; lop++) {
             for (let i = 0; i < testArray.length; i++) {
                 if (context?.skus?.[lop]?.skuId === testArray?.[i]?.item?.itemId) {
-                    
-                
                     testArray[i].checked = true;
-                    
-                
                 }
-                
-                
             }
         }
-        
+
     }
-        console.log(singleRateCard, `testArray222`)
+    console.log(singleRateCard, `testArray222`)
 
     //=============isActive Check box Functions Starts=====================//
     const isActiveHandler = async (event: any) => {
@@ -441,6 +452,10 @@ const EmployerSettings = () => {
                 rateCardId: changeRatecardId,//rateCardValue,
                 rateCardName: changeRatecardName
             },
+            employerInfo: {
+                employerId: employerId,
+                employerName: employerName
+            },
             aggrementId: null,
             sponsorshipPercent: sponsorShipPercent,
             documents: imageUrl,
@@ -448,15 +463,16 @@ const EmployerSettings = () => {
             instructionsForBilling: instructionsBilling
         }
         //@ts-ignore
+        // ratecard items details added here
         employerTableData.push(tableData);
         setEmployerTableData([...employerTableData]);
-        console.log(employerTableData, "Test Emp Table Data")
-        console.log(changeRatecardId, "ratecardvalue");
-        console.log(changeRatecardName, "ratecardName");
-        console.log(tableData, "TableData");
+
+        // aggrement data addded here
         aggrementData.push(agreementtableData);
         setaggrementData([...aggrementData]);
-        console.log(aggrementData, "Aggre TableData");
+
+        console.log(employerTableData, "addDataTableHandler");
+        console.log(aggrementData, "addDataTableHandler");
 
     }
 
@@ -486,37 +502,24 @@ const EmployerSettings = () => {
     }
     //==================Get Agremets By Employer ID  Function Ends============//
 
-    const [checkTableData, setCheckedTableData] = useState([]);
     //==================Table Edit  Function Starts============//
     const tableEditHandler = async (e, context, idx) => {
         e.preventDefault();
-        // for (let lop = 0; lop < context?.skus.length; lop++) {
-        //     for (let i = 0; i < singleRateCard.length; i++) {
-        //         if (context?.skus?.[lop]?.skuId === singleRateCard?.[i]?.item?.itemId) {
-        //             alert("123")
-        //             console.log(true, "true");
-        //             singleRateCard[i].checked = true;
-        //             setIsTrue(true)
-        //         }
-        //     }
-        // }
         console.log(context, "edit Function");
         console.log(singleRateCard, `single`)
         setTrail(1)
         setEditIndex(idx);
         setAgrimentName(context?.agreementName);
+        // setEffectiveFrom(context?.)
         setRateCardValue(context?.rateCardInfo?.rateCardId);
         SetSponsorShipPercent(context?.sponsorshipPercent);
-        
-       // getSingleRateCardByFilter(context?.rateCardInfo?.rateCardId, context?.rateCardInfo?.rateCardName);
         getSingleRateCardByFilter(context?.rateCardInfo?.rateCardId, context);
-        //setSingleRateCard([singleRateCard]);
     }
-    // console.log(singleRateCard, "Checked Table Data ")
     //==================Table Edit  Function Ends============//
 
 
-
+    console.log(aggrementData, "Emp Dta ");
+    console.log(employerTableData, "Emp Table  Dta ");
     //==================Add Data in table Handler Function Ends============//
     const onAgrementSubmitHandler = async (imageData: any) => {
         if (editIndex >= 0) {
@@ -550,27 +553,22 @@ const EmployerSettings = () => {
         gettingemployerData();
         setAppId(loggedInUser?.appId);
         if (employerQueryId == undefined || employerQueryId === null) {
-            // setAgrimentName("");
-            // setRateCardValue("");
-            // SetSponsorShipPercent("");
-            // setDocumentuploadFile("")
+
         }
         else {
             getEmployerByAgrementId();
         }
-        // getAgrementsByEmployerId();
-    }, [loggedInUser?.appId, employerId, rateCardValue, singleRateCard])
+    }, [loggedInUser?.appId])
 
-    //onSubmit={handleSubmit(createEmployerHandler)}
     return (
         <Fragment>
             <form >
                 <div className='grid grid-cols-1  '>
                     <div className='flex flex-col rounded-lg overflow-hidden mx-5  bg-white  p-10'>
                         <h3 className="text-2xl leading-6 pb-3 font-medium text-gray-600 ">{mainHeading}</h3>
-                        <div className='grid grid-cols-3 rounded-lg overflow-hidden mx-5  bg-white  p-10'>
+                        <div className='grid grid-cols-3 rounded-lg overflow-hidden  bg-white  pb-6 pt-10'>
                             <div className='flex'>
-                                <div className="flex justify-start align-middle mx-3">
+                                <div className="flex justify-start align-middle">
                                     <label htmlFor="empName" className="block self-center text-sm font-medium text-gray-700">
                                         Employer Name :
                                     </label>
@@ -593,59 +591,78 @@ const EmployerSettings = () => {
                                     </select>
                                 </div>
                             </div>
-                            <div className="flex justify-start align-middle">
-                                <div className="flex justify-start mx-3 mt-1">
-                                    <label htmlFor="empId" className="block text-sm font-medium self-center text-gray-700">
-                                        Effective From :
-                                    </label>
-                                </div>
-                                <div className="mt-1">
-                                    <input
-                                        type="date"
-                                        name="effectiveDateFrom"
-                                        // disabled={isFlag}
-                                        id="effectiveDateFrom"
-                                        defaultValue={aggrementData ? aggrementData?.[0]?.effectiveFrom : ""}
-                                        onChange={(e: any) => setEffectiveFrom(e.target.value)}
-                                        className={isFlag ? "pointer-events-none shadow-sm focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"}
-                                    />
-                                </div>
-                            </div>
-                            <div className="flex justify-start align-middle ">
-                                <div className="flex justify-start mx-3">
-                                    <label htmlFor="empName" className="block text-sm font-medium self-center text-gray-700">
-                                        Effective To :
-                                    </label>
-                                </div>
-                                <div className="mt-1">
-                                    <input
-                                        type="date"
-                                        // disabled={isFlag}
-                                        name="effectiveDateTo"
-                                        id="effectiveDateTo"
-                                        defaultValue={aggrementData ? aggrementData?.[0]?.effectiveTo : ""}
-                                        onChange={(e: any) => setEffectiveTo(e.target.value)}
-                                        className={isFlag ? "pointer-events-none shadow-sm focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"}
-                                    />
-                                </div>
-                            </div>
+
+
                         </div>
                     </div>
                 </div>
-                {/*==============Rate Cards Starts=============== */}
 
-                <div className='grid grid-cols-1 '>
-                    <div className='flex justify-between rounded-lg align-middle  overflow-hidden m-5 my-5 bg-white  p-10'>
-                        <div className='flex justify-start  '>
+                {/*==============Test Design Agreement  Starts=============== */}
+                {/* <h3 className="text-2xl leading-6 pb-3 font-medium text-gray-600 ">Agreements</h3> */}
+                <div className='rounded-lg align-middle  overflow-hidden m-5 my-5 bg-white  p-10'>
+                    <h3 className="text-2xl leading-6 pb-3 font-medium text-gray-600 ">Agreements</h3>
+                    <div className='grid grid-cols-3 gap-16 rounded-lg align-middle  overflow-hidden  my-5 bg-white'>
+                        <div className="flex justify-start align-middle">
                             <div>
+                                <div>
+                                    <label htmlFor="agreementName" className='block text-sm font-medium self-center text-gray-700 my-3'>Agreement Name : </label>
+                                </div>
+                                <input
+                                    type="text"
+                                    name="aggrementName"
+                                    id="aggrementName"
+                                    defaultValue={agrementName}
+                                    value={agrementName}
+                                    onChange={(e: any) => setAgrimentName(e.target.value)}
+                                    className={`${isFlag ? "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md pointer-events-none" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"}`}
+                                    placeholder="Agrement Name"
+                                />
+                            </div>
+                        </div>
+                        <div className="flex justify-start align-middle">
+                            <div>
+                                <div>
+                                    <label htmlFor="empId" className='block text-sm font-medium self-center text-gray-700 my-3'>
+                                        Effective From :
+                                    </label>
+                                </div>
+                                <input
+                                    type="date"
+                                    name="effectiveDateFrom"
+                                    id="effectiveDateFrom"
+                                    defaultValue={aggrementData ? aggrementData?.[0]?.effectiveFrom : ""}
+                                    onChange={(e: any) => setEffectiveFrom(e.target.value)}
+                                    className={isFlag ? "pointer-events-none shadow-sm focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"}
+                                />
+                            </div>
+                        </div>
+                        <div className="flex justify-start align-middle">
+                            <div>
+                                <div >
+                                    <label htmlFor="empName" className='block text-sm font-medium self-center text-gray-700 my-3'>
+                                        Effective To :
+                                    </label>
+                                </div>
+                                <input
+                                    type="date"
+                                    name="effectiveDateTo"
+                                    id="effectiveDateTo"
+                                    defaultValue={aggrementData ? aggrementData?.[0]?.effectiveTo : ""}
+                                    onChange={(e: any) => setEffectiveTo(e.target.value)}
+                                    className={isFlag ? "pointer-events-none shadow-sm focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"}
+                                />
+                            </div>
+                        </div>
+                        <div className='flex justify-start'>
+                            <div>
+                                <div>
+                                    <label htmlFor="hh align-center" className='block text-sm font-medium self-center text-gray-700 my-3'>RateCard : </label>
+                                </div>
                                 <select
-                                    id="location"
-                                    name="location"
-                                    // disabled={isFlag}
+                                    id="rateCardName "
+                                    name="rateCardName"
                                     defaultValue={rateCardValue}
                                     value={rateCardValue}
-                                    // defaultValue={aggrementData ? aggrementData?.[0]?.aggrementDetails?.rateCardInfo?.rateCardId : rateCardValue}
-                                    // value={trail > 0 ? rateCardValue : ""}
                                     onChange={(event: any) => onChangeRateCardDataHandler(event)}
                                     className={`${isFlag ? "pointer-events-none block  w-full pl-5 self-center  text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md" : "block  w-full pl-5 self-center  text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"}`}
                                 >
@@ -657,34 +674,16 @@ const EmployerSettings = () => {
                                 </select>
                             </div>
                         </div>
-                        <div className="flex justify-start align-middle mx-5">
-                            <div className="mt-1">
-                                <input
-                                    type="text"
-                                    name="aggrementName"
-                                    id="aggrementName"
-                                    // disabled={isFlag}
-                                    defaultValue={agrementName}
-                                    value={agrementName}
-                                    // defaultValue={aggrementData ? aggrementData?.[0]?.aggrementDetails?.aggrementName : agrementName}
-                                    // value={agrementName ? agrementName : aggrementData?.[0]?.aggrementDetails?.aggrementName}
-                                    onChange={(e: any) => setAgrimentName(e.target.value)}
-                                    className={`${isFlag ? "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md pointer-events-none" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"}`}
-                                    placeholder="Agrement Name"
-                                />
-                            </div>
-                        </div>
-
-                        <div className='flex justify-start align-middle  mx-5'>
-                            <div className="">
+                        <div className='flex justify-start align-middle'>
+                            <div>
+                                <div>
+                                    <label htmlFor="percentage" className='block text-sm font-medium self-center text-gray-700 my-3'>Percentage : </label>
+                                </div>
                                 <input
                                     type="text"
                                     name="sponserPercentage"
                                     id="sponserPercentage"
-                                    // disabled={isFlag}
-                                    // defaultValue={aggrementData ? aggrementData?.[0]?.aggrementDetails?.sponsorShipPercent : ""}
                                     defaultValue={sponsorShipPercent}
-                                    value={sponsorShipPercent}
                                     onChange={(e: any) => SetSponsorShipPercent(e.target.value)}
                                     className={`${isFlag ? "shadow-sm  focus:ring-indigo-500 focus:border-indigo-500 block sm:text-sm border-gray-300 rounded-md pointer-events-none" : "shadow-sm  focus:ring-indigo-500 focus:border-indigo-500 block sm:text-sm border-gray-300 rounded-md"}`}
                                     placeholder="Percentage"
@@ -697,8 +696,9 @@ const EmployerSettings = () => {
                         </div>
                     </div>
                 </div>
+                {/*==============Test Design Agreement  Ends=============== */}
 
-                {/*==============Rate Cards Starts=============== */}
+
                 {/****************** rate Card Items In Single Rate Card Table Starts ************************* */}
                 <div className="px-4 sm:px-6 lg:px-8">
                     <div className="sm:flex sm:items-center">
@@ -750,11 +750,9 @@ const EmployerSettings = () => {
                                                     <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                                                         <div className="flex  justify-center align-middle">
                                                             <input
-                                                                
                                                                 type="checkbox"
                                                                 checked={context?.checked}
                                                                 onChange={(e) => {
-                                                                    
                                                                     aggrementListCheckBoxHandler(e, context, idx)
                                                                 }}
                                                                 className="h-4 w-4  border-gray-300 rounded text-indigo-600 focus:ring-indigo-500"
