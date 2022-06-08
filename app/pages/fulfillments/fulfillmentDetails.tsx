@@ -15,7 +15,6 @@ const FulfillmentDetails = () => {
     const [updateOpen, setUpdateOpen] = useState<boolean>(false)
     const router = useRouter()
     const { fulfillmentId }: any = router.query
-    console.log("object", { fulfillmentId })
     const [fulfillment, setFulfillment] = useState<any>()
     const [selectedItem, setSelectedItem] = useState<any>({});
     const [selectedTrackingItem, setSelectedTrackingItem] = useState<any>();
@@ -29,7 +28,6 @@ const FulfillmentDetails = () => {
 
     const ViewOrder = () => {
         fulfillmentService.getFulfillmentDetails(fulfillmentId).then((response: any) => {
-            console.log("response fulfillment", response?.data)
             setFulfillment(response?.data?.fulfillment ?? {})
         }).catch(err => {
             const message = `Error Fetching com fulfillment`;
@@ -40,8 +38,7 @@ const FulfillmentDetails = () => {
     const openDailog = () => {
         setOpen(true)
     }
-    const openItemTrackDailog = (item: any) => {
-        console.log("openItemTrackDailog",item)
+    const openItemTrackDailog = (item: any) => {    
         let statusesObj: any = {
             created: [],
             confirmed: [],
@@ -73,7 +70,6 @@ const FulfillmentDetails = () => {
 
     const openupdateDailog = () => {
         setUpdateOpen(true)
-        console.log("selectedItem", selectedItem)
     }
     const openItemDetails = () => {
         if (content == false) {
