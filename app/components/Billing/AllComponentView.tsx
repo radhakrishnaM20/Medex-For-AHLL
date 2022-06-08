@@ -540,7 +540,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   };
   console.log(netAmountToPayInVisit, "net amount to pay in visit");
 
-
+console.log(tableItemData , `tableItemDAta`)
   const invoiceGenerator = () => {
    const itemData =  tableItemData.map((itemData: any,idx:any) =>(
 
@@ -559,6 +559,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     
     `
 	  )) 
+    if(tableItemData.length>1) {
 
     const bs64 = btoa(EstimationInvoice(patientDetails, tableItemData, itemData,itemPrice, sponsorToPay, netAmountToPayInVisit));
     
@@ -582,9 +583,12 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       callback: (pdf) => {
         
         doc.output("dataurlnewwindow");
-        doc.save("estimationBill")
+       // doc.save("estimationBill")
       },
-    });
+    });}
+    else{
+      alert("please Select a Item")
+    }
   };
   return (
     <div className="overflow-x-hidden">
@@ -723,6 +727,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
               {visitId ? "Save" : "Update"}
             </button>
             {visitId ?
+             
             <button
             className="inline-flex justify-center m-4 py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
 

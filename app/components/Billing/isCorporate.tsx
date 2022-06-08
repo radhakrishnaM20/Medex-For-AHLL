@@ -70,6 +70,7 @@ const IsCorporate: any = ({
     // setEmployerDetails()
   };
   const getRetailRateCard = async () => {
+    
     setRateCards([]);
     let getRateCardFromRetail: any = [];
 
@@ -89,6 +90,8 @@ const IsCorporate: any = ({
     setRateCardName(optionsData[0]);
     setRateCardId(optionsData[1]);
     setTableItemData([]);
+    
+   
 
     let lineItems = {
       itemId: "",
@@ -176,13 +179,15 @@ const IsCorporate: any = ({
     };
   };
 
-  const getItemsOfRateCard = async () => {
+  const getItemsOfRateCard = async (rateCardId: any) => {
+    
     const rateCardIdSchema = {
       rateCardId: rateCardId,
     };
     console.log(rateCardIdSchema, "rateCardIdSchema");
     if (rateCardId) {
       const getItems = await conetnt.getRateCardByFilter(rateCardId);
+      alert(getItems?.data?.rateCard)
       setItemsOfSelectedRateCard(getItems?.data?.rateCard);
     }
   };
@@ -194,7 +199,7 @@ const IsCorporate: any = ({
   // }, [SeDetails.employeId]);
   console.log(corporateStatusFlag, "corporate flag");
   useEffect(() => {
-    getItemsOfRateCard();
+    getItemsOfRateCard(rateCardId);
   }, [rateCardId]);
 
   useEffect(() => {

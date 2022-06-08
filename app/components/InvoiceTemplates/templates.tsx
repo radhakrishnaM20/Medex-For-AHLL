@@ -37,9 +37,9 @@ export const EstimationInvoice =(patientDetails:any, tableItemData:any, itemData
             
         </div>
         <div class="flex column bold font-12" style="display:flex font-size:8px; flex-direction: column; ">
-            <p class="mb" style="font-size:10px; font-weight: bold">Age : <span style="font-weight:normal">28</span></p>
-            <p class="mb" style="font-size:10px; font-weight: bold">Gender: <span style="font-weight:normal">Male</span></p>
-            <p style="font-size:10px; font-weight: bold">UHID: <span style="font-weight:normal">9921100221000</span></p>
+            <p class="mb" style="font-size:10px; font-weight: bold">Age : <span style="font-weight:normal">${patientDetails?.age ? patientDetails?.age: ""}</span></p>
+            <p class="mb" style="font-size:10px; font-weight: bold">Gender: <span style="font-weight:normal"${patientDetails?.gender ? patientDetails?.gender : ""}</span></p>
+            <p style="font-size:10px; overflow: hidden; white-space: nowrap; font-weight: bold; height:40px;">UHID: <span style="font-weight:normal">${patientDetails?.uhid ? patientDetails?.uhid : ""}</span></p>
         </div>
         
 		</div>
