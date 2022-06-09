@@ -82,7 +82,7 @@ const FulfillmentDetails = () => {
             status: selectedValue,
             subStatus
         }
-        fulfillmentService.updateFulfillmentStatus(fulfillment?.itemInfo?.itemId, fulfillment?.orderInfo?.orderId, body)
+        fulfillmentService.updateFulfillmentStatus(fulfillment?.fulfillmentId, body)
             .then((response: any) => {
                 console.log('next response', response)
                 toast.success(response?.data?.message);
