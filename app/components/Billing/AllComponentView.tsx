@@ -589,7 +589,7 @@ console.log(tableItemData , `tableItemDAta`)
       },
     });}
     else{
-      alert("please Select a Item")
+      // alert("please Select a Item")
     }
   };
   return (
