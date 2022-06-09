@@ -9,8 +9,8 @@ import { useForm } from "react-hook-form";
 import Webcam from "react-webcam";
 import blobService from "../../services/blob.service";
 import { Dialog, Transition } from "@headlessui/react";
-import Router, { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
+import Router, { useRouter } from "next/router";
 import searchloc from "../../services/locationsearch.service";
 import Image from "next/image";
 const videoConstraints = {
@@ -20,6 +20,8 @@ const videoConstraints = {
 };
 
 export default function OpRegistration({ color }: any) {
+  let facilityId = localStorage.getItem("facilityId");
+  //console.log(localStorage.getItem("facilityId"));
   const { register, handleSubmit, formState, setValue } = useForm();
   const { errors } = formState;
   const router = useRouter();
@@ -64,6 +66,26 @@ export default function OpRegistration({ color }: any) {
   const [image, setImage] = useState<any>(undefined);
   const [LocationData, setLocationData] = useState([]);
   const [PincodeData, setPincodeData] = useState([]);
+ // corporate employee
+ const [corporateInfo, SetCorporateInfo] = useState([]);
+  useEffect(() => {
+    getCorporateInfo();
+  }, []);
+
+  //******Get Corporate Data API**********//
+  const getCorporateInfo = async () => {
+    const corpInfo = await iamService.getCorporates();
+    const result = JSON.parse(JSON.stringify(corpInfo));
+    SetCorporateInfo(result.data.employers);
+    console.log("result :: ", result);
+  };
+  //***********END**************//
+ const [Corpempname, SetCorpempname] =  useState<any>("");
+ const [Corpempid, SetCorpempid] =  useState<any>("");
+ const [Corpemptype, SetCorpemptype] =  useState<any>("");
+ const [CorpempFile, setcorpempFile] = useState<any>("");
+ const [isFilePicked1, setIsSelected1] = useState<any>("false");
+ const [Corpempupload ,setCorpempupload] = useState<any>("");
   //  camera code
   const capture = React.useCallback(() => {
     const imageSrc = webcamRef.current.getScreenshot();
@@ -171,6 +193,13 @@ export default function OpRegistration({ color }: any) {
     setFileList(event.target.files);
     setIsSelected(true);
   };
+
+
+    //***** Document corporate employee upload Change Function ****//
+    const handleChangeFiles1 = (event: any) => {
+      setcorpempFile(event.target.files[0]);
+    setIsSelected1(true);
+    };
   //************ Search Location Function Starts ***********//
   const searchLocation = async (e: any) => {
     SetArea(e.target.value);
@@ -238,7 +267,7 @@ export default function OpRegistration({ color }: any) {
         dobInEpoch: pdob,
         gender: Gender,
         dp: patientphotosrc,
-        centerId: "10",
+        centerId: facilityId,
         personalInfo: {
           relationType: Kinrelation,
           relativeName: Kinname,
@@ -269,6 +298,12 @@ export default function OpRegistration({ color }: any) {
           nationality: "N/A",
           country: Country,
         },
+        employerInfo: {
+          employerId:Corpempid ,
+          employerName: Corpempname,
+          employerType: Corpemptype,
+          documents: Corpempupload,
+        },
         isCurrentAddressPermanent: false,
         heightInCm: "N/A",
         weightInKg: "N/A",
@@ -296,13 +331,31 @@ export default function OpRegistration({ color }: any) {
       const result1 = JSON.parse(JSON.stringify(imguploadresult));
     }
     //********** upload multiple  Documents End ********//
+    var formData = new FormData();
+    formData.append("file", CorpempFile);
+    const photoid = nanoid();
+    const data = {
+      photoid: photoid,
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: formData,
+    }
+    const corpdocument = await blobservice.uploadBlob(data);
+    const corpempresult = JSON.parse(JSON.stringify(corpdocument));
+    setCorpempupload(corpempresult.data.data.blobUrl);
 
     //********** Calling Patient Registration API *******//
-    //alert("object" + JSON.stringify(object));
+   alert("object" + JSON.stringify(object));
     //console.log("obj:" + JSON.stringify(object));
+
+
     const res = await iamService.addUser(object);
     const result = JSON.parse(JSON.stringify(res.data));
     let appUserId = res.data.user.appUserId;
+
+
+    
+
     //  console.log("appUserId : "+appUserId);
     //******** now performing the collection of OP Registration Fee *****//
     // let billingObject = {
@@ -428,7 +481,7 @@ export default function OpRegistration({ color }: any) {
                           id="fullname"
                           autoComplete="address-level1"
                           {...register("firstname", {
-                            required: "Enter Fristname",
+                            required: "Enter First name",
                           })}
                           onKeyPress={(e) => {
                             e.key === "Enter" && e.preventDefault();
@@ -634,90 +687,79 @@ export default function OpRegistration({ color }: any) {
                         />
                       </div>
                     </div>
-                    <h5 className="leading-6 font-medium text-gray-900 mb-2 mt-5">
-                      Next of Kin Information
-                    </h5>
+
                     <div className="grid grid-cols-12 gap-6 mb-3">
-                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                         <label
-                          htmlFor="Next of Kin - Name"
+                          htmlFor="Blood Group"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Name
+                          Blood Group
                         </label>
-                        <input
-                          type="text"
-                          name="kinname"
-                          id="kinname"
-                          autoComplete="Next of Kin - Name"
-                          onKeyPress={(e) => {
-                            e.key === "Enter" && e.preventDefault();
-                          }}
-                          onChange={(e) => SetKinname(e.target.value)}
+                        <select
+                          name="bloodgroup"
+                          id="bloodgroup"
+                          autoComplete="Blood Group"
+                          onChange={(e) => SetBloodgroup(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                        />
+                        >
+                          <option value="">Select</option>
+                          {regdata?.patregMasterData?.BloodGroups.map(
+                            (item: any, idx: any) => (
+                              <option value={item} key={idx}>{item}</option>
+                            )
+                          )}
+                        </select>
                       </div>
-                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                         <label
-                          htmlFor="Next of Kin - Relation"
+                          htmlFor="Marital Status"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Relation
+                          Marital Status
                         </label>
-                        <input
-                          type="text"
-                          name="kinrelation"
-                          id="kinrelation"
-                          autoComplete="Next of Kin - Relation"
-                          onKeyPress={(e) => {
-                            e.key === "Enter" && e.preventDefault();
-                          }}
-                          onChange={(e) => SetKinrelation(e.target.value)}
+                        <select
+                          id="maritalstatus"
+                          name="maritalstatus"
+                          autoComplete="Marital Status"
+                          onChange={(e) => SetMstatus(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                        />
+                        >
+                          <option value="">Select</option>
+                          {regdata?.patregMasterData?.Maritalstatus.map(
+                            (item: any, idx: any) => (
+                              <option value={item} key={idx}>{item}</option>
+                            )
+                          )}
+                        </select>
+                      </div>
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                        <label
+                          htmlFor="Religion"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Religion
+                        </label>
+                        <select
+                          name="religion"
+                          id="religion"
+                          autoComplete="Religion"
+                          onChange={(e) => SetReligion(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                        >
+                          <option value="">Select</option>
+                          {regdata?.patregMasterData?.Religion.map(
+                            (item: any, idx: any) => (
+                              <option value={item} key={idx}>{item}</option>
+                            )
+                          )}
+                        </select>
                       </div>
                     </div>
-                    <div className="grid grid-cols-12 gap-6 mb-3">
-                      <div className="col-span-12 sm:col-span-3 lg:col-span-12">
-                        <label
-                          htmlFor="Next of Kin - Address"
-                          className="block text-sm font-medium text-gray-700"
-                        >
-                          Address
-                        </label>
-                        <textarea
-                          name="kinaddress"
-                          id="kinaddress"
-                          onChange={(e) => SetKinadd(e.target.value)}
-                          autoComplete="Next of Kin - Address"
-                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                        ></textarea>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-12 gap-6 mb-3">
-                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
-                        <label
-                          htmlFor="Next of Kin - Phone Number"
-                          className="block text-sm font-medium text-gray-700"
-                        >
-                          Phone Number
-                        </label>
-                        <input
-                          type="text"
-                          name="kinphonenumber"
-                          id="kinphonenumber"
-                          autoComplete="Next of Kin - Phone Number"
-                          onKeyPress={(event) => {
-                            if (!/[0-9]/.test(event.key)) {
-                              event.preventDefault();
-                            }
-                          }}
-                          maxLength={10}
-                          onChange={(e) => SetKinpno(e.target.value)}
-                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                        />
-                      </div>
-                    </div>
+
+
+
+                  
                     <h5 className="leading-6 font-medium text-gray-900 mb-2 mt-5">
                       Additional Patient Information
                     </h5>
@@ -947,79 +989,101 @@ export default function OpRegistration({ color }: any) {
                         </div>
                       </div>
                     }
+                  
+
+
+                  <h5 className="leading-6 font-medium text-gray-900 mb-2 mt-5">
+                      Next of Kin Information
+                    </h5>
                     <div className="grid grid-cols-12 gap-6 mb-3">
-                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
                         <label
-                          htmlFor="Blood Group"
+                          htmlFor="Next of Kin - Name"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Blood Group
+                          Name
                         </label>
-                        <select
-                          name="bloodgroup"
-                          id="bloodgroup"
-                          autoComplete="Blood Group"
-                          onChange={(e) => SetBloodgroup(e.target.value)}
+                        <input
+                          type="text"
+                          name="kinname"
+                          id="kinname"
+                          autoComplete="Next of Kin - Name"
+                          onKeyPress={(e) => {
+                            e.key === "Enter" && e.preventDefault();
+                          }}
+                          onChange={(e) => SetKinname(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                        >
-                          <option value="">Select</option>
-                          {regdata?.patregMasterData?.BloodGroups.map(
-                            (item: any, idx: any) => (
-                              <option value={item} key={idx}>{item}</option>
-                            )
-                          )}
-                        </select>
+                        />
                       </div>
-                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
                         <label
-                          htmlFor="Marital Status"
+                          htmlFor="Next of Kin - Relation"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Marital Status
+                          Relation
                         </label>
-                        <select
-                          id="maritalstatus"
-                          name="maritalstatus"
-                          autoComplete="Marital Status"
-                          onChange={(e) => SetMstatus(e.target.value)}
+                        <input
+                          type="text"
+                          name="kinrelation"
+                          id="kinrelation"
+                          autoComplete="Next of Kin - Relation"
+                          onKeyPress={(e) => {
+                            e.key === "Enter" && e.preventDefault();
+                          }}
+                          onChange={(e) => SetKinrelation(e.target.value)}
                           className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                        >
-                          <option value="">Select</option>
-                          {regdata?.patregMasterData?.Maritalstatus.map(
-                            (item: any, idx: any) => (
-                              <option value={item} key={idx}>{item}</option>
-                            )
-                          )}
-                        </select>
-                      </div>
-                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                        <label
-                          htmlFor="Religion"
-                          className="block text-sm font-medium text-gray-700"
-                        >
-                          Religion
-                        </label>
-                        <select
-                          name="religion"
-                          id="religion"
-                          autoComplete="Religion"
-                          onChange={(e) => SetReligion(e.target.value)}
-                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                        >
-                          <option value="">Select</option>
-                          {regdata?.patregMasterData?.Religion.map(
-                            (item: any, idx: any) => (
-                              <option value={item} key={idx}>{item}</option>
-                            )
-                          )}
-                        </select>
+                        />
                       </div>
                     </div>
+                    <div className="grid grid-cols-12 gap-6 mb-3">
+                      <div className="col-span-12 sm:col-span-3 lg:col-span-12">
+                        <label
+                          htmlFor="Next of Kin - Address"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Address
+                        </label>
+                        <textarea
+                          name="kinaddress"
+                          id="kinaddress"
+                          onChange={(e) => SetKinadd(e.target.value)}
+                          autoComplete="Next of Kin - Address"
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                        ></textarea>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-12 gap-6 mb-3">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
+                        <label
+                          htmlFor="Next of Kin - Phone Number"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Phone Number
+                        </label>
+                        <input
+                          type="text"
+                          name="kinphonenumber"
+                          id="kinphonenumber"
+                          autoComplete="Next of Kin - Phone Number"
+                          onKeyPress={(event) => {
+                            if (!/[0-9]/.test(event.key)) {
+                              event.preventDefault();
+                            }
+                          }}
+                          maxLength={10}
+                          onChange={(e) => SetKinpno(e.target.value)}
+                          className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                        />
+                      </div>
+                    </div>
+
+
+
                     <h5 className="leading-6 font-medium text-gray-900 mb-2 mt-5">
                       Identification
                     </h5>
                     <div className="grid grid-cols-12 gap-6 mb-3">
-                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
                         <label
                           htmlFor="docattach"
                           className="block text-sm font-medium text-gray-700"
@@ -1036,7 +1100,7 @@ export default function OpRegistration({ color }: any) {
                           className="mt-1"
                         />
                       </div>
-                      <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                      <div className="col-span-6 sm:col-span-3 lg:col-span-6">
                         <label
                           htmlFor="Identification Type"
                           className="block text-sm font-medium text-gray-700"
@@ -1116,6 +1180,120 @@ export default function OpRegistration({ color }: any) {
                         </div>
                       </div>
                     </div>
+
+
+                    <h5 className="leading-6 font-medium text-gray-900 mb-2 mt-5">
+                    Employer Info (For Coorporate Customers)
+                  </h5>
+                    <div className="grid grid-cols-12 gap-6 mb-3">
+                    <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                      <label
+                        htmlFor="Name of the Employer"
+                        className="block text-sm font-medium text-gray-700"
+                      >
+                        Name of the Employer <span className="text-red-600">*</span>
+                      </label>
+                      <select
+                        id="Corpempname"
+                        autoComplete="Name of the Employer"
+                        {...register("Corpempname", {
+                          required: "Enter Employee Name",
+                        })}                       
+                        onChange={(e) => SetCorpempname(e.target.value)}
+                        className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                          errors.Corpempname ? "is-invalid" : ""
+                        }`} 
+                      >
+                       <option value="">Select</option>
+                               {corporateInfo?.map((corpdata: any, idx: any) => (
+                              <option value={corpdata?.employerId} key={idx}> {corpdata?.employerName}</option>
+                            )
+                          )}
+                        </select>
+
+                        <div className="invalid-feedback text-red-500 text-sm">
+                          {errors.Corpempname?.message}
+                        </div>
+
+
+                    </div>
+
+                    <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                      <label
+                        htmlFor="Employer Type"
+                        className="block text-sm font-medium text-gray-700"
+                      >
+                        Employer Type <span className="text-red-600">*</span>
+                      </label>
+                      <select
+                        id="Corpemptype"                       
+                        autoComplete="Employer Type"    
+                        {...register("Corpemptype", {
+                          required: "Select Employer Type",
+                        })} 
+                        onChange={(e) => SetCorpemptype(e.target.value)}
+                        className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                          errors.Corpemptype ? "is-invalid" : ""
+                        }`}  
+                      >
+                        <option value="">Select</option>
+                        <option value="Corporate">Corporate</option>
+                        <option value="Private">Private</option>
+                        <option value="Government">Government</option>
+                      </select>
+
+                      <div className="invalid-feedback text-red-500 text-sm">
+                          {errors.Corpemptype?.message}
+                        </div>
+                    </div>
+
+                    <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                      <label
+                        htmlFor="Employee ID"
+                        className="block text-sm font-medium text-gray-700"
+                      >
+                        Employee ID <span className="text-red-600">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        id="Corpempid"                       
+                        autoComplete="Employee ID"  
+                        {...register("Corpempid", {
+                          required: "Enter Employee Id",
+                        })} 
+                        onChange={(e) => SetCorpempid(e.target.value)}
+                        className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                          errors.Corpempid ? "is-invalid" : ""
+                        }`}  
+                      />
+           
+                        <div className="invalid-feedback text-red-500 text-sm">
+                          {errors.Corpempid?.message}
+                        </div>
+                    </div>
+                    <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                    <label
+                          htmlFor="Supportingdoc"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Supporting document for Proof
+                        </label>
+                        <input
+                          type="file"                    
+                          id="Supportingdoc"
+                          {...register("Supportingdoc", {
+                            required: "Attach Supporting document ",
+                          })}
+                          className="mt-1"
+                          onChange={handleChangeFiles1}
+                        />
+
+<div className="invalid-feedback text-red-500 text-sm">
+                          {errors.Supportingdoc?.message}
+                        </div>
+                      </div>
+                   </div>            
+
                   </div>
                 </div>
                 <div className="pt-5 pr-5">

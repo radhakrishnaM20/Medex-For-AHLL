@@ -53,18 +53,18 @@ class Conetnt {
     });
   }
 
-    listAllItems(facilityId: string) {
-        return axios({
-            method: HTTP_METHODS.GET,
-            url: `${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.itemsByFacility}?LocationId=${facilityId}`            
-        });
-    }
-    getDoctors(){
-        return axios({
-            method: HTTP_METHODS.GET,
-            url: `${this.itemMasterConfig.url}/${this.serviceTypeConfig.path.ahllItems.getDoctors}`            
-        });
-    }
+  listAllItems(facilityId: string) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.itemMasterConfig.url}/${this.itemMasterConfig.path.ahllItems.itemsByFacility}?LocationId=${facilityId}`,
+    });
+  }
+  getDoctors() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.itemMasterConfig.url}/${this.serviceTypeConfig.path.ahllItems.getDoctors}`,
+    });
+  }
 
   getDiagnostics() {
     return axios({
@@ -121,17 +121,17 @@ class Conetnt {
       data,
     });
   }
-  getAhllRateCardServiceGroupFilter(data: any) {
+  getRateCardServiceGroupFilter(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
-      url: `${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.getAhllRateCardServiceGroupFilter}`,
+      url: `${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.getRateCardServiceGroupFilter}`,
       data,
     });
   }
-  getAhllServiceSubGroupByFilter(data: any) {
+  getServiceSubGroupByFilter(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
-      url: `${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.getAhllServiceSubGroupByFilter}`,
+      url: `${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.getServiceSubGroupByFilter}`,
       data,
     });
   }

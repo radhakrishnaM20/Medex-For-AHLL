@@ -2,50 +2,63 @@ import axios from "axios";
 import configService from "../config";
 import { HTTP_METHODS } from "../constants";
 class FulfillmentService {
-    ordersConfig = configService.orders();
-    config = this.ordersConfig.path.fulfillments;
-    constructor() { }
+  ordersConfig = configService.orders();
+  config = this.ordersConfig.path.fulfillments;
+  constructor() {}
 
-    getFulfillments(params = {}){
-        return axios({
-            method: HTTP_METHODS.GET,
-            url: `${this.ordersConfig.url}/${this.config.listFulfillments}`,
-            params
-        });
-    }
+  getFulfillments(params = {}) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.config.listFulfillments}`,
+      params,
+    });
+  }
 
-    updateFulfillmentStatus(itemId: string, orderId:string, data: any){
-        return axios({
-            method: HTTP_METHODS.PUT,
-            url: `${this.ordersConfig.url}/${this.config.fulfillmentUpdate}/${itemId}/${orderId}`,
-            data
-        });
-    }
+  updateFulfillmentStatus(itemId: string, orderId: string, data: any) {
+    return axios({
+      method: HTTP_METHODS.PUT,
+      url: `${this.ordersConfig.url}/${this.config.fulfillmentUpdate}/${itemId}/${orderId}`,
+      data,
+    });
+  }
 
-    getFulfillmentDetails(fulfillmentId:string){
-        return axios({
-            method: HTTP_METHODS.GET,
-            url: `${this.ordersConfig.url}/${this.config.fulfillmentTrack}/${fulfillmentId}`,
-        });
-    }
+  updateItemStatus(fulfillmentId: string, itemId:string, data: any){
+    return axios({
+        method: HTTP_METHODS.PUT,
+        url: `${this.ordersConfig.url}/${this.config.itemUpdate}/${fulfillmentId}/inclusions/${itemId}/updateStatus`,
+        data
+    });
+  }
 
-    createFulfillment(data: any){
-        return axios({
-            method: HTTP_METHODS.POST,
-            url: `${this.ordersConfig.url}/${this.config.createFulfillment}`,
-            data
-        });
-    }
+  getFulfillmentDetails(fulfillmentId:string){
+    return axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.ordersConfig.url}/${this.config.fulfillmentTrack}/${fulfillmentId}`,
+    });
+  }
 
-    getFulfillmentsStatusCounts(params = {}){
-        return axios({
-            method: HTTP_METHODS.GET,
-            url: `${this.ordersConfig.url}/${this.config.getFulfillmentsStatusCounts}`,
-            params
-        });
-    }
+  createFulfillment(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.config.createFulfillment}`,
+      data,
+    });
+  }
+
+  getFulfillmentsStatusCounts(params = {}) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.config.getFulfillmentsStatusCounts}`,
+      params,
+    });
+  }
+  listFulfillments(orderId: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.config.listFulfillments}?orderId=${orderId}`,
+    });
+  }
 }
-
 
 const fulfillmentService = new FulfillmentService();
 export default fulfillmentService;
