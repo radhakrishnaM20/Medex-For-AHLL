@@ -36,7 +36,6 @@ const Mainbody = () => {
     const [subStatus, setSubStatus] = useState<any>("")
     const [fulfillments, setFulfillments] = useState<Array<any>>([])
     const [totalFulfillments, setTotalFulfillments] = useState<number>(0);
-    const [statusOrders, setstatusOrders] = useState<Array<any>>([])
     const [statusesArray, setStatusesArray] = useState<any>();
     const [statusCounts, setStatusCounts] = useState<any>({
         created: 0, confirmed: 0, "in progress": 0, fulfilled: 0
@@ -145,7 +144,6 @@ const Mainbody = () => {
             console.log('Fullfillments response', fulfillmentsReponse)
             console.log('Fullfillments status counts response', statusCountsReponse)
             setFulfillments(fulfillmentsReponse?.data?.fulfillments ?? [])
-            setstatusOrders(fulfillmentsReponse?.data?.fulfillments ?? [])
             setTotalFulfillments(fulfillmentsReponse?.data?.totalDocs)
             setStatusCounts(statusCountsReponse?.data?.statusCounts);
             console.log("status counts", statusCounts)
@@ -157,17 +155,13 @@ const Mainbody = () => {
         });
     }
 
-    function fun() {
-        setSubStatus(null);
-    }
-
     const UpdateOrder = () => {
         const body = {
             status: selectedValue,
             subStatus
         }
         NProgress.start();
-        fulfillmentService.updateFulfillmentStatus(dailogData?.itemInfo?.itemId, dailogData?.orderInfo?.orderId, body)
+        fulfillmentService.updateFulfillmentStatus(dailogData?.fulfillmentId, body)
             .then((response: any) => {
                 NProgress.done();
                 console.log('next response', response)
@@ -430,20 +424,24 @@ const Mainbody = () => {
                                     <dt className="text-lg">
                                         <Disclosure.Button
                                             className="text-left w-full flex justify-between font-semibold items-start text-gray-900">
-                                            <div className="ml-3 grid grid-cols-5 gap-6 w-full">
+                                            <div className="ml-3 grid grid-cols-6 gap-3 w-full">
                                                 <div className="">
                                                     <div className="text-lg text-gray-700 pt-2 pb-1">Item Name</div>
                                                     <div className="text-sm text-gray-600 font-normal pt-1 pb-4">{item?.itemInfo?.itemName ? item?.itemInfo?.itemName : "--"}</div>
                                                 </div>
-                                                <div className="lg:ml-6">
+                                                <div className="">
+                                                    <div className="text-lg text-gray-700 pt-2 pb-1">Item Type</div>
+                                                    <div className="text-md text-gray-600 font-normal pt-1 pb-4">{item?.itemInfo?.itemType ? item?.itemInfo?.itemType : "--"}</div>
+                                                </div>
+                                                <div className="">
                                                     <div className="text-lg text-gray-700 pt-2 pb-1">Customer Name</div>
                                                     <div className="text-md text-gray-600 font-normal pt-1 pb-4">{item?.customerInfo?.fullName ? item?.customerInfo?.fullName : "--"}</div>
                                                 </div>
-                                                <div className="pl-10">
-                                                    <div className="text-lg text-gray-700 pt-2 pb-1">Created Date</div>
+                                                <div className="">
+                                                    <div className="text-lg text-gray-700 pt-2 pb-1">Created At</div>
                                                     <div className="text-md text-gray-600 font-normal pt-1 pb-2">{moment.unix(item?.metaInfo?.createdAt).format('DD-MM-YYYY')}</div>
                                                 </div>
-                                                <div className="lg:ml-10">
+                                                <div className="">
                                                     <div className="text-lg text-gray-700 pt-2 pb-1">Fulfillment Status</div>
                                                     <div className="text-md text-gray-600 font-normal pt-1 pb-4 capitalize">{item?.status === Status.IN_PROGRESS ? "In Progress" : item?.status}</div>
                                                 </div>
@@ -494,7 +492,7 @@ const Mainbody = () => {
                                                 Fulfillment
                                             </button>
                                             <br />
-                                            <button onClick={() => openDailog(item)} className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-3 border border-blue-400 rounded mt-2 w-40">Update Fulfillment</button>
+                                            {/* <button onClick={() => openDailog(item)} className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-3 border border-blue-400 rounded mt-2 w-40">Update Fulfillment</button> */}
                                         </div>
                                     </div>
                                 </Disclosure.Panel>
@@ -687,7 +685,7 @@ const Mainbody = () => {
                                 leaveFrom="opacity-100 translate-y-0 sm:scale-100"
                                 leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
                             >
-                                <div className="relative inline-block transform transition-all lg:mt-24 w-[48rem] h-[30rem] bg-white rounded-lg text-left overflow-hidden shadow-xl fixed overflow-y-scroll">
+                                <div className="relative inline-block transform transition-all lg:mt-24 w-[48rem] h-[34rem] bg-white rounded-lg text-left overflow-hidden shadow-xl fixed overflow-y-scroll">
                                     <div className="flex items-start justify-between p-3 mt-5 rounded-t">
                                         <div className='text-xl items-center lg:ml-64 justify-center font-medium leading-normal text-gray-800'>
                                             Track Your Item
