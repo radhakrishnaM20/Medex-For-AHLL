@@ -86,7 +86,7 @@ const EmployerSettings = () => {
         console.log(imageData, "Image Data URL")
         setDocumentuploadFileURL(imageData);
         console.log(imageData, "image Data ");
-        onAgrementSubmitHandler(imageData)
+        // onAgrementSubmitHandler(imageData)
     }
 
     //=============Document Upload Function  Ends=====================//
@@ -99,14 +99,16 @@ const EmployerSettings = () => {
             console.log(res, "Checking Employe Id in Aggrement....");
             uploadDocumentArray.push(doucmentUploadFileURL);
             let skuLoopArray: any = [];
+
             res?.data?.agreement.map((context, idx) => {
+                console.log(context ,"Context Loop")
                 for (let lop = 0; lop < context?.skus?.length; lop++) {
                     let skuSchema =
                     {
                         "skuId": context?.skus?.[lop]?.skuId,
                         "skuName": context?.skus?.[lop]?.skuName,
                         "skuCode": "",
-                        "skuDescription": instructionsBilling,
+                        "skuDescription": "",
                         "skuGroup": {
                             "skuGroupId": context?.skus?.[lop]?.skuGroup?.skuGroupId,
                             "skuGroupName": context?.skus?.[lop]?.skuGroup?.skuGroupName
@@ -115,7 +117,7 @@ const EmployerSettings = () => {
                             "skuSubGroupId": context?.skus?.[lop]?.skuSubGroup?.skuSubGroupId,
                             "skuSubGroupName": context?.skus?.[lop]?.skuSubGroup?.skuSubGroupName
                         },
-                        "skuType": "",
+                        "skuType": context?.skus?.[lop]?.skuType,
                         "skuPrice": context?.skus?.[lop]?.skuPrice,
                         "isActive": context?.skus?.[lop]?.isActive
                     }
@@ -138,7 +140,7 @@ const EmployerSettings = () => {
                     sponsorshipPercent: context?.sponsorshipPercent,
                     documents: context?.documents,
                     isActive: context?.isActive,
-                    instructionsForBilling: context?.instructionsBilling
+                    instructionsForBilling: context?.instructionsForBilling
                 }
                 console.log(agreementtableData, "agreementtableData");
                 console.log(skuLoopArray, "loopArray");
@@ -160,7 +162,9 @@ const EmployerSettings = () => {
 
     }
     //=============getEmployerByAgrementId Function  Starts=====================//
-    console.log(aggrementData, "Agreement Data in Global")
+    console.log(aggrementData, "Agreement Data in Global");
+    console.log(instructionsBilling, "INS");
+
 
     //=============Calling Employers Form The IAM service Function  Starts=====================//
     const gettingemployerData = async () => {
@@ -193,13 +197,11 @@ const EmployerSettings = () => {
 
 
     //=============Aggrement Check Book Function adn updated schema  Starts=====================//
-    const [chechBoxStatus, setCheckBoxStatus] = useState(false);
 
     const aggrementListCheckBoxHandler = (e, context, idx) => {
         e.preventDefault();
         singleRateCard[idx].checked = e.target.checked;
-        console.log(singleRateCard[idx].checked, "singleRateCard[idx].checked ");
-        console.log(context, `1111`)
+        console.log(context, idx, "singleRateCard[idx].checked ");
         console.log(e.target.checked, idx, "unchecked item value");
 
         if (e.target.checked) {
@@ -211,7 +213,7 @@ const EmployerSettings = () => {
                 "skuId": context?.item?.itemId,
                 "skuName": context?.item?.itemName,
                 "skuCode": "",
-                "skuDescription": instructionsBilling,
+                "skuDescription": "",
                 "skuGroup": {
                     "skuGroupId": context?.item?.serviceGroup?.serviceGroupId,
                     "skuGroupName": context?.item?.serviceGroup?.serviceGroupName
@@ -226,16 +228,23 @@ const EmployerSettings = () => {
             }
 
             skuSchemaData.push(skuSchema);
-            setSkuSchemaData(skuSchemaData);
-            console.log(skuSchema, "SKU Schema ")
-        }
-        console.log(employerTableData, "table in edit")
+            setSkuSchemaData([...skuSchemaData]);
+            console.log(skuSchemaData, "SKU Schema ");
 
-        return setSingleRateCard([...singleRateCard]);
+
+            if(editIndex>-1){
+                aggrementData[editIndex].skus=skuSchema;
+            }
+        }
+        setSingleRateCard([...singleRateCard]);
+        console.log(singleRateCard, "singleRateCard")
+
+        return singleRateCard;
 
     }
     //=============Aggrement Check Book Function adn updated schema  Ends=====================//
 
+    console.log(aggrementData, "table in edit")
 
 
     //=============Employer Options Data {getting reusable Function from ReusableFunctions Component } Starts=====================//
@@ -265,6 +274,7 @@ const EmployerSettings = () => {
     //=============Insturactions Billing Function  Starts=====================//
 
     const insturactionsHandler = (e: any) => {
+        console.log(e.target.value ,"Instructions")
         setInstructionsBilling(e.target.value);
     }
     //=============Insturactions Billing Function  Ends=====================//
@@ -322,7 +332,7 @@ const EmployerSettings = () => {
                 testArray.push(rateCardSchema);
 
             }
-            setSingleRateCard(testArray);
+           
             console.log(response?.data?.rateCard, "List In Rate Card")
             setChangeRateCardId(rateCardId);
             console.log(response?.data?.rateCard?.[0]?.rateCardName, "ratecardname");
@@ -337,7 +347,7 @@ const EmployerSettings = () => {
                 }
             }
         }
-
+        setSingleRateCard(testArray);
     }
     console.log(singleRateCard, `testArray222`)
 
@@ -350,6 +360,7 @@ const EmployerSettings = () => {
 
     //=============Create Employer Functions Starts=====================//
     const createEmployerHandler = async () => {
+        console.log(aggrementData, "aggrementData post");
         console.log(skuSchemaData, "aggrementData?.[0]?.employerInfo?.employerId");
         const aggrementSchema = {
             "clientId": appId,
@@ -375,7 +386,7 @@ const EmployerSettings = () => {
                 }
             ]
         }
-        console.log(aggrementSchema, "aggrementSchema");
+        
 
         const newEmployer = await conetnt.createEmployer([aggrementSchema]).then((response: any) => {
             if (response.status === 201) {
@@ -446,15 +457,41 @@ const EmployerSettings = () => {
             instructionsForBilling: instructionsBilling
         }
 
+        let addSkuLoopArray :any = [];
+        for(let lop = 0 ; lop < singleRateCard.length ; lop++){
+            if(singleRateCard[lop]?.checked === true){
+                let skuSchema =
+                {
+                    "skuId": singleRateCard[lop]?.item?.itemId,
+                    "skuName": singleRateCard[lop]?.item?.itemName,
+                    "skuCode": "",
+                    "skuDescription": "",
+                    "skuGroup": {
+                        "skuGroupId": singleRateCard[lop]?.item?.serviceGroup?.serviceGroupId,
+                        "skuGroupName": singleRateCard[lop]?.item?.serviceGroup?.serviceGroupName
+                    },
+                    "skuSubGroup": {
+                        "skuSubGroupId": singleRateCard[lop]?.item?.serviceSubGroup?.serviceSubGroupId,
+                        "skuSubGroupName": singleRateCard[lop]?.item?.serviceSubGroup?.serviceSubGroupName
+                    },
+                    "skuType": "",
+                    "skuPrice": singleRateCard[lop]?.item?.itemPrice,
+                    "isActive":singleRateCard[lop]?.checked
+                }
+                addSkuLoopArray.push(skuSchema);
+            }
+        }
+
         const agreementtableData: any = {
             agreementName: agrementName,
             rateCardInfo: {
                 rateCardId: changeRatecardId,//rateCardValue,
                 rateCardName: changeRatecardName
             },
+            skus:addSkuLoopArray,
             employerInfo: {
-                employerId: employerId,
-                employerName: employerName
+                employerId: employerId?employerId:aggrementData?.[0]?.employerInfo?.employerId,
+                employerName: employerName?employerName:aggrementData?.[0]?.employerInfo?.employerName
             },
             aggrementId: null,
             sponsorshipPercent: sponsorShipPercent,
@@ -472,7 +509,7 @@ const EmployerSettings = () => {
         setaggrementData([...aggrementData]);
 
         console.log(employerTableData, "addDataTableHandler");
-        console.log(aggrementData, "addDataTableHandler");
+        console.log(aggrementData, "addDataTableHandler agree");
 
     }
 
@@ -498,19 +535,19 @@ const EmployerSettings = () => {
             }
             console.log(employerTableData, "Table Data ");
         })
-        // return aggrementsData;
+       // return aggrementsData;
     }
     //==================Get Agremets By Employer ID  Function Ends============//
 
     //==================Table Edit  Function Starts============//
     const tableEditHandler = async (e, context, idx) => {
         e.preventDefault();
-        console.log(context, "edit Function");
-        console.log(singleRateCard, `single`)
+        console.log(e.target,"eeee")
+        console.log(context, "edit Function")
         setTrail(1)
         setEditIndex(idx);
         setAgrimentName(context?.agreementName);
-        // setEffectiveFrom(context?.)
+        setRateCardText(context?.rateCardInfo?.rateCardName);
         setRateCardValue(context?.rateCardInfo?.rateCardId);
         SetSponsorShipPercent(context?.sponsorshipPercent);
         getSingleRateCardByFilter(context?.rateCardInfo?.rateCardId, context);
@@ -521,15 +558,24 @@ const EmployerSettings = () => {
     console.log(aggrementData, "Emp Dta ");
     console.log(employerTableData, "Emp Table  Dta ");
     //==================Add Data in table Handler Function Ends============//
-    const onAgrementSubmitHandler = async (imageData: any) => {
+    const onAgrementSubmitHandler = async (imageData: any) => { 
         if (editIndex >= 0) {
-            employerTableData[editIndex].isActive = true;
-            employerTableData[editIndex].agreementName = agrementName;
-            employerTableData[editIndex].rateCardId = rateCardValue;
-            employerTableData[editIndex].sponsorshipPercent = sponsorShipPercent;
-            employerTableData[editIndex].documents = imageData;
-            setEmployerTableData([...employerTableData]);
-            console.log(employerTableData, "Emp tab Data ")
+            aggrementData[editIndex].sponsorshipPercent = sponsorShipPercent;
+            aggrementData[editIndex].rateCardInfo.rateCardName = rateCardtext;
+            aggrementData[editIndex].agreementName = agrementName;
+            setaggrementData([...aggrementData]);
+            alert("Agreement Updated Success.!");
+            console.log(aggrementData[editIndex].agreementName ,"submit Data")
+            console.log(aggrementData ,"submit Data")
+
+            // employerTableData[editIndex].isActive = true;
+            // employerTableData[editIndex].agreementName = agrementName;
+            // employerTableData[editIndex].rateCardId = rateCardValue;
+            // employerTableData[editIndex].sponsorshipPercent = sponsorShipPercent;
+            // employerTableData[editIndex].documents = imageData;
+            // setEmployerTableData([...employerTableData]);
+            // console.log(employerTableData, "Emp tab Data ")
+
         }
         else {
             addDataTableHandler(imageData);
@@ -547,18 +593,20 @@ const EmployerSettings = () => {
         })
     }
     //==================Table Item Delete Handler Function Starts============//
-
+console.log(router.pathname ,"router Object")
     useEffect(() => {
         getAllRateCardsData();
         gettingemployerData();
         setAppId(loggedInUser?.appId);
-        if (employerQueryId == undefined || employerQueryId === null) {
-
+        if (employerQueryId == undefined || employerQueryId === null || employerQueryId === "") {
+            
         }
         else {
             getEmployerByAgrementId();
         }
-    }, [loggedInUser?.appId])
+      
+        
+    }, [])
 
     return (
         <Fragment>
@@ -684,6 +732,7 @@ const EmployerSettings = () => {
                                     name="sponserPercentage"
                                     id="sponserPercentage"
                                     defaultValue={sponsorShipPercent}
+                                    value={sponsorShipPercent}
                                     onChange={(e: any) => SetSponsorShipPercent(e.target.value)}
                                     className={`${isFlag ? "shadow-sm  focus:ring-indigo-500 focus:border-indigo-500 block sm:text-sm border-gray-300 rounded-md pointer-events-none" : "shadow-sm  focus:ring-indigo-500 focus:border-indigo-500 block sm:text-sm border-gray-300 rounded-md"}`}
                                     placeholder="Percentage"
@@ -779,7 +828,7 @@ const EmployerSettings = () => {
                             id="instructionsFroBilling"
                             rows="3"
                             dis
-                            defaultValue={aggrementData?.[0]?.instructionsForBilling}
+                            defaultValue={aggrementData?aggrementData?.[0]?.instructionsForBilling :""}
                             placeholder="Instructions For Billing"
                         ></textarea>
                     </div>
@@ -804,7 +853,6 @@ const EmployerSettings = () => {
                         <div className='mx-5 self-center'>
                             <button
                                 type="button" onClick={onAgrementSubmitHandler}
-                                // disabled={isFlag}
                                 className={isFlag ? " pointer-events-none rounded-md border border-transparent  bg-indigo-400 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto" : "inline-flex items-center justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto"}
                             >
                                 {trail > 0 ? "Update" : "Add"}
