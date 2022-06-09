@@ -79,7 +79,7 @@ class CONFIG {
         fulfillments: {
           listFulfillments: "fulfillments/list",
           createFulfillment: "fulfillments/create",
-          fulfillmentUpdate: "fulfillments/updateStatus",
+          fulfillmentUpdate: "fulfillments",
           fulfillmentTrack: "fulfillments/get",
           getFulfillmentsStatusCounts: "fulfillments/statusCounts",
           itemUpdate: "fulfillments",
