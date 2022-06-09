@@ -82,6 +82,7 @@ const FulfillmentDetails = () => {
             status: selectedValue,
             subStatus
         }
+        setSubStatus('')
         fulfillmentService.updateFulfillmentStatus(fulfillment?.fulfillmentId, body)
             .then((response: any) => {
                 console.log('next response', response)
@@ -99,6 +100,7 @@ const FulfillmentDetails = () => {
             status: selectedValue,
             subStatus
         }
+        setSubStatus('')
         fulfillmentService.updateItemStatus(fulfillment?.fulfillmentId, selectedItem.itemId, body)
             .then((response: any) => {
                 console.log('next response', response)

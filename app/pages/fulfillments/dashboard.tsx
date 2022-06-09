@@ -149,7 +149,7 @@ const Mainbody = () => {
             console.log("status counts", statusCounts)
         }).catch(err => {
             NProgress.done();
-            const message = `Error Fetching com orders`;
+            const message = `Error Fetching Fulfillmets`;
             console.log(message, err);
             toast.error(message);
         });
@@ -168,7 +168,7 @@ const Mainbody = () => {
                 toast.success(response?.data?.message);
             }).catch((err: any) => {
                 NProgress.done();
-                const message = `Error Updating order status`;
+                const message = `Error Updating Fulfillment status`;
                 console.log(message, err);
                 toast.error(message);
             })
