@@ -2,6 +2,8 @@
 
 import Billinfo from "./Billinfo";
 import jsPDF from "jspdf";
+import Modal from "../Billing/Modal";
+
 
 import BillingDetails from "./billingDetails";
 import ItemsList from "./ItemsList";
@@ -34,6 +36,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  const [showModal, setShowModal] = useState(false);
+
   const [apiData, setApiData] = useState<any>([]);
   const [tableItemData, setTableItemData] = useState([]);
   const [getStatus, setGetStatus] = useState();
@@ -86,6 +90,11 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [partialAmount, setpartialAmount] = useState(0);
   console.log(selectedEmployerDetails, "isCorporateNamesText");
   const itemsDataList: any = [];
+
+
+  const openmodal = async () => {
+    setShowModal(true);
+  };
 
   //**************** Getting Query From The Router Params  ******************/
   console.log(getStatus, "status of ordr");
@@ -561,7 +570,7 @@ console.log(tableItemData , `tableItemDAta`)
     
     `
 	  )) 
-    if(tableItemData.length>1) {
+  
 
     const bs64 = btoa(EstimationInvoice(patientDetails, tableItemData, itemData,itemPrice, sponsorToPay, netAmountToPayInVisit));
     
@@ -587,10 +596,10 @@ console.log(tableItemData , `tableItemDAta`)
         doc.output("dataurlnewwindow");
        // doc.save("estimationBill")
       },
-    });}
-    else{
+    });
+  
       // alert("please Select a Item")
-    }
+    
   };
   return (
     <div className="overflow-x-hidden">
@@ -728,13 +737,16 @@ console.log(tableItemData , `tableItemDAta`)
             >
               {visitId ? "Save" : "Update"}
             </button>
+            
             {visitId ?
-             
             <button
-            className="inline-flex justify-center m-4 py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-
-            onClick={invoiceGenerator}
-          >Estimate</button> : ""}
+            onClick={openmodal}
+            className="mr-3"
+            disabled={disablePost}
+          >estimate</button>
+            
+             
+             : ""}
 
             <button
               onClick={partialPayHandler}
@@ -758,13 +770,13 @@ console.log(tableItemData , `tableItemDAta`)
               window.print();
             }}
             disabled={disablePost}
-            style={{
+            style={{ 
               backgroundColor: disablePost ? "#6B7AA1" : "",
               pointerEvents: disablePost ? "none" : "initial",
               color: disablePost ? "lightgrey" : "",
             }}
             type="submit"
-            className="inline-flex m-4 justify-center py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            uclassName="inline-flex m-4 justify-center py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
           >
             Print Invoice
           </button>
@@ -799,6 +811,19 @@ console.log(tableItemData , `tableItemDAta`)
             Cancel & Refund
           </button>
         ) : null}
+        <Modal
+            title="AddItem"
+            onClose={() => setShowModal(false)}
+            show={showModal} 
+          >
+            <div>
+            <EstimationInvoice />
+            {/* <iframe src="/invoiceTemplate.html" height="450px" width="100%"/> */}
+            </div>
+           
+           
+            
+          </Modal>
       </div>
     </div>
   );

@@ -9,7 +9,7 @@
 
 
 
-export const EstimationInvoice =(patientDetails:any, tableItemData:any, itemData:any, itemPrice) => {
+export default  function EstimationInvoice() {
 	
  
   return `
