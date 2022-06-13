@@ -14,18 +14,26 @@ class FulfillmentService {
     });
   }
 
-  updateFulfillmentStatus(itemId: string, orderId: string, data: any) {
+  updateFulfillmentStatus(fulfillmentId: string, data: any) {
     return axios({
       method: HTTP_METHODS.PUT,
-      url: `${this.ordersConfig.url}/${this.config.fulfillmentUpdate}/${itemId}/${orderId}`,
+      url: `${this.ordersConfig.url}/${this.config.fulfillmentUpdate}/${fulfillmentId}/updateStatus`,
       data,
     });
   }
 
-  getFulfillmentDetails(fulfillmentId: string) {
+  updateItemStatus(fulfillmentId: string, itemId:string, data: any){
     return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.config.fulfillmentTrack}/${fulfillmentId}`,
+        method: HTTP_METHODS.PUT,
+        url: `${this.ordersConfig.url}/${this.config.itemUpdate}/${fulfillmentId}/inclusions/${itemId}/updateStatus`,
+        data
+    });
+  }
+
+  getFulfillmentDetails(fulfillmentId:string){
+    return axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.ordersConfig.url}/${this.config.fulfillmentTrack}/${fulfillmentId}`,
     });
   }
 
