@@ -15,7 +15,6 @@ const FulfillmentDetails = () => {
     const [updateOpen, setUpdateOpen] = useState<boolean>(false)
     const router = useRouter()
     const { fulfillmentId }: any = router.query
-    console.log("object", { fulfillmentId })
     const [fulfillment, setFulfillment] = useState<any>()
     const [selectedItem, setSelectedItem] = useState<any>({});
     const [selectedTrackingItem, setSelectedTrackingItem] = useState<any>();
@@ -29,7 +28,6 @@ const FulfillmentDetails = () => {
 
     const ViewOrder = () => {
         fulfillmentService.getFulfillmentDetails(fulfillmentId).then((response: any) => {
-            console.log("response fulfillment", response?.data)
             setFulfillment(response?.data?.fulfillment ?? {})
         }).catch(err => {
             const message = `Error Fetching com fulfillment`;
@@ -40,8 +38,7 @@ const FulfillmentDetails = () => {
     const openDailog = () => {
         setOpen(true)
     }
-    const openItemTrackDailog = (item: any) => {
-        console.log("openItemTrackDailog",item)
+    const openItemTrackDailog = (item: any) => {    
         let statusesObj: any = {
             created: [],
             confirmed: [],
@@ -73,7 +70,6 @@ const FulfillmentDetails = () => {
 
     const openupdateDailog = () => {
         setUpdateOpen(true)
-        console.log("selectedItem", selectedItem)
     }
     const openItemDetails = () => {
         if (content == false) {
@@ -86,7 +82,7 @@ const FulfillmentDetails = () => {
             status: selectedValue,
             subStatus
         }
-        fulfillmentService.updateFulfillmentStatus(fulfillment?.itemInfo?.itemId, fulfillment?.orderInfo?.orderId, body)
+        fulfillmentService.updateFulfillmentStatus(fulfillment?.fulfillmentId, body)
             .then((response: any) => {
                 console.log('next response', response)
                 toast.success(response?.data?.message);
@@ -689,7 +685,7 @@ const FulfillmentDetails = () => {
                             leaveFrom="opacity-100 translate-y-0 sm:scale-100"
                             leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
                         >
-                            <div className="relative inline-block transform transition-all lg:mt-24 w-[48rem] h-[30rem] bg-white rounded-lg text-left overflow-hidden shadow-xl fixed overflow-y-scroll">
+                            <div className="relative inline-block transform transition-all lg:mt-24 w-[48rem] h-[34rem] bg-white rounded-lg text-left overflow-hidden shadow-xl fixed overflow-y-scroll">
                                 <div className="flex items-start justify-between p-3 mt-5 rounded-t">
                                     <div className='text-xl items-center lg:ml-64 justify-center font-medium leading-normal text-gray-800'>
                                         Track Your Item

@@ -14,10 +14,10 @@ class FulfillmentService {
     });
   }
 
-  updateFulfillmentStatus(itemId: string, orderId: string, data: any) {
+  updateFulfillmentStatus(fulfillmentId: string, data: any) {
     return axios({
       method: HTTP_METHODS.PUT,
-      url: `${this.ordersConfig.url}/${this.config.fulfillmentUpdate}/${itemId}/${orderId}`,
+      url: `${this.ordersConfig.url}/${this.config.fulfillmentUpdate}/${fulfillmentId}/updateStatus`,
       data,
     });
   }
