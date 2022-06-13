@@ -1,0 +1,121 @@
+import React, { useEffect, useState } from "react";
+import creditNoteService from "../../services/creditNote.service";
+import { useAppSelector } from "../../redux/hooks";
+import Router from "next/router";
+
+function CreditNoteList() {
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+  const [creditNoteData, setCreditNoteData] = useState([]);
+  const creditNoteList = async () => {
+    const getCreditNoteList: any = await creditNoteService.creditNoteList(
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    );
+    setCreditNoteData(getCreditNoteList?.data?.CreditNote);
+  };
+  console.log(creditNoteData, "credit note data");
+  useEffect(() => {
+    creditNoteList();
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  return (
+    <div>
+      <div className="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
+        <table className="min-w-full divide-y divide-gray-200">
+          <thead className="bg-gray-50">
+            <tr>
+              <th
+                scope="col"
+                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                S.No
+              </th>
+
+              <th
+                scope="col"
+                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                CreditNote Id
+              </th>
+              <th
+                scope="col"
+                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Patient Name
+              </th>
+
+              <th
+                scope="col"
+                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Mobile NO
+              </th>
+              <th
+                scope="col"
+                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Credit Status
+              </th>
+
+              <th
+                colSpan={2}
+                className="px-6 py-3 text-center text-xs font-large text-gray-500 uppercase tracking-wider"
+              >
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody className="bg-white divide-y divide-gray-200">
+            {creditNoteData
+              ? creditNoteData.map((contest: any, idx: any) => (
+                  <tr key={idx}>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {idx + 1}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {contest?.creditNoteId}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {contest?.customerInfo?.fullName}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {contest?.customerInfo?.phone}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {contest?.status ? contest?.status : "Initiated"}
+                    </td>
+                    <td
+                      className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                      onClick={() => {
+                        Router.push({
+                          pathname: "creditNote",
+                          query: { creditNoteId: contest?.creditNoteId },
+                        });
+                      }}
+                    >
+                      <a
+                        href="#"
+                        className="text-indigo-600 hover:text-indigo-900"
+                      >
+                        Edit
+                      </a>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap  text-sm font-medium">
+                      <a
+                        href="#"
+                        className="text-indigo-600 hover:text-indigo-900"
+                      >
+                        View
+                      </a>
+                    </td>
+                  </tr>
+                ))
+              : null}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+export default CreditNoteList;

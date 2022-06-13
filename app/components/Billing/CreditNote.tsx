@@ -10,23 +10,47 @@ import { useRouter } from "next/router";
 
 function CreditNote() {
   const [orderData, setOrderData] = useState();
+  const [creditNoteData, setCreditNoteData] = useState();
   const [patientInfo, setPatientInfo] = useState();
   const [amountToRefundToPatient, setamountToRefundToPatient] = useState(0);
   const [amountToRefundToEmployer, setamountToRefundToEmployer] = useState(0);
   const [lineItemsData, setLineItemsData] = useState([]);
   const [patientPaidAmount, setPatientPaidAmount] = useState(0);
   const [selectedItemPrice, setSelectedItemPrice] = useState(0);
-
+  const [creditNoteStatus, setCreditNoteStatus] = useState("");
+  const [remarks, setRemarks] = useState("");
+  const [cancelledItems, setCancelItems] = useState([]);
   const router = useRouter();
   const orderId: any = router.query.orderId;
+  const creditNoteId: any = router.query.creditNoteId;
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
 
-  //calling orderId service
+  //==================================calling orderId service=============================
   const getOrderIdDetails = async () => {
+    let creditNoteData;
+    let orderIdFromCreditNote;
+
+    const fulfillmentList = await fulfillmentService.listFulfillments();
+    console.log(fulfillmentList, "fulfillment list");
+    //=====================================Credit Note Data By Credit Note id========================
+    if (creditNoteId) {
+      const getCreditNoteData =
+        await creditNoteService.getCreditNoteByCrditNoteId(
+          loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+          creditNoteId
+        );
+      creditNoteData = getCreditNoteData?.data?.CreditNote;
+      console.log(getCreditNoteData?.data?.CreditNote, "getCreditNoteData");
+      setCreditNoteData(getCreditNoteData?.data?.CreditNote);
+      orderIdFromCreditNote = getCreditNoteData?.data?.CreditNote?.orderId;
+      // setOrderIdFromCreditNote(orderIdFromCreditNote);
+    }
+
+    //==================================Credit Note Data By OrderId==================================
     const getDataFromOrderId = await AHLLBilling.getOrdersByOrderId(
-      orderId,
+      orderId ? orderId : orderIdFromCreditNote,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
     setOrderData(getDataFromOrderId?.data?.orders);
@@ -43,19 +67,114 @@ function CreditNote() {
       : 0;
     setPatientPaidAmount(Math.round(patientPaid));
 
-    const getStatusFromFulfilment = await fulfillmentService.listFulfillments(
-      orderId
-    );
-    console.log(getStatusFromFulfilment, "get status from fulfilment");
+    // const getStatusFromFulfilment = await fulfillmentService.listFulfillments(
+    //   orderId
+    // );
+
+    let cancelledItems = [];
+    const selectedRateCardList: any =
+      getDataFromOrderId?.data?.orders?.lineItems.filter((item) =>
+        creditNoteData?.lineItems?.some(
+          (creditData: any) => creditData?.itemId === item?.itemId
+        )
+      );
+
+    (selectedRateCardList || []).forEach((items: any) => {
+      items.checked = true;
+      let updateRefundAmountToPatient: any = Number(
+        getDataFromOrderId?.data?.orders?.employerInfo?.sponsorshipPercent
+      )
+        ? amountToRefundToPatient +
+          Number(items?.price) * items?.quantity -
+          (Number(items?.price) *
+            items?.quantity *
+            Number(
+              getDataFromOrderId?.data?.orders?.employerInfo?.sponsorshipPercent
+            )) /
+            100
+        : //0+
+          amountToRefundToPatient +
+          Number(items?.price) * Number(items?.quantity);
+      setamountToRefundToPatient(Math.round(updateRefundAmountToPatient));
+      setSelectedItemPrice(
+        Number(items?.price) * items?.quantity + selectedItemPrice
+      );
+
+      let updateRefundableAmountToEmployer: any =
+        amountToRefundToEmployer +
+        (Number(items?.price) *
+          items?.quantity *
+          Number(
+            getDataFromOrderId?.data?.orders?.employerInfo?.sponsorshipPercent
+          )) /
+          100;
+      setamountToRefundToEmployer(Math.round(updateRefundableAmountToEmployer));
+
+      let lineItems = {
+        itemId: items?.itemId,
+        itemName: items?.itemName,
+        unitPrice: items?.unitPrice,
+        price: items?.price,
+        quantity: items?.quantity,
+        group: {
+          groupId: items?.group?.groupId,
+          groupName: items?.group?.groupName,
+        },
+        subGroup: {
+          subGroupId: items?.subGroup?.subGroupId,
+          subGroupName: items?.subGroup?.subGroupName,
+          remarks: "",
+        },
+      };
+
+      lineItemsData.push(lineItems);
+      setLineItemsData(lineItemsData);
+    });
+
+    // const gettingCancelledItems =
+    //   getDataFromOrderId?.data?.orders?.lineItems.map((contes: any) => {
+    //     creditNoteData?.lineItems.map((creditData: any) => {
+    //       if (creditData?.itemId === contes?.itemId) {
+    //         contes.checked = true;
+    //         cancelledItems.push(contes);
+    //         // let updateRefundAmountToPatient: any = getDataFromOrderId?.data
+    //         //   ?.orders?.employerInfo?.sponsorshipPercent
+    //         //   ? amountToRefundToPatient +
+    //         //     Number(contes?.price) * contes?.quantity -
+    //         //     (Number(contes?.price) *
+    //         //       contes?.quantity *
+    //         //       Number(
+    //         //         getDataFromOrderId?.data?.orders?.employerInfo
+    //         //           ?.sponsorshipPercent
+    //         //       )) /
+    //         //       100
+    //         //   : amountToRefundToPatient +
+    //         //     Number(contes?.price) * Number(contes?.quantity);
+    //         // setamountToRefundToPatient(Math.round(updateRefundAmountToPatient));
+
+    //         // setCancelItems(cancelledItems);
+    //       }
+    //       // setCancelItems(cancelledItems);
+    //     });
+    //   });
+    setCancelItems(selectedRateCardList);
   };
-  console.log(orderData, "api data in cancel refund");
   useEffect(() => {
     getOrderIdDetails();
-  }, [orderId]);
-  console.log(patientPaidAmount, "orders data");
-  let line: any;
-  //itemcheck funtion of checkbox
+  }, [orderId, loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  console.log(cancelledItems, "cancelled items");
+
+  //getting value from remarks field
+  const settingRemarks = (e: any) => {
+    let remarks = e.target.value;
+    setRemarks(remarks);
+  };
+
+  //===============================itemcheck funtion of checkbox==========================
   const onItemCheck = (e: any, items: any) => {
+    console.log(items, "selected item from order id");
+    let tempList = [...orderData?.lineItems];
+
     let lineItems = [
       {
         itemId: "",
@@ -68,7 +187,6 @@ function CreditNote() {
       },
     ];
 
-    let tempList = orderData?.lineItems;
     tempList.map((selectedItem: any) => {
       if (selectedItem?.itemId === items?.itemId) {
         if (e.target.checked) {
@@ -144,22 +262,22 @@ function CreditNote() {
       }
     });
   };
-  console.log(selectedItemPrice, "selectedItemPrice ");
-  console.log(patientPaidAmount, "patient paid amount");
 
-  //schema for creating creditNote
+  //==================================schema for creating creditNote==========================
   const creditNoteShema = {
     invoiceId: "",
     orderId: orderId,
     clientId: "",
-    status: "",
+    status: creditNoteStatus,
     customerInfo: {
       medexUid: orderData?.customerInfo?.medexUid,
       appUserId: orderData?.customerInfo?.appUserId,
       appUserDisplayId: orderData?.customerInfo?.appUserDisplayId,
       fullName: orderData?.customerInfo?.fullName,
-      age: "",
-      gender: "",
+      age: orderData?.customerInfo?.age ? orderData?.customerInfo?.age : "",
+      gender: orderData?.customerInfo?.gender
+        ? orderData?.customerInfo?.gender
+        : "",
       email: orderData?.customerInfo?.email,
       phone: orderData?.customerInfo?.phone,
       address: orderData?.customerInfo?.address,
@@ -181,16 +299,24 @@ function CreditNote() {
     },
     lineItems: lineItemsData,
     templateInfo: { templateId: "", templateName: "" },
-    notes: "",
+    notes: remarks,
+    // totalAmount: number,
+    //  creditAmount: number,
+    // creditTo: {
+    //     name: string,
+    //     address: string,
+    //     clientType: CLIENT_TYPE,
+    // },
   };
   console.log(amountToRefundToPatient, "amountToRefundToPatient");
   //create new credit note service
   const createCredit = () => {
-    console.log(creditNoteShema, "creditNoteShema");
-    const result = creditNoteService.createCreditNote(creditNoteShema);
-    console.log(result, "post schema of credit");
+    creditNoteService.createCreditNote(creditNoteShema);
+    alert("Credit Note created successfully");
+    router.push("creditNoteList");
   };
-  console.log(amountToRefundToPatient, "amount to refund to patient");
+  console.log(orderData, "order data");
+  console.log(creditNoteStatus, "status");
   return (
     <div>
       <Billinfo patientDetails={patientInfo} />
@@ -305,6 +431,8 @@ function CreditNote() {
                   <input
                     className="form-check-input  appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 "
                     type="checkbox"
+                    checked={items?.checked}
+                    disabled={items?.checked}
                     onChange={(e) => onItemCheck(e, items)}
                   />
                 </td>
@@ -443,6 +571,26 @@ function CreditNote() {
               : orderData?.customerToPay - amountToRefundToPatient}
           </span>
         </h1>
+      </div>
+
+      <div className="flex ml-2 mt-8">
+        <p className="mt-2">Credit Note Status:</p>
+        <select
+          // defaultValue={}
+          onChange={(e) => setCreditNoteStatus(e.target.value)}
+          className="ml-2 mb-2 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+        >
+          <option hidden>Select One</option>
+          <option>initiated</option>
+          <option>refunded</option>
+        </select>
+        <div className="flex ml-8 ">
+          <p className="mt-3">Remarks:</p>
+          <input
+            onChange={(e) => settingRemarks(e)}
+            className="max-w-sm border ml-2 w-80  bg-shadow focus:ring-indigo-500 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+          />
+        </div>
       </div>
       <div className=" flex justify-end m-8">
         <button

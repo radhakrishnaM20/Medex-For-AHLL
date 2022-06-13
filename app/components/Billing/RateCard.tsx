@@ -41,14 +41,18 @@ function RateCard() {
   const getSkuData = async () => {
     setLoading(false);
     if (rateCardId) {
-      const getSku = await conetnt.getRateCardByFilter(rateCardId);
-      console.log(getSku, " rate card data");
+      const rateCardIdSchema = {
+        rateCardId: rateCardId,
+      };
+      const getSku = await conetnt.getRateCardByFilter(rateCardIdSchema);
+      console.log(getSku, "get sku data from getRatecard");
       setSkuValu(getSku?.data?.rateCard);
       const allSku: any = await conetnt.getSkuByFilter();
+      console.log(allSku, getSku, "after service call");
       setAllSku(allSku?.data?.sku);
       const selectedRateCardList: any = allSku?.data?.sku.filter((item) =>
         getSku?.data?.rateCard.some(
-          (contest) => contest?.item?.itemId === item?.skuId
+          (contest) => contest?.itemInfo?.itemId === item?.skuId
         )
       );
 
@@ -56,8 +60,8 @@ function RateCard() {
         (item: any) => (
           (item.checked = true),
           (item.UnitCharge = getSku?.data?.rateCard.filter(
-            (data: any) => data.item.itemId === item.skuId
-          )[0].item.itemPrice)
+            (data: any) => data.itemInfo.itemId === item.skuId
+          )[0].itemInfo.itemPrice)
         )
       );
       setSelectedList(selectedRateCardList);
@@ -117,12 +121,12 @@ function RateCard() {
     const passValues = selectedList.map((list: any, idx: any) => {
       console.log(list, "list of passing to rate card");
       let SubGroup = {
-        subGroupId: "",
-        subGroupName: list?.ServiceGroupName,
+        subGroupId: list?.skuGroup?.skuGroupId,
+        subGroupName: list?.skuGroup?.skuGroupName,
       };
       let Group = {
-        groupId: "",
-        groupName: list?.ServiceSubGroupName,
+        groupId: list?.skuSubGroup?.skuSubGroupId,
+        groupName: list?.skuSubGroup?.skuSubGroupName,
       };
       let Item = {
         itemId: list?.skuId,
@@ -141,29 +145,7 @@ function RateCard() {
       console.log(passValues, "passvalies");
 
       return {
-        // rateCardName: e.rateCardName,
-        // rateCardId: router.query?.rateCardId || null,
-        // item: {
-        //   itemId: list?.skuId,
-        //   itemName: list?.TestName,
-        //   itemPrice: list?.UnitCharge,
-        //   itemQuantity: list?.itemQuantity,
-        //   serviceGroup: {
-        //     serviceGroupId: "",
-        //     serviceGroupName: list?.ServiceGroupName,
-        //   },
-        //   serviceSubGroup: {
-        //     serviceSubGroupId: "",
-        //     serviceSubGroupName: list?.ServiceSubGroupName,
-        //   },
-        // },
-        // effectiveFrom: e.fromDate,
-        // effectiveTo: e.toDate,
-        // active: true,
-
         //new rate card schema/////
-        //
-
         rateCardId: router.query?.rateCardId || null,
         clientId: loggedInUser?.appId,
         rateCardName: e.rateCardName,
@@ -174,11 +156,7 @@ function RateCard() {
         itemInfo: Item,
       };
     });
-    //
-    // {
-    //   ratecards: passValues,
-    //   rateCardId: router.query?.rateCardId,
-    // }
+
     try {
       conetnt.createRateCard(passValues).then((res) => {
         if (res.data.status === "Success" && res.data.message === "ok") {
@@ -225,6 +203,7 @@ function RateCard() {
     return;
   };
   console.log(selectedList, "selected list in rate card");
+  console.log(allSku, "all sku value");
   return (
     <>
       <div>
@@ -422,7 +401,6 @@ function RateCard() {
                           return (
                             <tr key={context.id}>
                               <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {" "}
                                 <input
                                   className="form-check-input  appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer"
                                   type="checkbox"
@@ -436,23 +414,19 @@ function RateCard() {
                                 />
                               </td>
 
-                              {/* <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"> {context.serviceTypeSubGroup}</td> */}
                               <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {" "}
                                 {context?.skuGroup
                                   ? context?.skuGroup?.skuGroupName
                                   : context?.item?.serviceGroup
                                       ?.serviceGroupName}
                               </td>
                               <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {" "}
                                 {context?.skuSubGroup
                                   ? context?.skuSubGroup?.skuSubGroupName
                                   : context?.item?.serviceSubGroup
                                       ?.serviceSubGroupName}
                               </td>
                               <td className="px-6 py-4  text-sm text-gray-500 break-all">
-                                {" "}
                                 {context?.skuName
                                   ? context?.skuName
                                   : context?.item?.itemName}
@@ -465,7 +439,8 @@ function RateCard() {
                                     rateCardId
                                       ? skuValue.filter(
                                           (data: any) =>
-                                            data.item.itemId === context.skuId
+                                            data.itemInfo.itemId ===
+                                            context.skuId
                                         )[0]?.item?.itemPrice ||
                                         context?.UnitCharge
                                       : context?.item?.itemPrice ||
