@@ -323,7 +323,6 @@ const EmployerSettings = () => {
     //=============Create Employer Functions Starts=====================//
     const createEmployerHandler = async () => {
 
-        console.log(aggrementData, "AgreeData")
         for (let k = 0; k < aggrementData.length; k++) {
             if (aggrementData[k]?.aggrementId === undefined || aggrementData[k]?.aggrementId === null) {
 
@@ -335,8 +334,8 @@ const EmployerSettings = () => {
                     "effectiveTo": aggrementData?.[k]?.effectiveTo,
                     "skus": aggrementData?.[k]?.skus,
                     "employerInfo": {
-                        "employerId": employerId ? employerId : aggrementData?.[k]?.employerInfo?.employerId,
-                        "employerName": employerName ? employerName : aggrementData?.[k]?.employerInfo?.employerName
+                        "employerId": aggrementData?.[0]?.employerInfo?.employerId ? aggrementData?.[0]?.employerInfo?.employerId : employerId,
+                        "employerName": aggrementData?.[0]?.employerInfo?.employerName ? aggrementData?.[0]?.employerInfo?.employerName : employerName
                     },
                     "rateCardInfo": {
                         "rateCardId": aggrementData?.[k]?.rateCardInfo?.rateCardId,
@@ -548,7 +547,7 @@ const EmployerSettings = () => {
     const tableDeleteHandler = async (context, idx) => {
         const deleteTableData = await conetnt.deleteEmployerByAgrementId(context?.aggrementId).then((res: any) => {
             alert("Item Deleted Successful...!")
-            const splicedArray = employerTableData.splice(idx, 1);
+            const splicedArray = aggrementData.splice(idx, 1);
             setEmployerTableData([...employerTableData])
         })
     }
