@@ -128,9 +128,13 @@ console.log(inWords(1000), `123`)
       </div>
       <div class="flex row space-between ">
           <div class="grid   ">
-              <p class="mb bold">Name</p><p>:${patientDetails?.patientName}</p>
+              <p class="mb bold">Name</p><p>:${patientDetails?.fullName
+                ? patientDetails?.fullName
+                : patientDetails?.patientName}</p>
               <p class="mb bold">Age/Gender</p><p>:${patientDetails?.age}/${patientDetails?.gender}</p>
-              <p class="mb bold">Contact</p><p>:${patientDetails?.mobileNo} </p>
+              <p class="mb bold">Contact</p><p>:${patientDetails?.phone
+                ? patientDetails?.phone
+                : patientDetails?.mobileNo} </p>
               <p class="mb bold" >Address</p><p style="word-break: break-all;
               white-space: normal;line-height:1px; height:60px;">:${patientDetails?.address}</p>
               <p class="mb bold">UHID</p><p>: RKON.0000040384</p>

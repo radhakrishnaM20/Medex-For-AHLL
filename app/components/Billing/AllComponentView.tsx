@@ -587,28 +587,28 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
 console.log(orderDate , `tableItemDAta`)
   const invoiceGenerator = () => {
-   const itemData =  tableItemData.map((itemData: any,idx:any) =>(
+    const itemData =  tableItemData.map((itemData: any,idx:any) =>(
 
-		`
-		<tr key=${idx} style="width:100%; "  >
-		<td style=" font-size:10px; text-align:center; font-family: Tahoma, sans-serif; overflow: hidden; height:30px; 
-		white-space: nowrap;  margin: 0.7em; font-weight:normal; padding-right:5em ">${idx+1}</td>
-		<td style=" font-size:10px; text-align:center; font-family: Tahoma, sans-serif; font-weight:normal; margin: 0.7em; padding-right:5em; height:30px;" >${itemData?.group?.groupName}</td> 
-		<td style=" font-size:10px; font-family: Tahoma, sans-serif; font-weight:normal;  margin: overflow: hidden; height:30px;
-		 0.7em; padding-right:5em; width:30px; "  >${itemData?.itemName}</td>
-		<td style=" font-size:10px; font-family: Tahoma, sans-serif; font-weight:normal; margin: overflow: hidden; height:30px;
-		 0.7em; padding-right:-4em" >${itemData?.unitPrice}</td>
-		<td style=" font-size:10px; font-family: Tahoma, sans-serif; font-weight:normal; margin: 0.7em; text-align:center; padding-right:4em; height:30px;" >${itemData?.quantity}</td>
-		<td style="font-size:10px; font-family: Tahoma, sans-serif; font-weight:normal; margin: 0.7em; padding-right:4em; height:30px;" >${itemData?.price}</td>
-	  </tr>
-    
-    `
-	  )) 
+      `
+      <tr key=${idx} style="width:100%; "  >
+      <td style=" font-size:10px; text-align:center; font-family: Tahoma, sans-serif; overflow: hidden; height:30px; 
+      white-space: nowrap;  margin: 0.7em; font-weight:normal; padding-right:5em ">${idx+1}</td>
+      <td style=" font-size:10px; text-align:center; font-family: Tahoma, sans-serif; font-weight:normal; margin: 0.7em; padding-right:5em; height:30px;" >${itemData?.group?.groupName}</td> 
+      <td style=" font-size:10px; font-family: Tahoma, sans-serif; font-weight:normal;  margin: overflow: hidden; height:30px;
+       0.7em; padding-right:5em; width:30px; "  >${itemData?.itemName}</td>
+      <td style=" font-size:10px; font-family: Tahoma, sans-serif; font-weight:normal; margin: overflow: hidden; height:30px;
+       0.7em; padding-right:-4em" >${itemData?.unitPrice}</td>
+      <td style=" font-size:10px; font-family: Tahoma, sans-serif; font-weight:normal; margin: 0.7em; text-align:center; padding-right:4em; height:30px;" >${itemData?.quantity}</td>
+      <td style="font-size:10px; font-family: Tahoma, sans-serif; font-weight:normal; margin: 0.7em; padding-right:4em; height:30px;" >${itemData?.price}</td>
+      </tr>
+      
+      `
+      )) 
   
 
-    const bs64 = btoa(EstimationInvoice(patientDetails, tableItemData, itemData,itemPrice, sponsorToPay, netAmountToPayInVisit, facilityName));
+    const content = EstimationInvoice(patientDetails, tableItemData,itemPrice,itemData, sponsorToPay, netAmountToPayInVisit, orderDate, refferdName, loggedInUser?.decodedTokenInfo?.facility?.facilityName) ;
     
-    const content = atob(bs64);
+    //const content = atob(bs64);
 
     let doc = new jsPDF("p", "pt","a4");
     doc.setProperties({
@@ -627,8 +627,8 @@ console.log(orderDate , `tableItemDAta`)
       
       callback: (pdf) => {
         
-        doc.output("dataurlnewwindow");
-       // doc.save("estimationBill")
+        //doc.output("dataurlnewwindow");
+        doc.save("estimationBill")
       },
     });
   
@@ -854,7 +854,7 @@ console.log(orderDate , `tableItemDAta`)
             <iframe srcDoc={ EstimationInvoice(patientDetails, tableItemData,itemPrice,itemData, sponsorToPay, netAmountToPayInVisit, orderDate, refferdName, loggedInUser?.decodedTokenInfo?.facility?.facilityName) } height="550px" width="100%"/>
             
            
-           
+           <button onClick={invoiceGenerator}>download</button>
             
           </Modal>
       </div>
