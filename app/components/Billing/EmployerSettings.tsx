@@ -89,6 +89,7 @@ const EmployerSettings = () => {
 
     const getEmployerByEmployerId = async (employerQueryId) => {
         const employerDataByAgrementId = await conetnt.getEmployerByEmployerId(employerQueryId).then((res: any) => {
+            console.log(res, "agreementData")
             uploadDocumentArray.push(doucmentUploadFileURL);
             let skuLoopArray: any = [];
             if (res?.data?.agreement.length > 0) {
@@ -116,6 +117,7 @@ const EmployerSettings = () => {
                             "isActive": context?.skus?.[lop]?.isActive
                         }
                         skuLoopArray.push(skuSchema);
+
                     }
                     const agreementtableData: any = {
                         agreementName: context?.agreementName,
@@ -150,10 +152,10 @@ const EmployerSettings = () => {
                 setIsActive(res?.data?.agreement?.isActive);
                 setAgrimentId(res?.data?.agreement?.agreementId);
                 setDocumentuploadFileURL(doucmentUploadFileURL);
+                console.log(aggrementData, "TEST")
             }
 
         });
-
     }
     //=============getEmployerByAgrementId Function  Starts=====================//
 
@@ -162,32 +164,35 @@ const EmployerSettings = () => {
 
         let testArray: any = []
         const singleRateCardData = await contentService.getRateCardByFilter({ rateCardId: rateCardId }).then((response: any) => {
+
             for (var i = 0; i < response?.data?.rateCard?.length; i++) {
                 const rateCardSchema = {
                     checked: false,
                     effectiveFrom: response?.data?.rateCard?.[i]?.effectiveFrom,
                     effectiveTo: response?.data?.rateCard?.[i]?.effectiveTo,
-                    item: {
-                        itemId: response?.data?.rateCard?.[i]?.itemInfo?.itemId,
-                        itemName: response?.data?.rateCard?.[i]?.itemInfo?.itemName,
-                        itemPrice: response?.data?.rateCard?.[i]?.itemInfo?.itemPrice,
-                        itemCode: response?.data?.rateCard?.[i]?.itemInfo?.itemCode,
+                    itemInfo: {
+                        skuId: response?.data?.rateCard?.[i]?.itemInfo?.itemId,
+                        skuName: response?.data?.rateCard?.[i]?.itemInfo?.itemName,
+                        skuPrice: response?.data?.rateCard?.[i]?.itemInfo?.itemPrice,
+                        skuCode: response?.data?.rateCard?.[i]?.itemInfo?.itemCode,
                         inclusions: response?.data?.rateCard?.[i]?.itemInfo?.inclusions,
                         skuType: response?.data?.rateCard?.[i]?.itemInfo?.itemType,
                         skuDescription: response?.data?.rateCard?.[i]?.itemInfo?.itemDescription,
-                        group: {
-                            groupId: response?.data?.rateCard?.[i]?.itemInfo?.group?.groupId,
-                            groupName: response?.data?.rateCard?.[i]?.itemInfo?.group?.groupName
+                        skuGroup: {
+                            skuGroupId: response?.data?.rateCard?.[i]?.itemInfo?.group?.groupId,
+                            skuGroupName: response?.data?.rateCard?.[i]?.itemInfo?.group?.groupName
                         },
-                        subGroup: {
-                            subGroupId: response?.data?.rateCard?.[i]?.itemInfo?.subGroup?.subGroupId,
-                            subGroupName: response?.data?.rateCard?.[i]?.itemInfo?.subGroup?.subGroupName,
+                        skuSubGroup: {
+                            skuSubGroupId: response?.data?.rateCard?.[i]?.itemInfo?.subGroup?.subGroupId,
+                            skuSubGroupName: response?.data?.rateCard?.[i]?.itemInfo?.subGroup?.subGroupName,
                         }
                     },
                     rateCardId: response?.data?.rateCard?.[i]?.rateCardId,
                     rateCardName: response?.data?.rateCard?.[i]?.rateCardName,
                 }
                 testArray.push(rateCardSchema);
+                console.log(testArray, "TEST")
+
 
             }
 
@@ -197,13 +202,14 @@ const EmployerSettings = () => {
 
         for (let lop = 0; lop < context?.skus.length; lop++) {
             for (let i = 0; i < testArray.length; i++) {
-                if (context?.skus?.[lop]?.skuId === testArray?.[i]?.item?.itemId) {
+                if (context?.skus?.[lop]?.skuId === testArray?.[i]?.itemInfo?.skuId) {
                     testArray[i].checked = true;
                 }
             }
         }
         setSingleRateCard(testArray);
     }
+
 
     //=============Calling Employers Form The IAM service Function  Starts=====================//
     const gettingemployerData = async () => {
@@ -217,29 +223,29 @@ const EmployerSettings = () => {
     //=============Aggrement Check Book Function adn updated schema  Starts=====================//
 
     const aggrementListCheckBoxHandler = (e, context, idx) => {
+        console.log(context, "ChechBox")
         singleRateCard[idx].checked = e.target.checked;
         if (e.target.checked) {
             setChangeRateCardName(context?.rateCardName);
-
             const rateCardSchema = {
                 checked: e.target.checked,
                 effectiveFrom: context?.effectiveFrom,
                 effectiveTo: context?.effectiveTo,
-                item: {
-                    itemId: context?.item?.itemId,
-                    itemName: context?.item?.itemName,
-                    itemPrice: context?.item?.itemPrice,
-                    itemCode: context?.item?.itemCode,
+                itemInfo: {
+                    skuId: context?.itemInfo?.skuId,
+                    skuName: context?.itemInfo?.skuName,
+                    skuPrice: context?.itemInfo?.skuPrice,
+                    skuCode: context?.itemInfo?.skuCode,
                     inclusions: context?.item?.inclusions,
-                    skuType: context?.item?.skuType,
-                    skuDescription: context?.item?.skuDescription,
-                    group: {
-                        groupId: context?.item?.group?.groupId,
-                        groupName: context?.item?.group?.groupName
+                    skuType: context?.itemInfo?.skuType,
+                    skuDescription: context?.itemInfo?.skuDescription,
+                    skuGroup: {
+                        skuGroupId: context?.itemInfo?.skuGroup?.skuGroupId,
+                        skuGroupName: context?.itemInfo?.skuGroup?.skuGroupName
                     },
-                    subGroup: {
-                        subGroupId: context?.item?.subGroup?.subGroupId,
-                        subGroupName: context?.item?.subGroup?.subGroupName,
+                    skuSubGroup: {
+                        skuSubGroupId: context?.itemInfo?.skuSubGroup?.skuSubGroupId,
+                        skuSubGroupName: context?.itemInfo?.skuSubGroup?.skuSubGroupName,
                     }
                 },
                 rateCardId: context?.rateCardId,
@@ -247,13 +253,14 @@ const EmployerSettings = () => {
             }
             skuSchemaData.push(rateCardSchema);
             setSkuSchemaData([...skuSchemaData]);
+            console.log(rateCardSchema, "RESSS")
 
         }
         setSingleRateCard([...singleRateCard]);
-        // e.preventDefault();
         return singleRateCard;
 
     }
+    console.log(singleRateCard, "SingleRateCard")
     //=============Aggrement Check Book Function adn updated schema  Ends=====================//
 
 
@@ -316,7 +323,7 @@ const EmployerSettings = () => {
     //=============Create Employer Functions Starts=====================//
     const createEmployerHandler = async () => {
 
-
+        console.log(aggrementData, "AgreeData")
         for (let k = 0; k < aggrementData.length; k++) {
             if (aggrementData[k]?.aggrementId === undefined || aggrementData[k]?.aggrementId === null) {
 
@@ -344,6 +351,7 @@ const EmployerSettings = () => {
                         }
                     ]
                 }
+
                 const newEmployer = await conetnt.createEmployer([aggrementSchema]).then((response: any) => {
                     if (response.status === 201) {
                         alert('Data Created Successfully...!');
@@ -366,24 +374,26 @@ const EmployerSettings = () => {
             if (singleRateCard[lop]?.checked === true) {
                 let skuSchema =
                 {
-                    "skuId": singleRateCard[lop]?.item?.itemId,
-                    "skuName": singleRateCard[lop]?.item?.itemName,
-                    "skuCode": singleRateCard[lop]?.item?.itemCode,
-                    "inclusions": singleRateCard[lop]?.item?.inclusions,
-                    "skuDescription": singleRateCard[lop]?.item?.skuDescription,
+                    "skuId": singleRateCard[lop]?.itemInfo?.skuId,
+                    "skuName": singleRateCard[lop]?.itemInfo?.skuName,
+                    "skuCode": singleRateCard[lop]?.itemInfo?.skuCode,
+                    "inclusions": singleRateCard[lop]?.itemInfo?.inclusions,
+                    "skuDescription": singleRateCard[lop]?.itemInfo?.skuDescription,
                     "skuGroup": {
-                        "skuGroupId": singleRateCard[lop]?.item?.group?.groupId,
-                        "skuGroupName": singleRateCard[lop]?.item?.group?.groupName
+                        "skuGroupId": singleRateCard[lop]?.itemInfo?.skuGroup?.skuGroupId,
+                        "skuGroupName": singleRateCard[lop]?.itemInfo?.skuGroup?.skuGroupName
                     },
                     "skuSubGroup": {
-                        "skuSubGroupId": singleRateCard[lop]?.item?.subGroup?.subGroupId,
-                        "skuSubGroupName": singleRateCard[lop]?.item?.subGroup?.subGroupName
+                        "skuSubGroupId": singleRateCard[lop]?.itemInfo?.skuSubGroup?.skuSubGroupId,
+                        "skuSubGroupName": singleRateCard[lop]?.itemInfo?.skuSubGroup?.skuSubGroupName
                     },
-                    "skuType": singleRateCard[lop]?.item?.skuType,
-                    "skuPrice": singleRateCard[lop]?.item?.itemPrice,
+                    "skuType": singleRateCard[lop]?.itemInfo?.skuType,
+                    "skuPrice": singleRateCard[lop]?.itemInfo?.skuPrice,
                     "isActive": singleRateCard[lop]?.checked
                 }
                 addSkuLoopArray.push(skuSchema);
+                console.log(singleRateCard, "TableData222")
+
             }
         }
 
@@ -410,41 +420,41 @@ const EmployerSettings = () => {
         // aggrement data addded here
         aggrementData.push(agreementtableData);
         setaggrementData([...aggrementData]);
+        console.log(agreementtableData, "tableDataAgree")
     }
 
     //==================Get Agremets By Employer ID  Function Ends============//
 
     //==================Table Edit  Function Starts============//
     const tableEditHandler = async (e, context, idx) => {
+        console.log(context, "TableEdit")
         e.preventDefault();
         setTrail(1)
         setEditIndex(idx);
-        setAgrimentName(context?.agreementName);
+        setAgrimentName(context?.agreementName);;
         setRateCardText(context?.rateCardInfo?.rateCardName);
         setRateCardValue(context?.rateCardInfo?.rateCardId);
         SetSponsorShipPercent(context?.sponsorshipPercent);
         setInstructionsBilling(context?.instructionsForBilling);
         getSingleRateCardByFilter(context?.rateCardInfo?.rateCardId, context);
-
-
         for (let j = 0; j < context?.skus.length; j++) {
 
             const rateCardSchema = {
                 checked: context?.isActive,
                 effectiveFrom: context?.effectiveFrom,
                 effectiveTo: context?.effectiveTo,
-                item: {
-                    itemId: context?.skus?.skuId,
-                    itemName: context?.skus?.skuName,
-                    itemPrice: context?.skus?.skuPrice,
-                    itemCode: context?.skus?.skuCode,
-                    group: {
-                        groupId: context?.skus?.skuGroup?.groupId,
-                        groupName: context?.skus?.skuGroup?.groupName
+                itemInfo: {
+                    skuId: context?.skus?.skuId,
+                    skuName: context?.skus?.skuName,
+                    skuPrice: context?.skus?.skuPrice,
+                    skuCode: context?.skus?.skuCode,
+                    skuGroup: {
+                        skuGroupId: context?.skus?.skuGroup?.skuGroupId,
+                        skuGroupName: context?.skus?.skuGroup?.gskuGroupNameroupName
                     },
-                    subGroup: {
-                        subGroupId: context?.skus?.skuSubGroup?.subGroupId,
-                        subGroupName: context?.skus?.skuSubGroup?.subGroupName,
+                    skuSubGroup: {
+                        subGroupId: context?.skus?.skuSubGroup?.skuSubGroupId,
+                        subGroupName: context?.skus?.skuSubGroup?.skuSubGroupName,
                     }
                 },
                 rateCardId: context?.rateCardInfo?.rateCardId,
@@ -455,10 +465,10 @@ const EmployerSettings = () => {
         }
 
         setEditSingleRateCard([...editSingleRateCard]);
+
     }
 
     //==================Table Edit  Function Ends============//
-
 
     //==================Add Data in table Handler Function Ends============//
     const onAgrementSubmitHandler = async (imageData: any) => {
@@ -470,17 +480,17 @@ const EmployerSettings = () => {
 
             for (let k = 0; k < singleRateCard.length; k++) {
                 if (singleRateCard[k].rateCardId === aggrementData[editIndex].rateCardInfo.rateCardId && singleRateCard[k]?.checked === true) {
-                    const agreevalidate = aggrementData[editIndex].skus.map((skus) => skus.skuId === singleRateCard[k].item.itemId)
+                    const agreevalidate = aggrementData[editIndex].skus.map((skus) => skus.skuId === singleRateCard[k]?.itemInfo?.skuId)
                     if (agreevalidate === true) {
                         for (let j = 0; j < aggrementData[editIndex].skus.length; j++) {
-                            if (aggrementData[editIndex].skus[j].skuId === singleRateCard[k].item?.itemId) {
-                                aggrementData[editIndex].skus[j].skuId = singleRateCard[k].item?.itemId,
-                                    aggrementData[editIndex].skus[j].skuName = singleRateCard[k].item?.itemName,
-                                    aggrementData[editIndex].skus[j].skuCode = singleRateCard[k].item?.itemCode,
-                                    aggrementData[editIndex].skus[j].skuDescription = singleRateCard[k].item?.itemDescription,
-                                    aggrementData[editIndex].skus[j].skuPrice = singleRateCard[k].item?.price,
-                                    aggrementData[editIndex].skus[j].skuGroup = { "groupId": singleRateCard[k]?.item?.group?.groupId, "groupName": singleRateCard[k]?.item?.group?.groupName },
-                                    aggrementData[editIndex].skus[j].skuSubGroup = { "subGroupId": singleRateCard[k]?.item?.subGroup?.subGroupId, "subGroupName": singleRateCard[k]?.item?.subGroup?.subGroupName },
+                            if (aggrementData[editIndex].skus[j].skuId === singleRateCard[k]?.itemInfo?.skuId) {
+                                aggrementData[editIndex].skus[j].skuId = singleRateCard[k].itemInfo?.skuId,
+                                    aggrementData[editIndex].skus[j].skuName = singleRateCard[k].itemInfo?.skuName,
+                                    aggrementData[editIndex].skus[j].skuCode = singleRateCard[k].itemInfo?.skuCode,
+                                    aggrementData[editIndex].skus[j].skuDescription = singleRateCard[k].itemInfo?.skuDescription,
+                                    aggrementData[editIndex].skus[j].skuPrice = singleRateCard[k].itemInfo?.skuPrice,
+                                    aggrementData[editIndex].skus[j].skuGroup = { "skuGroup": singleRateCard[k]?.itemInfo?.skuGroup?.skuGroupId, "skuGroup": singleRateCard[k]?.itemInfo?.skuGroup?.skuGroupName },
+                                    aggrementData[editIndex].skus[j].skuSubGroup = { "skuSubGroup": singleRateCard[k]?.itemInfo?.skuSubGroup?.skuSubGroupId, "skuSubGroup": singleRateCard[k]?.itemInfo?.skuSubGroup?.skuSubGroupName },
                                     aggrementData[editIndex].skus[j].skuType = singleRateCard[k]?.skuType;
                                 aggrementData[editIndex].skus[j].isActive = singleRateCard[k]?.checked;
                             }
@@ -490,31 +500,32 @@ const EmployerSettings = () => {
                         // to avoid duplicates
                         let aggrementDataValidate = false;
                         for (let l = 0; l < aggrementData[editIndex].skus.length; l++) {
-                            if (aggrementData[editIndex].skus[l].skuId === singleRateCard[k].item?.itemId) {
+                            if (aggrementData[editIndex].skus[l].skuId === singleRateCard[k].itemInfo?.skuId) {
                                 aggrementDataValidate = true;
                             }
                         }
                         if (aggrementDataValidate === false) {
                             let skuschema = {
-                                "skuId": singleRateCard[k].item?.itemId,
-                                "skuName": singleRateCard[k].item?.itemName,
-                                "skuCode": singleRateCard[k].item?.itemCode,
-                                "skuDescription": singleRateCard[k]?.item?.itemDescription,
-                                "inclusions": singleRateCard[k]?.item?.inclusions,
-                                "skuType": singleRateCard[k]?.item?.skuType,
-                                "skuPrice": singleRateCard[k].item?.price,
-                                "skuGroup": { "groupId": singleRateCard[k]?.item?.group?.groupId, "groupName": singleRateCard[k]?.item?.group?.groupName },
-                                "skuSubGroup": { "subGroupId": singleRateCard[k]?.item?.subGroup?.subGroupId, "subGroupName": singleRateCard[k]?.item?.subGroup?.subGroupName },
+                                "skuId": singleRateCard[k].itemInfo?.skuId,
+                                "skuName": singleRateCard[k].itemInfo?.skuName,
+                                "skuCode": singleRateCard[k].itemInfo?.skuCode,
+                                "skuDescription": singleRateCard[k]?.itemInfo?.skuDescription,
+                                "inclusions": singleRateCard[k]?.itemInfo?.inclusions,
+                                "skuType": singleRateCard[k]?.itemInfo?.skuType,
+                                "skuPrice": singleRateCard[k].itemInfo?.skuPrice,
+                                "skuGroup": { "skuGroup": singleRateCard[k]?.itemInfo?.skuGroup?.skuGroupId, "skuGroup": singleRateCard[k]?.itemInfo?.skuGroup?.skuGroupName },
+                                "skuSubGroup": { "skuSubGroup": singleRateCard[k]?.itemInfo?.skuSubGroup?.skuSubGroupId, "skuSubGroup": singleRateCard[k]?.itemInfo?.skuSubGroup?.skuSubGroupName },
                                 "isActive": singleRateCard[k]?.checked
                             }
-                            aggrementData[editIndex].skus.push(skuschema)
+                            aggrementData[editIndex].skus.push(skuschema);
+                            console.log(skuschema,"MainHandler")
                         }
                     }
                 }
                 else {
 
                     for (let l = 0; l < aggrementData[editIndex].skus.length; l++) {
-                        if (aggrementData[editIndex].skus[l].skuId === singleRateCard[k].item?.itemId) {
+                        if (aggrementData[editIndex].skus[l].skuId === singleRateCard[k].itemInfo?.skuId) {
                             aggrementData[editIndex].skus.splice(l, 1);
                         }
 
@@ -590,7 +601,6 @@ const EmployerSettings = () => {
                 </div>
 
                 {/*==============Test Design Agreement  Starts=============== */}
-                {/* <h3 className="text-2xl leading-6 pb-3 font-medium text-gray-600 ">Agreements</h3> */}
                 <div className='rounded-lg align-middle  overflow-hidden m-5 my-5 bg-white  p-10'>
                     <h3 className="text-2xl leading-6 pb-3 font-medium text-gray-600 ">Agreements</h3>
                     <div className='grid grid-cols-3 gap-16 rounded-lg align-middle  overflow-hidden  my-5 bg-white'>
@@ -734,11 +744,11 @@ const EmployerSettings = () => {
                                                         {idx + 1}
                                                     </td>
                                                     <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                                                        {context?.item?.itemName}
+                                                        {context?.itemInfo?.skuName}
                                                     </td>
-                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.item?.itemPrice}</td>
-                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.item?.group?.groupName}</td>
-                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.item?.subGroup?.subGroupName}</td>
+                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.itemInfo?.skuPrice}</td>
+                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.itemInfo?.skuGroup?.skuGroupName}</td>
+                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.itemInfo?.skuSubGroup?.skuSubGroupName}</td>
                                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{1}</td>
                                                     <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                                                         <div className="flex  justify-center align-middle">
