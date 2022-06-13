@@ -20,7 +20,7 @@ import iam from "../../services/iam.service";
 import { date } from "yup";
 import Reffered from "./Reffered";
 import TransactionHistory from "./TransactionHistory";
-import {EstimationInvoice} from "../InvoiceTemplates/templates"
+import EstimationInvoice from "../InvoiceTemplates/templates"
 
 const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const isCorporateNames = ["APLOLLO", "IBM", "TCS", "HNG"];
@@ -55,7 +55,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [refferdDoctor, setRefferdDocor] = useState("");
   const [refferdDoctorId, setRefferdDocorId] = useState("");
   const [facilityID, setFacilityID] = useState("");
-  const [facilityName, setFacilityName] = useState("");
+  const [facilityName, setFacilityName] = useState(loggedInUser?.decodedTokenInfo?.facility?.facilityName);
   const [visitId, setVisitId] = useState();
   const [finalizedDate, setFinalizedDate] = useState("");
   // const [searchValue, setSearchValue] = useState();
@@ -91,9 +91,18 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   console.log(selectedEmployerDetails, "isCorporateNamesText");
   const itemsDataList: any = [];
 
+  function createMarkup(data) {
+    return {__html: '<div><div><input type="text"/><h1>${data}</div></div>'};
+  }
 
   const openmodal = async () => {
-    setShowModal(true);
+    if(tableItemData.length > 0) {
+      setShowModal(true);
+    }
+    else{
+      alert("please select a rate card")
+    }
+    
   };
 
   //**************** Getting Query From The Router Params  ******************/
@@ -550,8 +559,33 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     //   }
   };
   console.log(netAmountToPayInVisit, "net amount to pay in visit");
+  const itemData =  tableItemData.map((itemData: any,idx:any) =>(
 
-console.log(tableItemData , `tableItemDAta`)
+		`
+		
+    <tr key=${idx} class="min-height-20 center">
+    <td>${idx+1}</td>
+    <td>${itemData.itemName}</td>
+    <td>${itemData?.itemDescription}</td>
+    <td>${itemData?.itemCode}</td>
+    <td>${itemData?.quantity}</td>
+    <td>${itemData?.unitPrice}</td>
+    <td>${itemData?.price}</td>
+    <td>0.00</td>
+    <td>0.00</td>
+    <td>0.00</td>
+    <td> 0.00
+         </td>
+    <td>0.00</td>
+    <td>${itemData?.price}</td>
+    
+    
+</tr>
+    
+    `
+	  )) 
+
+console.log(orderDate , `tableItemDAta`)
   const invoiceGenerator = () => {
    const itemData =  tableItemData.map((itemData: any,idx:any) =>(
 
@@ -572,7 +606,7 @@ console.log(tableItemData , `tableItemDAta`)
 	  )) 
   
 
-    const bs64 = btoa(EstimationInvoice(patientDetails, tableItemData, itemData,itemPrice, sponsorToPay, netAmountToPayInVisit));
+    const bs64 = btoa(EstimationInvoice(patientDetails, tableItemData, itemData,itemPrice, sponsorToPay, netAmountToPayInVisit, facilityName));
     
     const content = atob(bs64);
 
@@ -741,9 +775,10 @@ console.log(tableItemData , `tableItemDAta`)
             {visitId ?
             <button
             onClick={openmodal}
-            className="mr-3"
-            disabled={disablePost}
-          >estimate</button>
+            className="inline-flex justify-center m-4 py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+
+          >
+            estimate</button>
             
              
              : ""}
@@ -776,7 +811,7 @@ console.log(tableItemData , `tableItemDAta`)
               color: disablePost ? "lightgrey" : "",
             }}
             type="submit"
-            uclassName="inline-flex m-4 justify-center py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            className="inline-flex m-4 justify-center py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
           >
             Print Invoice
           </button>
@@ -816,10 +851,8 @@ console.log(tableItemData , `tableItemDAta`)
             onClose={() => setShowModal(false)}
             show={showModal} 
           >
-            <div>
-            <EstimationInvoice />
-            {/* <iframe src="/invoiceTemplate.html" height="450px" width="100%"/> */}
-            </div>
+            <iframe srcDoc={ EstimationInvoice(patientDetails, tableItemData,itemPrice,itemData, sponsorToPay, netAmountToPayInVisit, orderDate, refferdName, loggedInUser?.decodedTokenInfo?.facility?.facilityName) } height="550px" width="100%"/>
+            
            
            
             
