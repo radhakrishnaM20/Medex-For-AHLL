@@ -18,6 +18,8 @@ function CreditNote() {
   const [patientPaidAmount, setPatientPaidAmount] = useState(0);
   const [selectedItemPrice, setSelectedItemPrice] = useState(0);
   const [creditNoteStatus, setCreditNoteStatus] = useState("");
+  const [fullfillmentStatus, setFulfillmentStatus] = useState("");
+  const [selectedItems, setSelectedItems] = useState([]);
   const [remarks, setRemarks] = useState("");
   const [cancelledItems, setCancelItems] = useState([]);
   const router = useRouter();
@@ -32,8 +34,9 @@ function CreditNote() {
     let creditNoteData;
     let orderIdFromCreditNote;
 
-    const fulfillmentList = await fulfillmentService.listFulfillments();
+    const fulfillmentList = await fulfillmentService.listFulfillments(orderId);
     console.log(fulfillmentList, "fulfillment list");
+    setFulfillmentStatus(fulfillmentList?.data?.fulfillments[0]?.status);
     //=====================================Credit Note Data By Credit Note id========================
     if (creditNoteId) {
       const getCreditNoteData =
@@ -170,6 +173,8 @@ function CreditNote() {
     setRemarks(remarks);
   };
 
+  console.log(cancelledItems, "cancelled items");
+
   //===============================itemcheck funtion of checkbox==========================
   const onItemCheck = (e: any, items: any) => {
     console.log(items, "selected item from order id");
@@ -190,16 +195,23 @@ function CreditNote() {
     tempList.map((selectedItem: any) => {
       if (selectedItem?.itemId === items?.itemId) {
         if (e.target.checked) {
-          let updateRefundAmountToPatient: any = orderData?.employerInfo
-            ?.sponsorshipPercent
-            ? amountToRefundToPatient +
-              Number(items?.price) * items?.quantity -
-              (Number(items?.price) *
-                items?.quantity *
-                Number(orderData?.employerInfo?.sponsorshipPercent)) /
-                100
-            : amountToRefundToPatient +
-              Number(items?.price) * Number(items?.quantity);
+          console.log(selectedItem, "selected item on check");
+          // checkedItems.push([...selectedItem]);
+          selectedItems.push(selectedItem);
+          setSelectedItems(setSelectedItems);
+
+          let updateRefundAmountToPatient: any = patientPaidAmount
+            ? orderData?.employerInfo?.sponsorshipPercent
+              ? amountToRefundToPatient +
+                Number(items?.price) * items?.quantity -
+                (Number(items?.price) *
+                  items?.quantity *
+                  Number(orderData?.employerInfo?.sponsorshipPercent)) /
+                  100
+              : amountToRefundToPatient +
+                Number(items?.price) * Number(items?.quantity)
+            : 0;
+
           setamountToRefundToPatient(Math.round(updateRefundAmountToPatient));
           setSelectedItemPrice(
             Number(items?.price) * items?.quantity + selectedItemPrice
@@ -248,6 +260,8 @@ function CreditNote() {
           setSelectedItemPrice(
             selectedItemPrice - items?.unitPrice * items?.quantity
           );
+          selectedItems.splice(selectedItem?.itemId, 1);
+          // setSelectedItems([...selectedItem]);
 
           let updateRefundableAmountToEmployer: any =
             amountToRefundToEmployer -
@@ -262,6 +276,8 @@ function CreditNote() {
       }
     });
   };
+
+  console.log(selectedItems, "checked items");
 
   //==================================schema for creating creditNote==========================
   const creditNoteShema = {
@@ -300,15 +316,16 @@ function CreditNote() {
     lineItems: lineItemsData,
     templateInfo: { templateId: "", templateName: "" },
     notes: remarks,
-    // totalAmount: number,
-    //  creditAmount: number,
+    totalAmount: orderData?.totalAmount,
+    // creditAmount: number,
     // creditTo: {
-    //     name: string,
-    //     address: string,
-    //     clientType: CLIENT_TYPE,
+    //   name: string,
+    //   address: string,
+    //   clientType: CLIENT_TYPE,
     // },
   };
   console.log(amountToRefundToPatient, "amountToRefundToPatient");
+  console.log(patientPaidAmount, "patient paid amount");
   //create new credit note service
   const createCredit = () => {
     creditNoteService.createCreditNote(creditNoteShema);
@@ -317,6 +334,7 @@ function CreditNote() {
   };
   console.log(orderData, "order data");
   console.log(creditNoteStatus, "status");
+  console.log(amountToRefundToPatient, "amountToRefundToPatient");
   return (
     <div>
       <Billinfo patientDetails={patientInfo} />
@@ -350,84 +368,80 @@ function CreditNote() {
             <tr>
               <th
                 scope="col"
-                className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                className="px-2 py-3  text-xs font-medium text-gray-600  tracking-wider"
               >
                 SL. NO
               </th>
               <th
                 scope="col"
-                className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                className="px-2 py-3  text-xs font-medium text-gray-600  tracking-wider"
               >
                 Group
               </th>
               <th
                 scope="col"
-                className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                className="px-2 py-3  text-xs font-medium text-gray-600  tracking-wider"
               >
                 Sub Group
               </th>
               <th
                 scope="col"
-                className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                className="px-2 py-3  text-xs font-medium text-gray-600  tracking-wider"
               >
                 ITEM Details
               </th>
               <th
                 scope="col"
-                className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                className="px-2 py-3  text-xs font-medium text-gray-600  tracking-wider"
               >
                 UNIT PRICE
               </th>
 
               <th
                 scope="col"
-                className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                className="px-2 py-3  text-xs font-medium text-gray-600  tracking-wider"
               >
                 QUANTITY
               </th>
               <th
                 scope="col"
-                className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                className="px-2 py-3  text-xs font-medium text-gray-600  tracking-wider"
               >
                 STATUS
               </th>
               <th
                 scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider flex"
+                className="px-6 py-3  text-xs font-medium text-gray-500 uppercase tracking-wider flex"
               >
-                {/* <input
-                  type="checkbox"
-                  className="form-check-input  appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer"
-                /> */}
-                <span>Select All</span>
+                <span>Select </span>
               </th>
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
             {orderData?.lineItems?.map((items: any, idx: any) => (
               <tr key={idx}>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                   {idx + 1}
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                   {items?.group?.groupName}
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                   {items?.subGroup?.subGroupName}
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                   {items?.itemName}
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                   {items?.price}
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                   {items?.quantity}
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  Open
+                <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                  {fullfillmentStatus ? fullfillmentStatus : "Open"}
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <td className="px-6 py-4  whitespace-nowrap text-sm text-gray-500">
                   <input
                     className="form-check-input  appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 "
                     type="checkbox"
@@ -485,20 +499,6 @@ function CreditNote() {
         <h1 className="mr-4">
           Customer To Refund :{" "}
           <span className="">
-            {/* {orderData?.payments
-              ? Number(orderData?.customerToPay) ===
-                Number(amountToRefundToPatient)
-                ? orderData?.payments?.reduce(function (
-                    accumulator: any,
-                    item: any
-                  ) {
-                    return (
-                      Number(accumulator) + Number(item?.paymentAmount) / 100
-                    );
-                  },
-                  0)
-                : 0
-              : 0} */}
             {selectedItemPrice === 0
               ? 0
               : orderData?.totalAmount - selectedItemPrice > 0
@@ -588,7 +588,25 @@ function CreditNote() {
           <p className="mt-3">Remarks:</p>
           <input
             onChange={(e) => settingRemarks(e)}
-            className="max-w-sm border ml-2 w-80  bg-shadow focus:ring-indigo-500 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+            className=" form-control
+            block
+            w-full
+            px-3
+            mt-2
+            ml-2
+            h-8
+            py-1.5
+            text-base
+            font-normal
+            text-gray-700
+            bg-white bg-clip-padding
+            border border-solid border-gray-300
+            rounded
+            transition
+            ease-in-out
+            m-0
+            focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none
+    "
           />
         </div>
       </div>
