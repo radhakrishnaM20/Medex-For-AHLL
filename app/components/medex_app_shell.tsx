@@ -20,6 +20,36 @@ import jwt_decode from "jwt-decode";
 
 const navigation = [
   { name: "Home", href: "/home", icon: HomeIcon, current: true },
+  {
+    name: "Admin",
+    href: "/",
+    icon: ViewListIcon,
+    current: false,
+    children: [
+      { name: "Sku", href: "/registration/Skuadd" },
+      { name: "Sku List", href: "/registration/Skumanagement" },
+      { name: "RateCard", href: "/billing/rateCard" },
+      { name: "RateCard List", href: "/billing/ratecardlist" },
+      { name: "Employer", href: "/registration/Corporateadd" },
+      { name: "Employer List", href: "/registration/Corporatemanagement" },    
+      {
+        name: "Employer Agreement",
+        href: "/billing/employerAgreements",
+      },
+      {
+        name: "Employer Agreement List",
+        href: "/billing/employerAgreementsList",
+      },
+      {
+        name: "Referral",
+        href: "/registration/Referraladd",
+      },
+      {
+        name: "Referral List",
+        href: "/registration/Referalmanagement",
+      },
+    ],
+  },
   // { name: "Registration", href: "/registration", icon: ViewListIcon, current: true },
   {
     name: "Registration",
@@ -31,12 +61,12 @@ const navigation = [
       { name: "Pre Registration", href: "/registration/Preregistration" },
       { name: "Quick Registration", href: "/registration/Quickregistration" },
       { name: "Qr Code Registration", href: "/registration/Qrscanner" },
-      { name: "Referral Management", href: "/registration/Referalmanagement" },
-      { name: "SKU Management", href: "/registration/Skumanagement" },
-      {
-        name: "Corporate Management",
-        href: "/registration/Corporatemanagement",
-      },
+      // { name: "Referral Management", href: "/registration/Referalmanagement" },
+      // { name: "SKU Management", href: "/registration/Skumanagement" },
+      // {
+      //   name: "Corporate Management",
+      //   href: "/registration/Corporatemanagement",
+      // },
     ],
   },
   {
@@ -62,38 +92,38 @@ const navigation = [
       // { name: "Subscription", href: "/orders/subscription" },
     ],
   },
-  {
-    name: "Item Master",
-    href: "/",
-    icon: ClockIcon,
-    current: false,
-    children: [
-      { name: "ItemMaster", href: "/itemmaster" },
-      { name: " ItemMasterList", href: "/itemListMaster" },
-    ],
-  },
-  {
-    name: "Item Service",
-    href: "/",
-    icon: ClockIcon,
-    current: false,
-    children: [
-      { name: "Item Service", href: "/itemService" },
-      { name: "Item Service List", href: "/itemServiceList" },
-      { name: "Rate Card", href: "../../billing/rateCard" },
-      { name: "Rate Card List", href: "../../billing/ratecardlist" },
-    ],
-  },
-  {
-    name: "Employer",
-    href: "/billing",
-    icon: ClockIcon,
-    current: false,
-    children: [
-      { name: "Employer List", href: "../billing/employersList" },
-      { name: "settings", href: "../billing/employersettings" },
-    ],
-  },
+  // {
+  //   name: "Item Master",
+  //   href: "/",
+  //   icon: ClockIcon,
+  //   current: false,
+  //   children: [
+  //     { name: "ItemMaster", href: "/itemmaster" },
+  //     { name: " ItemMasterList", href: "/itemListMaster" },
+  //   ],
+  // },
+  // {
+  //   name: "Item Service",
+  //   href: "/",
+  //   icon: ClockIcon,
+  //   current: false,
+  //   children: [
+  //     { name: "Item Service", href: "/itemService" },
+  //     { name: "Item Service List", href: "/itemServiceList" },
+  //     { name: "Rate Card", href: "../../billing/rateCard" },
+  //     { name: "Rate Card List", href: "../../billing/ratecardlist" },
+  //   ],
+  // },
+  // {
+  //   name: "Employer",
+  //   href: "/billing",
+  //   icon: ClockIcon,
+  //   current: false,
+  //   children: [
+  //     { name: "Employer List", href: "/billing/employersList" },
+  //     { name: "settings", href: "/billing/employersettings" },
+  //   ],
+  // },
 ];
 const teams = [
   { name: "Engineering", href: "#", bgColorClass: "bg-indigo-500" },
