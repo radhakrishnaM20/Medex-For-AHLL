@@ -50,6 +50,8 @@ function Reffered({
     );
     setFilteredData(result);
   };
+
+  console.log(data,`check`)
   const doctorResulthandler = (context: any) => {
     setSearchedValue(context?.itemDetails?.itemDetailsName);
     setRefferdDocor(context?.itemDetails?.itemDetailsName);
