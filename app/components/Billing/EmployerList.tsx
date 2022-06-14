@@ -12,7 +12,6 @@ const EmployersList = () => {
         const allEmployers = await conetnt.getEmployersList().then((response: any) => {
             if (response.statusText === 'OK' && response.status === 200) {
                 setEmployersList(response?.data?.agreement);
-                console.log(response?.data?.agreement,"Response From Employers List")
             }
         })
         return allEmployers;

@@ -89,7 +89,6 @@ const EmployerSettings = () => {
 
     const getEmployerByEmployerId = async (employerQueryId) => {
         const employerDataByAgrementId = await conetnt.getEmployerByEmployerId(employerQueryId).then((res: any) => {
-            console.log(res, "agreementData")
             uploadDocumentArray.push(doucmentUploadFileURL);
             let skuLoopArray: any = [];
             if (res?.data?.agreement.length > 0) {
@@ -152,7 +151,6 @@ const EmployerSettings = () => {
                 setIsActive(res?.data?.agreement?.isActive);
                 setAgrimentId(res?.data?.agreement?.agreementId);
                 setDocumentuploadFileURL(doucmentUploadFileURL);
-                console.log(aggrementData, "TEST")
             }
 
         });
@@ -191,9 +189,6 @@ const EmployerSettings = () => {
                     rateCardName: response?.data?.rateCard?.[i]?.rateCardName,
                 }
                 testArray.push(rateCardSchema);
-                console.log(testArray, "TEST")
-
-
             }
 
             setChangeRateCardId(rateCardId);
@@ -223,7 +218,6 @@ const EmployerSettings = () => {
     //=============Aggrement Check Book Function adn updated schema  Starts=====================//
 
     const aggrementListCheckBoxHandler = (e, context, idx) => {
-        console.log(context, "ChechBox")
         singleRateCard[idx].checked = e.target.checked;
         if (e.target.checked) {
             setChangeRateCardName(context?.rateCardName);
@@ -253,14 +247,10 @@ const EmployerSettings = () => {
             }
             skuSchemaData.push(rateCardSchema);
             setSkuSchemaData([...skuSchemaData]);
-            console.log(rateCardSchema, "RESSS")
-
         }
         setSingleRateCard([...singleRateCard]);
         return singleRateCard;
-
     }
-    console.log(singleRateCard, "SingleRateCard")
     //=============Aggrement Check Book Function adn updated schema  Ends=====================//
 
 
@@ -391,7 +381,6 @@ const EmployerSettings = () => {
                     "isActive": singleRateCard[lop]?.checked
                 }
                 addSkuLoopArray.push(skuSchema);
-                console.log(singleRateCard, "TableData222")
 
             }
         }
@@ -419,14 +408,13 @@ const EmployerSettings = () => {
         // aggrement data addded here
         aggrementData.push(agreementtableData);
         setaggrementData([...aggrementData]);
-        console.log(agreementtableData, "tableDataAgree")
     }
 
     //==================Get Agremets By Employer ID  Function Ends============//
+const [agreementDate$ , setAgreementDate$] = useState();
 
     //==================Table Edit  Function Starts============//
     const tableEditHandler = async (e, context, idx) => {
-        console.log(context, "TableEdit")
         e.preventDefault();
         setTrail(1)
         setEditIndex(idx);
@@ -434,6 +422,8 @@ const EmployerSettings = () => {
         setRateCardText(context?.rateCardInfo?.rateCardName);
         setRateCardValue(context?.rateCardInfo?.rateCardId);
         SetSponsorShipPercent(context?.sponsorshipPercent);
+        setEffectiveFrom(context?.effectiveFrom);
+        setEffectiveTo(context?.effectiveTo);
         setInstructionsBilling(context?.instructionsForBilling);
         getSingleRateCardByFilter(context?.rateCardInfo?.rateCardId, context);
         for (let j = 0; j < context?.skus.length; j++) {
@@ -517,7 +507,6 @@ const EmployerSettings = () => {
                                 "isActive": singleRateCard[k]?.checked
                             }
                             aggrementData[editIndex].skus.push(skuschema);
-                            console.log(skuschema,"MainHandler")
                         }
                     }
                 }
@@ -631,7 +620,7 @@ const EmployerSettings = () => {
                                     type="date"
                                     name="effectiveDateFrom"
                                     id="effectiveDateFrom"
-                                    defaultValue={aggrementData ? aggrementData?.[0]?.effectiveFrom : ""}
+                                    defaultValue={trail ? effectiveFrom :""}
                                     onChange={(e: any) => setEffectiveFrom(e.target.value)}
                                     className={isFlag ? "pointer-events-none shadow-sm focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"}
                                 />
@@ -648,7 +637,8 @@ const EmployerSettings = () => {
                                     type="date"
                                     name="effectiveDateTo"
                                     id="effectiveDateTo"
-                                    defaultValue={aggrementData ? aggrementData?.[0]?.effectiveTo : ""}
+                                    defaultValue={trail ?effectiveTo :"" }
+                                    value={effectiveTo}
                                     onChange={(e: any) => setEffectiveTo(e.target.value)}
                                     className={isFlag ? "pointer-events-none shadow-sm focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"}
                                 />
