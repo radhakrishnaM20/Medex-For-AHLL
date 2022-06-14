@@ -1,8 +1,14 @@
+// @ts-nocheck
+
 import { Fragment, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import conetnt from "../../services/content.service";
 import Router from "next/router";
 import itemMaster from "../../services/content.service";
+import { CreditInvoice, EstimationInvoice } from "../InvoiceTemplates/templates";
+import html2canvas from "html2canvas";
+import jsPDF from "jspdf";
+import Index from '../InvoiceTemplates/index'
 
 const EditItemMaster = ({ status, status2, ItemId }: any) => {
   const [itemData, setItemData] = useState([]);
@@ -190,12 +196,43 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
     setIsActive(isChecked);
   };
 
-  const invoiceGenerator = () =>{
-      const bs64 = btoa('welcome mahita')
-      console.log(bs64)
-  }
+   const invoiceGenerator = () => {
+
+    
+    const bs64 = btoa(EstimationInvoice("hem"));
+    
+    const content = atob(bs64);
+
+    let doc = new jsPDF("p", "pt","a4");
+    doc.setProperties({
+      title: 'Estimation Bill',
+      
+      
+      creator: 'AhLL'
+     });
+    
+    
+    // console.log("content", content);
+    doc.html(content, {
+      
+      x: 28,
+      y: 18,
+      html2canvas: {
+          scale: 0.95,
+      },
+      
+      callback: (pdf) => {
+        //doc.addImage(content.toDataURL("image/png"), "PNG", 0, 0, 211, 298);
+       // pdf.save(`sample.pdf`)
+        doc.output("dataurlnewwindow");
+        doc.save("estimationBill")
+      },
+    });
+  };
+
   return (
     <Fragment>
+      
       <div className="min-h-full flex flex-col justify-center py-12 sm:px-6 lg:px-8">
         <div className="sm:mx-auto sm:w-full sm:max-w-md">
           <img
@@ -436,13 +473,16 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                   </label>
                 </div>
               </div>
-                    <button
-                    style={{
-                      backgroundColor: status ? "#6B7AA1" : "",
-                      pointerEvents: status ? "none" : "initial",
-                      color: status ? "lightgray" : "",
-                    }}
-                    onClick={invoiceGenerator}>Invoice</button>
+              <button
+                style={{
+                  backgroundColor: status ? "#6B7AA1" : "",
+                  pointerEvents: status ? "none" : "initial",
+                  color: status ? "lightgray" : "",
+                }}
+                onClick={invoiceGenerator}
+              >
+                Invoice
+              </button>
               <div>
                 {status2 ? (
                   <button
@@ -472,7 +512,6 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
                   >
                     Add Item
                   </button>
-                  
                 )}
               </div>
             </form>
