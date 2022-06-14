@@ -1,14 +1,16 @@
 //@ts-nocheck
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
+import ReactHTMLTableToExcel from 'react-html-table-to-excel';
 import conetnt from "../../services/employer.service";
+
+
+
 
 const EmployersList = () => {
     const router = useRouter();
 
     const [employersList, setEmployersList] = useState([]);
-
-
 
     //=============Getting All Employers List Function Starts================//
     const getAllEmployersList = async () => {
@@ -20,6 +22,12 @@ const EmployersList = () => {
         return allEmployers;
     }
     //=============Getting All Employers List Function Ends================//
+    
+
+    
+    useEffect(() => {
+        getAllEmployersList();
+    }, []);
 
 
     return (
@@ -28,6 +36,7 @@ const EmployersList = () => {
             <div className="sm:flex sm:items-center">
                 <div className="sm:flex-auto">
                     <h1 className="text-xl font-semibold text-gray-900">Employers List </h1>
+                    
                 </div>
             </div>
             <div className="mt-8 flex flex-col">
@@ -53,7 +62,7 @@ const EmployersList = () => {
                                             RateCard Name
                                         </th>
                                         <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                            SponserShip(%)
+                                            SponserShipPercentage
                                         </th>
                                         <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                                             Effective From
@@ -87,7 +96,7 @@ const EmployersList = () => {
 
                                                 onClick={() => {
                                                     router.push({
-                                                        pathname: "/billing/employerAgreements",
+                                                        pathname: "/billing/employersettings",
                                                         query: { employerId: context?.employerInfo?.employerId, flagStatus: true },
                                                     });
                                                 }}
@@ -103,7 +112,7 @@ const EmployersList = () => {
 
                                                 onClick={() => {
                                                     router.push({
-                                                        pathname: "/billing/employerAgreements",
+                                                        pathname: "/billing/employersettings",
                                                         query: { employerId: context?.employerInfo?.employerId },
 
                                                     });
