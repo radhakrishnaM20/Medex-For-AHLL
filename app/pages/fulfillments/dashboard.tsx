@@ -11,7 +11,7 @@ import { toast } from 'react-toastify';
 import { Status } from '../../constants/orders.constants';
 import 'antd/dist/antd.css';
 import { DatePicker, Button } from 'antd';
-import TrackingDialogModal from './trackingDialogModal';
+import TrackingDialogModal from '../../components/dailogModals/trackingDialogModal';
 
 const { RangePicker } = DatePicker;
 
