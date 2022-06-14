@@ -197,15 +197,15 @@ const FulfillmentDetails = () => {
                                 </div>
                                 <span>Unit Price</span>
                                 <div className="sm:mt-0 sm:col-span-2">
-                                    <span>{fulfillment?.itemInfo?.unitPrice ? fulfillment?.itemInfo?.unitPrice.toFixed(2) : "--"}</span>
+                                    <span>{fulfillment?.itemInfo?.unitPrice ? fulfillment?.itemInfo?.unitPrice?.toFixed(2) : "--"}</span>
                                 </div>
                                 <span>Quantity</span>
                                 <div className="sm:mt-0 sm:col-span-2">
-                                    <span>{fulfillment?.itemInfo?.quantity ? fulfillment?.itemInfo?.quantity.toFixed(2) : "--"}</span>
+                                    <span>{fulfillment?.itemInfo?.quantity ? fulfillment?.itemInfo?.quantity?.toFixed(2) : "--"}</span>
                                 </div>
                                 <span>Price</span>
                                 <div className="sm:mt-0 sm:col-span-2">
-                                    <span>{fulfillment?.itemInfo?.price ? fulfillment?.itemInfo?.price.toFixed(2) : "--"}</span>
+                                    <span>{fulfillment?.itemInfo?.price ? fulfillment?.itemInfo?.price?.toFixed(2) : "--"}</span>
                                 </div>
                                 <span>Group</span>
                                 <div className="sm:mt-0 sm:col-span-2">
