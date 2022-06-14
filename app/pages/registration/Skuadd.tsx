@@ -170,11 +170,18 @@ const Skuadd: NextPage = () => {
                                                         <option value="">Select</option>
                                                         <option value="Biochemistry">Biochemistry</option>
                                                         <option value="Serology">Serology</option>
-                                                        <option value="Serology">Serology</option>
+                                                        <option value="Immunology">Immunology</option>
+                                                        <option value="Haematology">Haematology</option>
                                                         <option value="Lab Others">Lab Others</option>
                                                         <option value="Microbiology">Microbiology</option>
-                                                        
-                                                        
+                                                        <option value="Histopathology">Histopathology</option>
+                                                        <option value="Blood Bank - 2 Services">Blood Bank - 2 Services</option>
+                                                        <option value="Microbiology Serology">Microbiology Serology</option>
+                                                        <option value="Molecular Biology">Molecular Biology</option>                                                        
+                                                        <option value="Clinical Pathology">Clinical Pathology</option>
+                                                        <option value="Central Molecular Biology And Cytogenetics">Central Molecular Biology And Cytogenetics</option>
+                                                        <option value="Coagulation Lab">Coagulation Lab</option>
+                                                        <option value="Cytology">Cytology</option>
                                                         
                                                     </select>
                                                     <div className='invalid-feedback text-sm text-red-500'>{errors.Subgroup?.message}</div> </div>
