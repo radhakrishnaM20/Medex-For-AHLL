@@ -48,7 +48,7 @@ const Corporateadd: NextPage = () => {
                   <div className="bg-white  overflow-hidden sm:rounded-lg">
                     <div className="py-1">
                       <h2 className="text-lg leading-6 font-medium text-gray-900 mb-3">
-                        Add Corporate
+                        Corporate Detail(s)
                       </h2>
                       <div className="grid grid-cols-12 gap-6 mb-3">
                         <>

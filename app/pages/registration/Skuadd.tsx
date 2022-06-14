@@ -19,7 +19,12 @@ const Skuadd: NextPage = () => {
     const displaySkulist = async () => {
         const Result = await skuservice.getSkudata();
         const result = JSON.parse(JSON.stringify(Result));
-        SetSkulist(result?.data?.sku);
+        const skuitemList=result?.data?.sku.filter((skus:any) => {
+            return skus.skuType.toLowerCase().includes("item");
+          });
+         
+        console.log(skuitemList,"skuitemList");
+        SetSkulist(skuitemList);
     };
     useEffect(() => {
         displaySkulist();
@@ -108,7 +113,7 @@ const Skuadd: NextPage = () => {
                         <form method='POST' onSubmit={handleSubmit(saveAddSKUInfo)}>
                             <div className='mx-auto'>
                                 <div className='max-full mx-auto'>
-                                    <h2 className='text-lg leading-6 font-medium text-gray-900 mb-3'>Add SKU</h2>
+                                    <h2 className='text-lg leading-6 font-medium text-gray-900 mb-3'>SKU Detail(s)</h2>
                                     <div className='bg-white  overflow-hidden sm:rounded-lg mb-2'>
                                         <div className='px-4 py-5 sm:px-6'>
                                             <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
