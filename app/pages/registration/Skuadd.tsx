@@ -152,15 +152,25 @@ const Skuadd: NextPage = () => {
                                                         Group</label>
                                                     <select className='mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm' id='Group'  {...register('Group', { required: 'Please Select Group', })}>
                                                         <option value="">Select</option>
-                                                        <option value="Yes">Yes</option>
-                                                        <option value="No">No</option>
+                                                        <option value="Laboratory">Laboratory</option>
+                                                        <option value="Radiology">Radiology</option>
+                                                        <option value="Cardiology">Cardiology</option>
+                                                        <option value="Labs">Labs</option>
+                                                        <option value="Clinical/Medical  Dept.">Clinical/Medical  Dept.</option>                                                        
                                                     </select><div className='invalid-feedback text-sm text-red-500'>{errors.Group?.message}</div> </div>
                                                 <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
                                                     <label className='block text-sm font-medium text-gray-700' htmlFor="Subgroup">
                                                         Sub Group</label>
                                                     <select className='mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm' id='Subgroup'  {...register('Subgroup', { required: 'Please Select Sub Group', })}>
                                                         <option value="">Select</option>
-                                                        <option value="N/A">N/A</option>
+                                                        <option value="Biochemistry">Biochemistry</option>
+                                                        <option value="Serology">Serology</option>
+                                                        <option value="Serology">Serology</option>
+                                                        <option value="Lab Others">Lab Others</option>
+                                                        <option value="Microbiology">Microbiology</option>
+                                                        
+                                                        
+                                                        
                                                     </select>
                                                     <div className='invalid-feedback text-sm text-red-500'>{errors.Subgroup?.message}</div> </div>
                                             </div>
