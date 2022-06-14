@@ -227,6 +227,50 @@ function CreditNote() {
             Math.round(updateRefundableAmountToEmployer)
           );
 
+          /* let patientToRefund =
+            selectedItemPrice === 0
+              ? 0
+              : orderData?.totalAmount - selectedItemPrice > 0
+              ? orderData?.totalAmount -
+                  selectedItemPrice -
+                  (orderData?.totalAmount - selectedItemPrice) *
+                    (Number(orderData?.employerInfo?.sponsorshipPercent) /
+                      100) >
+                patientPaidAmount
+                ? Math.round(
+                    patientPaidAmount -
+                      (orderData?.totalAmount -
+                        selectedItemPrice -
+                        (orderData?.totalAmount - selectedItemPrice) *
+                          (Number(orderData?.employerInfo?.sponsorshipPercent) /
+                            100)) <=
+                      0
+                      ? 0
+                      : orderData?.totalAmount -
+                          selectedItemPrice -
+                          (orderData?.totalAmount - selectedItemPrice) *
+                            (Number(
+                              orderData?.employerInfo?.sponsorshipPercent
+                            ) /
+                              100) -
+                          patientPaidAmount
+                  )
+                : Math.round(
+                    patientPaidAmount -
+                      (orderData?.totalAmount -
+                        selectedItemPrice -
+                        (orderData?.totalAmount - selectedItemPrice) *
+                          (Number(orderData?.employerInfo?.sponsorshipPercent) /
+                            100))
+                  )
+              : Math.round(
+                  patientPaidAmount -
+                    (orderData?.totalAmount - selectedItemPrice)
+                );
+
+          console.log(patientToRefund, "patient to refund on item check");
+          */
+
           lineItems = {
             itemId: items?.itemId,
             itemName: items?.itemName,
@@ -277,7 +321,8 @@ function CreditNote() {
     });
   };
 
-  console.log(selectedItems, "checked items");
+  console.log(patientPaidAmount, "checked items");
+  console.log(selectedItemPrice, "selected item price in itemcheck");
 
   //==================================schema for creating creditNote==========================
   const creditNoteShema = {
