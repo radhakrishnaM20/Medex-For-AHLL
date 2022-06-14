@@ -556,12 +556,16 @@ function RateCard() {
                                         ? allSku.filter((data: any) =>
                                             data.itemInfo?.itemId
                                               ? data.itemInfo?.itemId
-                                              : data?.skuId === context.skuId
-                                              ? context.skuId
-                                              : context?.itemInfo?.itemId
-                                          )?.itemInfo?.itemPrice ||
-                                          context?.skuPrice
-                                        : Number(context?.itemIfo?.itemPrice) ||
+                                              : data?.skuId ===
+                                                context?.itemInfo?.itemId
+                                              ? context?.itemInfo?.itemId
+                                              : context?.skuId
+                                          )
+                                          ? context?.itemInfo?.itemPrice ||
+                                            context?.skuPrice
+                                          : context?.itemInfo?.itemPrice ||
+                                            context?.skuPrice
+                                        : context?.itemInfo?.itemPrice ||
                                           context?.skuPrice
                                       // context?.itemInfo?.itemPrice ||
                                       // context?.skuPrice
