@@ -19,7 +19,12 @@ const Skuadd: NextPage = () => {
     const displaySkulist = async () => {
         const Result = await skuservice.getSkudata();
         const result = JSON.parse(JSON.stringify(Result));
-        SetSkulist(result?.data?.sku);
+        const skuitemList=result?.data?.sku.filter((skus:any) => {
+            return skus.skuType.toLowerCase().includes("item");
+          });
+         
+        console.log(skuitemList,"skuitemList");
+        SetSkulist(skuitemList);
     };
     useEffect(() => {
         displaySkulist();
@@ -108,7 +113,7 @@ const Skuadd: NextPage = () => {
                         <form method='POST' onSubmit={handleSubmit(saveAddSKUInfo)}>
                             <div className='mx-auto'>
                                 <div className='max-full mx-auto'>
-                                    <h2 className='text-lg leading-6 font-medium text-gray-900 mb-3'>Add SKU</h2>
+                                    <h2 className='text-lg leading-6 font-medium text-gray-900 mb-3'>SKU Detail(s)</h2>
                                     <div className='bg-white  overflow-hidden sm:rounded-lg mb-2'>
                                         <div className='px-4 py-5 sm:px-6'>
                                             <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
@@ -152,15 +157,32 @@ const Skuadd: NextPage = () => {
                                                         Group</label>
                                                     <select className='mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm' id='Group'  {...register('Group', { required: 'Please Select Group', })}>
                                                         <option value="">Select</option>
-                                                        <option value="Yes">Yes</option>
-                                                        <option value="No">No</option>
+                                                        <option value="Laboratory">Laboratory</option>
+                                                        <option value="Radiology">Radiology</option>
+                                                        <option value="Cardiology">Cardiology</option>
+                                                        <option value="Labs">Labs</option>
+                                                        <option value="Clinical/Medical  Dept.">Clinical/Medical  Dept.</option>                                                        
                                                     </select><div className='invalid-feedback text-sm text-red-500'>{errors.Group?.message}</div> </div>
                                                 <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
                                                     <label className='block text-sm font-medium text-gray-700' htmlFor="Subgroup">
                                                         Sub Group</label>
                                                     <select className='mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm' id='Subgroup'  {...register('Subgroup', { required: 'Please Select Sub Group', })}>
                                                         <option value="">Select</option>
-                                                        <option value="N/A">N/A</option>
+                                                        <option value="Biochemistry">Biochemistry</option>
+                                                        <option value="Serology">Serology</option>
+                                                        <option value="Immunology">Immunology</option>
+                                                        <option value="Haematology">Haematology</option>
+                                                        <option value="Lab Others">Lab Others</option>
+                                                        <option value="Microbiology">Microbiology</option>
+                                                        <option value="Histopathology">Histopathology</option>
+                                                        <option value="Blood Bank - 2 Services">Blood Bank - 2 Services</option>
+                                                        <option value="Microbiology Serology">Microbiology Serology</option>
+                                                        <option value="Molecular Biology">Molecular Biology</option>                                                        
+                                                        <option value="Clinical Pathology">Clinical Pathology</option>
+                                                        <option value="Central Molecular Biology And Cytogenetics">Central Molecular Biology And Cytogenetics</option>
+                                                        <option value="Coagulation Lab">Coagulation Lab</option>
+                                                        <option value="Cytology">Cytology</option>
+                                                        
                                                     </select>
                                                     <div className='invalid-feedback text-sm text-red-500'>{errors.Subgroup?.message}</div> </div>
                                             </div>

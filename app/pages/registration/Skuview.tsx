@@ -30,14 +30,14 @@ const Skuview: NextPage = () => {
         const result = JSON.parse(JSON.stringify(Result));
        // alert(JSON.stringify(Result));
         SetSKUInfo(result);
-        Setskuname(result?.data?.aggrement[0].skuName);
-        Setskucode(result?.data?.aggrement[0].skuCode);
-        Setskudesc(result?.data?.aggrement[0].skuDescription);
-        Setskutype(result?.data?.aggrement[0].skuType);
-        Setskuprice(result?.data?.aggrement[0].skuPrice);
-        Setskugroup(result?.data?.aggrement[0].skuGroup?.skuGroupName);
+        Setskuname(result?.data?.[0]?.skuName);
+        Setskucode(result?.data?.[0]?.skuCode);
+        Setskudesc(result?.data?.[0]?.skuDescription);
+        Setskutype(result?.data?.[0]?.skuType);
+        Setskuprice(result?.data?.[0]?.skuPrice);
+        Setskugroup(result?.data?.[0]?.skuGroup?.skuGroupName);
 
-        Setskusubgroup(result?.data?.aggrement[0].skuSubGroup?.skuSubGroupName);
+        Setskusubgroup(result?.data?.[0]?.skuSubGroup?.skuSubGroupName);
        
     }
 

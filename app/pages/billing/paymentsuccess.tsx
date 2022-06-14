@@ -46,85 +46,85 @@ const PaymentSuccess = () => {
     AHLLBilling.updateTransactionInfoByOrderId(apiSchema).then((res) => {
       console.log(res, "<=======Response from post");
       if (res?.data?.status == "Success") {
-        res?.data?.ahllOrder?.itemList?.map((item: any) => {
-          let createOrder = {
-            itemInfo: {
-              itemId: item?.itemId,
-              itemName: item?.itemDetails?.itemDetailsName,
-              itemPrice: item?.price,
-              itemQuantity: item?.quantity,
-              serviceGroup: {
-                serviceGroupId: item?.serviceGroup?.serviceGroupId,
-                serviceGroupName: item?.serviceGroup?.serviceGroupName,
-              },
-              serviceSubGroup: {
-                serviceSubGroupId: item?.serviceSubGroup?.serviceSubGroupId,
-                serviceSubGroupName: item?.serviceSubGroup?.serviceSubGroupName,
-              },
-            },
-            location: {
-              locationId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-              locationName:
-                loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-            },
-            paymentInfo: {
-              paymentId: "",
-              paymentDate: 1649845468,
-              paymentMode: "",
-              totalPrice: item?.price,
-              discountAmount: 0,
-            },
-            patientInfo: {
-              patientId: res?.data?.ahllOrder?.patientId,
-              title: userInfo?.appUserInfo?.title,
-              firstName: userInfo?.appUserInfo?.firstName,
-              lastname: userInfo?.appUserInfo?.lastName,
-              phone: userInfo?.appUserInfo?.mobileNumber,
-              gender: userInfo?.appUserInfo?.gender,
-              email: userInfo?.appUserInfo?.email,
-              dob: userInfo?.appUserInfo?.dobInEpoch,
-              address:
-                userInfo?.appUserInfo?.permanentAddress?.address +
-                "," +
-                userInfo?.appUserInfo?.permanentAddress?.address1 +
-                "," +
-                userInfo?.appUserInfo?.permanentAddress?.pincode +
-                "," +
-                userInfo?.appUserInfo?.permanentAddress?.state +
-                "," +
-                userInfo?.appUserInfo?.permanentAddress?.country,
-            },
-          };
-          console.log(`createOrder:${JSON.stringify(createOrder)}`);
-          /*
-          commented by RK due to we no need to push order items to com because we are using pubsub API in the backend services.
-          Please note it if you enable below code
+//         res?.data?.ahllOrder?.itemList?.map((item: any) => {
+//           let createOrder = {
+//             itemInfo: {
+//               itemId: item?.itemId,
+//               itemName: item?.itemDetails?.itemDetailsName,
+//               itemPrice: item?.price,
+//               itemQuantity: item?.quantity,
+//               serviceGroup: {
+//                 serviceGroupId: item?.serviceGroup?.serviceGroupId,
+//                 serviceGroupName: item?.serviceGroup?.serviceGroupName,
+//               },
+//               serviceSubGroup: {
+//                 serviceSubGroupId: item?.serviceSubGroup?.serviceSubGroupId,
+//                 serviceSubGroupName: item?.serviceSubGroup?.serviceSubGroupName,
+//               },
+//             },
+//             location: {
+//               locationId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+//               locationName:
+//                 loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+//             },
+//             paymentInfo: {
+//               paymentId: "",
+//               paymentDate: 1649845468,
+//               paymentMode: "",
+//               totalPrice: item?.price,
+//               discountAmount: 0,
+//             },
+//             patientInfo: {
+//               patientId: res?.data?.ahllOrder?.patientId,
+//               title: userInfo?.appUserInfo?.title,
+//               firstName: userInfo?.appUserInfo?.firstName,
+//               lastname: userInfo?.appUserInfo?.lastName,
+//               phone: userInfo?.appUserInfo?.mobileNumber,
+//               gender: userInfo?.appUserInfo?.gender,
+//               email: userInfo?.appUserInfo?.email,
+//               dob: userInfo?.appUserInfo?.dobInEpoch,
+//               address:
+//                 userInfo?.appUserInfo?.permanentAddress?.address +
+//                 "," +
+//                 userInfo?.appUserInfo?.permanentAddress?.address1 +
+//                 "," +
+//                 userInfo?.appUserInfo?.permanentAddress?.pincode +
+//                 "," +
+//                 userInfo?.appUserInfo?.permanentAddress?.state +
+//                 "," +
+//                 userInfo?.appUserInfo?.permanentAddress?.country,
+//             },
+//           };
+//           console.log(`createOrder:${JSON.stringify(createOrder)}`);
+//           /*
+//           commented by RK due to we no need to push order items to com because we are using pubsub API in the backend services.
+//           Please note it if you enable below code
 
-          AHLLBilling.comOrderCreate(createOrder).then((comRes) => {
-            if (res.status === 201) {
-              let refSchema = {
-                filter: {
-                  orderId: res?.data?.ahllOrder?.orderId,
-                  facilityId: res?.data?.ahllOrder?.facilityId,
-                  "itemList.itemId": item?.itemId,
-                },
-                comreferrenceId: comRes?.data?.data?.medexOrderId,
-              };
-              if (
-                refSchema.filter.orderId == null ||
-                refSchema.filter.facilityId == null ||
-                refSchema.comreferrenceId == null
-              ) {
-                alert("something went wrong please fill data properly!!");
-              } else {
-                AHLLBilling.createReferenceId(refSchema).then((refRes) => {
-                  console.log(refRes?.data, "refSchema to referrence id");
-                });
-              }
-            }
-          });
-*/
-        });
+//           AHLLBilling.comOrderCreate(createOrder).then((comRes) => {
+//             if (res.status === 201) {
+//               let refSchema = {
+//                 filter: {
+//                   orderId: res?.data?.ahllOrder?.orderId,
+//                   facilityId: res?.data?.ahllOrder?.facilityId,
+//                   "itemList.itemId": item?.itemId,
+//                 },
+//                 comreferrenceId: comRes?.data?.data?.medexOrderId,
+//               };
+//               if (
+//                 refSchema.filter.orderId == null ||
+//                 refSchema.filter.facilityId == null ||
+//                 refSchema.comreferrenceId == null
+//               ) {
+//                 alert("something went wrong please fill data properly!!");
+//               } else {
+//                 AHLLBilling.createReferenceId(refSchema).then((refRes) => {
+//                   console.log(refRes?.data, "refSchema to referrence id");
+//                 });
+//               }
+//             }
+//           });
+// */
+//         });
         alert("Updated successfully");
         router.push("./openBill");
       } else {
