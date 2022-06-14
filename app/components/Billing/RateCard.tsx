@@ -3,9 +3,13 @@ import React, { useEffect, useCallback } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { useState } from "react";
 import conetnt from "../../services/content.service";
+import skuservice from "../../services/sku.service";
 import { useRouter } from "next/router";
 import { useAppSelector } from "../../redux/hooks";
 import Router from "next/router";
+import { List } from "antd";
+import { route } from "next/dist/server/router";
+import { connect } from "http2";
 
 function RateCard() {
   const loggedInUser: any = useAppSelector(
@@ -25,6 +29,8 @@ function RateCard() {
   const [masterChecked, setMasterChecked] = useState(false);
   let [selectedList, setSelectedList] = useState([]);
   const [qty, setQty] = useState(1);
+  const [searchItemText, setSearchItemText] = useState("");
+  const [searchSkus, setSearchSkus] = useState([]);
   const [isViewMode, setIsViewMode] = useState(false);
   const router = useRouter();
 
@@ -38,29 +44,36 @@ function RateCard() {
   let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
   const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
 
+  console.log(searchSkus, "search skus");
+
   const getSkuData = async () => {
     setLoading(false);
-    if (rateCardId) {
-      const getSku = await conetnt.getRateCardByFilter(rateCardId);
-      console.log(getSku, " rate card data");
-      setSkuValu(getSku?.data?.rateCard);
-      const allSku: any = await conetnt.getSkuByFilter();
-      setAllSku(allSku?.data?.sku);
-      const selectedRateCardList: any = allSku?.data?.sku.filter((item) =>
-        getSku?.data?.rateCard.some(
-          (contest) => contest?.item?.itemId === item?.skuId
-        )
-      );
 
-      selectedRateCardList.forEach(
-        (item: any) => (
-          (item.checked = true),
-          (item.UnitCharge = getSku?.data?.rateCard.filter(
-            (data: any) => data.item.itemId === item.skuId
-          )[0].item.itemPrice)
-        )
-      );
-      setSelectedList(selectedRateCardList);
+    if (rateCardId) {
+      const rateCardIdSchema = {
+        rateCardId: rateCardId,
+      };
+      const getSku = await conetnt.getRateCardByFilter(rateCardIdSchema);
+      console.log(getSku, "get sku data from getRatecard");
+      setSkuValu(getSku?.data?.rateCard);
+      // const allSku: any = await conetnt.getSkuByFilter();
+      console.log(getSku?.data?.rateCard, "after service call");
+      setAllSku(getSku?.data?.rateCard);
+      // const selectedRateCardList: any = allSku?.data?.sku.filter((item) =>
+      //   getSku?.data?.rateCard.some(
+      //     (contest) => contest?.itemInfo?.itemId === item?.skuId
+      //   )
+      // );
+
+      // selectedRateCardList.forEach(
+      //   (item: any) => (
+      //     (item.checked = true),
+      //     (item.UnitCharge = getSku?.data?.rateCard.filter(
+      //       (data: any) => data.itemInfo.itemId === item.skuId
+      //     )[0].itemInfo.itemPrice)
+      //   )
+      // );
+      // setSelectedList(selectedRateCardList);
       reset({
         rateCardName: getSku?.data?.rateCard?.[0]?.rateCardName,
 
@@ -68,9 +81,9 @@ function RateCard() {
         toDate: getSku?.data?.rateCard?.[0]?.effectiveTo,
       });
     } else {
-      const allSku = await conetnt.getSkuByFilter();
-      console.log(allSku, "all sku value");
-      setAllSku(allSku?.data?.sku);
+      // const allSku = await conetnt.getSkuByFilter();
+      // console.log(allSku, "all sku value");
+      // setAllSku(allSku?.data?.sku);
       reset({
         rateCardName: "",
 
@@ -114,56 +127,49 @@ function RateCard() {
     //   return;
     // }
 
-    const passValues = selectedList.map((list: any, idx: any) => {
+    const passValues = allSku.map((list: any, idx: any) => {
       console.log(list, "list of passing to rate card");
       let SubGroup = {
-        subGroupId: "",
-        subGroupName: list?.ServiceGroupName,
+        subGroupId: list?.skuGroup?.skuGroupId
+          ? list?.skuGroup?.skuGroupId
+          : list?.itemInfo?.subGroup?.subGroupId,
+        subGroupName: list?.skuGroup?.skuGroupName
+          ? list?.skuGroup?.skuGroupName
+          : list?.itemInfo?.subGroup?.subGroupName,
       };
       let Group = {
-        groupId: "",
-        groupName: list?.ServiceSubGroupName,
+        groupId: list?.skuSubGroup?.skuSubGroupId
+          ? list?.skuSubGroup?.skuSubGroupId
+          : list?.itemInfo?.group?.groupId,
+        groupName: list?.skuSubGroup?.skuSubGroupName
+          ? list?.skuSubGroup?.skuSubGroupName
+          : list?.itemInfo?.group?.groupName,
       };
       let Item = {
-        itemId: list?.skuId,
-        itemName: list?.skuName,
-        itemDescription: list?.skuDescription ? list?.skuDescription : "",
-        itemPrice: list?.skuPrice,
-        itemQuantity: list?.itemQuantity ? list?.itemQuantity : 1,
-        itemCode: list?.skuCode,
+        itemId: list?.skuId ? list?.skuId : list?.itemInfo?.itemId,
+        itemName: list?.skuName ? list?.skuName : list?.itemInfo?.itemName,
+        itemDescription: list?.skuDescription
+          ? list?.skuDescription
+          : list?.itemInfo?.itemDescription,
+        itemPrice: list?.skuPrice ? list?.skuPrice : list?.itemInfo?.itemPrice,
+        itemQuantity: list?.itemQuantity
+          ? list?.itemQuantity
+          : list?.itemInfo?.itemQuantity
+          ? list?.itemInfo?.itemQuantity
+          : 1,
+        itemCode: list?.skuCode ? list?.skuCode : list?.itemInfo?.itemCode,
 
         group: Group,
         subGroup: SubGroup,
-        itemType: list?.skuType,
+        itemType: list?.skuType ? list?.skuType : list?.itemInfo?.list?.skuType,
 
-        inclusions: list?.inclusions,
+        inclusions: list?.inclusions
+          ? list?.inclusions
+          : list?.itemInfo?.inclusions,
       };
-      console.log(passValues, "passvalies");
 
       return {
-        // rateCardName: e.rateCardName,
-        // rateCardId: router.query?.rateCardId || null,
-        // item: {
-        //   itemId: list?.skuId,
-        //   itemName: list?.TestName,
-        //   itemPrice: list?.UnitCharge,
-        //   itemQuantity: list?.itemQuantity,
-        //   serviceGroup: {
-        //     serviceGroupId: "",
-        //     serviceGroupName: list?.ServiceGroupName,
-        //   },
-        //   serviceSubGroup: {
-        //     serviceSubGroupId: "",
-        //     serviceSubGroupName: list?.ServiceSubGroupName,
-        //   },
-        // },
-        // effectiveFrom: e.fromDate,
-        // effectiveTo: e.toDate,
-        // active: true,
-
         //new rate card schema/////
-        //
-
         rateCardId: router.query?.rateCardId || null,
         clientId: loggedInUser?.appId,
         rateCardName: e.rateCardName,
@@ -174,24 +180,95 @@ function RateCard() {
         itemInfo: Item,
       };
     });
-    //
-    // {
-    //   ratecards: passValues,
-    //   rateCardId: router.query?.rateCardId,
-    // }
+    console.log(passValues, "passvalies");
+
     try {
-      conetnt.createRateCard(passValues).then((res) => {
-        if (res.data.status === "Success" && res.data.message === "ok") {
-          setTimeout(() => {
-            Router.push("../billing/ratecardlist");
+      if (router.query.rateCardId) {
+        conetnt
+          .updateRateCardByRateCardId(router.query.rateCardId, passValues)
+          .then((res) => {
+            if (res.data.status === "Success" && res.data.message === "ok") {
+              setTimeout(() => {
+                Router.push("../billing/ratecardlist");
+              });
+            }
           });
-        }
-      });
+      } else {
+        conetnt.createRateCard(passValues).then((res) => {
+          if (res.data.status === "Success" && res.data.message === "ok") {
+            setTimeout(() => {
+              Router.push("../billing/ratecardlist");
+            });
+          }
+        });
+      }
     } catch (err) {
       console.log(err);
     }
   };
 
+  console.log(router.query?.rateCardId, "router.query?.rateCardId");
+
+  //==============================getting sku data by search ==============================
+  const searchItem = (e) => {
+    const getSkuDataByText = async () => {
+      if (e.target.value) {
+        const skuData = await skuservice.skuDataByTextOrCode(e.target.value);
+        console.log(skuData, "sku data on search");
+        setSearchSkus(skuData?.data?.skus);
+      } else {
+        setSearchSkus([]);
+      }
+    };
+    getSkuDataByText();
+  };
+
+  //===========================adding skus to table function =================================
+
+  const addItemBySearch = (skus) => {
+    let delconfirm;
+    console.log(skus, "on add item function");
+    allSku
+      ? allSku.map((tableData) => {
+          if (tableData?.itemInfo?.itemId === skus?.skuId) {
+            delconfirm = "same sku id";
+            alert("You cant add same items");
+          } else if (tableData?.skuId === skus?.skuId) {
+            delconfirm = "same sku id";
+            alert("You cant add same items");
+            return;
+          }
+        })
+      : null;
+    delconfirm ? null : allSku.push(skus);
+    setAllSku([...allSku]);
+  };
+
+  //=================================deleting item from sku ========================================
+
+  const deletIetem = (skus, e) => {
+    e.preventDefault();
+    console.log(skus, allSku, "sku in delete function deleteItem");
+    allSku
+      ? allSku.map((deleteItem) => {
+          if (deleteItem?.skuId) {
+            if (deleteItem?.skuId === skus?.skuId) {
+              // alert("item deleted");
+              allSku.splice(deleteItem?.skuId, 1);
+              setAllSku([...allSku]);
+            }
+          } else {
+            if (deleteItem?.itemInfo?.itemId === skus?.itemInfo?.itemId) {
+              // alert("item deleted");
+              allSku.splice(deleteItem?.itemInfo?.itemId, 1);
+              setAllSku([...allSku]);
+            }
+          }
+        })
+      : null;
+  };
+
+  /*
   const onMasterChecked = (e: any) => {
     let tempList = allSku;
     tempList.map((item) => (item.checked = e.target.checked));
@@ -214,7 +291,7 @@ function RateCard() {
     setAllSku(tempList);
     let filterSkuCheckedVAlue: any = allSku.filter((e) => e.checked);
     setSelectedList(filterSkuCheckedVAlue);
-  };
+  };*/
   const setQuantity = (e: any, idx: any) => {
     setQty(e.target.value);
     if (e.target.value == 0) {
@@ -224,7 +301,9 @@ function RateCard() {
     }
     return;
   };
-  console.log(selectedList, "selected list in rate card");
+
+  console.log(allSku, "all sku value");
+
   return (
     <>
       <div>
@@ -340,7 +419,7 @@ function RateCard() {
               </div>
             </div>
 
-            <div className="flex justify-end sm:pr-4 lg:pr-6">
+            <div className="flex justify-end sm:pr-4 lg:pr-6 ">
               <div className="flex m-4 items-center px-4 py-2 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
                 <input
                   id="Active"
@@ -350,6 +429,7 @@ function RateCard() {
                   defaultChecked={true}
                   className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
                 />
+
                 <label
                   htmlFor="Active"
                   className="ml-2 block text-sm text-gray-900"
@@ -359,135 +439,164 @@ function RateCard() {
               </div>
             </div>
 
-            <div className="mx-auto pt-3 sm:px-6 lg:px-8">
+            <div className="mx-auto pt-3 sm:px-6 lg:px-8 ">
               <div className="mx-auto">
                 <div className="bg-white px-4 py-4 shadow rounded-lg mb-2">
+                  <input
+                    type="search"
+                    className="form-control relative flex-auto mb-2 min-w-0 block w-full px-3 py-1.5 text-base font-normal text-gray-700 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
+                    placeholder="Search Item"
+                    aria-label="Search"
+                    aria-describedby="button-addon2"
+                    onChange={(e) => searchItem(e)}
+                  />
+
+                  <ul role="list">
+                    <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+                      <table className="min-w-full divide-y divide-gray-300">
+                        <tbody className="divide-y divide-gray-200 bg-white">
+                          {searchSkus
+                            ? searchSkus.map((skus: any) => {
+                                return (
+                                  <li
+                                    key={skus?.skuId}
+                                    onClick={() => {
+                                      addItemBySearch(skus);
+                                    }}
+                                    className="col-span-1 bg-white rounded-lg cursor-pointer shadow divide-y divide-gray-200 hover:bg-slate-300 active:bg-slate-300 focus:outline-none focus:ring focus:ring-slate-700"
+                                  >
+                                    <tr className="">
+                                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        <p>{skus?.skuName}</p>
+                                      </td>
+                                    </tr>
+                                  </li>
+                                );
+                              })
+                            : null}
+                        </tbody>
+                      </table>
+                    </div>
+                  </ul>
+
                   <div
                     className="shadow m-auto  border-b  overflow-y-auto   border-gray-200 sm:rounded-lg w-full"
                     style={{ height: "500px" }}
                   >
-                    <table className="w-full divide-y  divide-gray-200">
-                      <thead className="bg-gray-50">
-                        <tr>
-                          <th
-                            scope="col"
-                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider flex"
-                          >
-                            <input
-                              type="checkbox"
-                              onChange={(e) => onMasterChecked(e)}
-                              checked={masterChecked}
-                              disabled={isViewMode}
-                              className="form-check-input  appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer"
-                            />
-                            <span>Select All</span>
-                          </th>
+                    {" "}
+                    {allSku.length ? (
+                      <table className="w-full divide-y  divide-gray-200">
+                        <thead className="bg-gray-50">
+                          <tr>
+                            <th
+                              scope="col"
+                              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Service Group
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Service Sub-Group Name
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Item Name
+                            </th>
 
-                          <th
-                            scope="col"
-                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                          >
-                            Service Group
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                          >
-                            Service Sub-Group Name
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                          >
-                            Item Name
-                          </th>
+                            <th
+                              scope="col"
+                              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Price
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Quantity
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Delete
+                            </th>
+                          </tr>
+                        </thead>
 
-                          <th
-                            scope="col"
-                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                          >
-                            Price
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                          >
-                            Quantity
-                          </th>
-                        </tr>
-                      </thead>
+                        <tbody className="bg-white divide-y  divide-gray-200">
+                          {allSku.map((context: any, idx: any) => {
+                            return (
+                              <tr key={context.id}>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {context?.skuGroup
+                                    ? context?.skuGroup?.skuGroupName
+                                    : context?.itemInfo?.group?.groupName}
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {context?.skuSubGroup
+                                    ? context?.skuSubGroup?.skuSubGroupName
+                                    : context?.itemInfo?.subGroup?.subGroupName}
+                                </td>
+                                <td className="px-6 py-4  text-sm text-gray-500 break-all">
+                                  {context?.skuName
+                                    ? context?.skuName
+                                    : context?.itemInfo?.itemName}
+                                </td>
 
-                      <tbody className="bg-white divide-y  divide-gray-200">
-                        {allSku.map((context: any, idx: any) => {
-                          return (
-                            <tr key={context.id}>
-                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {" "}
-                                <input
-                                  className="form-check-input  appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer"
-                                  type="checkbox"
-                                  checked={context.checked}
-                                  name="checked"
-                                  onChange={(e) => {
-                                    Boolean(context.checked);
-                                    onItemChecked(e, context);
-                                  }}
-                                  disabled={isViewMode}
-                                />
-                              </td>
-
-                              {/* <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"> {context.serviceTypeSubGroup}</td> */}
-                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {" "}
-                                {context?.skuGroup
-                                  ? context?.skuGroup?.skuGroupName
-                                  : context?.item?.serviceGroup
-                                      ?.serviceGroupName}
-                              </td>
-                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {" "}
-                                {context?.skuSubGroup
-                                  ? context?.skuSubGroup?.skuSubGroupName
-                                  : context?.item?.serviceSubGroup
-                                      ?.serviceSubGroupName}
-                              </td>
-                              <td className="px-6 py-4  text-sm text-gray-500 break-all">
-                                {" "}
-                                {context?.skuName
-                                  ? context?.skuName
-                                  : context?.item?.itemName}
-                              </td>
-
-                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                <input
-                                  type="text"
-                                  defaultValue={
-                                    rateCardId
-                                      ? skuValue.filter(
-                                          (data: any) =>
-                                            data.item.itemId === context.skuId
-                                        )[0]?.item?.itemPrice ||
-                                        context?.UnitCharge
-                                      : context?.item?.itemPrice ||
-                                        context?.skuPrice
-                                  }
-                                  className="w-20 py-1 px-2 rounded-lg "
-                                  onChange={(e: any) => passingPrice(e, idx)}
-                                />
-                              </td>
-                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                <input
-                                  type="number"
-                                  defaultValue={1}
-                                  className="w-20 py-1 px-2 rounded-lg"
-                                  onChange={(e: any) => setQuantity(e, idx)}
-                                />
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  <input
+                                    type="text"
+                                    defaultValue={
+                                      rateCardId
+                                        ? allSku.filter((data: any) =>
+                                            data.itemInfo?.itemId
+                                              ? data.itemInfo?.itemId
+                                              : data?.skuId ===
+                                                context?.itemInfo?.itemId
+                                              ? context?.itemInfo?.itemId
+                                              : context?.skuId
+                                          )
+                                          ? context?.itemInfo?.itemPrice ||
+                                            context?.skuPrice
+                                          : context?.itemInfo?.itemPrice ||
+                                            context?.skuPrice
+                                        : context?.itemInfo?.itemPrice ||
+                                          context?.skuPrice
+                                      // context?.itemInfo?.itemPrice ||
+                                      // context?.skuPrice
+                                    }
+                                    className="w-20 py-1 px-2 rounded-lg "
+                                    onChange={(e: any) => passingPrice(e, idx)}
+                                  />
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  <input
+                                    type="number"
+                                    defaultValue={
+                                      context?.itemInfo?.itemQuantity || 1
+                                    }
+                                    className="w-20 py-1 px-2 rounded-lg"
+                                    onChange={(e: any) => setQuantity(e, idx)}
+                                  />
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  <button
+                                    onClick={(e) => deletIetem(context, e)}
+                                  >
+                                    Delete
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    ) : null}
                   </div>
                 </div>
               </div>

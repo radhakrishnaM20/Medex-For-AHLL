@@ -27,6 +27,18 @@ class CreditNoteService {
       data,
     });
   }
+  creditNoteList(facilityID: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.crditNoteList}/${facilityID}`,
+    });
+  }
+  getCreditNoteByCrditNoteId(facilityId: any, creditNoteId: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.getCreditNoteByCrditNoteId}/${facilityId}?creditNoteId=${creditNoteId}`,
+    });
+  }
 }
 const creditNoteService = new CreditNoteService();
 export default creditNoteService;

@@ -17,7 +17,6 @@ import { dateHandlerfunction } from "./ReUsableFunctions";
 import iamService from "../../services/iam.service";
 import Router from "next/router";
 
-import iam from "../../services/iam.service";
 import { date } from "yup";
 import Reffered from "./Reffered";
 import TransactionHistory from "./TransactionHistory";
@@ -244,9 +243,11 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   //**************** getting User Facility ID  function Starts ******************/
   const cardDataHandler = async () => {
-    const facilityIdFromLoggedInUser = await iam.getFacilityByFacilityId(
+    const facilityIdFromLoggedInUser = await iamService.getFacilityByFacilityId(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
+
+    console.log(facilityIdFromLoggedInUser?.data, "facilityIdFromLoggedInUser");
     setRateCard(facilityIdFromLoggedInUser?.data?.facility?.rateCards);
   };
 
@@ -302,7 +303,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     transactionStatus = true;
   }
   const apiSchema = {
-    clientId: "",
+    clientId: loggedInUser?.appId,
     status: getStatus ? getStatus : "open",
     orderId: queryId ? "" : router.query?.orderId,
     customerInfo: {
@@ -403,12 +404,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     //   : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     //medexorderId: "",
   };
-  console.log(apiSchema, "api schema passing");
+
   //**************** Creating Main API Schema for all Comonents  Starts ******************/
-  console.log(itemPrice, "amount passing in visit");
-  console.log(patientDetails, "patient details in all vicw");
-  console.log("apiSchema", apiSchema);
-  console.log(selectedEmployerSettings, "selectedEmployerSettings");
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {
     const packageschema = {
@@ -427,7 +424,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       : apiData?.customerInfo?.appUserId,
     extraInfo: partialAmount ? partialAmount * 100 : 0,
   };
-  console.log(apiData, "comOrderSchema");
 
   //**************** Updating Order Details  status Function  Starts ******************/
   const updateOrderDetails = () => {
@@ -530,7 +526,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       return;
     }
 
-    if (itemPrice === 0) {
+    if (queryId && itemPrice === 0) {
       alert("bill amount cant be zero");
       return;
     }
