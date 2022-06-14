@@ -1,25 +1,14 @@
 //@ts-nocheck
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
-import ReactHTMLTableToExcel from 'react-html-table-to-excel';
 import conetnt from "../../services/employer.service";
-// import ReactExport from 'react-export-excel';
-
-
-
-
-
-
-
 
 const EmployersList = () => {
     const router = useRouter();
 
     const [employersList, setEmployersList] = useState([]);
 
-    // const ExcelFile = ReactExport.ExcelFile;
-    // const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
-    // const ExcelColumn = ReactExport.ExcelFile.ExcelColumn;
+
 
     //=============Getting All Employers List Function Starts================//
     const getAllEmployersList = async () => {
@@ -31,46 +20,14 @@ const EmployersList = () => {
         return allEmployers;
     }
     //=============Getting All Employers List Function Ends================//
-    const [list$, setList$] = useState([]);
-
-    const convertListToXlSheet = () => {
-
-        employersList.map((response: any) => {
-            let listSchema = {
-                "agreementName": response?.agreementName,
-                "effectiveFrom": response?.effectiveFrom,
-                "effectiveTo": response?.effectiveTo,
-                "employerInfo": {
-                    "employerName": response?.employerInfo?.employerName
-                },
-                "rateCardInfo": {
-                    "rateCardName": response?.rateCardInfo?.rateCardName
-                },
-                "sponsorshipPercent": response?.sponsorshipPercent,
-                "status": response?.isActive
-            }
-            list$.push(listSchema);
-            setList$(list$);
-        })
-    }
-    useEffect(() => {
-        getAllEmployersList();
-    }, []);
 
 
     return (
         <div className="px-4 sm:px-6 lg:px-8 my-5">
 
-            {/* <ExcelFile element={<button>Download Data</button>}> 
-            <ExcelSheet data={list$} name="Employees">
-            <ExcelColumn label="Name" value={`HemChand`} />
-            </ExcelSheet>
-                
-            </ExcelFile> */}
             <div className="sm:flex sm:items-center">
                 <div className="sm:flex-auto">
                     <h1 className="text-xl font-semibold text-gray-900">Employers List </h1>
-                    <button onClick={convertListToXlSheet}>List</button>
                 </div>
             </div>
             <div className="mt-8 flex flex-col">
