@@ -15,7 +15,7 @@ import contentService from "../../services/content.service";
 const EmployerSettings = () => {
 
     //=============Variable section Starts=====================//
-    const mainHeading = 'Employer Options';
+    const mainHeading = 'Employer Agreement';
     let settingDataInTable: any = [];
     const createingNewEmployer: any = [];
     const uploadDocumentArray: any = [];
@@ -624,7 +624,7 @@ const EmployerSettings = () => {
                                     className="block  w-full pl-5 self-center  text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                                 >
                                     <option >Select RateCard</option>
-                                    {allRateCards.length ? allRateCards.map((contest: any, idx: any) => (
+                                    {allRateCards ? allRateCards.map((contest: any, idx: any) => (
                                         <option key={idx} value={contest?.rateCardId}>{contest?.rateCardName}</option>
                                     )) : <option >No Data</option>
                                     }
