@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import conetnt from "../../services/content.service";
 
 const Filter = ({
+  
   rateCardId,
   rateCardName,
   setRateCardId,
@@ -250,6 +251,8 @@ const Filter = ({
           )}
         </div>
         <div></div>
+
+        
 
         <input
           id="inputField"

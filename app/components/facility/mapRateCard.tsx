@@ -9,8 +9,10 @@ import blobService from "../../services/blob.service";
 import Image from "next/image";
 import { useRouter } from "next/router";
 import iamService from "../../services/iam.service";
+import Modal from "../Billing/Modal";
 
 import { nanoid } from "nanoid";
+import Filter from "../Billing/Filter";
 
 const RateCard = () => {
   const loggedInUser: any = useAppSelector((state) => state?.loggedInUserInfo);
@@ -19,18 +21,21 @@ const RateCard = () => {
   const [rateCards, setRateCards] = useState<any>();
   const [facilityDetails, setFacilityDetails] = useState<any>();
   const [open, setOpen] = useState(false);
-
+  const [showModal, setShowModal] = useState(false);
   const cancelButtonRef = useRef(null);
   const [facilityId, setFacilityId] = useState();
   const [isLoading, setIsLoading] = useState<any>(false);
   const [selectedFile, setSelectedFile] = useState<any>();
-  const [rateCard, setRateCard] = useState<any>();
+  const [rateCard, setRateCard] = useState<any>([]);
   const [blobUrl, setBlobUrl] = useState<any>();
   const [invoiceTemplate, setInvoiceTemplate] = useState<any>();
-  const [facilityRateCard, setFacilityRateCard] = useState<any>();
+  const [facilityRateCard, setFacilityRateCard] = useState<any>([]);
   const router = useRouter();
+  const [filterData, setFilterData] = useState([]);
 
   let data = facilityDetails?.facilityId;
+
+  // *********  facility RateCard List *********
   const getRateCardList = async () => {
     console.log(data, `data`);
     const result = await facilityService.getFacilityRateCardList(data);
@@ -39,10 +44,15 @@ const RateCard = () => {
     setInvoiceTemplate(result?.data?.facility[0]?.invoiceTemplate);
     setBlobUrl(result?.data?.facility[0]?.logo);
     setFacilityId(result?.data?.facility[0]?.facilityId);
+    setRateCard(result?.data?.facility[0]?.rateCardInfo);
+    console.log(
+      result?.data?.facility[0]?.logo,
+      `result?.data?.facility[0]?.logo`
+    );
 
     // setRateCard(result?.data?.facility[0]?.rateCardInfo);
   };
-
+  // **********RateCards list ****************
   async function getRateCards() {
     try {
       const res = await contentService.getRateCard();
@@ -110,6 +120,10 @@ const RateCard = () => {
     inputRef.current.click();
   };
 
+  const openmodal = async () => {
+    setShowModal(true);
+  };
+
   const imageUploadBloghandler = async () => {
     if (selectedFile) {
       const formData = new FormData();
@@ -133,7 +147,11 @@ const RateCard = () => {
     }
   };
   const onSubmit = async (e: any) => {
-    imageUploadBloghandler();
+    if (blobUrl) {
+      onSubmitHandler();
+    } else {
+      imageUploadBloghandler();
+    }
 
     // const result = await facilityService.updateFacilityRatecards(facilityMapSchema, facilityDetails?.facilityId)
   };
@@ -154,18 +172,20 @@ const RateCard = () => {
       rateCardInfo: rateCard,
       isActive: isActive,
       invoiceTemplate: invoiceTemplate,
-      logo: urlBlob,
+      logo: blobUrl,
       activePaymentGateway: "",
       appId: "",
     };
     if (facilityId) {
+      console.log(updateFacilityMapSchema, rateCard, `updateFacilityMapSchema`);
       const result = await facilityService.updateFacilityRatecards(
         updateFacilityMapSchema,
         facilityDetails?.facilityId
       );
+      //console.log(updateFacilityMapSchema,`update`)
       if (result?.data?.status == "Success") {
         alert("updated successfully");
-        router.push("./");
+        router.push("./facility");
       } else {
         alert("failed to update facility");
       }
@@ -177,17 +197,62 @@ const RateCard = () => {
       );
       if (result?.data?.status == "Success") {
         alert("created successfully");
-        router.push("./");
+        router.push("./facility");
       } else {
         alert("failed to update facility");
       }
-      console.log(result, `create map request`);
     }
-    console.log(facilityMapSchema, "facility schema--->");
-    console.log(updateFacilityMapSchema, "update facility schema--->");
   };
 
   console.log(selectedFile, `selectedfile`);
+
+  function filterFun(e: any) {
+    searchItems(e);
+  }
+
+  const searchItems = async (e: any) => {
+    e.preventDefault();
+    if (e.target.value.length > 0) {
+      let target = e.target.value;
+
+      const result: any = rateCards.filter((res: any) =>
+        res.rateCardName.toLowerCase().includes(target.toLowerCase())
+      );
+      setFilterData(result);
+    } else {
+      setFilterData([]);
+    }
+  };
+
+  const addFilteredItems = async (items: any) => {
+    let rateCardName = items?.rateCardName;
+    let rateCardId = items?.rateCardId;
+
+    for (let i = 0; i < rateCard.length; i++) {
+      if (rateCard[i].rateCardId === items?.rateCardId) {
+        alert("item Exists");
+        return;
+      }
+    }
+    //rateCard.push({rateCardName, rateCardId});
+
+    facilityRateCard.push({ rateCardName, rateCardId });
+    setRateCard(facilityRateCard);
+  };
+
+  const deleteHandler = async (item: any) => {
+    console.log(item, `delete`);
+    const dt = facilityRateCard;
+    const fltr = dt.filter((e) => e.rateCardId !== item.rateCardId);
+    console.log(fltr, "filtered items");
+    setFacilityRateCard(fltr);
+    setRateCard(fltr);
+    // rateCard.splice(item,1)
+    // facilityRateCard.splice(item,1)
+  };
+
+  console.log(rateCard, `facilityRateCard`);
+
   return (
     <div className="h-screen shadow sm:rounded-lg">
       {isLoading ? <div className="w-full progress-line"></div> : null}
@@ -215,30 +280,70 @@ const RateCard = () => {
         <div className="bg-gray-100 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
           <dt className="text-sm font-medium text-gray-500">Rate Cards</dt>
           <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-            <select
-              multiple={true}
-              id="location"
-              name="location"
-              defaultValue={facilityRateCard?.map((el) => el.rateCardId)}
-              value={
-                rateCard
-                  ? rateCard.map((el) => el.rateCardId)
-                  : facilityRateCard?.map((el) => el.rateCardId)
-              }
-              className="mt-2 w-10/12 block pl-5 pr-10 py-4 text-base capitalize border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-              onChange={(e) => onRateDetailsHandler(e)}
+            <button
+              onClick={openmodal}
+              className=" p-3 px-4 text-white rounded-md bg-indigo-600 hover:bg-indigo-700 focus:outline-none"
             >
-              <option key="0" value={0}>
-                Please Select
-              </option>
+              Add Rate Cards
+            </button>
+            {" "}
+            <ul role="list">
+              <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+              <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+              <table className="min-w-full divide-y divide-gray-300">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
+                      RateCards
+                    </th>
+                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                      Action
+                    </th>
+                    
+                  </tr>
+                </thead>
 
-              {rateCards?.map((rateCard: any) => (
-                <option key={rateCard?.rateCardId} value={rateCard?.rateCardId}>
-                  {rateCard?.rateCardName}
-                </option>
-              ))}
-            </select>
+                <tbody className="divide-y divide-gray-200 bg-white">
+                
+                {facilityRateCard
+                      ? facilityRateCard.map((eachitems: any) => {
+                          return (
+                            
+                           <>
+                              {facilityRateCard ? (
+                                <tr className="">
+                                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    <p>{eachitems?.rateCardName}</p>
+                                  </td>
+                                  <td>
+                                    <button
+                                    className="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 mr-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900" onClick={() => {
+                                deleteHandler(eachitems);
+                              }}>delete</button>
+                                  </td>
+                                </tr>
+                              ) : null}
+                            </>
+                          );
+                        })
+                      : null}
+                    {/* <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
+                      Name
+                    </th>
+                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                      Title
+                    </th> */}
+                    
+                  
+                  
+                </tbody>
+              </table>
+            </div>
+                
+              </div>
+            </ul>
           </dd>
+          
         </div>
         <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
           <dt className="text-sm font-medium text-gray-500">
@@ -320,6 +425,63 @@ const RateCard = () => {
           </button>
         </div>
       </div>
+      <Modal
+        title="AddItem"
+        onClose={() => setShowModal(false)}
+        show={showModal}
+      >
+        <input
+          id="inputField"
+          type="text"
+          onChange={(e) => {
+            filterFun(e);
+          }}
+          placeholder="Search Here.."
+          className="form-control
+        block
+        w-full
+        px-3
+        py-3
+        text-base
+        font-normal
+        text-gray-700
+        bg-white bg-clip-padding
+        border border-solid border-gray-300
+        rounded
+        transition
+        ease-in-out
+        my-5
+        ml-2
+        focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
+        />
+        <ul role="list">
+          <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+            <table className="min-w-full divide-y divide-gray-300">
+              <tbody className="divide-y divide-gray-200 bg-white">
+                {filterData
+                  ? filterData.map((eachitems: any) => {
+                      return (
+                        <li
+                          key={eachitems.rateCardId}
+                          onClick={() => {
+                            addFilteredItems(eachitems);
+                          }}
+                          className="col-span-1 bg-white rounded-lg cursor-pointer shadow divide-y divide-gray-200 hover:bg-slate-300 active:bg-slate-300 focus:outline-none focus:ring focus:ring-slate-700"
+                        >
+                          <tr className="">
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              <p>{eachitems?.rateCardName}</p>
+                            </td>
+                          </tr>
+                        </li>
+                      );
+                    })
+                  : null}
+              </tbody>
+            </table>
+          </div>
+        </ul>
+      </Modal>
     </div>
   );
 };

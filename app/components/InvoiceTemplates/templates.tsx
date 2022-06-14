@@ -4,11 +4,11 @@
 
 
 
+   //**************** estimate Template for display******************/
 
 
 
-function EstimationInvoice(patientDetails, tableItemData,itemPrice,itemData, sponsorToPay, netAmountToPayInVisit, orderDate, refferdName, facilityName,) {
-	console.log(patientDetails,`1111111111111`)
+export function EstimationInvoice(patientDetails, tableItemData,itemPrice,itemData, sponsorToPay, netAmountToPayInVisit, orderDate, refferdName, facilityName,) {
     var a = ['','one ','two ','three ','four ', 'five ','six ','seven ','eight ','nine ','ten ','eleven ','twelve ','thirteen ','fourteen ','fifteen ','sixteen ','seventeen ','eighteen ','nineteen '];
 var b = ['', '', 'twenty','thirty','forty','fifty', 'sixty','seventy','eighty','ninety'];
 
@@ -24,7 +24,6 @@ function inWords (num) {
     return str;
 }
 
-console.log(inWords(1000), `123`)
  
   return  `<!DOCTYPE html>
   <html lang="en">
@@ -131,12 +130,12 @@ console.log(inWords(1000), `123`)
               <p class="mb bold">Name</p><p>:${patientDetails?.fullName
                 ? patientDetails?.fullName
                 : patientDetails?.patientName}</p>
-              <p class="mb bold">Age/Gender</p><p>:${patientDetails?.age}/${patientDetails?.gender}</p>
+              <p class="mb bold">Age/Gender</p><p>:${patientDetails?.age ? patientDetails?.age : ""}/${patientDetails?.gender ? patientDetails?.gender : ""}</p>
               <p class="mb bold">Contact</p><p>:${patientDetails?.phone
                 ? patientDetails?.phone
                 : patientDetails?.mobileNo} </p>
               <p class="mb bold" >Address</p><p style="word-break: break-all;
-              white-space: normal;line-height:1px; height:60px;">:${patientDetails?.address}</p>
+              white-space: pre; padding-top:10px; overflow: hidden;line-height:1px; height:60px;">:${patientDetails?.address}</p>
               <p class="mb bold">UHID</p><p>: RKON.0000040384</p>
           </div>
           <div class="grid">
@@ -194,12 +193,105 @@ console.log(inWords(1000), `123`)
           <p>Please log on to AskApollo.com for booking Appointments</p>
           <p>Consultation validity is only 7 days from the Date of Bill Generation</p>
       </div>
-      <button>print</button>
-      <button>download</button>
+     
   </body>
   
   </html>
   `
 }
 
-export default EstimationInvoice
+// @ts-nocheck
+
+
+
+
+
+
+
+
+   //****************estimate Template for pdf download******************/
+
+
+export const EstimationInvoicePdf =(patientDetails:any, tableItemData:any, itemData:any, itemPrice) => {
+	let tableData = tableItemData
+	
+console.log(itemPrice)
+ 
+  return `
+
+  <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+  <html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+  <title>Document</title>
+  
+  
+  </head>
+  <body>
+  <div>
+  <img src="/apollo-hospitals-logo.png" alt="logo">
+</div>
+        <div style="display:flex; padding-top:4rem; padding-bottom:2rem; text-align:center; ">
+        <h1 style="padding-left:13rem;   white-space: nowrap; text-align:center;">Estimation Invoice</h1>
+        </div>
+  		
+        <div style="display:flex; flex-direction: row; justify-content:space-between; padding-bottom:2em;  ">
+        <div  style="display:flex font-size:8px; flex-direction: column; padding-right:17rem; justify-content:space-between; ">
+            <p class="mb" style="font-size:10px; font-weight: bold;overflow: hidden; white-space: nowrap; height:25px;">Patient Name : <span style="font-weight:normal;" >${patientDetails?.patientName}</span></p>
+            <p class="mb" style="font-size:10px; font-weight: bold; overflow: hidden; white-space: nowrap; height:20px;">Mobile No : <span style="font-weight:normal; ">${patientDetails?.mobileNo}</span></p>
+            <p class="mb" style="font-size:10px; overflow: hidden;
+            white-space: nowrap; min-height:20px; font-weight: bold">Email Id : <span style="font-weight:normal">${patientDetails?.emailId}</span></p>
+            <p style="font-size:10px; font-weight: bold;overflow: hidden; height:65px;">Address : <span style="font-weight:normal">${patientDetails?.address}</span></p>
+            
+        </div>
+        <div class="flex column bold font-12" style="display:flex font-size:8px; flex-direction: column; ">
+            <p class="mb" style="font-size:10px; font-weight: bold">Age : <span style="font-weight:normal">28</span></p>
+            <p class="mb" style="font-size:10px; font-weight: bold">Gender: <span style="font-weight:normal">Male</span></p>
+            <p style="font-size:10px; font-weight: bold">UHID: <span style="font-weight:normal">9921100221000</span></p>
+        </div>
+        
+		</div>
+	
+        <div style="border-left: 32rem solid #bbb">
+		</div>
+
+       <table style="width:100% padding-bottom:2rem">
+  <tr style="width:100%;"   >
+    <th style=" font-size:12px; margin: 0.9em; overflow: hidden; height:30px;
+    white-space: nowrap; text-align:center; padding-right:5em ">S. No</th>
+    <th style=" font-size:12px; text-align:center; margin: 0.7em; padding-right:5em;  height:30px;" >Group</th> 
+    <th style=" font-size:12px; text-align:center; margin: 0.7em; overflow: hidden; height:30px;
+    white-space: nowrap; padding-right:5em" >Item Details</th>
+    <th style=" font-size:12px; text-align:center; overflow: hidden; height:30px;
+    white-space: nowrap; margin: 0.7em; padding-right:2em" >Unit Price</th>
+    <th style=" font-size:12px; text-align:center; margin: 0.7em; padding-right:-1em; height:30px" >Quantity</th>
+    <th style="font-size:12px; text-align:center; margin: 0.7em; padding-right:4em; height:30px" >Price</th>
+  </tr>
+ `+`
+   ${itemData}`+`
+  
+  
+</table>
+
+
+
+
+<table style="margin-top:4rem;" >
+<tr style="width:100%; "  >
+    <td style=" font-size:10px; text-align:center; font-family: Tahoma, sans-serif; overflow: hidden; height:30px; 
+    white-space: nowrap;  margin: 0.7em; font-weight:normal; overflow: hidden; padding-right:5em ">Bill Amount : ${itemPrice}</td>
+    
+   
+  </tr>
+</table>
+
+<div style="border-left: 32rem solid #bbb">
+		</div>
+
+       
+       
+
+  
+  </body>
+  </html>
+    `
+}
