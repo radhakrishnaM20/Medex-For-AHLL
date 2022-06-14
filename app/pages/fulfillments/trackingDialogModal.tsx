@@ -65,7 +65,7 @@ const TrackingDialogModal = (pageProps:any) => {
                                     <div className="flex items-start justify-between p-2 border-solid  border-blueGray-200 rounded-t">
                                         <div>
                                             <div className="grid grid-cols-2 lg:ml-16 gap-32 lg:mt-4">
-                                                {selectedTrackingItem?.itemInfo?.itemId || selectedTrackingItem?.itemId ? <div className="text-lg  font-normal"><span className="text-md text-gray-500">Item Name: </span>{selectedTrackingItem?.itemInfo?.itemId || selectedTrackingItem?.itemId}</div> : null}
+                                                {selectedTrackingItem?.itemInfo?.itemId || selectedTrackingItem?.itemId ? <div className="text-lg  font-normal"><span className="text-md text-gray-500">Item Id: </span>{selectedTrackingItem?.itemInfo?.itemId || selectedTrackingItem?.itemId}</div> : null}
                                                 {selectedTrackingItem?.itemInfo?.itemName || selectedTrackingItem?.itemName ? <div className="text-lg  font-normal"><span className="text-md text-gray-500">Item Name: </span>{selectedTrackingItem?.itemInfo?.itemName || selectedTrackingItem?.itemName}</div> : null}
                                             </div>
                                             <div className="flow-root mt-10 lg:ml-16">
