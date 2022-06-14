@@ -156,8 +156,7 @@ const Skuadd: NextPage = () => {
                                                         <option value="Radiology">Radiology</option>
                                                         <option value="Cardiology">Cardiology</option>
                                                         <option value="Labs">Labs</option>
-                                                        <option value="Clinical/Medical  Dept.">Clinical/Medical  Dept.</option>
-                                                        <option value="Labs">Labs</option>
+                                                        <option value="Clinical/Medical  Dept.">Clinical/Medical  Dept.</option>                                                        
                                                     </select><div className='invalid-feedback text-sm text-red-500'>{errors.Group?.message}</div> </div>
                                                 <div className='col-span-6 sm:col-span-3 lg:col-span-3'>
                                                     <label className='block text-sm font-medium text-gray-700' htmlFor="Subgroup">
