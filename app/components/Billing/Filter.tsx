@@ -114,6 +114,7 @@ const Filter = ({
     } else {
       setFilterData([]);
     }
+    
   };
   function filterFun(e: any) {
     searchItems(e);

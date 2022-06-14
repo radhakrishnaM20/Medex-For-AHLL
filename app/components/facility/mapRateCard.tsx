@@ -207,14 +207,17 @@ const RateCard = () => {
   console.log(selectedFile, `selectedfile`);
 
   function filterFun(e: any) {
+    setFilterData([]);
     searchItems(e);
+    
   }
 
   const searchItems = async (e: any) => {
     e.preventDefault();
-    if (e.target.value.length > 0) {
+   
+    if (e.target.value.length) {
       let target = e.target.value;
-
+      
       const result: any = rateCards.filter((res: any) =>
         res.rateCardName.toLowerCase().includes(target.toLowerCase())
       );
@@ -238,6 +241,7 @@ const RateCard = () => {
 
     facilityRateCard.push({ rateCardName, rateCardId });
     setRateCard(facilityRateCard);
+    setFilterData([])
   };
 
   const deleteHandler = async (item: any) => {
