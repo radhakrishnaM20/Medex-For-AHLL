@@ -35,8 +35,7 @@ const EmployersList = () => {
 
             <div className="sm:flex sm:items-center">
                 <div className="sm:flex-auto">
-                    <h1 className="text-xl font-semibold text-gray-900">Employers List </h1>
-                    
+                    <h1 className="text-xl font-semibold text-gray-900">Employers Agreement List </h1>
                 </div>
             </div>
             <div className="mt-8 flex flex-col">
@@ -96,7 +95,7 @@ const EmployersList = () => {
 
                                                 onClick={() => {
                                                     router.push({
-                                                        pathname: "/billing/employersettings",
+                                                        pathname: "/billing/employerAgreements",
                                                         query: { employerId: context?.employerInfo?.employerId, flagStatus: true },
                                                     });
                                                 }}
@@ -112,7 +111,7 @@ const EmployersList = () => {
 
                                                 onClick={() => {
                                                     router.push({
-                                                        pathname: "/billing/employersettings",
+                                                        pathname: "/billing/employerAgreements",
                                                         query: { employerId: context?.employerInfo?.employerId },
 
                                                     });
