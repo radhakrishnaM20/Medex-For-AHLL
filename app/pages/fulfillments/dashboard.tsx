@@ -11,6 +11,7 @@ import { toast } from 'react-toastify';
 import { Status } from '../../constants/orders.constants';
 import 'antd/dist/antd.css';
 import { DatePicker, Button } from 'antd';
+import TrackingDialogModal from '../../components/dailogModals/trackingDialogModal';
 
 const { RangePicker } = DatePicker;
 
@@ -48,8 +49,9 @@ const Mainbody = () => {
     const [openCalendar, setOpenCalendar] = useState<boolean>(false);
     const [statusFilter, setStatusFilter] = useState<any>(null)
     const [content, setContent] = useState<any>(false)
-    const [trackOpen, setTrackOpen] = useState<boolean>(false)
     const [selectedTrackingItem, setSelectedTrackingItem] = useState<any>();
+    const [showTrackingModal, setShowTrackingModal] = useState(false);
+
     const count = useRef(1);
 
     function getRequiredPageNumber(action: string) {
@@ -149,7 +151,7 @@ const Mainbody = () => {
             console.log("status counts", statusCounts)
         }).catch(err => {
             NProgress.done();
-            const message = `Error Fetching com orders`;
+            const message = `Error Fetching Fulfillmets`;
             console.log(message, err);
             toast.error(message);
         });
@@ -168,7 +170,7 @@ const Mainbody = () => {
                 toast.success(response?.data?.message);
             }).catch((err: any) => {
                 NProgress.done();
-                const message = `Error Updating order status`;
+                const message = `Error Updating Fulfillment status`;
                 console.log(message, err);
                 toast.error(message);
             })
@@ -182,7 +184,7 @@ const Mainbody = () => {
             query: { fulfillmentId: data?.fulfillmentId }
         })
     }
-    const openItemTrackDailog = (item: any) => {    
+    const openItemTrackDailog = (item: any) => {
         let statusesObj: any = {
             created: [],
             confirmed: [],
@@ -209,7 +211,6 @@ const Mainbody = () => {
             }
         });
         setStatusesArray(statusesObj);
-        setTrackOpen(true)
     }
 
     const ViewOrder = (data: any) => {
@@ -479,574 +480,187 @@ const Mainbody = () => {
                                                 <div className="text-gray-700 pt-1"><span className="text-gray-500">Facility Name: </span>{item?.facilityInfo?.facilityName}</div>
                                             </div>
                                             <div className="lg:mt-3 ml-auto mr-0">
-                                                {/* <button onClick={() =>
-                                                    setSelectedTrackingItem(fulfillment);
-                                                TrackOrder(item)
-                                                     } 
-                                                     className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-4 border border-blue-400 rounded w-40">Track Fulfillment</button> */}
-                                            <button onClick={() => {
-                                                setSelectedTrackingItem(item);
-                                                openItemTrackDailog(item);
-                                            }}
-                                                className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-4 border border-blue-400 rounded w-40">Track
-                                                Fulfillment
-                                            </button>
-                                            <br />
-                                            {/* <button onClick={() => openDailog(item)} className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-3 border border-blue-400 rounded mt-2 w-40">Update Fulfillment</button> */}
-                                        </div>
-                                    </div>
-                                </Disclosure.Panel>
-                                </>
-                    )}
-                </Disclosure>
-                    ))}
-                {!fulfillments?.length && <div className='flex justify-center text-gray-500 text-lg'>No Fulfillments found</div>}
-            </dl>
-            <div className='relative top-0 right-0'>
-                <Transition.Root show={open} as={Fragment}>
-                    <Dialog as="div" className="fixed z-30 inset-0 overflow-y-auto"
-                        onClose={() => {
-                            setOpen(false);
-                            setSelectedValue("");
-                            setSubStatus("");
-                        }}
-                    >
-                        <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-                            <Transition.Child
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0"
-                                enterTo="opacity-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100"
-                                leaveTo="opacity-0"
-                            >
-                                <Dialog.Overlay className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
-                            </Transition.Child>
-
-                            {/* This element is to trick the browser into centering the modal contents. */}
-                            <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">
-                                &#8203;
-                            </span>
-                            <Transition.Child
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                                enterTo="opacity-100 translate-y-0 sm:scale-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-                                leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                            >
-                                <div className="relative inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-                                    <div className="flex items-start justify-between p-5 border-b border-solid border-blueGray-200 rounded-t">
-                                        <div className='text-xl items-center ml-1 justify-center font-medium leading-normal text-gray-800'>
-                                            Update Fulfillment Status
-                                        </div>
-                                        <button
-                                            type="button"
-                                            className="btn-close box-content mr-5 w-4 h-4 p-1 text-black border-none rounded-none opacity-50 focus:shadow-none focus:outline-none focus:opacity-100 hover:text-black hover:opacity-75 hover:no-underline"
-                                            onClick={() => {
-                                                setOpen(false);
-                                                setSelectedValue("");
-                                                setSubStatus("");
-                                            }}
-                                        >
-                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                                            </svg>
-                                        </button>
-                                    </div>
-                                    <div className='grid grid-cols-2 gap-3 p-6'>
-                                        <div className="font-normal text-gray-800 text-md tracking-wide capitalize">
-                                            Fulfillment Status:
-                                        </div>
-                                        <div className="font-normal text-gray-600 -ml-20 capitalize text-md tracking-wide">
-                                            {' ' + dailogData?.status}
-                                        </div>
-                                        {
-                                            dailogData?.statusLog?.length > 0
-                                                ?
-                                                <>
-                                                    <div className="font-normal text-gray-800 text-md tracking-wide capitalize">
-                                                        Sub Status:
-                                                    </div>
-                                                    <div className="font-normal flex flex-col text-gray-600 -ml-20 capitalize text-md tracking-wide">
-                                                        {dailogData?.statusLog ?
-                                                            <>
-                                                                <div>
-                                                                    {dailogData?.statusLog?.length > 0 && dailogData?.statusLog[dailogData?.statusLog?.length - 1].subStatus ? `${dailogData?.statusLog[dailogData?.statusLog?.length - 1].subStatus}` : null}
-                                                                </div>
-                                                                <div>
-                                                                    {dailogData?.statusLog?.length > 0 && dailogData?.statusLog[dailogData?.statusLog?.length - 1].updatedAt ? `${moment.unix(dailogData?.statusLog[dailogData?.statusLog?.length - 1].updatedAt).format('lll')}` : ""}
-                                                                </div>
-                                                            </> : "-"}
-                                                    </div>
-                                                </>
-                                                :
-                                                null
-                                        }
-                                        <div className="space-y-3 font-sarif text-gray-800 font-normal font-lg mt-5 mb-1">
-                                            Change Status:
-                                        </div>
-                                        <div>
-                                            <select
-                                                defaultValue={Status.DEFAULT}
-                                                onChange={(e: any) => {
-                                                    setSelectedValue(e.target.value);
-                                                    setSubStatus("")
+                                                <button onClick={() => {
+                                                    setShowTrackingModal(true)
+                                                    setSelectedTrackingItem(item);
+                                                    openItemTrackDailog(item);
                                                 }}
-                                                className="form-select appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
-                                                aria-label="Default select example">
-                                                <option value={Status.DEFAULT}>Choose Status</option>
+                                                    className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-4 border border-blue-400 rounded w-40">Track
+                                                    Fulfillment
+                                                </button>
+                                                <br />
+                                                {/* <button onClick={() => openDailog(item)} className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-3 border border-blue-400 rounded mt-2 w-40">Update Fulfillment</button> */}
+                                            </div>
+                                        </div>
+                                    </Disclosure.Panel>
+                                </>
+                            )}
+                        </Disclosure>
+                    ))}
+                    {!fulfillments?.length && <div className='flex justify-center text-gray-500 text-lg'>No Fulfillments found</div>}
+                </dl>
+                <div className='relative top-0 right-0'>
+                    <Transition.Root show={open} as={Fragment}>
+                        <Dialog as="div" className="fixed z-30 inset-0 overflow-y-auto"
+                            onClose={() => {
+                                setOpen(false);
+                                setSelectedValue("");
+                                setSubStatus("");
+                            }}
+                        >
+                            <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0"
+                                    enterTo="opacity-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100"
+                                    leaveTo="opacity-0"
+                                >
+                                    <Dialog.Overlay className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+                                </Transition.Child>
 
-                                                {dailogData?.status == Status.IN_PROGRESS || dailogData?.status == Status.FULFILLED || dailogData?.status == Status.CANCELLED ? null :
-                                                    <option value={Status.CREATED}>Created</option>}
-
-                                                {dailogData?.status == Status.FULFILLED || dailogData?.status == Status.CANCELLED ? null :
-                                                    <option value={Status.IN_PROGRESS}>In Progress</option>}
-
-                                                {dailogData?.status == Status.CANCELLED ? null :
-                                                    <option value={Status.FULFILLED}>Fulfilled</option>}
-
-                                                {dailogData?.status == Status.FULFILLED ? null :
+                                {/* This element is to trick the browser into centering the modal contents. */}
+                                <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">
+                                    &#8203;
+                                </span>
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                                    enterTo="opacity-100 translate-y-0 sm:scale-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100 translate-y-0 sm:scale-100"
+                                    leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                                >
+                                    <div className="relative inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                                        <div className="flex items-start justify-between p-5 border-b border-solid border-blueGray-200 rounded-t">
+                                            <div className='text-xl items-center ml-1 justify-center font-medium leading-normal text-gray-800'>
+                                                Update Fulfillment Status
+                                            </div>
+                                            <button
+                                                type="button"
+                                                className="btn-close box-content mr-5 w-4 h-4 p-1 text-black border-none rounded-none opacity-50 focus:shadow-none focus:outline-none focus:opacity-100 hover:text-black hover:opacity-75 hover:no-underline"
+                                                onClick={() => {
+                                                    setOpen(false);
+                                                    setSelectedValue("");
+                                                    setSubStatus("");
+                                                }}
+                                            >
+                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                        <div className='grid grid-cols-2 gap-3 p-6'>
+                                            <div className="font-normal text-gray-800 text-md tracking-wide capitalize">
+                                                Fulfillment Status:
+                                            </div>
+                                            <div className="font-normal text-gray-600 -ml-20 capitalize text-md tracking-wide">
+                                                {' ' + dailogData?.status}
+                                            </div>
+                                            {
+                                                dailogData?.statusLog?.length > 0
+                                                    ?
                                                     <>
-                                                        <option value={Status.CANCELLED}>Cancelled</option>
-                                                    </>}
-
-                                            </select>
-                                        </div>
-                                        <div className="space-y-3 font-sarif text-gray-800 font-normal font-lg mt-5 mb-1">Enter Sub Status{dailogData?.status == selectedValue ? <span className="text-red-800 text-bold">*</span> : null}</div>
-
-                                        <div className="text-lg">
-                                            <input
-                                                value={subStatus}
-                                                onChange={(e: any) => { setSubStatus(e.target.value) }}
-                                                className="form-select appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
-                                                type="text"
-                                            />
-                                        </div>
-                                    </div>
-                                    <div className="bg-gray-50 p-4  sm:px-6 sm:flex sm:flex-row-reverse">
-                                        <button
-                                            disabled={!selectedValue || selectedValue == Status.DEFAULT ? true : dailogData?.status == selectedValue ? subStatus && subStatus?.length > 0 ? false : true : false}
-                                            type="submit"
-                                            className="w-full disabled:opacity-50 inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm"
-                                            onClick={UpdateOrder}
-                                        >
-                                            Update
-                                        </button>
-
-                                        <button
-                                            type="button"
-                                            className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
-                                            onClick={() => {
-                                                setOpen(false);
-                                                setSelectedValue("");
-                                                setSubStatus("");
-                                            }}
-                                        >
-                                            Cancel
-                                        </button>
-                                    </div>
-                                </div>
-                            </Transition.Child>
-                        </div>
-                    </Dialog>
-                </Transition.Root >
-                <Transition.Root show={trackOpen} as={Fragment}>
-                    <Dialog as="div" className="fixed z-30 inset-0"
-                        onClose={() => {
-                            setTrackOpen(false);
-                        }}
-                    >
-                        <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-                            <Transition.Child
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0"
-                                enterTo="opacity-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100"
-                                leaveTo="opacity-0"
-                            >
-                                <Dialog.Overlay className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
-                            </Transition.Child>
-
-                            {/* This element is to trick the browser into centering the modal contents. */}
-                            <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">
-                                &#8203;
-                            </span>
-                            <Transition.Child
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                                enterTo="opacity-100 translate-y-0 sm:scale-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-                                leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                            >
-                                <div className="relative inline-block transform transition-all lg:mt-24 w-[48rem] h-[34rem] bg-white rounded-lg text-left overflow-hidden shadow-xl fixed overflow-y-scroll">
-                                    <div className="flex items-start justify-between p-3 mt-5 rounded-t">
-                                        <div className='text-xl items-center lg:ml-64 justify-center font-medium leading-normal text-gray-800'>
-                                            Track Your Item
-                                        </div>
-                                        <button
-                                            type="button"
-                                            className="btn-close box-content mr-5 w-4 h-4 p-1 text-black border-none rounded-none opacity-50 focus:shadow-none focus:outline-none focus:opacity-100 hover:text-black hover:opacity-75 hover:no-underline"
-                                            onClick={() => {
-                                                setTrackOpen(false);
-                                            }}
-                                        >
-                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                                            </svg>
-                                        </button>
-                                    </div>
-                                    <div className="flex items-start justify-between p-2 border-solid  border-blueGray-200 rounded-t">
-                                        <div>
-                                            <div className="grid grid-cols-2 lg:ml-16 gap-32 lg:mt-4">
-                                                {selectedTrackingItem?.itemInfo?.itemId || selectedTrackingItem?.itemId ? <div className="text-lg  font-normal"><span className="text-md text-gray-500">Item Name: </span>{selectedTrackingItem?.itemInfo?.itemId || selectedTrackingItem?.itemId}</div> : null}
-                                                {selectedTrackingItem?.itemInfo?.itemName || selectedTrackingItem?.itemName ? <div className="text-lg  font-normal"><span className="text-md text-gray-500">Item Name: </span>{selectedTrackingItem?.itemInfo?.itemName || selectedTrackingItem?.itemName}</div> : null}
-                                            </div>
-                                            <div className="flow-root mt-10 lg:ml-16">
-                                                <ul role="list" className="">
-                                                    {/* create section */}
-                                                    {statusesArray?.created?.length > 0 ? statusesArray?.created?.map((event: any, eventIdx: any) => (
-                                                        <li key={eventIdx} className=''>
-                                                            {/* <div className={statusesArray?.created?.length == 1 ? "relative pb-4" : event.subStatus ? "relative pb-5" : statusesArray?.inProgress?.length > 0 ? event.subStatus || event.subStatus == "" ? "relative pb-0" : "relative pb-3" : statusesArray?.cancelled?.length > 0 ? "relative pb-2" : "relative"}> */}
-                                                            <div className={statusesArray?.created?.length == 1 ? "relative pb-9" : event.subStatus ? "relative pb-10" : statusesArray?.inProgress?.length > 0 ? event.subStatus || event.subStatus == "" ? "relative pb-0" : "relative pb-2" : statusesArray?.cancelled?.length > 0 ? "relative pb-10" : "relative"}>
-                                                                {/* lines */}
-                                                                <span className={statusesArray?.cancelled?.length > 0 ? "absolute top-4 left-4 -ml-px h-4 z-10 w-0.5 bg-indigo-500" : "absolute top-4 left-4 -ml-px h-full z-0 w-0.5 bg-gray-200"} aria-hidden="true" />
-                                                                {eventIdx == 0 ? <div className="relative flex space-x-3 z-20">
-                                                                    <div className="">
-                                                                        {
-                                                                            event?.status == Status.CREATED ?
-                                                                                <span className="absolute mt-4 top-4 left-4 -ml-px w-0.5 h-4 z-0 bg-indigo-500" aria-hidden="true" />
-                                                                                :
-                                                                                null
-                                                                        }
-                                                                        <span className={event?.status == Status.CREATED ? 'h-8 w-8 bg-indigo-500 rounded-full flex items-center justify-center ' : 'h-8 w-8 bg-gray-300 rounded-full flex items-center justify-center'}>
-
-                                                                            {
-                                                                                event?.status == Status.CREATED ?
-                                                                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                                                                                    </svg>
-                                                                                    :
-                                                                                    null
-                                                                            }
-                                                                        </span>
-                                                                    </div>
-                                                                    <div className="min-w-0 flex-1  flex justify-center flex-col ">
-                                                                        <p className="text-lg capitalize">
-                                                                            {event?.status}
-                                                                        </p>
-                                                                        <p className="text-sm pb-2 text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
-                                                                    </div>
-                                                                </div>
-                                                                    :
-                                                                    null}
-                                                                {
-                                                                    event?.subStatus ?
-                                                                        <div>
-                                                                            <span className="absolute top-0 left-4 -ml-px w-0.5 h-full bg-indigo-500 mb-3" aria-hidden="true" />
-                                                                            <div className="absolute flex space-x-3 items-center justify-center">
-
-                                                                                {eventIdx === statusesArray?.created?.length - 1 && statusesArray?.inProgress?.length === 0 && statusesArray?.cancelled?.length == 0 ? <span className=' ml-2.5 h-3 w-3 z-10  bg-indigo-500 rounded-full'></span> : null}
-
-                                                                                <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
-                                                                                    <p className={eventIdx === statusesArray?.created?.length - 1 && statusesArray?.inProgress?.length == 0 && statusesArray?.cancelled?.length == 0 ? "text-sm text-gray-500 capitalize ml-1.5 font-bold" : "text-sm ml-10 text-gray-500 capitalize"}>
-                                                                                        {event?.subStatus + ", " + moment.unix(event?.updatedAt).format('lll')}
-                                                                                    </p>
-                                                                                </div>
-
-                                                                            </div>
-                                                                        </div>
-                                                                        :
-                                                                        <div><span className="absolute  top-4 left-4 -ml-px w-0.5 h-full z-0 bg-indigo-500" aria-hidden="true" /></div>
-                                                                }
-                                                            </div>
-                                                        </li>
-                                                    ))
-                                                        :
-                                                        <li>
-                                                            <div className="relative pb-16">
-                                                                {/* lines */}
-                                                                <span className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true" />
-                                                                <div className="relative flex space-x-3">
-                                                                    <div> <span className='h-8 w-8 bg-gray-300 rounded-full flex items-center justify-center'></span> </div>
-                                                                    <div className="min-w-0 flex-1  flex justify-between space-x-4">
-                                                                        <div> <p className="text-md text-gray-500"> Created </p></div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </li>}
-                                                    {/* in Progress Section */}
-                                                    {statusesArray?.cancelled?.length == 0 ?
-                                                        <>
-                                                            {statusesArray?.inProgress?.length > 0 ? statusesArray?.inProgress?.map((event: any, eventIdx: any) => (
-                                                                <li key={eventIdx} className='relative'>
-                                                                    <div className={statusesArray?.inProgress?.length == 1 ? "relative pb-9" : event.subStatus ? "relative pb-10" : statusesArray?.fulfilled?.length > 0 ? event.subStatus || event.subStatus == "" ? "relative pb-0" : "relative pb-2" : statusesArray?.cancelled?.length > 0 ? "relative pb-10" : "relative"}>
-                                                                        {/* <div className={statusesArray?.created?.length == 1 ? "relative pb-3" : event.subStatus ? "relative pb-10" : statusesArray?.inProgress?.length > 0 ? event.subStatus || event.subStatus == "" ? "relative pb-0" : "relative pb-6" : statusesArray?.cancelled?.length > 0 ? "relative pb-2" : "relative"}></div> */}
-                                                                        {/* lines */}
-                                                                        <span className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true" />
-                                                                        {eventIdx == 0 ?
-                                                                            <div className="relative flex space-x-3 z-40">
-                                                                                <div>
-                                                                                    {event?.status == Status.IN_PROGRESS ?
-                                                                                        <span className="absolute mt-4 top-4 left-4 -ml-px w-0.5 h-10 z-0 bg-indigo-500" aria-hidden="true" />
-                                                                                        :
-                                                                                        null}
-                                                                                    <span className={event?.status == Status.IN_PROGRESS ? 'h-8 w-8 bg-indigo-500 rounded-full flex items-center justify-center ' : 'h-8 w-8 bg-gray-300 rounded-full flex items-center justify-center'}>
-
-                                                                                        {event?.status == Status.IN_PROGRESS ?
-                                                                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                                                                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                                                                                            </svg>
-                                                                                            :
-                                                                                            null}
-                                                                                    </span>
-                                                                                </div>
-                                                                                <div className="min-w-0 flex-1 flex justify-center flex-col ">
-                                                                                    <p className="text-lg capitalize">
-                                                                                        {event?.status}
-                                                                                    </p>
-                                                                                    <p className="text-sm pb-2  text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
-                                                                                </div>
-                                                                            </div>
-                                                                            :
-                                                                            null}
-                                                                        {event?.subStatus ?
-                                                                            <div>
-                                                                                <span className="absolute top-0 left-4 -ml-px w-0.5 h-full bg-indigo-500 mb-3" aria-hidden="true" />
-                                                                                <div className="absolute flex space-x-3 items-center justify-center">
-
-                                                                                    {eventIdx === statusesArray?.inProgress?.length - 1 && statusesArray?.fulfilled?.length === 0 ? <span className=' ml-2.5 h-3 w-3 z-10  bg-indigo-500 rounded-full'></span> : null}
-
-                                                                                    <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
-                                                                                        <p className={eventIdx === statusesArray?.inProgress?.length - 1 && statusesArray?.fulfilled?.length == 0 ? "text-sm text-gray-500 capitalize ml-1.5 font-bold" : "text-sm ml-10  text-gray-500 capitalize"}>
-                                                                                            {event?.subStatus + ", " + moment.unix(event?.updatedAt).format('lll')}
-                                                                                        </p>
-                                                                                    </div>
-
-                                                                                </div>
-                                                                            </div>
-                                                                            : <div><span className="absolute  top-4 left-4 -ml-px w-0.5 h-full z-0 bg-indigo-500" aria-hidden="true" /></div>
-                                                                        }
-                                                                    </div>
-                                                                </li>
-                                                            )) :
-                                                                <li>
-                                                                    {/* <div className={statusesArray?.created.length > 1 ? "relative pt-2" : "relative pt-16"}> */}
-                                                                    <div className={statusesArray?.created.length > 1 ? "relative" : "relative mt-6"}>
-                                                                        {/* lines */}
-                                                                        <span className="absolute bottom-4 left-4 z-0 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true" />
-                                                                        <div className="relative flex space-x-3">
-                                                                            <div>
-                                                                                <span className='h-8 w-8 bg-gray-300 rounded-full flex items-center justify-center z-40'></span>
-                                                                            </div>
-                                                                            <div className="min-w-0 flex-1  flex justify-between space-x-4">
-                                                                                <p className="text-md text-gray-500">
-
-                                                                                    In Progress
-                                                                                </p>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </li>}
-                                                        </>
-                                                        :
-                                                        statusesArray?.inProgress?.length > 0 ? statusesArray?.inProgress?.map((event: any, eventIdx: any) => (
-                                                            <div key={eventIdx}>
-                                                                <li>
-                                                                    {/* <div className={statusesArray?.inProgress?.length == 1 ? "relative pb-9" : event.subStatus ? "relative pb-10" : statusesArray?.fulfilled?.length > 0 ? event.subStatus || event.subStatus == "" ? "relative pb-0" : "relative pb-6" : statusesArray?.cancelled?.length > 0 ? "relative pb-2" : "relative"}> */}
-                                                                    <div className={statusesArray?.inProgress?.length == 1 ? "relative pb-9" : event.subStatus ? "relative pb-10" : statusesArray?.fulfilled?.length > 0 ? event.subStatus || event.subStatus == "" ? "relative pb-0" : "relative pb-2" : statusesArray?.cancelled?.length > 0 ? "relative pb-2" : "relative"}>
-                                                                        {/* lines */}
-                                                                        <span className={statusesArray?.cancelled?.length > 0 ? "absolute top-4 left-4 -ml-px h-full z-10 w-0.5 bg-indigo-500" : "absolute top-4 left-4 -ml-px h-full z-0 w-0.5 bg-gray-200"} aria-hidden="true" />
-                                                                        {eventIdx == 0 ?
-                                                                            <div className="relative flex space-x-3 z-40">
-                                                                                {/* check Icon  */}
-                                                                                <div>
-                                                                                    {event?.status == Status.IN_PROGRESS ? <span className="absolute mt-4 top-4 left-4 -ml-px w-0.5 h-20 z-10 bg-indigo-500" aria-hidden="true" /> : null}
-
-                                                                                    <span className={event?.status == Status.IN_PROGRESS ? 'h-8 w-8 bg-indigo-500 rounded-full flex items-center justify-center ' : 'h-8 w-8 bg-gray-300 rounded-full flex items-center justify-center '}>
-                                                                                        {event?.status == Status.IN_PROGRESS ? <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                                                                            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                                                                                        </svg> : null}
-                                                                                    </span>
-                                                                                </div>
-                                                                                {/* main status  */}
-                                                                                <div className="min-w-0 flex-1 flex-col">
-                                                                                    <p className="text-lg capitalize">
-                                                                                        {event?.status === Status.IN_PROGRESS ? "In Progress" : null}
-                                                                                    </p>
-                                                                                    <p className="text-sm pb-2 text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
-                                                                                </div>
-                                                                            </div>
-                                                                            :
-                                                                            null}
-                                                                        {event?.subStatus ?
-                                                                            <div>
-                                                                                <span className="absolute -top-5 left-4 -ml-px w-0.5 h-full bg-indigo-500" aria-hidden="true" />
-                                                                                <div className="absolute flex space-x-3 items-center justify-center">
-
-                                                                                    {eventIdx === statusesArray?.inProgress?.length - 1 && statusesArray?.fulfilled?.length == 0 && statusesArray?.cancelled?.length == 0 ? <span className=' ml-2.5 h-3 w-3 z-10  bg-indigo-500 rounded-full'></span> : null}
-
-                                                                                    <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
-                                                                                        <p className={eventIdx === statusesArray?.inProgress?.length - 1 && statusesArray?.fulfilled?.length == 0 && statusesArray?.cancelled?.length == 0 ? "text-sm text-gray-500 capitalize ml-1.5 font-bold" : "text-sm ml-10 text-gray-500 capitalize"}>
-                                                                                            {event?.subStatus + ", " + moment.unix(event?.updatedAt).format('lll')}
-                                                                                        </p>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                            :
-                                                                            null}
-                                                                    </div>
-                                                                </li>
-                                                            </div>
-                                                        )) :
-                                                            null}
-                                                    {/*fulfilled Section */}
-                                                    {statusesArray?.cancelled?.length == 0 ?
-                                                        <div>
-                                                            {statusesArray?.fulfilled?.length > 0 ? statusesArray?.fulfilled?.map((event: any, eventIdx: any) => (
-                                                                <li key={eventIdx}>
-                                                                    <div className="relative ">
-                                                                        {eventIdx == 0 ?
-                                                                            <div className="relative flex space-x-3">
-                                                                                <div>
-                                                                                    <span
-                                                                                        className={event?.status == Status.FULFILLED ? 'h-8 w-8 z-40 bg-indigo-500 rounded-full flex items-center justify-center ' : 'h-8 w-8 bg-gray-300 rounded-full flex items-center justify-center '}
-                                                                                    >
-                                                                                        {
-                                                                                            event?.status == Status.FULFILLED ?
-                                                                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                                                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                                                                                                </svg>
-                                                                                                :
-                                                                                                null}
-                                                                                    </span>
-                                                                                </div>
-                                                                                <div className="min-w-0 flex-1 flex justify-between space-x-4">
-                                                                                    <div>
-                                                                                        <p className="text-lg capitalize">
-                                                                                            {event?.status}
-                                                                                        </p>
-                                                                                        <p className="text-sm  pb-2  text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                            : null}
-                                                                        {event?.subStatus ?
-                                                                            <div>
-                                                                                <div className="min-w-0 flex-1 -mt-2 flex justify-between space-y-4">
-                                                                                    <p className={eventIdx === statusesArray?.fulfilled?.length - 1 ? "text-sm text-gray-500 capitalize lg:ml-10 font-bold" : "text-sm ml-10 text-gray-500 capitalize"}>
-                                                                                        {event?.subStatus + ", " + moment.unix(event?.updatedAt).format('lll')}
-                                                                                    </p>
-                                                                                </div>
-                                                                            </div>
-                                                                            : null}
-                                                                    </div>
-                                                                </li>
-                                                            )) :
-                                                                <li>
-                                                                    {/* if fulfilled data not available */}
-                                                                    <div className={statusesArray?.inProgress.length > 1 ? "relative pt-6" : statusesArray?.inProgress.length == 1 ? "relative  mt-3" : "relative pt-14 mt-3"}>
-                                                                        {/* statusesArray?.created?.length == 0 ? "" : */}
-                                                                        {/* lines */}
-                                                                        <span className="absolute bottom-4 z-0 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true" />
-                                                                        <div className="relative flex space-x-3">
-                                                                            {/* circle */}
-                                                                            <span className='h-8 w-8 bg-gray-300 rounded-full flex items-center justify-center z-40'></span>
-                                                                            <div className="min-w-0 flex-1  flex justify-between space-x-4">
-                                                                                <p className="text-md text-gray-500">
-                                                                                    Fulfilled
-                                                                                </p>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </li>
-                                                            }
-                                                        </div> : <div>
-                                                            {statusesArray?.cancelled?.length > 0 ? statusesArray?.cancelled?.map((event: any, eventIdx: any) => (
-                                                                <li key={eventIdx}>
-                                                                    <div className={event.subStatus ? "relative pb-10" : "relative pb-2"}>
-
-                                                                        {/* <span className={statusesArray?.refund?.length > 0 ? "absolute top-4 left-4 -ml-px h-14 w-0.5 bg-red-400" : "absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200"} aria-hidden="true" /> */}
-
-                                                                        {eventIdx == 0 ?
-                                                                            <div className="relative flex space-x-3 z-40">
-                                                                                <div>
-                                                                                    {/* {event?.status == Status.CANCELLED ? <span className="absolute mt-4 top-4 left-4 -ml-px w-0.5 h-16 z-0 bg-red-500" aria-hidden="true" /> : null} */}
-                                                                                    <span
-                                                                                        className={event?.status == Status.CANCELLED ? 'h-8 w-8 bg-red-500 rounded-full flex items-center justify-center ' : 'h-8 w-8 bg-gray-300 rounded-full flex items-center justify-center '}
-
-                                                                                    >
-                                                                                        {event?.status == Status.CANCELLED ? <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-white" viewBox="0 0 20 20" fill="currentColor">
-                                                                                            <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-                                                                                        </svg> : null}
-                                                                                    </span>
-                                                                                </div>
-                                                                                <div className="min-w-0 flex-1  flex justify-center flex-col ">
-                                                                                    <p className="text-lg capitalize">
-                                                                                        {event?.status}
-                                                                                    </p>
-                                                                                    <p className="text-sm  text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
-                                                                                </div>
-                                                                            </div>
-                                                                            : null}
-                                                                        {event?.subStatus ?
-                                                                            <div>
-                                                                                {/* <span className="absolute  top-0 left-4 -ml-px w-0.5 -mt-1 h-full bg-red-500" aria-hidden="true" /> */}
-
-                                                                                <div className="absolute flex space-x-3 items-center justify-center">
-
-                                                                                    {eventIdx === statusesArray?.cancelled?.length - 1 && statusesArray?.refund?.length === 0 ? <span className=' ml-2.5 h-3 w-3 z-10  bg-red-500 rounded-full'></span> : null}
-
-                                                                                    <div className="min-w-0 flex-1 -mt-6 pt-1.5 flex justify-between space-x-4">
-                                                                                        <p className={eventIdx === statusesArray?.cancelled?.length - 1 && statusesArray?.refund?.length == 0 ? "text-sm text-gray-500 capitalize ml-1.5 font-bold" : "text-sm ml-10 text-gray-500 capitalize"}>
-                                                                                            {event?.subStatus + ", " + moment.unix(event?.updatedAt).format('lll')}
-                                                                                        </p>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                            : null}
-                                                                    </div>
-                                                                </li>
-                                                            ))
-                                                                :
-                                                                <li>
-                                                                    <div className={statusesArray?.cancelled?.length > 0 && statusesArray?.refund?.length === 0 ? 'relative pt-16' : 'relative pt-20'}>
-
-                                                                        <span className="absolute bottom-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true" />
-
-                                                                        <div className="relative flex space-x-3">
-                                                                            <div>
-                                                                                <span className='h-8 w-8 bg-gray-300 rounded-full flex items-center justify-center '>
-                                                                                </span>
-                                                                            </div>
-                                                                            <div className="min-w-0 flex-1  flex justify-between space-x-4">
-                                                                                <p className="text-md text-gray-500">
-                                                                                    Cancelled
-                                                                                </p>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </li>
-                                                            }
+                                                        <div className="font-normal text-gray-800 text-md tracking-wide capitalize">
+                                                            Sub Status:
                                                         </div>
-                                                    }
-                                                </ul>
+                                                        <div className="font-normal flex flex-col text-gray-600 -ml-20 capitalize text-md tracking-wide">
+                                                            {dailogData?.statusLog ?
+                                                                <>
+                                                                    <div>
+                                                                        {dailogData?.statusLog?.length > 0 && dailogData?.statusLog[dailogData?.statusLog?.length - 1].subStatus ? `${dailogData?.statusLog[dailogData?.statusLog?.length - 1].subStatus}` : null}
+                                                                    </div>
+                                                                    <div>
+                                                                        {dailogData?.statusLog?.length > 0 && dailogData?.statusLog[dailogData?.statusLog?.length - 1].updatedAt ? `${moment.unix(dailogData?.statusLog[dailogData?.statusLog?.length - 1].updatedAt).format('lll')}` : ""}
+                                                                    </div>
+                                                                </> : "-"}
+                                                        </div>
+                                                    </>
+                                                    :
+                                                    null
+                                            }
+                                            <div className="space-y-3 font-sarif text-gray-800 font-normal font-lg mt-5 mb-1">
+                                                Change Status:
+                                            </div>
+                                            <div>
+                                                <select
+                                                    defaultValue={Status.DEFAULT}
+                                                    onChange={(e: any) => {
+                                                        setSelectedValue(e.target.value);
+                                                        setSubStatus("")
+                                                    }}
+                                                    className="form-select appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
+                                                    aria-label="Default select example">
+                                                    <option value={Status.DEFAULT}>Choose Status</option>
+
+                                                    {dailogData?.status == Status.IN_PROGRESS || dailogData?.status == Status.FULFILLED || dailogData?.status == Status.CANCELLED ? null :
+                                                        <option value={Status.CREATED}>Created</option>}
+
+                                                    {dailogData?.status == Status.FULFILLED || dailogData?.status == Status.CANCELLED ? null :
+                                                        <option value={Status.IN_PROGRESS}>In Progress</option>}
+
+                                                    {dailogData?.status == Status.CANCELLED ? null :
+                                                        <option value={Status.FULFILLED}>Fulfilled</option>}
+
+                                                    {dailogData?.status == Status.FULFILLED ? null :
+                                                        <>
+                                                            <option value={Status.CANCELLED}>Cancelled</option>
+                                                        </>}
+
+                                                </select>
+                                            </div>
+                                            <div className="space-y-3 font-sarif text-gray-800 font-normal font-lg mt-5 mb-1">Enter Sub Status{dailogData?.status == selectedValue ? <span className="text-red-800 text-bold">*</span> : null}</div>
+
+                                            <div className="text-lg">
+                                                <input
+                                                    value={subStatus}
+                                                    onChange={(e: any) => { setSubStatus(e.target.value) }}
+                                                    className="form-select appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
+                                                    type="text"
+                                                />
                                             </div>
                                         </div>
+                                        <div className="bg-gray-50 p-4  sm:px-6 sm:flex sm:flex-row-reverse">
+                                            <button
+                                                disabled={!selectedValue || selectedValue == Status.DEFAULT ? true : dailogData?.status == selectedValue ? subStatus && subStatus?.length > 0 ? false : true : false}
+                                                type="submit"
+                                                className="w-full disabled:opacity-50 inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm"
+                                                onClick={UpdateOrder}
+                                            >
+                                                Update
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
+                                                onClick={() => {
+                                                    setOpen(false);
+                                                    setSelectedValue("");
+                                                    setSubStatus("");
+                                                }}
+                                            >
+                                                Cancel
+                                            </button>
+                                        </div>
                                     </div>
-                                </div>
-                            </Transition.Child>
-                        </div>
-                    </Dialog>
-                </Transition.Root >
-            </div>
-        </>
+                                </Transition.Child>
+                            </div>
+                        </Dialog>
+                    </Transition.Root>
+
+                    {showTrackingModal && (
+                        <TrackingDialogModal
+                            statusesArray={statusesArray}
+                            setShowTrackingModal={setShowTrackingModal}
+                            showTrackingModal={showTrackingModal}
+                            selectedTrackingItem={selectedTrackingItem}
+                        />
+                    )}
+                </div>
+            </>
         </div >
     )
 }

@@ -53,7 +53,7 @@ const EmployersList = () => {
                                             RateCard Name
                                         </th>
                                         <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                            SponserShipPercentage
+                                            SponserShip(%)
                                         </th>
                                         <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                                             Effective From
@@ -87,7 +87,7 @@ const EmployersList = () => {
 
                                                 onClick={() => {
                                                     router.push({
-                                                        pathname: "/billing/employersettings",
+                                                        pathname: "/billing/employerAgreements",
                                                         query: { employerId: context?.employerInfo?.employerId, flagStatus: true },
                                                     });
                                                 }}
@@ -103,7 +103,7 @@ const EmployersList = () => {
 
                                                 onClick={() => {
                                                     router.push({
-                                                        pathname: "/billing/employersettings",
+                                                        pathname: "/billing/employerAgreements",
                                                         query: { employerId: context?.employerInfo?.employerId },
 
                                                     });
