@@ -11,6 +11,7 @@ import { toast } from 'react-toastify';
 import { Status } from '../../constants/orders.constants';
 import 'antd/dist/antd.css';
 import { DatePicker, Button } from 'antd';
+import TrackingDialogModal from '../../components/dailogModals/trackingDialogModal';
 
 const { RangePicker } = DatePicker;
 
@@ -36,7 +37,7 @@ const Mainbody = () => {
     const [subStatus, setSubStatus] = useState<any>("")
     const [fulfillments, setFulfillments] = useState<Array<any>>([])
     const [totalFulfillments, setTotalFulfillments] = useState<number>(0);
-    const [statusOrders, setstatusOrders] = useState<Array<any>>([])
+    const [statusesArray, setStatusesArray] = useState<any>();
     const [statusCounts, setStatusCounts] = useState<any>({
         created: 0, confirmed: 0, "in progress": 0, fulfilled: 0
     });
@@ -48,6 +49,9 @@ const Mainbody = () => {
     const [openCalendar, setOpenCalendar] = useState<boolean>(false);
     const [statusFilter, setStatusFilter] = useState<any>(null)
     const [content, setContent] = useState<any>(false)
+    const [selectedTrackingItem, setSelectedTrackingItem] = useState<any>();
+    const [showTrackingModal, setShowTrackingModal] = useState(false);
+
     const count = useRef(1);
 
     function getRequiredPageNumber(action: string) {
@@ -142,20 +146,15 @@ const Mainbody = () => {
             console.log('Fullfillments response', fulfillmentsReponse)
             console.log('Fullfillments status counts response', statusCountsReponse)
             setFulfillments(fulfillmentsReponse?.data?.fulfillments ?? [])
-            setstatusOrders(fulfillmentsReponse?.data?.fulfillments ?? [])
             setTotalFulfillments(fulfillmentsReponse?.data?.totalDocs)
             setStatusCounts(statusCountsReponse?.data?.statusCounts);
             console.log("status counts", statusCounts)
         }).catch(err => {
             NProgress.done();
-            const message = `Error Fetching com orders`;
+            const message = `Error Fetching Fulfillmets`;
             console.log(message, err);
             toast.error(message);
         });
-    }
-
-    function fun() {
-        setSubStatus(null);
     }
 
     const UpdateOrder = () => {
@@ -164,14 +163,14 @@ const Mainbody = () => {
             subStatus
         }
         NProgress.start();
-        fulfillmentService.updateFulfillmentStatus(dailogData?.itemInfo?.itemId, dailogData?.orderInfo?.orderId, body)
+        fulfillmentService.updateFulfillmentStatus(dailogData?.fulfillmentId, body)
             .then((response: any) => {
                 NProgress.done();
                 console.log('next response', response)
                 toast.success(response?.data?.message);
-            }).catch((err:any) => {
+            }).catch((err: any) => {
                 NProgress.done();
-                const message = `Error Updating order status`;
+                const message = `Error Updating Fulfillment status`;
                 console.log(message, err);
                 toast.error(message);
             })
@@ -184,6 +183,34 @@ const Mainbody = () => {
             pathname: './tarcking',
             query: { fulfillmentId: data?.fulfillmentId }
         })
+    }
+    const openItemTrackDailog = (item: any) => {
+        let statusesObj: any = {
+            created: [],
+            confirmed: [],
+            inProgress: [],
+            fulfilled: [],
+            cancelled: [],
+        };
+
+        item?.statusLog?.forEach((logObj: any) => {
+            if (logObj?.status === Status.CREATED) {
+                statusesObj.created.push(logObj)
+            }
+            else if (logObj?.status === Status.CONFIRMED) {
+                statusesObj.confirmed.push(logObj)
+            }
+            else if (logObj?.status === Status.IN_PROGRESS) {
+                statusesObj.inProgress.push(logObj)
+            }
+            else if (logObj?.status === Status.FULFILLED) {
+                statusesObj.fulfilled.push(logObj)
+            }
+            else if (logObj?.status === Status.CANCELLED) {
+                statusesObj.cancelled.push(logObj)
+            }
+        });
+        setStatusesArray(statusesObj);
     }
 
     const ViewOrder = (data: any) => {
@@ -306,9 +333,10 @@ const Mainbody = () => {
                     <button onClick={contentBox} title='filters' className="bg-white py-1 lg:-ml-64 flex hover:bg-gray-100 border border-gray-400 rounded shadow text-gray-800 font-semibold px-4">
                         <svg className="h-5 w-6 text-gray-500 mt-1 mr-2 -ml-1" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24"><path d="M0 0h24v24H0V0z" fill="none"></path><path d="M11 18h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM3 7c0 .55.45 1 1 1h16c.55 0 1-.45 1-1s-.45-1-1-1H4c-.55 0-1 .45-1 1zm4 6h10c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1z"></path></svg>
                         Filters <ChevronDownIcon
-                            className={classNames(open ? '-rotate-180' : 'rotate-0', 'h-4 w-4 transform ml-3 mt-1')}
+                            className={classNames(content ? '-rotate-180' : 'rotate-0', 'h-4 w-4 transform ml-3 mt-1')}
                             aria-hidden="true"
                         /></button>
+
                 </div>
                 <div className="flex flex-col">
                     <div
@@ -397,20 +425,24 @@ const Mainbody = () => {
                                     <dt className="text-lg">
                                         <Disclosure.Button
                                             className="text-left w-full flex justify-between font-semibold items-start text-gray-900">
-                                            <div className="ml-3 grid grid-cols-5 gap-6 w-full">
+                                            <div className="ml-3 grid grid-cols-6 gap-3 w-full">
                                                 <div className="">
                                                     <div className="text-lg text-gray-700 pt-2 pb-1">Item Name</div>
                                                     <div className="text-sm text-gray-600 font-normal pt-1 pb-4">{item?.itemInfo?.itemName ? item?.itemInfo?.itemName : "--"}</div>
                                                 </div>
-                                                <div className="lg:ml-6">
+                                                <div className="">
+                                                    <div className="text-lg text-gray-700 pt-2 pb-1">Item Type</div>
+                                                    <div className="text-md text-gray-600 font-normal pt-1 pb-4">{item?.itemInfo?.itemType ? item?.itemInfo?.itemType : "--"}</div>
+                                                </div>
+                                                <div className="">
                                                     <div className="text-lg text-gray-700 pt-2 pb-1">Customer Name</div>
                                                     <div className="text-md text-gray-600 font-normal pt-1 pb-4">{item?.customerInfo?.fullName ? item?.customerInfo?.fullName : "--"}</div>
                                                 </div>
-                                                <div className="pl-10">
-                                                    <div className="text-lg text-gray-700 pt-2 pb-1">Fulfillment Date</div>
+                                                <div className="">
+                                                    <div className="text-lg text-gray-700 pt-2 pb-1">Created At</div>
                                                     <div className="text-md text-gray-600 font-normal pt-1 pb-2">{moment.unix(item?.metaInfo?.createdAt).format('DD-MM-YYYY')}</div>
                                                 </div>
-                                                <div className="lg:ml-10">
+                                                <div className="">
                                                     <div className="text-lg text-gray-700 pt-2 pb-1">Fulfillment Status</div>
                                                     <div className="text-md text-gray-600 font-normal pt-1 pb-4 capitalize">{item?.status === Status.IN_PROGRESS ? "In Progress" : item?.status}</div>
                                                 </div>
@@ -444,12 +476,20 @@ const Mainbody = () => {
                                                 <div className="text-gray-700 pt-1"><span className="text-gray-500">Sub-Group: </span>{item?.itemInfo?.subGroup?.subGroupName ? item?.itemInfo?.subGroup?.subGroupName : "--"}</div>
                                             </div>
                                             <div className="lg:ml-10">
-                                                <div className="text-gray-700 text-lg font-medium">Location</div>
-                                                <div className="text-gray-700 pt-1"><span className="text-gray-500">Location Name: </span>{item?.facilityInfo?.facilityName}</div>
+                                                <div className="text-gray-700 text-lg font-medium">Facility</div>
+                                                <div className="text-gray-700 pt-1"><span className="text-gray-500">Facility Name: </span>{item?.facilityInfo?.facilityName}</div>
                                             </div>
                                             <div className="lg:mt-3 ml-auto mr-0">
-                                                <button onClick={() => TrackOrder(item)} className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-4 border border-blue-400 rounded w-40">Track Fulfillment</button><br />
-                                                <button onClick={() => openDailog(item)} className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-3 border border-blue-400 rounded mt-2 w-40">Update Fulfillment</button>
+                                                <button onClick={() => {
+                                                    setShowTrackingModal(true)
+                                                    setSelectedTrackingItem(item);
+                                                    openItemTrackDailog(item);
+                                                }}
+                                                    className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-4 border border-blue-400 rounded w-40">Track
+                                                    Fulfillment
+                                                </button>
+                                                <br />
+                                                {/* <button onClick={() => openDailog(item)} className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-3 border border-blue-400 rounded mt-2 w-40">Update Fulfillment</button> */}
                                             </div>
                                         </div>
                                     </Disclosure.Panel>
@@ -609,10 +649,19 @@ const Mainbody = () => {
                                 </Transition.Child>
                             </div>
                         </Dialog>
-                    </Transition.Root >
+                    </Transition.Root>
+
+                    {showTrackingModal && (
+                        <TrackingDialogModal
+                            statusesArray={statusesArray}
+                            setShowTrackingModal={setShowTrackingModal}
+                            showTrackingModal={showTrackingModal}
+                            selectedTrackingItem={selectedTrackingItem}
+                        />
+                    )}
                 </div>
             </>
-        </div>
+        </div >
     )
 }
 

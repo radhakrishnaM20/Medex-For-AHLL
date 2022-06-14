@@ -58,10 +58,10 @@ const Filter = ({
       };
     }
     if (serviceGroup) {
-      contentData["item.serviceGroup.serviceGroupName"] = serviceGroup;
+      contentData["item.group.groupName"] = serviceGroup;
     }
     if (serviceSubGroup) {
-      contentData["item.serviceSubGroup.serviceSubGroupName"] = serviceSubGroup;
+      contentData["item.subGroup.subGroupName"] = serviceSubGroup;
     }
     const searchResult: any = await conetnt.getRateCardByFilter(contentData);
     setFilterData(searchResult?.data?.rateCard);
@@ -73,9 +73,12 @@ const Filter = ({
     let contentData: any = {
       rateCardId: rateCardId,
     };
-    const searchResult: any = await conetnt.getAhllRateCardServiceGroupFilter(
-      contentData
-    );
+    console.log(contentData, "rate card id in filter");
+    const searchResult: any = await conetnt
+      .getRateCardServiceGroupFilter(contentData)
+      .then((res) => {
+        console.log(res, "response from servicegroupfilter");
+      });
     searchResult?.data?.rateCard.map((res: any) => {
       setServiceGroups1(res?.serviceGroupName);
     });
@@ -86,9 +89,9 @@ const Filter = ({
   const subGroupService = async (rateCardId: any, serviceGroup: any) => {
     let contentData: any = {
       rateCardId: rateCardId,
-      "item.serviceGroup.serviceGroupName": serviceGroup,
+      "item.group.groupName": serviceGroup,
     };
-    const searchResult: any = await conetnt.getAhllServiceSubGroupByFilter(
+    const searchResult: any = await conetnt.getServiceSubGroupByFilter(
       contentData
     );
     searchResult?.data?.rateCard.map((res: any) => {
@@ -103,7 +106,7 @@ const Filter = ({
     if (e.target.value.length > 0) {
       let contentData: any = {
         rateCardId: rateCardId,
-        "item.itemName": { $regex: `.*${e.target.value}.*`, $options: "i" },
+        "itemInfo.itemName": { $regex: `.*${e.target.value}.*`, $options: "i" },
       };
       const searchResult: any = await conetnt.getRateCardByFilter(contentData);
       setFilterData(searchResult?.data?.rateCard);
@@ -122,7 +125,7 @@ const Filter = ({
       ? tableItemData.map((res: any, idx: any) => {
           compareId = res?.itemId;
 
-          if (res?.itemId === items?.item?.itemId) {
+          if (res?.itemId === items?.itemInfo?.itemId) {
             itemStatus = true;
             const delconfirm = confirm("Are you sure want to Add Another ...!");
             if (delconfirm) {
@@ -134,24 +137,51 @@ const Filter = ({
 
     if (!itemStatus) {
       let lineItem = {
-        itemId: items?.item?.itemId,
-        itemName: items?.item?.itemName,
+        // itemId: items?.item?.itemId,
+        // itemName: items?.item?.itemName,
 
-        unitPrice: items?.item?.itemPrice,
-        quantity: 1,
-        price: items?.item?.itemPrice * 1,
+        // unitPrice: items?.item?.itemPrice,
+        // quantity: 1,
+        // price: items?.item?.itemPrice * 1,
+        // group: {
+        //   groupId: items?.item?.serviceGroup.serviceGroupId,
+        //   groupName: items?.item?.serviceGroup.serviceGroupName,
+        // },
+        // subGroup: {
+        //   subGroupId: items?.item?.serviceSubGroup.serviceSubGroupId,
+        //   subGroupName: items?.item?.serviceSubGroup.serviceSubGroupName,
+        // },
+        // remarks: "",
+
+        itemId: items?.itemInfo?.itemId,
+        itemName: items?.itemInfo?.itemName,
+        itemCode: items?.itemInfo?.itemCode,
+        itemDescription: items?.itemInfo?.itemDescription,
+        itemType: items?.itemInfo?.itemType,
+        inclusions: items?.inclusions ? items?.inclusions : [],
+        status: "", // will be added in fulfillments
+        statusLog: [], // will be added in fulfillments
+        unitPrice: items?.itemInfo?.itemPrice,
+        quantity: items?.itemInfo?.itemQuantity
+          ? items?.itemInfo?.itemQuantity
+          : 1,
+        price:
+          items?.itemInfo?.itemPrice *
+          (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1),
         group: {
-          groupId: items?.item?.serviceGroup.serviceGroupId,
-          groupName: items?.item?.serviceGroup.serviceGroupName,
+          groupId: items?.skuGroup?.skuGroupId,
+          groupName: items?.skuGroup?.skuGroupName,
         },
         subGroup: {
-          subGroupId: items?.item?.serviceSubGroup.serviceSubGroupId,
-          subGroupName: items?.item?.serviceSubGroup.serviceSubGroupName,
+          subGroupId: items?.skuSubGroup?.skuSubGroupId,
+          subGroupName: items?.skuSubGroup?.skuSubGroupName,
         },
-        remarks: "",
+        remarks: "string",
       };
 
       //
+
+      console.log(lineItem, "line items data");
 
       tableItemData.push(lineItem);
     }
@@ -263,14 +293,14 @@ const Filter = ({
                       >
                         <tr className="">
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            <p>{eachitems?.item?.itemName}</p>
+                            <p>{eachitems?.itemInfo?.itemName}</p>
                           </td>
                           <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
                             -
                           </td>
                           <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
                             <span className="inline-flex rounded-full bg-green-100 px-2 text-xs font-semibold leading-5 text-green-800">
-                              ₹ {eachitems?.item?.itemPrice}
+                              ₹ {eachitems?.itemInfo?.itemPrice}
                             </span>
                           </td>
                         </tr>
