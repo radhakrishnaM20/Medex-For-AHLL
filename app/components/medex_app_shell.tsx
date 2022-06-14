@@ -90,8 +90,8 @@ const navigation = [
     icon: ClockIcon,
     current: false,
     children: [
-      { name: "Employer List", href: "/billing/employersList" },
-      { name: "settings", href: "/billing/employersettings" },
+      { name: "Employer List", href: "../billing/employersList" },
+      { name: "settings", href: "../billing/employersettings" },
     ],
   },
 ];
