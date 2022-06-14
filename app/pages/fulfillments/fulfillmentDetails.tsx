@@ -1,7 +1,7 @@
 import { Dialog, Transition } from "@headlessui/react";
 import moment from "moment";
 import { Router, useRouter } from "next/router";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import fulfillmentService from "../../services/fulfillment.service";
 import { Status } from '../../constants/orders.constants';
@@ -24,9 +24,15 @@ const FulfillmentDetails = () => {
     const [viewPackage, setViewPackage] = useState<any>(false)
     const [statusesArray, setStatusesArray] = useState<any>();
     const [showTrackingModal, setShowTrackingModal] = useState(false);
+    const itemInfoEndRef = useRef<any>(null);
+
     useEffect(() => {
         ViewOrder()
     }, [])
+
+    const scrollToBottom = () => {
+        itemInfoEndRef.current?.scrollIntoView({ behavior: "smooth" })
+    }
 
     const ViewOrder = () => {
         fulfillmentService.getFulfillmentDetails(fulfillmentId).then((response: any) => {
@@ -76,6 +82,7 @@ const FulfillmentDetails = () => {
     const openItemDetails = () => {
         if (viewPackage == false) {
             setViewPackage(true)
+            scrollToBottom();
         }
         else setViewPackage(false)
     }
@@ -192,7 +199,7 @@ const FulfillmentDetails = () => {
                             <h3 className="text-lg leading-6 font-medium text-gray-900 pt-2">Item Details</h3>
                             {(fulfillment.itemInfo.itemType === 'package') ?
                             <button onClick={openItemDetails} className="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-500 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-2 py-1 text-center mr-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-600 dark:focus:ring-blue-800">
-                                View Package
+                                {viewPackage ? "Hide" : "View"} Package
                             </button> : null}
                         </div>
                         <div className="mt-2 space-y-2">
@@ -229,6 +236,7 @@ const FulfillmentDetails = () => {
                                         </div>
                                     </> : null}
                             </div>
+                            <div ref={itemInfoEndRef}/>
                             {viewPackage &&
                             <div className="">
                                 <div className="flex justify-start">
