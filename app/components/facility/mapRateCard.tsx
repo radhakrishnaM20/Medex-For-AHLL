@@ -214,16 +214,13 @@ const RateCard = () => {
 
   const searchItems = async (e: any) => {
     e.preventDefault();
-   
-    if (e.target.value.length) {
+    setFilterData([]);
+    if (e.target.value) {
       let target = e.target.value;
-      
       const result: any = rateCards.filter((res: any) =>
         res.rateCardName.toLowerCase().includes(target.toLowerCase())
       );
       setFilterData(result);
-    } else {
-      setFilterData([]);
     }
   };
 
@@ -284,12 +281,57 @@ const RateCard = () => {
         <div className="bg-gray-100 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
           <dt className="text-sm font-medium text-gray-500">Rate Cards</dt>
           <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-            <button
-              onClick={openmodal}
-              className=" p-3 px-4 text-white rounded-md bg-indigo-600 hover:bg-indigo-700 focus:outline-none"
-            >
-              Add Rate Cards
-            </button>
+          <input
+          id="inputField"
+          type="text"
+          onChange={(e) => {
+            filterFun(e);
+          }}
+          placeholder="Search Here.."
+          className="form-control
+        block
+        w-full
+        px-3
+        py-3
+        text-base
+        font-normal
+        text-gray-700
+        bg-white bg-clip-padding
+        border border-solid border-gray-300
+        rounded
+        transition
+        ease-in-out
+        my-5
+        ml-2
+        focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
+        />
+        <ul role="list">
+          <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+            <table className="min-w-full divide-y divide-gray-300">
+              <tbody className="divide-y divide-gray-200 bg-white">
+                {filterData
+                  ? filterData.map((eachitems: any) => {
+                      return (
+                        <li
+                          key={eachitems.rateCardId}
+                          onClick={() => {
+                            addFilteredItems(eachitems);
+                          }}
+                          className="col-span-1 bg-white rounded-lg cursor-pointer shadow divide-y divide-gray-200 hover:bg-slate-300 active:bg-slate-300 focus:outline-none focus:ring focus:ring-slate-700"
+                        >
+                          <tr className="">
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              <p>{eachitems?.rateCardName}</p>
+                            </td>
+                          </tr>
+                        </li>
+                      );
+                    })
+                  : null}
+              </tbody>
+            </table>
+          </div>
+        </ul>
             {" "}
             <ul role="list">
               <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
