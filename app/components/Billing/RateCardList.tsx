@@ -51,7 +51,10 @@ function RateCardList() {
                         onClick={() => {
                           Router.push({
                             pathname: "/billing/rateCard",
-                            query: { rateCardId: contest?.rateCardId },
+                            query: {
+                              rateCardId: contest?.rateCardId,
+                              editStatus: true,
+                            },
                           });
                         }}
                       >
@@ -109,8 +112,11 @@ function RateCardList() {
                         className="ml-3 bg-indigo-50 text-indigo-400 hover:bg-indigo-100 py-1 px-1 border border-transparent rounded-md text-center font-medium"
                         onClick={() => {
                           Router.push({
-                            pathname: "/billing/rateCardClone",
-                            query: { rateCardId: contest?.rateCardId },
+                            pathname: "/billing/rateCard",
+                            query: {
+                              rateCardId: contest?.rateCardId,
+                              editStatus: false,
+                            },
                           });
                         }}
                       >

@@ -323,6 +323,7 @@ function CreditNote() {
 
   console.log(patientPaidAmount, "checked items");
   console.log(selectedItemPrice, "selected item price in itemcheck");
+  console.log(selectedItems, "selected items for invoice");
 
   //==================================schema for creating creditNote==========================
   const creditNoteShema = {

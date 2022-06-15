@@ -31,7 +31,7 @@ const navigation = [
       { name: "RateCard", href: "/billing/rateCard" },
       { name: "RateCard List", href: "/billing/ratecardlist" },
       { name: "Employer", href: "/registration/Corporateadd" },
-      { name: "Employer List", href: "/registration/Corporatemanagement" },    
+      { name: "Employer List", href: "/registration/Corporatemanagement" },
       {
         name: "Employer Agreement",
         href: "/billing/employerAgreements",
@@ -79,6 +79,7 @@ const navigation = [
       // { name: "Finalized Bills", href: "../../billing/finalisedBill" },
       { name: "Closed Bills", href: "../../billing/closeBill" },
       { name: "Cancelled Bills", href: "../../billing/cancelledBill" },
+      { name: "Rate Card List", href: "../../billing/rateCardList" },
     ],
   },
   {

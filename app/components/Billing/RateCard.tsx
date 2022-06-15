@@ -11,9 +11,8 @@ import { List } from "antd";
 import { route } from "next/dist/server/router";
 import { connect } from "http2";
 
-function RateCard({ cloneStatus, editStatusFromClone }) {
+function RateCard() {
   const router = useRouter();
-  console.log(editStatusFromClone, "edit status");
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -26,15 +25,9 @@ function RateCard({ cloneStatus, editStatusFromClone }) {
   } = useForm();
   const [skuValue, setSkuValu] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [editStatus, setEditStatus] = useState(
-    editStatusFromClone
-      ? editStatusFromClone
-      : router.query?.rateCardId
-      ? true
-      : false
-  );
   const [allSku, setAllSku] = useState([]);
   const [masterChecked, setMasterChecked] = useState(false);
+  const [editStatus] = useState(router.query?.editStatus);
   let [selectedList, setSelectedList] = useState([]);
   const [qty, setQty] = useState(1);
   const [searchItemText, setSearchItemText] = useState("");
@@ -42,9 +35,6 @@ function RateCard({ cloneStatus, editStatusFromClone }) {
   const [isViewMode, setIsViewMode] = useState(false);
 
   let rateCardId = router.query?.rateCardId;
-  let rateCardClone = router;
-  console.log(rateCardClone, "rateCardClone");
-  console.log(editStatus, "edit status in rate card");
   // const rateCardIdSchema = {
   //   rateCardId: rateCardId,
   // };
@@ -53,8 +43,6 @@ function RateCard({ cloneStatus, editStatusFromClone }) {
   let currentDate1 = ("0" + current.getDate()).slice(-2);
   let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
   const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
-
-  console.log(searchSkus, "search skus");
 
   const getSkuData = async () => {
     setLoading(false);
@@ -85,10 +73,19 @@ function RateCard({ cloneStatus, editStatusFromClone }) {
       // );
       // setSelectedList(selectedRateCardList);
       reset({
-        rateCardName: getSku?.data?.rateCard?.[0]?.rateCardName,
+        rateCardName:
+          editStatus === "true" || isViewMode === "true"
+            ? getSku?.data?.rateCard?.[0]?.rateCardName
+            : null,
 
-        fromDate: getSku?.data?.rateCard?.[0]?.effectiveFrom,
-        toDate: getSku?.data?.rateCard?.[0]?.effectiveTo,
+        fromDate:
+          editStatus === "true" || isViewMode === "true"
+            ? getSku?.data?.rateCard?.[0]?.effectiveFrom
+            : null,
+        toDate:
+          editStatus === "true" || isViewMode === "true"
+            ? getSku?.data?.rateCard?.[0]?.effectiveTo
+            : null,
       });
     } else {
       // const allSku = await conetnt.getSkuByFilter();
@@ -106,7 +103,7 @@ function RateCard({ cloneStatus, editStatusFromClone }) {
 
   useEffect(() => {
     getSkuData();
-  }, []);
+  }, [isViewMode]);
   useEffect(() => {
     if (router.query?.view) {
       setIsViewMode(router.query?.view);
@@ -181,7 +178,7 @@ function RateCard({ cloneStatus, editStatusFromClone }) {
 
       return {
         //new rate card schema/////
-        rateCardId: router.query?.rateCardId || null,
+        rateCardId: editStatus === "true" ? router.query?.rateCardId : null,
         clientId: loggedInUser?.appId,
         rateCardName: e.rateCardName,
         effectiveFrom: e.fromDate,
@@ -194,13 +191,13 @@ function RateCard({ cloneStatus, editStatusFromClone }) {
     console.log(passValues, "passvalies");
 
     try {
-      if (router.query.rateCardId) {
+      if (editStatus === "true") {
         conetnt
           .updateRateCardByRateCardId(router.query.rateCardId, passValues)
           .then((res) => {
             if (res.data.status === "Success" && res.data.message === "ok") {
               setTimeout(() => {
-                Router.push("../billing/ratecardlist");
+                Router.push("../billing/rateCardList");
               });
             }
           });
@@ -208,7 +205,7 @@ function RateCard({ cloneStatus, editStatusFromClone }) {
         conetnt.createRateCard(passValues).then((res) => {
           if (res.data.status === "Success" && res.data.message === "ok") {
             setTimeout(() => {
-              Router.push("../billing/ratecardlist");
+              Router.push("../billing/rateCardList");
             });
           }
         });
@@ -217,8 +214,6 @@ function RateCard({ cloneStatus, editStatusFromClone }) {
       console.log(err);
     }
   };
-
-  console.log(router.query?.rateCardId, "router.query?.rateCardId");
 
   //==============================getting sku data by search ==============================
   const searchItem = (e) => {
@@ -436,7 +431,7 @@ function RateCard({ cloneStatus, editStatusFromClone }) {
                   id="Active"
                   name="Active"
                   type="checkbox"
-                  //   disabled={true}
+                  disabled={isViewMode}
                   defaultChecked={true}
                   className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
                 />
@@ -459,6 +454,7 @@ function RateCard({ cloneStatus, editStatusFromClone }) {
                     placeholder="Search Item"
                     aria-label="Search"
                     aria-describedby="button-addon2"
+                    disabled={isViewMode}
                     onChange={(e) => searchItem(e)}
                   />
 
@@ -530,12 +526,14 @@ function RateCard({ cloneStatus, editStatusFromClone }) {
                             >
                               Quantity
                             </th>
-                            <th
-                              scope="col"
-                              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Delete
-                            </th>
+                            {isViewMode ? null : (
+                              <th
+                                scope="col"
+                                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              >
+                                Delete
+                              </th>
+                            )}
                           </tr>
                         </thead>
 
@@ -562,6 +560,7 @@ function RateCard({ cloneStatus, editStatusFromClone }) {
                                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                   <input
                                     type="text"
+                                    disabled={isViewMode}
                                     defaultValue={
                                       rateCardId
                                         ? allSku.filter((data: any) =>
@@ -588,6 +587,7 @@ function RateCard({ cloneStatus, editStatusFromClone }) {
                                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                   <input
                                     type="number"
+                                    disabled={isViewMode}
                                     defaultValue={
                                       context?.itemInfo?.itemQuantity || 1
                                     }
@@ -595,13 +595,16 @@ function RateCard({ cloneStatus, editStatusFromClone }) {
                                     onChange={(e: any) => setQuantity(e, idx)}
                                   />
                                 </td>
-                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  <button
-                                    onClick={(e) => deletIetem(context, e)}
-                                  >
-                                    Delete
-                                  </button>
-                                </td>
+                                {isViewMode ? null : (
+                                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    <button
+                                      disabled={isViewMode}
+                                      onClick={(e) => deletIetem(context, e)}
+                                    >
+                                      Delete
+                                    </button>
+                                  </td>
+                                )}
                               </tr>
                             );
                           })}
@@ -614,13 +617,25 @@ function RateCard({ cloneStatus, editStatusFromClone }) {
             </div>
 
             <div className="flex justify-end mb-5 pr-4">
-              <button
-                type="submit"
-                className=" flex m-4  py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                disabled={isViewMode}
-              >
-                Submit
-              </button>
+              {isViewMode ? (
+                <button
+                  onClick={() => {
+                    Router.push({
+                      pathname: "/billing/rateCardList",
+                    });
+                  }}
+                  className=" flex m-4  py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
+                  Go Back
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  className=" flex m-4  py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
+                  Submit
+                </button>
+              )}
             </div>
           </form>
         )}
