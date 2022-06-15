@@ -11,7 +11,9 @@ import { List } from "antd";
 import { route } from "next/dist/server/router";
 import { connect } from "http2";
 
-function RateCard() {
+function RateCard({ cloneStatus, editStatusFromClone }) {
+  const router = useRouter();
+  console.log(editStatusFromClone, "edit status");
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -24,7 +26,13 @@ function RateCard() {
   } = useForm();
   const [skuValue, setSkuValu] = useState([]);
   const [loading, setLoading] = useState(false);
-
+  const [editStatus, setEditStatus] = useState(
+    editStatusFromClone
+      ? editStatusFromClone
+      : router.query?.rateCardId
+      ? true
+      : false
+  );
   const [allSku, setAllSku] = useState([]);
   const [masterChecked, setMasterChecked] = useState(false);
   let [selectedList, setSelectedList] = useState([]);
@@ -32,9 +40,11 @@ function RateCard() {
   const [searchItemText, setSearchItemText] = useState("");
   const [searchSkus, setSearchSkus] = useState([]);
   const [isViewMode, setIsViewMode] = useState(false);
-  const router = useRouter();
 
   let rateCardId = router.query?.rateCardId;
+  let rateCardClone = router;
+  console.log(rateCardClone, "rateCardClone");
+  console.log(editStatus, "edit status in rate card");
   // const rateCardIdSchema = {
   //   rateCardId: rateCardId,
   // };
@@ -104,9 +114,10 @@ function RateCard() {
   }, [router.query?.view]);
 
   const passingPrice = (e: any, idx: any) => {
-    selectedList.forEach((list: any) => {
+    allSku.forEach((list: any) => {
       if (list.skuId == allSku[idx].skuId) {
-        list.UnitCharge = e.target.value;
+        list.skuPrice = e.target.value;
+        console.log(e.target.value, "passing price");
       }
     });
   };

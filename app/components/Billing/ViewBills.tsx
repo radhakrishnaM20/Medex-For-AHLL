@@ -10,23 +10,7 @@ function ViewBills() {
   const { orderId } = router.query;
   const Order: any = orderId;
 
-
-  const [gettingData, setGettingData] = useState<any>([]);
   const [disablePost, setDisablePost] = useState(false);
-
-  const getData = async () => {
-    try {
-      const GettingAxios = await AHLLBilling.getOrdersByOrderId(Order).then(
-        (response: any) => {
-          const responseData = JSON.parse(JSON.stringify(response.data));
-
-          setGettingData(responseData.ahllOrder);
-        }
-      );
-    } catch (error: any) {
-      console.log(error.message);
-    }
-  };
 
   useEffect(() => {
     if (orderId) {
