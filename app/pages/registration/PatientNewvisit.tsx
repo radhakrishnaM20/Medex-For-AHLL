@@ -13,7 +13,7 @@ import PatientAppointments from "./AppointmentsList";
 import searchloc from "../../services/locationsearch.service";
 import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
 import "react-tabs/style/react-tabs.css";
-import { route } from "next/dist/server/router";
+//import { route } from "next/dist/server/router";
 import blobservice from "../../services/blob.service";
 import { nanoid } from "nanoid";
 export default function PatientNewvisit({ color }: any, e: any) {
