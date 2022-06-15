@@ -1,7 +1,7 @@
 import React from 'react';
 
 
-const Invoice = () => {
+const InvoiceTemplate = () => {
 return(
     <>
     <div></div>
@@ -9,4 +9,4 @@ return(
 )
 }
 
-export default Invoice;
+export default InvoiceTemplate;

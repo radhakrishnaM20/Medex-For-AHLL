@@ -1,10 +1,10 @@
 import React from 'react';
-import Invoice from "../../components/InvoiceTemplates/invoice"
+import InvoiceTemplate from "../../components/InvoiceTemplates/invoice"
 
 const Invoice = () => {
     return(
 <div>
-    <Invoice/>
+    <InvoiceTemplate/>
     {/* <iframe srcDoc={ EstimationInvoice() }/> */}
 
 </div>
