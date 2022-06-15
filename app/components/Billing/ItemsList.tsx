@@ -247,15 +247,17 @@ const ItemsList = ({
                             {idx + 1}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.item?.serviceGroup?.serviceGroupName
+                            { contest?.group?.groupName}
+                            {/* contest?.item?.serviceGroup?.serviceGroupName
                               ? contest?.item?.serviceGroup?.serviceGroupName
-                              : contest?.group?.groupName}
+                              : */}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.item?.serviceSubGroup?.serviceSubGroupName
+                            { contest?.subGroup?.subGroupName}
+                            {/* contest?.item?.serviceSubGroup?.serviceSubGroupName
                               ? contest?.item?.serviceSubGroup
                                   ?.serviceSubGroupName
-                              : contest?.subGroup?.subGroupName}
+                              : */}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.item?.itemName
