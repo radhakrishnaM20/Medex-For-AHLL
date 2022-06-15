@@ -5,6 +5,7 @@ function ViewRateCardItems({
   agreementLineItems,
   tableItemData,
 }: any) {
+  console.log(tableItemData,"view items");
   console.log(agreementLineItems, "agreement line items in view");
   return (
     <div>
@@ -81,7 +82,7 @@ function ViewRateCardItems({
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {selectedRateCardItems?.skuGroup?.skuGroupName
                       ? selectedRateCardItems?.skuGroup?.skuGroupName
-                      : selectedRateCardItems?.itemInfo?.group?.gropuName}
+                      : selectedRateCardItems?.itemInfo?.group?.groupName}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-left">
                     {selectedRateCardItems?.skuSubGroup?.skuSubGroupName
