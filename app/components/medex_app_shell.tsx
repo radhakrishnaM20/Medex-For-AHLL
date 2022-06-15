@@ -29,7 +29,7 @@ const navigation = [
       { name: "Sku", href: "/registration/Skuadd" },
       { name: "Sku List", href: "/registration/Skumanagement" },
       { name: "RateCard", href: "/billing/rateCard" },
-      { name: "RateCard List", href: "/billing/ratecardlist" },
+      { name: "RateCard List", href: "/billing/rateCardList" },
       { name: "Employer", href: "/registration/Corporateadd" },
       { name: "Employer List", href: "/registration/Corporatemanagement" },
       {
@@ -79,7 +79,7 @@ const navigation = [
       // { name: "Finalized Bills", href: "../../billing/finalisedBill" },
       { name: "Closed Bills", href: "../../billing/closeBill" },
       { name: "Cancelled Bills", href: "../../billing/cancelledBill" },
-      { name: "Rate Card List", href: "../../billing/rateCardList" },
+      { name: "Credi Note List", href: "../../billing/creditNoteList" },
     ],
   },
   {
