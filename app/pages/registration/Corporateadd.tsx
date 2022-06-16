@@ -26,9 +26,9 @@ const Corporateadd: NextPage = () => {
         phoneNumber: data.SPOCPhoneNo,
         email: data.SPOCEmailid,
         address: data.Address,
-        sendmailtooffice: data.ntm,
-        notificationtouserbymail: data.ntum,
-        notificationtouserbysms: data.ntusms,
+        //sendmailtooffice: data.ntm,
+        //notificationtouserbymail: data.ntum,
+        //notificationtouserbysms: data.ntusms,
       },
       isActive: data.CorporateStatus,
     };
@@ -204,7 +204,6 @@ const Corporateadd: NextPage = () => {
                             htmlFor="CorporateName"
                           >
                             Upload
-                            <span className="text-red-600">*</span>
                           </label>
                           <input
                             id="file"
@@ -224,7 +223,6 @@ const Corporateadd: NextPage = () => {
                             htmlFor="Notofication Through Mail"
                           >
                             Shall We Send Notofication Through Mail
-                            <span className="text-red-600">*</span>
                           </label>
                           <input
                             type="checkbox"
@@ -238,7 +236,6 @@ const Corporateadd: NextPage = () => {
                             htmlFor="Notofication to user Through Mail"
                           >
                             Shall We Send Notofication to user Through Mail
-                            <span className="text-red-600">*</span>
                           </label>
                           <input
                             type="checkbox"
@@ -252,7 +249,6 @@ const Corporateadd: NextPage = () => {
                             htmlFor="Notofication to user Through SMS"
                           >
                             Shall We Send Notofication to user Through SMS
-                            <span className="text-red-600">*</span>
                           </label>
                           <input
                             type="checkbox"
