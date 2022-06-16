@@ -10,9 +10,10 @@ import { nanoid } from 'nanoid';
 import employerSettings from '../../services/employer.service';
 import contentService from "../../services/content.service";
 import { useForm } from 'react-hook-form';
+import { type } from 'os';
 const EmployerSettings = () => {
 
-const {reset}=useForm();
+    const { reset } = useForm();
     //=============State Setting Starts=====================//
     const [employerApiData, setEmployerApiData] = useState([]);
     const [rateCardData, setRateCardData] = useState([]);
@@ -83,6 +84,32 @@ const {reset}=useForm();
     }
 
     //=============Document Upload Function  Ends=====================//
+
+
+    //====================== Date Format Handlers Fucntion Starts ==================//
+    const effectiveFromDateCovertHandler = (e) => {
+        e.preventDefault();
+        const dateStr = effectiveFrom;
+        const date = new Date(dateStr);
+        console.log(typeof date.toString(), "date")
+        const timeStamp = date.getTime();
+        console.log(typeof timeStamp.toString(), "Stamp")
+        const unixFormate = Math.floor(date.getTime() / 1000);
+        console.log(typeof unixFormate.toString(), "UNI")
+    }
+
+    const effectiveToDateCovertHandler = (e) => {
+        e.preventDefault();
+        const dateStr = effectiveTo;
+        const date = new Date(dateStr);
+        console.log(typeof date.toString(), "date")
+        const timeStamp = date.getTime();
+        console.log(typeof timeStamp.toString(), "Stamp");
+        const unixFormate = Math.floor(date.getTime() / 1000);
+        console.log(typeof unixFormate.toString(), "UNI")
+    }
+    //====================== Date Format Handlers Fucntion ends ==================//
+
 
 
     //=============getEmployerByAgrementId Function  Starts=====================//
@@ -156,6 +183,7 @@ const {reset}=useForm();
         });
     }
     //=============getEmployerByAgrementId Function  Starts=====================//
+
 
     //=============== get All Rate Cards Call From Conetent Service Fro Conent Ends ===============//
     const getSingleRateCardByFilter = async (rateCardId, context) => {
@@ -563,12 +591,14 @@ const {reset}=useForm();
             setaggrementData([]);
             setSingleRateCard([]);
             reset();
-            document.getElementById("EmployerSettings").reset();            
+            document.getElementById("EmployerSettings").reset();
         }
         else {
             getEmployerByEmployerId(employerQueryId);
         }
     }, [])
+
+
 
     return (
         <Fragment>

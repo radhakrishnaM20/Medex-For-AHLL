@@ -42,7 +42,7 @@ const EmployersList = () => {
                 <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
                     <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
                         <div className="flex justify-end">
-                            <ReactHTMLTableToExcel buttonText="EXPORT TO EXCEL" className="flex items-center justify-end rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 my-5 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto" table="table-to-xls" filename="tablexls" sheet="tablexls" />
+                            <ReactHTMLTableToExcel buttonText="EXPORT TO EXCEL" className="flex items-center justify-end rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 my-5 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto" table="table-to-xls" filename="employerAgreementList" sheet="tablexls" />
                         </div>
                         <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
                             <table className="min-w-full divide-y divide-gray-300" >
