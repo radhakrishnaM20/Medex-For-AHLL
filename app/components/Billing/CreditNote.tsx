@@ -67,8 +67,20 @@ function CreditNote() {
       orderId ? orderId : orderIdFromCreditNote,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
-    setOrderData(getDataFromOrderId?.data?.orders);
+    
       let lineItems=[]
+      getDataFromOrderId.data.orders. cancelInfo={
+        cancelledAt: unixTimestamp,
+        cancelledBy: "",
+        cancelReason:"",
+        description: "",
+      };
+      getDataFromOrderId.data.orders.closedInfo={
+        closedAt: unixTimestamp,
+        closedBy: "",
+        description: "",
+      };
+      setOrderData(getDataFromOrderId?.data?.orders);
 
     getDataFromOrderId?.data?.orders?.lineItems?.map((contest) => {
 
@@ -208,20 +220,19 @@ function CreditNote() {
 
   //getting value from remarks field
   const settingRemarks = (e: any) => {
-   
-    let remarks = e.target.value;
+ 
+    setRemarks(e.target.value);
     orderData.cancelInfo={
       cancelledAt: unixTimestamp,
       cancelledBy: "",
-      cancelReason: e.target.value,
+      cancelReason:remarks,
       description: "",
     };
     orderData.closedInfo={
       closedAt: unixTimestamp,
       closedBy: "",
-      description: e.target.value,
+      description: remarks,
     };
-    setRemarks(remarks);
   };
 
   console.log(cancelledItems, "cancelled items");
@@ -375,6 +386,7 @@ function CreditNote() {
     });
     orderData.lineItems = [];
     orderData.lineItems = orderLineItem;
+   
     
     // setOrderData(orderData);
     console.log(orderLineItem, "order line item in order line item");
@@ -447,11 +459,11 @@ function CreditNote() {
   // };
 
   const updateOrder = () => {
-    AHLLBilling.updateOrdersData(orderSchema, orderId);
-    alert("updated successfully");
-    // console.log(orderSchema,"order shema after call")
+    // AHLLBilling.updateOrdersData(orderSchema, orderId);
+    // alert("updated successfully");
+    console.log(orderSchema,"order shema after call")
   };
-
+  console.log(remarks,"remarks value")
   console.log(orderData, "order data");
   console.log(creditNoteStatus, "status");
   console.log(amountToRefundToPatient, "amountToRefundToPatient");
