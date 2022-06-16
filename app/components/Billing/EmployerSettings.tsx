@@ -294,6 +294,8 @@ const EmployerSettings = () => {
     }
     //=============RateCard Options Data {getting reusable Function from ReusableFunctions Component } Ends=====================//
 
+
+
     //=============RateCard Options Data {getting reusable Function from ReusableFunctions Component } Starts=====================//
     const onChangeRateCardDataHandler = async (event: any) => {
         const rateCardOptions = optionHandler(event);
@@ -304,6 +306,8 @@ const EmployerSettings = () => {
     }
     //=============RateCard Options Data {getting reusable Function from ReusableFunctions Component } Ends=====================//
 
+
+    
     //=============RateCard Data From Eployer ID Function  Starts=====================//
 
     const testRateCardsFromEmployer = async (e: any) => {
