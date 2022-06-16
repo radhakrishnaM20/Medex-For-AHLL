@@ -39,6 +39,7 @@ class CONFIG {
           getRateCard: "rateCard/list",
           createRateCard: "rateCard/create",
           getRateCardByFilter: "rateCard/getRateCardByFilter",
+          updateRateCard: "rateCard/update",
 
           getSku: "skus/list",
           getRateCardServiceGroupFilter:

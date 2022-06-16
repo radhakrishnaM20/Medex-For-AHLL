@@ -1,14 +1,10 @@
 //@ts-nocheck
-import { useEffect, useState } from "react";
 import style from "./Billing.module.css";
-import AppUserId from "../../services/getAppUserId.service";
-import AHLLBilling from "../../services/ahllbilling.service";
+// import AppUserId from "../../services/getAppUserId.service";
 import { useRouter } from "next/router";
 import { useAppSelector } from "../../redux/hooks";
 
 const Billinfo = ({ patientDetails }: any) => {
-  const [userInfo, setUserInfo] = useState();
-  const [patientInfo, setPatientInfo] = useState();
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -22,20 +18,6 @@ const Billinfo = ({ patientDetails }: any) => {
     "logged in user id in billInfo"
   );
 
-  const getAppUserId = async (patientDetails: any) => {
-    // const getPatientDetailsFromOrderId = await AHLLBilling.getOrdersByOrderId(
-    //   objOrderId,
-    //   loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    // );
-    //setPatientInfo(getPatientDetailsFromOrderId?.data?.orders);
-    //const getUserData = await AppUserId.getAppUserInfo(patientId);
-    //setUserInfo(getUserData?.data?.user);
-  };
-  // useEffect(() => {
-  //   getAppUserId(patientId);
-  // }, [patientId]);
-  console.log(patientDetails, "patient id in bill");
-  //console.log(userInfo, "patient name from orderId");
   return (
     <>
       <fieldset className="p-3  border text-sm">
