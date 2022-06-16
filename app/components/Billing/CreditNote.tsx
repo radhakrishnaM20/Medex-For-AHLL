@@ -68,11 +68,11 @@ function CreditNote() {
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
     setOrderData(getDataFromOrderId?.data?.orders);
+      let lineItems=[]
 
+    getDataFromOrderId?.data?.orders?.lineItems?.map((contest) => {
 
-    getDataFromOrderId?.data?.orders?.lineItems?.map((contest, idx) => {
-
-      let lineItems = {
+       let orderLineItems = {
         itemId: contest?.itemId,
         itemName: contest?.itemName,
         unitPrice: contest?.unitPrice,
@@ -89,9 +89,11 @@ function CreditNote() {
         remarks: contest?.remarks,
         isCancelled: contest?.isCancelled,
       };
-      orderLineItem.push(lineItems);
+      lineItems.push(orderLineItems)
+      console.log(orderLineItems,"orderLineItems")
     });
-    setOrderLineItem(orderLineItem);
+   
+    setOrderLineItem(lineItems);
     console.log(orderLineItem, "order line item befor chec");
     setPatientInfo(getDataFromOrderId?.data?.orders?.customerInfo);
 
@@ -206,7 +208,19 @@ function CreditNote() {
 
   //getting value from remarks field
   const settingRemarks = (e: any) => {
+   
     let remarks = e.target.value;
+    orderData.cancelInfo={
+      cancelledAt: unixTimestamp,
+      cancelledBy: "",
+      cancelReason: e.target.value,
+      description: "",
+    };
+    orderData.closedInfo={
+      closedAt: unixTimestamp,
+      closedBy: "",
+      description: e.target.value,
+    };
     setRemarks(remarks);
   };
 
@@ -361,19 +375,9 @@ function CreditNote() {
     });
     orderData.lineItems = [];
     orderData.lineItems = orderLineItem;
-    orderData.cancelInfo={
-      cancelledAt: unixTimestamp,
-      cancelledBy: "",
-      cancelReason: remarks,
-      description: "",
-    };
-    orderData.closedInfo={
-      closedAt: unixTimestamp,
-      closedBy: "",
-      description: remarks,
-    };
+    
     // setOrderData(orderData);
-    console.log(orderLineItem, "order line item");
+    console.log(orderLineItem, "order line item in order line item");
     console.log(orderData, "order data on itemcheck");
   };
 
@@ -443,9 +447,9 @@ function CreditNote() {
   // };
 
   const updateOrder = () => {
-    AHLLBilling.updateOrdersData(orderSchema, orderId);
-    alert("updated successfully");
-    // console.log(orderSchema,"order shema after call")
+    // AHLLBilling.updateOrdersData(orderSchema, orderId);
+    // alert("updated successfully");
+    console.log(orderSchema,"order shema after call")
   };
 
   console.log(orderData, "order data");
