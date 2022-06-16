@@ -15,6 +15,7 @@ function CreditNote() {
   const [amountToRefundToPatient, setamountToRefundToPatient] = useState(0);
   const [amountToRefundToEmployer, setamountToRefundToEmployer] = useState(0);
   const [lineItemsData, setLineItemsData] = useState([]);
+  const [orderDataLineItems, setOrderDataLineItems] = useState([]);
   const [patientPaidAmount, setPatientPaidAmount] = useState(0);
   const [selectedItemPrice, setSelectedItemPrice] = useState(0);
   const [creditNoteStatus, setCreditNoteStatus] = useState("");
@@ -28,7 +29,16 @@ function CreditNote() {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-
+  
+  const [orderLineItem, setOrderLineItem] = useState([]);
+  const current = new Date();
+  let currentDate1 = ("0" + current.getDate()).slice(-2);
+  let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
+  const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
+  const dateStr = currentDate;
+  const date = new Date(dateStr);
+  const timestampInMs = date.getTime();
+  const unixTimestamp = Math.floor(timestampInMs / 1000);
   //==================================calling orderId service=============================
   const getOrderIdDetails = async () => {
     let creditNoteData;
@@ -52,11 +62,39 @@ function CreditNote() {
     }
 
     //==================================Credit Note Data By OrderId==================================
-    const getDataFromOrderId = await AHLLBilling.getOrdersByOrderId(
+    const getDataFromOrderId =
+    await AHLLBilling.getOrdersByOrderId(
       orderId ? orderId : orderIdFromCreditNote,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
     setOrderData(getDataFromOrderId?.data?.orders);
+      let lineItems=[]
+
+    getDataFromOrderId?.data?.orders?.lineItems?.map((contest) => {
+
+       let orderLineItems = {
+        itemId: contest?.itemId,
+        itemName: contest?.itemName,
+        unitPrice: contest?.unitPrice,
+        price: contest?.price,
+        quantity: contest?.quantity,
+        group: {
+          groupId: contest?.group?.groupId,
+          groupName: contest?.group?.groupName,
+        },
+        subGroup: {
+          subGroupId: contest?.subGroup?.subGroupId,
+          subGroupName: contest?.subGroup?.subGroupName,
+        },
+        remarks: contest?.remarks,
+        isCancelled: contest?.isCancelled,
+      };
+      lineItems.push(orderLineItems)
+      console.log(orderLineItems,"orderLineItems")
+    });
+   
+    setOrderLineItem(lineItems);
+    console.log(orderLineItem, "order line item befor chec");
     setPatientInfo(getDataFromOrderId?.data?.orders?.customerInfo);
 
     let patientPaid = getDataFromOrderId?.data?.orders?.payments
@@ -164,12 +202,25 @@ function CreditNote() {
   };
   useEffect(() => {
     getOrderIdDetails();
+    
   }, [orderId, loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
   console.log(cancelledItems, "cancelled items");
 
   //getting value from remarks field
   const settingRemarks = (e: any) => {
+   
     let remarks = e.target.value;
+    orderData.cancelInfo={
+      cancelledAt: unixTimestamp,
+      cancelledBy: "",
+      cancelReason: e.target.value,
+      description: "",
+    };
+    orderData.closedInfo={
+      closedAt: unixTimestamp,
+      closedBy: "",
+      description: e.target.value,
+    };
     setRemarks(remarks);
   };
 
@@ -178,6 +229,7 @@ function CreditNote() {
   //===============================itemcheck funtion of checkbox==========================
   const onItemCheck = (e: any, items: any) => {
     console.log(items, "selected item from order id");
+
     let tempList = [...orderData?.lineItems];
 
     let lineItems = [
@@ -192,8 +244,10 @@ function CreditNote() {
       },
     ];
 
-    tempList.map((selectedItem: any) => {
+    tempList.map((selectedItem: any, idx: any) => {
       if (selectedItem?.itemId === items?.itemId) {
+        orderLineItem[idx].isCancelled = e.target.checked;
+        setOrderLineItem(orderLineItem);
         if (e.target.checked) {
           console.log(selectedItem, "selected item on check");
           // checkedItems.push([...selectedItem]);
@@ -319,6 +373,12 @@ function CreditNote() {
         }
       }
     });
+    orderData.lineItems = [];
+    orderData.lineItems = orderLineItem;
+    
+    // setOrderData(orderData);
+    console.log(orderLineItem, "order line item in order line item");
+    console.log(orderData, "order data on itemcheck");
   };
 
   console.log(patientPaidAmount, "checked items");
@@ -370,14 +430,28 @@ function CreditNote() {
     //   clientType: CLIENT_TYPE,
     // },
   };
+
+  const orderSchema = {
+    order: orderData,
+    creditNote: creditNoteShema,
+  };
+
+  console.log(orderSchema, "orderSchema");
   console.log(amountToRefundToPatient, "amountToRefundToPatient");
   console.log(patientPaidAmount, "patient paid amount");
   //create new credit note service
-  const createCredit = () => {
-    creditNoteService.createCreditNote(creditNoteShema);
-    alert("Credit Note created successfully");
-    router.push("creditNoteList");
+  // const createCredit = () => {
+  //   creditNoteService.createCreditNote(creditNoteShema);
+  //   alert("Credit Note created successfully");
+  //   router.push("creditNoteList");
+  // };
+
+  const updateOrder = () => {
+    AHLLBilling.updateOrdersData(orderSchema, orderId);
+    alert("updated successfully");
+    // console.log(orderSchema,"order shema after call")
   };
+
   console.log(orderData, "order data");
   console.log(creditNoteStatus, "status");
   console.log(amountToRefundToPatient, "amountToRefundToPatient");
@@ -658,7 +732,7 @@ function CreditNote() {
       </div>
       <div className=" flex justify-end m-8">
         <button
-          onClick={createCredit}
+          onClick={updateOrder}
           className="bg-blue-500 hover:bg-blue-400 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded"
         >
           Create Credit

@@ -60,6 +60,7 @@ const ItemsList = ({
           subGroupName: itemDetails?.skuSubGroup?.skuSubGroupName,
         },
         remarks: "string",
+        isCancelled:itemDetails?.lineItems?.isCancelled
       }));
       console.log(tempTableItemData, "temp table item data");
       setTableItemData(tempTableItemData);
@@ -241,103 +242,106 @@ const ItemsList = ({
                   {tableItemData && tableItemData?.length ? (
                     tableItemData.map((contest: any, idx: any) => {
                       const message = "No Data Found";
-                      return (
-                        <tr key={idx}>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {idx + 1}
-                          </td>
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            { contest?.group?.groupName}
-                            {/* contest?.item?.serviceGroup?.serviceGroupName
-                              ? contest?.item?.serviceGroup?.serviceGroupName
-                              : */}
-                          </td>
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            { contest?.subGroup?.subGroupName}
-                            {/* contest?.item?.serviceSubGroup?.serviceSubGroupName
-                              ? contest?.item?.serviceSubGroup
-                                  ?.serviceSubGroupName
-                              : */}
-                          </td>
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.item?.itemName
-                              ? contest?.item?.itemName
-                              : contest?.itemName}
-                          </td>
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.item?.itemPrice
-                              ? contest?.item?.itemPrice
-                              : contest?.unitPrice}
-                          </td>
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {orderId || corporateStatusFlag ? null : (
-                              <button
-                                type="button"
-                                onClick={() => quantityDecrementhanler(idx)}
-                                className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                              >
-                                -
-                              </button>
-                            )}
-                            {tableItemData[idx].quantity}
-                            {orderId || corporateStatusFlag ? null : (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  quantityIncrementhanler(idx, contest?.itemId)
-                                }
-                                className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                              >
-                                +
-                              </button>
-                            )}
-                          </td>
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {Number(
-                              contest?.item?.itemPrice
-                                ? contest?.item?.itemPrice
-                                : contest?.price * tableItemData[idx].quantity
-                            )}
-                          </td>
-                          {orderId || corporateStatusFlag ? null : (
-                            <td
-                              className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
-                              colSpan={3}
-                            >
-                              <button
-                                onClick={(e) =>
-                                  deleteItems(
-                                    contest?.item?.itemId
-                                      ? contest?.item?.itemId
-                                      : contest?.itemId,
-                                    e
-                                  )
-                                }
-                                style={{
-                                  pointerEvents: disablePost
-                                    ? "none"
-                                    : "initial",
-                                }}
-                              >
-                                <a href="#">
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="h-6 w-6"
-                                    viewBox="0 0 20 20"
-                                    fill="#E83A14"
-                                  >
-                                    <path
-                                      fillRule="evenodd"
-                                      d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                      clipRule="evenodd"
-                                    />
-                                  </svg>
-                                </a>
-                              </button>
+                        return (
+                          <tr key={idx}>
+
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {idx + 1}
                             </td>
-                          )}
-                        </tr>
-                      );
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              { contest?.group?.groupName}
+                              {/* contest?.item?.serviceGroup?.serviceGroupName
+                                ? contest?.item?.serviceGroup?.serviceGroupName
+                                : */}
+                            </td>
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              { contest?.subGroup?.subGroupName}
+                              {/* contest?.item?.serviceSubGroup?.serviceSubGroupName
+                                ? contest?.item?.serviceSubGroup
+                                    ?.serviceSubGroupName
+                                : */}
+                            </td>
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {contest?.item?.itemName
+                                ? contest?.item?.itemName
+                                : contest?.itemName}
+                            </td>
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {contest?.item?.itemPrice
+                                ? contest?.item?.itemPrice
+                                : contest?.unitPrice}
+                            </td>
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {orderId || corporateStatusFlag ? null : (
+                                <button
+                                  type="button"
+                                  onClick={() => quantityDecrementhanler(idx)}
+                                  className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                >
+                                  -
+                                </button>
+                              )}
+                              {tableItemData[idx].quantity}
+                              {orderId || corporateStatusFlag ? null : (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    quantityIncrementhanler(idx, contest?.itemId)
+                                  }
+                                  className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                >
+                                  +
+                                </button>
+                              )}
+                            </td>
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {Number(
+                                contest?.item?.itemPrice
+                                  ? contest?.item?.itemPrice
+                                  : contest?.price * tableItemData[idx].quantity
+                              )}
+                            </td>
+                            {orderId || corporateStatusFlag ? null : (
+                              <td
+                                className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
+                                colSpan={3}
+                              >
+                                <button
+                                  onClick={(e) =>
+                                    deleteItems(
+                                      contest?.item?.itemId
+                                        ? contest?.item?.itemId
+                                        : contest?.itemId,
+                                      e
+                                    )
+                                  }
+                                  style={{
+                                    pointerEvents: disablePost
+                                      ? "none"
+                                      : "initial",
+                                  }}
+                                >
+                                  <a href="#">
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      className="h-6 w-6"
+                                      viewBox="0 0 20 20"
+                                      fill="#E83A14"
+                                    >
+                                      <path
+                                        fillRule="evenodd"
+                                        d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                        clipRule="evenodd"
+                                      />
+                                    </svg>
+                                  </a>
+                                </button>
+                              </td>
+                            )}
+                          </tr>
+                        );
+                      
+                     
                     })
                   ) : (
                     <tr>
