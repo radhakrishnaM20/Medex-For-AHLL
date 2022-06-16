@@ -12,6 +12,7 @@ import { route } from "next/dist/server/router";
 import { connect } from "http2";
 
 function RateCard() {
+  const router = useRouter();
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -24,15 +25,14 @@ function RateCard() {
   } = useForm();
   const [skuValue, setSkuValu] = useState([]);
   const [loading, setLoading] = useState(false);
-
   const [allSku, setAllSku] = useState([]);
   const [masterChecked, setMasterChecked] = useState(false);
+  const [editStatus] = useState(router.query?.editStatus);
   let [selectedList, setSelectedList] = useState([]);
   const [qty, setQty] = useState(1);
   const [searchItemText, setSearchItemText] = useState("");
   const [searchSkus, setSearchSkus] = useState([]);
   const [isViewMode, setIsViewMode] = useState(false);
-  const router = useRouter();
 
   let rateCardId = router.query?.rateCardId;
   // const rateCardIdSchema = {
@@ -43,8 +43,6 @@ function RateCard() {
   let currentDate1 = ("0" + current.getDate()).slice(-2);
   let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
   const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
-
-  console.log(searchSkus, "search skus");
 
   const getSkuData = async () => {
     setLoading(false);
@@ -75,10 +73,19 @@ function RateCard() {
       // );
       // setSelectedList(selectedRateCardList);
       reset({
-        rateCardName: getSku?.data?.rateCard?.[0]?.rateCardName,
+        rateCardName:
+          editStatus === "true" || isViewMode === "true"
+            ? getSku?.data?.rateCard?.[0]?.rateCardName
+            : null,
 
-        fromDate: getSku?.data?.rateCard?.[0]?.effectiveFrom,
-        toDate: getSku?.data?.rateCard?.[0]?.effectiveTo,
+        fromDate:
+          editStatus === "true" || isViewMode === "true"
+            ? getSku?.data?.rateCard?.[0]?.effectiveFrom
+            : null,
+        toDate:
+          editStatus === "true" || isViewMode === "true"
+            ? getSku?.data?.rateCard?.[0]?.effectiveTo
+            : null,
       });
     } else {
       // const allSku = await conetnt.getSkuByFilter();
@@ -96,36 +103,54 @@ function RateCard() {
 
   useEffect(() => {
     getSkuData();
-  }, []);
+  }, [isViewMode]);
   useEffect(() => {
     if (router.query?.view) {
       setIsViewMode(router.query?.view);
     }
   }, [router.query?.view]);
 
-  const passingPrice = (e: any, idx: any) => {
-    selectedList.forEach((list: any) => {
-      if (list.skuId == allSku[idx].skuId) {
-        list.UnitCharge = e.target.value;
+  const passingPrice = (e: any, context: any) => {
+    let tempAllSku = [...allSku];
+    tempAllSku.forEach((list: any) => {
+      if (
+        ((list?.skuId || list?.itemInfo?.itemId) &&
+          (list?.skuId || list?.itemInfo?.itemId)) ===
+        (context?.itemInfo?.itemId || context?.skuId)
+      ) {
+        if (list?.skuPrice || list?.skuPrice === "") {
+          list.skuPrice = e.target.value;
+        } else {
+          list.itemInfo.itemPrice = e.target.value;
+        }
+        // console.log(e.target.value, "passing price");
       }
     });
+    setAllSku(tempAllSku);
   };
 
   const onSubmit = (e: any) => {
     var d1 = new Date();
     var d2 = new Date(e.toDate);
     let d3 = new Date(e.fromDate);
-    var lessThan = d1.getTime() > d2.getTime();
+    console.log(d3.getFullYear(), d2, "d1 get date");
+    var toDateLessThanFromDate =
+      d3.getDate() > d2.getDate() ||
+      d3.getMonth() > d2.getMonth() ||
+      d3.getFullYear() > d2.getFullYear();
     var notSame = d1.getTime() !== d2.getTime();
-    let noLessThanCurrentDate = d3.getTime() <= d1.getTime();
-    // if (noLessThanCurrentDate) {
-    //   alert("from date cannot be less than today date");
-    //   return;
-    // }
-    // if (lessThan) {
-    //   alert("to date cannot be less than from date");
-    //   return;
-    // }
+    let fromDateNoLessThanCurrentDate =
+      d3.getDate() < d1.getDate() ||
+      d3.getMonth() < d1.getMonth() ||
+      d3.getFullYear() < d1.getFullYear();
+    if (fromDateNoLessThanCurrentDate) {
+      alert("from date cannot be less than today date");
+      return;
+    }
+    if (toDateLessThanFromDate) {
+      alert("to date cannot be less than from date");
+      return;
+    }
 
     const passValues = allSku.map((list: any, idx: any) => {
       console.log(list, "list of passing to rate card");
@@ -152,11 +177,9 @@ function RateCard() {
           ? list?.skuDescription
           : list?.itemInfo?.itemDescription,
         itemPrice: list?.skuPrice ? list?.skuPrice : list?.itemInfo?.itemPrice,
-        itemQuantity: list?.itemQuantity
-          ? list?.itemQuantity
-          : list?.itemInfo?.itemQuantity
+        itemQuantity: list?.itemInfo?.itemQuantity
           ? list?.itemInfo?.itemQuantity
-          : 1,
+          : list?.skuQuantity || 1,
         itemCode: list?.skuCode ? list?.skuCode : list?.itemInfo?.itemCode,
 
         group: Group,
@@ -170,7 +193,7 @@ function RateCard() {
 
       return {
         //new rate card schema/////
-        rateCardId: router.query?.rateCardId || null,
+        rateCardId: editStatus === "true" ? router.query?.rateCardId : null,
         clientId: loggedInUser?.appId,
         rateCardName: e.rateCardName,
         effectiveFrom: e.fromDate,
@@ -183,13 +206,13 @@ function RateCard() {
     console.log(passValues, "passvalies");
 
     try {
-      if (router.query.rateCardId) {
+      if (editStatus === "true") {
         conetnt
           .updateRateCardByRateCardId(router.query.rateCardId, passValues)
           .then((res) => {
             if (res.data.status === "Success" && res.data.message === "ok") {
               setTimeout(() => {
-                Router.push("../billing/ratecardlist");
+                Router.push("../billing/rateCardList");
               });
             }
           });
@@ -197,7 +220,7 @@ function RateCard() {
         conetnt.createRateCard(passValues).then((res) => {
           if (res.data.status === "Success" && res.data.message === "ok") {
             setTimeout(() => {
-              Router.push("../billing/ratecardlist");
+              Router.push("../billing/rateCardList");
             });
           }
         });
@@ -206,8 +229,6 @@ function RateCard() {
       console.log(err);
     }
   };
-
-  console.log(router.query?.rateCardId, "router.query?.rateCardId");
 
   //==============================getting sku data by search ==============================
   const searchItem = (e) => {
@@ -227,9 +248,10 @@ function RateCard() {
 
   const addItemBySearch = (skus) => {
     let delconfirm;
+    let tempAllSku = [...allSku];
     console.log(skus, "on add item function");
-    allSku
-      ? allSku.map((tableData) => {
+    tempAllSku
+      ? tempAllSku.map((tableData) => {
           if (tableData?.itemInfo?.itemId === skus?.skuId) {
             delconfirm = "same sku id";
             alert("You cant add same items");
@@ -240,33 +262,24 @@ function RateCard() {
           }
         })
       : null;
-    delconfirm ? null : allSku.push(skus);
-    setAllSku([...allSku]);
+    delconfirm ? null : tempAllSku.push(skus);
+    setAllSku(tempAllSku);
   };
 
   //=================================deleting item from sku ========================================
 
   const deletIetem = (skus, e) => {
     e.preventDefault();
-    console.log(skus, allSku, "sku in delete function deleteItem");
-    allSku
-      ? allSku.map((deleteItem) => {
-          if (deleteItem?.skuId) {
-            if (deleteItem?.skuId === skus?.skuId) {
-              // alert("item deleted");
-              allSku.splice(deleteItem?.skuId, 1);
-              setAllSku([...allSku]);
-            }
-          } else {
-            if (deleteItem?.itemInfo?.itemId === skus?.itemInfo?.itemId) {
-              // alert("item deleted");
-              allSku.splice(deleteItem?.itemInfo?.itemId, 1);
-              setAllSku([...allSku]);
-            }
-          }
-        })
-      : null;
+
+    let tempAllSku = allSku.filter(
+      (list) =>
+        ((list?.skuId || list?.itemInfo?.itemId) &&
+          (list?.skuId || list?.itemInfo?.itemId)) !==
+        (skus?.itemInfo?.itemId || skus?.skuId)
+    );
+    setAllSku(tempAllSku);
   };
+  console.log(allSku, "sku in delete function deleteItem");
 
   /*
   const onMasterChecked = (e: any) => {
@@ -292,18 +305,24 @@ function RateCard() {
     let filterSkuCheckedVAlue: any = allSku.filter((e) => e.checked);
     setSelectedList(filterSkuCheckedVAlue);
   };*/
-  const setQuantity = (e: any, idx: any) => {
-    setQty(e.target.value);
-    if (e.target.value == 0) {
-      setQty(rateCardObj[idx]?.quantity);
-      alert("value cannot be zero");
-      e.target.value = rateCardObj[idx]?.quantity;
-    }
-    return;
+  const setQuantity = (e: any, context: any) => {
+    let tempAllSku = [...allSku];
+    tempAllSku.forEach((list: any) => {
+      if (
+        ((list?.skuId || list?.itemInfo?.itemId) &&
+          (list?.skuId || list?.itemInfo?.itemId)) ===
+        (context?.itemInfo?.itemId || context?.skuId)
+      ) {
+        if (list?.itemInfo?.itemQuantity) {
+          list.itemInfo.itemQuantity = e.target.value;
+        } else {
+          list.skuQuantity = e.target.value;
+        }
+      }
+    });
+    setAllSku(tempAllSku);
   };
-
-  console.log(allSku, "all sku value");
-
+  console.log(allSku, "all sku");
   return (
     <>
       <div>
@@ -371,6 +390,13 @@ function RateCard() {
                             {...field}
                             // defaultValue={currentDate}
                             type="date"
+                            min={
+                              new Date().getFullYear() +
+                              "-" +
+                              ("0" + (new Date().getMonth() + 1)).slice(-2) +
+                              "-" +
+                              ("0" + new Date().getDate()).slice(-2)
+                            }
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             disabled={isViewMode}
                           />
@@ -398,7 +424,13 @@ function RateCard() {
                             {...field}
                             // defaultValue={currentDate}
                             type="date"
-                            max={new Date()}
+                            min={
+                              new Date().getFullYear() +
+                              "-" +
+                              ("0" + (new Date().getMonth() + 1)).slice(-2) +
+                              "-" +
+                              ("0" + new Date().getDate()).slice(-2)
+                            }
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             disabled={isViewMode}
                           />
@@ -425,7 +457,7 @@ function RateCard() {
                   id="Active"
                   name="Active"
                   type="checkbox"
-                  //   disabled={true}
+                  disabled={isViewMode}
                   defaultChecked={true}
                   className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
                 />
@@ -448,6 +480,7 @@ function RateCard() {
                     placeholder="Search Item"
                     aria-label="Search"
                     aria-describedby="button-addon2"
+                    disabled={isViewMode}
                     onChange={(e) => searchItem(e)}
                   />
 
@@ -519,12 +552,14 @@ function RateCard() {
                             >
                               Quantity
                             </th>
-                            <th
-                              scope="col"
-                              className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Delete
-                            </th>
+                            {isViewMode ? null : (
+                              <th
+                                scope="col"
+                                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              >
+                                Delete
+                              </th>
+                            )}
                           </tr>
                         </thead>
 
@@ -551,46 +586,40 @@ function RateCard() {
                                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                   <input
                                     type="text"
-                                    defaultValue={
-                                      rateCardId
-                                        ? allSku.filter((data: any) =>
-                                            data.itemInfo?.itemId
-                                              ? data.itemInfo?.itemId
-                                              : data?.skuId ===
-                                                context?.itemInfo?.itemId
-                                              ? context?.itemInfo?.itemId
-                                              : context?.skuId
-                                          )
-                                          ? context?.itemInfo?.itemPrice ||
-                                            context?.skuPrice
-                                          : context?.itemInfo?.itemPrice ||
-                                            context?.skuPrice
-                                        : context?.itemInfo?.itemPrice ||
-                                          context?.skuPrice
-                                      // context?.itemInfo?.itemPrice ||
-                                      // context?.skuPrice
+                                    disabled={isViewMode}
+                                    value={
+                                      context?.itemInfo?.itemPrice ||
+                                      context?.skuPrice
                                     }
                                     className="w-20 py-1 px-2 rounded-lg "
-                                    onChange={(e: any) => passingPrice(e, idx)}
+                                    onChange={(e: any) =>
+                                      passingPrice(e, context)
+                                    }
                                   />
                                 </td>
                                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                   <input
                                     type="number"
+                                    disabled={isViewMode}
                                     defaultValue={
                                       context?.itemInfo?.itemQuantity || 1
                                     }
                                     className="w-20 py-1 px-2 rounded-lg"
-                                    onChange={(e: any) => setQuantity(e, idx)}
+                                    onChange={(e: any) =>
+                                      setQuantity(e, context)
+                                    }
                                   />
                                 </td>
-                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  <button
-                                    onClick={(e) => deletIetem(context, e)}
-                                  >
-                                    Delete
-                                  </button>
-                                </td>
+                                {isViewMode ? null : (
+                                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    <button
+                                      disabled={isViewMode}
+                                      onClick={(e) => deletIetem(context, e)}
+                                    >
+                                      Delete
+                                    </button>
+                                  </td>
+                                )}
                               </tr>
                             );
                           })}
@@ -603,13 +632,25 @@ function RateCard() {
             </div>
 
             <div className="flex justify-end mb-5 pr-4">
-              <button
-                type="submit"
-                className=" flex m-4  py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                disabled={isViewMode}
-              >
-                Submit
-              </button>
+              {isViewMode ? (
+                <button
+                  onClick={() => {
+                    Router.push({
+                      pathname: "/billing/rateCardList",
+                    });
+                  }}
+                  className=" flex m-4  py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
+                  Go Back
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  className=" flex m-4  py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
+                  Submit
+                </button>
+              )}
             </div>
           </form>
         )}

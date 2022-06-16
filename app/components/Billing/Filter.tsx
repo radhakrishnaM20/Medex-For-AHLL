@@ -121,6 +121,7 @@ const Filter = ({
   }
   const addFilteredItems = async (items: any) => {
     let compareId: any;
+    console.log("items",items);
     let indx = 0;
     let itemStatus: boolean = false;
     tableItemData
@@ -171,12 +172,12 @@ const Filter = ({
           items?.itemInfo?.itemPrice *
           (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1),
         group: {
-          groupId: items?.skuGroup?.skuGroupId,
-          groupName: items?.skuGroup?.skuGroupName,
+          groupId: items?.itemInfo?.group?.groupId,
+          groupName: items?.itemInfo?.group?.groupName,
         },
         subGroup: {
-          subGroupId: items?.skuSubGroup?.skuSubGroupId,
-          subGroupName: items?.skuSubGroup?.skuSubGroupName,
+          subGroupId: items?.itemInfo?.subGroup?.subGroupId,
+          subGroupName: items?.itemInfo?.subGroup?.subGroupName,
         },
         remarks: "string",
       };
