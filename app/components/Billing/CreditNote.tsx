@@ -447,9 +447,9 @@ function CreditNote() {
   // };
 
   const updateOrder = () => {
-    // AHLLBilling.updateOrdersData(orderSchema, orderId);
-    // alert("updated successfully");
-    console.log(orderSchema,"order shema after call")
+    AHLLBilling.updateOrdersData(orderSchema, orderId);
+    alert("updated successfully");
+    // console.log(orderSchema,"order shema after call")
   };
 
   console.log(orderData, "order data");
