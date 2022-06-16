@@ -1,8 +1,9 @@
+//@ts-nocheck
 import React from "react";
 import itemMaster from "../../services/content.service";
 import { useState } from "react";
 import { useEffect } from "react";
-import { useAppSelector } from "../../redux/hooks";
+import ReactHTMLTableToExcel from "react-html-table-to-excel";
 import Router from "next/router";
 
 function RateCardList() {
@@ -17,6 +18,15 @@ function RateCardList() {
   }, []);
   return (
     <div>
+      <div className="flex justify-end">
+        <ReactHTMLTableToExcel
+          buttonText="EXPORT TO EXCEL"
+          className="flex items-center mr-2  rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 my-5 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto"
+          table="table-to-xls"
+          filename="rateCardTable"
+          sheet="tablexls"
+        />
+      </div>
       <div className="grid sm:grid-cols-1 md:grid-cols-4 lg:grid-cols-4 gap-6 p-3">
         {cardApiData
           ? cardApiData.map((contest: any, idx: any) => (
@@ -144,6 +154,65 @@ function RateCardList() {
               </div>
             ))
           : null}
+      </div>
+      <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg hidden  ">
+        <table
+          className="min-w-full divide-y divide-gray-300"
+          id="table-to-xls"
+        >
+          <thead className="bg-gray-50">
+            <tr>
+              <th
+                scope="col"
+                className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+              >
+                S.No
+              </th>
+              <th
+                scope="col"
+                className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+              >
+                Card Name
+              </th>
+              <th
+                scope="col"
+                className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+              >
+                From Date
+              </th>
+              <th
+                scope="col"
+                className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+              >
+                To Date
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-200 bg-white">
+            {cardApiData?.length ? (
+              cardApiData.map((context: any, idx: any) => (
+                <tr key={idx}>
+                  <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                    {idx + 1}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                    {context?.rateCardName}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                    {context?.effectiveFrom}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                    {context?.effectiveTo}
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <p className="p-5 m-5 flex justify-center align-middle">
+                No Data Found..!
+              </p>
+            )}
+          </tbody>
+        </table>
       </div>
     </div>
   );
