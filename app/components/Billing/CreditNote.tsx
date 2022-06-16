@@ -31,7 +31,12 @@ function CreditNote() {
   );
   
   const [orderLineItem, setOrderLineItem] = useState([]);
-
+  const current = new Date();
+  let currentDate1 = ("0" + current.getDate()).slice(-2);
+  let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
+  const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
+  const dateStr = currentDate;
+  const date = new Date(dateStr);
   const timestampInMs = date.getTime();
   const unixTimestamp = Math.floor(timestampInMs / 1000);
   //==================================calling orderId service=============================
@@ -57,13 +62,16 @@ function CreditNote() {
     }
 
     //==================================Credit Note Data By OrderId==================================
-    const getDataFromOrderId = await AHLLBilling.getOrdersByOrderId(
+    const getDataFromOrderId =
+    await AHLLBilling.getOrdersByOrderId(
       orderId ? orderId : orderIdFromCreditNote,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
     setOrderData(getDataFromOrderId?.data?.orders);
 
+
     getDataFromOrderId?.data?.orders?.lineItems?.map((contest, idx) => {
+
       let lineItems = {
         itemId: contest?.itemId,
         itemName: contest?.itemName,
@@ -192,6 +200,7 @@ function CreditNote() {
   };
   useEffect(() => {
     getOrderIdDetails();
+    
   }, [orderId, loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
   console.log(cancelledItems, "cancelled items");
 
@@ -436,6 +445,7 @@ function CreditNote() {
   const updateOrder = () => {
     AHLLBilling.updateOrdersData(orderSchema, orderId);
     alert("updated successfully");
+    // console.log(orderSchema,"order shema after call")
   };
 
   console.log(orderData, "order data");
