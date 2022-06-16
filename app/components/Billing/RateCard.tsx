@@ -187,7 +187,6 @@ function RateCard() {
       };
     });
     console.log(passValues, "passvalies");
-    alert("function called");
     try {
       if (editStatus === "true") {
         conetnt
