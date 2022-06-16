@@ -205,29 +205,29 @@ function RateCard() {
     });
     console.log(passValues, "passvalies");
 
-    // try {
-    //   if (editStatus === "true") {
-    //     conetnt
-    //       .updateRateCardByRateCardId(router.query.rateCardId, passValues)
-    //       .then((res) => {
-    //         if (res.data.status === "Success" && res.data.message === "ok") {
-    //           setTimeout(() => {
-    //             Router.push("../billing/rateCardList");
-    //           });
-    //         }
-    //       });
-    //   } else {
-    //     conetnt.createRateCard(passValues).then((res) => {
-    //       if (res.data.status === "Success" && res.data.message === "ok") {
-    //         setTimeout(() => {
-    //           Router.push("../billing/rateCardList");
-    //         });
-    //       }
-    //     });
-    //   }
-    // } catch (err) {
-    //   console.log(err);
-    // }
+    try {
+      if (editStatus === "true") {
+        conetnt
+          .updateRateCardByRateCardId(router.query.rateCardId, passValues)
+          .then((res) => {
+            if (res.data.status === "Success" && res.data.message === "ok") {
+              setTimeout(() => {
+                Router.push("../billing/rateCardList");
+              });
+            }
+          });
+      } else {
+        conetnt.createRateCard(passValues).then((res) => {
+          if (res.data.status === "Success" && res.data.message === "ok") {
+            setTimeout(() => {
+              Router.push("../billing/rateCardList");
+            });
+          }
+        });
+      }
+    } catch (err) {
+      console.log(err);
+    }
   };
 
   //==============================getting sku data by search ==============================
