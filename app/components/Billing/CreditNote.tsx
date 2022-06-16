@@ -29,7 +29,11 @@ function CreditNote() {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  
   const [orderLineItem, setOrderLineItem] = useState([]);
+
+  const timestampInMs = date.getTime();
+  const unixTimestamp = Math.floor(timestampInMs / 1000);
   //==================================calling orderId service=============================
   const getOrderIdDetails = async () => {
     let creditNoteData;
@@ -348,6 +352,17 @@ function CreditNote() {
     });
     orderData.lineItems = [];
     orderData.lineItems = orderLineItem;
+    orderData.cancelInfo={
+      cancelledAt: unixTimestamp,
+      cancelledBy: "",
+      cancelReason: remarks,
+      description: "",
+    };
+    orderData.closedInfo={
+      closedAt: unixTimestamp,
+      closedBy: "",
+      description: remarks,
+    };
     // setOrderData(orderData);
     console.log(orderLineItem, "order line item");
     console.log(orderData, "order data on itemcheck");
