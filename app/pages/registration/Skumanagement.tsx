@@ -6,7 +6,6 @@ import { useForm } from 'react-hook-form';
 import { array } from 'yup';
 import skuservice from '../../services/sku.service';
 import * as XLSX from "xlsx";
-import ReactHTMLTableToExcel from 'react-html-table-to-excel';
 const Skumanagement: NextPage = () => {
     let router = useRouter();
     const [Skulist, SetSkulist] = useState([]);
@@ -23,13 +22,32 @@ const Skumanagement: NextPage = () => {
     );
 
     const ExportRecords = async () => {
-        const data = await skuservice.getSkudata();
-        const skuinfo = JSON.parse(JSON.stringify(data));
+        // const data = await skuservice.getSkudata();
+        // const skuinfo = JSON.parse(JSON.stringify(data));
+        // const worksheet = XLSX.utils.json_to_sheet(data?.data?.sku);
+        // const workbook = XLSX.utils.book_new();
+        // XLSX.utils.book_append_sheet(workbook, worksheet, "Skulist Data");
+        // XLSX.writeFile(workbook, "Skulist.xlsx");
 
-        const worksheet = XLSX.utils.json_to_sheet(data?.data?.sku);
-        const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, worksheet, "Skulist Data");
-        XLSX.writeFile(workbook, "Skulist.xlsx");
+        let skurSchemaArray: any = [];
+        const employerData = Skulist.map((skudata: any) => {
+            let skuExcel = {
+                "skuName": skudata.skuName,
+                "skuCode": skudata.skuCode,
+                "skuType": skudata.skuType,
+                "skuDescription": skudata.skuDescription,
+                "skuGroupName": skudata.skuGroup.skuGroupName,
+                "skuSubGroupName": skudata.skuSubGroup.skuSubGroupName,
+                "skuPrice": skudata.skuPrice
+            }
+            skurSchemaArray.push(skuExcel);
+        })
+        let workBook = XLSX.utils.book_new();
+        let workSheet = XLSX.utils.json_to_sheet(skurSchemaArray);
+        XLSX.utils.book_append_sheet(workBook, workSheet, "sheetOne");
+        XLSX.writeFile(workBook, 'skuList.xlsx');
+
+
     }
 
 
@@ -54,21 +72,16 @@ const Skumanagement: NextPage = () => {
             <div className="mx-auto pt-6 sm:px-6 lg:px-8 h-full">
                 <div className="mx-auto h-full">
                     <div className="bg-white px-4 py-4 shadow rounded-lg mb-2">
-
-
                         <div className='mx-auto'>
                             <div className='max-full mx-auto'>
                                 <div className='bg-white  overflow-hidden sm:rounded-lg'>
                                     <div className='px-2 py-5 sm:px-2'>
                                         <h2 className='text-lg leading-6 font-medium text-gray-900 mb-3'>Sku List</h2>
-
                                         <div className='flex justify-end mb-3'>
-
-                                        <ReactHTMLTableToExcel buttonText ="EXPORT TO EXCEL" className="rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto" table="table-to-xls"  filename="Skudata" sheet="Skudata" />
-
-                                            {/* <button type="button" className="bg-indigo-500 hover:bg-gray-700 text-white font-normal py-2 px-2 ml-6 rounded focus:outline-none focus:shadow-outline" onClick={ExportRecords}>Export</button> */}
-                                         <div><button type="button" className="ml-3 rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto" onClick={addAddSKUInfo}>Add Sku</button>
-</div>   
+                                            <button type="button" className="rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto" onClick={ExportRecords}>Export</button>
+                                            <div>
+                                                <button type="button" className="ml-3 rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto" onClick={addAddSKUInfo}>Add Sku</button>
+                                            </div>
                                         </div>
 
                                         <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-2 lg:-mx-2">
@@ -84,7 +97,6 @@ const Skumanagement: NextPage = () => {
                                                             <th scope="col" className="px-6 py-3">Service Group Name</th>
                                                             <th scope="col" className="px-6 py-3">Service Sub Group Name</th>
                                                             <th scope="col" className="px-6 py-3">Price</th>
-
                                                             <th scope="col" className="px-6 py-3">Actions</th>
                                                         </thead>
                                                         <tbody>
@@ -103,7 +115,6 @@ const Skumanagement: NextPage = () => {
                                                                     <td className="px-6 py-4">{skudata.skuGroup.skuGroupName}</td>
                                                                     <td className="px-6 py-4">{skudata.skuSubGroup.skuSubGroupName}</td>
                                                                     <td className="px-6 py-4">{skudata.skuPrice}</td>
-
                                                                     <td className="px-6 py-4">
                                                                         <div className="flex">
                                                                             {/* <a href="#" onClick={editAddSKUInfo}><svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -123,43 +134,6 @@ const Skumanagement: NextPage = () => {
                                                 </div>
                                             </div>
                                         </div>
-
-
-                                        <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400 hidden" id="table-to-xls">
-                                                        <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                                                            <th scope="col" className="px-6 py-3">S No</th>
-                                                            <th scope="col" className="px-6 py-3">SKU Code</th>
-                                                            <th scope="col" className="px-6 py-3">SKU Type</th>
-                                                            <th scope="col" className="px-6 py-3">SKU Name</th>
-                                                            <th scope="col" className="px-6 py-3">Description</th>
-                                                            <th scope="col" className="px-6 py-3">Service Group Name</th>
-                                                            <th scope="col" className="px-6 py-3">Service Sub Group Name</th>
-                                                            <th scope="col" className="px-6 py-3">Price</th>
-
-                                                        </thead>
-                                                        <tbody>
-                                                            {Skulist?.map((skudata: any, idx) => (
-                                                                <tr
-                                                                    key={idx}
-                                                                    className={idx % 2 === 0 ? undefined : "bg-gray-50"}
-                                                                >
-                                                                    <td className="px-6 py-3 text-sm font-medium text-gray-900">
-                                                                        {idx + 1}
-                                                                    </td>
-                                                                    <td className="px-6 py-4">{skudata.skuCode}</td>
-                                                                    <td className="px-6 py-4">{skudata.skuType}</td>
-                                                                    <td className="px-6 py-4">{skudata.skuName}</td>
-                                                                    <td className="px-6 py-4">{skudata.skuDescription}</td>
-                                                                    <td className="px-6 py-4">{skudata.skuGroup.skuGroupName}</td>
-                                                                    <td className="px-6 py-4">{skudata.skuSubGroup.skuSubGroupName}</td>
-                                                                    <td className="px-6 py-4">{skudata.skuPrice}</td>
-
-                                                                 
-                                                                </tr>
-                                                            ))}
-                                                        </tbody>
-                                                    </table>
-
                                     </div>
                                 </div>
                             </div>
