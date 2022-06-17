@@ -129,7 +129,7 @@ function importcorpcsv() {
                           </thead>
 
                           <tbody className="divide-y divide-gray-200 bg-white">
-                            {ExcelData?.map((exldata: any, idx: any) => {
+                            {ExcelData?.map((exldata: any, idx: any) =>
                               exldata.length > 0 && idx > 0
                                 ? (totalrecords++,
                                   (
@@ -213,8 +213,8 @@ function importcorpcsv() {
                                         : ""}
                                     </>
                                   ))
-                                : "";
-                            })}
+                                : ""
+                            )}
                           </tbody>
                           <tfoot>
                             <tr>
