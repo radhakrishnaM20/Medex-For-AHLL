@@ -4,8 +4,6 @@ import Billinfo from "./Billinfo";
 import jsPDF from "jspdf";
 import Modal from "../Billing/Modal";
 import Link from 'next/link';
-
-
 import BillingDetails from "./billingDetails";
 import ItemsList from "./ItemsList";
 import BillTotal from "./BillTotal";
@@ -16,7 +14,6 @@ import { useAppSelector } from "../../redux/hooks";
 import { dateHandlerfunction } from "./ReUsableFunctions";
 import iamService from "../../services/iam.service";
 import Router from "next/router";
-
 import { date } from "yup";
 import Reffered from "./Reffered";
 import TransactionHistory from "./TransactionHistory";
@@ -238,6 +235,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   };
 
   console.log(netAmountToPay, "net amount to pay");
+  
 
   //**************** getting Oder By Id and Visit Id function Ends ******************/
 
@@ -335,7 +333,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       referrerType: "",
       referrerName: refferdName,
     },
-    //patientId: apiData?.patientId,
+
     employerInfo: {
       employerId: selectedEmployerSettings?.employerInfo?.employerId,
       employerName: selectedEmployerSettings?.employerInfo?.employerName,
@@ -350,20 +348,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     },
     lineItems: tableItemData,
 
-    // referredBy: {
-    //   referredId: refferdId,
-    //   referredby: refferdName,
-    //   referrerDoctorId: refferdDoctorId,
-    //   referrerDoctor: refferdDoctor,
-    // },
-    // planType: {
-    //   planTypeId: planTypeId,
-    //   planType: getPlanType,
-    //   planNameId: planNameId,
-    //   planName: planName,
-    // },
+    
     totalAmount: partialAmount || itemPrice ? itemPrice : apiData?.TotalPrice,
-    //orderDate: orderDate,
     employerToPay: queryId ? sponsorToPayInVisit : sponsorToPay,
     customerToPay: queryId ? netAmountToPayInVisit : netAmountToPay,
     amountPaid: Number(transactionHistoryPayment) + Number(partialAmount),
@@ -383,26 +369,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       cancelReason: "",
       description: "",
     },
-    //discountAmount: apiData?.discountAmount ? apiData?.discountAmount : 0,
-    //couponDetails: "0",
-    // patientDetails: [
-    //   {
-    //     patientName: patientDetails?.patientName,
-
-    //     mobileNo: patientDetails?.mobileNo,
-    //     emailId: patientDetails?.emailId,
-    //     address: patientDetails?.address,
-    //   },
-    // ],
-
-    //cancelReason: "",
-    //reOpenReason: "",
-    //finalizedDate: finalizedDate,
-    //visitId: apiData?.visitId ? apiData?.visitId : queryId,
-    // facilityId: facilityID
-    //   ? facilityID
-    //   : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    //medexorderId: "",
+    
   };
 
   //**************** Creating Main API Schema for all Comonents  Starts ******************/
@@ -516,7 +483,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       }
     });
   };
-
+const cancelStatus=()=>{
+  setGetStatus("cancelled")
+}
 
   //**************** Creating Payment OrderFunction  Ends ******************/
   console.log(getStatus, "status in open bill");
@@ -753,7 +722,7 @@ const invoiceGenerator = () => {
           netAmountToPayInVisit={Number(netAmountToPayInVisit)}
           transactionHistoryPayment={Number(transactionHistoryPayment)}
         />
-        {netAmountToPay <= 0 ? null : (
+        {netAmountToPay <= 0 || getStatus==="cancelled" || getStatus==="closed" || disablePost? null : (
           <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
             <label
               htmlFor="country"
@@ -775,9 +744,16 @@ const invoiceGenerator = () => {
       </div>
 
       <div className="flex justify-end">
+
+        {/* <button 
+        onClick={()=>setGetStatus("cancelled")}
+        className="inline-flex justify-center m-4 py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+        >
+          Cancel Bill
+        </button> */}
         {getStatus === "closed" || getStatus === "cancelled" ? null : (
           <div>
-            <button
+            {visitId?  <button
               onClick={updateHandler}
               disabled={disablePost}
               style={{
@@ -788,8 +764,9 @@ const invoiceGenerator = () => {
               type="submit"
               className="inline-flex justify-center m-4 py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
             >
-              {visitId ? "Save" : "Update"}
-            </button>
+             Save
+            </button>:null}
+          
             
             {visitId ?
             <button
@@ -802,8 +779,15 @@ const invoiceGenerator = () => {
             
              
              : ""}
-
-            <button
+{
+  disablePost?<button 
+  className="inline-flex justify-center m-4 py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+  onClick={()=>Router.push({
+    pathname:"/billing/openBill"
+  })}
+  >
+    Go Back
+  </button>:<button
               onClick={partialPayHandler}
               disabled={disablePost}
               style={{
@@ -816,6 +800,8 @@ const invoiceGenerator = () => {
             >
               {"Check Out"}
             </button>
+}
+            
           </div>
         )}
 
@@ -851,7 +837,7 @@ const invoiceGenerator = () => {
             Checkout{" "}
           </button>
         ) : null} */}
-        {getStatus === "cancelled" ? (
+        { visitId || disablePost?null: 
           <button
             onClick={canceRefund}
             disabled={disablePost}
@@ -865,7 +851,7 @@ const invoiceGenerator = () => {
           >
             Cancel & Refund
           </button>
-        ) : null}
+       }
         <Modal
             title="AddItem"
             onClose={() => setShowModal(false)}

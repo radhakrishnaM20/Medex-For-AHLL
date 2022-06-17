@@ -132,14 +132,15 @@ function CreditNote() {
         )
       );
 
+
     (selectedRateCardList || []).forEach((items: any) => {
       items.checked = true;
       let updateRefundAmountToPatient: any = Number(
         getDataFromOrderId?.data?.orders?.employerInfo?.sponsorshipPercent
       )
         ? amountToRefundToPatient +
-          Number(items?.price) * items?.quantity -
-          (Number(items?.price) *
+          Number(items?.unitPrice) * items?.quantity -
+          (Number(items?.unitPrice) *
             items?.quantity *
             Number(
               getDataFromOrderId?.data?.orders?.employerInfo?.sponsorshipPercent
@@ -147,7 +148,7 @@ function CreditNote() {
             100
         : //0+
           amountToRefundToPatient +
-          Number(items?.price) * Number(items?.quantity);
+          Number(items?.unitPrice) * Number(items?.quantity);
       setamountToRefundToPatient(Math.round(updateRefundAmountToPatient));
       setSelectedItemPrice(
         Number(items?.price) * items?.quantity + selectedItemPrice
@@ -268,14 +269,14 @@ function CreditNote() {
           let updateRefundAmountToPatient: any = patientPaidAmount
             ? orderData?.employerInfo?.sponsorshipPercent
               ? amountToRefundToPatient +
-                Number(items?.price) * items?.quantity -
-                (Number(items?.price) *
+                Number(items?.unitPrice) * items?.quantity -
+                (Number(items?.unitPrice) *
                   items?.quantity *
                   Number(orderData?.employerInfo?.sponsorshipPercent)) /
                   100
               : amountToRefundToPatient +
-                Number(items?.price) * Number(items?.quantity)
-            : 0;
+                Number(items?.unitPrice) * Number(items?.quantity)
+            :amountToRefundToPatient+ Number(items?.unitPrice) * Number(items?.quantity);
 
           setamountToRefundToPatient(Math.round(updateRefundAmountToPatient));
           setSelectedItemPrice(
@@ -449,6 +450,7 @@ function CreditNote() {
   };
 
   console.log(orderSchema, "orderSchema");
+  console.log(selectedItemPrice,"selected item price")
   console.log(amountToRefundToPatient, "amountToRefundToPatient");
   console.log(patientPaidAmount, "patient paid amount");
   //create new credit note service
@@ -635,36 +637,36 @@ function CreditNote() {
               ? 0
               : orderData?.totalAmount - selectedItemPrice > 0
               ? orderData?.totalAmount -
-                  selectedItemPrice -
+                  selectedItemPrice -(orderData?.employerInfo?.sponsorshipPercent?
                   (orderData?.totalAmount - selectedItemPrice) *
                     (Number(orderData?.employerInfo?.sponsorshipPercent) /
                       100) >
-                patientPaidAmount
+                patientPaidAmount:0)
                 ? Math.round(
                     patientPaidAmount -
                       (orderData?.totalAmount -
-                        selectedItemPrice -
+                        selectedItemPrice -(orderData?.employerInfo?.sponsorshipPercent?
                         (orderData?.totalAmount - selectedItemPrice) *
                           (Number(orderData?.employerInfo?.sponsorshipPercent) /
-                            100)) <=
+                            100):0)) <=
                       0
                       ? 0
                       : orderData?.totalAmount -
-                          selectedItemPrice -
+                          selectedItemPrice -(orderData?.employerInfo?.sponsorshipPercent?
                           (orderData?.totalAmount - selectedItemPrice) *
                             (Number(
                               orderData?.employerInfo?.sponsorshipPercent
                             ) /
-                              100) -
+                              100):0) -
                           patientPaidAmount
                   )
                 : Math.round(
                     patientPaidAmount -
                       (orderData?.totalAmount -
-                        selectedItemPrice -
+                        selectedItemPrice -(orderData?.employerInfo?.sponsorshipPercent?
                         (orderData?.totalAmount - selectedItemPrice) *
                           (Number(orderData?.employerInfo?.sponsorshipPercent) /
-                            100))
+                            100):0))
                   )
               : Math.round(
                   patientPaidAmount -

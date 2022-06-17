@@ -58,7 +58,7 @@ function ViewRateCardItems({
               tableItemData.map((selectedRateCardItems: any, idx: number) => {
                 return (
                   <tr key={idx}>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                       {selectedRateCardItems?.group?.groupName}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-left">
