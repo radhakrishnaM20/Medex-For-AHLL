@@ -52,7 +52,7 @@ const Referraladd: NextPage = () => {
                   <div className="bg-white  overflow-hidden sm:rounded-lg">
                     <div className="py-1">
                       <h2 className="text-lg leading-6 font-small text-gray-900 mb-3">
-                        Add Referral
+                        Referral Detail(s)
                       </h2>
                       <div className="grid grid-cols-12 gap-6 mb-3">
                         <>

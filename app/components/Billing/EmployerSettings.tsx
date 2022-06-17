@@ -9,10 +9,10 @@ import blobService from '../../services/blob.service';
 import { nanoid } from 'nanoid';
 import employerSettings from '../../services/employer.service';
 import contentService from "../../services/content.service";
-
+import { useForm } from 'react-hook-form';
 const EmployerSettings = () => {
 
-
+const {reset}=useForm();
     //=============State Setting Starts=====================//
     const [employerApiData, setEmployerApiData] = useState([]);
     const [rateCardData, setRateCardData] = useState([]);
@@ -162,7 +162,7 @@ const EmployerSettings = () => {
 
         let testArray: any = []
         const singleRateCardData = await contentService.getRateCardByFilter({ rateCardId: rateCardId }).then((response: any) => {
-
+            console.log(response?.data?.rateCard, "response?.data?.rateCard");
             for (var i = 0; i < response?.data?.rateCard?.length; i++) {
                 const rateCardSchema = {
                     checked: false,
@@ -176,6 +176,7 @@ const EmployerSettings = () => {
                         inclusions: response?.data?.rateCard?.[i]?.itemInfo?.inclusions,
                         skuType: response?.data?.rateCard?.[i]?.itemInfo?.itemType,
                         skuDescription: response?.data?.rateCard?.[i]?.itemInfo?.itemDescription,
+                        skuQuantity: response?.data?.rateCard?.[i]?.itemInfo?.itemQuantity,
                         skuGroup: {
                             skuGroupId: response?.data?.rateCard?.[i]?.itemInfo?.group?.groupId,
                             skuGroupName: response?.data?.rateCard?.[i]?.itemInfo?.group?.groupName
@@ -233,6 +234,7 @@ const EmployerSettings = () => {
                     inclusions: context?.item?.inclusions,
                     skuType: context?.itemInfo?.skuType,
                     skuDescription: context?.itemInfo?.skuDescription,
+                    skuQuantity: context?.itemInfo?.skuQuantity,
                     skuGroup: {
                         skuGroupId: context?.itemInfo?.skuGroup?.skuGroupId,
                         skuGroupName: context?.itemInfo?.skuGroup?.skuGroupName
@@ -344,13 +346,14 @@ const EmployerSettings = () => {
                 const newEmployer = await conetnt.createEmployer([aggrementSchema]).then((response: any) => {
                     if (response.status === 201) {
                         alert('Data Created Successfully...!');
-                        router.push('/billing/employersList');
+                        router.push('/billing/employerAgreementsList');
                     }
                 })
             }
             else {
                 const updateEmployer = await conetnt.updateEmployerByAgrementId(aggrementData[k], aggrementData[k]?.aggrementId).then((response: any) => {
                     alert('Data Updated Successfully...!');
+                    router.push('/billing/employerAgreementsList');
                 })
             }
         }
@@ -411,7 +414,7 @@ const EmployerSettings = () => {
     }
 
     //==================Get Agremets By Employer ID  Function Ends============//
-const [agreementDate$ , setAgreementDate$] = useState();
+    const [agreementDate$, setAgreementDate$] = useState();
 
     //==================Table Edit  Function Starts============//
     const tableEditHandler = async (e, context, idx) => {
@@ -546,6 +549,21 @@ const [agreementDate$ , setAgreementDate$] = useState();
         gettingemployerData();
         setAppId(loggedInUser?.appId);
         if (employerQueryId == undefined || employerQueryId === null || employerQueryId === "") {
+            setAgrimentName();
+            setRateCardValue();
+            setRateCardText();
+            SetSponsorShipPercent();
+            setEffectiveFrom();
+            setEffectiveTo();
+            setEmployerId();
+            setEmployerName();
+            setIsActive();
+            setAgrimentId();
+            setDocumentuploadFileURL();
+            setaggrementData([]);
+            setSingleRateCard([]);
+            reset();
+            document.getElementById("EmployerSettings").reset();            
         }
         else {
             getEmployerByEmployerId(employerQueryId);
@@ -554,7 +572,7 @@ const [agreementDate$ , setAgreementDate$] = useState();
 
     return (
         <Fragment>
-            <form >
+            <form id="EmployerSettings">
                 <div className='grid grid-cols-1  '>
                     <div className='flex flex-col rounded-lg overflow-hidden mx-5  bg-white  p-10'>
                         <h3 className="text-2xl leading-6 pb-3 font-medium text-gray-600 ">{mainHeading}</h3>
@@ -620,7 +638,7 @@ const [agreementDate$ , setAgreementDate$] = useState();
                                     type="date"
                                     name="effectiveDateFrom"
                                     id="effectiveDateFrom"
-                                    defaultValue={trail ? effectiveFrom :""}
+                                    defaultValue={trail ? effectiveFrom : ""}
                                     onChange={(e: any) => setEffectiveFrom(e.target.value)}
                                     className={isFlag ? "pointer-events-none shadow-sm focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"}
                                 />
@@ -637,7 +655,7 @@ const [agreementDate$ , setAgreementDate$] = useState();
                                     type="date"
                                     name="effectiveDateTo"
                                     id="effectiveDateTo"
-                                    defaultValue={trail ?effectiveTo :"" }
+                                    defaultValue={trail ? effectiveTo : ""}
                                     value={effectiveTo}
                                     onChange={(e: any) => setEffectiveTo(e.target.value)}
                                     className={isFlag ? "pointer-events-none shadow-sm focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"}
@@ -738,7 +756,7 @@ const [agreementDate$ , setAgreementDate$] = useState();
                                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.itemInfo?.skuPrice}</td>
                                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.itemInfo?.skuGroup?.skuGroupName}</td>
                                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.itemInfo?.skuSubGroup?.skuSubGroupName}</td>
-                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{1}</td>
+                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.itemInfo?.skuQuantity}</td>
                                                     <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                                                         <div className="flex  justify-center align-middle">
                                                             <input type="checkbox"

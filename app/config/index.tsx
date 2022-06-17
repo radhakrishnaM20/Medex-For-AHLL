@@ -331,7 +331,8 @@ class CONFIG {
         sku: {
           skulist: "skus/list",
           skucreate: "skus/create",
-          skuview: "skus/sku/",
+          skuview: "skus/sku",
+          skuByText: "skus/sku",
         },
       },
     };

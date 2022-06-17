@@ -101,6 +101,13 @@ class Conetnt {
       data,
     });
   }
+  updateRateCardByRateCardId(rateCardId: any, data: any) {
+    return axios({
+      method: HTTP_METHODS.PATCH,
+      url: `${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.updateRateCard}/${rateCardId}`,
+      data,
+    });
+  }
   getItemService() {
     return axios({
       method: HTTP_METHODS.GET,

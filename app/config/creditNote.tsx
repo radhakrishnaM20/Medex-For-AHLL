@@ -20,7 +20,9 @@ class CONFIG {
       path: {
         exchangeToken: "ahll/token/exchange",
         ahllEmployer: {
-          createCreditNote: "/credit-notes/create",
+          createCreditNote: "credit-notes/create",
+          crditNoteList: "credit-notes/list",
+          getCreditNoteByCrditNoteId: "credit-notes/creditnote",
         },
       },
     };
