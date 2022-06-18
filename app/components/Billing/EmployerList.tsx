@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import ReactHTMLTableToExcel from 'react-html-table-to-excel';
 import conetnt from "../../services/employer.service";
-
+import * as XLSX from 'xlsx';
 
 
 
@@ -22,9 +22,71 @@ const EmployersList = () => {
         return allEmployers;
     }
     //=============Getting All Employers List Function Ends================//
-    
 
-    
+
+
+
+
+
+    const exportToCsv = e => {
+        e.preventDefault()
+      
+        // Headers for each column
+        let headers = ['S.No,CorporateName, AgrementName, RateCardName, SponserShipPercentage, EffectiveFrom, EffectiveTo, Status']
+        let idx=1;
+        // Convert users data to a csv
+        let employerListCsv = employersList.reduce((acc, user) => {
+            
+         // const {  user.employerInfo.employerName , AgrementName, rateCardInfo.rateCardName, sponsorshipPercent, EffectiveFrom, EffectiveTo, isActive } = user
+          acc.push([idx,user.employerInfo.employerName, user.agreementName, user.rateCardInfo.rateCardName, user.sponsorshipPercent, user.effectiveFrom, user.effectiveTo, user.isActive].join(','))
+          idx=idx+1;
+          return acc
+        }, [])
+      
+        downloadFile({
+          data: [...headers, ...employerListCsv].join('\n'),
+          fileName: 'employerList.csv',
+          fileType: 'text/csv',
+        })
+      }
+      const downloadFile = ({ data, fileName, fileType }) => {
+        const blob = new Blob([data], { type: fileType })
+        const a = document.createElement('a')
+        a.download = fileName
+        a.href = window.URL.createObjectURL(blob)
+        const clickEvt = new MouseEvent('click', {
+          view: window,
+          bubbles: true,
+          cancelable: true,
+        })
+        a.dispatchEvent(clickEvt)
+        a.remove()
+      }
+
+    //=============Export Employers List table to EXCEL Sheet Starts  ================//
+
+    // const exportReactToExcelHandler = () => {
+    //     let employerSchemaArray: any = [];
+    //     const employerData = employersList.map((data: any) => {
+    //         let employerExcelSchema = {
+    //             "employerName": data?.employerInfo?.employerName,
+    //             "agreementName": data?.agreementName,
+    //             "rateCardName": data?.rateCardInfo?.rateCardName,
+    //             "sponsorshipPercent": data?.sponsorshipPercent,
+    //             "effectiveFrom": data?.effectiveFrom,
+    //             "effectiveTo": data?.effectiveTo,
+    //             "status": data?.isActive
+    //         }
+    //         employerSchemaArray.push(employerExcelSchema);
+    //         return employerData;
+    //     })
+    //     let workBook = XLSX.utils.book_new();
+    //     let workSheet = XLSX.utils.json_to_sheet(employerSchemaArray);
+    //     XLSX.utils.book_append_sheet(workBook, workSheet, "sheetOne");
+    //     XLSX.writeFile(workBook, 'employerAgreementList.xlsx');
+    // }
+    //=============Export Employers List table to EXCEL Sheet Ends================//
+
     useEffect(() => {
         getAllEmployersList();
     }, []);
@@ -32,7 +94,6 @@ const EmployersList = () => {
 
     return (
         <div className="px-4 sm:px-6 lg:px-8 my-5">
-
             <div className="sm:flex sm:items-center">
                 <div className="sm:flex-auto">
                     <h1 className="text-xl font-semibold text-gray-900">Employers Agreement List </h1>
@@ -42,7 +103,7 @@ const EmployersList = () => {
                 <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
                     <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
                         <div className="flex justify-end">
-                            <ReactHTMLTableToExcel buttonText="EXPORT TO EXCEL" className="flex items-center justify-end rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 my-5 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto" table="table-to-xls" filename="employerAgreementList" sheet="tablexls" />
+                            <button className="inline-flex mb-5 items-center justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto" onClick={exportToCsv}>EXPORT TO EXCEL</button>
                         </div>
                         <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
                             <table className="min-w-full divide-y divide-gray-300" >

@@ -10,8 +10,10 @@ import { nanoid } from 'nanoid';
 import employerSettings from '../../services/employer.service';
 import contentService from "../../services/content.service";
 import { useForm } from 'react-hook-form';
-import { type } from 'os';
+
+
 const EmployerSettings = () => {
+
 
     const { reset } = useForm();
     //=============State Setting Starts=====================//
@@ -116,6 +118,7 @@ const EmployerSettings = () => {
 
     const getEmployerByEmployerId = async (employerQueryId) => {
         const employerDataByAgrementId = await conetnt.getEmployerByEmployerId(employerQueryId).then((res: any) => {
+
             uploadDocumentArray.push(doucmentUploadFileURL);
             let skuLoopArray: any = [];
             if (res?.data?.agreement.length > 0) {
@@ -244,6 +247,9 @@ const EmployerSettings = () => {
         })
     }
     //=============Calling Employers Form The IAM service Function  Ends=====================//
+
+
+
     //=============Aggrement Check Book Function adn updated schema  Starts=====================//
 
     const aggrementListCheckBoxHandler = (e, context, idx) => {
@@ -307,7 +313,7 @@ const EmployerSettings = () => {
     //=============RateCard Options Data {getting reusable Function from ReusableFunctions Component } Ends=====================//
 
 
-    
+
     //=============RateCard Data From Eployer ID Function  Starts=====================//
 
     const testRateCardsFromEmployer = async (e: any) => {
@@ -335,6 +341,7 @@ const EmployerSettings = () => {
         })
         return rateCardList;
     }
+    //=============== get All Rate Cards Call From Conetent Service Fro Conent Ends ===============//
 
 
     //=============isActive Check box Functions Starts=====================//
@@ -603,10 +610,22 @@ const EmployerSettings = () => {
     }, [])
 
 
+    const testValid = (e: any) => {
+        e.preventDefault();
+        let empName = document.getElementById("empName");
+        let agreName = document.getElementById("aggrementName");
+        let perName = document.getElementById("sponserPercentage");
+
+        if (agreName.value == '' || perName.value === '') {
+            alert("Enter Agreemanet Name or Percentage");
+            return false;
+        }
+    }
 
     return (
         <Fragment>
-            <form id="EmployerSettings">
+            <form id="EmployerSettings" name="testForm">
+                <button onClick={(e) => testValid(e)}>Test Valid </button>
                 <div className='grid grid-cols-1  '>
                     <div className='flex flex-col rounded-lg overflow-hidden mx-5  bg-white  p-10'>
                         <h3 className="text-2xl leading-6 pb-3 font-medium text-gray-600 ">{mainHeading}</h3>
@@ -625,7 +644,7 @@ const EmployerSettings = () => {
                                         defaultValue={employerId ? employerId : aggrementData?.[0]?.employerInfo?.employerId}
                                         name="employerName"
                                         placeholder='Employer Name'
-                                        className={isFlag ? "pointer-events-none shadow-sm focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-60 sm:text-sm border-gray-300 rounded-md" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-60 sm:text-sm border-gray-300 rounded-md"} >
+                                        className={isFlag ? "pointer-events-none shadow-sm  focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-60 sm:text-sm border-gray-300 rounded-md" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-60 sm:text-sm border-gray-300 rounded-md"} >
                                         <option value=" ">Select One </option>
                                         {employerApiData && employerApiData.map((context: any, idx: any) => (
 
