@@ -18,6 +18,7 @@ import { date } from "yup";
 import Reffered from "./Reffered";
 import TransactionHistory from "./TransactionHistory";
 import  {EstimationInvoicePdf, EstimationInvoice} from "../InvoiceTemplates/templates"
+import employersettings from "../../pages/billing/employerAgreements";
 
 const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const isCorporateNames = ["APLOLLO", "IBM", "TCS", "HNG"];
@@ -125,10 +126,10 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
         setApiData(GettingAxios?.data?.orders);
         let apiDataItemList = GettingAxios.data.orders.lineItems;
-        let settinSponsorToPay = GettingAxios?.data?.orders?.employerInfo
+        let settinSponsorToPay = GettingAxios?.data?.orders?.agreementInfo
           ?.sponsorshipPercent
           ? (GettingAxios?.data?.orders?.totalAmount *
-              GettingAxios?.data?.orders?.employerInfo?.sponsorshipPercent) /
+              GettingAxios?.data?.orders?.agreementInfo?.sponsorshipPercent) /
             100
           : 0;
         setSponserToPay(Math.round(settinSponsorToPay));
@@ -224,10 +225,10 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         }, 0) / 100
       : 0;
     setTransactionHistoryPayment(transactionHistory);
-    let netAmountToPay = apiData?.employerInfo?.sponsorshipPercent
+    let netAmountToPay = apiData?.agreementInfo?.sponsorshipPercent
       ? Number(apiData?.totalAmount) -
         (Number(apiData?.totalAmount) *
-          Number(apiData?.employerInfo?.sponsorshipPercent)) /
+          Number(apiData?.agreementInfo?.sponsorshipPercent)) /
           100 -
         Number(transactionHistory)
       : Number(apiData?.totalAmount) - Number(transactionHistory);
@@ -338,8 +339,12 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       employerId: selectedEmployerSettings?.employerInfo?.employerId,
       employerName: selectedEmployerSettings?.employerInfo?.employerName,
       employeeIdentityDocuments: selectedEmployerSettings?.documents,
-      employerAgreementId: selectedEmployerSettings?.agreementId,
-      employerAgreementName: selectedEmployerSettings?.agreementName,
+      employerAddress:selectedEmployerSettings?.address,
+     
+    },
+    agreementInfo:{
+      agreementId: selectedEmployerSettings?.agreementId,
+      agreementName: selectedEmployerSettings?.agreementName,
       sponsorshipPercent: selectedEmployerSettings?.sponsorshipPercent,
     },
     rateCardInfo: {
@@ -371,6 +376,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     },
     
   };
+
 
   //**************** Creating Main API Schema for all Comonents  Starts ******************/
   const objPackageList: any = [];
@@ -421,6 +427,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       //router.push("./openBill");
     }
   };
+
+  console.log(sponsorToPay,"sponsor to pay")
   //**************** Updating Order Details status Function  Ends ******************/
 
   //**************** Updating Order data by  status Function  starts ******************/
@@ -525,6 +533,7 @@ const cancelStatus=()=>{
     //   }
   };
   console.log(netAmountToPayInVisit, "net amount to pay in visit");
+
 
    //**************** Map fuction to render on estimate Invoice Screen******************/
 
