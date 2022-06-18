@@ -283,7 +283,7 @@ const IsCorporate: any = ({
   };
   console.log(rateCards, "rateCards1");
   console.log(agreementLineItems, "agreementLineItems");
-  console.log(employerDetails?.employerId, "employer details");
+  console.log(employerDetails, "employer details");
   return (
     <div className="corporate_div">
       <div className="grid grid-cols-2 p-5 ">

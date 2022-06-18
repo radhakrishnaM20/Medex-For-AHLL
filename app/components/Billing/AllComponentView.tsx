@@ -253,7 +253,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const callEmployerService = async () => {
     const getEmployerDetail = await iamService.getEmployers();
     setEmployerDetails(getEmployerDetail?.data?.employers);
-    console.log(getEmployerDetail, "empllyer service called");
     // setEmployerDetails()
   };
   console.log(patientDetails?.fullName, "full name in order id");

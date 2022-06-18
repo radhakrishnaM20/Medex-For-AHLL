@@ -101,7 +101,7 @@ function CreditNoteList() {
                       onClick={() => {
                         Router.push({
                           pathname: "creditNote",
-                          query: { creditNoteId: contest?.creditNoteId },
+                          query: { orderId: contest?.orderId },
                         });
                       }}
                     >
