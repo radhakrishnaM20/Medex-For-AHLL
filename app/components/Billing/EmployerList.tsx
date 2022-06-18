@@ -23,45 +23,43 @@ const EmployersList = () => {
     }
     //=============Getting All Employers List Function Ends================//
 
-
-
-
-
+    //=============Creating JSON to CSV  Function Starts================//
 
     const exportToCsv = e => {
         e.preventDefault()
-      
+
         // Headers for each column
         let headers = ['S.No,CorporateName, AgrementName, RateCardName, SponserShipPercentage, EffectiveFrom, EffectiveTo, Status']
-        let idx=1;
+        let idx = 1;
         // Convert users data to a csv
         let employerListCsv = employersList.reduce((acc, user) => {
-            
-         // const {  user.employerInfo.employerName , AgrementName, rateCardInfo.rateCardName, sponsorshipPercent, EffectiveFrom, EffectiveTo, isActive } = user
-          acc.push([idx,user.employerInfo.employerName, user.agreementName, user.rateCardInfo.rateCardName, user.sponsorshipPercent, user.effectiveFrom, user.effectiveTo, user.isActive].join(','))
-          idx=idx+1;
-          return acc
+            // const {  user.employerInfo.employerName , AgrementName, rateCardInfo.rateCardName, sponsorshipPercent, EffectiveFrom, EffectiveTo, isActive } = user
+            acc.push([idx, user.employerInfo.employerName, user.agreementName, user.rateCardInfo.rateCardName, user.sponsorshipPercent, user.effectiveFrom, user.effectiveTo, user.isActive].join(','))
+            idx = idx + 1;
+            return acc
         }, [])
-      
+
         downloadFile({
-          data: [...headers, ...employerListCsv].join('\n'),
-          fileName: 'employerList.csv',
-          fileType: 'text/csv',
+            data: [...headers, ...employerListCsv].join('\n'),
+            fileName: 'employerList.csv',
+            fileType: 'text/csv',
         })
-      }
-      const downloadFile = ({ data, fileName, fileType }) => {
+    }
+    const downloadFile = ({ data, fileName, fileType }) => {
         const blob = new Blob([data], { type: fileType })
         const a = document.createElement('a')
         a.download = fileName
         a.href = window.URL.createObjectURL(blob)
         const clickEvt = new MouseEvent('click', {
-          view: window,
-          bubbles: true,
-          cancelable: true,
+            view: window,
+            bubbles: true,
+            cancelable: true,
         })
         a.dispatchEvent(clickEvt)
         a.remove()
-      }
+    }
+    //=============Creating JSON to CSV  Function Ends================//
+
 
     //=============Export Employers List table to EXCEL Sheet Starts  ================//
 
