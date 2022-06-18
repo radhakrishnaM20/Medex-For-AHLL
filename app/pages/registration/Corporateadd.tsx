@@ -32,7 +32,7 @@ const Corporateadd: NextPage = () => {
       },
       isActive: data.CorporateStatus,
     };
-    console.log(JSON.stringify(AddCorporateObj));
+    //console.log(JSON.stringify(AddCorporateObj));
     const result = await iamService.createCorporate(AddCorporateObj);
     if (result.statusText == "Created") {
       alert("Corporate Details Saved Succesfully");

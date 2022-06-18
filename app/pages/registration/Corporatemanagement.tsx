@@ -4,6 +4,7 @@ import Router, { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import iamService from "../../services/iam.service";
 import ReactHTMLTableToExcel from "react-html-table-to-excel";
+import * as XLSX from "xlsx";
 
 const Corporatemanagement: NextPage = () => {
   let router = useRouter();
@@ -42,6 +43,29 @@ const Corporatemanagement: NextPage = () => {
   const importcsv = async () => {
     router.push("/registration/Importcorporatecsv");
   };
+  //**************END*******************//
+
+  //********Export Excel******************//
+  const exportExcel = () => {
+    alert("ok");
+    let employerSchemaArray: any = [];
+    const employerData = corporateInfo.map((data: any) => {
+      let employerExcelSchema = {
+        EmployeerName: data?.employerName,
+        Spoc: data?.contactInfo?.spoc,
+        PhoneNumber: data?.contactInfo?.phoneNumber,
+        Emailid: data?.contactInfo?.email,
+        Address: data?.contactInfo?.address,
+        status: data?.isActive,
+      };
+      employerSchemaArray.push(employerExcelSchema);
+    });
+    let workBook = XLSX.utils.book_new();
+    let workSheet = XLSX.utils.json_to_sheet(employerSchemaArray);
+    XLSX.utils.book_append_sheet(workBook, workSheet, "sheetOne");
+    XLSX.writeFile(workBook, "employerList.xlsx");
+  };
+  //********************END***********************************//
 
   return (
     <>
@@ -70,13 +94,13 @@ const Corporatemanagement: NextPage = () => {
                       >
                         Import CSV
                       </button>
-                      <ReactHTMLTableToExcel
-                        buttonText="EXPORT TO EXCEL"
-                        className="rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto"
-                        table="table-to-xls"
-                        filename="CorporateData"
-                        sheet="CorporateData"
-                      />
+                      <button
+                        type="button"
+                        className="rounded-md mr-3 border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto"
+                        onClick={exportExcel}
+                      >
+                        Export To Excel
+                      </button>
                     </div>
 
                     <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-2 lg:-mx-2">

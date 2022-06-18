@@ -6,6 +6,7 @@ import moment from "moment";
 import router from "next/router";
 import SendURLSMS from "../../services/sendsms.service";
 import { useForm } from "react-hook-form";
+
 function importcorpcsv() {
   const [value2, setValue2] = useState("indv");
   const [ExcelData, SetExcelData] = useState<any>([]);
@@ -34,6 +35,34 @@ function importcorpcsv() {
     };
     reader.readAsBinaryString(file);
   };
+  //**********Save Upload CSV Data**********//
+  const saveCSVdata = async () => {
+    alert(validRegData);
+    validRegData.forEach(async (corpdata) => {
+      if (corpdata != "") {
+        let data = corpdata.split("|");
+        console.log("emp:" + data[0]);
+        let AddCorporateObj = {
+          employerName: data[0],
+          contactInfo: {
+            spoc: data[1],
+            phoneNumber: data[2],
+            email: data[3],
+            address: data[4],
+            //sendmailtooffice: data.ntm,
+            //notificationtouserbymail: data.ntum,
+            //notificationtouserbysms: data.ntusms,
+          },
+          isActive: data[5],
+        };
+        alert("obj:" + AddCorporateObj);
+        console.log("obj:" + AddCorporateObj);
+        //const result = await iamService.createCorporate(AddCorporateObj);
+      }
+    });
+    //router.push("/registration/Corporatemanagement");
+  };
+
   return (
     <div className="mx-auto py-2 sm:px-6 lg:px-8 h-full">
       <div className="mx-auto h-full">
@@ -258,9 +287,9 @@ function importcorpcsv() {
               </div>
               <div className="text-right py-4">
                 <button
-                  type="submit"
+                  type="button"
                   className="bg-indigo-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                  //onClick={saveBulkData}
+                  onClick={saveCSVdata}
                 >
                   Submit
                 </button>
