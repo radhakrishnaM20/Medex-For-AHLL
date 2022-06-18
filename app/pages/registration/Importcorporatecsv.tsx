@@ -37,11 +37,10 @@ function importcorpcsv() {
   };
   //**********Save Upload CSV Data**********//
   const saveCSVdata = async () => {
-    alert(validRegData);
     validRegData.forEach(async (corpdata) => {
       if (corpdata != "") {
         let data = corpdata.split("|");
-        console.log("emp:" + data[0]);
+
         let AddCorporateObj = {
           employerName: data[0],
           contactInfo: {
@@ -49,18 +48,18 @@ function importcorpcsv() {
             phoneNumber: data[2],
             email: data[3],
             address: data[4],
-            //sendmailtooffice: data.ntm,
-            //notificationtouserbymail: data.ntum,
-            //notificationtouserbysms: data.ntusms,
+            // sendmailtooffice: data.ntm,
+            // notificationtouserbymail: data.ntum,
+            // notificationtouserbysms: data.ntusms,
           },
           isActive: data[5],
         };
-        alert("obj:" + AddCorporateObj);
-        console.log("obj:" + AddCorporateObj);
-        //const result = await iamService.createCorporate(AddCorporateObj);
+        //alert("obj:" + JSON.stringify(AddCorporateObj));
+        //console.log("obj:" + AddCorporateObj);
+        const result = await iamService.createCorporate(AddCorporateObj);
       }
     });
-    //router.push("/registration/Corporatemanagement");
+    router.push("/registration/Corporatemanagement");
   };
 
   return (
@@ -105,12 +104,12 @@ function importcorpcsv() {
                               >
                                 Is Valid
                               </th>
-                              <th
+                              {/* <th
                                 scope="col"
                                 className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                               >
                                 Is Duplicate
-                              </th>
+                              </th> */}
                               <th
                                 scope="col"
                                 className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -185,17 +184,17 @@ function importcorpcsv() {
                                             : (validrecords++,
                                               (validReg = "Yes"))}
                                         </td>
-                                        <td className="px-6 py-1 text-sm font-medium text-gray-900">
+                                        {/* <td className="px-6 py-1 text-sm font-medium text-gray-900">
                                           {
                                             //exldata[2] === undefined ||
                                             //exldata[2] === null ||
                                             //exldata[2] === 0 ||
                                             exldata[3] === undefined ||
                                             exldata[3] === null //duplicaterecords++,
-                                              ? (validReg = "Yes")
-                                              : (validReg = "NoDUp")
+                                              ? (validReg = "No")
+                                              : (validReg = "Yes")
                                           }
-                                        </td>
+                                        </td> */}
                                         <td className="px-6 py-1 text-sm font-medium text-gray-900">
                                           {exldata[2] === undefined ||
                                           exldata[2] === null ||

@@ -214,6 +214,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
     SetArea(e.split("|")[0]);
   };
   //********** Search Location Function End ***********//
+
   //********* Search Pincode Function Starts **********//
   const searchpincode = async (e: any) => {
     SetPincode(e.target.value);
@@ -356,7 +357,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
             Country +
             ", " +
             Pincode,
-          prisamuhid: Prisamuhid,
+          //prisamuhid: Prisamuhid,
         },
       ],
       facilityId: localStorage.getItem("facilityId"),

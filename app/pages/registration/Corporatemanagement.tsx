@@ -3,8 +3,8 @@ import { NextPage } from "next";
 import Router, { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import iamService from "../../services/iam.service";
-import ReactHTMLTableToExcel from "react-html-table-to-excel";
-import * as XLSX from "xlsx";
+//import ReactHTMLTableToExcel from "react-html-table-to-excel";
+//import * as XLSX from "xlsx";
 
 const Corporatemanagement: NextPage = () => {
   let router = useRouter();
@@ -46,25 +46,50 @@ const Corporatemanagement: NextPage = () => {
   //**************END*******************//
 
   //********Export Excel******************//
+
   const exportExcel = () => {
-    alert("ok");
-    let employerSchemaArray: any = [];
-    const employerData = corporateInfo.map((data: any) => {
-      let employerExcelSchema = {
-        EmployeerName: data?.employerName,
-        Spoc: data?.contactInfo?.spoc,
-        PhoneNumber: data?.contactInfo?.phoneNumber,
-        Emailid: data?.contactInfo?.email,
-        Address: data?.contactInfo?.address,
-        status: data?.isActive,
-      };
-      employerSchemaArray.push(employerExcelSchema);
+    let headers = [
+      "Id,Employer Name,SPOC,Phone Number,Email Id,Address,Status",
+    ];
+    let idx = 1;
+    // Convert users data to a csv
+    let usersCsv = corporateInfo.reduce((acc, user) => {
+      acc.push(
+        [
+          idx,
+          user.employerName,
+          user.spoc,
+          user.contactInfo?.phoneNumber,
+          user.contactInfo?.email,
+          user.contactInfo?.address,
+          user.isActive,
+        ].join(",")
+      );
+      idx = idx + 1;
+      return acc;
+    }, []);
+
+    downloadFile({
+      data: [...headers, ...usersCsv].join("\n"),
+      fileName: "employerList.csv",
+      fileType: "text/csv",
     });
-    let workBook = XLSX.utils.book_new();
-    let workSheet = XLSX.utils.json_to_sheet(employerSchemaArray);
-    XLSX.utils.book_append_sheet(workBook, workSheet, "sheetOne");
-    XLSX.writeFile(workBook, "employerList.xlsx");
   };
+  const downloadFile = ({ data, fileName, fileType }) => {
+    const blob = new Blob([data], { type: fileType });
+
+    const a = document.createElement("a");
+    a.download = fileName;
+    a.href = window.URL.createObjectURL(blob);
+    const clickEvt = new MouseEvent("click", {
+      view: window,
+      bubbles: true,
+      cancelable: true,
+    });
+    a.dispatchEvent(clickEvt);
+    a.remove();
+  };
+
   //********************END***********************************//
 
   return (
