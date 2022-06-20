@@ -643,35 +643,39 @@ function CreditNote() {
               ? 0
               : orderData?.totalAmount - selectedItemPrice > 0
               ? orderData?.totalAmount -
-                  selectedItemPrice -(orderData?.agreementInfo?.sponsorshipPercent?
+                  selectedItemPrice -(corporatePercentage>0?
                   (orderData?.totalAmount - selectedItemPrice) *
-                    (Number(orderData?.agreementInfo?.sponsorshipPercent) /
+                    (Number(corporatePercentage) /
                       100) >
                 patientPaidAmount:0)
                 ? Math.round(
                     patientPaidAmount -
                       (orderData?.totalAmount -
-                        selectedItemPrice -(orderData?.agreementInfo?.sponsorshipPercent?
+                        selectedItemPrice -(corporatePercentage>0?
                         (orderData?.totalAmount - selectedItemPrice) *
-                          (Number(orderData?.agreementInfo?.sponsorshipPercent) /
+                          (Number(corporatePercentage) /
                             100):0)) <=
+                            //500-1000-500(1000-500*22/100)
                       0
                       ? 0
-                      : orderData?.totalAmount -
-                          selectedItemPrice -(orderData?.agreementInfo?.sponsorshipPercent?
+                      :
+                      
+                      patientPaidAmount-(orderData?.totalAmount -
+                          selectedItemPrice -(corporatePercentage>0?
                           (orderData?.totalAmount - selectedItemPrice) *
                             (Number(
-                              orderData?.agreementInfo?.sponsorshipPercent
+                              corporatePercentage
                             ) /
-                              100):0) -
-                          patientPaidAmount
+                              100):0)) 
+                          
+                          //1000-500-(1000-500*(22/100))
                   )
                 : Math.round(
                     patientPaidAmount -
                       (orderData?.totalAmount -
-                        selectedItemPrice -(orderData?.agreementInfo?.sponsorshipPercent?
+                        selectedItemPrice -(corporatePercentage>0?
                         (orderData?.totalAmount - selectedItemPrice) *
-                          (Number(orderData?.agreementInfo?.sponsorshipPercent) /
+                          (Number(corporatePercentage) /
                             100):0))
                   )
               : Math.round(
