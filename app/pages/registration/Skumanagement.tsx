@@ -1,11 +1,11 @@
-//@ts-nocheck
+
 import type { NextPage } from 'next';
 import router, { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { array } from 'yup';
 import skuservice from '../../services/sku.service';
-import * as XLSX from "xlsx";
+// import * as XLSX from "xlsx";
 const Skumanagement: NextPage = () => {
     let router = useRouter();
     const [Skulist, SetSkulist] = useState([]);
@@ -21,7 +21,7 @@ const Skumanagement: NextPage = () => {
     }, []
     );
 
-    const ExportRecords = async () => {
+    // const ExportRecords = async () => {
         // const data = await skuservice.getSkudata();
         // const skuinfo = JSON.parse(JSON.stringify(data));
         // const worksheet = XLSX.utils.json_to_sheet(data?.data?.sku);
@@ -29,29 +29,63 @@ const Skumanagement: NextPage = () => {
         // XLSX.utils.book_append_sheet(workbook, worksheet, "Skulist Data");
         // XLSX.writeFile(workbook, "Skulist.xlsx");
 
-        let skurSchemaArray: any = [];
-        const employerData = Skulist.map((skudata: any) => {
-            let skuExcel = {
-                "skuName": skudata.skuName,
-                "skuCode": skudata.skuCode,
-                "skuType": skudata.skuType,
-                "skuDescription": skudata.skuDescription,
-                "skuGroupName": skudata.skuGroup.skuGroupName,
-                "skuSubGroupName": skudata.skuSubGroup.skuSubGroupName,
-                "skuPrice": skudata.skuPrice
-            }
-            skurSchemaArray.push(skuExcel);
+    //     let skurSchemaArray: any = [];
+    //     const employerData = Skulist.map((skudata: any) => {
+    //         let skuExcel = {
+    //             "skuName": skudata.skuName,
+    //             "skuCode": skudata.skuCode,
+    //             "skuType": skudata.skuType,
+    //             "skuDescription": skudata.skuDescription,
+    //             "skuGroupName": skudata.skuGroup.skuGroupName,
+    //             "skuSubGroupName": skudata.skuSubGroup.skuSubGroupName,
+    //             "skuPrice": skudata.skuPrice
+    //         }
+    //         skurSchemaArray.push(skuExcel);
+    //     })
+    //     let workBook = XLSX.utils.book_new();
+    //     let workSheet = XLSX.utils.json_to_sheet(skurSchemaArray);
+    //     XLSX.utils.book_append_sheet(workBook, workSheet, "sheetOne");
+    //     XLSX.writeFile(workBook, 'skuList.xlsx');
+
+
+    // }
+
+
+    const ExportRecords = (e:any) => {
+        e.preventDefault()
+      
+        // Headers for each column
+        let headers = ['S.No,SKU Code, SKU Type, SKU Name, Description, Service Group Name, Service Sub Group Name, Price']
+        let idx=1;
+        // Convert users data to a csv
+        let usersCsv = Skulist.reduce((acc:any, skudata:any) => {
+            
+         // const {  user.employerInfo.employerName , AgrementName, rateCardInfo.rateCardName, sponsorshipPercent, EffectiveFrom, EffectiveTo, isActive } = user
+          acc.push([idx,skudata?.skuCode, skudata?.skuType, skudata?.skuName, skudata?.skuDescription, skudata?.skuGroup?.skuGroupName, skudata?.skuSubGroup?.skuSubGroupName, skudata?.skuPrice].join(','))
+          idx=idx+1;
+          return acc
+        }, [])
+      
+        downloadFile({
+          data: [...headers, ...usersCsv].join('\n'),
+          fileName: 'skuList.csv',
+          fileType: 'text/csv',
         })
-        let workBook = XLSX.utils.book_new();
-        let workSheet = XLSX.utils.json_to_sheet(skurSchemaArray);
-        XLSX.utils.book_append_sheet(workBook, workSheet, "sheetOne");
-        XLSX.writeFile(workBook, 'skuList.xlsx');
-
-
-    }
-
-
-
+      }
+      const downloadFile:any = ({ data, fileName, fileType }:any) => {
+        const blob = new Blob([data], { type: fileType })
+      
+        const a = document.createElement('a')
+        a.download = fileName
+        a.href = window.URL.createObjectURL(blob)
+        const clickEvt = new MouseEvent('click', {
+          view: window,
+          bubbles: true,
+          cancelable: true,
+        })
+        a.dispatchEvent(clickEvt)
+        a.remove()
+      }
 
     const addAddSKUInfo = async () => {
 
