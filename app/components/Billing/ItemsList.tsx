@@ -239,39 +239,40 @@ const ItemsList = ({
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {tableItemData && tableItemData?.length ? (
+                  { tableItemData && tableItemData?.length ? (
                     tableItemData.map((contest: any, idx: any) => {
                       const message = "No Data Found";
+                     
                         return (
-                          <tr key={idx}>
+                          <tr key={idx} className={contest?.isCancelled?"bg-slate-100":"bg-white shadow-lg  "}>
 
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td className={contest?.isCancelled?"px-6 py-4 whitespace-nowrap text-sm text-gray-400":"px-6 py-4 whitespace-nowrap text-sm text-gray-500"}>
                               {idx + 1}
                             </td>
-                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td className={contest?.isCancelled?"px-2 py-4 whitespace-nowrap text-sm text-gray-400":"px-2 py-4 whitespace-nowrap text-sm text-gray-500"}>
                               { contest?.group?.groupName}
                               {/* contest?.item?.serviceGroup?.serviceGroupName
                                 ? contest?.item?.serviceGroup?.serviceGroupName
                                 : */}
                             </td>
-                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td className={contest?.isCancelled?"px-2 py-4 whitespace-nowrap text-sm text-gray-400":"px-2 py-4 whitespace-nowrap text-sm text-gray-500"}>
                               { contest?.subGroup?.subGroupName}
                               {/* contest?.item?.serviceSubGroup?.serviceSubGroupName
                                 ? contest?.item?.serviceSubGroup
                                     ?.serviceSubGroupName
                                 : */}
                             </td>
-                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td className={contest?.isCancelled?"px-2 py-4 whitespace-nowrap text-sm text-gray-400":"px-2 py-4 whitespace-nowrap text-sm text-gray-500"}>
                               {contest?.item?.itemName
                                 ? contest?.item?.itemName
                                 : contest?.itemName}
                             </td>
-                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td className={contest?.isCancelled?"px-2 py-4 whitespace-nowrap text-sm text-gray-400":"px-2 py-4 whitespace-nowrap text-sm text-gray-500"}>
                               {contest?.item?.itemPrice
                                 ? contest?.item?.itemPrice
                                 : contest?.unitPrice}
                             </td>
-                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td className={contest?.isCancelled?"px-2 py-4 whitespace-nowrap text-sm text-gray-400":"px-2 py-4 whitespace-nowrap text-sm text-gray-500"}>
                               {orderId || corporateStatusFlag ? null : (
                                 <button
                                   type="button"
@@ -294,7 +295,7 @@ const ItemsList = ({
                                 </button>
                               )}
                             </td>
-                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td className={contest?.isCancelled?"px-2 py-4 whitespace-nowrap text-sm text-gray-400":"px-2 py-4 whitespace-nowrap text-sm text-gray-500"}>
                               {Number(
                                 contest?.item?.itemPrice
                                   ? contest?.item?.itemPrice
