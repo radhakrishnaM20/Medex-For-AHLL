@@ -610,24 +610,27 @@ const EmployerSettings = () => {
     }, [])
 
 
-    const testValid = (e: any) => {
-        e.preventDefault();
-        let empName = document.getElementById("empName");
-        let agreName = document.getElementById("aggrementName");
-        let perName = document.getElementById("sponserPercentage");
-        if(agreName === null || agreName === ""){
-            alert("Enter agrement name ");
-            return false
-        }else if(perName === null || perName === ""){
-            alert("enter Percentage..");
-            return false
-        }
-    }
+    // const testValid = (e: any) => {
+    //     e.preventDefault();
+    //     let empName = document.getElementById("empName");
+    //     let agreName = document.getElementById("aggrementName");
+    //     let perName = document.getElementById("sponserPercentage");
+    //     if( empName.value === null || empName.value === " "){
+    //         alert("Select Employer..");
+    //         return false  
+    //     }else if(perName.value === null || perName.value === ""){
+    //         alert("enter Percentage..");
+    //         return false
+    //     }else if(agreName.value === null || agreName.value === ""){
+    //         alert("Enter agrement name ");
+    //         return false
+    //     }
+    // }
 
     return (
         <Fragment>
             <form id="EmployerSettings" name="testForm">
-                <button onClick={(e) => testValid(e)}>Test Valid </button>
+                {/* <button onClick={(e) => testValid(e)}>Test Valid </button> */}
                 <div className='grid grid-cols-1  '>
                     <div className='flex flex-col rounded-lg overflow-hidden mx-5  bg-white  p-10'>
                         <h3 className="text-2xl leading-6 pb-3 font-medium text-gray-600 ">{mainHeading}</h3>
