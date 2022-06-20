@@ -615,10 +615,12 @@ const EmployerSettings = () => {
         let empName = document.getElementById("empName");
         let agreName = document.getElementById("aggrementName");
         let perName = document.getElementById("sponserPercentage");
-
-        if (agreName.value == '' || perName.value === '') {
-            alert("Enter Agreemanet Name or Percentage");
-            return false;
+        if(agreName === null || agreName === ""){
+            alert("Enter agrement name ");
+            return false
+        }else if(perName === null || perName === ""){
+            alert("enter Percentage..");
+            return false
         }
     }
 
