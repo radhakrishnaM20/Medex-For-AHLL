@@ -53,18 +53,19 @@ export default function PatientNewvisit({ color }: any, e: any) {
   const [Emailid, SetEmailid] = useState<string>();
   const [LocationData, setLocationData] = useState([]);
   const [PincodeData, setPincodeData] = useState([]);
+  const [Prisamuhid, SetPrisamuhid] = useState("");
 
   // corporate
 
-  const [Corpempname, SetCorpempname] =  useState<any>("");
-  const [Corpempid, SetCorpempid] =  useState<any>("");
-  const [Corpemptype, SetCorpemptype] =  useState<any>("");
+  const [Corpempname, SetCorpempname] = useState<any>("");
+  const [Corpempid, SetCorpempid] = useState<any>("");
+  const [Corpemptype, SetCorpemptype] = useState<any>("");
   const [CorpempFile, setcorpempFile] = useState<any>("");
   const [isFilePicked1, setIsSelected1] = useState<any>("false");
   const [corporateInfo, SetCorporateInfo] = useState([]);
-  const [Corpempupload ,setCorpempupload] = useState<any>("");
-   //******Get Corporate Data API**********//
-   const getCorporateInfo = async () => {
+  const [Corpempupload, setCorpempupload] = useState<any>("");
+  //******Get Corporate Data API**********//
+  const getCorporateInfo = async () => {
     const corpInfo = await iamService.getCorporates();
     const result = JSON.parse(JSON.stringify(corpInfo));
     SetCorporateInfo(result.data.employers);
@@ -78,7 +79,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
   const displayuserDetails = async () => {
     const userInfo = await userinfo.getAppUserInfo(router.query.appuserid);
     const patientData = JSON.parse(JSON.stringify(userInfo));
-    console.log("patient dataaaaaaaa" +JSON.stringify(userInfo));
+    console.log("patient dataaaaaaaa" + JSON.stringify(userInfo));
     SetAppUserId(patientData?.data?.user?.appUserId);
     SetPTitle(patientData?.data?.user?.appUserInfo?.title);
     SetFname(patientData?.data?.user?.appUserInfo?.firstName);
@@ -107,10 +108,18 @@ export default function PatientNewvisit({ color }: any, e: any) {
     SetReligion(patientData?.data?.user?.appUserInfo?.personalInfo?.religion);
     SetLanguage(patientData?.data?.user?.appUserInfo?.communication);
     SetEmailid(patientData?.data?.user?.appUserInfo?.email);
-    SetCorpempname(patientData?.data?.user?.appUserInfo?.employerInfo?.employerName)
-    SetCorpempid(patientData?.data?.user?.appUserInfo?.employerInfo?.employerId)
-    SetCorpemptype(patientData?.data?.user?.appUserInfo?.employerInfo?.employerType)
-    setCorpempupload(patientData?.data?.user?.appUserInfo?.employerInfo?.documents)
+    SetCorpempname(
+      patientData?.data?.user?.appUserInfo?.employerInfo?.employerName
+    );
+    SetCorpempid(
+      patientData?.data?.user?.appUserInfo?.employerInfo?.employerId
+    );
+    SetCorpemptype(
+      patientData?.data?.user?.appUserInfo?.employerInfo?.employerType
+    );
+    setCorpempupload(
+      patientData?.data?.user?.appUserInfo?.employerInfo?.documents
+    );
     SetDpPhoto(
       patientData?.data?.user?.appUserInfo?.dp ||
         patientData?.data?.user?.appUserInfo?.capturePicture
@@ -124,8 +133,9 @@ export default function PatientNewvisit({ color }: any, e: any) {
     SetMonths("Years" || patage[1]);
     // setUserData
     // (userInfo.data.user);
+    SetPrisamuhid(patientData?.data?.user?.prismUHID);
   };
-
+  console.log("puhid:" + Prisamuhid);
   //**** calculating DOB Based on Age***//
   const CalculateDOB = async (patientage: any, agetype: any) => {
     //alert("ok"+agetype);
@@ -138,7 +148,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
       newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
     }
     if (agetype === "Months") {
-     // alert("patientage.Age " + patientage.Age);
+      // alert("patientage.Age " + patientage.Age);
       diffdays = patientage.Age * 30; //computing in days
       newdob = new Date(new Date().setDate(new Date().getDate() - diffdays));
     }
@@ -148,7 +158,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
     }
     finaldob = moment(newdob).format("yyyy-MM-DD");
     SetDob(finaldob);
-   // alert("New Dob : " + Dob);
+    // alert("New Dob : " + Dob);
   };
 
   //***Calculating Patient Age****//
@@ -204,6 +214,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
     SetArea(e.split("|")[0]);
   };
   //********** Search Location Function End ***********//
+
   //********* Search Pincode Function Starts **********//
   const searchpincode = async (e: any) => {
     SetPincode(e.target.value);
@@ -279,7 +290,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
           country: Country,
         },
         employerInfo: {
-          employerId:Corpempid ,
+          employerId: Corpempid,
           employerName: Corpempname,
           employerType: Corpemptype,
           documents: Corpempupload,
@@ -296,8 +307,6 @@ export default function PatientNewvisit({ color }: any, e: any) {
       },
     };
 
-
-
     var formData = new FormData();
     formData.append("file", CorpempFile);
     const photoid = nanoid();
@@ -306,17 +315,17 @@ export default function PatientNewvisit({ color }: any, e: any) {
       thumbnailWidth: 65,
       thumbnailHeight: 65,
       file: formData,
-    }
+    };
     const corpdocument = await blobservice.uploadBlob(data);
     const corpempresult = JSON.parse(JSON.stringify(corpdocument));
     setCorpempupload(corpempresult.data.data.blobUrl);
-  //********** upload multiple  Documents End ********//
+    //********** upload multiple  Documents End ********//
 
     //    alert("appuserid : " + JSON.stringify(object));
     //****** Calling Update Patient Inforamtion API ******//
-    const res = await iamService.updateUser(object);
-    // alert(JSON.stringify(object));
-    const result = JSON.parse(JSON.stringify(res.data));
+    //const res = await iamService.updateUser(object);
+    alert(JSON.stringify(object));
+    //const result = JSON.parse(JSON.stringify(res.data));
     //alert(result.message);
     Router.push("/registration/PatientNewvisit?appuserid=" + AppUserId);
     setOpen(false);
@@ -348,6 +357,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
             Country +
             ", " +
             Pincode,
+          //prisamuhid: Prisamuhid,
         },
       ],
       facilityId: localStorage.getItem("facilityId"),
@@ -510,10 +520,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                           <p className="text-base font-medium text-slate-400">
                             Corporate Name
                           </p>
-                          <p className="text-md font-semibold">
-                            {Corpempname}
-                            
-                          </p>
+                          <p className="text-md font-semibold">{Corpempname}</p>
                         </div>
                       </div>
                     </div>
@@ -770,7 +777,9 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             <option value="">Select</option>
                             {regdata?.patregMasterData?.Titles.map(
                               (item: any, idx: any) => (
-                                <option value={item} key={idx}>{item}</option>
+                                <option value={item} key={idx}>
+                                  {item}
+                                </option>
                               )
                             )}
                           </select>
@@ -949,7 +958,9 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             <option value="">Select</option>
                             {regdata?.patregMasterData?.Gender.map(
                               (item: any, idx: any) => (
-                                <option value={item} key={idx}>{item}</option>
+                                <option value={item} key={idx}>
+                                  {item}
+                                </option>
                               )
                             )}
                           </select>
@@ -1033,7 +1044,9 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             <option value="">Select</option>
                             {regdata?.patregMasterData?.BloodGroups.map(
                               (item: any, idx: any) => (
-                                <option value={item} key={idx}>{item}</option>
+                                <option value={item} key={idx}>
+                                  {item}
+                                </option>
                               )
                             )}
                           </select>
@@ -1056,7 +1069,9 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             <option value="">Select</option>
                             {regdata?.patregMasterData?.Maritalstatus.map(
                               (item: any, idx: any) => (
-                                <option value={item} key={idx}>{item}</option>
+                                <option value={item} key={idx}>
+                                  {item}
+                                </option>
                               )
                             )}
                           </select>
@@ -1079,13 +1094,15 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             <option value="">Select</option>
                             {regdata?.patregMasterData?.Religion.map(
                               (item: any, idx: any) => (
-                                <option value={item} key={idx}>{item}</option>
+                                <option value={item} key={idx}>
+                                  {item}
+                                </option>
                               )
                             )}
                           </select>
                         </div>
                       </div>
-                 
+
                       <h5 className="leading-6 font-medium text-gray-900 mb-2 mt-5">
                         Additional Patient Information
                       </h5>
@@ -1310,7 +1327,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                           />
                         </div>
                       </div>
-                    
+
                       <h5 className="leading-6 font-medium text-gray-900 mb-2 mt-5">
                         Next of Kin Information
                       </h5>
@@ -1438,7 +1455,9 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             <option value="">Select</option>
                             {regdata?.patregMasterData?.MembershipTypes.map(
                               (item: any, idx: any) => (
-                                <option value={item} key={idx}>{item}</option>
+                                <option value={item} key={idx}>
+                                  {item}
+                                </option>
                               )
                             )}
                           </select>
@@ -1466,7 +1485,9 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             <option value="">Select</option>
                             {regdata?.patregMasterData?.PreferredLanguage.map(
                               (item: any, idx: any) => (
-                                <option value={item} key={idx}>{item}</option>
+                                <option value={item} key={idx}>
+                                  {item}
+                                </option>
                               )
                             )}
                           </select>
@@ -1506,119 +1527,120 @@ export default function PatientNewvisit({ color }: any, e: any) {
                       </div>
 
                       <h5 className="leading-6 font-medium text-gray-900 mb-2 mt-5">
-                                        Employer Info (For Coorporate Customers)
+                        Employer Info (For Coorporate Customers)
                       </h5>
                       <div className="grid grid-cols-12 gap-6 mb-3">
-                    <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                      <label
-                        htmlFor="Name of the Employer"
-                        className="block text-sm font-medium text-gray-700"
-                      >
-                        Name of the Employer <span className="text-red-600">*</span>
-                      </label>
-                      <select
-                        id="Corpempname"
-                        defaultValue={Corpempname}     
-                        autoComplete="Name of the Employer"
-                        {...register("Corpempname", {
-                          required: "Enter Employee Name",
-                        })}                       
-                        onChange={(e) => SetCorpempname(e.target.value)}
-                        className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                          errors.Corpempname ? "is-invalid" : ""
-                        }`} 
-                      >
-                              <option value="">Select</option>
-                               {corporateInfo?.map((corpdata: any, idx: any) => (
-                              <option value={corpdata?.employerId} key={idx}> {corpdata?.employerName}</option>
-                            )
-                          )}
-                        </select>
-                        <div className="invalid-feedback text-red-500 text-sm">
-                          {errors.Corpempname?.message}
+                        <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                          <label
+                            htmlFor="Name of the Employer"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Name of the Employer{" "}
+                            <span className="text-red-600">*</span>
+                          </label>
+                          <select
+                            id="Corpempname"
+                            defaultValue={Corpempname}
+                            autoComplete="Name of the Employer"
+                            {...register("Corpempname", {
+                              required: "Enter Employee Name",
+                            })}
+                            onChange={(e) => SetCorpempname(e.target.value)}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.Corpempname ? "is-invalid" : ""
+                            }`}
+                          >
+                            <option value="">Select</option>
+                            {corporateInfo?.map((corpdata: any, idx: any) => (
+                              <option value={corpdata?.employerId} key={idx}>
+                                {" "}
+                                {corpdata?.employerName}
+                              </option>
+                            ))}
+                          </select>
+                          <div className="invalid-feedback text-red-500 text-sm">
+                            {errors.Corpempname?.message}
+                          </div>
                         </div>
 
+                        <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                          <label
+                            htmlFor="Employer Type"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Employer Type{" "}
+                            <span className="text-red-600">*</span>
+                          </label>
+                          <select
+                            id="Corpemptype"
+                            autoComplete="Employer Type"
+                            defaultValue={Corpemptype}
+                            {...register("Corpemptype", {
+                              required: "Select Employer Type",
+                            })}
+                            onChange={(e) => SetCorpemptype(e.target.value)}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.Corpemptype ? "is-invalid" : ""
+                            }`}
+                          >
+                            <option value="">Select</option>
+                            <option value="Corporate">Corporate</option>
+                            <option value="Private">Private</option>
+                            <option value="Government">Government</option>
+                          </select>
 
-                    </div>
-
-                    <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                      <label
-                        htmlFor="Employer Type"
-                        className="block text-sm font-medium text-gray-700"
-                      >
-                        Employer Type <span className="text-red-600">*</span>
-                      </label>
-                      <select
-                        id="Corpemptype"                       
-                        autoComplete="Employer Type"  
-                        defaultValue={Corpemptype}      
-                        {...register("Corpemptype", {
-                          required: "Select Employer Type",
-                        })} 
-                        onChange={(e) => SetCorpemptype(e.target.value)}
-                        className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                          errors.Corpemptype ? "is-invalid" : ""
-                        }`}  
-                      >
-                        <option value="">Select</option>
-                        <option value="Corporate">Corporate</option>
-                        <option value="Private">Private</option>
-                        <option value="Government">Government</option>
-                      </select>
-
-                      <div className="invalid-feedback text-red-500 text-sm">
-                          {errors.Corpemptype?.message}
+                          <div className="invalid-feedback text-red-500 text-sm">
+                            {errors.Corpemptype?.message}
+                          </div>
                         </div>
-                    </div>
 
-                    <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                      <label
-                        htmlFor="Employee ID"
-                        className="block text-sm font-medium text-gray-700"
-                      >
-                        Employee ID <span className="text-red-600">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        id="Corpempid"   
-                        defaultValue={Corpempid}                 
-                        autoComplete="Employee ID"  
-                        {...register("Corpempid", {
-                          required: "Enter Employee Id",
-                        })} 
-                        onChange={(e) => SetCorpempid(e.target.value)}
-                        className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                          errors.Corpempid ? "is-invalid" : ""
-                        }`}  
-                      />
-           
-                        <div className="invalid-feedback text-red-500 text-sm">
-                          {errors.Corpempid?.message}
+                        <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                          <label
+                            htmlFor="Employee ID"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Employee ID <span className="text-red-600">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            id="Corpempid"
+                            defaultValue={Corpempid}
+                            autoComplete="Employee ID"
+                            {...register("Corpempid", {
+                              required: "Enter Employee Id",
+                            })}
+                            onChange={(e) => SetCorpempid(e.target.value)}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
+                              errors.Corpempid ? "is-invalid" : ""
+                            }`}
+                          />
+
+                          <div className="invalid-feedback text-red-500 text-sm">
+                            {errors.Corpempid?.message}
+                          </div>
                         </div>
-                    </div>
-                    <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                    <label
-                          htmlFor="Supportingdoc"
-                          className="block text-sm font-medium text-gray-700"
-                        >
-                          Supporting document for Proof
-                        </label>
-                        <input
-                          type="file"                    
-                          id="Supportingdoc"
-                          {...register("Supportingdoc", {
-                            required: "Attach Supporting document ",
-                          })}
-                          className="mt-1"
-                          onChange={handleChangeFiles1}
-                        />
+                        <div className="col-span-6 sm:col-span-3 lg:col-span-4">
+                          <label
+                            htmlFor="Supportingdoc"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Supporting document for Proof
+                          </label>
+                          <input
+                            type="file"
+                            id="Supportingdoc"
+                            {...register("Supportingdoc", {
+                              required: "Attach Supporting document ",
+                            })}
+                            className="mt-1"
+                            onChange={handleChangeFiles1}
+                          />
 
-<div className="invalid-feedback text-red-500 text-sm">
-                          {errors.Supportingdoc?.message}
+                          <div className="invalid-feedback text-red-500 text-sm">
+                            {errors.Supportingdoc?.message}
+                          </div>
                         </div>
                       </div>
-                   </div>  
-
                     </div>
                   </div>
                   <div className="flex justify-end mt-5">
