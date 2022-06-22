@@ -323,9 +323,9 @@ export default function PatientNewvisit({ color }: any, e: any) {
 
     //    alert("appuserid : " + JSON.stringify(object));
     //****** Calling Update Patient Inforamtion API ******//
-    const res = await iamService.updateUser(object);
-    // alert(JSON.stringify(object));
-    const result = JSON.parse(JSON.stringify(res.data));
+    //const res = await iamService.updateUser(object);
+    alert(JSON.stringify(object));
+    //const result = JSON.parse(JSON.stringify(res.data));
     //alert(result.message);
     Router.push("/registration/PatientNewvisit?appuserid=" + AppUserId);
     setOpen(false);

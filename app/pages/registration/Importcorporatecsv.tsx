@@ -6,11 +6,14 @@ import moment from "moment";
 import router from "next/router";
 import SendURLSMS from "../../services/sendsms.service";
 import { useForm } from "react-hook-form";
+import { registerLocale } from "react-datepicker";
 
 function importcorpcsv() {
   const [value2, setValue2] = useState("indv");
   const [ExcelData, SetExcelData] = useState<any>([]);
   const [mobileno, setmobileno] = useState<any>("");
+  const { register, formState, handleSubmit } = useForm();
+  const { errors } = formState;
   let validReg = "";
   let problemrecords = 0;
   let duplicaterecords = 0;
@@ -48,14 +51,10 @@ function importcorpcsv() {
             phoneNumber: data[2],
             email: data[3],
             address: data[4],
-            // sendmailtooffice: data.ntm,
-            // notificationtouserbymail: data.ntum,
-            // notificationtouserbysms: data.ntusms,
           },
           isActive: data[5],
         };
-        //alert("obj:" + JSON.stringify(AddCorporateObj));
-        //console.log("obj:" + AddCorporateObj);
+
         const result = await iamService.createCorporate(AddCorporateObj);
       }
     });
@@ -67,7 +66,7 @@ function importcorpcsv() {
       <div className="mx-auto h-full">
         <div className="bg-white shadow sm:rounded-lg">
           <div className="px-4 py-1 sm:p-10">
-            <form>
+            <form onSubmit={handleSubmit(saveCSVdata)}>
               <div className="w-full sm:max-w-xs">
                 <label
                   htmlFor="bulk"
@@ -79,9 +78,15 @@ function importcorpcsv() {
                 <input
                   type="file"
                   id="filename"
+                  {...register("filename", {
+                    required: "Upload required file",
+                  })}
                   onChange={onChange}
                   className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                 />
+                <div className="invalid-feedback text-sm text-red-500">
+                  {errors.filename?.message}
+                </div>
               </div>
 
               <div className="overflow-hidden">
@@ -253,14 +258,14 @@ function importcorpcsv() {
                                 No. of Problematic Records:{problemrecords}
                               </td>
                             </tr>
-                            <tr>
+                            {/* <tr>
                               <td
                                 colSpan={20}
                                 className="px-6 py-1 text-sm font-medium text-gray-900"
                               >
                                 No. of Duplicate Records:{duplicaterecords}
                               </td>
-                            </tr>
+                            </tr> */}
                             <tr>
                               <td
                                 colSpan={20}
@@ -286,9 +291,9 @@ function importcorpcsv() {
               </div>
               <div className="text-right py-4">
                 <button
-                  type="button"
+                  type="submit"
                   className="bg-indigo-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                  onClick={saveCSVdata}
+                  //onClick={saveCSVdata}
                 >
                   Submit
                 </button>

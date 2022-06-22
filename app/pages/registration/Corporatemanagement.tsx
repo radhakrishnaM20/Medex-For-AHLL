@@ -1,4 +1,3 @@
-//@ts-nocheck
 import { NextPage } from "next";
 import Router, { useRouter } from "next/router";
 import { useEffect, useState } from "react";
@@ -53,7 +52,7 @@ const Corporatemanagement: NextPage = () => {
     ];
     let idx = 1;
     // Convert users data to a csv
-    let usersCsv = corporateInfo.reduce((acc, user) => {
+    let usersCsv = corporateInfo.reduce((acc: any, user: any) => {
       acc.push(
         [
           idx,
@@ -75,7 +74,7 @@ const Corporatemanagement: NextPage = () => {
       fileType: "text/csv",
     });
   };
-  const downloadFile = ({ data, fileName, fileType }) => {
+  const downloadFile = ({ data, fileName, fileType }: any) => {
     const blob = new Blob([data], { type: fileType });
 
     const a = document.createElement("a");
