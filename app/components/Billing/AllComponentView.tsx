@@ -21,6 +21,9 @@ import  {EstimationInvoicePdf, EstimationInvoice} from "../InvoiceTemplates/temp
 import employersettings from "../../pages/billing/employerAgreements";
 
 const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
+
+ 
+
   const isCorporateNames = ["APLOLLO", "IBM", "TCS", "HNG"];
   const current = new Date();
   let currentDate1 = ("0" + current.getDate()).slice(-2);
@@ -73,6 +76,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [sponsorToPayInVisit, setSponsorToPayInVisit] = useState(0);
   const [netAmountToPayInVisit, setNetAmountToPayInVisit] = useState(0);
   const [transactionHistoryPayment, setTransactionHistoryPayment] = useState(0);
+  const [cancelledItemPrice,setCancelledItemPrice]=useState(0)
+  const [refundAmount,setRefundAmount]=useState(0)
   const [corporateStatusFlag, setcorporateStatusFlag] = useState<boolean>();
 
   const [selectedEmployerDetails, setSelectedEmployerDetails] = useState({
@@ -123,8 +128,10 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
+        console.log(GettingAxios,"getting axios in func")
 
         setApiData(GettingAxios?.data?.orders);
+
         let apiDataItemList = GettingAxios.data.orders.lineItems;
         let settinSponsorToPay = GettingAxios?.data?.orders?.agreementInfo
           ?.sponsorshipPercent
@@ -217,6 +224,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       console.log(error.message);
     }
   };
+  console.log(apiData,"api data getting set")
+
   //getting transactionHistoyrPayment
   const getTrasactionHistoryPayment = () => {
     let transactionHistory = apiData?.payments
@@ -225,18 +234,45 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         }, 0) / 100
       : 0;
     setTransactionHistoryPayment(transactionHistory);
+console.log(cancelledItemPrice,"cancelled amount in transaction history")
     let netAmountToPay = apiData?.agreementInfo?.sponsorshipPercent
       ? Number(apiData?.totalAmount) -
         (Number(apiData?.totalAmount) *
           Number(apiData?.agreementInfo?.sponsorshipPercent)) /
           100 -
-        Number(transactionHistory)
-      : Number(apiData?.totalAmount) - Number(transactionHistory);
-    setNetAmountToPay(Math.round(netAmountToPay));
-  };
+        Number(transactionHistory)-cancelledItemPrice
+      : Number(apiData?.totalAmount) - Number(transactionHistory) -cancelledItemPrice;
+      if(netAmountToPay>0){
+        setNetAmountToPay(Math.round(netAmountToPay));
+      }else{
+        console.log("also calling in else")
+        setNetAmountToPay(0)
+        let removeSponsorAmount=apiData?.agreementInfo?.sponsorshipPercent?cancelledItemPrice-cancelledItemPrice*apiData?.agreementInfo?.sponsorshipPercent/100:0;
+       let settingRefundAmount=apiData?.agreementInfo?.sponsorshipPercent?
+          apiData?.totalAmount-removeSponsorAmount-apiData?.amountPaid
+        :apiData?.paidAmount-apiData?.totalAmount-cancelledItemPrice
+        setRefundAmount(settingRefundAmount)
+}
 
+    
+  };
+  console.log(refundAmount,"refund amount ")
   console.log(netAmountToPay, "net amount to pay");
-  
+
+  const settingItemPrice=()=>{
+      let newValue=0;
+      apiData?.lineItems?.map((cancelItems)=>{
+        if(cancelItems.isCancelled){
+          console.log(cancelItems,"cancel items in function")
+           newValue=newValue+cancelItems.price
+          
+        }
+      })
+      setCancelledItemPrice(newValue)
+      console.log(newValue,"new cancel item price")
+}
+console.log(cancelledItemPrice,"cancelled item price")
+
 
   //**************** getting Oder By Id and Visit Id function Ends ******************/
 
@@ -265,7 +301,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     getData();
     cardDataHandler();
     callEmployerService();
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  }, []);
   console.log(patientDetails?.appUserId, "patient id all view");
   useEffect(() => {
     setRateCardName(tableItemData[0]?.rateCard?.rateCardName);
@@ -287,7 +323,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   console.log(itemPrice, "item price in visit");
   useEffect(() => {
     getTrasactionHistoryPayment();
-  }, [apiData]);
+    settingItemPrice()
+  }, [apiData.lineItems,cancelledItemPrice]);
+
   const canceRefund = () => {
     Router.push({
       pathname: "creditNote",
@@ -729,6 +767,7 @@ const invoiceGenerator = () => {
           sponsorToPayInVisit={Number(sponsorToPayInVisit)}
           netAmountToPayInVisit={Number(netAmountToPayInVisit)}
           transactionHistoryPayment={Number(transactionHistoryPayment)}
+          refundAmount={refundAmount}
         />
         {netAmountToPay <= 0 || getStatus==="cancelled" || getStatus==="closed" || disablePost? null : (
           <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">

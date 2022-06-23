@@ -11,6 +11,7 @@ const BillTotal = ({
   sponsorToPayInVisit,
   transactionHistoryPayment,
   netAmountToPayInVisit,
+  refundAmount
 }: any) => {
   const [totalAmountFromAutoFill, setTotalAmountFromAutoFill] = useState();
   let amount;
@@ -61,6 +62,12 @@ const BillTotal = ({
                     : itemPrice}
                 </p>
               </div>
+              {refundAmount>0? <div className="col-span-3 sm:col-span-6 lg:col-span-2">
+                <p className="text-md text-gray-600 text-md font-normal text-sm">
+                  Refund Amount:
+                  {refundAmount}
+                </p>
+              </div>:null}
             </div>
           </div>
           {/* <div className="flex justify-end">
