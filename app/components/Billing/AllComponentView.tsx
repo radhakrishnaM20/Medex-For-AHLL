@@ -91,7 +91,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     []
   );
   const [partialAmount, setpartialAmount] = useState(0);
-  console.log(selectedEmployerDetails, "isCorporateNamesText");
   const itemsDataList: any = [];
 
   function createMarkup(data) {
@@ -109,16 +108,13 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   };
 
   //**************** Getting Query From The Router Params  ******************/
-  console.log(getStatus, "status of ordr");
 
   const queryId: any = router.query?.visitId;
   let vistId: any;
   let objOrderId: any = router.query.orderId;
 
-  console.log(apiData, " api data in allview");
 
   //**************** getting Oder By Id and Visit Id function Starts ******************/
-  console.log(refferdDoctor, refferdName, "reffered doctor name");
   const getData = async () => {
     try {
       let GettingAxios;
@@ -128,7 +124,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
-        console.log(GettingAxios,"getting axios in func")
 
         setApiData(GettingAxios?.data?.orders);
 
@@ -170,7 +165,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         setItemList(apiDataItemList);
         setStateForRateCard(true);
         apiDataPtientDetais.map((patientDetails: any, idx: any) => {
-          console.log(patientDetail, "PatientDetail");
           setItemPrice(
             apiDataItemList.reduce(function (accumulator: any, item: any) {
               return (
@@ -224,7 +218,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       console.log(error.message);
     }
   };
-  console.log(apiData,"api data getting set")
 
   //getting transactionHistoyrPayment
   const getTrasactionHistoryPayment = () => {
@@ -234,7 +227,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         }, 0) / 100
       : 0;
     setTransactionHistoryPayment(transactionHistory);
-console.log(cancelledItemPrice,"cancelled amount in transaction history")
     let netAmountToPay = apiData?.agreementInfo?.sponsorshipPercent
       ? Number(apiData?.totalAmount) -
         (Number(apiData?.totalAmount) *
@@ -245,7 +237,6 @@ console.log(cancelledItemPrice,"cancelled amount in transaction history")
       if(netAmountToPay>0){
         setNetAmountToPay(Math.round(netAmountToPay));
       }else{
-        console.log("also calling in else")
         setNetAmountToPay(0)
         let removeSponsorAmount=apiData?.agreementInfo?.sponsorshipPercent?cancelledItemPrice-cancelledItemPrice*apiData?.agreementInfo?.sponsorshipPercent/100:0;
        let settingRefundAmount=apiData?.agreementInfo?.sponsorshipPercent?
@@ -256,22 +247,17 @@ console.log(cancelledItemPrice,"cancelled amount in transaction history")
 
     
   };
-  console.log(refundAmount,"refund amount ")
-  console.log(netAmountToPay, "net amount to pay");
 
   const settingItemPrice=()=>{
       let newValue=0;
       apiData?.lineItems?.map((cancelItems)=>{
         if(cancelItems.isCancelled){
-          console.log(cancelItems,"cancel items in function")
            newValue=newValue+cancelItems.price
           
         }
       })
       setCancelledItemPrice(newValue)
-      console.log(newValue,"new cancel item price")
 }
-console.log(cancelledItemPrice,"cancelled item price")
 
 
   //**************** getting Oder By Id and Visit Id function Ends ******************/
@@ -282,7 +268,6 @@ console.log(cancelledItemPrice,"cancelled item price")
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
 
-    console.log(facilityIdFromLoggedInUser?.data, "facilityIdFromLoggedInUser");
     setRateCard(facilityIdFromLoggedInUser?.data?.facility?.rateCards);
   };
 
@@ -291,7 +276,6 @@ console.log(cancelledItemPrice,"cancelled item price")
     setEmployerDetails(getEmployerDetail?.data?.employers);
     // setEmployerDetails()
   };
-  console.log(patientDetails?.fullName, "full name in order id");
 
   //**************** getting User Facility ID  function Ends ******************/
 
@@ -302,7 +286,6 @@ console.log(cancelledItemPrice,"cancelled item price")
     cardDataHandler();
     callEmployerService();
   }, []);
-  console.log(patientDetails?.appUserId, "patient id all view");
   useEffect(() => {
     setRateCardName(tableItemData[0]?.rateCard?.rateCardName);
   }, [stateForRateCard]);
@@ -320,7 +303,6 @@ console.log(cancelledItemPrice,"cancelled item price")
     setNetAmountToPayInVisit(Math.round(settingNetAmountInVisit));
   }, [itemPrice, sponsorToPayInVisit]);
 
-  console.log(itemPrice, "item price in visit");
   useEffect(() => {
     getTrasactionHistoryPayment();
     settingItemPrice()
@@ -465,7 +447,6 @@ console.log(cancelledItemPrice,"cancelled item price")
     }
   };
 
-  console.log(sponsorToPay,"sponsor to pay")
   //**************** Updating Order Details status Function  Ends ******************/
 
   //**************** Updating Order data by  status Function  starts ******************/
@@ -533,7 +514,6 @@ const cancelStatus=()=>{
 }
 
   //**************** Creating Payment OrderFunction  Ends ******************/
-  console.log(getStatus, "status in open bill");
   const updateHandler = async () => {
     if (getStatus == "cancelled" && cancelReason == "") {
       alert("Please say the reason for cancel");
@@ -569,7 +549,6 @@ const cancelStatus=()=>{
     //     e.target.value = netAmountToPayInVisit;
     //   }
   };
-  console.log(netAmountToPayInVisit, "net amount to pay in visit");
 
 
    //**************** Map fuction to render on estimate Invoice Screen******************/
@@ -600,7 +579,6 @@ const cancelStatus=()=>{
     `
 	  )) 
 
-console.log(orderDate , `tableItemDAta`)
  //**************** Creating Estimate Invoice ******************/
 const invoiceGenerator = () => {
 
@@ -628,7 +606,6 @@ const invoiceGenerator = () => {
 
   
 
-  console.log(tableItemData, `itemData`)
   
   const bs64 = btoa(EstimationInvoicePdf(patientDetails, tableItemData, itemData,itemPrice, sponsorToPay, netAmountToPayInVisit));
   
