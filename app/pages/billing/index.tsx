@@ -3,7 +3,7 @@ import BillingDetails from "../../components/Billing/billingDetails";
 import styles from "../../styles/Home.module.css";
 import BillTotal from "../../components/Billing/BillTotal";
 import ItemsList from "../../components/Billing/ItemsList";
-import Billinfo from "../../components/Billing/Billinfo";
+import CustomerInfo from "../../components/Billing/CustomerInfo";
 import OrderList from "./pendingbilllist";
 
 // import OrdersList from '../../components/Billing/ordersList';

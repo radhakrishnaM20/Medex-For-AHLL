@@ -1,17 +1,13 @@
 import { useState, useEffect } from "react";
 import conetnt from "../../services/content.service";
 
-const Filter = ({
-  
+const BillAddItem = ({
   rateCardId,
   rateCardName,
   setRateCardId,
   tableItemData,
   setTableItemData,
   setItemPrice,
-  setQty,
-  qty,
-  serviceTypeData,
 }: any) => {
   const [filterData, setFilterData] = useState([]);
   const [dropDownData, setDropDownData] = useState();
@@ -207,94 +203,66 @@ const Filter = ({
   }, [rateCardId]);
 
   return (
-    <div>
-      <form>
-        <div>
-          <label>
-            Rate Card Name :{" "}
-            <strong className="uppercase">{rateCardName}</strong>
-          </label>
-        </div>
-        <div>
-          <label>Group</label>
-
-          <select
-            id="serviceType"
-            onChange={(e: any) => serviceGroupHandler(e)}
-            className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-          >
-            <option selected defaultValue="">
-              select one
-            </option>
-
-            {serviceGroups1
-              ? //@ts-ignore
-
-                serviceGroups1?.map((res: any, idx: any) => {
-                  return <option key={idx}>{res}</option>;
-                })
-              : ""}
-          </select>
-          {serviceGroup ? <label> Sub Group</label> : " "}
-          {serviceGroup ? (
+      <div className="border-t bg-white">
+        <div className="p-4">
+          <h3 className="text-lg leading-6 font-medium text-gray-900">Search and Add an Item</h3>
+          <div className="w-full items-center grid sm:grid-cols-3">
             <select
-              onChange={(e: any) => serviceSubGroupHandler(e)}
-              className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                id="serviceType"
+                onChange={(e: any) => serviceGroupHandler(e)}
+                className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
             >
-              <option defaultValue="">select one</option>
-              {serviceSubGroups1
-                ? serviceSubGroups1.map((res: any, idx: any) => {
+              <option selected defaultValue="">
+                Select Group
+              </option>
+
+              {serviceGroups1
+                  ? //@ts-ignore
+
+                  serviceGroups1?.map((res: any, idx: any) => {
                     return <option key={idx}>{res}</option>;
                   })
-                : ""}
+                  : ""}
             </select>
-          ) : (
-            " "
-          )}
+            {serviceGroup ? (
+                <select
+                    onChange={(e: any) => serviceSubGroupHandler(e)}
+                    className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                >
+                  <option defaultValue="">Select Sub-Group</option>
+                  {serviceSubGroups1
+                      ? serviceSubGroups1.map((res: any, idx: any) => {
+                        return <option key={idx}>{res}</option>;
+                      })
+                      : ""}
+                </select>
+            ) : (
+                " "
+            )}
+            <input
+                id="inputField"
+                type="text"
+                onChange={(e) => {
+                  serviceGroup ? filterService(e) : filterFun(e);
+                }}
+                placeholder="Search Here.."
+                className="sm:col-span-1 form-control block w-full px-3 py-3 text-base font-normal text-gray-700 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out my-5 ml-2 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
+            />
+          </div>
         </div>
-        <div></div>
 
-        
-
-        <input
-          id="inputField"
-          type="text"
-          onChange={(e) => {
-            serviceGroup ? filterService(e) : filterFun(e);
-          }}
-          placeholder="Search Here.."
-          className="form-control
-        block
-        w-full
-        px-3
-        py-3
-        text-base
-        font-normal
-        text-gray-700
-        bg-white bg-clip-padding
-        border border-solid border-gray-300
-        rounded
-        transition
-        ease-in-out
-        my-5
-        ml-2
-        focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
-        />
-      </form>
-
-      <ul role="list">
-        <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+        <ul className="px-4">
           <table className="min-w-full divide-y divide-gray-300">
             <tbody className="divide-y divide-gray-200 bg-white">
-              {filterData
+            {filterData
                 ? filterData.map((eachitems: any) => {
-                    return (
+                  return (
                       <li
-                        key={eachitems.itemId}
-                        onClick={() => {
-                          addFilteredItems(eachitems);
-                        }}
-                        className="col-span-1 bg-white rounded-lg cursor-pointer shadow divide-y divide-gray-200 hover:bg-slate-300 active:bg-slate-300 focus:outline-none focus:ring focus:ring-slate-700"
+                          key={eachitems.itemId}
+                          onClick={() => {
+                            addFilteredItems(eachitems);
+                          }}
+                          className="col-span-1 bg-white rounded-lg cursor-pointer shadow divide-y divide-gray-200 hover:bg-slate-300 active:bg-slate-300 focus:outline-none focus:ring focus:ring-slate-700"
                       >
                         <tr className="">
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -310,15 +278,14 @@ const Filter = ({
                           </td>
                         </tr>
                       </li>
-                    );
-                  })
+                  );
+                })
                 : null}
             </tbody>
           </table>
-        </div>
-      </ul>
-    </div>
+        </ul>
+      </div>
   );
 };
 
-export default Filter;
+export default BillAddItem;

@@ -1,9 +1,9 @@
 
-import Filter from '../../components/Billing/Filter';
+import BillAddItem from '../../components/Billing/BillAddItem';
 
 const doctorFilter=()=>{
     return(
-        <Filter />
+        <BillAddItem />
 
     )
 }

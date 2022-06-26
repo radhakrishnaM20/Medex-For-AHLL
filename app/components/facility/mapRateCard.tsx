@@ -12,7 +12,7 @@ import iamService from "../../services/iam.service";
 import Modal from "../Billing/Modal";
 
 import { nanoid } from "nanoid";
-import Filter from "../Billing/Filter";
+import BillAddItem from "../Billing/BillAddItem";
 
 const RateCard = () => {
   const loggedInUser: any = useAppSelector((state) => state?.loggedInUserInfo);

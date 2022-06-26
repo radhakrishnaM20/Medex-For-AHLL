@@ -16,7 +16,7 @@ export const getServiceStatus = async (id: any, facilityId: any) => {
 
 //================ get Orders By order Id  Function Starts { Still Didint Use The Code In Main  }=============//
 export const getOrdersByOrderId = async (orderId: any, facilityId: any) => {
-  const getOrderByOrderId = await AHLLBilling.getOrdersByOrderId(
+  const getOrderByOrderId = await AHLLBilling.getOrderByOrderId(
     orderId,
     facilityId
   ).then((res) => {
