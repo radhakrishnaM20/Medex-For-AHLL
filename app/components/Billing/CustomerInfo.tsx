@@ -3,8 +3,9 @@ import style from "./Billing.module.css";
 // import AppUserId from "../../services/getAppUserId.service";
 import { useRouter } from "next/router";
 import { useAppSelector } from "../../redux/hooks";
+import {PaperClipIcon} from "@heroicons/react/outline";
 
-const Billinfo = ({ patientDetails }: any) => {
+const CustomerInfo = ({ patientDetails }: any) => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -104,4 +105,4 @@ const Billinfo = ({ patientDetails }: any) => {
   );
 };
 
-export default Billinfo;
+export default CustomerInfo;

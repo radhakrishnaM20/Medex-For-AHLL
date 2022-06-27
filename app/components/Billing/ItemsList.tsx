@@ -1,12 +1,8 @@
-import Modal from "../Billing/Modal";
 import { useState, useEffect, useCallback } from "react";
-import Filter from "./Filter";
-import AddItems from "./AddItems";
 import { table } from "console";
 
 const ItemsList = ({
   rateCardId,
-  rateCardName,
   disablePost,
   tableItemData,
   setTableItemData,
@@ -14,26 +10,15 @@ const ItemsList = ({
   itemsOfSelectedRateCard,
   apiData,
   orderId,
-  isRetail,
-  corporateStatusFlag,
-  agreementLineItems,
-  setAgreementLineItems,
-  setpartialAmount,
-  partialAmountChange,
-
-  setRateCardName,
+  isEditable
 }: any) => {
   const [loading, setLoading] = useState(false);
-  const [showModal, setShowModal] = useState(false);
   const [qty, setQty] = useState(1);
   const [editModal, setEditModal] = useState(false);
   const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
 
   console.log(apiData, "api data in itemList");
 
-  const openmodal = async () => {
-    setShowModal(true);
-  };
 
   useEffect(() => {
     if (tableItemData[0]?.itemId === undefined) {
@@ -130,7 +115,7 @@ const ItemsList = ({
   //     alert("please select rate card");
   //   }
   // };
-  console.log(corporateStatusFlag, "corporateStatusFlag in item list");
+  console.log(isEditable, "isEditable in item list");
   console.log(tableItemData, "table item data pushed");
   console.log(itemsOfSelectedRateCard, "items of selected rate card");
   const quantityDecrementhanler = async (idx: any) => {
@@ -149,13 +134,9 @@ const ItemsList = ({
   };
   return (
     <>
-      {loading && <p className="mt-4  bold h-8">Loading...</p>}
-      <div className="flex flex-col mt-8 border ">
-        <div className="flex justify-between">
-          <p className="  mt-4 text-gray-600 font-bold">Items</p>
-        </div>
-        <div className="my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-          <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
+      <div className="flex flex-col border ">
+        <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
+          <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow overflow-hidden border-b border-gray-200 ">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-200">
@@ -203,77 +184,52 @@ const ItemsList = ({
                     >
                       PRICE
                     </th>
-                    {orderId || corporateStatusFlag ? null : (
-                      <th
-                        colSpan={2}
-                        scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                      >
-                        Actions
-                      </th>
-                    )}
-                    {orderId || corporateStatusFlag ? null : (
-                      <th>
-                        <button
-                          onClick={openmodal}
-                          className="mr-3"
-                          disabled={disablePost}
+                    {isEditable && (
+                        <th
+                            colSpan={2}
+                            scope="col"
+                            className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                         >
-                          <a>
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-6 w-6 text-indigo-600"
-                              viewBox="0 0 20 20"
-                              fill="currentColor"
-                            >
-                              <path
-                                fillRule="evenodd"
-                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"
-                                clipRule="evenodd"
-                              />
-                            </svg>
-                          </a>
-                        </button>
-                      </th>
-                    )}
+                          Actions
+                        </th>
+                    ) }
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  { tableItemData && tableItemData?.length ? (
+                  {tableItemData && tableItemData?.length ? (
                     tableItemData.map((contest: any, idx: any) => {
                       const message = "No Data Found";
-                     
                         return (
-                          <tr key={idx} className={contest?.isCancelled?"bg-slate-100":"bg-white shadow-lg  "}>
+                          <tr key={idx}>
 
-                            <td className={contest?.isCancelled?"px-6 py-4 whitespace-nowrap text-sm text-gray-400":"px-6 py-4 whitespace-nowrap text-sm text-gray-500"}>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                               {idx + 1}
                             </td>
-                            <td className={contest?.isCancelled?"px-2 py-4 whitespace-nowrap text-sm text-gray-400":"px-2 py-4 whitespace-nowrap text-sm text-gray-500"}>
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               { contest?.group?.groupName}
                               {/* contest?.item?.serviceGroup?.serviceGroupName
                                 ? contest?.item?.serviceGroup?.serviceGroupName
                                 : */}
                             </td>
-                            <td className={contest?.isCancelled?"px-2 py-4 whitespace-nowrap text-sm text-gray-400":"px-2 py-4 whitespace-nowrap text-sm text-gray-500"}>
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               { contest?.subGroup?.subGroupName}
                               {/* contest?.item?.serviceSubGroup?.serviceSubGroupName
                                 ? contest?.item?.serviceSubGroup
                                     ?.serviceSubGroupName
                                 : */}
                             </td>
-                            <td className={contest?.isCancelled?"px-2 py-4 whitespace-nowrap text-sm text-gray-400":"px-2 py-4 whitespace-nowrap text-sm text-gray-500"}>
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.item?.itemName
                                 ? contest?.item?.itemName
                                 : contest?.itemName}
                             </td>
-                            <td className={contest?.isCancelled?"px-2 py-4 whitespace-nowrap text-sm text-gray-400":"px-2 py-4 whitespace-nowrap text-sm text-gray-500"}>
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.item?.itemPrice
                                 ? contest?.item?.itemPrice
                                 : contest?.unitPrice}
                             </td>
-                            <td className={contest?.isCancelled?"px-2 py-4 whitespace-nowrap text-sm text-gray-400":"px-2 py-4 whitespace-nowrap text-sm text-gray-500"}>
-                              {orderId || corporateStatusFlag ? null : (
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {isEditable && (
                                 <button
                                   type="button"
                                   onClick={() => quantityDecrementhanler(idx)}
@@ -283,7 +239,7 @@ const ItemsList = ({
                                 </button>
                               )}
                               {tableItemData[idx].quantity}
-                              {orderId || corporateStatusFlag ? null : (
+                              {isEditable && (
                                 <button
                                   type="button"
                                   onClick={() =>
@@ -295,14 +251,14 @@ const ItemsList = ({
                                 </button>
                               )}
                             </td>
-                            <td className={contest?.isCancelled?"px-2 py-4 whitespace-nowrap text-sm text-gray-400":"px-2 py-4 whitespace-nowrap text-sm text-gray-500"}>
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {Number(
                                 contest?.item?.itemPrice
                                   ? contest?.item?.itemPrice
                                   : contest?.price * tableItemData[idx].quantity
                               )}
                             </td>
-                            {orderId || corporateStatusFlag ? null : (
+                            {isEditable && (
                               <td
                                 className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
                                 colSpan={3}
@@ -352,26 +308,6 @@ const ItemsList = ({
                 </tbody>
               </table>
             </div>
-
-            <Modal
-              title="AddItem"
-              onClose={() => setShowModal(false)}
-              show={showModal}
-            >
-              {rateCardId ? (
-                <Filter
-                  rateCardId={rateCardId}
-                  rateCardName={rateCardName}
-                  setItemPrice={setItemPrice}
-                  tableItemData={tableItemData}
-                  setTableItemData={setTableItemData}
-                  setQty={setQty}
-                  qty={qty}
-                />
-              ) : (
-                "please select a rate card"
-              )}
-            </Modal>
           </div>
         </div>
       </div>

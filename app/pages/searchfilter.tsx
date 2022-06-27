@@ -1,8 +1,8 @@
-import Filter from "../components/Billing/Filter";
+import BillAddItem from "../components/Billing/BillAddItem";
 
 const SearchFilter = ()=>{
     return(
-        < Filter />
+        < BillAddItem />
     )
 }
 export default SearchFilter;

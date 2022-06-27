@@ -1,19 +1,26 @@
 import react, { Fragment, useState } from "react";
 import { useEffect } from "react";
+import classNames from "classnames";
+import {ArrowSmDownIcon, ArrowSmUpIcon} from "@heroicons/react/outline";
+import ViewRateCardItems from "./ViewRateCardItems";
+import Modal from "./Modal";
+import React from "react";
+import TransactionHistory from "./TransactionHistory";
 
 const BillTotal = ({
   tableItemData,
   itemPrice,
-  ApiData,
+  apiData,
   sponsorToPay,
   netAmountToPay,
   selectedEmployerSettings,
   sponsorToPayInVisit,
   transactionHistoryPayment,
   netAmountToPayInVisit,
-  refundAmount
 }: any) => {
   const [totalAmountFromAutoFill, setTotalAmountFromAutoFill] = useState();
+  const [showModel, setShowModel] = useState(false);
+
   let amount;
   const totalAmountFromTable = () =>
     tableItemData.map(
@@ -23,103 +30,74 @@ const BillTotal = ({
   useEffect(() => {
     totalAmountFromTable();
   }, []);
-  console.log(itemPrice, "item price");
-  return (
-    <div>
-      <Fragment>
-        <div className="billTotal-main mt-3 ">
-          <h4 className="mr-4 text-gray-600 font-bold">Bill Total</h4>
-          <div className="billTotal-main__child border p-6">
-            <div className="grid grid-cols-12 gap-x-6 gap-y-6">
-              <div className="col-span-3 sm:col-span-6 lg:col-span-2"></div>
-              <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
-                <p className="text-md text-gray-600 text-md font-normal text-sm">
-                  Bill Amount :{" "}
-                  {ApiData?.totalAmount ? ApiData?.totalAmount : itemPrice}
-                </p>
-              </div>
-              <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
-                <p className="text-md text-gray-600 text-md font-normal text-sm">
-                  Billed To Sponsor :{" "}
-                  {ApiData?.totalAmount
-                    ? sponsorToPay
-                    : Number(sponsorToPayInVisit)}
-                </p>
-              </div>
-              <div className="col-span-3 sm:col-span-6 lg:col-span-2 ">
-                <p className="text-md text-gray-600 text-md font-normal text-sm">
-                  Amount Paid : {transactionHistoryPayment}
-                </p>
-              </div>
 
-              <div className="col-span-3 sm:col-span-6 lg:col-span-2">
-                <p className="text-md text-gray-600 text-md font-normal text-sm">
-                  Net Amount To Pay:
-                  {ApiData?.totalAmount
-                    ? netAmountToPay
-                    : netAmountToPayInVisit
-                    ? netAmountToPayInVisit
-                    : itemPrice}
-                </p>
-              </div>
-              {refundAmount>0? <div className="col-span-3 sm:col-span-6 lg:col-span-2">
-                <p className="text-md text-gray-600 text-md font-normal text-sm">
-                  Refund Amount:
-                  {refundAmount}
-                </p>
-              </div>:null}
-            </div>
-          </div>
-          {/* <div className="flex justify-end">
-          <div className="grid grid-cols-12 gap-6">
-            <div className="col-span-3 sm:col-span-6 lg:col-span-4"></div>
-            <div className="col-span-3 sm:col-span-6 lg:col-span-8">
-              <form action="/action_page.php">
-                <div className="flex pt-4 items-center ">
-                  <button
-                    disabled={disablePost}
-                    style={{
-                      backgroundColor: disablePost ? "#6B7AA1" : "",
-                      pointerEvents: disablePost ? "none" : "initial",
-                      color: disablePost ? "lightgrey" : "",
-                    }}
-                    type="submit"
-                    className="inline-flex  justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                  >
-                    Print
-                  </button>
-                  <button
-                    disabled={disablePost}
-                    style={{
-                      backgroundColor: disablePost ? "#6B7AA1" : "",
-                      pointerEvents: disablePost ? "none" : "initial",
-                      color: disablePost ? "lightgrey" : "",
-                    }}
-                    type="submit"
-                    className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                  >
-                    Email
-                  </button>
-                  <button
-                    disabled={disablePost}
-                    style={{
-                      backgroundColor: disablePost ? "#6B7AA1" : "",
-                      pointerEvents: disablePost ? "none" : "initial",
-                      color: disablePost ? "lightgrey" : "",
-                    }}
-                    type="submit"
-                    className="inline-flex justify-center py-1 ml-3 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                  >
-                    Download
-                  </button>
+  const openModel = () => {
+    setShowModel(true);
+  };
+
+  return (
+      <>
+        <div className="border-t border-b">
+          <dl className="grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-4 md:divide-y-0 md:divide-x">
+            <div className="px-4 py-5 sm:p-6">
+              <dt className="text-base font-normal text-gray-900">Total Amount</dt>
+              <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                <div className="flex items-baseline text-2xl font-semibold">
+                  <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
+                  {apiData?.totalAmount ? apiData?.totalAmount : itemPrice}
                 </div>
-              </form>
+              </dd>
             </div>
-          </div>
-        </div> */}
+
+            <div className="px-4 py-5 sm:p-6">
+              <dt className="text-base font-normal text-gray-900">Amount Sponsored</dt>
+              <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                <div className="flex items-baseline text-2xl font-semibold">
+                  <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
+                  {apiData?.totalAmount ? sponsorToPay : Number(sponsorToPayInVisit)}
+                </div>
+              </dd>
+            </div>
+
+            <div className="px-4 py-5 sm:p-6">
+              <dt className="text-base font-normal text-gray-900">Amount Paid</dt>
+              <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                <div className="flex items-baseline text-2xl font-semibold">
+                  <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
+                  {transactionHistoryPayment}
+                </div>
+
+                {
+                  transactionHistoryPayment > 0 ?
+                      <div onClick={openModel} className="underline cursor-pointer inline-flex items-baseline px-2.5 py-0.5 rounded-full text-sm font-medium md:mt-2 lg:mt-0">
+                        View Transactions
+                      </div>
+                      : null
+                }
+
+              </dd>
+            </div>
+
+            <div className="px-4 py-5 sm:p-6">
+              <dt className="text-base font-normal text-gray-900">Amount Due</dt>
+              <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                <div className="flex items-baseline text-2xl font-semibold">
+                  <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
+                  {apiData?.totalAmount ? netAmountToPay : netAmountToPayInVisit ? netAmountToPayInVisit : itemPrice}
+                </div>
+              </dd>
+            </div>
+          </dl>
         </div>
-      </Fragment>
-    </div>
+
+        <Modal
+            title="AddItem"
+            onClose={() => setShowModel(false)}
+            show={showModel}
+        >
+          <TransactionHistory apiData={apiData} />
+        </Modal>
+      </>
   );
 };
 export default BillTotal;

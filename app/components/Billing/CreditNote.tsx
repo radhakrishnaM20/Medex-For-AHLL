@@ -1,14 +1,12 @@
 //@ts-nocheck
 import React, { useEffect } from "react";
-import Billinfo from "./Billinfo";
+import CustomerInfo from "./CustomerInfo";
 import AHLLBilling from "../../services/ahllbilling.service";
 import fulfillmentService from "../../services/fulfillment.service";
 import creditNoteService from "../../services/creditNote.service";
 import { useAppSelector } from "../../redux/hooks";
 import { useState } from "react";
 import { useRouter } from "next/router";
-import ItemsList from "./ItemsList";
-import { stringify } from "querystring";
 
 function CreditNote() {
   const [orderData, setOrderData] = useState();
@@ -17,6 +15,7 @@ function CreditNote() {
   const [amountToRefundToPatient, setamountToRefundToPatient] = useState(0);
   const [amountToRefundToEmployer, setamountToRefundToEmployer] = useState(0);
   const [lineItemsData, setLineItemsData] = useState([]);
+  const [orderDataLineItems, setOrderDataLineItems] = useState([]);
   const [patientPaidAmount, setPatientPaidAmount] = useState(0);
   const [selectedItemPrice, setSelectedItemPrice] = useState(0);
   const [creditNoteStatus, setCreditNoteStatus] = useState("");
@@ -33,7 +32,6 @@ function CreditNote() {
   
   const [orderLineItem, setOrderLineItem] = useState([]);
   const current = new Date();
-  const [ corporatePercentage , setCorporatePercentage]=useState(0)
   let currentDate1 = ("0" + current.getDate()).slice(-2);
   let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
   const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
@@ -41,7 +39,6 @@ function CreditNote() {
   const date = new Date(dateStr);
   const timestampInMs = date.getTime();
   const unixTimestamp = Math.floor(timestampInMs / 1000);
-
   //==================================calling orderId service=============================
   const getOrderIdDetails = async () => {
     let creditNoteData;
@@ -66,50 +63,12 @@ function CreditNote() {
 
     //==================================Credit Note Data By OrderId==================================
     const getDataFromOrderId =
-    await AHLLBilling.getOrdersByOrderId(
+    await AHLLBilling.getOrderByOrderId(
       orderId ? orderId : orderIdFromCreditNote,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
-    setCorporatePercentage(getDataFromOrderId?.data?.orders?.agreementInfo?.sponsorshipPercent?getDataFromOrderId?.data?.orders?.agreementInfo?.sponsorshipPercent:0);
-    console.log(`${corporatePercentage}-${getDataFromOrderId?.data?.orders?.agreementInfo?.sponsorshipPercent}`,"corporate percentage")
-    console.log(getDataFromOrderId,"get data from order id")
-    
+    setOrderData(getDataFromOrderId?.data?.orders);
       let lineItems=[]
-     
-      setOrderData(getDataFromOrderId?.data?.orders);
-
-
-
-      
-      let addOnAmount=0;
-      let sponsorPercent=getDataFromOrderId?.data?.orders?.agreementInfo?.sponsorshipPercent?Number(getDataFromOrderId?.data?.orders?.agreementInfo?.sponsorshipPercent):0
-      console.log(sponsorPercent,"sponsorPercent")
-      getDataFromOrderId?.data?.orders?.lineItems?.reduce(function (
-        accumulator: any,
-        item: any
-      ) 
-      
-      {
-        if(item.isCancelled){
-          
-          addOnAmount=addOnAmount+item.price
-          
-          let refundAmount=(addOnAmount-(Number(item?.price) *sponsorPercent/100) );
-         console.log(refundAmount,"refund amount in func")
-          setamountToRefundToPatient(refundAmount)
-          setSelectedItemPrice(item?.unitPrice*item?.quantity)
-          let refundToEmployer= (Number(item?.unitPrice) *
-          item?.quantity *
-          Number(
-            getDataFromOrderId?.data?.orders?.agreementInfo?.sponsorshipPercent
-          )) /
-          100;
-          setamountToRefundToEmployer(refundToEmployer)
-        }
-      },
-      0)
-      console.log(addOnAmount,"addonamount")
-      
 
     getDataFromOrderId?.data?.orders?.lineItems?.map((contest) => {
 
@@ -149,6 +108,10 @@ function CreditNote() {
       : 0;
     setPatientPaidAmount(Math.round(patientPaid));
 
+    // const getStatusFromFulfilment = await fulfillmentService.listFulfillments(
+    //   orderId
+    // );
+
     let cancelledItems = [];
     const selectedRateCardList: any =
       getDataFromOrderId?.data?.orders?.lineItems.filter((item) =>
@@ -157,24 +120,22 @@ function CreditNote() {
         )
       );
 
-
-
     (selectedRateCardList || []).forEach((items: any) => {
       items.checked = true;
       let updateRefundAmountToPatient: any = Number(
-        corporatePercentage>0
+        getDataFromOrderId?.data?.orders?.employerInfo?.sponsorshipPercent
       )
         ? amountToRefundToPatient +
-          Number(items?.unitPrice) * items?.quantity -
-          (Number(items?.unitPrice) *
+          Number(items?.price) * items?.quantity -
+          (Number(items?.price) *
             items?.quantity *
             Number(
-              corporatePercentage
+              getDataFromOrderId?.data?.orders?.employerInfo?.sponsorshipPercent
             )) /
             100
-        : //0+500-(500*22/100)
+        : //0+
           amountToRefundToPatient +
-          Number(items?.unitPrice) * Number(items?.quantity);
+          Number(items?.price) * Number(items?.quantity);
       setamountToRefundToPatient(Math.round(updateRefundAmountToPatient));
       setSelectedItemPrice(
         Number(items?.price) * items?.quantity + selectedItemPrice
@@ -182,14 +143,13 @@ function CreditNote() {
 
       let updateRefundableAmountToEmployer: any =
         amountToRefundToEmployer +
-        (Number(items?.unitPrice) *
+        (Number(items?.price) *
           items?.quantity *
           Number(
-            getDataFromOrderId?.data?.orders?.agreementInfo?.sponsorshipPercent
+            getDataFromOrderId?.data?.orders?.employerInfo?.sponsorshipPercent
           )) /
           100;
       setamountToRefundToEmployer(Math.round(updateRefundableAmountToEmployer));
-      console.log(updateRefundableAmountToEmployer,"update amount to refund to empollyer")
 
       let lineItems = {
         itemId: items?.itemId,
@@ -212,6 +172,32 @@ function CreditNote() {
       setLineItemsData(lineItemsData);
     });
 
+    // const gettingCancelledItems =
+    //   getDataFromOrderId?.data?.orders?.lineItems.map((contes: any) => {
+    //     creditNoteData?.lineItems.map((creditData: any) => {
+    //       if (creditData?.itemId === contes?.itemId) {
+    //         contes.checked = true;
+    //         cancelledItems.push(contes);
+    //         // let updateRefundAmountToPatient: any = getDataFromOrderId?.data
+    //         //   ?.orders?.employerInfo?.sponsorshipPercent
+    //         //   ? amountToRefundToPatient +
+    //         //     Number(contes?.price) * contes?.quantity -
+    //         //     (Number(contes?.price) *
+    //         //       contes?.quantity *
+    //         //       Number(
+    //         //         getDataFromOrderId?.data?.orders?.employerInfo
+    //         //           ?.sponsorshipPercent
+    //         //       )) /
+    //         //       100
+    //         //   : amountToRefundToPatient +
+    //         //     Number(contes?.price) * Number(contes?.quantity);
+    //         // setamountToRefundToPatient(Math.round(updateRefundAmountToPatient));
+
+    //         // setCancelItems(cancelledItems);
+    //       }
+    //       // setCancelItems(cancelledItems);
+    //     });
+    //   });
     setCancelItems(selectedRateCardList);
   };
   useEffect(() => {
@@ -222,30 +208,27 @@ function CreditNote() {
 
   //getting value from remarks field
   const settingRemarks = (e: any) => {
- 
-    setRemarks(e.target.value);
+   
+    let remarks = e.target.value;
     orderData.cancelInfo={
       cancelledAt: unixTimestamp,
       cancelledBy: "",
-      cancelReason:remarks,
+      cancelReason: e.target.value,
       description: "",
     };
     orderData.closedInfo={
       closedAt: unixTimestamp,
       closedBy: "",
-      description: remarks,
+      description: e.target.value,
     };
+    setRemarks(remarks);
   };
 
-  const settingCrediNoteStatus=(e:any)=>{
-    let status=e.target.value
-    orderData.creditNoteStatus=status
-    setCreditNoteStatus(e.target.value)
-  }
-
+  console.log(cancelledItems, "cancelled items");
 
   //===============================itemcheck funtion of checkbox==========================
   const onItemCheck = (e: any, items: any) => {
+    console.log(items, "selected item from order id");
 
     let tempList = [...orderData?.lineItems];
 
@@ -272,34 +255,75 @@ function CreditNote() {
           setSelectedItems(setSelectedItems);
 
           let updateRefundAmountToPatient: any = patientPaidAmount
-            ? corporatePercentage>0
-              ? 
-              amountToRefundToPatient +
-                Number(items?.unitPrice) * items?.quantity -
-                (Number(items?.unitPrice) *
+            ? orderData?.employerInfo?.sponsorshipPercent
+              ? amountToRefundToPatient +
+                Number(items?.price) * items?.quantity -
+                (Number(items?.price) *
                   items?.quantity *
-                  Number(corporatePercentage)) /
+                  Number(orderData?.employerInfo?.sponsorshipPercent)) /
                   100
               : amountToRefundToPatient +
-                Number(items?.unitPrice) * Number(items?.quantity)
-            : amountToRefundToPatient+ Number(items?.unitPrice) * Number(items?.quantity)-Number(items?.unitPrice) * Number(items?.quantity)*corporatePercentage/100;
+                Number(items?.price) * Number(items?.quantity)
+            : 0;
 
           setamountToRefundToPatient(Math.round(updateRefundAmountToPatient));
           setSelectedItemPrice(
-            Number(items?.unitPrice) * items?.quantity + selectedItemPrice
+            Number(items?.price) * items?.quantity + selectedItemPrice
           );
 
           let updateRefundableAmountToEmployer: any =
             amountToRefundToEmployer +
             (Number(items?.price) *
               items?.quantity *
-              Number(orderData?.agreementInfo?.sponsorshipPercent)) /
+              Number(orderData?.employerInfo?.sponsorshipPercent)) /
               100;
           setamountToRefundToEmployer(
             Math.round(updateRefundableAmountToEmployer)
           );
-          console.log(updateRefundableAmountToEmployer,"update refund amount to employer")
 
+          /* let patientToRefund =
+            selectedItemPrice === 0
+              ? 0
+              : orderData?.totalAmount - selectedItemPrice > 0
+              ? orderData?.totalAmount -
+                  selectedItemPrice -
+                  (orderData?.totalAmount - selectedItemPrice) *
+                    (Number(orderData?.employerInfo?.sponsorshipPercent) /
+                      100) >
+                patientPaidAmount
+                ? Math.round(
+                    patientPaidAmount -
+                      (orderData?.totalAmount -
+                        selectedItemPrice -
+                        (orderData?.totalAmount - selectedItemPrice) *
+                          (Number(orderData?.employerInfo?.sponsorshipPercent) /
+                            100)) <=
+                      0
+                      ? 0
+                      : orderData?.totalAmount -
+                          selectedItemPrice -
+                          (orderData?.totalAmount - selectedItemPrice) *
+                            (Number(
+                              orderData?.employerInfo?.sponsorshipPercent
+                            ) /
+                              100) -
+                          patientPaidAmount
+                  )
+                : Math.round(
+                    patientPaidAmount -
+                      (orderData?.totalAmount -
+                        selectedItemPrice -
+                        (orderData?.totalAmount - selectedItemPrice) *
+                          (Number(orderData?.employerInfo?.sponsorshipPercent) /
+                            100))
+                  )
+              : Math.round(
+                  patientPaidAmount -
+                    (orderData?.totalAmount - selectedItemPrice)
+                );
+
+          console.log(patientToRefund, "patient to refund on item check");
+          */
 
           lineItems = {
             itemId: items?.itemId,
@@ -321,11 +345,12 @@ function CreditNote() {
           lineItemsData.push(lineItems);
           setLineItemsData(lineItemsData);
         } else {
-          let updateRefundAmountToPatient: any = corporatePercentage>0
+          let updateRefundAmountToPatient: any = orderData?.employerInfo
+            ?.sponsorshipPercent
             ? Number(amountToRefundToPatient) -
               (Number(items?.price) * items?.quantity -
                 (Number(items?.price) *
-                corporatePercentage) /
+                  Number(orderData?.employerInfo?.sponsorshipPercent)) /
                   100)
             : Number(amountToRefundToPatient) -
               Number(items?.price) * items?.quantity;
@@ -339,7 +364,7 @@ function CreditNote() {
           let updateRefundableAmountToEmployer: any =
             amountToRefundToEmployer -
             (Number(items?.price) *
-              Number(orderData?.agreementInfo?.sponsorshipPercent)) /
+              Number(orderData?.employerInfo?.sponsorshipPercent)) /
               100;
 
           setamountToRefundToEmployer(
@@ -350,10 +375,15 @@ function CreditNote() {
     });
     orderData.lineItems = [];
     orderData.lineItems = orderLineItem;
-   
     
     // setOrderData(orderData);
+    console.log(orderLineItem, "order line item in order line item");
+    console.log(orderData, "order data on itemcheck");
   };
+
+  console.log(patientPaidAmount, "checked items");
+  console.log(selectedItemPrice, "selected item price in itemcheck");
+  console.log(selectedItems, "selected items for invoice");
 
   //==================================schema for creating creditNote==========================
   const creditNoteShema = {
@@ -406,28 +436,29 @@ function CreditNote() {
     creditNote: creditNoteShema,
   };
 
- 
+  console.log(orderSchema, "orderSchema");
+  console.log(amountToRefundToPatient, "amountToRefundToPatient");
+  console.log(patientPaidAmount, "patient paid amount");
+  //create new credit note service
+  // const createCredit = () => {
+  //   creditNoteService.createCreditNote(creditNoteShema);
+  //   alert("Credit Note created successfully");
+  //   router.push("creditNoteList");
+  // };
+
   const updateOrder = () => {
-    if(remarks && creditNoteStatus){
-      AHLLBilling.updateOrdersData(orderSchema, orderId);
-      alert("updated successfully");
-    }else{
-      alert("Please fill the remarks and credit note status properly")
-    }
-
-
-   
+    AHLLBilling.updateOrdersData(orderSchema, orderId);
+    alert("updated successfully");
+    // console.log(orderSchema,"order shema after call")
   };
 
-
-console.log(orderData,"order data")
-console.log(selectedItemPrice,"selected item price")
-console.log(amountToRefundToPatient,"refund amount to")
-
+  console.log(orderData, "order data");
+  console.log(creditNoteStatus, "status");
+  console.log(amountToRefundToPatient, "amountToRefundToPatient");
   return (
     <div>
-      <Billinfo patientDetails={patientInfo} />
-      {orderData?.employerInfo?.employerId ? (
+      <CustomerInfo patientDetails={patientInfo} />
+      {orderData?.employerInfo?.employerAgreementId ? (
         <div className="shadow-lg  w-full mt-4 ">
           <div className="flex justify-between">
             <h1 className="font-bold ml-4">
@@ -439,13 +470,13 @@ console.log(amountToRefundToPatient,"refund amount to")
             <h1 className="font-bold">
               Employer Id:{" "}
               <span className="font-light ml-2">
-                {orderData?.agreementInfo?.agreementId}
+                {orderData?.employerInfo?.employerAgreementId}
               </span>
             </h1>
             <h1 className="font-bold mr-4">
               Sponsorship Percentage:{" "}
               <span className="font-light ml-2">
-                {orderData?.agreementInfo?.sponsorshipPercent}%
+                {orderData?.employerInfo?.sponsorshipPercent}%
               </span>
             </h1>
           </div>
@@ -534,7 +565,7 @@ console.log(amountToRefundToPatient,"refund amount to")
                   <input
                     className="form-check-input  appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 "
                     type="checkbox"
-                    checked={items?.checked || items?.isCancelled} 
+                    checked={items?.checked}
                     disabled={items?.checked}
                     onChange={(e) => onItemCheck(e, items)}
                   />
@@ -580,7 +611,7 @@ console.log(amountToRefundToPatient,"refund amount to")
         <h1>
           Sponsor To Refund :{" "}
           <span className="">
-            {orderData?.agreementInfo?.sponsorshipPercent
+            {orderData?.employerInfo?.employerAgreementId
               ? amountToRefundToEmployer
               : 0}
           </span>
@@ -592,39 +623,36 @@ console.log(amountToRefundToPatient,"refund amount to")
               ? 0
               : orderData?.totalAmount - selectedItemPrice > 0
               ? orderData?.totalAmount -
-                  selectedItemPrice -(corporatePercentage>0?
+                  selectedItemPrice -
                   (orderData?.totalAmount - selectedItemPrice) *
-                    (Number(corporatePercentage) /
+                    (Number(orderData?.employerInfo?.sponsorshipPercent) /
                       100) >
-                patientPaidAmount:0)
+                patientPaidAmount
                 ? Math.round(
                     patientPaidAmount -
                       (orderData?.totalAmount -
-                        selectedItemPrice -(corporatePercentage>0?
+                        selectedItemPrice -
                         (orderData?.totalAmount - selectedItemPrice) *
-                          (Number(corporatePercentage) /
-                            100):0)) <=
+                          (Number(orderData?.employerInfo?.sponsorshipPercent) /
+                            100)) <=
                       0
                       ? 0
-                      :
-                      
-                      patientPaidAmount-(orderData?.totalAmount -
-                          selectedItemPrice -(corporatePercentage>0?
+                      : orderData?.totalAmount -
+                          selectedItemPrice -
                           (orderData?.totalAmount - selectedItemPrice) *
                             (Number(
-                              corporatePercentage
+                              orderData?.employerInfo?.sponsorshipPercent
                             ) /
-                              100):0)) 
-                          
-                          //1000-500-(1000-500*(22/100))
+                              100) -
+                          patientPaidAmount
                   )
                 : Math.round(
                     patientPaidAmount -
                       (orderData?.totalAmount -
-                        selectedItemPrice -(corporatePercentage>0?
+                        selectedItemPrice -
                         (orderData?.totalAmount - selectedItemPrice) *
-                          (Number(corporatePercentage) /
-                            100):0))
+                          (Number(orderData?.employerInfo?.sponsorshipPercent) /
+                            100))
                   )
               : Math.round(
                   patientPaidAmount -
@@ -669,10 +697,10 @@ console.log(amountToRefundToPatient,"refund amount to")
         <p className="mt-2">Credit Note Status:</p>
         <select
           // defaultValue={}
-          onChange={(e) => settingCrediNoteStatus(e)}
+          onChange={(e) => setCreditNoteStatus(e.target.value)}
           className="ml-2 mb-2 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
         >
-          <option hidden>{orderData?.crediNoteStatus?orderData?.crediNoteStatus:"Select One"}</option>
+          <option hidden>Select One</option>
           <option>initiated</option>
           <option>refunded</option>
         </select>
@@ -680,7 +708,6 @@ console.log(amountToRefundToPatient,"refund amount to")
           <p className="mt-3">Remarks:</p>
           <input
             onChange={(e) => settingRemarks(e)}
-            defaultValue={orderData?.cancelInfo?.cancelReason?orderData?.cancelInfo?.cancelReason:orderData?.cancelInfo?.description}
             className=" form-control
             block
             w-full
@@ -708,7 +735,7 @@ console.log(amountToRefundToPatient,"refund amount to")
           onClick={updateOrder}
           className="bg-blue-500 hover:bg-blue-400 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded"
         >
-          Submit
+          Create Credit
         </button>
       </div>
     </div>
