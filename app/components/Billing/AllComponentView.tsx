@@ -122,7 +122,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 const medexOrder = await AHLLBilling.getOrderByOrderId(
                     objOrderId,
                     loggedInUser?.decodedTokenInfo?.facility?.facilityId
-                ).then((res) => res.data?.order);
+                ).then((res) => res.data?.orders);
                 console.log("medexOrder ", medexOrder);
 
                 setApiData(medexOrder);
@@ -560,9 +560,9 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     console.log(netAmountToPayInVisit, "net amount to pay in visit");
 
     //**************** Map fuction to render on estimate Invoice Screen******************/
+    console.log(tableItemData,"itemData")
 
     const itemData = tableItemData.map((itemData: any, idx: any) => (
-
         `
 		
     <tr key=${idx} class="min-height-20 center">
@@ -642,11 +642,13 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             },
         });
     };
+    console.log(getStatus,"status of order")
     return (
         <div className="bg-white overflow-x-hidden">
             {/*<CustomerInfo patientDetails={patientDetails} />*/}
             <BillActionCenter
                 orderStatus={getStatus}
+                setOrderStatus={setGetStatus}
                 netAmountToPay={netAmountToPay}
                 updateHandler={updateHandler}
                 partialAmountChange={partialAmountChange}
@@ -654,6 +656,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 canceRefund={canceRefund}
                 setShowEstimateModal={setShowModal}
                 disable={disablePost}
+                ApiData={apiData}
             />
 
             <BillCustomerInfo customerDetails={patientDetails}/>
