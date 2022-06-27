@@ -1,25 +1,17 @@
 import conetnt from "../../services/content.service";
 
 function ViewRateCardItems({
+  tableItemData,
   itemsOfSelectedRateCard,
   agreementLineItems,
-  tableItemData,
 }: any) {
   console.log(tableItemData,"view items");
   console.log(agreementLineItems, "agreement line items in view");
   return (
     <div>
       <div
-        className={
-          itemsOfSelectedRateCard.length > 10
-            ? "shadow m-auto  border-b  overflow-y-auto   border-gray-200 sm:rounded-lg w-full"
-            : "shadow"
-        }
-        style={
-          itemsOfSelectedRateCard.length > 10
-            ? { height: "500px" }
-            : { height: "auto" }
-        }
+      className="w-52"
+       
       >
         <table className="w-full divide-y  divide-gray-200">
           <thead className="bg-gray-50">
@@ -54,7 +46,7 @@ function ViewRateCardItems({
           <tbody className="bg-white divide-y  divide-gray-200">
             {/* //need to change a validatioin for rateCardId or
             itemsOfSelectedRateCard */}
-            {tableItemData.length ? (
+            {tableItemData ? (
               tableItemData.map((selectedRateCardItems: any, idx: number) => {
                 return (
                   <tr key={idx}>

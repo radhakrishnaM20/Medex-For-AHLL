@@ -109,6 +109,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     const queryId: any = router.query?.visitId;
     let vistId: any;
     let objOrderId: any = router.query.orderId;
+
     console.log(apiData, " api data in allview");
 
     //**************** getting Oder By Id and Visit Id function Starts ******************/
@@ -118,11 +119,10 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             let medexOrder;
 
             if (router.query.orderId) {
-
                 const medexOrder = await AHLLBilling.getOrderByOrderId(
                     objOrderId,
                     loggedInUser?.decodedTokenInfo?.facility?.facilityId
-                ).then((res) => res.data?.orders);
+                ).then((res) => res.data?.order);
                 console.log("medexOrder ", medexOrder);
 
                 setApiData(medexOrder);
@@ -220,8 +220,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             console.log(error.message);
         }
     };
-console.log(apiData,
-  'api data')
+
     //getting transactionHistoyrPayment
     const getTrasactionHistoryPayment = () => {
         let transactionHistory = apiData?.payments
@@ -673,10 +672,19 @@ console.log(apiData,
                 <BillRetail
                     setRateCardName={setRateCardName}
                     setRateCardId={setRateCardId}
+                    setTableItemData={setTableItemData}
+                    tableItemData={tableItemData}
                 />
                 : null
             }
-            {orderType === MedexOrderType.CORPORATE_AGREEMENT ? <BillCoorporate/> : null}
+            {orderType === MedexOrderType.CORPORATE_AGREEMENT ? <BillCoorporate apiData={apiData}
+            setItemsOfSelectedRateCard={setItemsOfSelectedRateCard}
+            setTableItemData={setTableItemData}
+            setSelectedEmployerDetails={setSelectedEmployerDetails}
+            tableItemData={tableItemData}
+
+            
+            /> : null}
 
 
             {rateCardId ? (
