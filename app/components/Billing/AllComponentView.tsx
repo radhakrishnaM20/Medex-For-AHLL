@@ -122,7 +122,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 const medexOrder = await AHLLBilling.getOrderByOrderId(
                     objOrderId,
                     loggedInUser?.decodedTokenInfo?.facility?.facilityId
-                ).then((res) => res.data?.order);
+                ).then((res) => res.data?.orders);
                 console.log("medexOrder ", medexOrder);
 
                 setApiData(medexOrder);
