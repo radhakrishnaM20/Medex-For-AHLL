@@ -2,6 +2,7 @@ import { Dialog, Transition } from "@headlessui/react";
 import Router, { useRouter } from "next/router";
 import React, { Fragment, useRef, useState } from "react";
 import iamService from "../../services/iam.service";
+import mobSearch from "../../services/mobileSearchByPrisam.service";
 import Advancedsearch from "./AdvancedSearch";
 import moment from "moment";
 import { useAppSelector } from "../../redux/hooks";
@@ -21,6 +22,10 @@ export default function SearchPatient() {
       const searchResult = await iamService.searchUserByPhoneNumber(
         e.target.value
       );
+      //*********By Using Prisam********** */
+      //alert(e.target.value);
+      // const searchResult = await mobSearch.searchByMobilenum(e.target.value);
+      //***********END********* */
       setSearchMno(e.target.value);
       const result = JSON.parse(JSON.stringify(searchResult.data.users));
       console.log("res:" + JSON.stringify(result));

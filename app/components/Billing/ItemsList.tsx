@@ -14,7 +14,8 @@ const ItemsList = ({
   lineItemsSchema,
   setLineItemsSchema,
   isEditable,
-  toggleReview
+  toggleReview,
+  checkStatus
 }: any) => {
   const [loading, setLoading] = useState(false);
   const [qty, setQty] = useState(1);
@@ -139,28 +140,28 @@ const ItemsList = ({
   };
 
 
-  const [checkStatus, setCheckStatus] = useState(false);
   const [lineItemsArray, setLineItemsArrya] = useState([])
   const checkBoxHandler = (e: any, context: any, idx: any) => {
-    if(e.target.checked){
-      lineItemsSchema.map((items:any,idx:any)=>{
-        if(items.itemId===context.itemId){
+    if (e.target.checked) {
+      lineItemsSchema.map((items: any, idx: any) => {
+        if (items.itemId === context.itemId) {
           // console.log(idx,"idx value")
-          lineItemsSchema[idx].isCancelled=true
+          lineItemsSchema[idx].isCancelled = true
           setLineItemsSchema([...lineItemsSchema])
         }
-    })
-    }else{
-      lineItemsSchema.map((items:any,idx:any)=>{
-        if(items.itemId===context.itemId){
+      })
+    } else {
+      lineItemsSchema.map((items: any, idx: any) => {
+        if (items.itemId === context.itemId) {
           // console.log(idx,"idx value")
-          lineItemsSchema[idx].isCancelled=false
+          lineItemsSchema[idx].isCancelled = false
           setLineItemsSchema([...lineItemsSchema])
 
         }
-    })}
-   
-   
+      })
+    }
+
+
   }
 
   return (
@@ -231,7 +232,7 @@ const ItemsList = ({
                 <tbody className="bg-white divide-y divide-gray-200">
                   {tableItemData && tableItemData?.length ? (
                     tableItemData.map((contest: any, idx: any) => {
-                      const message = "No Data Found";
+                      const message = "No items Added";
                       return (
                         <tr key={idx} className={contest?.isCancelled || (toggleReview && ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) ? "bg-gray-100" : ""}>
 
@@ -329,17 +330,21 @@ const ItemsList = ({
                             </td>
                           )}
                           <td>
-                            { ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT && toggleReview ? <input type="checkbox"  checked={contest.isCancelled || (toggleReview && ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT)} disabled={contest.isCancelled || (toggleReview && ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT)} onClick={(e) => checkBoxHandler(e, contest, idx)} /> 
-                            :
-                            <input type="checkbox"  checked={contest.isCancelled} disabled={contest.isCancelled} onChange={(e) => checkBoxHandler(e, contest, idx)} />}
+                            {ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT && toggleReview ? <input type="checkbox" checked={contest.isCancelled || (toggleReview && ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT)} disabled={contest.isCancelled || (toggleReview && ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT)} onClick={(e) => checkBoxHandler(e, contest, idx)} />
+                              :
+                              <input type="checkbox" checked={contest.isCancelled} disabled={contest.isCancelled} onChange={(e) => checkBoxHandler(e, contest, idx)} />}
                           </td>
+
+                          {checkStatus ? "" :
+                            <td><input type="checkbox" checked={contest.isCancelled} disabled={contest.isCancelled} onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>
+                          }
                         </tr>
                       );
 
                     })
                   ) : (
                     <tr>
-                      <td>No Data Found</td>
+                      <td className="pl-5 pr-5 pb-5 text-end block text-md font-large text-gray-800 sm:mt-px sm:pt-4">No Items Added</td>
                     </tr>
                   )}
                 </tbody>

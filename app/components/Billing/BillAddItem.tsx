@@ -1,6 +1,16 @@
 import { useState, useEffect } from "react";
 import { MedexOrderStatus } from "../../models/MedexOrder";
 import conetnt from "../../services/content.service";
+import { CheckIcon, SelectorIcon } from '@heroicons/react/solid'
+import { Combobox } from '@headlessui/react'
+
+
+
+function classNames(...classes: (string | boolean)[]) {
+  return classes.filter(Boolean).join(' ')
+}
+
+
 
 const BillAddItem = ({
   rateCardId,
@@ -20,6 +30,11 @@ const BillAddItem = ({
   const [serviceSubGroup, setServiceSubGroup] = useState(null);
 
   const [serviceInput, setServiceInput] = useState("");
+
+  const [query, setQuery] = useState('')
+  const [selectedPerson, setSelectedPerson] = useState()
+
+  
 
   // console.log(rateCardId, `ratecardid .........`);
   // console.log(tableItemData, `tableItemData .........`);
@@ -247,7 +262,7 @@ const BillAddItem = ({
             ) : (
                 " "
             )}
-            <input
+            {/* <input
                 id="inputField"
                 type="text"
                 onChange={(e) => {
@@ -256,11 +271,79 @@ const BillAddItem = ({
                 disabled={status == MedexOrderStatus.CLOSED}
                 placeholder="Search Here.."
                 className="sm:col-span-1 form-control block w-full px-3 py-3 text-base font-normal text-gray-700 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out my-5 ml-2 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
-            />
+            /> */}
+
+            <Combobox as="div" value={selectedPerson} onChange={setSelectedPerson}>
+      {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
+      <div className="relative mt-1">
+        <Combobox.Input
+          className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+          onChange={(e) => {
+            serviceGroup ? filterService(e) : filterFun(e);
+          }}
+          
+        />
+        <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
+          <SelectorIcon className="h-5 w-5 text-gray-400" aria-hidden="true" />
+        </Combobox.Button>
+          <ul>
+        {filterData.length > 0 && (
+          <Combobox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+            {filterData.map((item:any, idx) => (
+              <Combobox.Option
+                key={item?.itemId}
+                value={item}
+                className={({ active }) =>
+                  classNames(
+                    'relative cursor-default select-none py-2 pl-3 pr-9',
+                    active ? 'bg-indigo-600 text-white' : 'text-gray-900'
+                  )
+                }
+              >
+                {({ active, selected }) => (
+                  <>
+                    
+                      <li onClick={() => {
+                            addFilteredItems(item);
+                          }}>
+                            <div className="flex">
+                      <span   className={classNames('truncate', selected && 'font-semibold')}>{item?.itemInfo?.itemName}</span>
+                      <span
+                        className={classNames(
+                          'ml-2 truncate text-gray-500',
+                          active ? 'text-indigo-200' : 'text-gray-500'
+                        )}
+                      >
+                        {item?.itemInfo?.itemPrice}
+                      </span>
+                      </div>
+                      </li>
+                    
+
+                    {selected && (
+                      <span
+                        className={classNames(
+                          'absolute inset-y-0 right-0 flex items-center pr-4',
+                          active ? 'text-white' : 'text-indigo-600'
+                        )}
+                      >
+                        <CheckIcon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                    )}
+                  </>
+                )}
+              </Combobox.Option>
+            ))}
+          </Combobox.Options>
+        )}
+        </ul>
+      </div>
+    </Combobox>
+
           </div>
         </div>
 
-        <ul className="ml-48 px-4">
+        {/* <ul className="ml-48 px-4">
           <table className="w-24 ml-52 mb-8 pl-10 divide-y divide-gray-300">
             <tbody className="divide-y divide-gray-200 bg-white">
             {filterData
@@ -292,7 +375,7 @@ const BillAddItem = ({
                 : null}
             </tbody>
           </table>
-        </ul>
+        </ul> */}
       </div>
   );
 };

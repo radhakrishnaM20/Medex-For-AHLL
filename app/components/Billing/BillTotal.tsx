@@ -21,15 +21,22 @@ const BillTotal = ({
   const [totalAmountFromAutoFill, setTotalAmountFromAutoFill] = useState();
   const [showModel, setShowModel] = useState(false);
 
-  let amount;
-  const totalAmountFromTable = () =>
-    tableItemData.map(
-      (tableData: any) => (amount = tableData?.item?.itemPrice) // setTotalAmountFromAutoFill(tableData?.item?.itemPrice)
+  
+  const totalAmountFromTable = () =>{
+   
+  
+  
+  const res = tableItemData.map(
+
+      (tableData: any) => { return tableData?.item?.itemPrice} // setTotalAmountFromAutoFill(tableData?.item?.itemPrice)
     );
+    
+  }
 
   useEffect(() => {
     totalAmountFromTable();
   }, []);
+  console.log(totalAmountFromTable,`totalAmountFromTable`)
 
   const openModel = () => {
     setShowModel(true);

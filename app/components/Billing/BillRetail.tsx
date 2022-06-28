@@ -9,13 +9,16 @@ import facilityService from "../../services/facility.service";
 import Slider from "./slider";
 import conetnt from "../../services/content.service";
 import { MedexOrderStatus } from "../../models/MedexOrder";
+import { Console } from "console";
 
 
-const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, tableItemData,toggleReview,status }: any) => {
+
+
+const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData,apiData, rateCardId,rateCardName }: any) => {
     const [show, setShow] = useState(false)
     const [rateCards, setRateCards] = useState([]);
     const [retailRateCard, setRetailRateCard] = useState([])
-
+   
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
     );
@@ -31,7 +34,7 @@ const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, tableIte
 
 
 
-
+console.log(apiData, rateCardId,rateCardName ,"ratecardid")
 
     const getRetailRateCard = async () => {
         setRateCards([]);
@@ -52,6 +55,7 @@ const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, tableIte
 
     useEffect(() => {
         getRetailRateCard();
+        setRateCardName(apiData?.rateCardInfo?.rateCardName)
     }, [
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     ]);
@@ -65,9 +69,11 @@ const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, tableIte
         console.log("Selected RateCard ID ", e.target.value);
         const selectedRateCardId = e.target.value;
         getItemsOfRateCard(e.target.value)
-
-
+      
+        let rateCardName=
+        e.target.options[e.target.options.selectedIndex].text;
         setRateCardId(selectedRateCardId);
+        setRateCardName(rateCardName);
     }
     const getItemsOfRateCard = async (selectedRateCardId: any) => {
 
@@ -134,6 +140,8 @@ const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, tableIte
         }
         setRetailRateCard(lineItemsArray)
     };
+    console.log(rateCardName,"ratecardsdetails")
+
     return (
         <>
             <div className="p-4 sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 sm:pt-5">
@@ -176,7 +184,7 @@ const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, tableIte
                 </div>
             </div>
             <Slider
-                show={show} setShow={setShow} tableItemData={retailRateCard} />
+                show={show} setShow={setShow} tableItemData={retailRateCard} rateCardName={rateCardName} />
 
 
         </>
