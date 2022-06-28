@@ -1,14 +1,24 @@
 import axios from "axios";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import Router from "next/router";
+
 
 const RecentOrders = () => {
+    const [ordersData, setOrdersData] = useState([]);
 
     const callAPI = async () => {
         
             const res = await axios.get(`https://orders.play.medeintegra.dev/orders/list?facilityId=medex_facility|b1963db5-d48a-4206-9b0c-3b584198edc2&startEpoch=1655424000&endEpoch=1655510400`);
-            console.log("API data",res);
-    
+            console.log("API data",res?.data?.orders);
+            setOrdersData(res?.data?.orders)
     };
+    console.log("order data",ordersData )
+    useEffect(()=>{
+        callAPI()
+    },[])
+
+
   return (
 <section aria-labelledby="recent-hires-title">
                   <div className="rounded-lg bg-white overflow-hidden shadow">
@@ -18,25 +28,32 @@ const RecentOrders = () => {
                       </h2>
 
                       <div className="flow-root mt-6">
+
                         <ul role="list" className="-my-5 divide-y divide-gray-200">
-                          
-                            <li  className="py-4">
+                          {ordersData ? ordersData.map((res:any ,idx:any)=>(
+                            <li key={idx} className="py-4">
                               <div className="flex items-center space-x-4">
                                 
                                 <div className="flex-1 min-w-0">
-                                  <p className="text-sm font-medium text-gray-900 truncate">name</p>
-                                  <p className="text-sm text-gray-500 truncate"> orderId</p>
+                                  <p className="text-sm font-medium text-gray-900 truncate">{res?.customerInfo?.fullName}</p>
+                                  <p className="text-sm text-gray-500 truncate"> {res?.orderId}</p>
                                 </div>
                                 <div>
                                   <a
+                                  onClick={() => {
+                                    Router.push({
+                                      pathname: "/billing/viewBills",
+                                      query: { orderId: res?.orderId },
+                                    });
+                                  }}
                                     className="inline-flex items-center shadow-sm px-2.5 py-0.5 border border-gray-300 text-sm leading-5 font-medium rounded-full text-gray-700 bg-white hover:bg-gray-50"
                                   >
                                     View
                                   </a>
                                 </div>
                               </div>
-                            </li>
-                          
+                            </li>))
+                          :null}
                         </ul>
                       </div>
                       <div className="mt-6">
@@ -48,7 +65,6 @@ const RecentOrders = () => {
                         </a></Link>
                         
 
-                        <button onClick={callAPI}>Make API Call</button>
                       </div>
                     </div>
                   </div>
