@@ -14,22 +14,26 @@ const RecentOrders = () => {
    let startTimeStamp = date/1000;
 
 
-    console.log("start time stamp", startTimeStamp);
+    // console.log("start time stamp", startTimeStamp);
 
     
     const callAPI = async () => {
             let openOrder:any = []
             const res = await axios.get(`https://orders.play.medeintegra.dev/orders/list?facilityId=medex_facility|b1963db5-d48a-4206-9b0c-3b584198edc2&startEpoch=1655424000&endEpoch=${currentTimeStamp}`);
-            console.log("API data",res?.data?.orders);
-            res?.data?.orders.map((data:any)=>{
-              if(data.status === "open"){
-                
-                openOrder.push(data)
-              }
-            })
-            setOrdersData(openOrder)
+            // console.log("API data",res?.data?.orders);
+            const dt = res?.data?.orders;
+            const filtered = dt.filter((order)=>order?.openInfo?.openedAt<=currentTimeStamp && order?.openInfo?.openedAt>=1655424000)
+            const top =filtered.sort().reverse()
+            // console.log('abc',top)
+            let arr =[]
+            for(let i=0;i<3;i++){
+              arr.push(top[i])
+            }
+            setOrdersData(arr)
+            // console.log('xyz',arr)
+
     };
-    console.log("order data",ordersData )
+    // console.log("order data",ordersData )
     
     useEffect(()=>{
         callAPI()
@@ -52,9 +56,16 @@ const RecentOrders = () => {
                               <div className="flex items-center space-x-4">
                                 
                                 <div className="flex-1 min-w-0">
-                                  <p className="text-sm font-medium text-gray-900 truncate">{res?.customerInfo?.fullName}</p>
-                                  <p className="text-sm text-gray-500 truncate"> {res?.orderId}</p>
+                                  <p className="text-sm font-medium text-gray-900 truncate">{res?.orderDisplayId}</p>
+                                  <p className="text-sm text-gray-500 truncate"> {res?.customerInfo?.fullName}</p>
                                 </div>
+                                <p
+                                                    className=
+                                                        {res?.status === "open" ?
+                                                            "flex-shrink-0 px-4 py-2 text-green-800 text-sm font-medium bg-green-100 rounded-full" : res?.status === "closed" ? "flex-shrink-0 px-4 py-2 text-blue-800 text-sm font-medium bg-blue-100 rounded-full" : "flex-shrink-0 px-4 py-2 text-green-800 text-sm font-medium bg-red-100 rounded-full"}
+                                                >
+                                                    {res?.status}
+                                                </p>
                                 <div>
                                   <a
                                   onClick={() => {

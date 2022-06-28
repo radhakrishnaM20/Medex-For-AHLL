@@ -459,7 +459,7 @@ function MedeXAppShell({
           {/* Sidebar Search */}
           <div className="px-3 mt-5">
             <label htmlFor="search" className="sr-only">
-              Search
+              Search  
             </label>
             <div className="mt-1 relative rounded-md shadow-sm">
               <div
