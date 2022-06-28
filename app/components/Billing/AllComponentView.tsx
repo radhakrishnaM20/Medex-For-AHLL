@@ -122,7 +122,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             let medexOrder;
 
             if (router.query.orderId) {
-
+                // setCheckStatus(false)
                 const medexOrder = await AHLLBilling.getOrderByOrderId(
                     objOrderId,
                     loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -724,7 +724,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 checkStatus={checkStatus}
             />
 
-            <BillCustomerInfo customerDetails={patientDetails}/>
+            <BillCustomerInfo customerDetails={patientDetails} />
             <Reffered
                 disablePost={disablePost}
                 setRefferdId={setRefferdId}
