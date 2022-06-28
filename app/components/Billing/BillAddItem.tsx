@@ -100,12 +100,15 @@ const BillAddItem = ({
 
   const searchItems = async (e: any) => {
     e.preventDefault();
+    console.log(rateCardId, `ratecard`)
     if (e.target.value.length > 0) {
       let contentData: any = {
         rateCardId: rateCardId,
         "itemInfo.itemName": { $regex: `.*${e.target.value}.*`, $options: "i" },
       };
       const searchResult: any = await conetnt.getRateCardByFilter(contentData);
+      console.log(searchResult, `searchresult`)
+
       setFilterData(searchResult?.data?.rateCard);
     } else {
       setFilterData([]);
@@ -251,8 +254,8 @@ const BillAddItem = ({
           </div>
         </div>
 
-        <ul className="px-4">
-          <table className="min-w-full divide-y divide-gray-300">
+        <ul className="ml-48 px-4">
+          <table className="w-24 ml-52 mb-8 pl-10 divide-y divide-gray-300">
             <tbody className="divide-y divide-gray-200 bg-white">
             {filterData
                 ? filterData.map((eachitems: any) => {

@@ -1,14 +1,20 @@
 //@ts-nocheck
 import style from "./Billing.module.css";
 // import AppUserId from "../../services/getAppUserId.service";
-import {useRouter} from "next/router";
-import {useAppSelector} from "../../redux/hooks";
-import {PaperClipIcon, PencilIcon} from "@heroicons/react/outline";
-import {Pencil} from "heroicons-react";
-import React, {useEffect, useState} from "react";
-import facilityService from "../../services/facility.service";
+import { useRouter } from "next/router";
+import { useAppSelector } from "../../redux/hooks";
 
-const BillRetail = ({setRateCardName, setRateCardId}: any) => {
+import React, { useEffect, useState } from "react";
+import facilityService from "../../services/facility.service";
+import Slider from "./slider";
+import conetnt from "../../services/content.service";
+
+
+const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, tableItemData }: any) => {
+    const [show, setShow] = useState(false)
+    const [rateCards, setRateCards] = useState([]);
+    const [retailRateCard, setRetailRateCard] = useState([])
+
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
     );
@@ -22,7 +28,9 @@ const BillRetail = ({setRateCardName, setRateCardId}: any) => {
         "logged in user id in billInfo"
     );
 
-    const [rateCards, setRateCards] = useState([]);
+
+
+
 
     const getRetailRateCard = async () => {
         setRateCards([]);
@@ -43,13 +51,85 @@ const BillRetail = ({setRateCardName, setRateCardId}: any) => {
     }, [
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     ]);
+    const showSlider = (e) => {
+        setShow(true)
+    }
 
     function rateCardHandler(e: any) {
+        setTableItemData([]);
+
         console.log("Selected RateCard ID ", e.target.value);
         const selectedRateCardId = e.target.value;
-        // setRateCardName(optionsData[0]);
+        getItemsOfRateCard(e.target.value)
+
+
         setRateCardId(selectedRateCardId);
     }
+    const getItemsOfRateCard = async (selectedRateCardId: any) => {
+
+        let lineItems = {
+            itemId: "",
+            itemName: "",
+            itemCode: "string",
+            itemDescription: "",
+            itemType: "",
+            inclusions: [],
+            status: "",
+            statusLog: [],
+            unitPrice: "",
+            price: 0,
+            quantity: 1,
+            group: {
+                groupId: "",
+                groupName: "",
+            },
+            subGroup: {
+                subGroupId: "",
+                subGroupName: "",
+            },
+            remarks: "string",
+        };
+        let lineItemsArray: any = [];
+
+
+        const rateCardIdSchema = {
+            rateCardId: selectedRateCardId,
+        };
+        if (selectedRateCardId) {
+            const getItems = await conetnt.getRateCardByFilter(rateCardIdSchema);
+
+            getItems?.data?.rateCard.map((context) => {
+                console.log(context?.itemInfo, `context`)
+                lineItems = {
+                    itemId: context?.itemInfo?.itemId,
+                    itemName: context?.itemInfo?.itemName,
+                    itemCode: context?.itemInfo?.itemCode,
+                    itemDescription: context?.itemInfo?.itemDescription,
+                    itemType: context?.itemInfo?.itemType,
+                    inclusions: context?.itemInfo?.inclusions ? context?.itemInfo?.inclusions : [],
+                    status: "", // will be added in fulfillments
+                    statusLog: [], // will be added in fulfillments
+                    unitPrice: context?.itemInfo?.itemPrice,
+                    quantity: context?.itemInfo?.quantity ? context?.itemInfo?.quantity : 1,
+                    price:
+                        context?.itemInfo?.itemPrice *
+                        (context?.itemInfo?.quantity ? context?.itemInfo?.quantity : 1),
+                    group: {
+                        groupId: context?.itemInfo?.group?.groupId,
+                        groupName: context?.itemInfo?.group?.groupName,
+                    },
+                    subGroup: {
+                        subGroupId: context?.itemInfo?.subGroup?.subGroupId,
+                        subGroupName: context?.itemInfo?.subGroup?.subGroupName,
+                    },
+                    remarks: "string",
+                };
+                lineItemsArray.push(lineItems)
+            })
+
+        }
+        setRetailRateCard(lineItemsArray)
+    };
 
     return (
         <>
@@ -63,7 +143,7 @@ const BillRetail = ({setRateCardName, setRateCardId}: any) => {
                         name="country"
                         autoComplete="country-name"
                         className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                        onChange={(e: any) => rateCardHandler(e)}
+                        onChange={(e) => rateCardHandler(e)}
                     >
                         {rateCards.length ? (
                             rateCards.map((context: any, idx: any) => {
@@ -81,12 +161,19 @@ const BillRetail = ({setRateCardName, setRateCardId}: any) => {
                         )}
                     </select>
                     <div className="px-4">
-                        <a className="underline text-blue-800 mt-2 mr-2 cursor-pointer">
+                        <button
+                            onClick={() => showSlider(true)}
+
+                            className="underline text-blue-800 mt-2 mr-2 cursor-pointer">
                             View Items
-                        </a>
+                        </button>
                     </div>
                 </div>
             </div>
+            <Slider
+                show={show} setShow={setShow} tableItemData={retailRateCard} />
+
+
         </>
     );
 };
