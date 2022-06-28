@@ -22,6 +22,7 @@
     "@hookform/resolvers": "^2.8.8",
     "@reduxjs/toolkit": "^1.7.2",
     "@tailwindcss/forms": "^0.4.0",
+    "@tailwindcss/line-clamp": "^0.4.0",
     "@types/moment-precise-range-plugin": "^0.2.0",
     "antd": "^4.19.1",
     "axios": "^0.25.0",
@@ -46,13 +47,11 @@
     "react-excel-renderer": "^1.1.0",
     "react-export-excel": "^0.5.3",
     "react-hook-form": "^7.27.1",
-    "react-html-table-to-excel": "^2.0.0",
     "react-icons": "^4.3.1",
     "react-is": "^18.1.0",
     "react-moment": "^1.1.1",
     "react-multi-carousel": "^2.8.0",
     "react-multi-select-component": "^4.2.3",
-    "react-qrcode-hook": "^1.1.0",
     "react-redux": "^7.2.6",
     "react-tabs": "^4.2.0",
     "react-toastify": "^8.2.0",
@@ -60,8 +59,7 @@
     "react-yup": "^1.23.0",
     "styled-components": "^5.3.3",
     "uuidv4": "^6.2.12",
-    "xlsx": "^0.18.5",
-    "yup": "^0.32.11"
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@types/node": "17.0.5",
