@@ -189,6 +189,7 @@ function OpenBill() {
         getData(fromDateFilter, toDateFilter)
         setAllDataFromStatus([])
     }
+    console.log(orderDataByFilter,'order data')
     return (
         <>
             {loading && <p className="mt-4  bold h-8">Loading...</p>}
