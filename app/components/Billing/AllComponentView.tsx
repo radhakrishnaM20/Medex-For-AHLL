@@ -507,7 +507,6 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         AHLLBilling.createOrdersData(apiSchema).then((res) => {
             console.log(JSON.stringify(res), "res");
             if (res?.data?.status == "Success") {
-                alert(JSON.stringify(res.data));
                 apiSchema.orderId = res?.data?.orderId;
                 console.log(apiSchema.orderId,"apiSchema.orderId");
                 localStorage.setItem("orderId",apiSchema.orderId);
