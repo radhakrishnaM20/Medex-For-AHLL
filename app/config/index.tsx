@@ -352,6 +352,32 @@ class CONFIG {
     }
     return configObj;
   }
+  SearchmobilenumByPrisam() {
+    const configObj = {
+      url: "https://ora.phrdemo.com",
+      path: {
+        //exchangeToken: "ahll/token/exchange",
+        search: {
+          searchPhoneNumberByPrisam: "data/getregisterdusers",
+        },
+      },
+    };
+    // switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+    //   case "play":
+    //     configObj.url = "https://content.play.medeintegra.dev";
+    //     break;
+    //   case "test":
+    //     configObj.url = "https://content.test.medeintegra.dev";
+    //     break;
+    //   case "demo":
+    //     configObj.url = "https://content.demo.medeintegra.dev";
+    //     break;
+    //   case "prod":
+    //     configObj.url = "https://content.play.medeintegra.dev";
+    //     break;
+    // }
+    return configObj;
+  }
 }
 const configService = new CONFIG();
 export default configService;
