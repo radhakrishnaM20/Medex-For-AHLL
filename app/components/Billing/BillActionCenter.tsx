@@ -45,6 +45,7 @@ const BillActionCenter = ({
     disable,
     lineItemsSchema,
     ApiData,
+    checkStatus,
     queryId
 }: any) => {
 
@@ -53,7 +54,7 @@ const BillActionCenter = ({
     const [openDate, setOpenDate] = useState('');
     const [closeDate, setCloseDate] = useState('');
     const [cancelledDate, setCancelledDate] = useState('');
-
+    console.log(checkStatus, "Check Statis")
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
     );
@@ -67,7 +68,7 @@ const BillActionCenter = ({
         setOpenDate(openDate);
         setCancelledDate(cancelledDate);
     }
-    console.log(openDate,"openDate")
+    console.log(openDate, "openDate")
 
 
     const cancelbillHandler = () => {
@@ -198,7 +199,7 @@ const BillActionCenter = ({
 
     useEffect(() => {
         dateSethandler();
-    }, [ApiData?.openInfo?.openedAt , ApiData?.closedInfo?.closedAt , ApiData?.cancelInfo?.cancelledAt])
+    }, [ApiData?.openInfo?.openedAt, ApiData?.closedInfo?.closedAt, ApiData?.cancelInfo?.cancelledAt])
 
 
     return (
@@ -218,16 +219,16 @@ const BillActionCenter = ({
                             {ApiData?.openInfo?.openedAt ? <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">OpenedAt</dt>
                                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2"> {openDate}</dd>
-                            </div> :""}
+                            </div> : ""}
                             {ApiData?.cancelInfo?.cancelledAt ? <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">CancelledAt</dt>
                                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{cancelledDate}</dd>
-                            </div> :""}
+                            </div> : ""}
                             {ApiData?.closedInfo?.closedAt ? <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">ClosedAt</dt>
                                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{closeDate}</dd>
-                            </div> :""}
-                           
+                            </div> : ""}
+
                         </dl>
                     </div>
                 </div>
@@ -238,12 +239,12 @@ const BillActionCenter = ({
                 <div className="px-4 py-5 sm:px-6 flex gap-x-8 items-center text-sm">
                     <h3 className="text-lg leading-6 font-medium text-gray-900">#AKJ2014671</h3>
                     <div
-                        className={ApiData?.status === "open"
-                            ? "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
-                            : ApiData?.status === "closed"
-                                ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
-                                : "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"}>
-                        {orderStatus}
+                        className={checkStatus || ApiData?.status === "open" ? 
+                        "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full" 
+                        : ApiData?.status === "closed" ? 
+                        "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full" 
+                        : "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"}>
+                        {checkStatus ? `New Visit`:orderStatus}
                     </div>
                     {queryId ? "" :
                         <a className="mt-1 max-w-2xl text-sm underline text-gray-500 cursor-pointer" onClick={() => setShowModal(true)}>View Log</a>

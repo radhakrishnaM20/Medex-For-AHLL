@@ -31,7 +31,7 @@ const BillInfo = ({ apiData,
   const [employeeDocuments, setEmployeeDocuments] = useState({});
 
 
-  console.log(apiData, `apiData`)
+  console.log(apiData, `apiData Coarporate Component`)
   // const agreementsList = async () => {
   //   const res = await employerSettings.getEmployersList()
   //   console.log(res?.data?.agreement, `agreementList`)

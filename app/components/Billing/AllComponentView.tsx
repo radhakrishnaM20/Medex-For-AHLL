@@ -131,7 +131,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 localStorage.setItem("orderId",objOrderId);
                 setApiData(medexOrder);
                 setOrderType(medexOrder?.orderType);
-                console.log(medexOrder, "medex data")
+                console.log(medexOrder, "medex data 0100101")
 
                 //===========================setting line items schema =================================//
                 let lineItemsArray: any = [];
@@ -207,7 +207,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             }
             if (queryId) {
                 vistId = queryId;
-
+                setCheckStatus(true);
                 medexOrder = await AHLLBilling.getPDetailsByVisit(
                     queryId,
                     loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -222,6 +222,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 //**************** Date Handler Function From reUsble Function Component Ends  ******************/
                     console.log(medexOrder?.data?.ahllVisit,`orderData`)
                 setApiData(medexOrder?.data?.ahllVisit);
+                console.log(medexOrder?.data?.ahllVisit,"In Query Id")
                 setPatientId(medexOrder?.data?.ahllVisit.patientId);
                 setGetStatus("open");
                 setPlanType(medexOrder?.ahllVisit?.planType?.planName);
@@ -617,10 +618,10 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         //     e.target.value = netAmountToPayInVisit;
         //   }
     };
-    console.log(netAmountToPayInVisit, "net amount to pay in visit");
+    console.log(apiData, "net amount to pay in visit");
 
     //**************** Map fuction to render on estimate Invoice Screen******************/
-    console.log(tableItemData, "itemData")
+
 
     const itemData = tableItemData.map((itemData: any, idx: any) => (
         `
@@ -645,7 +646,6 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     `
     ))
 
-    console.log(orderDate, `tableItemDAta`)
     //**************** Creating Estimate Invoice ******************/
     const invoiceGenerator = () => {
 
