@@ -33,28 +33,8 @@ function classNames(...classes: any) {
     return classes.filter(Boolean).join(' ')
 }
 
-// ===========Styles For Status Starts============//
-let statusStyles = {
-    open: {
-        color: "white",
-        background: "green",
-        fontSize: "14px",
-    },
-    closed: {
-        color: "white",
-        fontSize: "14px",
-        background: "blue"
-    },
-    cancelled: {
-        color: "white",
-        fontSize: "14px",
-        background: "red"
-    }
-}
-// ===========Styles For Status Ends============//
 
 const BillActionCenter = ({
-    setOrderStatus,
     orderStatus,
     netAmountToPay,
     updateHandler,
@@ -74,7 +54,6 @@ const BillActionCenter = ({
     const [closedDate, setclosedDate] = useState(ApiData?.closedInfo?.closedAt);
     const [openDate, setopenDate] = useState(ApiData?.openInfo?.openedAt);
     const [cancelledDate, setcancelledDate] = useState(ApiData?.cancelInfo?.cancelledAt);
-    // const [ApiData , setApiData] = useState(ApiData?.data?.order);
 
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
@@ -220,15 +199,7 @@ const BillActionCenter = ({
     useEffect(() => {
 
         dateSethandler();
-
-        if (orderStatus === 'open') {
-            setStyleState(statusStyles.open)
-        } else if (orderStatus === 'closed') {
-            setStyleState(statusStyles.closed)
-        } else if (orderStatus === 'cancelled') {
-            setStyleState(statusStyles.cancelled);
-        }
-    }, [orderStatus])
+    }, [])
 
 
     return (
@@ -239,47 +210,39 @@ const BillActionCenter = ({
                 onClose={() => setShowModal(false)}
                 show={showModal}
             >
-
-                <div className="mt-3 text-center sm:mt-5">
-                    <h3 className="text-lg leading-6 text-2xl font-bold text-gray-900">
-                        Log History
-                    </h3>
-                    <div className="mt-2">
-                        <div className='grid grid-cols-2'>
-                            <div className='my-3 text-right'>
-                                OpenedAt :
+                <div className="bg-white shadow overflow-hidden sm:rounded-lg">
+                    <div className="px-4 py-5 sm:px-6">
+                        <h3 className="text-lg leading-6 font-medium text-gray-900">View Log Details</h3>
+                    </div>
+                    <div className="border-t border-gray-200">
+                        <dl>
+                            <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                                <dt className="text-sm font-medium text-gray-500">OpenedAt</dt>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2"> {openDate}</dd>
                             </div>
-                            <div className='my-3 text-left mx-2'>
-                                {openDate}
+                            <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                                <dt className="text-sm font-medium text-gray-500">CancelledAt</dt>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{cancelledDate}</dd>
                             </div>
-                        </div>
-                        <div className='grid grid-cols-2'>
-                            <div className='my-3 text-right'>
-                                CancelledAt :
+                            <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                                <dt className="text-sm font-medium text-gray-500">ClosedAt</dt>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{closedDate}</dd>
                             </div>
-                            <div className='my-3 text-left mx-2'>
-                                {cancelledDate}
-                            </div>
-                        </div>
-                        <div className='grid grid-cols-2'>
-                            <div className='my-3 text-right'>
-                                ClosedAt :
-                            </div>
-                            <div className='my-3 text-left mx-2'>
-                                {closedDate}
-                            </div>
-                        </div>
+                        </dl>
                     </div>
                 </div>
-
             </Modal>
             {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 
             <div className="w-full">
                 <div className="px-4 py-5 sm:px-6 flex gap-x-8 items-center text-sm">
                     <h3 className="text-lg leading-6 font-medium text-gray-900">#AKJ2014671</h3>
-                    <div style={styleState}
-                        className="flex-shrink-0 px-2 py-0.5  text-lg font-medium  rounded-full">
+                    <div
+                        className={ApiData?.status === "open"
+                            ? "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
+                            : ApiData?.status === "closed"
+                                ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
+                                : "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"}>
                         {orderStatus}
                     </div>
                     {queryId ? "" :
@@ -308,7 +271,7 @@ const BillActionCenter = ({
                             <button
                                 onClick={() => setShowEstimateModal(true)}
                                 className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                            >Estimate</button>
+                            >Print Estimate</button>
                         )}
 
                         {(netAmountToPay > 0) && (selectedCheckout.title === CheckoutType.PARTIAL_CHECKOUT) && (
@@ -414,7 +377,7 @@ const BillActionCenter = ({
                             <button
                                 onClick={cancelbillHandler}
                                 type="submit"
-                                className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             >Cancel</button>
                         ) : null}
                         {orderStatus === MedexOrderStatus.CLOSED ? (
@@ -440,7 +403,7 @@ const BillActionCenter = ({
                                 type="submit"
                                 className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             >
-                                Cancel & Refund
+                                Print Credit Note
                             </button>
                         ) : null}
                     </div>

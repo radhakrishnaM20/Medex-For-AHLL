@@ -441,7 +441,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         //   : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         //medexorderId: "",
     };
-    console.log(apiSchema, 'apiSchemalafoot')
+    console.log(apiSchema,"Main Api Data With All Data ")
+
 
     //**************** Creating Main API Schema for all Comonents  Starts ******************/
     const objPackageList: any = [];
@@ -462,7 +463,6 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             : apiData?.customerInfo?.appUserId,
         extraInfo: partialAmount ? partialAmount * 100 : 0,
     };
-
     //**************** Updating Order Details  status Function  Starts ******************/
     const updateOrderDetails = () => {
         if (getStatus === "open") {
@@ -470,7 +470,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 CreateOrdersData();
                 alert("Created successfully");
             } else {
-                UpdateOrdersData();
+                // UpdateOrdersData();
+                updateOpenOrder();
                 alert("Updated successfully");
             }
 
@@ -503,6 +504,25 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 apiSchema.orderId = res?.data?.orderId;
                 console.log(apiSchema.orderId,"apiSchema.orderId");
                 localStorage.setItem("orderId",apiSchema.orderId);
+                if (getStatus == "closed") {
+                } else if (getStatus == "cancelled") {
+                } else if (getStatus == "cancelled") {
+                    alert("Updated successfully");
+                    router.push("./cancelledBill");
+                } else if (getStatus == "finalized") {
+                    alert("Updated successfully");
+                    router.push("./finalisedBill");
+                }
+            } else {
+                alert("something went wrong");
+            }
+        });
+    };
+    const updateOpenOrder = () => {
+        AHLLBilling.createOrdersData(apiSchema).then((res) => {
+            console.log(JSON.stringify(res), "res");
+            if (res?.data?.status == "Success") {
+                apiSchema.orderId = res?.data?.orderId;
                 if (getStatus == "closed") {
                 } else if (getStatus == "cancelled") {
                 } else if (getStatus == "cancelled") {
@@ -681,7 +701,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             },
         });
     };
-    console.log(getStatus, "status of order")
+    console.log(getStatus, "status of order");
+
     return (
         <div className="bg-white overflow-x-hidden">
             {/*<CustomerInfo patientDetails={patientDetails} />*/}
@@ -698,10 +719,11 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 ApiData={apiData}
                 lineItemsSchema={lineItemsSchema}
                 queryId={queryId}
+                setCheckStatus={setCheckStatus}
+                checkStatus={checkStatus}
             />
 
             <BillCustomerInfo customerDetails={patientDetails}/>
-
             <Reffered
                 disablePost={disablePost}
                 setRefferdId={setRefferdId}
@@ -710,6 +732,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 setRefferdDocorId={setRefferdDocorId}
                 refferdName={refferdName}
                 refferdDoctor={refferdDoctor}
+                refferdDoctorId={refferdDoctorId}
             />
 
             {orderType === MedexOrderType.RETAIL ?
