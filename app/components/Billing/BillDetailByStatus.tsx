@@ -41,7 +41,6 @@ function OpenBill() {
 
       //================= Created ServiceByStatus Re usable Component named as ServiceByStatus  start ==============//
 
-      console.log(orderStatus?.ahllOrder, "orderStatus");
       if (orderStatus?.ahllOrder?.length) {
         setGettingData(orderStatus.ahllOrder);
       }
@@ -52,7 +51,6 @@ function OpenBill() {
       console.log(error.message);
     }
   };
-  console.log(gettingData, "getting data");
   const paginationOrder = (e: any) => {
     let val = e.target.value;
     setPostPerPage(val);
@@ -92,7 +90,6 @@ function OpenBill() {
   // let currentPost = gettingData.slice(indexOfFirstPost, indexOfLastPost);
 
   /*====================== Pagination Number Logic method Ends   ====================== */
-  console.log(gettingData, "current post");
 
   return (
     <>

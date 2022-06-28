@@ -1,13 +1,16 @@
 //@ts-nocheck
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
-import ReactHTMLTableToExcel from 'react-html-table-to-excel';
 import conetnt from "../../services/employer.service";
 import * as XLSX from 'xlsx';
 
 
 
 const EmployersList = () => {
+
+  
+
+    
     const router = useRouter();
 
     const [employersList, setEmployersList] = useState([]);
@@ -248,6 +251,7 @@ const EmployersList = () => {
                     </div>
                 </div>
             </div>
+
         </div>
     )
 }

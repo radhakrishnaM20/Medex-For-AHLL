@@ -96,7 +96,7 @@ const IsCorporate: any = ({
         setRateCardId(optionsData[1]);
         getItemsOfRateCard(optionsData[1]);
 
-        let lineItems = {
+            let lineItems = {
             itemId: "",
             itemName: "",
             itemCode: "string",
