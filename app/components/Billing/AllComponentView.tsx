@@ -127,7 +127,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                     objOrderId,
                     loggedInUser?.decodedTokenInfo?.facility?.facilityId
                 ).then((res) => res.data?.order);
-                console.log("medexOrder010101", medexOrder);
+                console.log("medexOrder010101", apiSchema);
 
                 setApiData(medexOrder);
                 setOrderType(medexOrder?.orderType);
@@ -723,6 +723,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 refferdName={refferdName}
                 refferdDoctor={refferdDoctor}
                 refferdDoctorId={refferdDoctorId}
+                refferdId={refferdId}
             />
 
             {orderType === MedexOrderType.RETAIL ?
