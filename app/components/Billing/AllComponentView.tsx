@@ -87,7 +87,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     const [transactionHistoryPayment, setTransactionHistoryPayment] = useState(0);
     const [corporateStatusFlag, setcorporateStatusFlag] = useState<boolean>();
     const [lineItemsSchema, setLineItemsSchema] = useState([])
-    console.log(lineItemsSchema, "Main Line Items Schema ")
+    // console.log(lineItemsSchema, "Main Line Items Schema ")
     const [selectedEmployerDetails, setSelectedEmployerDetails] = useState({
         employeId: null,
         employeName: null,
@@ -99,22 +99,23 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         []
     );
     const [partialAmount, setpartialAmount] = useState(0);
-    console.log(selectedEmployerDetails, "isCorporateNamesText");
+    // console.log(selectedEmployerDetails, "isCorporateNamesText");
     const itemsDataList: any = [];
 
+    const [toggleReview, setReview] = useState(false)
 
     //**************** Getting Query From The Router Params  ******************/
-    console.log(getStatus, "status of ordr");
+    // console.log(getStatus, "status of ordr");
 
     const queryId: any = router.query?.visitId;
     let vistId: any;
     let objOrderId: any = router.query.orderId;
 
-    console.log(apiData, " api data in allview");
+    // console.log(apiData, " api data in allview");
 
     //**************** getting Oder By Id and Visit Id function Starts ******************/
     // console.log(refferdDoctor, refferdName, "reffered doctor name");
-    console.log(objOrderId, loggedInUser?.decodedTokenInfo?.facility?.facilityId, "reffered doctor name");
+    // console.log(objOrderId, loggedInUser?.decodedTokenInfo?.facility?.facilityId, "reffered doctor name");
     const getData = async () => {
         try {
             let medexOrder;
@@ -125,11 +126,11 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                     objOrderId,
                     loggedInUser?.decodedTokenInfo?.facility?.facilityId
                 ).then((res) => res.data?.order);
-                console.log("medexOrder ", medexOrder);
+                // console.log("medexOrder ", medexOrder);
 
                 setApiData(medexOrder);
                 setOrderType(medexOrder?.orderType);
-                console.log(medexOrder, "medex data")
+                // console.log(medexOrder, "medex data")
 
                 //===========================setting line items schema =================================//
                 let lineItemsArray: any = [];
@@ -150,10 +151,10 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                         }
                     }
                     lineItemsArray.push(lineItemsSchema);
-                    console.log(lineItemsArray, "lIneItemS Array")
+                    // console.log(lineItemsArray, "lIneItemS Array")
                 }
                 setLineItemsSchema(lineItemsArray);
-                console.log(medexOrder?.lineItems, "Line Items In main")
+                // console.log(medexOrder?.lineItems, "Line Items In main")
 
                 let apiDataItemList = medexOrder?.lineItems;
                 let settinSponsorToPay = medexOrder?.employerInfo
@@ -193,7 +194,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 setItemList(apiDataItemList);
                 setStateForRateCard(true);
                 apiDataPtientDetais.map((patientDetails: any, idx: any) => {
-                    console.log(patientDetail, "PatientDetail");
+                    // console.log(patientDetail, "PatientDetail");
                     setItemPrice(
                         apiDataItemList.reduce(function (accumulator: any, item: any) {
                             return (
@@ -266,7 +267,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         setNetAmountToPay(Math.round(netAmountToPay));
     };
 
-    console.log(netAmountToPay, "net amount to pay");
+    // console.log(netAmountToPay, "net amount to pay");
 
     //**************** getting Oder By Id and Visit Id function Ends ******************/
 
@@ -276,17 +277,17 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
 
-        console.log(facilityIdFromLoggedInUser?.data, "facilityIdFromLoggedInUser");
+        // console.log(facilityIdFromLoggedInUser?.data, "facilityIdFromLoggedInUser");
         setRateCard(facilityIdFromLoggedInUser?.data?.facility?.rateCards);
     };
 
     const callEmployerService = async () => {
         const getEmployerDetail = await iamService.getEmployers();
         setEmployerDetails(getEmployerDetail?.data?.employers);
-        console.log(getEmployerDetail, "empllyer service called");
+        // console.log(getEmployerDetail, "empllyer service called");
         // setEmployerDetails()
     };
-    console.log(patientDetails?.fullName, "full name in order id");
+    // console.log(patientDetails?.fullName, "full name in order id");
 
     //**************** getting User Facility ID  function Ends ******************/
 
@@ -297,7 +298,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         cardDataHandler();
         callEmployerService();
     }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
-    console.log(patientDetails?.appUserId, "patient id all view");
+    // console.log(patientDetails?.appUserId, "patient id all view");
     useEffect(() => {
         setRateCardName(tableItemData[0]?.rateCard?.rateCardName);
     }, [stateForRateCard]);
@@ -315,7 +316,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         setNetAmountToPayInVisit(Math.round(settingNetAmountInVisit));
     }, [itemPrice, sponsorToPayInVisit]);
 
-    console.log(itemPrice, "item price in visit");
+    // console.log(itemPrice, "item price in visit");
     useEffect(() => {
         getTrasactionHistoryPayment();
     }, [apiData]);
@@ -325,7 +326,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             query: {orderId},
         });
     };
-    console.log(lineItemsSchema, "line items schema")
+    // console.log(lineItemsSchema, "line items schema")
     //**************** Creating Main API Schema for all Comonents  Starts ******************/
     let transactionStatus = false;
     if (visitId && apiData?.status) {
@@ -484,7 +485,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         }
     };
     //**************** Updating Order Details status Function  Ends ******************/
-    console.log(lineItemsSchema, "line items schema in all view  ")
+    // console.log(lineItemsSchema, "line items schema in all view  ")
     //**************** Updating Order data by  status Function  starts ******************/
     const CreateOrdersData = () => {
         AHLLBilling.createOrdersData(apiSchema).then((res) => {
@@ -539,7 +540,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                         queryId ? patientDetails?.emailId : apiData?.customerInfo?.email,
                         queryId ? apiData?.patientId : apiData?.customerInfo?.appUserId
                     );
-                    console.log(razorpayLink, "razorpayLink");
+                    // console.log(razorpayLink, "razorpayLink");
                     router.push(razorpayLink);
                 }
             }
@@ -548,7 +549,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
 
 
     //**************** Creating Payment OrderFunction  Ends ******************/
-    console.log(getStatus, "status in open bill");
+    // console.log(getStatus, "status in open bill");
     const updateHandler = async () => {
         if (getStatus == "cancelled" && cancelReason == "") {
             alert("Please say the reason for cancel");
@@ -584,10 +585,10 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         //     e.target.value = netAmountToPayInVisit;
         //   }
     };
-    console.log(netAmountToPayInVisit, "net amount to pay in visit");
+    // console.log(netAmountToPayInVisit, "net amount to pay in visit");
 
     //**************** Map fuction to render on estimate Invoice Screen******************/
-    console.log(tableItemData, "itemData")
+    // console.log(tableItemData, "itemData")
 
     const itemData = tableItemData.map((itemData: any, idx: any) => (
         `
@@ -612,7 +613,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     `
     ))
 
-    console.log(orderDate, `tableItemDAta`)
+    // console.log(orderDate, `tableItemDAta`)
     //**************** Creating Estimate Invoice ******************/
     const invoiceGenerator = () => {
 
@@ -633,7 +634,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         ))
 
 
-        console.log(tableItemData, `itemData`)
+        // console.log(tableItemData, `itemData`)
 
         const bs64 = btoa(EstimationInvoicePdf(patientDetails, tableItemData, itemData, itemPrice, sponsorToPay, netAmountToPayInVisit));
 
@@ -669,7 +670,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             },
         });
     };
-    console.log(getStatus, "status of order")
+    // console.log(getStatus, "status of order")
     return (
         <div className="bg-white overflow-x-hidden">
             {/*<CustomerInfo patientDetails={patientDetails} />*/}
@@ -685,6 +686,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 disable={disablePost}
                 ApiData={apiData}
                 lineItemsSchema={lineItemsSchema}
+                toggleReview ={toggleReview}
+                setReview = {setReview}
             />
 
             <BillCustomerInfo customerDetails={patientDetails}/>
@@ -704,6 +707,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                     setRateCardName={setRateCardName}
                     setRateCardId={setRateCardId}
                     setTableItemData={setTableItemData}
+                    toggleReview ={toggleReview}
+                    status = {apiData.status}
                 />
                 : null
             }
@@ -714,6 +719,9 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                     setTableItemData={setTableItemData}
                     setSelectedEmployerDetails={setSelectedEmployerDetails}
                     tableItemData={tableItemData}
+                    toggleReview ={toggleReview}
+                    status = {apiData.status}
+
                 />
                 : null
             }
@@ -726,6 +734,9 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                     setItemPrice={setItemPrice}
                     tableItemData={tableItemData}
                     setTableItemData={setTableItemData}
+                    toggleReview ={toggleReview}
+                    status = {apiData.status}
+
                 />
             ) : (
                 "please select a rate card"
@@ -751,6 +762,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 isEditable={orderType === MedexOrderType.RETAIL && getStatus === MedexOrderStatus.OPEN}
                 setLineItemsSchema={setLineItemsSchema}
                 lineItemsSchema={lineItemsSchema}
+                toggleReview ={toggleReview}
             />
 
             <BillTotal

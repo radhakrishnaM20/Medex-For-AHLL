@@ -10,22 +10,19 @@ import conetnt from "../../services/content.service";
 import React, { useState, useEffect } from "react";
 import employerSettings from "../../services/employer.service";
 import Slider from "./slider";
+import { MedexOrderStatus } from "../../models/MedexOrder";
 
 const BillInfo = ({ apiData,
-  
   setItemsOfSelectedRateCard,
   setTableItemData,
   setSelectedEmployerDetails,
-  
-  tableItemData
-
-
-
-
+  tableItemData,
+  toggleReview,
+  status
 }: any) => {
   const [corporateAgreements, setCorporateAgreements] = useState()
   const [rateCards, setRateCards] = useState([]);
-  const [show,setShow] = useState(false)
+  const [show, setShow] = useState(false)
 
 
   console.log(apiData, `apiData`)
@@ -65,7 +62,7 @@ const BillInfo = ({ apiData,
     }
 
   };
-console.log(tableItemData, `tableitemdata`)
+  console.log(tableItemData, `tableitemdata`)
 
   const isCorporateNamesHandler = (event: any) => {
     let lineItems = {
@@ -151,10 +148,10 @@ console.log(tableItemData, `tableitemdata`)
     console.log(lineItemsArray, `lineItems`)
     setTableItemData(lineItemsArray)
   };
-  const showSlider = (e) =>{
+  const showSlider = (e) => {
     setShow(true)
   }
-  console.log(show, `show in main`)
+  console.log(status, `sta`)
 
   return (
     <>
@@ -170,6 +167,8 @@ console.log(tableItemData, `tableitemdata`)
             autoComplete="agreement-name"
             defaultValue={apiData?.agreementInfo?.agreementId}
             onChange={(e) => isCorporateNamesHandler(e)}
+            disabled={status == MedexOrderStatus.CLOSED}
+
             className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
           >{corporateAgreements ? corporateAgreements.map((context: any) => {
             return <option value={context?.agreementId}>{context.agreementName}</option>
@@ -177,18 +176,19 @@ console.log(tableItemData, `tableitemdata`)
 
           </select>
           <div className="px-4">
-            <a 
-            onClick={()=>showSlider(true)}
-            className="underline text-blue-800 mt-2 mr-2 cursor-pointer">
-              View Items
-            </a>
+            <button
+              onClick={() => showSlider(true)}
+              disabled={status == MedexOrderStatus.CLOSED}
+
+              className={status == MedexOrderStatus.CLOSED ? "underline text-gray-500 mt-2 mr-2 cursor-pointer" : "underline text-blue-800 mt-2 mr-2 cursor-pointer"}>              View Items
+            </button>
           </div>
         </div>
-        
+
       </div>
 
-      <Slider        
- show={show}  setShow={setShow} tableItemData={tableItemData} /> 
+      <Slider
+        show={show} setShow={setShow} tableItemData={tableItemData} />
     </>
   );
 };

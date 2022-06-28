@@ -1,13 +1,13 @@
 //@no-check
 import { Listbox, Transition } from "@headlessui/react";
 import { MedexOrderStatus } from "../../models/MedexOrder";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
 import { dateNew } from './ReUsableFunctions';
 import Modal from "./Modal";
-import { useRouter} from 'next/router';
+import { useRouter } from 'next/router';
 import AHLLBilling from "../../services/ahllbilling.service";
-import {useAppSelector} from "../../redux/hooks";
+import { useAppSelector } from "../../redux/hooks";
 
 
 
@@ -64,7 +64,9 @@ const BillActionCenter = ({
     setShowEstimateModal,
     disable,
     lineItemsSchema,
-    ApiData
+    ApiData,
+    toggleReview,
+    setReview
 }: any) => {
 
     const [selectedCheckout, setSelectedCheckout] = useState(checkoutOptions[0]);
@@ -73,13 +75,15 @@ const BillActionCenter = ({
     const [closedDate, setclosedDate] = useState(ApiData?.closedInfo?.closedAt);
     const [openDate, setopenDate] = useState(ApiData?.openInfo?.openedAt);
     const [cancelledDate, setcancelledDate] = useState(ApiData?.cancelInfo?.cancelledAt);
+
+    // const [toggleReview, setReview] = useState(MedexOrderStatus.HIDDEN)
     // const [ApiData , setApiData] = useState(ApiData?.data?.order);
 
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
     );
     const router = useRouter();
-    console.log(ApiData,"The APi Data From Bill Action")
+    console.log(ApiData, "The APi Data From Bill Action")
     const dateSethandler = () => {
         const closeDate = dateNew(ApiData?.closedInfo?.closedAt);
         const openDate = dateNew(ApiData?.openInfo?.openedAt);
@@ -90,44 +94,46 @@ const BillActionCenter = ({
     }
 
 
-    const cancelbillHandler =()=>{
-        console.log(ApiData,"ApidData")
-        let lineItemsArray:any =[];
-        for(let lop=0 ; lop< ApiData?.lineItems.length ; lop++){
-            const lineItemsSchema:any = {
-                itemId:ApiData?.lineItems?.[lop]?.itemId,
-                itemName:ApiData?.lineItems?.[lop]?.itemName,
-                price:ApiData?.lineItems?.[lop]?.price,
-                quantity:ApiData?.lineItems?.[lop]?.quantity,
-                remarks:ApiData?.lineItems?.[lop]?.remarks,
-                isCancelled:ApiData?.lineItems?.[lop]?.isCancelled,
-                unitPrice:ApiData?.lineItems?.[lop]?.unitPrice,
-                group:{
-                    groupName:ApiData?.group?.groupName
+    const cancelbillHandler = () => {
+        console.log(ApiData, "ApidData")
+        setReview(true)
+        MedexOrderStatus.HIDDEN = true;
+        let lineItemsArray: any = [];
+        for (let lop = 0; lop < ApiData?.lineItems.length; lop++) {
+            const lineItemsSchema: any = {
+                itemId: ApiData?.lineItems?.[lop]?.itemId,
+                itemName: ApiData?.lineItems?.[lop]?.itemName,
+                price: ApiData?.lineItems?.[lop]?.price,
+                quantity: ApiData?.lineItems?.[lop]?.quantity,
+                remarks: ApiData?.lineItems?.[lop]?.remarks,
+                isCancelled: ApiData?.lineItems?.[lop]?.isCancelled,
+                unitPrice: ApiData?.lineItems?.[lop]?.unitPrice,
+                group: {
+                    groupName: ApiData?.group?.groupName
                 },
-                subGroup:{
-                    subGroupName:ApiData?.subGroup?.subGroupName
+                subGroup: {
+                    subGroupName: ApiData?.subGroup?.subGroupName
                 }
             }
             lineItemsArray.push(lineItemsSchema);
-            console.log(lineItemsArray,"lIneItemS Array")
+            console.log(lineItemsArray, "lIneItemS Array")
         }
 
         const apiSchema = {
             clientId: loggedInUser?.appId,
             status: "cancelled",
-            orderId:router.query?.orderId,
+            orderId: router.query?.orderId,
             customerInfo: {
-                medexUid:  ApiData?.customerInfo?.medexUid,
+                medexUid: ApiData?.customerInfo?.medexUid,
                 appUserId: ApiData?.customerInfo?.appUserId,
-                appUserDisplayId:ApiData?.customerInfo?.appUserDisplayId,
+                appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
                 fullName: ApiData?.customerInfo?.fullName,
                 age: ApiData?.customerInfo?.age,
                 gender: ApiData?.customerInfo?.gender,
-                email:  ApiData?.customerInfo?.email,
-                phone:ApiData?.customerInfo?.phone,
-                address:ApiData?.customerInfo?.address,
-                uhid:  ApiData?.customerInfo?.uhid,
+                email: ApiData?.customerInfo?.email,
+                phone: ApiData?.customerInfo?.phone,
+                address: ApiData?.customerInfo?.address,
+                uhid: ApiData?.customerInfo?.uhid,
             },
             facilityInfo: {
                 facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -149,75 +155,78 @@ const BillActionCenter = ({
             },
             rateCardInfo: {
                 rateCardId: ApiData?.rateCardInfo?.rateCardId,
-                rateCardName:ApiData?.rateCardInfo?.rateCardName,
+                rateCardName: ApiData?.rateCardInfo?.rateCardName,
             },
             lineItems: lineItemsSchema,
-    
-        // referredBy: {
-        //   referredId: refferdId,
-        //   referredby: refferdName,
-        //   referrerDoctorId: refferdDoctorId,
-        //   referrerDoctor: refferdDoctor,
-        // },
-        // planType: {
-        //   planTypeId: planTypeId,
-        //   planType: getPlanType,
-        //   planNameId: planNameId,
-        //   planName: planName,
-        // },
-        totalAmount: ApiData?.TotalPrice,
-        //orderDate: orderDate,
-        employerToPay: ApiData?.employerToPay,
-        customerToPay: ApiData?.customerToPay,
-        amountPaid:ApiData?.amountPaid,
-        openInfo: {
-            openedAt:ApiData?.openInfo?.openedAt,
-            openedBy: ApiData?.openInfo?.openedBy,
-            description: ApiData?.openInfo?.description,
-        },
-        closedInfo: {
-            closedAt: ApiData?.closedInfo?.closedAt,
-            closedBy: ApiData?.closedInfo?.closedBy,
-            description: ApiData?.closedInfo?.description,
-        },
-        cancelInfo: {
-            cancelledAt: ApiData?.cancleInfo?.cancelledAt,
-            cancelledBy: ApiData?.cancleInfo?.cancelledBy,
-            cancelReason: ApiData?.cancleInfo?.cancelReason,
-            description: ApiData?.cancleInfo?.description,
-        },
-        //discountAmount: ApiData?.discountAmount ? ApiData?.discountAmount : 0,
-        //couponDetails: "0",
-        // patientDetails: [
-        //   {
-        //     patientName: patientDetails?.patientName,
-    
-        //     mobileNo: patientDetails?.mobileNo,
-        //     emailId: patientDetails?.emailId,
-        //     address: patientDetails?.address,
-        //   },
-        // ],
-    
-        //cancelReason: "",
-        //reOpenReason: "",
-        //finalizedDate: finalizedDate,
-        //visitId: ApiData?.visitId ? ApiData?.visitId : queryId,
-        // facilityId: facilityID
-        //   ? facilityID
-        //   : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        //medexorderId: "",
-    };
-    console.log(apiSchema,"ApiData in Bill Action");
+
+            // referredBy: {
+            //   referredId: refferdId,
+            //   referredby: refferdName,
+            //   referrerDoctorId: refferdDoctorId,
+            //   referrerDoctor: refferdDoctor,
+            // },
+            // planType: {
+            //   planTypeId: planTypeId,
+            //   planType: getPlanType,
+            //   planNameId: planNameId,
+            //   planName: planName,
+            // },
+            totalAmount: ApiData?.TotalPrice,
+            //orderDate: orderDate,
+            employerToPay: ApiData?.employerToPay,
+            customerToPay: ApiData?.customerToPay,
+            amountPaid: ApiData?.amountPaid,
+            openInfo: {
+                openedAt: ApiData?.openInfo?.openedAt,
+                openedBy: ApiData?.openInfo?.openedBy,
+                description: ApiData?.openInfo?.description,
+            },
+            closedInfo: {
+                closedAt: ApiData?.closedInfo?.closedAt,
+                closedBy: ApiData?.closedInfo?.closedBy,
+                description: ApiData?.closedInfo?.description,
+            },
+            cancelInfo: {
+                cancelledAt: ApiData?.cancleInfo?.cancelledAt,
+                cancelledBy: ApiData?.cancleInfo?.cancelledBy,
+                cancelReason: ApiData?.cancleInfo?.cancelReason,
+                description: ApiData?.cancleInfo?.description,
+            },
+            //discountAmount: ApiData?.discountAmount ? ApiData?.discountAmount : 0,
+            //couponDetails: "0",
+            // patientDetails: [
+            //   {
+            //     patientName: patientDetails?.patientName,
+
+            //     mobileNo: patientDetails?.mobileNo,
+            //     emailId: patientDetails?.emailId,
+            //     address: patientDetails?.address,
+            //   },
+            // ],
+
+            //cancelReason: "",
+            //reOpenReason: "",
+            //finalizedDate: finalizedDate,
+            //visitId: ApiData?.visitId ? ApiData?.visitId : queryId,
+            // facilityId: facilityID
+            //   ? facilityID
+            //   : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+            //medexorderId: "",
+        };
+        console.log(apiSchema, "ApiData in Bill Action");
         // AHLLBilling.updateOrdersData(apiSchema,ApiData?.orderId).then((res)=>{
         //     console.log(res,"CLosed In bill Action")
         // })
-       
 
+        console.log(MedexOrderStatus.HIDDEN, "MedexOrderStatus.HIDDEN")
     }
-    console.log(ApiData?.status,"Statussss")
+    console.log(ApiData?.status, "Statussss")
+    useCallback(() => {
+        cancelbillHandler()
+      }, [MedexOrderStatus.HIDDEN])
 
     useEffect(() => {
-
+console.log(MedexOrderStatus.HIDDEN,"MedexOrderStatus")
         dateSethandler();
 
         if (orderStatus === 'open') {
@@ -409,20 +418,31 @@ const BillActionCenter = ({
                         ) : null} */}
                         {orderStatus === MedexOrderStatus.CLOSED ? (
                             <button
-                            onClick={cancelbillHandler}
+                                onClick={cancelbillHandler}
                                 type="submit"
                                 className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             >Cancel</button>
                         ) : null}
-                        {orderStatus === MedexOrderStatus.CLOSED ? (
-                            <button
-                                onClick={() => {
-                                    window.print();
-                                }}
-                                type="submit"
-                                className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                            >Download Invoice</button>
-                        ) : null}
+                        { 
+                            orderStatus === MedexOrderStatus.CLOSED && !toggleReview  ? (
+                                <button
+                                    onClick={() => {
+                                        window.print();
+                                    }}
+                                    type="submit"
+                                    className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                >Download Invoice</button>
+                            ) : null
+                        }
+                        { 
+                            toggleReview  ? (
+                                <button
+                                    type="submit"
+                                    className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                >Review & Submit</button>
+                            ) : null
+                        }
+                        
 
 
                         {orderStatus === MedexOrderStatus.CANCELLED ? (

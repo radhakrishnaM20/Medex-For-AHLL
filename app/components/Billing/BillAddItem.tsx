@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { MedexOrderStatus } from "../../models/MedexOrder";
 import conetnt from "../../services/content.service";
 
 const BillAddItem = ({
@@ -8,6 +9,8 @@ const BillAddItem = ({
   tableItemData,
   setTableItemData,
   setItemPrice,
+  toggleReview,
+  status
 }: any) => {
   const [filterData, setFilterData] = useState([]);
   const [dropDownData, setDropDownData] = useState();
@@ -207,12 +210,13 @@ const BillAddItem = ({
 
   return (
       <div className="border-t bg-white">
-        <div className="p-4">
+        <div className="px-4 py-3">
           <h3 className="text-lg leading-6 font-medium text-gray-900">Search and Add an Item</h3>
           <div className="w-full items-center grid sm:grid-cols-3">
             <select
                 id="serviceType"
                 onChange={(e: any) => serviceGroupHandler(e)}
+                disabled={status == MedexOrderStatus.CLOSED}
                 className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
             >
               <option selected defaultValue="">
@@ -230,6 +234,7 @@ const BillAddItem = ({
             {serviceGroup ? (
                 <select
                     onChange={(e: any) => serviceSubGroupHandler(e)}
+                    disabled={status == MedexOrderStatus.CLOSED}
                     className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                 >
                   <option defaultValue="">Select Sub-Group</option>
@@ -248,6 +253,7 @@ const BillAddItem = ({
                 onChange={(e) => {
                   serviceGroup ? filterService(e) : filterFun(e);
                 }}
+                disabled={status == MedexOrderStatus.CLOSED}
                 placeholder="Search Here.."
                 className="sm:col-span-1 form-control block w-full px-3 py-3 text-base font-normal text-gray-700 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out my-5 ml-2 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
             />

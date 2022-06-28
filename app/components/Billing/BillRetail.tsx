@@ -8,9 +8,10 @@ import React, { useEffect, useState } from "react";
 import facilityService from "../../services/facility.service";
 import Slider from "./slider";
 import conetnt from "../../services/content.service";
+import { MedexOrderStatus } from "../../models/MedexOrder";
 
 
-const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, tableItemData }: any) => {
+const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, tableItemData,toggleReview,status }: any) => {
     const [show, setShow] = useState(false)
     const [rateCards, setRateCards] = useState([]);
     const [retailRateCard, setRetailRateCard] = useState([])
@@ -39,11 +40,14 @@ const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, tableIte
         ).then((res) => {
             console.log("Facility Rate card list ", res);
             const rateCards = [];
-            res?.data?.facility[0]?.rateCardInfo?.map((rateCard: any) => {
-                rateCards.push(rateCard);
+            res?.data?.facility[0]?.rateCardInfo?.map((rate: any) => {
+                rateCards.push(rate);
             });
+
             setRateCards(rateCards);
+
         });
+
     };
 
     useEffect(() => {
@@ -130,7 +134,6 @@ const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, tableIte
         }
         setRetailRateCard(lineItemsArray)
     };
-
     return (
         <>
             <div className="p-4 sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 sm:pt-5">
@@ -142,6 +145,7 @@ const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, tableIte
                         id="country"
                         name="country"
                         autoComplete="country-name"
+                        disabled={status == MedexOrderStatus.CLOSED}
                         className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                         onChange={(e) => rateCardHandler(e)}
                     >
@@ -163,8 +167,9 @@ const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, tableIte
                     <div className="px-4">
                         <button
                             onClick={() => showSlider(true)}
+                            disabled={status == MedexOrderStatus.CLOSED}
 
-                            className="underline text-blue-800 mt-2 mr-2 cursor-pointer">
+              className={status == MedexOrderStatus.CLOSED ? "underline text-gray-500 mt-2 mr-2 cursor-pointer" : "underline text-blue-800 mt-2 mr-2 cursor-pointer"}>
                             View Items
                         </button>
                     </div>

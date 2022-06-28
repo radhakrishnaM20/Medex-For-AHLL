@@ -9,4 +9,5 @@ export class MedexOrderStatus {
     static CLOSED = 'closed';
     static PARTIALLY_CANCELLED = 'partially_cancelled';
     static CANCELLED = 'cancelled';
+    static HIDDEN = false;
 }

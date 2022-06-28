@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { table } from "console";
+import { MedexOrderType } from "../../models/MedexOrder";
 
 const ItemsList = ({
   rateCardId,
@@ -12,7 +13,8 @@ const ItemsList = ({
   orderId,
   lineItemsSchema,
   setLineItemsSchema,
-  isEditable
+  isEditable,
+  toggleReview
 }: any) => {
   const [loading, setLoading] = useState(false);
   const [qty, setQty] = useState(1);
@@ -20,6 +22,7 @@ const ItemsList = ({
   const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
 
   console.log(ApiData, "api data in itemList");
+  console.log(tableItemData, "tableItemData data in itemList");
 
 
   useEffect(() => {
@@ -221,6 +224,7 @@ const ItemsList = ({
                         Actions
                       </th>
                     )}
+                    <th></th>
                   </tr>
 
                 </thead>
@@ -229,7 +233,7 @@ const ItemsList = ({
                     tableItemData.map((contest: any, idx: any) => {
                       const message = "No Data Found";
                       return (
-                        <tr key={idx} className={contest?.isCancelled ? "bg-gray-100" : ""}>
+                        <tr key={idx} className={contest?.isCancelled || (toggleReview && ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) ? "bg-gray-100" : ""}>
 
                           <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
@@ -324,7 +328,11 @@ const ItemsList = ({
                               </button>
                             </td>
                           )}
-                          <td><input type="checkbox" checked={contest.isCancelled} disabled={contest.isCancelled} onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>
+                          <td>
+                            { ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT ? <input type="checkbox"  checked={contest.isCancelled || (toggleReview && ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT)} disabled={contest.isCancelled || (toggleReview && ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT)} onClick={(e) => checkBoxHandler(e, contest, idx)} /> 
+                            :
+                            <input type="checkbox"  checked={contest.isCancelled} disabled={contest.isCancelled} onClick={(e) => checkBoxHandler(e, contest, idx)} />}
+                          </td>
                         </tr>
                       );
 
