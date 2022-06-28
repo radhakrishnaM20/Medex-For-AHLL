@@ -125,7 +125,8 @@ console.log(lineItemsSchema,"Main Line Items Schema ")
                 const medexOrder = await AHLLBilling.getOrderByOrderId(
                     objOrderId,
                     loggedInUser?.decodedTokenInfo?.facility?.facilityId
-                ).then((res) => res.data?.order);
+                ).then((res) => res.data?.orders);
+                console.log("medexOrder ", medexOrder);
 
                 setApiData(medexOrder);
                 setOrderType(medexOrder?.orderType);
