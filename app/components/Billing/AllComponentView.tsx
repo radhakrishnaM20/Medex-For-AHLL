@@ -220,7 +220,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 setOrderDate(dateHandler[0]);
                 // setFinalizedDate(dateHandler[1]);
                 //**************** Date Handler Function From reUsble Function Component Ends  ******************/
-                    console.log(medexOrder,`poira`)
+                    console.log(medexOrder?.data?.ahllVisit,`orderData`)
                 setApiData(medexOrder?.data?.ahllVisit);
                 setPatientId(medexOrder?.data?.ahllVisit.patientId);
                 setGetStatus("open");
@@ -420,6 +420,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             cancelReason: "",
             description: "",
         },
+        orderType:apiData?.orderType
         //discountAmount: apiData?.discountAmount ? apiData?.discountAmount : 0,
         //couponDetails: "0",
         // patientDetails: [
