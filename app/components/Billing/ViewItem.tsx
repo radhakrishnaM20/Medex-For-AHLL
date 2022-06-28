@@ -26,7 +26,7 @@ function ViewItem() {
 
 
   return (
-    <div>
+    <div className="w-196">
       <ItemMaster status={disableStatus} status2={status1}  ItemId={ItemId}/>
     </div>
   );
