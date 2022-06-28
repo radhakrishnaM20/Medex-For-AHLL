@@ -210,7 +210,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                     queryId,
                     loggedInUser?.decodedTokenInfo?.facility?.facilityId
                 );
-
+                setOrderType(medexOrder?.data?.ahllVisit?.orderType);
                 //**************** Date Handler Function From reUsble Function Component starts  ******************/
                 const dateHandler = await dateHandlerfunction(
                     medexOrder?.ahllOrder
@@ -219,9 +219,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 // setFinalizedDate(dateHandler[1]);
                 //**************** Date Handler Function From reUsble Function Component Ends  ******************/
 
-                setApiData(medexOrder?.ahllVisit);
+                setApiData(medexOrder?.data?.ahllVisit);
                 setPatientId(medexOrder?.ahllVisit.patientId);
-
                 setGetStatus("open");
                 setPlanType(medexOrder?.ahllVisit?.planType?.planName);
                 setVisitId(queryId);
