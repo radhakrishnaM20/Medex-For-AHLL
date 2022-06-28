@@ -12,6 +12,7 @@ import { DateRangePicker } from "react-date-range";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import Fuse from "fuse.js";
+import { dateNew } from "./ReUsableFunctions";
 
 import { stat } from "fs";
 const moment = require("moment");
@@ -370,7 +371,7 @@ function OpenBill() {
                     </th>
                     <th
                       scope="col"
-                      className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
                       Mobile NO
                     </th>
@@ -395,7 +396,7 @@ function OpenBill() {
 
                     <th
                       colSpan={3}
-                      className="px-6 py-3 text-center text-xs font-large text-gray-500 uppercase tracking-wider"
+                      className="px-6 py-3 text-left text-xs font-large text-gray-500 uppercase tracking-wider"
                     >
                       Actions
                     </th>
@@ -414,14 +415,16 @@ function OpenBill() {
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.openInfo?.openedAt
-                              ? mapOrderDate(contest?.openInfo?.openedAt)
+                              ? 
+                              // mapOrderDate(contest?.openInfo?.openedAt)
+                              dateNew(contest?.openInfo?.openedAt)
                               : ""}
                           </td>
 
                           <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
                             {contest?.customerInfo?.fullName}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                          <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
                             {contest?.customerInfo?.phone}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
@@ -537,7 +540,6 @@ function OpenBill() {
                               </a>
                             </td>
                           ) : null}
-                          <td></td>
                         </tr>
                       ))
                     : currentPost
@@ -558,10 +560,10 @@ function OpenBill() {
                           <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
                             {contest?.customerInfo?.fullName}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                          <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
                             {contest?.customerInfo?.phone}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                          <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
                             {contest?.totalAmount}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
@@ -684,7 +686,7 @@ function OpenBill() {
             />
             {orderDataByFilter?.length ? (
               orderDataByFilter.length
-            ) : gettingData.length >= 15 ? (
+            ) : gettingData.length >= 1 ? (
               <select
                 onChange={(e) => {
                   paginationOrder(e);
