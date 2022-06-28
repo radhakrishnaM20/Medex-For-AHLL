@@ -149,6 +149,7 @@ function MedeXAppShell({
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { isAuthenticated, isLoading } = useAuth0();
+  const [searchField, setSearchField] = useState(false);  
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -177,6 +178,7 @@ function MedeXAppShell({
       });
     }
   }, [isAuthenticated, isLoading]);
+
 
   return (
     <div className="min-h-full">
@@ -471,7 +473,7 @@ function MedeXAppShell({
                   aria-hidden="true"
                 />
               </div>
-              <input
+              <input 
                 type="text"
                 name="search"
                 id="search"
