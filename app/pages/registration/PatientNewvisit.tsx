@@ -337,6 +337,16 @@ export default function PatientNewvisit({ color }: any, e: any) {
     getCorporateInfo();
   }, []);
   const Placeorder = async () => {
+    let employerInfo: any = null;
+    if (Otype === "corporate_agreement") {
+      employerInfo = {
+        employerId: Corpempid,
+        employerName: Corpempname,
+        //employerType: Corpemptype,
+        employerAddress: "",
+        employeeIdentityDocuments: Corpempupload,
+      };
+    }
     let billingObject = {
       patientId: AppUserId,
       patientDetails: [
@@ -363,13 +373,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
         },
       ],
       orderType: Otype,
-      employerInfo: {
-        employerId: Corpempid,
-        employerName: Corpempname,
-        //employerType: Corpemptype,
-        employerAddress: "",
-        employeeIdentityDocuments: Corpempupload,
-      },
+      employerInfo: employerInfo,
       facilityId: localStorage.getItem("facilityId"),
     };
     const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
