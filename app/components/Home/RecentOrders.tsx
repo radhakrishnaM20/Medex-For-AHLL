@@ -1,3 +1,4 @@
+//@ts-nocheck
 import axios from "axios";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -7,13 +8,29 @@ import Router from "next/router";
 const RecentOrders = () => {
     const [ordersData, setOrdersData] = useState([]);
 
+    let currentTimeStamp = Math.floor(new Date().getTime()/1000);
+    let date = new Date()
+    date.setHours(0,0,0,0)  
+   let startTimeStamp = date/1000;
+
+
+    console.log("start time stamp", startTimeStamp);
+
+    
     const callAPI = async () => {
-        
-            const res = await axios.get(`https://orders.play.medeintegra.dev/orders/list?facilityId=medex_facility|b1963db5-d48a-4206-9b0c-3b584198edc2&startEpoch=1655424000&endEpoch=1655510400`);
+            let openOrder:any = []
+            const res = await axios.get(`https://orders.play.medeintegra.dev/orders/list?facilityId=medex_facility|b1963db5-d48a-4206-9b0c-3b584198edc2&startEpoch=1655424000&endEpoch=${currentTimeStamp}`);
             console.log("API data",res?.data?.orders);
-            setOrdersData(res?.data?.orders)
+            res?.data?.orders.map((data:any)=>{
+              if(data.status === "open"){
+                
+                openOrder.push(data)
+              }
+            })
+            setOrdersData(openOrder)
     };
     console.log("order data",ordersData )
+    
     useEffect(()=>{
         callAPI()
     },[])

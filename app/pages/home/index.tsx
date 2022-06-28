@@ -198,15 +198,7 @@ const HomePage = () => {
                             </button>
                           </div>
                           <div className="mt-3 px-2 space-y-1">
-                            {/* {userNavigation.map((item) => (
-                              <a
-                                key={item.name}
-                                href={item.href}
-                                className="block rounded-md px-3 py-2 text-base text-gray-900 font-medium hover:bg-gray-100 hover:text-gray-800"
-                              >
-                                {item.name}
-                              </a>
-                            ))} */}
+                            
                           </div>
                         </div>
                       </div>
