@@ -21,6 +21,7 @@ const Corporateview: NextPage = () => {
   const getCorporateInfo = async (corporateid: any) => {
     let CorporateObj = await iamService.getCorporateByCorporateId(corporateid);
     const result = JSON.parse(JSON.stringify(CorporateObj?.data?.employer));
+
     SetCorporateSpocName(result?.["contactInfo"]?.["spoc"]);
     SetCorporateName(result?.["employerName"]);
     SetCorporatePhoneNumber(result?.["contactInfo"]?.["phoneNumber"]);
