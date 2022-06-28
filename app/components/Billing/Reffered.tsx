@@ -18,29 +18,24 @@ function Reffered({
   refferdName,
   setRefferdDocor,
   refferdDoctor,
+  refferdDoctorId
 }: any) {
   const [filteredData, setFilteredData] = useState([]);
   const [searchedValue, setSearchedValue] = useState("");
   const [data, setData] = useState([]);
   const arrayOfData: any = [];
-  const [selectedPerson, setSelectedPerson] = useState([]);
-  const [query, setQuery] = useState('');
+  // const [selectedPerson, setSelectedPerson] = useState([]);
+  // const [query, setQuery] = useState('');
   async function callItemMasterAPI() {
     const GettingAxios = await itemMaster.getItemsData();
     setData(GettingAxios.data.ahllItems);
     GettingAxios.data.ahllItems.map((doctors: any, i: any) => {
       let doctorName = doctors?.itemDetails?.itemDetailsName;
       arrayOfData.push(doctorName);
-      setSelectedPerson(arrayOfData);
     });
   }
 
-  const testDatahandler = ()=>{
-    selectedPerson.map((person:any)=>{
-
-      console.log(person," -personname")
-    })
-  }
+ console.log(refferdDoctorId,"RefDoc")
   // console.log(selectedPerson,"SelectPEroson")
   useEffect(() => {
     callItemMasterAPI();
@@ -78,7 +73,7 @@ function Reffered({
     setRefferdDocor(optionsData[0]);
     setRefferdDocorId(optionsData[1]);
   };
-  console.log(filteredData,"Filterdoctors Data")
+  console.log(refferdDoctor, refferdDoctorId,"Filterdoctors Data")
   return (
     <div>
       <div className="p-4 sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 sm:pt-5">
@@ -94,6 +89,7 @@ function Reffered({
               disabled={disablePost}
               id="payment"
               name="payment"
+              defaultValue={refferdDoctorId}
               autoComplete="payment-status"
               className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
             >
@@ -112,7 +108,7 @@ function Reffered({
                   // displayValue={(filterData:any)=> filterData?.itemDetails?.itemDetailsName}
                 />
                 <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
-                  <SelectorIcon className="h-5 w-5 text-gray-400" aria-hidden="true" onClick={()=>testDatahandler}/>
+                  <SelectorIcon className="h-5 w-5 text-gray-400" aria-hidden="true"/>
                 </Combobox.Button>
                 {filteredData.length > 0 && (
                   <Combobox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">

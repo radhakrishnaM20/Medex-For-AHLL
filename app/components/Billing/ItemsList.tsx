@@ -323,7 +323,6 @@ const ItemsList = ({
                             </td>
                           )}
                           {checkStatus ? " ": <td><input type="checkbox"  checked={contest.isCancelled} disabled={contest.isCancelled} onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>}
-                         
                         </tr>
                       );
 

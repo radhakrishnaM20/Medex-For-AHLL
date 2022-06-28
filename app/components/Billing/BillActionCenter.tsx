@@ -33,28 +33,8 @@ function classNames(...classes: any) {
     return classes.filter(Boolean).join(' ')
 }
 
-// ===========Styles For Status Starts============//
-let statusStyles = {
-    open: {
-        color: "white",
-        background: "green",
-        fontSize: "14px",
-    },
-    closed: {
-        color: "white",
-        fontSize: "14px",
-        background: "blue"
-    },
-    cancelled: {
-        color: "white",
-        fontSize: "14px",
-        background: "red"
-    }
-}
-// ===========Styles For Status Ends============//
 
 const BillActionCenter = ({
-    setOrderStatus,
     orderStatus,
     netAmountToPay,
     updateHandler,
@@ -65,7 +45,6 @@ const BillActionCenter = ({
     disable,
     lineItemsSchema,
     ApiData,
-    setCheckStatus
 }: any) => {
 
     const [selectedCheckout, setSelectedCheckout] = useState(checkoutOptions[0]);
@@ -74,7 +53,6 @@ const BillActionCenter = ({
     const [closedDate, setclosedDate] = useState(ApiData?.closedInfo?.closedAt);
     const [openDate, setopenDate] = useState(ApiData?.openInfo?.openedAt);
     const [cancelledDate, setcancelledDate] = useState(ApiData?.cancelInfo?.cancelledAt);
-    // const [ApiData , setApiData] = useState(ApiData?.data?.order);
 
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
@@ -221,15 +199,7 @@ const BillActionCenter = ({
     useEffect(() => {
 
         dateSethandler();
-
-        if (orderStatus === 'open') {
-            setStyleState(statusStyles.open)
-        } else if (orderStatus === 'closed') {
-            setStyleState(statusStyles.closed)
-        } else if (orderStatus === 'cancelled') {
-            setStyleState(statusStyles.cancelled);
-        }
-    }, [orderStatus])
+    }, [])
 
 
     return (
