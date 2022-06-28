@@ -27,6 +27,7 @@
     "antd": "^4.19.1",
     "axios": "^0.25.0",
     "chart.js": "^3.7.1",
+    "csv-reader": "^1.0.8",
     "framer-motion": "^6.2.8",
     "heroicons": "^1.0.6",
     "heroicons-react": "^1.4.1",
