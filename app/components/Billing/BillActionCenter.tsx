@@ -53,13 +53,13 @@ const BillActionCenter = ({
 
     const [selectedCheckout, setSelectedCheckout] = useState(checkoutOptions[0]);
     const [showModal, setShowModal] = useState(false);
-    const [styleState, setStyleState] = useState();
-    const [closedDate, setclosedDate] = useState(ApiData?.closedInfo?.closedAt);
-    const [openDate, setopenDate] = useState(ApiData?.openInfo?.openedAt);
-    const [cancelledDate, setcancelledDate] = useState(ApiData?.cancelInfo?.cancelledAt);
+   
     const [hidecancel, setHideCancel] = useState(false);
     // const [toggleReview, setReview] = useState(MedexOrderStatus.HIDDEN)
     // const [ApiData , setApiData] = useState(ApiData?.data?.order);
+    const [openDate, setOpenDate] = useState('');
+    const [closeDate, setCloseDate] = useState('');
+    const [cancelledDate, setCancelledDate] = useState('');
 
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
@@ -70,9 +70,9 @@ const BillActionCenter = ({
         const closeDate = dateNew(ApiData?.closedInfo?.closedAt);
         const openDate = dateNew(ApiData?.openInfo?.openedAt);
         const cancelledDate = dateNew(ApiData?.cancelInfo?.cancelledAt);
-        setclosedDate(closeDate);
-        setopenDate(openDate);
-        setcancelledDate(cancelledDate);
+        setCloseDate(closeDate);
+        setOpenDate(openDate);
+        setCancelledDate(cancelledDate);
     }
     const current = new Date();
     let currentDate1 = ("0" + current.getDate()).slice(-2);
@@ -216,16 +216,7 @@ const BillActionCenter = ({
 
     useEffect(() => {
         dateSethandler();
-
-        if (orderStatus === 'open') {
-            setStyleState(statusStyles.open)
-        } else if (orderStatus === 'closed') {
-            setStyleState(statusStyles.closed)
-        } else if (orderStatus === 'cancelled') {
-            setStyleState(statusStyles.cancelled);
-        }
-    }, [orderStatus, reason])
-
+    }, [ApiData?.openInfo?.openedAt , ApiData?.closedInfo?.closedAt , ApiData?.cancelInfo?.cancelledAt,reason])
     const cancelPackage = (e: any) => {
         console.log(ApiData, "Api Data");
         // console.log(lineItemsSchema,'lineItemsSchema')
@@ -327,18 +318,19 @@ const BillActionCenter = ({
                     </div>
                     <div className="border-t border-gray-200">
                         <dl>
-                            <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                            {ApiData?.openInfo?.openedAt ? <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">OpenedAt</dt>
                                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2"> {openDate}</dd>
-                            </div>
-                            <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                            </div> :""}
+                            {ApiData?.cancelInfo?.cancelledAt ? <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">CancelledAt</dt>
                                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{cancelledDate}</dd>
-                            </div>
-                            <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                            </div> :""}
+                            {ApiData?.closedInfo?.closedAt ? <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">ClosedAt</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{closedDate}</dd>
-                            </div>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{closeDate}</dd>
+                            </div> :""}
+                           
                         </dl>
                     </div>
                 </div>
