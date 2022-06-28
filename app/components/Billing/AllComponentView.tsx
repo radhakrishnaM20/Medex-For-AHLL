@@ -86,7 +86,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     const [netAmountToPayInVisit, setNetAmountToPayInVisit] = useState(0);
     const [transactionHistoryPayment, setTransactionHistoryPayment] = useState(0);
     const [corporateStatusFlag, setcorporateStatusFlag] = useState<boolean>();
-
+    const[lineItemsSchema,setLineItemsSchema]=useState([])
+console.log(lineItemsSchema,"Main Line Items Schema ")
     const [selectedEmployerDetails, setSelectedEmployerDetails] = useState({
         employeId: null,
         employeName: null,
@@ -113,20 +114,47 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     console.log(apiData, " api data in allview");
 
     //**************** getting Oder By Id and Visit Id function Starts ******************/
-    console.log(refferdDoctor, refferdName, "reffered doctor name");
+    // console.log(refferdDoctor, refferdName, "reffered doctor name");
+    console.log(objOrderId, loggedInUser?.decodedTokenInfo?.facility?.facilityId, "reffered doctor name");
     const getData = async () => {
         try {
             let medexOrder;
 
             if (router.query.orderId) {
+                
                 const medexOrder = await AHLLBilling.getOrderByOrderId(
                     objOrderId,
                     loggedInUser?.decodedTokenInfo?.facility?.facilityId
-                ).then((res) => res.data?.order);
+                ).then((res) => res.data?.orders);
                 console.log("medexOrder ", medexOrder);
 
                 setApiData(medexOrder);
                 setOrderType(medexOrder?.orderType);
+                console.log(medexOrder,"medex data")
+
+                //===========================setting line items schema =================================//
+                let lineItemsArray:any =[];
+                for(let lop=0 ; lop< medexOrder?.lineItems.length ; lop++){
+                    const lineItemsSchema:any = {
+                        itemId:medexOrder?.lineItems?.[lop]?.itemId,
+                        itemName:medexOrder?.lineItems?.[lop]?.itemName,
+                        price:medexOrder?.lineItems?.[lop]?.price,
+                        quantity:medexOrder?.lineItems?.[lop]?.quantity,
+                        remarks:medexOrder?.lineItems?.[lop]?.remarks,
+                        isCancelled:medexOrder?.lineItems?.[lop]?.isCancelled,
+                        unitPrice:medexOrder?.lineItems?.[lop]?.unitPrice,
+                        group:{
+                            groupName:medexOrder?.group?.groupName
+                        },
+                        subGroup:{
+                            subGroupName:medexOrder?.subGroup?.subGroupName
+                        }
+                    }
+                    lineItemsArray.push(lineItemsSchema);
+                    console.log(lineItemsArray,"lIneItemS Array")
+                }
+                setLineItemsSchema(lineItemsArray);
+                console.log(medexOrder?.lineItems,"Line Items In main")
 
                 let apiDataItemList = medexOrder?.lineItems;
                 let settinSponsorToPay = medexOrder?.employerInfo
@@ -298,7 +326,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             query: {orderId},
         });
     };
-
+console.log(lineItemsSchema,"line items schema")
     //**************** Creating Main API Schema for all Comonents  Starts ******************/
     let transactionStatus = false;
     if (visitId && apiData?.status) {
@@ -457,7 +485,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         }
     };
     //**************** Updating Order Details status Function  Ends ******************/
-
+console.log(lineItemsSchema,"line items schema in all view  ")
     //**************** Updating Order data by  status Function  starts ******************/
     const CreateOrdersData = () => {
         AHLLBilling.createOrdersData(apiSchema).then((res) => {
@@ -560,9 +588,9 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     console.log(netAmountToPayInVisit, "net amount to pay in visit");
 
     //**************** Map fuction to render on estimate Invoice Screen******************/
+    console.log(tableItemData,"itemData")
 
     const itemData = tableItemData.map((itemData: any, idx: any) => (
-
         `
 		
     <tr key=${idx} class="min-height-20 center">
@@ -642,11 +670,13 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             },
         });
     };
+    console.log(getStatus,"status of order")
     return (
         <div className="bg-white overflow-x-hidden">
             {/*<CustomerInfo patientDetails={patientDetails} />*/}
             <BillActionCenter
                 orderStatus={getStatus}
+                setOrderStatus={setGetStatus}
                 netAmountToPay={netAmountToPay}
                 updateHandler={updateHandler}
                 partialAmountChange={partialAmountChange}
@@ -654,6 +684,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 canceRefund={canceRefund}
                 setShowEstimateModal={setShowModal}
                 disable={disablePost}
+                ApiData={apiData}
+                lineItemsSchema={lineItemsSchema}
             />
 
             <BillCustomerInfo customerDetails={patientDetails}/>
@@ -672,19 +704,10 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 <BillRetail
                     setRateCardName={setRateCardName}
                     setRateCardId={setRateCardId}
-                    setTableItemData={setTableItemData}
-                    tableItemData={tableItemData}
                 />
                 : null
             }
-            {orderType === MedexOrderType.CORPORATE_AGREEMENT ? <BillCoorporate apiData={apiData}
-            setItemsOfSelectedRateCard={setItemsOfSelectedRateCard}
-            setTableItemData={setTableItemData}
-            setSelectedEmployerDetails={setSelectedEmployerDetails}
-            tableItemData={tableItemData}
-
-            
-            /> : null}
+            {orderType === MedexOrderType.CORPORATE_AGREEMENT ? <BillCoorporate/> : null}
 
 
             {rateCardId ? (
@@ -717,6 +740,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 agreementLineItems={agreementLineItems}
                 setAgreementLineItems={setAgreementLineItems}
                 isEditable={orderType === MedexOrderType.RETAIL && getStatus === MedexOrderStatus.OPEN}
+                setLineItemsSchema={setLineItemsSchema}
+                lineItemsSchema={lineItemsSchema}
             />
 
             <BillTotal

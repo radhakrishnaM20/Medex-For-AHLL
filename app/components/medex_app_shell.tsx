@@ -19,13 +19,16 @@ import { toast } from "react-toastify";
 import jwt_decode from "jwt-decode";
 
 const navigation = [
-  { name: "Home", href: "/home", icon: HomeIcon, current: true },
+  { name: "Home", href: "/home", children: [
+    { name: "Home", href: "/home" },
+  ], icon: HomeIcon, current: true },
   {
     name: "Admin",
     href: "/",
     icon: ViewListIcon,
     current: false,
     children: [
+      
       { name: "Sku", href: "/registration/Skuadd" },
       { name: "Sku List", href: "/registration/Skumanagement" },
       { name: "RateCard", href: "/billing/rateCard" },

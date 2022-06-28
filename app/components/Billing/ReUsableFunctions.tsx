@@ -47,7 +47,7 @@ export const paginateIndex = (
 
 //================ Option text and value  Function starts=============//
 export const optionHandler = (event: any) => {
-  const optionText =event.target.options[event.target.options.selectedIndex].text;
+  const optionText = event.target.options[event.target.options.selectedIndex].text;
   const optionValue = event.target.value;
   return [optionText, optionValue];
 };
@@ -99,3 +99,18 @@ export const dateHandlerfunction = async (apiData: any) => {
 
 
 //================ Date Handler Function Ends =============//
+
+
+
+
+export const dateNew = (handleDate: any)=>{
+  const unixTimestamp = handleDate;
+  const date = new Date(unixTimestamp * 1000);
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const year = date.getFullYear();
+  const month = months[date.getMonth()];
+  const dt = date.getDate();
+  const check = `${dt}/${month}/${year}`;
+  console.log(`${check}`, "DateFormate");
+  return check;
+}
