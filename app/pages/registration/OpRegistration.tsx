@@ -347,7 +347,7 @@ export default function OpRegistration({ color }: any) {
     setCorpempupload(corpempresult.data.data.blobUrl);
 
     //********** Calling Patient Registration API *******//
-    alert("object" + JSON.stringify(object));
+    //alert("object" + JSON.stringify(object));
     //console.log("obj:" + JSON.stringify(object));
 
     const res = await iamService.addUser(object);
@@ -561,58 +561,7 @@ export default function OpRegistration({ color }: any) {
                       </div>
 
                       <div className="col-span-6 sm:col-span-3 lg:col-span-4">
-                        <div className="grid grid-cols-12 gap-6">
-                          <div className="col-span-6 sm:col-span-12 lg:col-span-4">
-                            <label
-                              htmlFor="Years"
-                              className="block text-sm font-medium text-gray-700"
-                            >
-                              Years <span className="text-red-600">*</span>
-                            </label>
-                            <input
-                              type="text"
-                              name="Years"
-                              id="Years"
-                              autoComplete="Years"
-                              value={Age}
-                              className="mt-1 block w-full border pl-3 border-gray-300 bg-white rounded-md shadow-sm py-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                            />
-                          </div>
-                          <div className="col-span-6 sm:col-span-12 lg:col-span-4">
-                            <label
-                              htmlFor="Months"
-                              className="block text-sm font-medium text-gray-700"
-                            >
-                              Months <span className="text-red-600">*</span>
-                            </label>
-                            <input
-                              type="text"
-                              name="months"
-                              id="months"
-                              autoComplete="Months"
-                              value={Age}
-                              className="mt-1 block w-full border pl-3 border-gray-300 bg-white rounded-md shadow-sm py-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                            />
-                          </div>
-                          <div className="col-span-6 sm:col-span-12 lg:col-span-4">
-                            <label
-                              htmlFor="Days"
-                              className="block text-sm font-medium text-gray-700"
-                            >
-                              Days <span className="text-red-600">*</span>
-                            </label>
-                            <input
-                              type="text"
-                              name="days"
-                              id="days"
-                              autoComplete="Days"
-                              value={Days}
-                              className="mt-1 block w-full border pl-3 border-gray-300 bg-white rounded-md shadow-sm py-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                            />
-                          </div>
-                        </div>
-
-                        {/* <label
+                        <label
                           htmlFor="Age"
                           className="block text-sm font-medium text-gray-700"
                         >
@@ -652,7 +601,7 @@ export default function OpRegistration({ color }: any) {
                               <option value="Days">Days</option>
                             </select>
                           </div>
-                        </div> */}
+                        </div>
                       </div>
                       <div className="col-span-6 sm:col-span-3 lg:col-span-4">
                         <label
@@ -1254,7 +1203,7 @@ export default function OpRegistration({ color }: any) {
                           id="Corpempname"
                           autoComplete="Name of the Employer"
                           {...register("Corpempname", {
-                            required: "Enter Employee Name",
+                            //required: "Enter Employee Name",
                           })}
                           onChange={(e) => SetCorpempname(e.target.value)}
                           className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
@@ -1339,7 +1288,7 @@ export default function OpRegistration({ color }: any) {
                           type="file"
                           id="Supportingdoc"
                           {...register("Supportingdoc", {
-                            required: "Attach Supporting document ",
+                            //required: "Attach Supporting document ",
                           })}
                           className="mt-1"
                           onChange={handleChangeFiles1}

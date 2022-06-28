@@ -21,6 +21,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
   //console.log(localStorage.getItem("facilityId"));
   const { register, handleSubmit, formState, setValue } = useForm();
   const { errors } = formState;
+  const [Otype, SetOtype] = useState("");
   const [userdatafull, setUserData] = useState<any>("");
   const [AppUserId, SetAppUserId] = useState<string>();
   const [PTitle, SetPTitle] = useState<string>();
@@ -357,12 +358,22 @@ export default function PatientNewvisit({ color }: any, e: any) {
             Country +
             ", " +
             Pincode,
+
           //prisamuhid: Prisamuhid,
         },
       ],
+      orderType: Otype,
+      employerInfo: {
+        employerId: Corpempid,
+        employerName: Corpempname,
+        //employerType: Corpemptype,
+        employerAddress: "",
+        employeeIdentityDocuments: Corpempupload,
+      },
       facilityId: localStorage.getItem("facilityId"),
     };
     const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
+    //alert("billingObject : " + JSON.stringify(billingObject));
     //alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
     Router.push(
       "../billing/AllComponentViewPage?visitId=" + visitdetails.data.ahllVisitId
@@ -598,13 +609,38 @@ export default function PatientNewvisit({ color }: any, e: any) {
                           <Tab>Appointments</Tab>
                         </TabList>
 
-                        <button
-                          type="button"
-                          onClick={() => Placeorder()}
-                          className="inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                        >
-                          Place Order
-                        </button>
+                        <div>
+                          <form className="flex items-center justify-center">
+                            <div>
+                              <label className="block text-sm font-medium text-gray-700">
+                                OrderType{" "}
+                                <span className="text-red-600">*</span>
+                              </label>
+                              <select
+                                id="ordertype"
+                                onChange={(e) => SetOtype(e.target.value)}
+                                className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                              >
+                                <option value="">Select</option>
+                                <option value="retail">Retail</option>
+                                <option value="corporate_agreement">
+                                  Corporate
+                                </option>
+                                <option value="custom">Custom</option>
+                              </select>
+                              <div className="invalid-feedback text-red-500 text-sm">
+                                {errors.ordertype?.message}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => Placeorder()}
+                              className="ml-2 mt-6 inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                            >
+                              Place Order
+                            </button>
+                          </form>
+                        </div>
                       </div>
 
                       <TabPanel>
