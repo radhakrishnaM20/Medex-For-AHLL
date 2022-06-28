@@ -342,7 +342,7 @@ console.log(currentPage,postPerPage,"currentPage,currentPost,postperpage")
               Clear
             </button>
           </div>
-         { orderDataByFilter?.length >= 1 ? (
+         { orderDataByFilter?.length >= 10 ? (
           <div className="flex ">
             <Pagination
               postPerPage={postPerPage}
