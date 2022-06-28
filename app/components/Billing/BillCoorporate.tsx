@@ -17,7 +17,9 @@ const BillInfo = ({ apiData,
   setTableItemData,
   setSelectedEmployerDetails,
   
-  tableItemData
+  tableItemData,
+  setCheckStatus,
+  checkStatus
 
 
 
@@ -37,6 +39,7 @@ const BillInfo = ({ apiData,
 
   useEffect(() => {
     agreementsList()
+    setCheckStatus(true)
   }, [])
 
   const loggedInUser: any = useAppSelector(
