@@ -64,7 +64,8 @@ const BillActionCenter = ({
     setShowEstimateModal,
     disable,
     lineItemsSchema,
-    ApiData
+    ApiData,
+    setCheckStatus
 }: any) => {
 
     const [selectedCheckout, setSelectedCheckout] = useState(checkoutOptions[0]);

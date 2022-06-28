@@ -86,7 +86,9 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     const [netAmountToPayInVisit, setNetAmountToPayInVisit] = useState(0);
     const [transactionHistoryPayment, setTransactionHistoryPayment] = useState(0);
     const [corporateStatusFlag, setcorporateStatusFlag] = useState<boolean>();
-    const [lineItemsSchema, setLineItemsSchema] = useState([])
+    const [lineItemsSchema, setLineItemsSchema] = useState([]);
+    const [checkStatus , setCheckStatus] = useState(false);
+
     console.log(lineItemsSchema, "Main Line Items Schema ")
     const [selectedEmployerDetails, setSelectedEmployerDetails] = useState({
         employeId: null,
@@ -433,6 +435,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         //   : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         //medexorderId: "",
     };
+    console.log(apiSchema,"Main Api Data With All Data ")
+
 
     //**************** Creating Main API Schema for all Comonents  Starts ******************/
     const objPackageList: any = [];
@@ -453,7 +457,6 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             : apiData?.customerInfo?.appUserId,
         extraInfo: partialAmount ? partialAmount * 100 : 0,
     };
-
     //**************** Updating Order Details  status Function  Starts ******************/
     const updateOrderDetails = () => {
         if (getStatus === "open") {
@@ -685,6 +688,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 disable={disablePost}
                 ApiData={apiData}
                 lineItemsSchema={lineItemsSchema}
+                setCheckStatus={setCheckStatus}
+                checkStatus={checkStatus}
             />
 
             <BillCustomerInfo customerDetails={patientDetails}/>
@@ -751,6 +756,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 isEditable={orderType === MedexOrderType.RETAIL && getStatus === MedexOrderStatus.OPEN}
                 setLineItemsSchema={setLineItemsSchema}
                 lineItemsSchema={lineItemsSchema}
+                checkStatus={checkStatus}
             />
 
             <BillTotal
