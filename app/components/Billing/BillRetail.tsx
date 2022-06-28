@@ -14,11 +14,11 @@ import { Console } from "console";
 
 
 
-const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData,apiData, rateCardId,rateCardName }: any) => {
+const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, apiData, rateCardId, rateCardName }: any) => {
     const [show, setShow] = useState(false)
     const [rateCards, setRateCards] = useState([]);
     const [retailRateCard, setRetailRateCard] = useState([])
-   
+
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
     );
@@ -34,7 +34,7 @@ const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData,apiData, 
 
 
 
-console.log(apiData, rateCardId,rateCardName ,"ratecardid")
+    console.log(apiData, rateCardId, rateCardName, "ratecardid")
 
     const getRetailRateCard = async () => {
         setRateCards([]);
@@ -69,9 +69,9 @@ console.log(apiData, rateCardId,rateCardName ,"ratecardid")
         console.log("Selected RateCard ID ", e.target.value);
         const selectedRateCardId = e.target.value;
         getItemsOfRateCard(e.target.value)
-      
-        let rateCardName=
-        e.target.options[e.target.options.selectedIndex].text;
+
+        let rateCardName =
+            e.target.options[e.target.options.selectedIndex].text;
         setRateCardId(selectedRateCardId);
         setRateCardName(rateCardName);
     }
@@ -140,7 +140,7 @@ console.log(apiData, rateCardId,rateCardName ,"ratecardid")
         }
         setRetailRateCard(lineItemsArray)
     };
-    console.log(rateCardName,"ratecardsdetails")
+    console.log(rateCardName, "ratecardsdetails")
 
     return (
         <>
@@ -153,7 +153,7 @@ console.log(apiData, rateCardId,rateCardName ,"ratecardid")
                         id="country"
                         name="country"
                         autoComplete="country-name"
-                        disabled={status == MedexOrderStatus.CLOSED}
+                        disabled={apiData?.status == MedexOrderStatus.CLOSED}
                         className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                         onChange={(e) => rateCardHandler(e)}
                     >
@@ -175,9 +175,9 @@ console.log(apiData, rateCardId,rateCardName ,"ratecardid")
                     <div className="px-4">
                         <button
                             onClick={() => showSlider(true)}
-                            disabled={status == MedexOrderStatus.CLOSED}
+                            disabled={apiData?.status == MedexOrderStatus?.CLOSED}
 
-              className={status == MedexOrderStatus.CLOSED ? "underline text-gray-500 mt-2 mr-2 cursor-pointer" : "underline text-blue-800 mt-2 mr-2 cursor-pointer"}>
+                            className={apiData?.status == MedexOrderStatus.CLOSED ? "underline text-gray-500 mt-2 mr-2 cursor-pointer" : "underline text-blue-800 mt-2 mr-2 cursor-pointer"}>
                             View Items
                         </button>
                     </div>

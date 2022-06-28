@@ -741,6 +741,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 refferdDoctor={refferdDoctor}
                 refferdDoctorId={refferdDoctorId}
                 refferdId={refferdId}
+                ApiData={apiData}
             />
 
             {orderType === MedexOrderType.RETAIL ?

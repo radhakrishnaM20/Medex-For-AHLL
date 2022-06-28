@@ -33,12 +33,12 @@ const BillInfo = ({ apiData,
   //   console.log(res?.data?.agreement, `agreementList`)
   //   setCorporateAgreements(res?.data?.agreement)
   // }
-  const getItemsOfRateCard = async (data:any) => {
+  const getItemsOfRateCard = async (data: any) => {
     const getItems = await employerSettings.getEmployerByEmployerId(data)
-    console.log(getItems?.data,`getItems`)
+    console.log(getItems?.data, `getItems`)
     setCorporateAgreements(getItems?.data?.agreement)
   }
-console.log(corporateAgreements, `111111111111`)
+  console.log(corporateAgreements, `111111111111`)
   useEffect(() => {
     //agreementsList()
     getItemsOfRateCard(apiData?.employerInfo?.employerName)
@@ -73,17 +73,17 @@ console.log(corporateAgreements, `111111111111`)
 
   // };
 
-  
-  
-  
+
+
+
 
   const fileHandler = async (event: any) => {
     const file = event.target.files;
     let reader = new FileReader();
     reader.readAsDataURL(file[0]);
     reader.onload = (e) => {
-        const imageData = {file: e.target?.result};
-        setEmployeeDocuments(imageData);
+      const imageData = { file: e.target?.result };
+      setEmployeeDocuments(imageData);
     };
     if (rateCardId) {
       const getItems = await conetnt.getRateCardByFilter(rateCardIdSchema);
@@ -112,7 +112,7 @@ console.log(corporateAgreements, `111111111111`)
       group: {
         groupId: "",
         groupName: "",
-      },  
+      },
       subGroup: {
         subGroupId: "",
         subGroupName: "",
@@ -128,7 +128,7 @@ console.log(corporateAgreements, `111111111111`)
     let isCorporateNamesText =
       event.target.options[event.target.options.selectedIndex].text;
     let isCorporateNamesId = event.target.value;
-   // getItemsOfRateCard(isCorporateNamesId);
+    // getItemsOfRateCard(isCorporateNamesId);
     setSelectedEmployerDetails({
       employeId: isCorporateNamesId,
       employeName: isCorporateNamesText,
@@ -199,17 +199,17 @@ console.log(corporateAgreements, `111111111111`)
             id="agreement"
             name="agreement"
             autoComplete="agreement-name"
-           // defaultValue={apiData?.agreementInfo?.agreementId}
+            // defaultValue={apiData?.agreementInfo?.agreementId}
             onChange={(e) => isCorporateNamesHandler(e)}
             disabled={apiData.status == MedexOrderStatus.CLOSED}
 
             className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
           >            <option value="">select </option>
-            {corporateAgreements ? corporateAgreements.map((context: any,idx:any) => (
-          
+            {corporateAgreements ? corporateAgreements.map((context: any, idx: any) => (
 
-            <option  value={context?.agreementId}>{context?.agreementName}</option>
-          )) : null}
+
+              <option value={context?.agreementId}>{context?.agreementName}</option>
+            )) : null}
 
           </select>
           <div className="px-4">
@@ -221,32 +221,33 @@ console.log(corporateAgreements, `111111111111`)
             </button>
           </div>
           <div>
-          <div className="flex ml-6 items-end">
-                        <div className="file_select">
-                            <div className="flex w-50  items-center justify-center bg-grey-lighter">
-                                <label
-                                    className="w-60 flex flex-col items-center px-3 py-4 bg-white text-blue rounded-lg shadow-lg tracking-wide uppercase border border-blue cursor-pointer ">
-                                    <svg
-                                        className="w-6 h-6"
-                                        fill="currentColor"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        viewBox="0 0 20 20"
-                                    >
-                                        <path
-                                            d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z"/>
-                                    </svg>
-                                    <span className="mt-2 text-sm">Select a file</span>
-                                    <input
-                                        type="file"
-                                        className="hidden"
-                                        onChange={(e) => fileHandler(e)}
-                                    />
-                                </label>
-                            </div>
-                        </div>
-                        {/* <input type="file" name="select" id="select" className=" w-100 pl-1 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md" /> */}
-                    </div>
-        </div>
+            <div className="flex ml-6 items-end">
+              <div className="file_select">
+                <div className="flex w-50  items-center justify-center bg-grey-lighter">
+                  <label
+                    className="w-60 flex flex-col items-center px-3 py-4 bg-white text-blue rounded-lg shadow-lg tracking-wide uppercase border border-blue cursor-pointer ">
+                    <svg
+                      className="w-6 h-6"
+                      fill="currentColor"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 20 20"
+                    >
+                      <path
+                        d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                    </svg>
+                    <span className="mt-2 text-sm">Select a file</span>
+                    <input
+                      type="file"
+                      className={apiData?.status == MedexOrderStatus?.CLOSED ? "hidden opacity-40" : "hidden"}
+                      disabled={apiData?.status == MedexOrderStatus?.CLOSED}
+                      onChange={(e) => fileHandler(e)}
+                    />
+                  </label>
+                </div>
+              </div>
+              {/* <input type="file" name="select" id="select" className=" w-100 pl-1 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md" /> */}
+            </div>
+          </div>
         </div>
 
       </div>

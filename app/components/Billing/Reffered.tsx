@@ -5,6 +5,7 @@ import { optionHandler } from "./ReUsableFunctions";
 import itemMaster from "../../services/content.service";
 import { Combobox } from '@headlessui/react';
 import { CheckIcon, SelectorIcon } from '@heroicons/react/solid'
+import { MedexOrderStatus } from "../../models/MedexOrder";
 
 
 function classNames(...classes:any) {
@@ -19,7 +20,9 @@ function Reffered({
   setRefferdDocor,
   refferdDoctor,
   refferdDoctorId,
-  refferdId
+  refferdId,
+  ApiData
+
 }: any) {
   const [filteredData, setFilteredData] = useState([]);
   const [searchedValue, setSearchedValue] = useState("");
@@ -87,7 +90,7 @@ function Reffered({
               onChange={(e) => {
                 getRefferdBy(e);
               }}
-              disabled={disablePost}
+              disabled={disablePost || ApiData?.status == MedexOrderStatus.CLOSED}
               id="payment"
               // defaultValue={refferdId}
               name="payment"
