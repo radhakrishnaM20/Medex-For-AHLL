@@ -432,7 +432,7 @@ function RateCard() {
                   type="checkbox"
                   disabled={isViewMode}
                   defaultChecked={true}
-                  className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                  className="h-4 w-4  text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
                 />
 
                 <label
@@ -449,7 +449,7 @@ function RateCard() {
                 <div className="bg-white px-4 py-4 shadow rounded-lg mb-2">
                   <input
                     type="search"
-                    className="form-control relative flex-auto mb-2 min-w-0 block w-full px-3 py-1.5 text-base font-normal text-gray-700 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
+                    className="form-control  shadow-lg  relative flex-auto mb-2 min-w-0 block w-full px-3 py-1.5 text-base font-normal text-gray-700 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
                     placeholder="Search Item"
                     aria-label="Search"
                     aria-describedby="button-addon2"

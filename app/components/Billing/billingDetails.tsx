@@ -199,38 +199,7 @@ const BillingDetails = ({
                   Bill No: <b>{ApiData?.orderId}(Bill Now)</b>
                 </p>
               </div>
-              <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
-                <label
-                  htmlFor="Bill status"
-                  className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
-                >
-                  Bill status:
-                </label>
-                <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                  <select
-                    onChange={(e) => {
-                      setStatus(e.target.value);
-                      setGetStatus(e.target.value);
-                    }}
-                    disabled={disablePost || visitId}
-                    id="billStatus"
-                    name="billStatus"
-                    autoComplete="billStatus"
-                    //value={ApiData.status}
-                    // placeholder={ApiData.status}
-                    className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  >
-                    <option hidden>
-                      {ApiData?.status ? "Select One" : "open"}
-                    </option>
-                    <option>closed</option>
-                    <option>cancelled</option>
-                    {/* <option>open</option> */}
-
-                    {/* <option>finalized</option> */}
-                  </select>
-                </div>
-              </div>
+             
               <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="orderDate"
@@ -320,7 +289,7 @@ const BillingDetails = ({
                 </div>
               </div> */}
 
-              <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
+              {/* <div className=" sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">
                 <label
                   htmlFor="payment status"
                   className="block text-right text-sm font-small text-gray-700 sm:mt-px sm:pt-2"
@@ -348,7 +317,7 @@ const BillingDetails = ({
                     <option value={103}>Partial</option>
                   </select>
                 </div>
-              </div>
+              </div> */}
 
               {status === "cancelled" ? (
                 <div className="sm:grid sm:grid-cols-3 sm:gap-1 sm:items-start  sm:pt-5">

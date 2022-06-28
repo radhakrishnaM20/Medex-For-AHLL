@@ -672,10 +672,19 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 <BillRetail
                     setRateCardName={setRateCardName}
                     setRateCardId={setRateCardId}
+                    setTableItemData={setTableItemData}
+                    tableItemData={tableItemData}
                 />
                 : null
             }
-            {orderType === MedexOrderType.CORPORATE_AGREEMENT ? <BillCoorporate/> : null}
+            {orderType === MedexOrderType.CORPORATE_AGREEMENT ? <BillCoorporate apiData={apiData}
+            setItemsOfSelectedRateCard={setItemsOfSelectedRateCard}
+            setTableItemData={setTableItemData}
+            setSelectedEmployerDetails={setSelectedEmployerDetails}
+            tableItemData={tableItemData}
+
+            
+            /> : null}
 
 
             {rateCardId ? (

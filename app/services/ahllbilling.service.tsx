@@ -75,6 +75,13 @@ class AHLLBilling {
             url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrderByStatus}/${orderStatus}?facilityId=${facilityId}`,
         });
     }
+    getOrderList(facilityId:string,startDate:number,endDate:number) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            //ttps://orders.play.medeintegra.dev/orders/list?facilityId=medex_facility|b1963db5-d48a-4206-9b0c-3b584198edc2&startEpoch=1655424000&endEpoch=1655510400
+            url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrder}?facilityId=${facilityId}&startEpoch=${startDate}&endEpoch=${endDate}`,
+        });
+    }
 
     getPDetailsByVisit(visitId: any, facilityID: any) {
         return axios({
