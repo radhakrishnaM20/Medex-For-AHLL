@@ -86,8 +86,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     const [netAmountToPayInVisit, setNetAmountToPayInVisit] = useState(0);
     const [transactionHistoryPayment, setTransactionHistoryPayment] = useState(0);
     const [corporateStatusFlag, setcorporateStatusFlag] = useState<boolean>();
-    const[lineItemsSchema,setLineItemsSchema]=useState([])
-console.log(lineItemsSchema,"Main Line Items Schema ")
+    const [lineItemsSchema, setLineItemsSchema] = useState([])
+    console.log(lineItemsSchema, "Main Line Items Schema ")
     const [selectedEmployerDetails, setSelectedEmployerDetails] = useState({
         employeId: null,
         employeName: null,
@@ -101,7 +101,6 @@ console.log(lineItemsSchema,"Main Line Items Schema ")
     const [partialAmount, setpartialAmount] = useState(0);
     console.log(selectedEmployerDetails, "isCorporateNamesText");
     const itemsDataList: any = [];
-
 
 
     //**************** Getting Query From The Router Params  ******************/
@@ -121,40 +120,40 @@ console.log(lineItemsSchema,"Main Line Items Schema ")
             let medexOrder;
 
             if (router.query.orderId) {
-                
+
                 const medexOrder = await AHLLBilling.getOrderByOrderId(
                     objOrderId,
                     loggedInUser?.decodedTokenInfo?.facility?.facilityId
-                ).then((res) => res.data?.orders);
+                ).then((res) => res.data?.order);
                 console.log("medexOrder ", medexOrder);
 
                 setApiData(medexOrder);
                 setOrderType(medexOrder?.orderType);
-                console.log(medexOrder,"medex data")
+                console.log(medexOrder, "medex data")
 
                 //===========================setting line items schema =================================//
-                let lineItemsArray:any =[];
-                for(let lop=0 ; lop< medexOrder?.lineItems.length ; lop++){
-                    const lineItemsSchema:any = {
-                        itemId:medexOrder?.lineItems?.[lop]?.itemId,
-                        itemName:medexOrder?.lineItems?.[lop]?.itemName,
-                        price:medexOrder?.lineItems?.[lop]?.price,
-                        quantity:medexOrder?.lineItems?.[lop]?.quantity,
-                        remarks:medexOrder?.lineItems?.[lop]?.remarks,
-                        isCancelled:medexOrder?.lineItems?.[lop]?.isCancelled,
-                        unitPrice:medexOrder?.lineItems?.[lop]?.unitPrice,
-                        group:{
-                            groupName:medexOrder?.group?.groupName
+                let lineItemsArray: any = [];
+                for (let lop = 0; lop < medexOrder?.lineItems.length; lop++) {
+                    const lineItemsSchema: any = {
+                        itemId: medexOrder?.lineItems?.[lop]?.itemId,
+                        itemName: medexOrder?.lineItems?.[lop]?.itemName,
+                        price: medexOrder?.lineItems?.[lop]?.price,
+                        quantity: medexOrder?.lineItems?.[lop]?.quantity,
+                        remarks: medexOrder?.lineItems?.[lop]?.remarks,
+                        isCancelled: medexOrder?.lineItems?.[lop]?.isCancelled,
+                        unitPrice: medexOrder?.lineItems?.[lop]?.unitPrice,
+                        group: {
+                            groupName: medexOrder?.group?.groupName
                         },
-                        subGroup:{
-                            subGroupName:medexOrder?.subGroup?.subGroupName
+                        subGroup: {
+                            subGroupName: medexOrder?.subGroup?.subGroupName
                         }
                     }
                     lineItemsArray.push(lineItemsSchema);
-                    console.log(lineItemsArray,"lIneItemS Array")
+                    console.log(lineItemsArray, "lIneItemS Array")
                 }
                 setLineItemsSchema(lineItemsArray);
-                console.log(medexOrder?.lineItems,"Line Items In main")
+                console.log(medexOrder?.lineItems, "Line Items In main")
 
                 let apiDataItemList = medexOrder?.lineItems;
                 let settinSponsorToPay = medexOrder?.employerInfo
@@ -326,7 +325,7 @@ console.log(lineItemsSchema,"Main Line Items Schema ")
             query: {orderId},
         });
     };
-console.log(lineItemsSchema,"line items schema")
+    console.log(lineItemsSchema, "line items schema")
     //**************** Creating Main API Schema for all Comonents  Starts ******************/
     let transactionStatus = false;
     if (visitId && apiData?.status) {
@@ -485,7 +484,7 @@ console.log(lineItemsSchema,"line items schema")
         }
     };
     //**************** Updating Order Details status Function  Ends ******************/
-console.log(lineItemsSchema,"line items schema in all view  ")
+    console.log(lineItemsSchema, "line items schema in all view  ")
     //**************** Updating Order data by  status Function  starts ******************/
     const CreateOrdersData = () => {
         AHLLBilling.createOrdersData(apiSchema).then((res) => {
@@ -588,7 +587,7 @@ console.log(lineItemsSchema,"line items schema in all view  ")
     console.log(netAmountToPayInVisit, "net amount to pay in visit");
 
     //**************** Map fuction to render on estimate Invoice Screen******************/
-    console.log(tableItemData,"itemData")
+    console.log(tableItemData, "itemData")
 
     const itemData = tableItemData.map((itemData: any, idx: any) => (
         `
@@ -670,7 +669,7 @@ console.log(lineItemsSchema,"line items schema in all view  ")
             },
         });
     };
-    console.log(getStatus,"status of order")
+    console.log(getStatus, "status of order")
     return (
         <div className="bg-white overflow-x-hidden">
             {/*<CustomerInfo patientDetails={patientDetails} />*/}
@@ -704,10 +703,20 @@ console.log(lineItemsSchema,"line items schema in all view  ")
                 <BillRetail
                     setRateCardName={setRateCardName}
                     setRateCardId={setRateCardId}
+                    setTableItemData={setTableItemData}
                 />
                 : null
             }
-            {orderType === MedexOrderType.CORPORATE_AGREEMENT ? <BillCoorporate/> : null}
+
+            {orderType === MedexOrderType.CORPORATE_AGREEMENT ?
+                <BillCoorporate apiData={apiData}
+                    setItemsOfSelectedRateCard={setItemsOfSelectedRateCard}
+                    setTableItemData={setTableItemData}
+                    setSelectedEmployerDetails={setSelectedEmployerDetails}
+                    tableItemData={tableItemData}
+                />
+                : null
+            }
 
 
             {rateCardId ? (
