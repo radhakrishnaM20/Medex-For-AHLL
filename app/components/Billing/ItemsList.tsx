@@ -10,10 +10,10 @@ const ItemsList = ({
   itemsOfSelectedRateCard,
   ApiData,
   orderId,
-  checkStatus,
   lineItemsSchema,
   setLineItemsSchema,
-  isEditable
+  isEditable,
+  checkStatus
 }: any) => {
   const [loading, setLoading] = useState(false);
   const [qty, setQty] = useState(1);
@@ -136,6 +136,8 @@ const ItemsList = ({
     );
   };
 
+
+  const [lineItemsArray, setLineItemsArrya] = useState([])
   const checkBoxHandler = (e: any, context: any, idx: any) => {
     if(e.target.checked){
       lineItemsSchema.map((items:any,idx:any)=>{
@@ -322,8 +324,10 @@ const ItemsList = ({
                               </button>
                             </td>
                           )}
-                          {checkStatus ? " ": <td><input type="checkbox"  checked={contest.isCancelled} disabled={contest.isCancelled} onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>}
-                        </tr>
+                          {checkStatus ? "" :
+                          <td><input type="checkbox" checked={contest.isCancelled} disabled={contest.isCancelled} onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>
+                              }
+                          </tr>
                       );
 
                     })
