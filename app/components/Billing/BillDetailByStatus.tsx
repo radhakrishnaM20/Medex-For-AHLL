@@ -75,10 +75,16 @@ console.log(fromUnix,toUnix,"date format")
 
       //================= Created ServiceByStatus Re usable Component named as ServiceByStatus  start ==============//
 
+<<<<<<< HEAD
       console.log(orderStatus, "orderStatus");
       // if (orderStatus?.ahllOrder?.length) {
       //   setGettingData(orderStatus.ahllOrder);
       // }
+=======
+      if (orderStatus?.ahllOrder?.length) {
+        setGettingData(orderStatus.ahllOrder);
+      }
+>>>>>>> main
       //================= Created ServiceByStatus Re usable Component named as ServiceByStatus  Ends ==============//
       // alert(JSON.stringify(gettingData));
       setLoading(false);
@@ -86,7 +92,6 @@ console.log(fromUnix,toUnix,"date format")
       console.log(error.message);
     }
   };
-  console.log(gettingData, "getting data");
   const paginationOrder = (e: any) => {
     let val = e.target.value;
     setPostPerPage(val);
