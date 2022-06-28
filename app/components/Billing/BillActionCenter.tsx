@@ -208,12 +208,9 @@ const BillActionCenter = ({
         //medexorderId: "",
     };
     console.log(apiSchema,"ApiData in Bill Action");
-
-
-
-        AHLLBilling.updateOrdersData(apiSchema,ApiData?.orderId).then((res)=>{
-            console.log(res,"CLosed In bill Action")
-        })
+        // AHLLBilling.updateOrdersData(apiSchema,ApiData?.orderId).then((res)=>{
+        //     console.log(res,"CLosed In bill Action")
+        // })
        
 
     }

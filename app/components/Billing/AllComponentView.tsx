@@ -87,7 +87,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     const [transactionHistoryPayment, setTransactionHistoryPayment] = useState(0);
     const [corporateStatusFlag, setcorporateStatusFlag] = useState<boolean>();
     const[lineItemsSchema,setLineItemsSchema]=useState([])
-
+console.log(lineItemsSchema,"Main Line Items Schema ")
     const [selectedEmployerDetails, setSelectedEmployerDetails] = useState({
         employeId: null,
         employeName: null,
