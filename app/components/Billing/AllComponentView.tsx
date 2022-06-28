@@ -28,6 +28,7 @@ import {MedexOrderStatus, MedexOrderType} from "../../models/MedexOrder";
 import BillAddItem from "./BillAddItem";
 import BillActionCenter from "./BillActionCenter";
 import BillCustomerInfo from "./BillCustomerInfo";
+import { ChevronRightIcon } from "@heroicons/react/outline";
 
 const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     const isCorporateNames = ["APOLLO", "IBM", "TCS", "HNG"];
@@ -86,9 +87,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     const [netAmountToPayInVisit, setNetAmountToPayInVisit] = useState(0);
     const [transactionHistoryPayment, setTransactionHistoryPayment] = useState(0);
     const [corporateStatusFlag, setcorporateStatusFlag] = useState<boolean>();
-    const [lineItemsSchema, setLineItemsSchema] = useState([]);
-    const [checkStatus , setCheckStatus] = useState(false);
-
+    const [lineItemsSchema, setLineItemsSchema] = useState([])
+    const [checkStatus, setCheckStatus] = useState(false)
     console.log(lineItemsSchema, "Main Line Items Schema ")
     const [selectedEmployerDetails, setSelectedEmployerDetails] = useState({
         employeId: null,
@@ -127,8 +127,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                     objOrderId,
                     loggedInUser?.decodedTokenInfo?.facility?.facilityId
                 ).then((res) => res.data?.order);
-                console.log("medexOrder010101", medexOrder);
-
+                console.log("medexOrder ", medexOrder);
+                localStorage.setItem("orderId",objOrderId);
                 setApiData(medexOrder);
                 setOrderType(medexOrder?.orderType);
                 console.log(medexOrder, "medex data")
@@ -212,7 +212,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                     queryId,
                     loggedInUser?.decodedTokenInfo?.facility?.facilityId
                 );
-
+                setOrderType(medexOrder?.data?.ahllVisit?.orderType);
                 //**************** Date Handler Function From reUsble Function Component starts  ******************/
                 const dateHandler = await dateHandlerfunction(
                     medexOrder?.ahllOrder
@@ -220,24 +220,26 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 setOrderDate(dateHandler[0]);
                 // setFinalizedDate(dateHandler[1]);
                 //**************** Date Handler Function From reUsble Function Component Ends  ******************/
-
-                setApiData(medexOrder?.ahllVisit);
-                setPatientId(medexOrder?.ahllVisit.patientId);
-
+                    console.log(medexOrder?.data?.ahllVisit,`orderData`)
+                setApiData(medexOrder?.data?.ahllVisit);
+                setPatientId(medexOrder?.data?.ahllVisit.patientId);
                 setGetStatus("open");
                 setPlanType(medexOrder?.ahllVisit?.planType?.planName);
                 setVisitId(queryId);
+                let apiDataPtientDetais = medexOrder?.data?.ahllVisit?.patientDetails;
+                console.log(apiDataPtientDetais,`apiDataPtientDetais`)
+                apiDataPtientDetais.map((patientDetails: any, idx: any) => {
+                    setPatientDetails(patientDetails);
+                });
                 let apiDataItemList = medexOrder?.ahllVisit.itemList;
                 setTableItemData(apiDataItemList ? apiDataItemList : []);
                 for (var i = 0; i < tableItemData.length; i++) {
                     itemsDataList.push(tableItemData[i]);
                 }
 
-                let apiDataPtientDetais = medexOrder?.ahllVisit.patientDetails;
+                
                 setItemList(apiDataItemList);
-                apiDataPtientDetais.map((patientDetails: any, idx: any) => {
-                    setPatientDetails(patientDetails);
-                });
+               
 
                 setItemPrice(
                     apiDataItemList.reduce(function (accumulator: any, item: any) {
@@ -336,7 +338,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     const apiSchema = {
         clientId: loggedInUser?.appId,
         status: getStatus ? getStatus : "open",
-        orderId: queryId ? "" : router.query?.orderId,
+        orderId: queryId ?null : router.query?.orderId,
         customerInfo: {
             medexUid: queryId ? apiData?.patientId : apiData?.customerInfo?.medexUid,
             appUserId: queryId
@@ -379,6 +381,10 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             rateCardId: rateCardId,
             rateCardName: rateCardName,
         },
+        agreementInfo:{
+            agreementId:selectedEmployerSettings?.agreementId,
+            agreementName:selectedEmployerSettings?.agreementName,
+        },
         lineItems: tableItemData,
 
         // referredBy: {
@@ -414,6 +420,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             cancelReason: "",
             description: "",
         },
+        orderType:apiData?.orderType
         //discountAmount: apiData?.discountAmount ? apiData?.discountAmount : 0,
         //couponDetails: "0",
         // patientDetails: [
@@ -494,7 +501,10 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         AHLLBilling.createOrdersData(apiSchema).then((res) => {
             console.log(JSON.stringify(res), "res");
             if (res?.data?.status == "Success") {
+                alert(JSON.stringify(res.data));
                 apiSchema.orderId = res?.data?.orderId;
+                console.log(apiSchema.orderId,"apiSchema.orderId");
+                localStorage.setItem("orderId",apiSchema.orderId);
                 if (getStatus == "closed") {
                 } else if (getStatus == "cancelled") {
                 } else if (getStatus == "cancelled") {
@@ -709,6 +719,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 disable={disablePost}
                 ApiData={apiData}
                 lineItemsSchema={lineItemsSchema}
+                queryId={queryId}
                 setCheckStatus={setCheckStatus}
                 checkStatus={checkStatus}
             />

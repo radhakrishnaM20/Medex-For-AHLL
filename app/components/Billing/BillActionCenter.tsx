@@ -45,6 +45,7 @@ const BillActionCenter = ({
     disable,
     lineItemsSchema,
     ApiData,
+    queryId
 }: any) => {
 
     const [selectedCheckout, setSelectedCheckout] = useState(checkoutOptions[0]);
@@ -58,8 +59,7 @@ const BillActionCenter = ({
         (state: any) => state.loggedInUserInfo
     );
     const router = useRouter();
-    console.log(ApiData, "The APi Data From Bill Action");
-    
+    console.log(ApiData, "The APi Data From Bill Action")
     const dateSethandler = () => {
         const closeDate = dateNew(ApiData?.closedInfo?.closedAt);
         const openDate = dateNew(ApiData?.openInfo?.openedAt);
@@ -245,7 +245,9 @@ const BillActionCenter = ({
                                 : "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"}>
                         {orderStatus}
                     </div>
-                    <a className="mt-1 max-w-2xl text-sm underline text-gray-500 cursor-pointer" onClick={() => setShowModal(true)}>View Log</a>
+                    {queryId ? "" :
+                        <a className="mt-1 max-w-2xl text-sm underline text-gray-500 cursor-pointer" onClick={() => setShowModal(true)}>View Log</a>
+                    }
 
                     <div className="flex-auto flex gap-x-4 items-center justify-end">
 
