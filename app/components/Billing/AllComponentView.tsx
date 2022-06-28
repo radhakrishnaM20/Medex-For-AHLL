@@ -27,8 +27,8 @@ import BillCoorporate from "./BillCoorporate";
 import {MedexOrderStatus, MedexOrderType} from "../../models/MedexOrder";
 import BillAddItem from "./BillAddItem";
 import BillActionCenter from "./BillActionCenter";
-import BillCustomerInfo from "./BillCustomerInfo";
-
+import BillCustomerInfo from "./BillCustomerInfo"
+import Message from "./Message";
 const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     const isCorporateNames = ["APOLLO", "IBM", "TCS", "HNG"];
     const current = new Date();
@@ -731,6 +731,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 "please select a rate card"
             )}
 
+             <Message />
+
             <ItemsList
                 disablePost={disablePost}
                 ApiData={apiData}
@@ -765,6 +767,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 netAmountToPayInVisit={Number(netAmountToPayInVisit)}
                 transactionHistoryPayment={Number(transactionHistoryPayment)}
             />
+            
 
             {/*<div>*/}
             {/*    <BillingDetails*/}
