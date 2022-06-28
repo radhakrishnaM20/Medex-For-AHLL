@@ -63,6 +63,7 @@ const BillActionCenter = ({
     canceRefund,
     setShowEstimateModal,
     disable,
+    lineItemsSchema,
     ApiData
 }: any) => {
 
@@ -150,7 +151,7 @@ const BillActionCenter = ({
                 rateCardId: ApiData?.rateCardInfo?.rateCardId,
                 rateCardName:ApiData?.rateCardInfo?.rateCardName,
             },
-            lineItems: lineItemsArray,
+            lineItems: lineItemsSchema,
     
         // referredBy: {
         //   referredId: refferdId,
@@ -208,12 +209,12 @@ const BillActionCenter = ({
     };
     console.log(apiSchema,"ApiData in Bill Action");
 
-       //ApiData.status="cancelled"
-    //    if(apiSchema.status==="cancelled"){
-    //     AHLLBilling.updateOrdersData(apiSchema,apiSchema?.orderId?.toString()).then((res)=>{
-    //         console.log(res,"CLosed In bill Action")
-    //     })
-    //    }
+
+
+        AHLLBilling.updateOrdersData(apiSchema,ApiData?.orderId).then((res)=>{
+            console.log(res,"CLosed In bill Action")
+        })
+       
 
     }
     console.log(ApiData?.status,"Statussss")
