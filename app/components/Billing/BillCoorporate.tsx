@@ -17,7 +17,9 @@ const BillInfo = ({ apiData,
   setTableItemData,
   setSelectedEmployerDetails,
   
-  tableItemData
+  tableItemData,
+  setCheckStatus,
+  checkStatus
 
 
 
@@ -37,13 +39,16 @@ const BillInfo = ({ apiData,
   // }
   const getItemsOfRateCard = async (data:any) => {
     const getItems = await employerSettings.getEmployerByEmployerId(data)
-    console.log(getItems?.data?.agreement,`getItems`)
+    console.log(getItems?.data,`getItems`)
     setCorporateAgreements(getItems?.data?.agreement)
   }
+console.log(corporateAgreements, `111111111111`)
   useEffect(() => {
     //agreementsList()
     getItemsOfRateCard(apiData?.employerInfo?.employerName)
+    setCheckStatus(true)
   }, [apiData])
+  console.log(checkStatus, `checkStatus`)
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -103,7 +108,7 @@ console.log(employeeDocuments, `tableitemdata`)
       group: {
         groupId: "",
         groupName: "",
-      },
+      },  
       subGroup: {
         subGroupId: "",
         subGroupName: "",
@@ -119,7 +124,7 @@ console.log(employeeDocuments, `tableitemdata`)
     let isCorporateNamesText =
       event.target.options[event.target.options.selectedIndex].text;
     let isCorporateNamesId = event.target.value;
-    getItemsOfRateCard(isCorporateNamesId);
+   // getItemsOfRateCard(isCorporateNamesId);
     setSelectedEmployerDetails({
       employeId: isCorporateNamesId,
       employeName: isCorporateNamesText,
@@ -158,7 +163,9 @@ console.log(employeeDocuments, `tableitemdata`)
 
         }
 
-
+        // corporateAgreements.filter((items:any)=> {
+        //   if()
+        // })
 
 
 
@@ -188,14 +195,14 @@ console.log(employeeDocuments, `tableitemdata`)
             id="agreement"
             name="agreement"
             autoComplete="agreement-name"
-            defaultValue={apiData?.agreementInfo?.agreementId}
+           // defaultValue={apiData?.agreementInfo?.agreementId}
             onChange={(e) => isCorporateNamesHandler(e)}
             className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-          >            <option value="" hidden>select </option>
+          >            <option value="">select </option>
             {corporateAgreements ? corporateAgreements.map((context: any,idx:any) => (
           
 
-            <option key={idx} value={context?.agreementId}>{context.agreementName}</option>
+            <option  value={context?.agreementId}>{context?.agreementName}</option>
           )) : null}
 
           </select>

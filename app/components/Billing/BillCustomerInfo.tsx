@@ -1,4 +1,5 @@
 const BillCustomerInfo = ({ customerDetails }: any) => {
+  console.log(customerDetails, `132323`)
   return (
       <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
         <dl className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
@@ -11,11 +12,11 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
           </div>
           <div className="sm:col-span-1">
             <dt className="text-sm font-medium text-gray-500">Customer Name</dt>
-            <dd className="mt-1 text-sm text-gray-900">{customerDetails?.fullName} (30 Yrs | Male)</dd>
+            <dd className="mt-1 text-sm text-gray-900">{customerDetails?.fullName?customerDetails?.fullName:customerDetails?.patientName } (30 Yrs | Male)</dd>
           </div>
           <div className="sm:col-span-1">
             <dt className="text-sm font-medium text-gray-500">Contact Info</dt>
-            <dd className="mt-1 text-sm text-gray-900">+91 {customerDetails?.phone} | {customerDetails?.email}</dd>
+            <dd className="mt-1 text-sm text-gray-900">+91 {customerDetails?.phone ? customerDetails?.phone : customerDetails?.mobileNo} | {customerDetails?.email ? customerDetails?.email: customerDetails?.emailId}</dd>
           </div>
           <div className="sm:col-span-1">
             <dt className="text-sm font-medium text-gray-500">Address</dt>
