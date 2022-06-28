@@ -21,8 +21,8 @@ const ItemsList = ({
   const [editModal, setEditModal] = useState(false);
   const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
 
-  console.log(ApiData, "api data in itemList");
-  console.log(tableItemData, "tableItemData data in itemList");
+  // console.log(ApiData, "api data in itemList");
+  // console.log(tableItemData, "tableItemData data in itemList");
 
 
   useEffect(() => {
@@ -52,7 +52,7 @@ const ItemsList = ({
         remarks: "string",
         isCancelled: itemDetails?.lineItems?.isCancelled
       }));
-      console.log(tempTableItemData, "temp table item data");
+      // console.log(tempTableItemData, "temp table item data");
       setTableItemData(tempTableItemData);
       setItemsForAutoFill(true);
     }
@@ -98,7 +98,7 @@ const ItemsList = ({
       `itemId:${itemId} and tableItemData:${JSON.stringify(tableItemData[idx])}`
     );
     if (itemId === tableItemData[idx].itemId) {
-      console.log(`itemId:${itemId} and Index:${idx}`);
+      // console.log(`itemId:${itemId} and Index:${idx}`);
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
       // setQty(tableItemData[idx]?.quantity);
       setItemPrice(
@@ -120,9 +120,9 @@ const ItemsList = ({
   //     alert("please select rate card");
   //   }
   // };
-  console.log(isEditable, "isEditable in item list");
-  console.log(tableItemData, "table item data pushed");
-  console.log(itemsOfSelectedRateCard, "items of selected rate card");
+  // console.log(isEditable, "isEditable in item list");
+  // console.log(tableItemData, "table item data pushed");
+  // console.log(itemsOfSelectedRateCard, "items of selected rate card");
   const quantityDecrementhanler = async (idx: any) => {
     if (tableItemData[idx].quantity > 1) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity - 1;
@@ -145,7 +145,7 @@ const ItemsList = ({
     if(e.target.checked){
       lineItemsSchema.map((items:any,idx:any)=>{
         if(items.itemId===context.itemId){
-          console.log(idx,"idx value")
+          // console.log(idx,"idx value")
           lineItemsSchema[idx].isCancelled=true
           setLineItemsSchema([...lineItemsSchema])
         }
@@ -153,7 +153,7 @@ const ItemsList = ({
     }else{
       lineItemsSchema.map((items:any,idx:any)=>{
         if(items.itemId===context.itemId){
-          console.log(idx,"idx value")
+          // console.log(idx,"idx value")
           lineItemsSchema[idx].isCancelled=false
           setLineItemsSchema([...lineItemsSchema])
 
@@ -331,7 +331,7 @@ const ItemsList = ({
                           <td>
                             { ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT && toggleReview ? <input type="checkbox"  checked={contest.isCancelled || (toggleReview && ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT)} disabled={contest.isCancelled || (toggleReview && ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT)} onClick={(e) => checkBoxHandler(e, contest, idx)} /> 
                             :
-                            <input type="checkbox"  checked={contest.isCancelled} disabled={contest.isCancelled} onClick={(e) => checkBoxHandler(e, contest, idx)} />}
+                            <input type="checkbox"  checked={contest.isCancelled} disabled={contest.isCancelled} onChange={(e) => checkBoxHandler(e, contest, idx)} />}
                           </td>
                         </tr>
                       );
