@@ -1,3 +1,4 @@
+//@ts-nocheck
 import React from "react";
 import Link from "next/link";
 import Router from "next/router";
@@ -8,6 +9,7 @@ import { getServiceStatus, paginateIndex } from "./ReUsableFunctions";
 import { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
 import { orderByOrderId } from "../../pages/billing";
+import { number } from "yup";
 const moment = require('moment');
 
 function OpenBill() {
@@ -34,20 +36,16 @@ function OpenBill() {
   const [orderDate,setOrderDate]=useState("")
   const [orderStatus,setOrderStatus]=useState("none")
   const [patientName,setPatientName]=useState("")
+  const[phoneNumber,setPhoneNumber]=useState("")
   const [fromDateFilter,setFromDateFilter]=useState("")
   const [toDateFilter,setToDateFilter]=useState("")
   const [allDataFromStatus,setAllDataFromStatus]=useState([])
   const [getDataFromDates,setGetDataFromDates]=useState([])
-
+  const [storeAllData,setStoreAllData]=useState([])
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-
-
-
-
-console.log(fromDateFilter,toDateFilter,"date from input",new Date())
 
 
   const getData = async (fromDateFilter:any,toDateFilter:any) => {
@@ -71,6 +69,7 @@ console.log(fromUnix,toUnix,"date format")
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     setOrderDataByFilter(orderStatus?.data?.orders  )
     setGetDataFromDates(orderStatus?.data?.orders )
+    setStoreAllData(orderStatus?.data?.orders )
     try {
       setLoading(true);
 
@@ -123,7 +122,7 @@ console.log(fromUnix,toUnix,"date format")
   /*====================== Pagination Number Logic method Starts   ====================== */
   // Re usable Pagination code in ServiceByStatus Component this paginateIndex Function coming from ServieByStatus Component
 
-  const currentPost = paginateIndex(currentPage, postPerPage, gettingData);
+  const currentPost = paginateIndex(currentPage, postPerPage, orderDataByFilter);
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
 
   //The Orginal Code ==>
@@ -156,20 +155,28 @@ const getToDate=(e:any)=>{
 //================================filtering order by name ===============================
 const filterOrderByName=(e:any)=>{
   setPatientName(e.target.value)
-  const result: any = allDataFromStatus.filter((res: any) =>
+  const result: any = allDataFromStatus.length?allDataFromStatus.filter((res: any) =>
   res.customerInfo.fullName
     .toLowerCase()
     .includes(e.target.value.toLowerCase())
-);
+):storeAllData.filter((res: any) =>
+res.customerInfo.fullName
+  .toLowerCase()
+  .includes(e.target.value.toLowerCase()));
 setOrderDataByFilter(result)
-console.log(result,"result from frilter")
+
 }
+
+
 //=================================filtering order by phone number ======================
 const filterOrderByNumber=(e:any)=>{
-const result:any=allDataFromStatus.filter((res:any)=>
+  setPhoneNumber(e.target.value)
+const result:any=allDataFromStatus.length?allDataFromStatus.filter((res:any)=>
 res.customerInfo.phone
 .includes(e.target.value)
-)
+):storeAllData.filter((res:any)=>
+res.customerInfo.phone
+.includes(e.target.value))
 setOrderDataByFilter(result)
 
 }
@@ -179,38 +186,58 @@ const clearFilter=()=>{
   setOrderDataByFilter([])
   setOrderStatus("none")
   setPatientName("")
-  getData()
+  setPhoneNumber("")
+  getData(fromDateFilter,toDateFilter)
+  setAllDataFromStatus([])
 }
-
-
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
 
       <div className="flex flex-col min-w-full mt-4">
-        <div className="flex">
+        <div className="flex p-4 shadow-md">
   <div className="sm:mt-0 sm:col-span-1 sm:pr-5 m-4">
         From Date
             <input 
+
             className="max-w-sm ml-2 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
             onChange={(e)=>getFromDate(e)} type="date" />
           </div>
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 m-4">
         To Date
             <input 
-
+             min= {
+                new Date(
+                  fromDateFilter ? fromDateFilter : null
+                ).getFullYear() +
+                "-" +
+                (
+                  "0" +
+                  (new Date(
+                    fromDateFilter ? fromDateFilter : null
+                  ).getMonth() +
+                    1)
+                ).slice(-2) +
+                "-" +
+                (
+                  "0" +
+                  new Date(
+                    fromDateFilter ? fromDateFilter : null
+                  ).getDate()
+                ).slice(-2)
+              }
             className="max-w-sm ml-2 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
             onChange={(e)=>getToDate(e)} type="date" />
           </div>
         </div>
     
-        <div className="flex m-2">
+        <div className="flex p-4 ">
         
-        <div className="sm:mt-0 sm:col-span-1 sm:pr-5 flex">
+        <div className="sm:mt-0 sm:col-span-1 sm:pr-5 m-4 ">
         Filter By Status 
             <select
             onChange={(e)=>filterOrderByStatus(e)}
-            className="max-w-sm ml-2 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+            className="max-w-sm ml-2 h-10 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
             value={orderStatus}
             > <option value="none">Select Staus</option>
               <option value="open">Open</option>
@@ -220,17 +247,19 @@ const clearFilter=()=>{
             </select>
           </div>
           
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 flex">
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ">
         Filter By Name
             <input 
             value={patientName}
-        className="max-w-sm ml-2 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+        className="
+        max-w-sm ml-2 focus:ring-indigo-500 cursor-pointer h-10 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
             onChange={(e)=>filterOrderByName(e)} type="text" />
           </div>
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 flex">
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ">
         Filter By Phone No.
             <input 
-        className="max-w-sm ml-2 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+            value={phoneNumber}
+            className= "max-w-sm ml-2 focus:ring-indigo-500 h-10 border cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
             onChange={(e)=>filterOrderByNumber(e)}  />
           </div>
           <div>
@@ -252,7 +281,7 @@ Clear
               {billStatus == "finalized" ? <b>Finalized BILL LIST</b> : null}
             </h3> */}
 
-            <div className="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
+            <div className=" overflow-hidden border-b border-gray-200 sm:rounded-lg shadow-lg">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
@@ -341,12 +370,15 @@ Clear
                             {contest?.totalAmount}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
-                            {contest?.status}
+                           <p 
+                           className=
+                           {contest.status==="open"?
+                           "flex-shrink-0 px-2 py-0.5 text-green-800 text-lg font-medium bg-green-100 rounded-full":contest.status==="closed"?"flex-shrink-0 px-2 py-0.5 text-blue-800 text-lg font-medium bg-blue-100 rounded-full":"flex-shrink-0 px-2 py-0.5 text-green-800 text-lg font-medium bg-red-100 rounded-full"}
+                           >
+                           {contest?.status}
+                            </p> 
                           </td>
-                          {/* <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-medium text-gray-900">
-                            {contest?.discountAmount}
-                          </td> */}
-
+                   
                           {billStatus == "closed" ? (
                             <td
                               onClick={() => {
@@ -378,7 +410,9 @@ Clear
                                 href="#"
                                 className="text-indigo-600 hover:text-indigo-900"
                               >
-                                Edit
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" >
+  <path  d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+</svg>
                               </a>
                             </td>
                           )}
