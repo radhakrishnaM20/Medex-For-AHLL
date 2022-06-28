@@ -12,6 +12,7 @@ function classNames(...classes:any) {
 }
 function Reffered({
   disablePost,
+  disableAllPostIfCancel,
   setRefferdId,
   setRefferdName,
   setRefferdDocorId,
@@ -86,7 +87,7 @@ function Reffered({
               onChange={(e) => {
                 getRefferdBy(e);
               }}
-              disabled={disablePost}
+              disabled={disablePost||disableAllPostIfCancel}
               id="payment"
               name="payment"
               defaultValue={refferdDoctorId}

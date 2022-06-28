@@ -11,7 +11,7 @@ import React, { useState, useEffect } from "react";
 import employerSettings from "../../services/employer.service";
 import Slider from "./slider";
 
-const BillInfo = ({ apiData,
+const BillInfo = ({ apiData,disableAllPostIfCancel,
   
   setItemsOfSelectedRateCard,
   setTableItemData,
@@ -193,6 +193,7 @@ console.log(employeeDocuments, `tableitemdata`)
         <div className="mt-1 sm:mt-0 sm:col-span-7 inline-flex items-center">
           <select
             id="agreement"
+            disabled={disableAllPostIfCancel}
             name="agreement"
             autoComplete="agreement-name"
            // defaultValue={apiData?.agreementInfo?.agreementId}
@@ -230,6 +231,7 @@ console.log(employeeDocuments, `tableitemdata`)
                                     </svg>
                                     <span className="mt-2 text-sm">Select a file</span>
                                     <input
+                                    disabled={disableAllPostIfCancel}
                                         type="file"
                                         className="hidden"
                                         onChange={(e) => fileHandler(e)}
