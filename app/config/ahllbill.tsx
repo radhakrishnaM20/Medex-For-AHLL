@@ -1,5 +1,5 @@
 class CONFIG {
-  constructor() {}
+  constructor() { }
 
   ahllbilling() {
     const configObj: any = {
