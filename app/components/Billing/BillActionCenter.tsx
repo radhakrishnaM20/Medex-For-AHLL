@@ -7,6 +7,8 @@ import { dateNew } from './ReUsableFunctions';
 import Modal from "./Modal";
 import { useRouter} from 'next/router';
 import AHLLBilling from "../../services/ahllbilling.service";
+import {useAppSelector} from "../../redux/hooks";
+
 
 
 
@@ -67,30 +69,155 @@ const BillActionCenter = ({
     const [selectedCheckout, setSelectedCheckout] = useState(checkoutOptions[0]);
     const [showModal, setShowModal] = useState(false);
     const [styleState, setStyleState] = useState();
-    const [closedDate$, setClosedDate$] = useState(ApiData?.closedInfo?.closedAt);
-    const [openDate$, setOpenDate$] = useState(ApiData?.openInfo?.openedAt);
-    const [cancelledDate$, setCancelledDate$] = useState(ApiData?.cancelInfo?.cancelledAt);
+    const [closedDate, setclosedDate] = useState(ApiData?.closedInfo?.closedAt);
+    const [openDate, setopenDate] = useState(ApiData?.openInfo?.openedAt);
+    const [cancelledDate, setcancelledDate] = useState(ApiData?.cancelInfo?.cancelledAt);
+    // const [ApiData , setApiData] = useState(ApiData?.data?.order);
 
+    const loggedInUser: any = useAppSelector(
+        (state: any) => state.loggedInUserInfo
+    );
     const router = useRouter();
-    const orderId = router.query.orderid;
-    
+    console.log(ApiData,"The APi Data From Bill Action")
     const dateSethandler = () => {
         const closeDate = dateNew(ApiData?.closedInfo?.closedAt);
         const openDate = dateNew(ApiData?.openInfo?.openedAt);
         const cancelledDate = dateNew(ApiData?.cancelInfo?.cancelledAt);
-        setClosedDate$(closeDate);
-        setOpenDate$(openDate);
-        setCancelledDate$(cancelledDate);
+        setclosedDate(closeDate);
+        setopenDate(openDate);
+        setcancelledDate(cancelledDate);
     }
+
+
     const cancelbillHandler =()=>{
-       ApiData.status="cancelled"
-       if(ApiData.status==="cancelled"){
-        AHLLBilling.updateOrdersData(ApiData,ApiData?.orderId).then((res)=>{
-            console.log(res,"CLosed In bill Action")
-        })
-       }
-        console.log(ApiData,"api schema in bill action")
+        console.log(ApiData,"ApidData")
+        let lineItemsArray:any =[];
+        for(let lop=0 ; lop< ApiData?.lineItems.length ; lop++){
+            const lineItemsSchema:any = {
+                itemId:ApiData?.lineItems?.[lop]?.itemId,
+                itemName:ApiData?.lineItems?.[lop]?.itemName,
+                price:ApiData?.lineItems?.[lop]?.price,
+                quantity:ApiData?.lineItems?.[lop]?.quantity,
+                remarks:ApiData?.lineItems?.[lop]?.remarks,
+                isCancelled:ApiData?.lineItems?.[lop]?.isCancelled,
+                unitPrice:ApiData?.lineItems?.[lop]?.unitPrice,
+                group:{
+                    groupName:ApiData?.group?.groupName
+                },
+                subGroup:{
+                    subGroupName:ApiData?.subGroup?.subGroupName
+                }
+            }
+            lineItemsArray.push(lineItemsSchema);
+            console.log(lineItemsArray,"lIneItemS Array")
+        }
+
+        const apiSchema = {
+            clientId: loggedInUser?.appId,
+            status: "cancelled",
+            orderId:router.query?.orderId,
+            customerInfo: {
+                medexUid:  ApiData?.customerInfo?.medexUid,
+                appUserId: ApiData?.customerInfo?.appUserId,
+                appUserDisplayId:ApiData?.customerInfo?.appUserDisplayId,
+                fullName: ApiData?.customerInfo?.fullName,
+                age: ApiData?.customerInfo?.age,
+                gender: ApiData?.customerInfo?.gender,
+                email:  ApiData?.customerInfo?.email,
+                phone:ApiData?.customerInfo?.phone,
+                address:ApiData?.customerInfo?.address,
+                uhid:  ApiData?.customerInfo?.uhid,
+            },
+            facilityInfo: {
+                facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+                facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+            },
+            referralInfo: {
+                referrerId: ApiData?.referralInfo?.referrerId,
+                referrerType: ApiData?.referralInfo?.referrerType,
+                referrerName: ApiData?.referralInfo?.referrerName,
+            },
+            //patientId: ApiData?.patientId,
+            employerInfo: {
+                // employerId: selectedEmployerSettings?.employerInfo?.employerId,
+                // employerName: selectedEmployerSettings?.employerInfo?.employerName,
+                // employeeIdentityDocuments: selectedEmployerSettings?.documents,
+                // employerAgreementId: selectedEmployerSettings?.agreementId,
+                // employerAgreementName: selectedEmployerSettings?.agreementName,
+                // sponsorshipPercent: selectedEmployerSettings?.sponsorshipPercent,
+            },
+            rateCardInfo: {
+                rateCardId: ApiData?.rateCardInfo?.rateCardId,
+                rateCardName:ApiData?.rateCardInfo?.rateCardName,
+            },
+            lineItems: lineItemsArray,
+    
+        // referredBy: {
+        //   referredId: refferdId,
+        //   referredby: refferdName,
+        //   referrerDoctorId: refferdDoctorId,
+        //   referrerDoctor: refferdDoctor,
+        // },
+        // planType: {
+        //   planTypeId: planTypeId,
+        //   planType: getPlanType,
+        //   planNameId: planNameId,
+        //   planName: planName,
+        // },
+        totalAmount: ApiData?.TotalPrice,
+        //orderDate: orderDate,
+        employerToPay: ApiData?.employerToPay,
+        customerToPay: ApiData?.customerToPay,
+        amountPaid:ApiData?.amountPaid,
+        openInfo: {
+            openedAt:ApiData?.openInfo?.openedAt,
+            openedBy: ApiData?.openInfo?.openedBy,
+            description: ApiData?.openInfo?.description,
+        },
+        closedInfo: {
+            closedAt: ApiData?.closedInfo?.closedAt,
+            closedBy: ApiData?.closedInfo?.closedBy,
+            description: ApiData?.closedInfo?.description,
+        },
+        cancelInfo: {
+            cancelledAt: ApiData?.cancleInfo?.cancelledAt,
+            cancelledBy: ApiData?.cancleInfo?.cancelledBy,
+            cancelReason: ApiData?.cancleInfo?.cancelReason,
+            description: ApiData?.cancleInfo?.description,
+        },
+        //discountAmount: ApiData?.discountAmount ? ApiData?.discountAmount : 0,
+        //couponDetails: "0",
+        // patientDetails: [
+        //   {
+        //     patientName: patientDetails?.patientName,
+    
+        //     mobileNo: patientDetails?.mobileNo,
+        //     emailId: patientDetails?.emailId,
+        //     address: patientDetails?.address,
+        //   },
+        // ],
+    
+        //cancelReason: "",
+        //reOpenReason: "",
+        //finalizedDate: finalizedDate,
+        //visitId: ApiData?.visitId ? ApiData?.visitId : queryId,
+        // facilityId: facilityID
+        //   ? facilityID
+        //   : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        //medexorderId: "",
+    };
+    console.log(apiSchema,"ApiData in Bill Action");
+
+       //ApiData.status="cancelled"
+    //    if(apiSchema.status==="cancelled"){
+    //     AHLLBilling.updateOrdersData(apiSchema,apiSchema?.orderId?.toString()).then((res)=>{
+    //         console.log(res,"CLosed In bill Action")
+    //     })
+    //    }
+
     }
+    console.log(ApiData?.status,"Statussss")
+
     useEffect(() => {
 
         dateSethandler();
@@ -103,7 +230,7 @@ const BillActionCenter = ({
             setStyleState(statusStyles.cancelled);
         }
     }, [orderStatus])
-    console.log(orderStatus, "OrderStaus In Bill Action Center")
+
 
     return (
         <>
@@ -124,7 +251,7 @@ const BillActionCenter = ({
                                 OpenedAt :
                             </div>
                             <div className='my-3 text-left mx-2'>
-                                {openDate$}
+                                {openDate}
                             </div>
                         </div>
                         <div className='grid grid-cols-2'>
@@ -132,7 +259,7 @@ const BillActionCenter = ({
                                 CancelledAt :
                             </div>
                             <div className='my-3 text-left mx-2'>
-                                {cancelledDate$}
+                                {cancelledDate}
                             </div>
                         </div>
                         <div className='grid grid-cols-2'>
@@ -140,7 +267,7 @@ const BillActionCenter = ({
                                 ClosedAt :
                             </div>
                             <div className='my-3 text-left mx-2'>
-                                {closedDate$}
+                                {closedDate}
                             </div>
                         </div>
                     </div>

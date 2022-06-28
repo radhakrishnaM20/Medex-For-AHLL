@@ -86,6 +86,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     const [netAmountToPayInVisit, setNetAmountToPayInVisit] = useState(0);
     const [transactionHistoryPayment, setTransactionHistoryPayment] = useState(0);
     const [corporateStatusFlag, setcorporateStatusFlag] = useState<boolean>();
+    const[lineItemsSchema,setLineItemsSchema]=useState([])
 
     const [selectedEmployerDetails, setSelectedEmployerDetails] = useState({
         employeId: null,
@@ -113,20 +114,22 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     console.log(apiData, " api data in allview");
 
     //**************** getting Oder By Id and Visit Id function Starts ******************/
-    console.log(refferdDoctor, refferdName, "reffered doctor name");
+    // console.log(refferdDoctor, refferdName, "reffered doctor name");
+    console.log(objOrderId, loggedInUser?.decodedTokenInfo?.facility?.facilityId, "reffered doctor name");
     const getData = async () => {
         try {
             let medexOrder;
 
             if (router.query.orderId) {
+                
                 const medexOrder = await AHLLBilling.getOrderByOrderId(
                     objOrderId,
                     loggedInUser?.decodedTokenInfo?.facility?.facilityId
-                ).then((res) => res.data?.orders);
-                console.log("medexOrder ", medexOrder);
+                ).then((res) => res.data?.order);
 
                 setApiData(medexOrder);
                 setOrderType(medexOrder?.orderType);
+                console.log(medexOrder,"medex data")
 
                 let apiDataItemList = medexOrder?.lineItems;
                 let settinSponsorToPay = medexOrder?.employerInfo

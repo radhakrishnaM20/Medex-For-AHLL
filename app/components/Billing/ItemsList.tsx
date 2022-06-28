@@ -132,6 +132,23 @@ const ItemsList = ({
       }, 0)
     );
   };
+
+
+const [checkStatus , setCheckStatus] = useState(false);
+  const checkBoxHandler= (e:any,context:any , idx:any)=>{
+    const tableListItemSchema = {
+      
+    }
+    if(context?.isCancelled === true){
+      setCheckStatus(true);
+      console.log(context,"Cancelled Context");
+      console.log(tableItemData,"Table Data ")
+    }else{
+      setCheckStatus(false);
+      console.log(context,"Active Context")
+    }
+  }
+
   return (
     <>
       <div className="flex flex-col border ">
@@ -194,15 +211,16 @@ const ItemsList = ({
                         </th>
                     ) }
                   </tr>
+        
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
                   {tableItemData && tableItemData?.length ? (
                     tableItemData.map((contest: any, idx: any) => {
                       const message = "No Data Found";
                         return (
-                          <tr key={idx}>
+                          <tr key={idx} className={contest?.isCancelled?"bg-gray-100":""}>
 
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                               {idx + 1}
                             </td>
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -295,10 +313,10 @@ const ItemsList = ({
                                 </button>
                               </td>
                             )}
+                           <td><input type="checkbox" checked={contest.isCancelled} disabled={contest.isCancelled} onClick={(e)=> checkBoxHandler(e,contest,idx)} /></td>
                           </tr>
                         );
-                      
-                     
+
                     })
                   ) : (
                     <tr>
