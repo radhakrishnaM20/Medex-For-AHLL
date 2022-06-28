@@ -13,17 +13,11 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
           </div>
           <div className="sm:col-span-1">
             <dt className="text-sm font-medium text-gray-500">Customer Name</dt>
-            <dd className="mt-1 text-sm text-gray-900">{customerDetails?.fullName} </dd>
-          </div>
-          <div className="sm:col-span-1">
-            <dt className="text-sm font-medium text-gray-500">Customer Info </dt>
-            {/* <dd className="mt-1 text-sm text-gray-900">+91 {customerDetails?.phone} | {customerDetails?.email}</dd> */}
-            <dd className="mt-1 text-sm text-gray-900">{customerDetails?.age} | {`${customerDetails?.gender ? customerDetails?.gender : "NULL"}`}</dd>
+            <dd className="mt-1 text-sm text-gray-900">{customerDetails?.fullName?customerDetails?.fullName:customerDetails?.patientName } (30 Yrs | Male)</dd>
           </div>
           <div className="sm:col-span-1">
             <dt className="text-sm font-medium text-gray-500">Contact Info</dt>
-            <dd className="mt-1 text-sm text-gray-900">+91 {customerDetails?.phone} | {customerDetails?.email}</dd>
-
+            <dd className="mt-1 text-sm text-gray-900">+91 {customerDetails?.phone ? customerDetails?.phone : customerDetails?.mobileNo} | {customerDetails?.email ? customerDetails?.email: customerDetails?.emailId}</dd>
           </div>
           <div className="sm:col-span-1">
             <dt className="text-sm font-medium text-gray-500">Address</dt>
