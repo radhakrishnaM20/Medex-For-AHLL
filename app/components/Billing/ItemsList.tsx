@@ -329,7 +329,7 @@ const ItemsList = ({
                             </td>
                           )}
                           <td>
-                            { ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT ? <input type="checkbox"  checked={contest.isCancelled || (toggleReview && ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT)} disabled={contest.isCancelled || (toggleReview && ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT)} onClick={(e) => checkBoxHandler(e, contest, idx)} /> 
+                            { ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT && toggleReview ? <input type="checkbox"  checked={contest.isCancelled || (toggleReview && ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT)} disabled={contest.isCancelled || (toggleReview && ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT)} onClick={(e) => checkBoxHandler(e, contest, idx)} /> 
                             :
                             <input type="checkbox"  checked={contest.isCancelled} disabled={contest.isCancelled} onClick={(e) => checkBoxHandler(e, contest, idx)} />}
                           </td>

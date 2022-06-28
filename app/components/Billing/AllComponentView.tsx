@@ -103,6 +103,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     const itemsDataList: any = [];
 
     const [toggleReview, setReview] = useState(false)
+    const [reason, setReason] = useState('');
 
     //**************** Getting Query From The Router Params  ******************/
     // console.log(getStatus, "status of ordr");
@@ -670,6 +671,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             },
         });
     };
+
     // console.log(getStatus, "status of order")
     return (
         <div className="bg-white overflow-x-hidden">
@@ -688,6 +690,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 lineItemsSchema={lineItemsSchema}
                 toggleReview ={toggleReview}
                 setReview = {setReview}
+                reason = {reason}
             />
 
             <BillCustomerInfo customerDetails={patientDetails}/>
@@ -720,7 +723,6 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                     setSelectedEmployerDetails={setSelectedEmployerDetails}
                     tableItemData={tableItemData}
                     toggleReview ={toggleReview}
-                    status = {apiData.status}
 
                 />
                 : null
@@ -742,7 +744,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 "please select a rate card"
             )}
 
-             <Message />
+             { toggleReview ? <Message reason={reason} setReason ={setReason} />:null}
 
             <ItemsList
                 disablePost={disablePost}

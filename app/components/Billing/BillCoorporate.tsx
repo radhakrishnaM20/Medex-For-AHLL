@@ -17,8 +17,7 @@ const BillInfo = ({ apiData,
   setTableItemData,
   setSelectedEmployerDetails,
   tableItemData,
-  toggleReview,
-  status
+  toggleReview
 }: any) => {
   const [corporateAgreements, setCorporateAgreements] = useState()
   const [rateCards, setRateCards] = useState([]);
@@ -167,7 +166,7 @@ const BillInfo = ({ apiData,
             autoComplete="agreement-name"
             defaultValue={apiData?.agreementInfo?.agreementId}
             onChange={(e) => isCorporateNamesHandler(e)}
-            disabled={status == MedexOrderStatus.CLOSED}
+            disabled={apiData.status == MedexOrderStatus.CLOSED}
 
             className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
           >{corporateAgreements ? corporateAgreements.map((context: any) => {
@@ -178,9 +177,9 @@ const BillInfo = ({ apiData,
           <div className="px-4">
             <button
               onClick={() => showSlider(true)}
-              disabled={status == MedexOrderStatus.CLOSED}
+              disabled={apiData.status == MedexOrderStatus.CLOSED}
 
-              className={status == MedexOrderStatus.CLOSED ? "underline text-gray-500 mt-2 mr-2 cursor-pointer" : "underline text-blue-800 mt-2 mr-2 cursor-pointer"}>              View Items
+              className={apiData.status == MedexOrderStatus.CLOSED ? "underline text-gray-500 mt-2 mr-2 cursor-pointer" : "underline text-blue-800 mt-2 mr-2 cursor-pointer"}>              View Items
             </button>
           </div>
         </div>

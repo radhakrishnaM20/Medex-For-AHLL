@@ -66,7 +66,8 @@ const BillActionCenter = ({
     lineItemsSchema,
     ApiData,
     toggleReview,
-    setReview
+    setReview,
+    reason
 }: any) => {
 
     const [selectedCheckout, setSelectedCheckout] = useState(checkoutOptions[0]);
@@ -75,7 +76,7 @@ const BillActionCenter = ({
     const [closedDate, setclosedDate] = useState(ApiData?.closedInfo?.closedAt);
     const [openDate, setopenDate] = useState(ApiData?.openInfo?.openedAt);
     const [cancelledDate, setcancelledDate] = useState(ApiData?.cancelInfo?.cancelledAt);
-
+const [hidecancel,setHideCancel] = useState(false);
     // const [toggleReview, setReview] = useState(MedexOrderStatus.HIDDEN)
     // const [ApiData , setApiData] = useState(ApiData?.data?.order);
 
@@ -95,9 +96,10 @@ const BillActionCenter = ({
 
 
     const cancelbillHandler = () => {
-        console.log(ApiData, "ApidData")
-        setReview(true)
+        // console.log(ApiData, "ApidData")
+        setReview(true);
         MedexOrderStatus.HIDDEN = true;
+        setHideCancel(true);
         let lineItemsArray: any = [];
         for (let lop = 0; lop < ApiData?.lineItems.length; lop++) {
             const lineItemsSchema: any = {
@@ -213,20 +215,13 @@ const BillActionCenter = ({
             //   : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
             //medexorderId: "",
         };
-        console.log(apiSchema, "ApiData in Bill Action");
         // AHLLBilling.updateOrdersData(apiSchema,ApiData?.orderId).then((res)=>{
         //     console.log(res,"CLosed In bill Action")
         // })
-
-        console.log(MedexOrderStatus.HIDDEN, "MedexOrderStatus.HIDDEN")
     }
-    console.log(ApiData?.status, "Statussss")
-    useCallback(() => {
-        cancelbillHandler()
-      }, [MedexOrderStatus.HIDDEN])
-
+    // console.log(ApiData?.status, "Statussss")
+    
     useEffect(() => {
-console.log(MedexOrderStatus.HIDDEN,"MedexOrderStatus")
         dateSethandler();
 
         if (orderStatus === 'open') {
@@ -236,9 +231,11 @@ console.log(MedexOrderStatus.HIDDEN,"MedexOrderStatus")
         } else if (orderStatus === 'cancelled') {
             setStyleState(statusStyles.cancelled);
         }
-    }, [orderStatus])
+    }, [orderStatus,reason])
 
-
+    const cancelPackage = (e:any)=>{
+        console.log(reason.length, "length")
+    }
     return (
         <>
             {/******************* View Log Model Starts From ReUsable modal Component*********************/}
@@ -416,13 +413,22 @@ console.log(MedexOrderStatus.HIDDEN,"MedexOrderStatus")
                                 className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             >Print Invoice</button>
                         ) : null} */}
-                        {orderStatus === MedexOrderStatus.CLOSED ? (
+                        {orderStatus === MedexOrderStatus.CLOSED && !hidecancel  ? (
                             <button
                                 onClick={cancelbillHandler}
                                 type="submit"
                                 className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             >Cancel</button>
                         ) : null}
+                        {
+                            hidecancel  ? (
+                                <button
+                                    onClick={()=>location.reload()}
+                                    type="submit"
+                                    className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                >Reset</button>
+                            ) : null}
+                        
                         { 
                             orderStatus === MedexOrderStatus.CLOSED && !toggleReview  ? (
                                 <button
@@ -438,7 +444,9 @@ console.log(MedexOrderStatus.HIDDEN,"MedexOrderStatus")
                             toggleReview  ? (
                                 <button
                                     type="submit"
-                                    className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                    onClick={(e)=>cancelPackage(e)}
+                                    disabled ={reason.length == 0}
+                                    className={reason.length == 0 ? "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400" : "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"}
                                 >Review & Submit</button>
                             ) : null
                         }
