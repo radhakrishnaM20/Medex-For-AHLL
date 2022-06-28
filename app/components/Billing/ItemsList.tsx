@@ -227,7 +227,7 @@ const ItemsList = ({
                 <tbody className="bg-white divide-y divide-gray-200">
                   {tableItemData && tableItemData?.length ? (
                     tableItemData.map((contest: any, idx: any) => {
-                      const message = "No Data Found";
+                      const message = "No items Added";
                       return (
                         <tr key={idx} className={contest?.isCancelled ? "bg-gray-100" : ""}>
 
@@ -331,7 +331,7 @@ const ItemsList = ({
                     })
                   ) : (
                     <tr>
-                      <td>No Data Found</td>
+                      <td className="pl-5 pr-5 pb-5 text-end block text-md font-large text-gray-800 sm:mt-px sm:pt-4">No Items Added</td>
                     </tr>
                   )}
                 </tbody>
