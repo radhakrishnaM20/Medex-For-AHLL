@@ -19,7 +19,8 @@ function Reffered({
   refferdName,
   setRefferdDocor,
   refferdDoctor,
-  refferdDoctorId
+  refferdDoctorId,
+  refferdId
 }: any) {
   const [filteredData, setFilteredData] = useState([]);
   const [searchedValue, setSearchedValue] = useState("");
@@ -36,7 +37,7 @@ function Reffered({
     });
   }
 
- console.log(refferdDoctorId,"RefDoc")
+ console.log(refferdId,"RefDocID")
   // console.log(selectedPerson,"SelectPEroson")
   useEffect(() => {
     callItemMasterAPI();
@@ -89,8 +90,8 @@ function Reffered({
               }}
               disabled={disablePost||disableAllPostIfCancel}
               id="payment"
+              // defaultValue={refferdId}
               name="payment"
-              defaultValue={refferdDoctorId}
               autoComplete="payment-status"
               className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
             >
