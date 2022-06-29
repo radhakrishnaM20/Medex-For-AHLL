@@ -4,9 +4,10 @@ import React, { useEffect, useState } from "react";
 import creditNoteService from "../../services/creditNote.service";
 import { useAppSelector } from "../../redux/hooks";
 import Router from "next/router";
-import ReactHTMLTableToExcel from "react-html-table-to-excel";
 
 function CreditNoteList() {
+
+  
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -21,17 +22,57 @@ function CreditNoteList() {
   useEffect(() => {
     creditNoteList();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+
+  const exportToCsv = e => {
+    e.preventDefault()
+
+    // Headers for each column
+    let headers = ['S.No,CreditNoteId, PatientName, MobileNo, CreditStatus']
+    let idx = 1;
+    // Convert users data to a csv
+    let creditNote = creditNoteData.reduce((acc, user) => {
+        // const {  user.employerInfo.employerName , AgrementName, rateCardInfo.rateCardName, sponsorshipPercent, EffectiveFrom, EffectiveTo, isActive } = user
+        acc.push([idx, user.creditNoteId, user.customerInfo?.fullName, user.customerInfo?.phone, user.status,].join(','))
+        idx = idx + 1;
+        return acc
+    }, [])
+
+    downloadFile({
+        data: [...headers, ...creditNote].join('\n'),
+        fileName: 'CreditNoteList.csv',
+        fileType: 'text/csv',
+    })
+}
+const downloadFile = ({ data, fileName, fileType }) => {
+  const blob = new Blob([data], { type: fileType })
+  const a = document.createElement('a')
+  a.download = fileName
+  a.href = window.URL.createObjectURL(blob)
+  const clickEvt = new MouseEvent('click', {
+      view: window,
+      bubbles: true,
+      cancelable: true,
+  })
+  a.dispatchEvent(clickEvt)
+  a.remove()
+}
+
   return (
     <div>
-      <div className="flex justify-end">
-        <ReactHTMLTableToExcel
-          buttonText="EXPORT TO EXCEL"
-          className="flex items-center mr-2  rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 my-5 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto"
-          table="table-to-xls"
-          filename="rateCardTable"
-          sheet="tablexls"
-        />
+       <div className="sm:flex sm:items-center justify-between">
+                <div className="sm:flex-auto ml-2">
+                    <h1 className="text-xl font-semibold text-gray-900">Credit Note List </h1>
+                </div>
+                <div>
+        <button
+        onClick={exportToCsv}
+        className="flex items-center mr-2  rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 my-5 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto"
+
+        >
+          Add to CSV
+        </button >
       </div>
+            </div>
       <div className="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
         <table className="min-w-full divide-y divide-gray-200 ">
           <thead className="bg-gray-50">
@@ -101,7 +142,7 @@ function CreditNoteList() {
                       onClick={() => {
                         Router.push({
                           pathname: "creditNote",
-                          query: { creditNoteId: contest?.creditNoteId },
+                          query: { orderId: contest?.orderId },
                         });
                       }}
                     >

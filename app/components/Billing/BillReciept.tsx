@@ -24,7 +24,7 @@ function BillReciept() {
       let GettingAxios;
       let objOrderId: any = router.query.orderId;
 
-      GettingAxios = await AHLLBilling.getOrdersByOrderId(
+      GettingAxios = await AHLLBilling.getOrderByOrderId(
         objOrderId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       ).then((response: any) => {

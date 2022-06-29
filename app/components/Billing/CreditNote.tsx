@@ -1,6 +1,6 @@
 //@ts-nocheck
 import React, { useEffect } from "react";
-import Billinfo from "./Billinfo";
+import CustomerInfo from "./CustomerInfo";
 import AHLLBilling from "../../services/ahllbilling.service";
 import fulfillmentService from "../../services/fulfillment.service";
 import creditNoteService from "../../services/creditNote.service";
@@ -63,7 +63,7 @@ function CreditNote() {
 
     //==================================Credit Note Data By OrderId==================================
     const getDataFromOrderId =
-    await AHLLBilling.getOrdersByOrderId(
+    await AHLLBilling.getOrderByOrderId(
       orderId ? orderId : orderIdFromCreditNote,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
@@ -457,7 +457,7 @@ function CreditNote() {
   console.log(amountToRefundToPatient, "amountToRefundToPatient");
   return (
     <div>
-      <Billinfo patientDetails={patientInfo} />
+      <CustomerInfo patientDetails={patientInfo} />
       {orderData?.employerInfo?.employerAgreementId ? (
         <div className="shadow-lg  w-full mt-4 ">
           <div className="flex justify-between">

@@ -1,21 +1,9 @@
 class CONFIG {
-  constructor() {}
-  getAudience() {
-    switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
-      case "play":
-        return "https://play.medeintegra.dev";
-      case "test":
-        return "https://test.medeintegra.dev";
-      case "demo":
-        return "https://demo.medeintegra.dev";
-      case "prod":
-        return "https://medeintegra.dev";
-    }
-  }
+  constructor() { }
 
   ahllbilling() {
-    const configObj = {
-      url: " https://orders.play.medeintegra.dev",
+    const configObj: any = {
+      // url: " https://orders.play.medeintegra.dev",
       path: {
         exchangeToken: "ahll/token/exchange",
         ahllOrders: {
@@ -58,8 +46,12 @@ class CONFIG {
     };
 
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+      case "local":
+        configObj.url = "http://localhost:3002";
+        break;
       case "play":
-        configObj.url = "https://orders.play.medeintegra.dev";
+         configObj.url = "https://orders.play.medeintegra.dev";
+        //configObj.url = "http://localhost:3002";
         break;
       case "test":
         configObj.url = "https://payments.play.medeintegra.dev";
@@ -75,8 +67,7 @@ class CONFIG {
   }
 
   payments() {
-    const configObj = {
-      url: " https://payments.play.medeintegra.dev",
+    const configObj: any = {
       path: {
         exchangeToken: "ahll/token/exchange",
         payments: {
@@ -93,6 +84,9 @@ class CONFIG {
     };
 
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+      case "local":
+        configObj.url = "https://payments.play.medeintegra.dev";
+        break;
       case "play":
         configObj.url = "https://payments.play.medeintegra.dev";
         break;
@@ -110,11 +104,13 @@ class CONFIG {
   }
 
   razorPayGateway() {
-    const configObj = {
-      url: "https://payments.play.medeintegra.app",
+    const configObj: any = {
     };
 
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+      case "local":
+        configObj.url = "https://payments.play.medeintegra.app";
+        break;
       case "play":
         configObj.url = "https://payments.play.medeintegra.app";
         break;

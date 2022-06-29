@@ -10,9 +10,12 @@ import { nanoid } from 'nanoid';
 import employerSettings from '../../services/employer.service';
 import contentService from "../../services/content.service";
 import { useForm } from 'react-hook-form';
+
+
 const EmployerSettings = () => {
 
-const {reset}=useForm();
+
+    const { reset } = useForm();
     //=============State Setting Starts=====================//
     const [employerApiData, setEmployerApiData] = useState([]);
     const [rateCardData, setRateCardData] = useState([]);
@@ -85,10 +88,37 @@ const {reset}=useForm();
     //=============Document Upload Function  Ends=====================//
 
 
+    //====================== Date Format Handlers Fucntion Starts ==================//
+    const effectiveFromDateCovertHandler = (e) => {
+        e.preventDefault();
+        const dateStr = effectiveFrom;
+        const date = new Date(dateStr);
+        console.log(typeof date.toString(), "date")
+        const timeStamp = date.getTime();
+        console.log(typeof timeStamp.toString(), "Stamp")
+        const unixFormate = Math.floor(date.getTime() / 1000);
+        console.log(typeof unixFormate.toString(), "UNI")
+    }
+
+    const effectiveToDateCovertHandler = (e) => {
+        e.preventDefault();
+        const dateStr = effectiveTo;
+        const date = new Date(dateStr);
+        console.log(typeof date.toString(), "date")
+        const timeStamp = date.getTime();
+        console.log(typeof timeStamp.toString(), "Stamp");
+        const unixFormate = Math.floor(date.getTime() / 1000);
+        console.log(typeof unixFormate.toString(), "UNI")
+    }
+    //====================== Date Format Handlers Fucntion ends ==================//
+
+
+
     //=============getEmployerByAgrementId Function  Starts=====================//
 
     const getEmployerByEmployerId = async (employerQueryId) => {
         const employerDataByAgrementId = await conetnt.getEmployerByEmployerId(employerQueryId).then((res: any) => {
+
             uploadDocumentArray.push(doucmentUploadFileURL);
             let skuLoopArray: any = [];
             if (res?.data?.agreement.length > 0) {
@@ -157,6 +187,7 @@ const {reset}=useForm();
     }
     //=============getEmployerByAgrementId Function  Starts=====================//
 
+
     //=============== get All Rate Cards Call From Conetent Service Fro Conent Ends ===============//
     const getSingleRateCardByFilter = async (rateCardId, context) => {
 
@@ -216,6 +247,9 @@ const {reset}=useForm();
         })
     }
     //=============Calling Employers Form The IAM service Function  Ends=====================//
+
+
+
     //=============Aggrement Check Book Function adn updated schema  Starts=====================//
 
     const aggrementListCheckBoxHandler = (e, context, idx) => {
@@ -266,6 +300,8 @@ const {reset}=useForm();
     }
     //=============RateCard Options Data {getting reusable Function from ReusableFunctions Component } Ends=====================//
 
+
+
     //=============RateCard Options Data {getting reusable Function from ReusableFunctions Component } Starts=====================//
     const onChangeRateCardDataHandler = async (event: any) => {
         const rateCardOptions = optionHandler(event);
@@ -275,6 +311,8 @@ const {reset}=useForm();
 
     }
     //=============RateCard Options Data {getting reusable Function from ReusableFunctions Component } Ends=====================//
+
+
 
     //=============RateCard Data From Eployer ID Function  Starts=====================//
 
@@ -303,6 +341,7 @@ const {reset}=useForm();
         })
         return rateCardList;
     }
+    //=============== get All Rate Cards Call From Conetent Service Fro Conent Ends ===============//
 
 
     //=============isActive Check box Functions Starts=====================//
@@ -563,16 +602,35 @@ const {reset}=useForm();
             setaggrementData([]);
             setSingleRateCard([]);
             reset();
-            document.getElementById("EmployerSettings").reset();            
+            document.getElementById("EmployerSettings").reset();
         }
         else {
             getEmployerByEmployerId(employerQueryId);
         }
     }, [])
 
+
+    // const testValid = (e: any) => {
+    //     e.preventDefault();
+    //     let empName = document.getElementById("empName");
+    //     let agreName = document.getElementById("aggrementName");
+    //     let perName = document.getElementById("sponserPercentage");
+    //     if( empName.value === null || empName.value === " "){
+    //         alert("Select Employer..");
+    //         return false  
+    //     }else if(perName.value === null || perName.value === ""){
+    //         alert("enter Percentage..");
+    //         return false
+    //     }else if(agreName.value === null || agreName.value === ""){
+    //         alert("Enter agrement name ");
+    //         return false
+    //     }
+    // }
+
     return (
         <Fragment>
-            <form id="EmployerSettings">
+            <form id="EmployerSettings" name="testForm">
+                {/* <button onClick={(e) => testValid(e)}>Test Valid </button> */}
                 <div className='grid grid-cols-1  '>
                     <div className='flex flex-col rounded-lg overflow-hidden mx-5  bg-white  p-10'>
                         <h3 className="text-2xl leading-6 pb-3 font-medium text-gray-600 ">{mainHeading}</h3>
@@ -591,7 +649,7 @@ const {reset}=useForm();
                                         defaultValue={employerId ? employerId : aggrementData?.[0]?.employerInfo?.employerId}
                                         name="employerName"
                                         placeholder='Employer Name'
-                                        className={isFlag ? "pointer-events-none shadow-sm focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-60 sm:text-sm border-gray-300 rounded-md" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-60 sm:text-sm border-gray-300 rounded-md"} >
+                                        className={isFlag ? "pointer-events-none shadow-sm  focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-60 sm:text-sm border-gray-300 rounded-md" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-60 sm:text-sm border-gray-300 rounded-md"} >
                                         <option value=" ">Select One </option>
                                         {employerApiData && employerApiData.map((context: any, idx: any) => (
 

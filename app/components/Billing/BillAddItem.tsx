@@ -1,17 +1,25 @@
 import { useState, useEffect } from "react";
 import conetnt from "../../services/content.service";
+import { CheckIcon, SelectorIcon } from '@heroicons/react/solid'
+import { Combobox } from '@headlessui/react'
 
-const Filter = ({
-  
+
+
+function classNames(...classes: (string | boolean)[]) {
+  return classes.filter(Boolean).join(' ')
+}
+
+
+
+const BillAddItem = ({
   rateCardId,
   rateCardName,
   setRateCardId,
   tableItemData,
   setTableItemData,
   setItemPrice,
-  setQty,
-  qty,
-  serviceTypeData,
+  checkStatus,
+  isEditable
 }: any) => {
   const [filterData, setFilterData] = useState([]);
   const [dropDownData, setDropDownData] = useState();
@@ -21,6 +29,11 @@ const Filter = ({
   const [serviceSubGroup, setServiceSubGroup] = useState(null);
 
   const [serviceInput, setServiceInput] = useState("");
+
+  const [query, setQuery] = useState('')
+  const [selectedPerson, setSelectedPerson] = useState()
+
+  
 
   // console.log(rateCardId, `ratecardid .........`);
   // console.log(tableItemData, `tableItemData .........`);
@@ -53,16 +66,20 @@ const Filter = ({
     let contentData: any = {};
     contentData["rateCardId"] = rateCardId;
     if (serviceInput) {
-      contentData["item.itemName"] = {
+      contentData["itemInfo.itemName"] = {
         $regex: `.*${serviceInput}.*`,
         $options: "i",
       };
     }
-    if (serviceGroup) {
-      contentData["item.group.groupName"] = serviceGroup;
+    if (serviceGroup==="Select Group" || serviceGroup=== undefined || serviceGroup=== null) {
     }
-    if (serviceSubGroup) {
-      contentData["item.subGroup.subGroupName"] = serviceSubGroup;
+    else{
+      contentData["itemInfo.group.groupName"] = serviceGroup;
+    }
+    if (serviceSubGroup==="Select Sub-Group" || serviceSubGroup=== undefined || serviceSubGroup=== null) {
+    }
+    else {
+      contentData["itemInfo.subGroup.subGroupName"] = serviceSubGroup;
     }
     const searchResult: any = await conetnt.getRateCardByFilter(contentData);
     setFilterData(searchResult?.data?.rateCard);
@@ -77,26 +94,29 @@ const Filter = ({
     console.log(contentData, "rate card id in filter");
     const searchResult: any = await conetnt
       .getRateCardServiceGroupFilter(contentData)
-      .then((res) => {
-        console.log(res, "response from servicegroupfilter");
-      });
+      // .then((res) => {
+      //   console.log(res?.data?.rateCard, "response from servicegroupfilter");
+      // });
+      console.log(searchResult?.data?.rateCard, "response from servicegroupfilter");
     searchResult?.data?.rateCard.map((res: any) => {
-      setServiceGroups1(res?.serviceGroupName);
+      setServiceGroups1(res?.groupName);
     });
   };
+  console.log(serviceGroups1, `servicegroups1`)
 
   //api call for service sub Group  dropdown
 
   const subGroupService = async (rateCardId: any, serviceGroup: any) => {
     let contentData: any = {
       rateCardId: rateCardId,
-      "item.group.groupName": serviceGroup,
+      "itemInfo.group.groupName": serviceGroup,
     };
     const searchResult: any = await conetnt.getServiceSubGroupByFilter(
       contentData
     );
+    console.log(searchResult, `serviceSubGroup`)
     searchResult?.data?.rateCard.map((res: any) => {
-      setServiceSubGroups1(res?.serviceSubGroupName);
+      setServiceSubGroups1(res?.subGroupName);
     });
   };
 
@@ -104,12 +124,15 @@ const Filter = ({
 
   const searchItems = async (e: any) => {
     e.preventDefault();
+    console.log(rateCardId, `ratecard`)
     if (e.target.value.length > 0) {
       let contentData: any = {
         rateCardId: rateCardId,
         "itemInfo.itemName": { $regex: `.*${e.target.value}.*`, $options: "i" },
       };
       const searchResult: any = await conetnt.getRateCardByFilter(contentData);
+      console.log(searchResult, `searchresult`)
+
       setFilterData(searchResult?.data?.rateCard);
     } else {
       setFilterData([]);
@@ -207,94 +230,138 @@ const Filter = ({
   }, [rateCardId]);
 
   return (
-    <div>
-      <form>
-        <div>
-          <label>
-            Rate Card Name :{" "}
-            <strong className="uppercase">{rateCardName}</strong>
-          </label>
-        </div>
-        <div>
-          <label>Group</label>
-
-          <select
-            id="serviceType"
-            onChange={(e: any) => serviceGroupHandler(e)}
-            className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-          >
-            <option selected defaultValue="">
-              select one
-            </option>
-
-            {serviceGroups1
-              ? //@ts-ignore
-
-                serviceGroups1?.map((res: any, idx: any) => {
-                  return <option key={idx}>{res}</option>;
-                })
-              : ""}
-          </select>
-          {serviceGroup ? <label> Sub Group</label> : " "}
-          {serviceGroup ? (
+      <div className="border-t bg-white">
+        <div className="p-4">
+          <h3 className="text-lg leading-6 font-medium text-gray-900">Search and Add an Item</h3>
+          <div className="w-full items-center grid sm:grid-cols-3">
             <select
-              onChange={(e: any) => serviceSubGroupHandler(e)}
-              className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                id="serviceType"
+                onChange={(e: any) => serviceGroupHandler(e)}
+                disabled={isEditable}
+                className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
             >
-              <option defaultValue="">select one</option>
-              {serviceSubGroups1
-                ? serviceSubGroups1.map((res: any, idx: any) => {
+              <option selected defaultValue="">
+                Select Group
+              </option>
+
+              {serviceGroups1
+                  ? //@ts-ignore
+
+                  serviceGroups1?.map((res: any, idx: any) => {
                     return <option key={idx}>{res}</option>;
                   })
-                : ""}
+                  : ""}
             </select>
-          ) : (
-            " "
-          )}
-        </div>
-        <div></div>
+            {serviceGroup ? (
+                <select
+                    onChange={(e: any) => serviceSubGroupHandler(e)}
+                    className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                >
+                  <option defaultValue="">Select Sub-Group</option>
+                  {serviceSubGroups1
+                      ? serviceSubGroups1.map((res: any, idx: any) => {
+                        return <option key={idx}>{res}</option>;
+                      })
+                      : ""}
+                </select>
+            ) : (
+                " "
+            )}
+            {/* <input
+                id="inputField"
+                type="text"
+                onChange={(e) => {
+                  serviceGroup ? filterService(e) : filterFun(e);
+                }}
+                placeholder="Search Here.."
+                className="sm:col-span-1 form-control block w-full px-3 py-3 text-base font-normal text-gray-700 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out my-5 ml-2 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
+            /> */}
 
-        
+            <Combobox as="div" value={selectedPerson} onChange={setSelectedPerson}>
+      {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
+      <div className="relative mt-1">
+        {isEditable ? null: 
+        <Combobox.Input
+                  disabled={isEditable}
 
-        <input
-          id="inputField"
-          type="text"
+          className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
           onChange={(e) => {
             serviceGroup ? filterService(e) : filterFun(e);
           }}
-          placeholder="Search Here.."
-          className="form-control
-        block
-        w-full
-        px-3
-        py-3
-        text-base
-        font-normal
-        text-gray-700
-        bg-white bg-clip-padding
-        border border-solid border-gray-300
-        rounded
-        transition
-        ease-in-out
-        my-5
-        ml-2
-        focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
-        />
-      </form>
+          
+        />}
+        <Combobox.Button disabled={isEditable} className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
+          <SelectorIcon  className="h-5 w-5 text-gray-400" aria-hidden="true" />
+        </Combobox.Button>
+          <ul>
+        {filterData.length > 0 && (
+          <Combobox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+            {filterData.map((item:any, idx) => (
+              <Combobox.Option
+                key={item?.itemId}
+                value={item}
+                className={({ active }) =>
+                  classNames(
+                    'relative cursor-default select-none py-2 pl-3 pr-9',
+                    active ? 'bg-indigo-600 text-white' : 'text-gray-900'
+                  )
+                }
+              >
+                {({ active, selected }) => (
+                  <>
+                    
+                      <li onClick={() => {
+                            addFilteredItems(item);
+                          }}>
+                            <div className="flex">
+                      <span   className={classNames('truncate', selected && 'font-semibold')}>{item?.itemInfo?.itemName}</span>
+                      <span
+                        className={classNames(
+                          'ml-2 truncate text-gray-500',
+                          active ? 'text-indigo-200' : 'text-gray-500'
+                        )}
+                      >
+                        {item?.itemInfo?.itemPrice}
+                      </span>
+                      </div>
+                      </li>
+                    
 
-      <ul role="list">
-        <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
-          <table className="min-w-full divide-y divide-gray-300">
+                    {selected && (
+                      <span
+                        className={classNames(
+                          'absolute inset-y-0 right-0 flex items-center pr-4',
+                          active ? 'text-white' : 'text-indigo-600'
+                        )}
+                      >
+                        <CheckIcon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                    )}
+                  </>
+                )}
+              </Combobox.Option>
+            ))}
+          </Combobox.Options>
+        )}
+        </ul>
+      </div>
+    </Combobox>
+
+          </div>
+        </div>
+
+        {/* <ul className="ml-48 px-4">
+          <table className="w-24 ml-52 mb-8 pl-10 divide-y divide-gray-300">
             <tbody className="divide-y divide-gray-200 bg-white">
-              {filterData
+            {filterData
                 ? filterData.map((eachitems: any) => {
-                    return (
+                  return (
                       <li
-                        key={eachitems.itemId}
-                        onClick={() => {
-                          addFilteredItems(eachitems);
-                        }}
-                        className="col-span-1 bg-white rounded-lg cursor-pointer shadow divide-y divide-gray-200 hover:bg-slate-300 active:bg-slate-300 focus:outline-none focus:ring focus:ring-slate-700"
+                          key={eachitems.itemId}
+                          onClick={() => {
+                            addFilteredItems(eachitems);
+                          }}
+                          className="col-span-1 bg-white rounded-lg cursor-pointer shadow divide-y divide-gray-200 hover:bg-slate-300 active:bg-slate-300 focus:outline-none focus:ring focus:ring-slate-700"
                       >
                         <tr className="">
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -310,15 +377,14 @@ const Filter = ({
                           </td>
                         </tr>
                       </li>
-                    );
-                  })
+                  );
+                })
                 : null}
             </tbody>
           </table>
-        </div>
-      </ul>
-    </div>
+        </ul> */}
+      </div>
   );
 };
 
-export default Filter;
+export default BillAddItem;

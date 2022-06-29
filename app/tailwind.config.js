@@ -1,8 +1,18 @@
+
+const colors = require('tailwindcss/colors')
+
 module.exports = {
   purge: ['./pages/**/*.{js,ts,jsx,tsx}', './components/**/*.{js,ts,jsx,tsx}'],
   darkMode: 'media', // or 'media' or 'class'
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        sky: colors.sky,
+        teal: colors.teal,
+        cyan: colors.cyan,
+        rose: colors.rose,
+      },
+    },
   },
   variants: {
     extend: {},
@@ -11,6 +21,7 @@ module.exports = {
   plugins: [
     // ...
     require('@tailwindcss/forms'),
+    require('@tailwindcss/line-clamp'),
     // require('tw-elements/dist/plugin')
     ],
 }

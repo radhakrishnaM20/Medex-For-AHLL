@@ -19,13 +19,16 @@ import { toast } from "react-toastify";
 import jwt_decode from "jwt-decode";
 
 const navigation = [
-  { name: "Home", href: "/home", icon: HomeIcon, current: true },
+  { name: "Home", href: "/home", children: [
+    { name: "Home", href: "/home" },
+  ], icon: HomeIcon, current: true },
   {
     name: "Admin",
     href: "/",
     icon: ViewListIcon,
     current: false,
     children: [
+      
       { name: "Sku", href: "/registration/Skuadd" },
       { name: "Sku List", href: "/registration/Skumanagement" },
       { name: "RateCard", href: "/billing/rateCard" },
@@ -75,10 +78,10 @@ const navigation = [
     icon: ClockIcon,
     current: false,
     children: [
-      { name: "Open Bills", href: "../../billing/openBill" },
+      { name: "Orders Dashboard", href: "../../billing/openBill" },
       // { name: "Finalized Bills", href: "../../billing/finalisedBill" },
-      { name: "Closed Bills", href: "../../billing/closeBill" },
-      { name: "Cancelled Bills", href: "../../billing/cancelledBill" },
+      // { name: "Closed Bills", href: "../../billing/closeBill" },
+      // { name: "Cancelled Bills", href: "../../billing/cancelledBill" },
       { name: "Credi Note List", href: "../../billing/creditNoteList" },
     ],
   },
@@ -456,7 +459,7 @@ function MedeXAppShell({
           {/* Sidebar Search */}
           <div className="px-3 mt-5">
             <label htmlFor="search" className="sr-only">
-              Search
+              Search  
             </label>
             <div className="mt-1 relative rounded-md shadow-sm">
               <div

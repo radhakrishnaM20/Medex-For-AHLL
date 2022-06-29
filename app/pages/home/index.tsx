@@ -1,297 +1,272 @@
-// @ts-nocheck
-import {UsersIcon } from '@heroicons/react/outline';
-import type { NextPage } from 'next';
-import { useAppSelector } from '../../redux/hooks';
-import styles from '../../styles/Home.module.css';
-import Bubblecht from "../Graphs/donutchart"
-import Barcht from "../Graphs/barchart"
-import Image from 'next/image';
-const people = [
-   {
-     name: 'Walton',
-     title: 'Front-end Developer',
-     department: 'Optimization',
-     email: 'lindsay.walton@example.com',
-     role: 'Member',
-     image:
-       'https://images.unsplash.com/photo-1517841905240-472988babdf9?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
-   },
-   {
-      name: 'Lindsay Walton',
-      title: 'Principal Designer',
-      department: 'Optimization',
-      email: 'lindsay.walton@example.com',
-      role: 'Member',
-      image:
-        'https://images.unsplash.com/photo-1517365830460-955ce3ccd263?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
-    },
-    {
-      name: 'say Wa',
-      title: 'Courtney Henry',
-      department: 'Program',
-      email: 'walton@example.com',
-      role: 'Member',
-      image:
-        'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
-    },
-   // More people...
- ]
+//@ts-nocheck
 
-const Home: NextPage = () => {
-const userInHomeComponent = useAppSelector(state => state.loggedInUserInfo)
-return (
-<div className={styles.container}>
-   <h1 className="text-lg font-medium text-gray-900 mb-5 mt-6">
-      Dashboard
-   </h1>
-   <dl className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-      <div
-         className="relative bg-white pt-5 px-4 pb-12 sm:pt-6 sm:px-6 shadow rounded-lg overflow-hidden"
-         >
-         <dt>   
-            <div className='flex justify-between items-center'>
-            <div className="bg-webclinic rounded-full h-16 w-16 flex justify-center items-center">
-               <svg xmlns="http://www.w3.org/2000/svg" className="h-11 w-11 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
-               </svg>
-            </div>
-            <div className='text-right'>                  
-                  <p className="text-2xl font-semibold text-gray-900">999</p>
-                  <p className="font-sm text-white bg-webclinic px-2 pb-1 rounded-md mt-2 flex items-center">Registrations <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor">
-  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-</svg></p>
-            </div>               
+import { Fragment } from 'react'
+import { Menu, Popover, Transition } from '@headlessui/react'
+import {
+  AcademicCapIcon,
+  BadgeCheckIcon,
+  BellIcon,
+  CashIcon,
+  ClockIcon,
+  MenuIcon,
+  ReceiptRefundIcon,
+  UsersIcon,
+  XIcon,
+} from '@heroicons/react/outline'
+import RecentOrders from '../../components/Home/RecentOrders'
+import RecentAppointments from '../../components/Home/RecentAppointments'
+import WelcomePanel from '../../components/Home/WelcomePanel'
 
-            </div>
-         </dt>
-         <dd className="ml-16 pb-6 flex items-baseline sm:pb-7">            
-            <div className="absolute bottom-0 inset-x-0 bg-gray-50 px-4 py-4 sm:px-6">
-               <div className="text-sm">
-                  <a href="#" className="flex justify-between font-medium text-gray-900">                 
-                  Today  <span> 12</span>
-                  </a>
-               </div>
-            </div>
-         </dd>
-      </div>
-      {/* // visits */}
-      <div
-         className="relative bg-white pt-5 px-4 pb-12 sm:pt-6 sm:px-6 shadow rounded-lg overflow-hidden"
-         >
-         <dt>
-         <div className='flex justify-between items-center'>
-               <div className="bg-green-500 rounded-full h-16 w-16 flex justify-center items-center">
-                  <UsersIcon className="h-10 w-10 text-white" aria-hidden="true" />
-               </div>
-               <div className='text-right'>
-                 <p className="text-2xl font-semibold text-gray-900">260</p>
-                  <p className="font-sm text-white bg-green-500 px-2 pb-1 rounded-md mt-2 flex items-center">Visits <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor">
-  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-</svg></p>
-                     
-               </div> 
-         </div>           
-         </dt>
-         <dd className="ml-16 pb-6 flex items-baseline sm:pb-7">          
-            <div className="absolute bottom-0 inset-x-0 bg-gray-50 px-4 py-4 sm:px-6">
-               <div className="text-sm">
-                  <a href="#" className="flex justify-between font-medium text-gray-900">                 
-                  Today  <span> 12</span>
-                  </a>
-               </div>
-            </div>
-         </dd>
-      </div>
-      {/* appoinments sec */}
-      <div
-         className="relative bg-white pt-5 px-4 pb-12 sm:pt-6 sm:px-6 shadow rounded-lg overflow-hidden"
-         >
-         <dt>
-         <div className='flex justify-between items-center'>
-               <div className="bg-yellow-500 rounded-full h-16 w-16 flex justify-center items-center">
-               <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-               </svg>
-               </div>
-               <div className='text-right'>
-             
-                     <p className="text-2xl font-semibold text-gray-900">260</p>
-                     <p className="font-sm text-white bg-yellow-500 px-2 pb-1 rounded-md mt-2 flex items-center">Appointments <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor">
-  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-</svg></p>
-               </div> 
-         </div> 
-         </dt>
-         <dd className="ml-16 pb-6 flex items-baseline sm:pb-7">           
-            <div className="absolute bottom-0 inset-x-0 bg-gray-50 px-4 py-4 sm:px-6">
-               <div className="text-sm">
-                  <a href="#" className="flex justify-between font-medium text-gray-900">                 
-                  Today  <span> 32</span>
-                  </a>
-               </div>
-            </div>
-         </dd>
-      </div>
-      {/* Order sec */}
-      <div
-         className="relative bg-white pt-5 px-4 pb-12 sm:pt-6 sm:px-6 shadow rounded-lg overflow-hidden"
-         >
-         <dt>
-         <div className='flex justify-between items-center'>
-               <div className="bg-cyan-500 rounded-full h-16 w-16 flex justify-center items-center">
-               <svg xmlns="http://www.w3.org/2000/svg" className="h-11 w-11 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-               </svg>
-               </div>
-               <div className='text-right'>
-  
-                     <p className="text-2xl font-semibold text-gray-900">333</p>
-
-                     <p className="font-sm text-white bg-cyan-500 px-2 pb-1 rounded-md mt-2 flex items-center">Orders <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor">
-  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-</svg></p>
-               </div> 
-         </div>          
-            
-         </dt>
-         <dd className="ml-16 pb-6 flex items-baseline sm:pb-7">            
-            <div className="absolute bottom-0 inset-x-0 bg-gray-50 px-4 py-4 sm:px-6">
-               <div className="text-sm">
-                  <a href="#" className="flex justify-between font-medium text-gray-900">                 
-                  Today  <span> 12</span>
-                  </a>
-               </div>
-            </div>
-         </dd>
-      </div>
-   </dl>
+//import { SearchIcon } from '@heroicons/react/solid'
 
 
 
-   <div className='grid grid-cols-12 gap-6 mt-4'>
-         <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
-            <div className='bg-white shadow p-4 rounded-md'> 
-            <h1 className="text-xl font-semibold text-gray-900">Patient Total</h1>
-              <Barcht/>
-            </div>
-         </div>
-         <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
-         
-         <div className='bg-white shadow p-4 rounded-md'>
-         <h1 className="text-xl font-semibold text-gray-900">Patient In</h1>
-            <Bubblecht /></div>
-         </div>
-   </div>
+// const userNavigation = [
+//   { name: 'Your Profile', href: '#' },
+//   { name: 'Settings', href: '#' },
+//   { name: 'Sign out', href: '#' },
+// ]
+const stats = [
+  { label: '@Play AHLL' },
+  { label: 'Facility Name' },
+  { label: 'Facility Email' },
+]
+const actions = [
+  {
+    icon: ClockIcon,
+    name: 'Registration',
+    href: '/registration',
+    iconForeground: 'text-teal-700',
+    iconBackground: 'bg-teal-50',
+  },
+  {
+    icon: BadgeCheckIcon,
+    name: 'Billing',
+    href: '/billing/openBill',
+    iconForeground: 'text-purple-700',
+    iconBackground: 'bg-purple-50',
+  },
+  {
+    icon: UsersIcon,
+    name: 'EMR Studio',
+    href: '#',
+    iconForeground: 'text-sky-700',
+    iconBackground: 'bg-sky-50',
+  },
+  { icon: CashIcon, 
+    name: 'Orders', 
+    href: '#', 
+    iconForeground: 'text-yellow-700', 
+    iconBackground: 'bg-yellow-50' },
+  {
+    icon: ReceiptRefundIcon,
+    name: 'SCM',
+    href: '/fulfillments/dashboard',
+    iconForeground: 'text-rose-700',
+    iconBackground: 'bg-rose-50',
+  },
+  {
+    icon: AcademicCapIcon,
+    name: 'Training',
+    href: '#',
+    iconForeground: 'text-indigo-700',
+    iconBackground: 'bg-indigo-50',
+  },
+]
 
-
-
-   <div className='grid grid-cols-12 gap-6 mt-4'>
-
-  <div className='col-span-12 sm:col-span-7 lg:col-span-7'>
-     <div className='bg-white shadow rounded-md'>
-     <div className="p-4">
-      <div className="sm:flex sm:items-center">
-        <div className="sm:flex-auto">
-          <h1 className="text-xl font-semibold text-gray-900">Upcoming Appointments</h1>
-         
-        </div>
-        <div className="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
-          <button
-            type="button"
-            className="inline-flex items-center justify-center rounded-md border border-transparent btn-web px-4 py-2 text-sm font-medium text-white shadow-sm  focus:outline-none focus:ring-2 focus:ring-offset-2 sm:w-auto"
-          >
-            View All
-          </button>
-        </div>
-      </div>
-      <div className="mt-8 flex flex-col">
-        <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
-          <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
-            <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
-              <table className="min-w-full divide-y divide-gray-300">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
-                      Name
-                    </th>
-                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                    Appointment With
-                    </th>
-                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                      Time
-                    </th>
-                   
-                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200 bg-white">
-                  {people.map((person) => (
-                    <tr key={person.email}>
-                      <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm sm:pl-6">
-                        <div className="flex items-center">
-                          <div className="h-10 w-10 flex-shrink-0">
-                            <Image className="h-10 w-10 rounded-full" src={person.image} alt="" />
-                          </div>
-                          <div className="ml-4">
-                            <div className="font-medium text-gray-900">{person.name}</div>
-                            <div className="text-gray-500">{person.email}</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                        <div className="text-gray-900">{person.title}</div>
-                        <div className="text-gray-500">{person.department}</div>
-                      </td>
-                     
-                      <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{person.role}</td>
-                      <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
-                        <a href="#" className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                          Take Up
-                        </a>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-     </div>
-  
-  </div>
-  <div className='col-span-12 sm:col-span-5 lg:col-span-5'>
-
-  <div className='bg-white  shadow rounded-md'>
-  <div className="p-4">
-      <div className="sm:flex sm:items-center">
-        <div className="sm:flex-auto">
-          <h1 className="text-xl font-semibold text-gray-900">Doctors</h1>
-         
-        </div>       
-      </div>
-      <ul role="list" className="divide-y divide-gray-200">
-      {people.map((person) => (
-        <li key={person.email} className="py-4 flex">
-          <Image className="h-10 w-10 rounded-full" src={person.image} alt="" />
-          <div className="ml-3">
-            <p className="text-sm font-medium text-gray-900">{person.name}</p>
-            <p className="text-sm text-gray-500">{person.email}</p>
-          </div>
-        </li>
-      ))}
-    </ul>
-    </div>
-     
-     </div>
-  </div>
-
-   </div>
-
-</div>
-)
+const user = {
+  name: 'AHLL Play',
+  email: 'chelsea.hagon@example.com',
+  role: '#superadmin',
+  imageUrl:
+    'https://images.unsplash.com/photo-1550525811-e5869dd03032?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
 }
-export default Home
+
+
+
+function classNames(...classes:any) {
+    return classes.filter(Boolean).join(' ')
+  }
+
+const HomePage = () => {
+  return (
+<>
+<div className="min-h-full">
+        <Popover as="header" className="pb-24 bg-gradient-to-r from-sky-800 to-cyan-600">
+          {({ open }) => (
+            <>
+              <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:max-w-7xl lg:px-8">
+                <div className="relative flex flex-wrap items-center justify-center lg:justify-between">
+                  <div className="w-full py-5 lg:border-t lg:border-white lg:border-opacity-20">
+                  </div>
+                  
+                  {/* Menu button */}
+                  <div className="absolute right-0 flex-shrink-0 lg:hidden">
+                    {/* Mobile menu button */}
+                    <Popover.Button className="bg-transparent p-2 rounded-md inline-flex items-center justify-center text-cyan-200 hover:text-white hover:bg-white hover:bg-opacity-10 focus:outline-none focus:ring-2 focus:ring-white">
+                      <span className="sr-only">Open main menu</span>
+                      {open ? (
+                        <XIcon className="block h-6 w-6" aria-hidden="true" />
+                      ) : (
+                        <MenuIcon className="block h-6 w-6" aria-hidden="true" />
+                      )}
+                    </Popover.Button>
+                  </div>
+                </div>
+              </div>
+
+              <Transition.Root as={Fragment}>
+                <div className="lg:hidden">
+                  <Transition.Child
+                    as={Fragment}
+                    enter="duration-150 ease-out"
+                    enterFrom="opacity-0"
+                    enterTo="opacity-100"
+                    leave="duration-150 ease-in"
+                    leaveFrom="opacity-100"
+                    leaveTo="opacity-0"
+                  >
+                    <Popover.Overlay className="z-20 fixed inset-0 bg-black bg-opacity-25" />
+                  </Transition.Child>
+
+                  <Transition.Child
+                    as={Fragment}
+                    enter="duration-150 ease-out"
+                    enterFrom="opacity-0 scale-95"
+                    enterTo="opacity-100 scale-100"
+                    leave="duration-150 ease-in"
+                    leaveFrom="opacity-100 scale-100"
+                    leaveTo="opacity-0 scale-95"
+                  >
+                    <Popover.Panel
+                      focus
+                      className="z-30 absolute top-0 inset-x-0 max-w-3xl mx-auto w-full p-2 transition transform origin-top"
+                    >
+                      <div className="rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 bg-white divide-y divide-gray-200">
+                        <div className="pt-3 pb-2">
+                          <div className="flex items-center justify-between px-4">
+                            <div>
+                              <img
+                                className="h-8 w-auto"
+                                src="https://tailwindui.com/img/logos/workflow-mark-cyan-600.svg"
+                                alt="Workflow"
+                              />
+                            </div>
+                            <div className="-mr-2">
+                              <Popover.Button className="bg-white rounded-md p-2 inline-flex items-center justify-center text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-cyan-500">
+                                <span className="sr-only">Close menu</span>
+                                <XIcon className="h-6 w-6" aria-hidden="true" />
+                              </Popover.Button>
+                            </div>
+                          </div>
+                          
+                        </div>
+                      </div>
+                    </Popover.Panel>
+                  </Transition.Child>
+                </div>
+              </Transition.Root>
+            </>
+          )}
+        </Popover>
+        <main className="-mt-24 pb-8">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:max-w-7xl lg:px-8">
+            <h1 className="sr-only">Profile</h1>
+            {/* Main 3 column grid */}
+            <div className="grid grid-cols-1 gap-4 items-start lg:grid-cols-3 lg:gap-8">
+              {/* Left column */}
+              <div className="grid grid-cols-1 gap-4 lg:col-span-2">
+                {/* Welcome panel */}
+                <WelcomePanel/>
+
+                {/* Actions panel */}
+                <section aria-labelledby="quick-links-title">
+                  <div className="rounded-lg bg-gray-200 overflow-hidden shadow divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px">
+                    <h2 className="sr-only" id="quick-links-title">
+                      Quick links
+                    </h2>
+                    {actions.map((action, actionIdx) => (
+                      <div
+                        key={action.name}
+                        className={classNames(
+                          actionIdx === 0 ? 'rounded-tl-lg rounded-tr-lg sm:rounded-tr-none' : '',
+                          actionIdx === 1 ? 'sm:rounded-tr-lg' : '',
+                          actionIdx === actions.length - 2 ? 'sm:rounded-bl-lg' : '',
+                          actionIdx === actions.length - 1 ? 'rounded-bl-lg rounded-br-lg sm:rounded-bl-none' : '',
+                          'relative group bg-white p-6 focus-within:ring-2 focus-within:ring-inset focus-within:ring-cyan-500'
+                        )}
+                      >
+                        <div>
+                          <span
+                            className={classNames(
+                              action.iconBackground,
+                              action.iconForeground,
+                              'rounded-lg inline-flex p-3 ring-4 ring-white'
+                            )}
+                          >
+                            <action.icon className="h-6 w-6" aria-hidden="true" />
+                          </span>
+                        </div>
+                        <div className="mt-8">
+                          <h3 className="text-lg font-medium">
+                            <a target="_blank" href={action.href} className="focus:outline-none">
+                              {/* Extend touch target to entire panel */}
+                              <span className="absolute inset-0" aria-hidden="true" />
+                              {action.name}
+                            </a>
+                          </h3>
+                          <p className="mt-2 text-sm text-gray-500">
+                            Doloribus dolores nostrum quia qui natus officia quod et dolorem. Sit repellendus qui ut at
+                            blanditiis et quo et molestiae.
+                          </p>
+                        </div>
+                        <span
+                          className="pointer-events-none absolute top-6 right-6 text-gray-300 group-hover:text-gray-400"
+                          aria-hidden="true"
+                        >
+                          <svg
+                            className="h-6 w-6"
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
+                          </svg>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </div>
+
+              {/* Right column */}
+              <div className="grid grid-cols-1 gap-4">
+                {/* Recent Orders */}
+                <RecentOrders/>
+                {/* Announcements */}
+                <RecentAppointments/>
+
+                
+              </div>
+            </div>
+          </div>
+        </main>
+        
+      </div>
+    </>
+  )
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+export default HomePage

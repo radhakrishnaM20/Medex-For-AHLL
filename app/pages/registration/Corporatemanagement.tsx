@@ -2,6 +2,8 @@ import { NextPage } from "next";
 import Router, { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import iamService from "../../services/iam.service";
+//import ReactHTMLTableToExcel from "react-html-table-to-excel";
+//import * as XLSX from "xlsx";
 
 const Corporatemanagement: NextPage = () => {
   let router = useRouter();
@@ -36,6 +38,59 @@ const Corporatemanagement: NextPage = () => {
     //   alert("Referral Details Deleted Succesfully");
   };
 
+  //******Import Csv Function********//
+  const importcsv = async () => {
+    router.push("/registration/Importcorporatecsv");
+  };
+  //**************END*******************//
+
+  //********Export Excel******************//
+
+  const exportExcel = () => {
+    let headers = [
+      "Id,Employer Name,SPOC,Phone Number,Email Id,Address,Status",
+    ];
+    let idx = 1;
+    // Convert users data to a csv
+    let usersCsv = corporateInfo.reduce((acc: any, user: any) => {
+      acc.push(
+        [
+          idx,
+          user.employerName,
+          user.spoc,
+          user.contactInfo?.phoneNumber,
+          user.contactInfo?.email,
+          user.contactInfo?.address,
+          user.isActive,
+        ].join(",")
+      );
+      idx = idx + 1;
+      return acc;
+    }, []);
+
+    downloadFile({
+      data: [...headers, ...usersCsv].join("\n"),
+      fileName: "employerList.csv",
+      fileType: "text/csv",
+    });
+  };
+  const downloadFile = ({ data, fileName, fileType }: any) => {
+    const blob = new Blob([data], { type: fileType });
+
+    const a = document.createElement("a");
+    a.download = fileName;
+    a.href = window.URL.createObjectURL(blob);
+    const clickEvt = new MouseEvent("click", {
+      view: window,
+      bubbles: true,
+      cancelable: true,
+    });
+    a.dispatchEvent(clickEvt);
+    a.remove();
+  };
+
+  //********************END***********************************//
+
   return (
     <>
       <div className="mx-auto pt-6 sm:px-6 lg:px-8 h-full">
@@ -48,15 +103,30 @@ const Corporatemanagement: NextPage = () => {
                     <h2 className="text-lg leading-6 font-medium text-gray-900 mb-3">
                       Corporates List
                     </h2>
-                    <div className="text-right mb-3">
+                    <div className="text-right mb-3 ">
                       <button
                         type="button"
-                        className="bg-indigo-500 hover:bg-gray-700 text-white font-normal py-2 px-2 ml-6 rounded focus:outline-none focus:shadow-outline"
+                        className="rounded-md mr-3 border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto"
                         onClick={addCorporate}
                       >
                         Add Corporate
                       </button>
+                      <button
+                        type="button"
+                        className="rounded-md mr-3 border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto"
+                        onClick={importcsv}
+                      >
+                        Import CSV
+                      </button>
+                      <button
+                        type="button"
+                        className="rounded-md mr-3 border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto"
+                        onClick={exportExcel}
+                      >
+                        Export To Excel
+                      </button>
                     </div>
+
                     <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-2 lg:-mx-2">
                       <div className="inline-block min-w-full py-2 align-middle md:px-2 lg:px-2">
                         <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
@@ -203,6 +273,67 @@ const Corporatemanagement: NextPage = () => {
                         </div>
                       </div>
                     </div>
+
+                    <table
+                      className="w-full text-sm text-left text-gray-500 hidden dark:text-gray-400"
+                      id="table-to-xls"
+                    >
+                      <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                        <th scope="col" className="px-6 py-3">
+                          Id
+                        </th>
+                        <th scope="col" className="px-6 py-3">
+                          Employeer Name
+                        </th>
+                        <th scope="col" className="px-6 py-3">
+                          Spoc
+                        </th>
+                        <th scope="col" className="px-6 py-3">
+                          Phone Number
+                        </th>
+                        <th scope="col" className="px-6 py-3">
+                          Email Id
+                        </th>
+                        <th scope="col" className="px-6 py-3">
+                          Address
+                        </th>
+
+                        <th scope="col" className="px-6 py-3">
+                          Status
+                        </th>
+                      </thead>
+                      <tbody className="divide-y divide-gray-200 bg-white">
+                        {corporateInfo?.map((corpdata: any, idx: any) => (
+                          <tr
+                            key={idx}
+                            className={idx % 2 === 0 ? undefined : "bg-gray-50"}
+                          >
+                            <td className="px-6 py-3 text-sm font-medium text-gray-900">
+                              {idx + 1}
+                            </td>
+                            <td className="px-6 py-3 text-sm font-medium text-gray-900">
+                              {corpdata?.employerName}
+                            </td>
+
+                            <td className="px-6 py-3 text-sm font-medium text-gray-900">
+                              {corpdata?.contactInfo?.spoc}
+                            </td>
+                            <td className="px-6 py-3 text-sm font-medium text-gray-900">
+                              {corpdata?.contactInfo?.phoneNumber}
+                            </td>
+                            <td className="px-6 py-3 text-sm font-medium text-gray-900">
+                              {corpdata?.contactInfo?.email}
+                            </td>
+                            <td className="px-6 py-3 text-sm font-medium text-gray-900">
+                              {corpdata?.contactInfo?.address}
+                            </td>
+                            <td className="px-6 py-3 text-sm font-medium">
+                              {corpdata?.isActive}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
                 </div>
               </div>
