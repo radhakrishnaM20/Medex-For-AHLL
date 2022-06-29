@@ -78,13 +78,13 @@ const BillActionCenter = ({
 
         setSelectedItemListAmount(
             lineItemsSchema.reduce(function (accumulator: any, item: any) {
-              return (
-                item?.isCancelled ? (Number(accumulator) +
-                  Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
-                    Number(0))
-              )
+                return (
+                    item?.isCancelled ? (Number(accumulator) +
+                        Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
+                            Number(0))
+                )
             }, 0)
-          )
+        )
     }
     const current = new Date();
     let currentDate1 = ("0" + current.getDate()).slice(-2);
@@ -228,7 +228,7 @@ const BillActionCenter = ({
 
     useEffect(() => {
         dateSethandler();
-    }, [ApiData?.openInfo?.openedAt, ApiData?.closedInfo?.closedAt, ApiData?.cancelInfo?.cancelledAt,lineItemsSchema, reason])
+    }, [ApiData?.openInfo?.openedAt, ApiData?.closedInfo?.closedAt, ApiData?.cancelInfo?.cancelledAt, lineItemsSchema, reason])
 
 
     if (toggleReview && ApiData?.orderType == MedexOrderType.CORPORATE_AGREEMENT) {
@@ -284,7 +284,7 @@ const BillActionCenter = ({
         } else {
             if (ApiData?.totalAmount - (paidAmount / 100) - dueAmount <= 0) {
                 if (selectedItemListAmount <= paidAmount) {
-                    console.log("selectedItemListAmount",selectedItemListAmount)
+                    console.log("selectedItemListAmount", selectedItemListAmount)
                     refund = selectedItemListAmount
                 }
             }
@@ -345,6 +345,13 @@ const BillActionCenter = ({
             notes: reason,
             metaInfo: ApiData?.metaInfo
         };
+        
+        ApiData?.lineItems?.map((contest: any, idx: any) => {
+            console.log(ApiData?.lineItems,lineItemsSchema,"ApiData?.lineItems")
+            lineItemsSchema?.filter((items: any) => items.itemId === contest.itemId && items.isCancelled === true).map((creditItems: any) => {
+                ApiData.lineItems[idx].isCancelled = true;
+            })
+        })
 
         const orderSchema = {
             order: ApiData,

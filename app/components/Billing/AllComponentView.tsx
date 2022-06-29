@@ -425,7 +425,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         //   planNameId: planNameId,
         //   planName: planName,
         // },
-        totalAmount: partialAmount || itemPrice ? itemPrice : apiData?.TotalPrice,
+        totalAmount: (partialAmount || itemPrice) ? itemPrice : apiData?.totalAmount,
         //orderDate: orderDate,
         employerToPay: queryId ? sponsorToPayInVisit : sponsorToPay,
         customerToPay: queryId ? netAmountToPayInVisit : netAmountToPay,

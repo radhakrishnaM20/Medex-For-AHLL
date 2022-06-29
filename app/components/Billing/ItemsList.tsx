@@ -153,6 +153,14 @@ const ItemsList = ({
           setLineItemsSchema([...lineItemsSchema])
         }
       })
+
+      tableItemData.map((items: any, idx: any) => {
+        if (items.itemId === context.itemId) {
+          // console.log(idx,"idx value")
+          tableItemData[idx].isCancelled = true
+          setTableItemData([...tableItemData])
+        }
+      })
     } else {
       lineItemsSchema.map((items: any, idx: any) => {
         if (items.itemId === context.itemId) {
@@ -160,6 +168,13 @@ const ItemsList = ({
           lineItemsSchema[idx].isCancelled = false
           setLineItemsSchema([...lineItemsSchema])
 
+        }
+      })
+      tableItemData.map((items: any, idx: any) => {
+        if (items.itemId === context.itemId) {
+          // console.log(idx,"idx value")
+          tableItemData[idx].isCancelled = true
+          setTableItemData([...tableItemData])
         }
       })
     }
