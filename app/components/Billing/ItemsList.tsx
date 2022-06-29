@@ -15,7 +15,9 @@ const ItemsList = ({
   setLineItemsSchema,
   isEditable,
   toggleReview,
-  checkStatus
+  checkStatus,
+  selectedItemListAmount,
+  setSelectedItemListAmount
 }: any) => {
   const [loading, setLoading] = useState(false);
   const [qty, setQty] = useState(1);
@@ -161,7 +163,15 @@ const ItemsList = ({
       })
     }
 
-
+    setSelectedItemListAmount(
+      lineItemsSchema.reduce(function (accumulator: any, item: any) {
+        return (
+          item?.isCancelled ? (Number(accumulator) +
+            Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
+              Number(0))
+        )
+      }, 0)
+    )
   }
 
   return (
@@ -329,16 +339,16 @@ const ItemsList = ({
                               </button>
                             </td>
                           )}
-                          <td>
+                          {/* <td>
                             {ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT && toggleReview ? 
-                            <input type="checkbox" checked={contest.isCancelled || (toggleReview && ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT)} disabled={contest.isCancelled || (toggleReview && ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT)} onChange={(e) => checkBoxHandler(e, contest, idx)} />
+                            <input type="checkbox" checked={contest.isCancelled || (toggleReview && ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT)} disabled={contest.isCancelled || (toggleReview && ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT)} onChange={(e) => checkBoxHandler(e, contest, idx)}  />
                               :
                               <input type="checkbox" checked={contest.isCancelled} disabled={contest.isCancelled} onChange={(e) => checkBoxHandler(e, contest, idx)} />}
-                          </td>
+                          </td> */}
 
-                          {/* {checkStatus ? "" :
+                          {checkStatus ? "" :
                             <td><input type="checkbox" checked={contest.isCancelled} disabled={contest.isCancelled} onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>
-                          } */}
+                          }
                         </tr>
                       );
 

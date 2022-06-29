@@ -1,6 +1,6 @@
 //@no-check
 import { Listbox, Transition } from "@headlessui/react";
-import { MedexOrderStatus } from "../../models/MedexOrder";
+import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
 import { dateNew } from './ReUsableFunctions';
@@ -45,12 +45,15 @@ const BillActionCenter = ({
     toggleReview,
     setReview,
     reason,
-    queryId
+    queryId,
+    creditAt,
+    selectedItemListAmount,
+    setSelectedItemListAmount
 }: any) => {
 
     const [selectedCheckout, setSelectedCheckout] = useState(checkoutOptions[0]);
     const [showModal, setShowModal] = useState(false);
-   
+
     const [hidecancel, setHideCancel] = useState(false);
     // const [toggleReview, setReview] = useState(MedexOrderStatus.HIDDEN)
     // const [ApiData , setApiData] = useState(ApiData?.data?.order);
@@ -61,6 +64,8 @@ const BillActionCenter = ({
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
     );
+    const [lineItemsPrice, setLineItemsPrice] = useState(0)
+
     const router = useRouter();
     console.log(ApiData, "The APi Data From Bill Action")
     const dateSethandler = () => {
@@ -70,6 +75,16 @@ const BillActionCenter = ({
         setCloseDate(closeDate);
         setOpenDate(openDate);
         setCancelledDate(cancelledDate);
+
+        setSelectedItemListAmount(
+            lineItemsSchema.reduce(function (accumulator: any, item: any) {
+              return (
+                item?.isCancelled ? (Number(accumulator) +
+                  Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
+                    Number(0))
+              )
+            }, 0)
+          )
     }
     const current = new Date();
     let currentDate1 = ("0" + current.getDate()).slice(-2);
@@ -79,7 +94,7 @@ const BillActionCenter = ({
     const date = new Date(dateStr);
     const timestampInMs = date.getTime();
     const unixTimestamp = Math.floor(timestampInMs / 1000);
-
+    let lineSchema: any;
     const cancelbillHandler = () => {
         // console.log(ApiData, "ApidData")
         setReview(true);
@@ -213,13 +228,71 @@ const BillActionCenter = ({
 
     useEffect(() => {
         dateSethandler();
-    }, [ApiData?.openInfo?.openedAt , ApiData?.closedInfo?.closedAt , ApiData?.cancelInfo?.cancelledAt,reason])
-    
-    
+    }, [ApiData?.openInfo?.openedAt, ApiData?.closedInfo?.closedAt, ApiData?.cancelInfo?.cancelledAt,lineItemsSchema, reason])
+
+
+    if (toggleReview && ApiData?.orderType == MedexOrderType.CORPORATE_AGREEMENT) {
+        lineSchema = lineItemsSchema?.filter((item: any) => {
+            item.isCancelled = true
+        })
+
+    }
+    let refund: any;
+    let paidAmount: any;
+    let dueAmount: any;
+    let selectedTotalItemListAmount: any;
+
+    selectedTotalItemListAmount = lineItemsSchema.reduce(function (accumulator: any, item: any) {
+        return (
+            Number(accumulator) +
+            Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+        );
+    }, 0)
+
+    paidAmount = ApiData?.payments?.reduce(function (accumulator: any, item: any) {
+        return (
+            Number(accumulator) +
+            Number(item?.paymentAmount)
+        );
+    }, 0)
+
+    dueAmount = ApiData?.totalAmount - ApiData?.employerToPay - (paidAmount / 100);
+
+    //   refund = ApiData?.totalAmount-ApiData?.employerToPay - (paidAmount/100);
+
+
+
+
     const cancelPackage = (e: any) => {
+
+
+        // lineItemsSchema.reduce(function (accumulator: any, item: any) {
+        //     if (item?.isCancelled) {
+        //         setSelectedItemListAmount(Number(accumulator) + Number(item?.price))
+        //     }else {
+        //         return 0
+        //     }
+        // }, 0)
+
         console.log(ApiData, "Api Data");
-        console.log(lineItemsSchema,'lineItemsSchema')
-        
+        // console.log(, 'lineItemsSchema')
+
+        if (ApiData?.orderType == MedexOrderType.CORPORATE_AGREEMENT) {
+            if (ApiData?.totalAmount - ApiData?.employerToPay - (paidAmount / 100) - dueAmount <= 0) {
+                refund = paidAmount;
+            }
+        } else {
+            if (ApiData?.totalAmount - (paidAmount / 100) - dueAmount <= 0) {
+                if (selectedItemListAmount <= paidAmount) {
+                    console.log("selectedItemListAmount",selectedItemListAmount)
+                    refund = selectedItemListAmount
+                }
+            }
+
+        }
+
+
+
         const creditNoteShema = {
             invoiceId: "",
             orderId: ApiData?.orderId,
@@ -255,22 +328,22 @@ const BillActionCenter = ({
                 facilityType: "",
             },
             lineItems: lineItemsSchema,
-            rateCardInfo:ApiData?.rateCardInfo,
-            creditAmount:'',
-            creditTo:{
-                name:ApiData?.customerInfo?.fullName,
-                address:ApiData?.customerInfo?.address,
-                clientType:'',
-                refundMode:'',
-                bankDetails:{
-                    accountName:'',
-                    accountNo:'',
-                    ifsc:''
+            rateCardInfo: ApiData?.rateCardInfo,
+            creditAmount: refund,
+            creditTo: {
+                name: ApiData?.customerInfo?.fullName,
+                address: ApiData?.customerInfo?.address,
+                clientType: creditAt?.clientType,
+                refundMode: creditAt?.refundMode,
+                bankDetails: {
+                    accountName: creditAt?.accountName,
+                    accountNo: creditAt?.accountNo,
+                    ifsc: creditAt?.ifsc
                 }
             },
             templateInfo: { templateId: "", templateName: "" },
             notes: reason,
-            metaInfo:ApiData?.metaInfo
+            metaInfo: ApiData?.metaInfo
         };
 
         const orderSchema = {
@@ -324,8 +397,8 @@ const BillActionCenter = ({
                             ? "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
                             : ApiData?.status === "closed"
                                 ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
-                                :ApiData?.status === "cancelled"?  "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full":"flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"}>
-                        {ApiData?.status ? orderStatus :`New Visit`}
+                                : ApiData?.status === "cancelled" ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full" : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"}>
+                        {ApiData?.status ? orderStatus : `New Visit`}
                     </div>
                     {queryId ? "" :
                         <a className="mt-1 max-w-2xl text-sm underline text-gray-500 cursor-pointer" onClick={() => setShowModal(true)}>View Log</a>

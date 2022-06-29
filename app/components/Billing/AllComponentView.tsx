@@ -9,29 +9,36 @@ import Link from 'next/link';
 import BillingDetails from "./billingDetails";
 import ItemsList from "./ItemsList";
 import BillTotal from "./BillTotal";
-import {useState, useEffect, useCallback} from "react";
-import {useRouter} from "next/router";
+import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
-import {useAppSelector} from "../../redux/hooks";
-import {dateHandlerfunction} from "./ReUsableFunctions";
+import { useAppSelector } from "../../redux/hooks";
+import { dateHandlerfunction } from "./ReUsableFunctions";
 import iamService from "../../services/iam.service";
 import Router from "next/router";
 
-import {date} from "yup";
+import { date } from "yup";
 import Reffered from "./Reffered";
 import TransactionHistory from "./TransactionHistory";
-import {EstimationInvoicePdf, EstimationInvoice} from "../InvoiceTemplates/templates"
+import { EstimationInvoicePdf, EstimationInvoice } from "../InvoiceTemplates/templates"
 import BillInfo from "./BillInfo";
 import BillRetail from "./BillRetail";
 import BillCoorporate from "./BillCoorporate";
-import {MedexOrderStatus, MedexOrderType} from "../../models/MedexOrder";
+import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import BillAddItem from "./BillAddItem";
 import BillActionCenter from "./BillActionCenter";
 import Message from "./Message";
 import BillCustomerInfo from "./BillCustomerInfo";
 import { ChevronRightIcon } from "@heroicons/react/outline";
-
-const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
+import { CreditCardOutline } from "heroicons-react";
+const initialValues = {
+    clientType: "",
+    refundMode: "",
+    accountName: "",
+    accountNo: "",
+    ifsc: "",
+  };
+const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     const isCorporateNames = ["APOLLO", "IBM", "TCS", "HNG"];
     const current = new Date();
     let currentDate1 = ("0" + current.getDate()).slice(-2);
@@ -96,8 +103,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         employeName: null,
     });
     const [selectedAgreementDetails, setSelectedAgreementDetails] = useState({
-        agreementId:null,
-        agreementName:null
+        agreementId: null,
+        agreementName: null
     })
     const [isRetail, setIsRetail] = useState(() =>
         apiData?.employerInfo ? false : true
@@ -105,15 +112,16 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     const [selectedEmployerSettings, setSelectedEmployerSettings] = useState<any>(
         []
     );
+    const [selectedItemListAmount,setSelectedItemListAmount] = useState(0)
+
     const [partialAmount, setpartialAmount] = useState(0);
     // console.log(selectedEmployerDetails, "isCorporateNamesText");
     const itemsDataList: any = [];
 
     const [toggleReview, setReview] = useState(false)
     const [reason, setReason] = useState('');
-
+    const [creditAt, setCreditAt] = useState(initialValues);
     //**************** Getting Query From The Router Params  ******************/
-    // console.log(getStatus, "status of ordr");
 
     const queryId: any = router.query?.visitId;
     let vistId: any;
@@ -135,11 +143,11 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                     loggedInUser?.decodedTokenInfo?.facility?.facilityId
                 ).then((res) => res.data?.order);
                 console.log("medexOrder ", medexOrder);
-                localStorage.setItem("orderId",objOrderId);
+                localStorage.setItem("orderId", objOrderId);
                 setApiData(medexOrder);
                 setOrderType(medexOrder?.orderType);
                 // console.log(medexOrder, "medex data")
-                console.log(medexOrder, "medex data 0100101")
+                // console.log(medexOrder, "medex data 0100101")
 
                 //===========================setting line items schema =================================//
                 let lineItemsArray: any = [];
@@ -228,16 +236,16 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 setOrderDate(dateHandler[0]);
                 // setFinalizedDate(dateHandler[1]);
                 //**************** Date Handler Function From reUsble Function Component Ends  ******************/
-                    console.log(medexOrder?.data?.ahllVisit,`orderData`)
+                console.log(medexOrder?.data?.ahllVisit, `orderData`)
                 setApiData(medexOrder?.data?.ahllVisit);
-                console.log(medexOrder?.data?.ahllVisit,"In Query Id")
+                console.log(medexOrder?.data?.ahllVisit, "In Query Id")
                 setPatientId(medexOrder?.data?.ahllVisit.patientId);
                 setGetStatus("open");
                 setPlanType(medexOrder?.ahllVisit?.planType?.planName);
                 setVisitId(queryId);
                 setSelectedEmployerSettings(medexOrder?.data?.ahllVisit)
                 let apiDataPtientDetais = medexOrder?.data?.ahllVisit?.patientDetails;
-                console.log(apiDataPtientDetais,`apiDataPtientDetais`)
+                console.log(apiDataPtientDetais, `apiDataPtientDetais`)
                 apiDataPtientDetais.map((patientDetails: any, idx: any) => {
                     setPatientDetails(patientDetails);
                 });
@@ -247,9 +255,9 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                     itemsDataList.push(tableItemData[i]);
                 }
 
-                
+
                 setItemList(apiDataItemList);
-               
+
 
                 setItemPrice(
                     apiDataItemList.reduce(function (accumulator: any, item: any) {
@@ -266,8 +274,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     const getTrasactionHistoryPayment = () => {
         let transactionHistory = apiData?.payments
             ? apiData?.payments?.reduce(function (accumulator: any, item: any) {
-            return Number(accumulator) + Number(item?.paymentAmount);
-        }, 0) / 100
+                return Number(accumulator) + Number(item?.paymentAmount);
+            }, 0) / 100
             : 0;
         setTransactionHistoryPayment(transactionHistory);
         let netAmountToPay = apiData?.agreementInfo?.sponsorshipPercent
@@ -336,7 +344,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     const canceRefund = () => {
         Router.push({
             pathname: "creditNote",
-            query: {orderId},
+            query: { orderId },
         });
     };
     // console.log(lineItemsSchema, "line items schema")
@@ -348,7 +356,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     const apiSchema = {
         clientId: loggedInUser?.appId,
         status: getStatus ? getStatus : "open",
-        orderId: queryId ?null : router.query?.orderId,
+        orderId: queryId ? null : router.query?.orderId,
         customerInfo: {
             medexUid: queryId ? apiData?.patientId : apiData?.customerInfo?.medexUid,
             appUserId: queryId
@@ -389,20 +397,20 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             rateCardId: rateCardId,
             rateCardName: rateCardName,
         },
-        agreementInfo:{
-            agreementId:selectedAgreementDetails?.agreementId,
-            agreementName:selectedAgreementDetails?.agreementName,
+        agreementInfo: {
+            agreementId: selectedAgreementDetails?.agreementId,
+            agreementName: selectedAgreementDetails?.agreementName,
             sponsorshipPercent: selectedAgreementDetails?.sponsorshipPercent,
 
         },
         lineItems: tableItemData,
 
-        // referredBy: {
-        //   referredId: refferdId,
-        //   referredby: refferdName,
-        //   referrerDoctorId: refferdDoctorId,
-        //   referrerDoctor: refferdDoctor,
-        // },
+        referredBy: {
+          referredId: refferdId,
+          referredby: refferdName,
+          referrerDoctorId: refferdDoctorId,
+          referrerDoctor: refferdDoctor,
+        },
         // planType: {
         //   planTypeId: planTypeId,
         //   planType: getPlanType,
@@ -430,8 +438,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             cancelReason: "",
             description: "",
         },
-        supportedDocuments:[],
-        orderType:apiData?.orderType
+        supportedDocuments: [],
+        orderType: apiData?.orderType
         //discountAmount: apiData?.discountAmount ? apiData?.discountAmount : 0,
         //couponDetails: "0",
         // patientDetails: [
@@ -453,7 +461,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         //   : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         //medexorderId: "",
     };
-    console.log(apiSchema,"Main Api Data With All Data ")
+    console.log(apiSchema, "Main Api Data With All Data ")
 
 
     //**************** Creating Main API Schema for all Comonents  Starts ******************/
@@ -513,8 +521,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             console.log(JSON.stringify(res), "res");
             if (res?.data?.status == "Success") {
                 apiSchema.orderId = res?.data?.orderId;
-                console.log(apiSchema.orderId,"apiSchema.orderId");
-                localStorage.setItem("orderId",apiSchema.orderId);
+                console.log(apiSchema.orderId, "apiSchema.orderId");
+                localStorage.setItem("orderId", apiSchema.orderId);
                 if (getStatus == "closed") {
                 } else if (getStatus == "cancelled") {
                 } else if (getStatus == "cancelled") {
@@ -660,7 +668,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     ))
 
     console.log(orderDate, `tableItemDAta`)
-    console.log(selectedAgreementDetails,`isCorporateNamesId`)
+    console.log(selectedAgreementDetails, `isCorporateNamesId`)
     //**************** Creating Estimate Invoice ******************/
     const invoiceGenerator = () => {
 
@@ -734,11 +742,14 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 disable={disablePost}
                 ApiData={apiData}
                 lineItemsSchema={lineItemsSchema}
-                toggleReview ={toggleReview}
-                setReview = {setReview}
-                reason = {reason}
+                toggleReview={toggleReview}
+                setReview={setReview}
+                reason={reason}
                 queryId={queryId}
                 checkStatus={checkStatus}
+                creditAt={creditAt}
+                selectedItemListAmount={selectedItemListAmount}
+                setSelectedItemListAmount={setSelectedItemListAmount}
             />
 
             <BillCustomerInfo customerDetails={patientDetails} />
@@ -760,12 +771,12 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                     setRateCardName={setRateCardName}
                     setRateCardId={setRateCardId}
                     setTableItemData={setTableItemData}
-                    toggleReview ={toggleReview}
-                    status = {apiData.status}
+                    toggleReview={toggleReview}
+                    status={apiData.status}
                     apiData={apiData}
                     rateCardId={rateCardId}
                     rateCardName={rateCardName}
-                    
+
                 />
                 : null
             }
@@ -776,7 +787,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                     setTableItemData={setTableItemData}
                     setSelectedEmployerDetails={setSelectedEmployerDetails}
                     tableItemData={tableItemData}
-                    toggleReview ={toggleReview}
+                    toggleReview={toggleReview}
                     setCheckStatus={setCheckStatus}
                     checkStatus={checkStatus}
                     setSelectedAgreementDetails={setSelectedAgreementDetails}
@@ -793,15 +804,15 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                     setItemPrice={setItemPrice}
                     tableItemData={tableItemData}
                     setTableItemData={setTableItemData}
-                    toggleReview ={toggleReview}
-                    status = {apiData.status}
+                    toggleReview={toggleReview}
+                    status={apiData.status}
 
                 />
             ) : (
                 "please select a rate card"
             )}
 
-             { toggleReview ? <Message reason={reason} setReason ={setReason} />:null}
+            {toggleReview ? <Message reason={reason} setReason={setReason} creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
 
             <ItemsList
                 disablePost={disablePost}
@@ -824,8 +835,10 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 isEditable={orderType === MedexOrderType.RETAIL && getStatus === MedexOrderStatus.OPEN}
                 setLineItemsSchema={setLineItemsSchema}
                 lineItemsSchema={lineItemsSchema}
-                toggleReview ={toggleReview}
+                toggleReview={toggleReview}
                 checkStatus={checkStatus}
+                selectedItemListAmount={selectedItemListAmount}
+                setSelectedItemListAmount={setSelectedItemListAmount}
             />
 
             <BillTotal
@@ -841,7 +854,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 netAmountToPayInVisit={Number(netAmountToPayInVisit)}
                 transactionHistoryPayment={Number(transactionHistoryPayment)}
             />
-            
+
 
             {/*<div>*/}
             {/*    <BillingDetails*/}
@@ -904,7 +917,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             >
                 <iframe
                     srcDoc={EstimationInvoice(patientDetails, tableItemData, itemPrice, itemData, sponsorToPay, netAmountToPayInVisit, orderDate, refferdName, loggedInUser?.decodedTokenInfo?.facility?.facilityName)}
-                    height="550px" width="100%"/>
+                    height="550px" width="100%" />
 
 
                 <button

@@ -27,8 +27,7 @@ const BillInfo = ({ apiData,
   const [rateCards, setRateCards] = useState([]);
   const [show, setShow] = useState(false)
   const [employeeDocuments, setEmployeeDocuments] = useState({});
-
-
+  
   console.log(apiData, `apiData Coarporate Component`)
   // const agreementsList = async () => {
   //   const res = await employerSettings.getEmployersList()
@@ -130,17 +129,17 @@ const BillInfo = ({ apiData,
     let isCorporateNamesText =
       event.target.options[event.target.options.selectedIndex].text;
     let isCorporateNamesId = event.target.value;
-   // getItemsOfRateCard(isCorporateNamesId);
-   
+    // getItemsOfRateCard(isCorporateNamesId);
+
     corporateAgreements.map((agreements: any) => {
-      
+
 
       if (agreements?.agreementId == isCorporateNamesId) {
-       
+
         setSelectedAgreementDetails({
           agreementId: isCorporateNamesId,
           agreementName: isCorporateNamesText,
-          sponsorshipPercent:agreements?.sponsorshipPercent,
+          sponsorshipPercent: agreements?.sponsorshipPercent,
         });
         console.log(selectedAgreementDetails, `itemdetails`)
         // setSkuItems(agreements?.skus)
