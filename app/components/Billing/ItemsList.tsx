@@ -13,7 +13,8 @@ const ItemsList = ({
   lineItemsSchema,
   setLineItemsSchema,
   isEditable,
-  checkStatus
+  checkStatus,
+  itemPrice
 }: any) => {
   const [loading, setLoading] = useState(false);
   const [qty, setQty] = useState(1);
@@ -119,7 +120,7 @@ const ItemsList = ({
   //   }
   // };
   console.log(isEditable, "isEditable in item list");
-  console.log(tableItemData, "table item data pushed");
+  console.log(tableItemData, itemPrice, "table item data pushed");
   console.log(itemsOfSelectedRateCard, "items of selected rate card");
   const quantityDecrementhanler = async (idx: any) => {
     if (tableItemData[idx].quantity > 1) {
