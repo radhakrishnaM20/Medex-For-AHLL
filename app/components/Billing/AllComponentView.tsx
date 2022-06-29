@@ -95,6 +95,10 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         employeId: null,
         employeName: null,
     });
+    const [selectedAgreementDetails, setSelectedAgreementDetails] = useState({
+        agreementId:null,
+        agreementName:null
+    })
     const [isRetail, setIsRetail] = useState(() =>
         apiData?.employerInfo ? false : true
     );
@@ -161,15 +165,15 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 // console.log(medexOrder?.lineItems, "Line Items In main")
 
                 let apiDataItemList = medexOrder?.lineItems;
-                let settinSponsorToPay = medexOrder?.employerInfo
+                let settinSponsorToPay = medexOrder?.agreementInfo
                     ?.sponsorshipPercent
                     ? (medexOrder?.totalAmount *
-                        medexOrder?.employerInfo?.sponsorshipPercent) /
+                        medexOrder?.agreementInfo?.sponsorshipPercent) /
                     100
                     : 0;
                 setSponserToPay(Math.round(settinSponsorToPay));
                 setcorporateStatusFlag(
-                    medexOrder?.employerInfo?.employerAgreementId
+                    medexOrder?.agreementInfo?.AgreementId
                         ? true
                         : false
                 );
@@ -229,6 +233,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 setGetStatus("open");
                 setPlanType(medexOrder?.ahllVisit?.planType?.planName);
                 setVisitId(queryId);
+                setSelectedEmployerSettings(medexOrder?.data?.ahllVisit)
                 let apiDataPtientDetais = medexOrder?.data?.ahllVisit?.patientDetails;
                 console.log(apiDataPtientDetais,`apiDataPtientDetais`)
                 apiDataPtientDetais.map((patientDetails: any, idx: any) => {
@@ -263,10 +268,10 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         }, 0) / 100
             : 0;
         setTransactionHistoryPayment(transactionHistory);
-        let netAmountToPay = apiData?.employerInfo?.sponsorshipPercent
+        let netAmountToPay = apiData?.agreementInfo?.sponsorshipPercent
             ? Number(apiData?.totalAmount) -
             (Number(apiData?.totalAmount) *
-                Number(apiData?.employerInfo?.sponsorshipPercent)) /
+                Number(apiData?.agreementInfo?.sponsorshipPercent)) /
             100 -
             Number(transactionHistory)
             : Number(apiData?.totalAmount) - Number(transactionHistory);
@@ -311,7 +316,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
 
     useEffect(() => {
         let settingSponsorToPayInVisit = itemPrice
-            ? (itemPrice * selectedEmployerSettings?.sponsorshipPercent) / 100
+            ? (itemPrice * selectedAgreementDetails?.sponsorshipPercent) / 100
             : 0;
         setSponsorToPayInVisit(
             settingSponsorToPayInVisit ? Math.round(settingSponsorToPayInVisit) : 0
@@ -376,17 +381,17 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             employerId: selectedEmployerSettings?.employerInfo?.employerId,
             employerName: selectedEmployerSettings?.employerInfo?.employerName,
             employeeIdentityDocuments: selectedEmployerSettings?.documents,
-            employerAgreementId: selectedEmployerSettings?.agreementId,
-            employerAgreementName: selectedEmployerSettings?.agreementName,
-            sponsorshipPercent: selectedEmployerSettings?.sponsorshipPercent,
+            employerAddress: selectedEmployerSettings?.address,
         },
         rateCardInfo: {
             rateCardId: rateCardId,
             rateCardName: rateCardName,
         },
         agreementInfo:{
-            agreementId:selectedEmployerSettings?.agreementId,
-            agreementName:selectedEmployerSettings?.agreementName,
+            agreementId:selectedAgreementDetails?.agreementId,
+            agreementName:selectedAgreementDetails?.agreementName,
+            sponsorshipPercent: selectedAgreementDetails?.sponsorshipPercent,
+
         },
         lineItems: tableItemData,
 
@@ -423,6 +428,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             cancelReason: "",
             description: "",
         },
+        supportedDocuments:[],
         orderType:apiData?.orderType
         //discountAmount: apiData?.discountAmount ? apiData?.discountAmount : 0,
         //couponDetails: "0",
@@ -504,7 +510,6 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         AHLLBilling.createOrdersData(apiSchema).then((res) => {
             console.log(JSON.stringify(res), "res");
             if (res?.data?.status == "Success") {
-                alert(JSON.stringify(res.data));
                 apiSchema.orderId = res?.data?.orderId;
                 console.log(apiSchema.orderId,"apiSchema.orderId");
                 localStorage.setItem("orderId",apiSchema.orderId);
@@ -648,7 +653,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     `
     ))
 
-    // console.log(orderDate, `tableItemDAta`)
+    console.log(orderDate, `tableItemDAta`)
+    console.log(selectedAgreementDetails,`isCorporateNamesId`)
     //**************** Creating Estimate Invoice ******************/
     const invoiceGenerator = () => {
 
@@ -754,6 +760,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                     apiData={apiData}
                     rateCardId={rateCardId}
                     rateCardName={rateCardName}
+                    
                 />
                 : null
             }
@@ -767,6 +774,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                     toggleReview ={toggleReview}
                     setCheckStatus={setCheckStatus}
                     checkStatus={checkStatus}
+                    setSelectedAgreementDetails={setSelectedAgreementDetails}
+                    selectedAgreementDetails={selectedAgreementDetails}
                 />
                 : null
             }
@@ -798,6 +807,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 tableItemData={tableItemData}
                 setItemList={setItemList}
                 itemList={itemList}
+                itemPrice={Number(itemPrice)}
                 setItemPrice={setItemPrice}
                 itemsOfSelectedRateCard={itemsOfSelectedRateCard}
                 setItemsOfSelectedRateCard={setItemsOfSelectedRateCard}
@@ -817,6 +827,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 disablePost={disablePost}
                 apiData={apiData}
                 itemPrice={Number(itemPrice)}
+                setItemPrice={setItemPrice}
                 tableItemData={tableItemData}
                 sponsorToPay={Number(sponsorToPay)}
                 netAmountToPay={Number(netAmountToPay)}

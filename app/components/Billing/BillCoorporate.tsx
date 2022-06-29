@@ -17,6 +17,8 @@ const BillInfo = ({ apiData,
   setTableItemData,
   setSelectedEmployerDetails,
   toggleReview,
+  setSelectedAgreementDetails,
+  selectedAgreementDetails,
   tableItemData,
   setCheckStatus,
   checkStatus
@@ -128,15 +130,19 @@ const BillInfo = ({ apiData,
     let isCorporateNamesText =
       event.target.options[event.target.options.selectedIndex].text;
     let isCorporateNamesId = event.target.value;
-    // getItemsOfRateCard(isCorporateNamesId);
-    setSelectedEmployerDetails({
-      employeId: isCorporateNamesId,
-      employeName: isCorporateNamesText,
-    });
+   // getItemsOfRateCard(isCorporateNamesId);
+   
     corporateAgreements.map((agreements: any) => {
+      
 
       if (agreements?.agreementId == isCorporateNamesId) {
-        console.log(agreements?.skus, `itemdetails`)
+       
+        setSelectedAgreementDetails({
+          agreementId: isCorporateNamesId,
+          agreementName: isCorporateNamesText,
+          sponsorshipPercent:agreements?.sponsorshipPercent,
+        });
+        console.log(selectedAgreementDetails, `itemdetails`)
         // setSkuItems(agreements?.skus)
         for (let lopa = 0; lopa < agreements?.skus.length; lopa++) {
           lineItems = {
@@ -186,6 +192,7 @@ const BillInfo = ({ apiData,
     setShow(true)
   }
   console.log(status, `sta`)
+  console.log(apiData?.agreementInfo?.agreementId, `show in main`)
 
   return (
     <>
@@ -199,7 +206,8 @@ const BillInfo = ({ apiData,
             id="agreement"
             name="agreement"
             autoComplete="agreement-name"
-            // defaultValue={apiData?.agreementInfo?.agreementId}
+            defaultValue={apiData?.agreementInfo?.agreementId}
+            value={apiData?.agreementInfo?.agreementId}
             onChange={(e) => isCorporateNamesHandler(e)}
             disabled={apiData.status == MedexOrderStatus.CLOSED}
 
