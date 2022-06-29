@@ -217,44 +217,18 @@ const BillActionCenter = ({
     useEffect(() => {
         dateSethandler();
     }, [ApiData?.openInfo?.openedAt , ApiData?.closedInfo?.closedAt , ApiData?.cancelInfo?.cancelledAt,reason])
+    
+    
     const cancelPackage = (e: any) => {
         console.log(ApiData, "Api Data");
-        // console.log(lineItemsSchema,'lineItemsSchema')
-        const cancleList = {
-            agreementInfo: ApiData?.agreementInfo,
-            amountPaid: ApiData?.amountPaid,
-            cancelInfo: {
-                cancelledAt: unixTimestamp,
-                cancelledBy: "",
-                cancelReason: reason,
-                description: "",
-            },
-            clientId: ApiData?.clientId,
-            closedInfo: ApiData?.closedInfo,
-            customerInfo: ApiData?.customerInfo,
-            customerToPay: ApiData?.customerToPay,
-            employerInfo: ApiData?.employerInfo,
-            employerToPay: ApiData?.employerToPay,
-            facilityInfo: ApiData?.facilityInfo,
-            lineItems: lineItemsSchema,
-            metaInfo: ApiData?.metaInfo,
-            openInfo: ApiData?.openInfo,
-            orderDisplayId: ApiData?.orderDisplayId,
-            orderId: ApiData?.orderId,
-            orderType: ApiData?.orderType,
-            payments: ApiData?.payments,
-            rateCardInfo: ApiData?.rateCardInfo,
-            referralInfo: ApiData?.referralInfo,
-            status: ApiData?.status,
-            totalAmount: ApiData?.totalAmount,
-            _id: ApiData?._id,
-            cancelReason: reason
-        }
+        console.log(lineItemsSchema,'lineItemsSchema')
+        
         const creditNoteShema = {
             invoiceId: "",
             orderId: ApiData?.orderId,
             clientId: ApiData?.clientId,
             status: "initiated",
+            // createdAt:'date',
             customerInfo: {
                 medexUid: ApiData?.customerInfo?.medexUid,
                 appUserId: ApiData?.customerInfo?.appUserId,
@@ -284,24 +258,32 @@ const BillActionCenter = ({
                 facilityType: "",
             },
             lineItems: lineItemsSchema,
+            rateCardInfo:ApiData?.rateCardInfo,
+            creditAmount:'',
+            creditTo:{
+                name:ApiData?.customerInfo?.fullName,
+                address:ApiData?.customerInfo?.address,
+                clientType:'',
+                refundMode:'',
+                bankDetails:{
+                    accountName:'',
+                    accountNo:'',
+                    ifsc:''
+                }
+            },
             templateInfo: { templateId: "", templateName: "" },
             notes: reason,
-            totalAmount: ApiData?.totalAmount,
-            // creditAmount: number,
-            // creditTo: {
-            //   name: string,
-            //   address: string,
-            //   clientType: CLIENT_TYPE,
-            // },
+            metaInfo:ApiData?.metaInfo
         };
+
         const orderSchema = {
-            order: cancleList,
+            order: ApiData,
             creditNote: creditNoteShema,
         };
         console.log("datatata", orderSchema)
 
-        AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId);
-        alert("updated successfully");
+        // AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId);
+        // alert("updated successfully");
 
     }
     return (
