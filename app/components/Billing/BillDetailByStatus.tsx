@@ -13,6 +13,7 @@ import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import Fuse from "fuse.js";
 import { dateNew } from "./ReUsableFunctions";
+import { addHours } from "date-fns/esm";
 
 
 const moment = require("moment");
@@ -50,7 +51,7 @@ function OpenBill() {
   const [state, setState] = useState([
     {
       startDate: new Date(),
-      endDate: addDays(new Date(), 0),
+      endDate: addDays(new Date(),0),
       key: "selection",
     },
   ]);
@@ -58,10 +59,10 @@ function OpenBill() {
     state?.[0]?.startDate.toLocaleDateString()
   );
   const [toDateFilter, setToDateFilter] = useState(
-    state?.[0]?.endDate.toLocaleDateString()
+    addDays(state?.[0]?.endDate,1).toLocaleDateString()
   );
 
-
+console.log(fromDateFilter,toDateFilter,"from and to initial call")
   const selectionRange = {
     startDate: new Date(),
     endDate: new Date(),
@@ -75,19 +76,20 @@ function OpenBill() {
 
   const getData = async (fromDateFilter: any, toDateFilter: any) => {
     setOrderDataByFilter([]);
-    let today: any = new Date();
-    const yyyy = today.getFullYear();
-    let mm = today.getMonth() + 1; // Months start at 0!
-    let dd = today.getDate();
-    if (dd < 10) dd = "0" + dd;
-    if (mm < 10) mm = "0" + mm;
-    let fromDate = dd - 5 + "/" + mm + "/" + yyyy;
-    today = dd + "/" + mm + "/" + yyyy;
-    console.log(fromDateFilter, "getting from date filter");
-    let fromUnix = moment(fromDateFilter, "YYYY-MM-DD").unix();
-    console.log(fromUnix, "from date passing in service");
-    let toUnix = moment(toDateFilter, "DD/MM/YYYY").unix();
+    // let today: any = new Date();
+    // const yyyy = today.getFullYear();
+    // let mm = today.getMonth() + 1; // Months start at 0!
+    // let dd = today.getDate();
+    // if (dd < 10) dd = "0" + dd;
+    // if (mm < 10) mm = "0" + mm;
+    // let fromDate = dd - 5 + "/" + mm + "/" + yyyy;
+    // today = dd + "/" + mm + "/" + yyyy;
+    console.log(fromDateFilter,toDateFilter,"getting date in date ")
+    let fromUnix = moment(fromDateFilter,'DD/MM/YYYY').unix();
+    let toUnix = moment(toDateFilter,'DD/MM/YYYY').unix();
 
+
+    console.log(fromUnix,toUnix,"from and to passing in unixs")
     const orderStatus = await AHLLBilling.getOrderList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       fromUnix,
@@ -165,9 +167,14 @@ function OpenBill() {
     setState([item.selection]);
     let fromDate = item?.selection?.startDate.toLocaleDateString();
     let toDate = item?.selection?.endDate.toLocaleDateString();
+if(fromDate===toDate){
+  toDate=addDays(item?.selection?.endDate,1).toLocaleDateString()
+
+}
     setFromDateFilter(fromDate);
     setToDateFilter(toDate);
     setDisplayDatePicker(false)
+    console.log(fromDate,toDate,item,'setting to date')
 
   };
 
@@ -218,7 +225,7 @@ function OpenBill() {
     getData(fromDateFilter, toDateFilter);
     setAllDataFromStatus([]);
   };
-
+console.log(orderDataByFilter,"api data")
 
   return (
     <>
@@ -235,14 +242,14 @@ function OpenBill() {
               onClick={() => setDisplayDatePicker(true)}
               value={fromDateFilter + "  " + toDateFilter}
               readOnly
-              className=" form-control block ml-2 px-3 py-1.5 text-base font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
+              className=" form-control block ml-2 px-3 py-1.5 w-52 text-base font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
               placeholder="Select a date"
             />
             {displayDatePicker ? (
               <svg
                 onClick={() => setDisplayDatePicker(false)}
                 xmlns="http://www.w3.org/2000/svg"
-                className="h-6 w-6 mt-1 ml-1 hover:cursor-pointer hover:h-7 hover:w-7"
+                className="h-6 w-6 mt-1 ml-1 hover:cursor-pointer "
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -296,7 +303,7 @@ function OpenBill() {
           <div>
             <button
               onClick={clearFilter}
-              className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-2 px-4 border border-blue-500 hover:border-transparent rounded"
+              className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded mt-1"
             >
               Clear
             </button>
