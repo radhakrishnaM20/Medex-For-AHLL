@@ -45,7 +45,7 @@ const BillTotal = ({
   useEffect(() => {
     totalAmountFromTable();
   }, [tableItemData]);
-  console.log(itemPrice,`totalAmountFromTable`)
+  console.log(itemPrice,apiData?.totalAmount,`totalAmountFromTable`)
 
   const openModel = () => {
     setShowModel(true);
@@ -60,7 +60,7 @@ const BillTotal = ({
               <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
                 <div className="flex items-baseline text-2xl font-semibold">
                   <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
-                  {apiData?.totalAmount ? apiData?.totalAmount : itemPrice}
+                  {itemPrice ? itemPrice: apiData?.totalAmount }
                 </div>
               </dd>
             </div>

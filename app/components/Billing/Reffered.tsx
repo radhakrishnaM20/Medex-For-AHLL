@@ -19,6 +19,7 @@ function Reffered({
   setRefferdDocor,
   refferdDoctor,
   refferdDoctorId,
+  isEditable
 }: any) {
   const [filteredData, setFilteredData] = useState([]);
   const [searchedValue, setSearchedValue] = useState("");
@@ -79,7 +80,7 @@ function Reffered({
               onChange={(e) => {
                 getRefferdBy(e);
               }}
-              disabled={disablePost}
+              disabled={isEditable}
               id="payment"
               // defaultValue={refferdId}
               name="payment"
