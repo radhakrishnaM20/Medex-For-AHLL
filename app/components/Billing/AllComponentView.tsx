@@ -1,3 +1,4 @@
+
 // @ts-nocheck
 
 import CustomerInfo from "./CustomerInfo";
@@ -97,7 +98,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     const [corporateStatusFlag, setcorporateStatusFlag] = useState<boolean>();
     const [lineItemsSchema, setLineItemsSchema] = useState([])
     const [checkStatus, setCheckStatus] = useState(false)
-    console.log(lineItemsSchema, "Main Line Items Schema ")
+
     const [selectedEmployerDetails, setSelectedEmployerDetails] = useState({
         employeId: null,
         employeName: null,
@@ -113,23 +114,20 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         []
     );
     const [partialAmount, setpartialAmount] = useState(0);
-    console.log(selectedEmployerDetails, "isCorporateNamesText");
+
     const itemsDataList: any = [];
 
 
     //**************** Getting Query From The Router Params  ******************/
-    console.log(getStatus, "status of ordr");
-    // let setTitleDatavalue("";
 
     const queryId: any = router.query?.visitId;
     let vistId: any;
     let objOrderId: any = router.query.orderId;
 
-    console.log(checkStatus, " api data in allview");
 
     //**************** getting Oder By Id and Visit Id function Starts ******************/
-    // console.log(refferdDoctor, refferdName, "reffered doctor name");
-    console.log(objOrderId, loggedInUser?.decodedTokenInfo?.facility?.facilityId, "reffered doctor name");
+
+
     const getData = async () => {
         try {
             let medexOrder;
@@ -140,11 +138,12 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                     objOrderId,
                     loggedInUser?.decodedTokenInfo?.facility?.facilityId
                 ).then((res) => res.data?.order);
-                console.log("medexOrder ", medexOrder);
                 localStorage.setItem("orderId",objOrderId);
+                setRefferdName(medexOrder?.referralInfo?.referrerType ? medexOrder?.referralInfo?.referrerType :"self")
+                setRefferdDocor(medexOrder?.referralInfo?.referrerName ? medexOrder?.referralInfo?.referrerName :"")
                 setApiData(medexOrder);
                 setOrderType(medexOrder?.orderType);
-                console.log(medexOrder, "medex data 0100101")
+                console.log(medexOrder,"response From All View(ORDER ID)")
 
                 //===========================setting line items schema =================================//
                 let lineItemsArray: any = [];
@@ -165,10 +164,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                         }
                     }
                     lineItemsArray.push(lineItemsSchema);
-                    console.log(lineItemsArray, "lIneItemS Array")
                 }
                 setLineItemsSchema(lineItemsArray);
-                console.log(medexOrder?.lineItems, "Line Items In main")
 
                 let apiDataItemList = medexOrder?.lineItems;
                 let settinSponsorToPay = medexOrder?.agreementInfo
@@ -208,7 +205,6 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 setItemList(apiDataItemList);
                 setStateForRateCard(true);
                 apiDataPtientDetais.map((patientDetails: any, idx: any) => {
-                    console.log(patientDetail, "PatientDetail");
                     setItemPrice(
                         apiDataItemList.reduce(function (accumulator: any, item: any) {
                             return (
@@ -226,6 +222,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                     loggedInUser?.decodedTokenInfo?.facility?.facilityId
                 );
                 setOrderType(medexOrder?.data?.ahllVisit?.orderType);
+                console.log(medexOrder,"response From All View(VISIT ID)")
+
                 //**************** Date Handler Function From reUsble Function Component starts  ******************/
                 const dateHandler = await dateHandlerfunction(
                     medexOrder?.ahllOrder
@@ -233,16 +231,13 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 setOrderDate(dateHandler[0]);
                 // setFinalizedDate(dateHandler[1]);
                 //**************** Date Handler Function From reUsble Function Component Ends  ******************/
-                    console.log(medexOrder?.data?.ahllVisit,`orderData`)
                 setApiData(medexOrder?.data?.ahllVisit);
-                console.log(medexOrder?.data?.ahllVisit,"In Query Id")
                 setPatientId(medexOrder?.data?.ahllVisit.patientId);
                 setGetStatus("open");
                 setPlanType(medexOrder?.ahllVisit?.planType?.planName);
                 setVisitId(queryId);
                 setSelectedEmployerSettings(medexOrder?.data?.ahllVisit)
                 let apiDataPtientDetais = medexOrder?.data?.ahllVisit?.patientDetails;
-                console.log(apiDataPtientDetais,`apiDataPtientDetais`)
                 apiDataPtientDetais.map((patientDetails: any, idx: any) => {
                     setPatientDetails(patientDetails);
                 });
@@ -285,7 +280,6 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         setNetAmountToPay(Math.round(netAmountToPay));
     };
 
-    console.log(netAmountToPay, "net amount to pay");
 
     //**************** getting Oder By Id and Visit Id function Ends ******************/
 
@@ -295,17 +289,14 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
 
-        console.log(facilityIdFromLoggedInUser?.data, "facilityIdFromLoggedInUser");
         setRateCard(facilityIdFromLoggedInUser?.data?.facility?.rateCards);
     };
 
     const callEmployerService = async () => {
         const getEmployerDetail = await iamService.getEmployers();
         setEmployerDetails(getEmployerDetail?.data?.employers);
-        console.log(getEmployerDetail, "empllyer service called");
         // setEmployerDetails()
     };
-    console.log(patientDetails?.fullName, "full name in order id");
 
     //**************** getting User Facility ID  function Ends ******************/
 
@@ -316,7 +307,6 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         cardDataHandler();
         callEmployerService();
     }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
-    console.log(patientDetails?.appUserId, "patient id all view");
     useEffect(() => {
         setRateCardName(tableItemData[0]?.rateCard?.rateCardName);
     }, [stateForRateCard]);
@@ -334,7 +324,6 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         setNetAmountToPayInVisit(Math.round(settingNetAmountInVisit));
     }, [itemPrice, sponsorToPayInVisit]);
 
-    console.log(itemPrice, "item price in visit");
     useEffect(() => {
         getTrasactionHistoryPayment();
     }, [itemPrice?itemPrice:apiData]);
@@ -344,7 +333,6 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             query: {orderId},
         });
     };
-    console.log(lineItemsSchema, "line items schema")
     //**************** Creating Main API Schema for all Comonents  Starts ******************/
     let transactionStatus = false;
     if (visitId && apiData?.status) {
@@ -380,8 +368,9 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         },
         referralInfo: {
             referrerId: refferdId,
-            referrerType: "",
-            referrerName: refferdName,
+            referrerType:refferdName,
+            referrerName: refferdDoctor,
+            referrerNameId: refferdDoctorId,
         },
         //patientId: apiData?.patientId,
         employerInfo: {
@@ -458,9 +447,6 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         //   : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         //medexorderId: "",
     };
-    console.log(apiSchema,"Main Api Data With All Data ")
-
-console.log(itemPrice,`update itemprice`)
     //**************** Creating Main API Schema for all Comonents  Starts ******************/
     const objPackageList: any = [];
     tableItemData?.map((items: any) => {
@@ -524,14 +510,11 @@ console.log(itemPrice,`update itemprice`)
         }
     };
     //**************** Updating Order Details status Function  Ends ******************/
-    console.log(lineItemsSchema, "line items schema in all view  ")
     //**************** Updating Order data by  status Function  starts ******************/
     const CreateOrdersData = () => {
         AHLLBilling.createOrdersData(apiSchema).then((res) => {
-            console.log(JSON.stringify(res), "res");
             if (res?.data?.status == "Success") {
                 apiSchema.orderId = res?.data?.orderId;
-                console.log(apiSchema.orderId,"apiSchema.orderId");
                 localStorage.setItem("orderId",apiSchema.orderId);
                 if (getStatus == "closed") {
                 } else if (getStatus == "cancelled") {
@@ -555,7 +538,6 @@ console.log(itemPrice,`update itemprice`)
     };
     const updateOpenOrder = () => {
         AHLLBilling.createOrdersData(apiSchema).then((res) => {
-            console.log(JSON.stringify(res), "res");
             if (res?.data?.status == "Success") {
                 apiSchema.orderId = res?.data?.orderId;
                 if (getStatus == "closed") {
@@ -628,7 +610,6 @@ console.log(itemPrice,`update itemprice`)
 
 
     //**************** Creating Payment OrderFunction  Ends ******************/
-    console.log(getStatus, "status in open bill");
     const updateHandler = async () => {
         if (getStatus == "cancelled" && cancelReason == "") {
             alert("Please say the reason for cancel");
@@ -664,7 +645,6 @@ console.log(itemPrice,`update itemprice`)
         //     e.target.value = netAmountToPayInVisit;
         //   }
     };
-    console.log(apiData, "net amount to pay in visit");
 
     //**************** Map fuction to render on estimate Invoice Screen******************/
 
@@ -692,8 +672,6 @@ console.log(itemPrice,`update itemprice`)
     `
     ))
 
-    console.log(orderDate, `tableItemDAta`)
-    console.log(selectedAgreementDetails,`isCorporateNamesId`)
     //**************** Creating Estimate Invoice ******************/
     const invoiceGenerator = () => {
 
@@ -713,9 +691,6 @@ console.log(itemPrice,`update itemprice`)
             `
         ))
 
-
-        console.log(tableItemData, `itemData`)
-
         const bs64 = btoa(EstimationInvoicePdf(patientDetails, tableItemData, itemData, itemPrice, sponsorToPay, netAmountToPayInVisit));
 
         const content = atob(bs64);
@@ -730,9 +705,6 @@ console.log(itemPrice,`update itemprice`)
             creator: 'AhLL'
         });
         //  var imgData = '../invoiceTemplates/apollo-hospitals-logo.png'
-
-
-        // console.log("content", content);
         doc.html(content, {
 
             x: 28,
@@ -860,6 +832,8 @@ console.log(itemPrice,`update itemprice`)
                 refferdName={refferdName}
                 refferdDoctor={refferdDoctor}
                 refferdDoctorId={refferdDoctorId}
+                refferdId={refferdId}
+                ApiData={apiData}
                 isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
 
             />
