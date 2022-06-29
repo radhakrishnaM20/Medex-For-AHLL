@@ -11,7 +11,7 @@ import React, { useState, useEffect } from "react";
 import employerSettings from "../../services/employer.service";
 import Slider from "./slider";
 import { nanoid } from "nanoid";
-
+import { MedexOrderStatus } from "../../models/MedexOrder";
 
 const BillInfo = ({ apiData, disableAllPostIfCancel,
 
@@ -25,6 +25,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
   setCheckStatus,
   checkStatus,
   setBlobUrl,
+  getStatus,
   isEditable
 }: any) => {
   const [corporateAgreements, setCorporateAgreements] = useState()
@@ -205,7 +206,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
   console.log(status, `sta`)
   console.log(apiData?.agreementInfo?.agreementId, `show in main`)
 
-  eturn(
+  return(
     <>
 
       <div className="p-4 sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 sm:pt-5">
@@ -222,7 +223,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
             defaultValue={apiData?.agreementInfo?.agreementId}
             value={apiData?.agreementInfo?.agreementId}
             onChange={(e) => isCorporateNamesHandler(e)}
-            disabled={(apiData.status == MedexOrderStatus.CLOSED) || isEditable}
+            disabled={(getStatus == MedexOrderStatus.CLOSED) || isEditable}
 
             // disabled={isEditable}
             className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
@@ -237,9 +238,9 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
           <div className="px-4">
             <button
               onClick={() => showSlider(true)}
-              disabled={apiData.status == MedexOrderStatus.CLOSED}
+              disabled={getStatus == MedexOrderStatus.CLOSED}
 
-              className={apiData.status == MedexOrderStatus.CLOSED ? "underline text-gray-500 mt-2 mr-2 cursor-pointer" : "underline text-blue-800 mt-2 mr-2 cursor-pointer"}>              View Items
+              className={getStatus == MedexOrderStatus.CLOSED ? "underline text-gray-500 mt-2 mr-2 cursor-pointer" : "underline text-blue-800 mt-2 mr-2 cursor-pointer"}>              View Items
             </button>
           </div>
           <div>

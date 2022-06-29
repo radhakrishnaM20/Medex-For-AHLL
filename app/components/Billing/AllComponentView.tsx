@@ -913,6 +913,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
                     setSelectedAgreementDetails={setSelectedAgreementDetails}
                     selectedAgreementDetails={selectedAgreementDetails}
                     setBlobUrl={setBlobUrl}
+                    status={getStatus}
                     isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
                     
                 />
