@@ -50,6 +50,7 @@ console.log(apiData, rateCardId,rateCardName ,"ratecardid")
     useEffect(() => {
         getRetailRateCard();
         setRateCardName(apiData?.rateCardInfo?.rateCardName)
+        setRateCardId(apiData?.rateCardInfo?.rateCardId)
     }, [
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     ]);
@@ -147,6 +148,8 @@ console.log(apiData, rateCardId,rateCardName ,"ratecardid")
                         id="country"
                         name="country"
                         autoComplete="country-name"
+                        defaultValue={rateCardId}
+                        value={rateCardId}
                         className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                         onChange={(e) => rateCardHandler(e)}
                         disabled={isEditable}

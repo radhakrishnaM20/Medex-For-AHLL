@@ -778,7 +778,6 @@ console.log(itemPrice,`update itemprice`)
                 : null
             }
 
-
             {checkStatus ? null: rateCardId ? (
                 <BillAddItem
                     rateCardId={rateCardId}
@@ -788,7 +787,7 @@ console.log(itemPrice,`update itemprice`)
                     setTableItemData={setTableItemData}
                     checkStatus={checkStatus}
                     isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
-
+                    hide={getStatus === MedexOrderStatus.OPEN || MedexOrderStatus.PENDING}
                 />
             ) :"select a ratecard"}
 
