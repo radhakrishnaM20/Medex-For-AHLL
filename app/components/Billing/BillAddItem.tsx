@@ -69,10 +69,14 @@ const BillAddItem = ({
         $options: "i",
       };
     }
-    if (serviceGroup) {
+    if (serviceGroup==="Select Group" || serviceGroup=== undefined || serviceGroup=== null) {
+    }
+    else{
       contentData["itemInfo.group.groupName"] = serviceGroup;
     }
-    if (serviceSubGroup) {
+    if (serviceSubGroup==="Select Sub-Group" || serviceSubGroup=== undefined || serviceSubGroup=== null) {
+    }
+    else {
       contentData["itemInfo.subGroup.subGroupName"] = serviceSubGroup;
     }
     const searchResult: any = await conetnt.getRateCardByFilter(contentData);
