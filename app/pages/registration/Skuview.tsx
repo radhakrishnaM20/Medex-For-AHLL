@@ -27,17 +27,18 @@ const Skuview: NextPage = () => {
 
     const getSKUInfo = async (skuId: any) => {
         const Result = await skuservice.viewSkudata(skuId);
-        const result = JSON.parse(JSON.stringify(Result));
-       // alert(JSON.stringify(Result));
+        const result = JSON.parse(JSON.stringify(Result.data.skus));
+      // alert(JSON.stringify(Result));
         SetSKUInfo(result);
-        Setskuname(result?.data?.[0]?.skuName);
-        Setskucode(result?.data?.[0]?.skuCode);
-        Setskudesc(result?.data?.[0]?.skuDescription);
-        Setskutype(result?.data?.[0]?.skuType);
-        Setskuprice(result?.data?.[0]?.skuPrice);
-        Setskugroup(result?.data?.[0]?.skuGroup?.skuGroupName);
+     console.log("sku dataaa" +JSON.stringify(result));
+        Setskuname(result?.[0]?.skuName);
+        Setskucode(result?.[0]?.skuCode);
+        Setskudesc(result?.[0]?.skuDescription);
+        Setskutype(result?.[0]?.skuType);
+        Setskuprice(result?.[0]?.skuPrice);
+        Setskugroup(result?.[0]?.skuGroup?.skuGroupName);
 
-        Setskusubgroup(result?.data?.[0]?.skuSubGroup?.skuSubGroupName);
+        Setskusubgroup(Result.data?.skus?.[0]?.skuSubGroup?.skuSubGroupName);
        
     }
 
