@@ -106,6 +106,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         agreementId: null,
         agreementName: null
     })
+    const [refund, setRefund]=useState(0);
     const [isRetail, setIsRetail] = useState(() =>
         apiData?.employerInfo ? false : true
     );
@@ -748,6 +749,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
                 queryId={queryId}
                 checkStatus={checkStatus}
                 creditAt={creditAt}
+                setRefund={setRefund}
                 selectedItemListAmount={selectedItemListAmount}
                 setSelectedItemListAmount={setSelectedItemListAmount}
             />
@@ -853,6 +855,10 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
                 sponsorToPayInVisit={Number(sponsorToPayInVisit)}
                 netAmountToPayInVisit={Number(netAmountToPayInVisit)}
                 transactionHistoryPayment={Number(transactionHistoryPayment)}
+                toggleReview={toggleReview}
+                selectedItemListAmount={selectedItemListAmount}
+                setSelectedItemListAmount= {setSelectedItemListAmount}
+
             />
 
 

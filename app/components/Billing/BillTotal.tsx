@@ -1,11 +1,12 @@
 import react, { Fragment, useState } from "react";
 import { useEffect } from "react";
 import classNames from "classnames";
-import {ArrowSmDownIcon, ArrowSmUpIcon} from "@heroicons/react/outline";
+import { ArrowSmDownIcon, ArrowSmUpIcon } from "@heroicons/react/outline";
 import ViewRateCardItems from "./ViewRateCardItems";
 import Modal from "./Modal";
 import React from "react";
 import TransactionHistory from "./TransactionHistory";
+import { MedexOrderType } from "../../models/MedexOrder";
 
 const BillTotal = ({
   tableItemData,
@@ -18,13 +19,16 @@ const BillTotal = ({
   sponsorToPayInVisit,
   transactionHistoryPayment,
   netAmountToPayInVisit,
+  toggleReview,
+  selectedItemListAmount,
+  setSelectedItemListAmount
 }: any) => {
   const [totalAmountFromAutoFill, setTotalAmountFromAutoFill] = useState();
   const [showModel, setShowModel] = useState(false);
 
-  
-  const totalAmountFromTable = () =>{
-   
+
+  const totalAmountFromTable = () => {
+
     setItemPrice(
       tableItemData.reduce(function (accumulator: any, item: any) {
         return (
@@ -33,87 +37,114 @@ const BillTotal = ({
         );
       }, 0)
     );
-    
-   
-  // const res = tableItemData.map(
 
-  //     (tableData: any) => { return tableData?.item?.itemPrice} // setTotalAmountFromAutoFill(tableData?.item?.itemPrice)
-  //   );
-    
+
+    // const res = tableItemData.map(
+
+    //     (tableData: any) => { return tableData?.item?.itemPrice} // setTotalAmountFromAutoFill(tableData?.item?.itemPrice)
+    //   );
+
   }
 
   useEffect(() => {
     totalAmountFromTable();
   }, [tableItemData]);
-  console.log(itemPrice,`totalAmountFromTable`)
+  console.log(itemPrice, `totalAmountFromTable`)
 
   const openModel = () => {
     setShowModel(true);
   };
+  let paidAmount = apiData?.payments?.reduce(function (accumulator: any, item: any) {
+    return (
+      Number(accumulator) +
+      Number(item?.paymentAmount)
+    );
+  }, 0)
+
+  let dueAmount = apiData?.totalAmount - apiData?.employerToPay - (paidAmount / 100);
 
   return (
-      <>
-        <div className="border-t border-b">
-          <dl className="grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-4 md:divide-y-0 md:divide-x">
+    <>
+      <div className="border-t border-b">
+        <dl className={toggleReview ? "grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-5 md:divide-y-0 md:divide-x":"grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-4 md:divide-y-0 md:divide-x"}>
+          <div className="px-4 py-5 sm:p-6">
+            <dt className="text-base font-normal text-gray-900">Total Amount</dt>
+            <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+              <div className="flex items-baseline text-2xl font-semibold">
+                <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
+                {apiData?.totalAmount ? apiData?.totalAmount : itemPrice}
+              </div>
+            </dd>
+          </div>
+
+          <div className="px-4 py-5 sm:p-6">
+            <dt className="text-base font-normal text-gray-900">Amount Sponsored</dt>
+            <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+              <div className="flex items-baseline text-2xl font-semibold">
+                <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
+                {apiData?.totalAmount ? sponsorToPay : Number(sponsorToPayInVisit)}
+              </div>
+            </dd>
+          </div>
+
+          <div className="px-4 py-5 sm:p-6">
+            <dt className="text-base font-normal text-gray-900">Amount Paid</dt>
+            <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+              <div className="flex items-baseline text-2xl font-semibold">
+                <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
+                {transactionHistoryPayment}
+              </div>
+
+              {
+                transactionHistoryPayment > 0 ?
+                  <div onClick={openModel} className="underline cursor-pointer inline-flex items-baseline px-2.5 py-0.5 rounded-full text-sm font-medium md:mt-2 lg:mt-0">
+                    View Transactions
+                  </div>
+                  : null
+              }
+
+            </dd>
+          </div>
+
+          <div className="px-4 py-5 sm:p-6">
+            <dt className="text-base font-normal text-gray-900">Amount Due</dt>
+            <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+              <div className="flex items-baseline text-2xl font-semibold">
+                <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
+                {apiData?.totalAmount ? netAmountToPay : netAmountToPayInVisit ? netAmountToPayInVisit : itemPrice}
+              </div>
+            </dd>
+          </div>
+          {toggleReview ? apiData?.orderType == MedexOrderType.CORPORATE_AGREEMENT ? <div className="px-4 py-5 sm:p-6">
+            <dt className="text-base font-normal text-gray-900">Refund Amount</dt>
+            <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+              <div className="flex items-baseline text-2xl font-semibold">
+                <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
+                {(apiData?.totalAmount - apiData?.employerToPay - (paidAmount / 100) - dueAmount <= 0) ? paidAmount / 100 : 0}
+              </div>
+            </dd>
+          </div> :
             <div className="px-4 py-5 sm:p-6">
-              <dt className="text-base font-normal text-gray-900">Total Amount</dt>
+              <dt className="text-base font-normal text-gray-900">Refund Amount</dt>
               <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
                 <div className="flex items-baseline text-2xl font-semibold">
                   <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
-                  {apiData?.totalAmount ? apiData?.totalAmount : itemPrice}
+                  {selectedItemListAmount}
                 </div>
               </dd>
-            </div>
+            </div> : null
+          }
+        </dl>
+      </div>
 
-            <div className="px-4 py-5 sm:p-6">
-              <dt className="text-base font-normal text-gray-900">Amount Sponsored</dt>
-              <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
-                <div className="flex items-baseline text-2xl font-semibold">
-                  <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
-                  {apiData?.totalAmount ? sponsorToPay : Number(sponsorToPayInVisit)}
-                </div>
-              </dd>
-            </div>
-
-            <div className="px-4 py-5 sm:p-6">
-              <dt className="text-base font-normal text-gray-900">Amount Paid</dt>
-              <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
-                <div className="flex items-baseline text-2xl font-semibold">
-                  <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
-                  {transactionHistoryPayment}
-                </div>
-
-                {
-                  transactionHistoryPayment > 0 ?
-                      <div onClick={openModel} className="underline cursor-pointer inline-flex items-baseline px-2.5 py-0.5 rounded-full text-sm font-medium md:mt-2 lg:mt-0">
-                        View Transactions
-                      </div>
-                      : null
-                }
-
-              </dd>
-            </div>
-
-            <div className="px-4 py-5 sm:p-6">
-              <dt className="text-base font-normal text-gray-900">Amount Due</dt>
-              <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
-                <div className="flex items-baseline text-2xl font-semibold">
-                  <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
-                  {apiData?.totalAmount ? netAmountToPay : netAmountToPayInVisit ? netAmountToPayInVisit : itemPrice}
-                </div>
-              </dd>
-            </div>
-          </dl>
-        </div>
-
-        <Modal
-            title="AddItem"
-            onClose={() => setShowModel(false)}
-            show={showModel}
-        >
-          <TransactionHistory apiData={apiData} />
-        </Modal>
-      </>
+      <Modal
+        title="AddItem"
+        onClose={() => setShowModel(false)}
+        show={showModel}
+      >
+        <TransactionHistory apiData={apiData} />
+      </Modal>
+    </>
   );
 };
 export default BillTotal;
