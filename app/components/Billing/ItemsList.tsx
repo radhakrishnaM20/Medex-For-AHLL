@@ -12,7 +12,8 @@ const ItemsList = ({
   orderId,
   lineItemsSchema,
   setLineItemsSchema,
-  isEditable
+  isEditable,
+  checkStatus
 }: any) => {
   const [loading, setLoading] = useState(false);
   const [qty, setQty] = useState(1);
@@ -136,7 +137,6 @@ const ItemsList = ({
   };
 
 
-  const [checkStatus, setCheckStatus] = useState(false);
   const [lineItemsArray, setLineItemsArrya] = useState([])
   const checkBoxHandler = (e: any, context: any, idx: any) => {
     if(e.target.checked){
@@ -324,8 +324,10 @@ const ItemsList = ({
                               </button>
                             </td>
                           )}
+                          {checkStatus ? "" :
                           <td><input type="checkbox" checked={contest.isCancelled} disabled={contest.isCancelled} onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>
-                        </tr>
+                              }
+                          </tr>
                       );
 
                     })

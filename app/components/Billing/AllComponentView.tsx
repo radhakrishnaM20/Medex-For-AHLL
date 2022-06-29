@@ -28,6 +28,7 @@ import {MedexOrderStatus, MedexOrderType} from "../../models/MedexOrder";
 import BillAddItem from "./BillAddItem";
 import BillActionCenter from "./BillActionCenter";
 import BillCustomerInfo from "./BillCustomerInfo";
+import { ChevronRightIcon } from "@heroicons/react/outline";
 
 const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     const isCorporateNames = ["APOLLO", "IBM", "TCS", "HNG"];
@@ -87,11 +88,16 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     const [transactionHistoryPayment, setTransactionHistoryPayment] = useState(0);
     const [corporateStatusFlag, setcorporateStatusFlag] = useState<boolean>();
     const [lineItemsSchema, setLineItemsSchema] = useState([])
+    const [checkStatus, setCheckStatus] = useState(false)
     console.log(lineItemsSchema, "Main Line Items Schema ")
     const [selectedEmployerDetails, setSelectedEmployerDetails] = useState({
         employeId: null,
         employeName: null,
     });
+    const [selectedAgreementDetails, setSelectedAgreementDetails] = useState({
+        agreementId:null,
+        agreementName:null
+    })
     const [isRetail, setIsRetail] = useState(() =>
         apiData?.employerInfo ? false : true
     );
@@ -126,7 +132,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                     loggedInUser?.decodedTokenInfo?.facility?.facilityId
                 ).then((res) => res.data?.order);
                 console.log("medexOrder ", medexOrder);
-
+                localStorage.setItem("orderId",objOrderId);
                 setApiData(medexOrder);
                 setOrderType(medexOrder?.orderType);
                 console.log(medexOrder, "medex data")
@@ -156,15 +162,15 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 console.log(medexOrder?.lineItems, "Line Items In main")
 
                 let apiDataItemList = medexOrder?.lineItems;
-                let settinSponsorToPay = medexOrder?.employerInfo
+                let settinSponsorToPay = medexOrder?.agreementInfo
                     ?.sponsorshipPercent
                     ? (medexOrder?.totalAmount *
-                        medexOrder?.employerInfo?.sponsorshipPercent) /
+                        medexOrder?.agreementInfo?.sponsorshipPercent) /
                     100
                     : 0;
                 setSponserToPay(Math.round(settinSponsorToPay));
                 setcorporateStatusFlag(
-                    medexOrder?.employerInfo?.employerAgreementId
+                    medexOrder?.agreementInfo?.AgreementId
                         ? true
                         : false
                 );
@@ -210,7 +216,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                     queryId,
                     loggedInUser?.decodedTokenInfo?.facility?.facilityId
                 );
-
+                setOrderType(medexOrder?.data?.ahllVisit?.orderType);
                 //**************** Date Handler Function From reUsble Function Component starts  ******************/
                 const dateHandler = await dateHandlerfunction(
                     medexOrder?.ahllOrder
@@ -218,24 +224,27 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 setOrderDate(dateHandler[0]);
                 // setFinalizedDate(dateHandler[1]);
                 //**************** Date Handler Function From reUsble Function Component Ends  ******************/
-
-                setApiData(medexOrder?.ahllVisit);
-                setPatientId(medexOrder?.ahllVisit.patientId);
-
+                    console.log(medexOrder?.data?.ahllVisit,`orderData`)
+                setApiData(medexOrder?.data?.ahllVisit);
+                setPatientId(medexOrder?.data?.ahllVisit.patientId);
                 setGetStatus("open");
                 setPlanType(medexOrder?.ahllVisit?.planType?.planName);
                 setVisitId(queryId);
+                setSelectedEmployerSettings(medexOrder?.data?.ahllVisit)
+                let apiDataPtientDetais = medexOrder?.data?.ahllVisit?.patientDetails;
+                console.log(apiDataPtientDetais,`apiDataPtientDetais`)
+                apiDataPtientDetais.map((patientDetails: any, idx: any) => {
+                    setPatientDetails(patientDetails);
+                });
                 let apiDataItemList = medexOrder?.ahllVisit.itemList;
                 setTableItemData(apiDataItemList ? apiDataItemList : []);
                 for (var i = 0; i < tableItemData.length; i++) {
                     itemsDataList.push(tableItemData[i]);
                 }
 
-                let apiDataPtientDetais = medexOrder?.ahllVisit.patientDetails;
+                
                 setItemList(apiDataItemList);
-                apiDataPtientDetais.map((patientDetails: any, idx: any) => {
-                    setPatientDetails(patientDetails);
-                });
+               
 
                 setItemPrice(
                     apiDataItemList.reduce(function (accumulator: any, item: any) {
@@ -256,10 +265,10 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         }, 0) / 100
             : 0;
         setTransactionHistoryPayment(transactionHistory);
-        let netAmountToPay = apiData?.employerInfo?.sponsorshipPercent
+        let netAmountToPay = apiData?.agreementInfo?.sponsorshipPercent
             ? Number(apiData?.totalAmount) -
             (Number(apiData?.totalAmount) *
-                Number(apiData?.employerInfo?.sponsorshipPercent)) /
+                Number(apiData?.agreementInfo?.sponsorshipPercent)) /
             100 -
             Number(transactionHistory)
             : Number(apiData?.totalAmount) - Number(transactionHistory);
@@ -304,7 +313,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
 
     useEffect(() => {
         let settingSponsorToPayInVisit = itemPrice
-            ? (itemPrice * selectedEmployerSettings?.sponsorshipPercent) / 100
+            ? (itemPrice * selectedAgreementDetails?.sponsorshipPercent) / 100
             : 0;
         setSponsorToPayInVisit(
             settingSponsorToPayInVisit ? Math.round(settingSponsorToPayInVisit) : 0
@@ -334,7 +343,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     const apiSchema = {
         clientId: loggedInUser?.appId,
         status: getStatus ? getStatus : "open",
-        orderId: queryId ? "" : router.query?.orderId,
+        orderId: queryId ?null : router.query?.orderId,
         customerInfo: {
             medexUid: queryId ? apiData?.patientId : apiData?.customerInfo?.medexUid,
             appUserId: queryId
@@ -369,13 +378,17 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             employerId: selectedEmployerSettings?.employerInfo?.employerId,
             employerName: selectedEmployerSettings?.employerInfo?.employerName,
             employeeIdentityDocuments: selectedEmployerSettings?.documents,
-            employerAgreementId: selectedEmployerSettings?.agreementId,
-            employerAgreementName: selectedEmployerSettings?.agreementName,
-            sponsorshipPercent: selectedEmployerSettings?.sponsorshipPercent,
+            employerAddress: selectedEmployerSettings?.address,
         },
         rateCardInfo: {
             rateCardId: rateCardId,
             rateCardName: rateCardName,
+        },
+        agreementInfo:{
+            agreementId:selectedAgreementDetails?.agreementId,
+            agreementName:selectedAgreementDetails?.agreementName,
+            sponsorshipPercent: selectedAgreementDetails?.sponsorshipPercent,
+
         },
         lineItems: tableItemData,
 
@@ -412,6 +425,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             cancelReason: "",
             description: "",
         },
+        supportedDocuments:[],
+        orderType:apiData?.orderType
         //discountAmount: apiData?.discountAmount ? apiData?.discountAmount : 0,
         //couponDetails: "0",
         // patientDetails: [
@@ -433,6 +448,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
         //   : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         //medexorderId: "",
     };
+    console.log(apiSchema,"Main Api Data With All Data ")
+
 
     //**************** Creating Main API Schema for all Comonents  Starts ******************/
     const objPackageList: any = [];
@@ -453,7 +470,6 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             : apiData?.customerInfo?.appUserId,
         extraInfo: partialAmount ? partialAmount * 100 : 0,
     };
-
     //**************** Updating Order Details  status Function  Starts ******************/
     const updateOrderDetails = () => {
         if (getStatus === "open") {
@@ -461,7 +477,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 CreateOrdersData();
                 alert("Created successfully");
             } else {
-                UpdateOrdersData();
+                // UpdateOrdersData();
+                updateOpenOrder();
                 alert("Updated successfully");
             }
 
@@ -487,6 +504,27 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     console.log(lineItemsSchema, "line items schema in all view  ")
     //**************** Updating Order data by  status Function  starts ******************/
     const CreateOrdersData = () => {
+        AHLLBilling.createOrdersData(apiSchema).then((res) => {
+            console.log(JSON.stringify(res), "res");
+            if (res?.data?.status == "Success") {
+                apiSchema.orderId = res?.data?.orderId;
+                console.log(apiSchema.orderId,"apiSchema.orderId");
+                localStorage.setItem("orderId",apiSchema.orderId);
+                if (getStatus == "closed") {
+                } else if (getStatus == "cancelled") {
+                } else if (getStatus == "cancelled") {
+                    alert("Updated successfully");
+                    router.push("./cancelledBill");
+                } else if (getStatus == "finalized") {
+                    alert("Updated successfully");
+                    router.push("./finalisedBill");
+                }
+            } else {
+                alert("something went wrong");
+            }
+        });
+    };
+    const updateOpenOrder = () => {
         AHLLBilling.createOrdersData(apiSchema).then((res) => {
             console.log(JSON.stringify(res), "res");
             if (res?.data?.status == "Success") {
@@ -613,6 +651,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     ))
 
     console.log(orderDate, `tableItemDAta`)
+    console.log(selectedAgreementDetails,`isCorporateNamesId`)
     //**************** Creating Estimate Invoice ******************/
     const invoiceGenerator = () => {
 
@@ -669,7 +708,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             },
         });
     };
-    console.log(getStatus, "status of order")
+    console.log(getStatus, "status of order");
+
     return (
         <div className="bg-white overflow-x-hidden">
             {/*<CustomerInfo patientDetails={patientDetails} />*/}
@@ -685,10 +725,12 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 disable={disablePost}
                 ApiData={apiData}
                 lineItemsSchema={lineItemsSchema}
+                queryId={queryId}
+                setCheckStatus={setCheckStatus}
+                checkStatus={checkStatus}
             />
 
             <BillCustomerInfo customerDetails={patientDetails}/>
-
             <Reffered
                 disablePost={disablePost}
                 setRefferdId={setRefferdId}
@@ -697,6 +739,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 setRefferdDocorId={setRefferdDocorId}
                 refferdName={refferdName}
                 refferdDoctor={refferdDoctor}
+                refferdDoctorId={refferdDoctorId}
+                refferdId={refferdId}
             />
 
             {orderType === MedexOrderType.RETAIL ?
@@ -707,6 +751,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                     apiData={apiData}
                     rateCardId={rateCardId}
                     rateCardName={rateCardName}
+                    
                 />
                 : null
             }
@@ -717,6 +762,10 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                     setTableItemData={setTableItemData}
                     setSelectedEmployerDetails={setSelectedEmployerDetails}
                     tableItemData={tableItemData}
+                    setCheckStatus={setCheckStatus}
+                    checkStatus={checkStatus}
+                    setSelectedAgreementDetails={setSelectedAgreementDetails}
+                    selectedAgreementDetails={selectedAgreementDetails}
                 />
                 : null
             }
@@ -743,6 +792,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 tableItemData={tableItemData}
                 setItemList={setItemList}
                 itemList={itemList}
+                itemPrice={Number(itemPrice)}
                 setItemPrice={setItemPrice}
                 itemsOfSelectedRateCard={itemsOfSelectedRateCard}
                 setItemsOfSelectedRateCard={setItemsOfSelectedRateCard}
@@ -754,12 +804,14 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 isEditable={orderType === MedexOrderType.RETAIL && getStatus === MedexOrderStatus.OPEN}
                 setLineItemsSchema={setLineItemsSchema}
                 lineItemsSchema={lineItemsSchema}
+                checkStatus={checkStatus}
             />
 
             <BillTotal
                 disablePost={disablePost}
                 apiData={apiData}
                 itemPrice={Number(itemPrice)}
+                setItemPrice={setItemPrice}
                 tableItemData={tableItemData}
                 sponsorToPay={Number(sponsorToPay)}
                 netAmountToPay={Number(netAmountToPay)}
