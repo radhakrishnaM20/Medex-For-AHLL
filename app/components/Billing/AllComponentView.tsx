@@ -4,12 +4,17 @@ import CustomerInfo from "./CustomerInfo";
 import jsPDF from "jspdf";
 import Modal from "../Billing/Modal";
 import Link from 'next/link';
+import { Fragment, useState } from 'react'
+import { Dialog, Transition } from '@headlessui/react'
+import { CheckIcon } from '@heroicons/react/outline'
+import { ExclamationIcon } from '@heroicons/react/outline'
+
 
 
 import BillingDetails from "./billingDetails";
 import ItemsList from "./ItemsList";
 import BillTotal from "./BillTotal";
-import {useState, useEffect, useCallback} from "react";
+import { useEffect, useCallback} from "react";
 import {useRouter} from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
 import {useAppSelector} from "../../redux/hooks";
@@ -51,7 +56,8 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     const [apiData, setApiData] = useState<any>([]);
     const [orderType, setOrderType] = useState<any>([]);
     const [showModal, setShowModal] = useState(false);
-
+    const [open, setOpen] = useState(false);
+      const[titleDataValue,setTitleDatavalue]=useState("")
     const [tableItemData, setTableItemData] = useState([]);
     const [getStatus, setGetStatus] = useState();
     const [cancelReason, setCancelReason] = useState("");
@@ -113,6 +119,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
 
     //**************** Getting Query From The Router Params  ******************/
     console.log(getStatus, "status of ordr");
+    // let setTitleDatavalue("";
 
     const queryId: any = router.query?.visitId;
     let vistId: any;
@@ -478,28 +485,41 @@ console.log(itemPrice,`update itemprice`)
         if (getStatus === "open") {
             if (visitId) {
                 CreateOrdersData();
-                alert("Created successfully");
+                // alert("Created successfully");
+                setTitleDatavalue( "Created Successfully");
+                setOpen(true);
             } else {
                 // UpdateOrdersData();
                 updateOpenOrder();
-                alert("Updated successfully");
+                // alert("Updated successfully");
+                setTitleDatavalue("Updated Successfully");
+                setOpen(true);
             }
+            setTitleDatavalue("Updated Successfully");
+            setOpen(true);
+          
+                            // router.push("./openBill");
 
-            router.push("./openBill");
+           
         }
         if (getStatus == "cancelled") {
             UpdateOrdersData();
-            alert("Updated successfully");
-            router.push("./cancelledBill");
+            // alert("Updated successfully");
+            setTitleDatavalue("Updated Successfully");
+            setOpen(true);
+            router.push("./openBill");
         }
         if (getStatus == "finalized") {
             UpdateOrdersData();
-            alert("Updated successfully");
-            router.push("./finalisedBill");
-        }
+            // alert("Updated successfully");
+            setTitleDatavalue("Updated Successfully");
+            setOpen(true);
+            router.push("./openBill");        }
         if (getStatus == "closed") {
             createPaymentOrder();
-            alert("Updated successfully");
+            // alert("Updated successfully");
+            setTitleDatavalue("Updated Successfully");
+            setOpen(true);
             //router.push("./openBill");
         }
     };
@@ -516,14 +536,20 @@ console.log(itemPrice,`update itemprice`)
                 if (getStatus == "closed") {
                 } else if (getStatus == "cancelled") {
                 } else if (getStatus == "cancelled") {
-                    alert("Updated successfully");
-                    router.push("./cancelledBill");
+                    // alert("Updated successfully");
+                    setTitleDatavalue("Updated Successfully");
+                    setOpen(true);
+                    router.push("./openBill");
                 } else if (getStatus == "finalized") {
-                    alert("Updated successfully");
-                    router.push("./finalisedBill");
+                    // alert("Updated successfully");
+                    setTitleDatavalue("Updated Successfully");
+                    setOpen(true);
+                    router.push("./openBill");
                 }
             } else {
-                alert("something went wrong");
+                // alert("something went wrong");
+                setTitleDatavalue("Something went wrong");
+                    setOpen(true);
             }
         });
     };
@@ -535,14 +561,20 @@ console.log(itemPrice,`update itemprice`)
                 if (getStatus == "closed") {
                 } else if (getStatus == "cancelled") {
                 } else if (getStatus == "cancelled") {
-                    alert("Updated successfully");
-                    router.push("./cancelledBill");
+                    // alert("Updated successfully");
+                    setTitleDatavalue("Updated Successfully");
+                    setOpen(true);
+                    router.push("./openBill");
                 } else if (getStatus == "finalized") {
-                    alert("Updated successfully");
-                    router.push("./finalisedBill");
+                    // alert("Updated successfully");
+                    setTitleDatavalue("Updated Successfully");
+                    setOpen(true);
+                    router.push("./openBill");
                 }
             } else {
-                alert("something went wrong");
+                // alert("something went wrong");
+                setTitleDatavalue("Something went wrong");
+                    setOpen(true);
             }
         });
     };
@@ -552,17 +584,24 @@ console.log(itemPrice,`update itemprice`)
                 if (getStatus == "closed") {
                 } else if (getStatus == "cancelled") {
                 } else if (getStatus == "cancelled") {
-                    alert("Updated successfully");
+                    // alert("Updated successfully");
+                    setTitleDatavalue("Updated Successfully");
+                    setOpen(true);
                     router.push("./cancelledBill");
                 } else if (getStatus == "finalized") {
-                    alert("Updated successfully");
+                    // alert("Updated successfully");
+                    setTitleDatavalue("Updated Successfully");
+                    setOpen(true);
                     router.push("./finalisedBill");
                 }
             } else {
-                alert("something went wrong");
+                // alert("something went wrong");
+                setTitleDatavalue("something went wrong");
+                    setOpen(true);
             }
         });
     };
+    // console.log(titleData,"title data value")
     //**************** Updating Order data by  status Function  Ends ******************/
 
     //**************** Creating Payment OrderFunction  Starts ******************/
@@ -711,10 +750,89 @@ console.log(itemPrice,`update itemprice`)
             },
         });
     };
+
+    const disableModule=()=>{
+      setOpen(false)
+      if(titleDataValue === "Updated Successfully" || titleDataValue==="Created Successfully" ){
+        router.push('./openBill')
+      }
+     
+    }
     console.log(getStatus, "status of order");
 
     return (
         <div className="bg-white overflow-x-hidden">
+          <div>
+          <div>
+        <Transition.Root show={open} as={Fragment}>
+          <Dialog as="div" className="relative z-10" onClose={setOpen}>
+            <Transition.Child
+              as={Fragment}
+              enter="ease-out duration-300"
+              enterFrom="opacity-0"
+              enterTo="opacity-100"
+              leave="ease-in duration-200"
+              leaveFrom="opacity-100"
+              leaveTo="opacity-0"
+            >
+              <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+            </Transition.Child>
+
+            <div className="fixed z-10 inset-0 overflow-y-auto">
+              <div className="flex items-end sm:items-center justify-center min-h-full p-4 text-center sm:p-0">
+                <Transition.Child
+                  as={Fragment}
+                  enter="ease-out duration-300"
+                  enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                  enterTo="opacity-100 translate-y-0 sm:scale-100"
+                  leave="ease-in duration-200"
+                  leaveFrom="opacity-100 translate-y-0 sm:scale-100"
+                  leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                >
+                  <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-sm sm:w-full sm:p-6">
+                    <div>
+                      {titleDataValue === "Updated Successfully" || titleDataValue==="Created Successfully" ? (
+                        <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
+                          <CheckIcon
+                            className="h-6 w-6 text-green-600"
+                            aria-hidden="true"
+                          />
+                        </div>
+                      ) : (
+                        <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100">
+                          <ExclamationIcon
+                            className="h-6 w-6 text-red-600"
+                            aria-hidden="true"
+                          />
+                        </div>
+                      )}
+
+                      <div className="mt-3 text-center sm:mt-5">
+                        <Dialog.Title
+                          as="h3"
+                          className="text-lg leading-6 font-medium text-gray-900"
+                        >
+                          {titleDataValue}
+                        </Dialog.Title>
+                      </div>
+                    </div>
+                    <div className="mt-5 sm:mt-6">
+                      <button
+                        type="button"
+                        className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                        onClick={ disableModule}
+                      >
+                        OK
+                      </button>
+                    </div>
+                  </Dialog.Panel>
+                </Transition.Child>
+              </div>
+            </div>
+          </Dialog>
+        </Transition.Root>
+      </div>
+          </div>
             {/*<CustomerInfo patientDetails={patientDetails} />*/}
             <BillActionCenter
                 orderStatus={getStatus}
@@ -813,7 +931,7 @@ console.log(itemPrice,`update itemprice`)
                 setLineItemsSchema={setLineItemsSchema}
                 lineItemsSchema={lineItemsSchema}
                 checkStatus={checkStatus}
-                itemPrice={itemPrice}
+
             />
 
             <BillTotal
