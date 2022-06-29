@@ -8,6 +8,7 @@ import Modal from "./Modal";
 import { useRouter } from 'next/router';
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
+import moment from "moment";
 
 
 
@@ -175,7 +176,7 @@ const BillActionCenter = ({
             //   planNameId: planNameId,
             //   planName: planName,
             // },
-            totalAmount: ApiData?.TotalPrice,
+            totalAmount: ApiData?.totalAmount,
             //orderDate: orderDate,
             employerToPay: ApiData?.employerToPay,
             customerToPay: ApiData?.customerToPay,
@@ -191,10 +192,10 @@ const BillActionCenter = ({
                 description: ApiData?.closedInfo?.description,
             },
             cancelInfo: {
-                cancelledAt: ApiData?.cancleInfo?.cancelledAt,
-                cancelledBy: ApiData?.cancleInfo?.cancelledBy,
-                cancelReason: ApiData?.cancleInfo?.cancelReason,
-                description: ApiData?.cancleInfo?.description,
+                cancelledAt: moment(new Date()).unix(),
+                cancelledBy: "",
+                cancelReason:reason?reason: ApiData?.cancleInfo?.cancelReason,
+                description: "",//ApiData?.cancleInfo?.description,
             },
             //discountAmount: ApiData?.discountAmount ? ApiData?.discountAmount : 0,
             //couponDetails: "0",
@@ -288,11 +289,7 @@ const BillActionCenter = ({
                     refund = selectedItemListAmount
                 }
             }
-
         }
-
-
-
         const creditNoteShema = {
             invoiceId: "",
             orderId: ApiData?.orderId,
@@ -345,22 +342,27 @@ const BillActionCenter = ({
             notes: reason,
             metaInfo: ApiData?.metaInfo
         };
-        
+
         ApiData?.lineItems?.map((contest: any, idx: any) => {
-            console.log(ApiData?.lineItems,lineItemsSchema,"ApiData?.lineItems")
+            console.log(ApiData?.lineItems, lineItemsSchema, "ApiData?.lineItems")
             lineItemsSchema?.filter((items: any) => items.itemId === contest.itemId && items.isCancelled === true).map((creditItems: any) => {
                 ApiData.lineItems[idx].isCancelled = true;
             })
         })
-
+        ApiData.cancelInfo.cancelledAt=moment(new Date()).unix();
+        ApiData.cancelInfo.cancelledBy="";
+        ApiData.cancelInfo.cancelReason=reason;
+        ApiData.cancelInfo.description="";
+        
+        console.log(ApiData,"ApiData while cancelled")
         const orderSchema = {
             order: ApiData,
             creditNote: creditNoteShema,
         };
         console.log("datatata", orderSchema)
 
-        // AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId);
-        // alert("updated successfully");
+        AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId);
+        alert("updated successfully");
 
     }
     return (

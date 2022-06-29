@@ -448,6 +448,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         },
         supportedDocuments: [],
         orderType: apiData?.orderType
+        
         //discountAmount: apiData?.discountAmount ? apiData?.discountAmount : 0,
         //couponDetails: "0",
         // patientDetails: [
