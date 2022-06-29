@@ -10,6 +10,7 @@ import TransactionHistory from "./TransactionHistory";
 const BillTotal = ({
   tableItemData,
   itemPrice,
+  setItemPrice,
   apiData,
   sponsorToPay,
   netAmountToPay,
@@ -24,19 +25,27 @@ const BillTotal = ({
   
   const totalAmountFromTable = () =>{
    
-  
-  
-  const res = tableItemData.map(
-
-      (tableData: any) => { return tableData?.item?.itemPrice} // setTotalAmountFromAutoFill(tableData?.item?.itemPrice)
+    setItemPrice(
+      tableItemData.reduce(function (accumulator: any, item: any) {
+        return (
+          Number(accumulator) +
+          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+        );
+      }, 0)
     );
+    
+   
+  // const res = tableItemData.map(
+
+  //     (tableData: any) => { return tableData?.item?.itemPrice} // setTotalAmountFromAutoFill(tableData?.item?.itemPrice)
+  //   );
     
   }
 
   useEffect(() => {
     totalAmountFromTable();
-  }, []);
-  console.log(totalAmountFromTable,`totalAmountFromTable`)
+  }, [tableItemData]);
+  console.log(itemPrice,`totalAmountFromTable`)
 
   const openModel = () => {
     setShowModel(true);

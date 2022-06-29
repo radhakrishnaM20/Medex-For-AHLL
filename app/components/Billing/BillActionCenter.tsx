@@ -12,9 +12,6 @@ import { useAppSelector } from "../../redux/hooks";
 
 
 
-
-
-
 class CheckoutType {
     static CHECKOUT = "Checkout"
     static PARTIAL_CHECKOUT = "Partial Checkout"
@@ -67,7 +64,7 @@ const BillActionCenter = ({
         setOpenDate(openDate);
         setCancelledDate(cancelledDate);
     }
-    console.log(openDate,"openDate")
+    console.log(openDate, "openDate")
 
 
     const cancelbillHandler = () => {
@@ -194,11 +191,12 @@ const BillActionCenter = ({
 
 
     }
-    console.log(ApiData?.status, "Statussss")
+    // console.log(ApiData?.status, "Statussss")
 
     useEffect(() => {
         dateSethandler();
-    }, [ApiData?.openInfo?.openedAt , ApiData?.closedInfo?.closedAt , ApiData?.cancelInfo?.cancelledAt])
+    }, [ApiData?.openInfo?.openedAt, ApiData?.closedInfo?.closedAt, ApiData?.cancelInfo?.cancelledAt])
+
 
 
     return (
@@ -218,16 +216,16 @@ const BillActionCenter = ({
                             {ApiData?.openInfo?.openedAt ? <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">OpenedAt</dt>
                                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2"> {openDate}</dd>
-                            </div> :""}
+                            </div> : ""}
                             {ApiData?.cancelInfo?.cancelledAt ? <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">CancelledAt</dt>
                                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{cancelledDate}</dd>
-                            </div> :""}
+                            </div> : ""}
                             {ApiData?.closedInfo?.closedAt ? <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">ClosedAt</dt>
                                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{closeDate}</dd>
-                            </div> :""}
-                           
+                            </div> : ""}
+
                         </dl>
                     </div>
                 </div>
