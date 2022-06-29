@@ -118,7 +118,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
     let vistId: any;
     let objOrderId: any = router.query.orderId;
 
-    console.log(apiData, " api data in allview");
+    console.log(checkStatus, " api data in allview");
 
     //**************** getting Oder By Id and Visit Id function Starts ******************/
     // console.log(refferdDoctor, refferdName, "reffered doctor name");
@@ -213,7 +213,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
             }
             if (queryId) {
                 vistId = queryId;
-                setCheckStatus(true);
+                
                 medexOrder = await AHLLBilling.getPDetailsByVisit(
                     queryId,
                     loggedInUser?.decodedTokenInfo?.facility?.facilityId
