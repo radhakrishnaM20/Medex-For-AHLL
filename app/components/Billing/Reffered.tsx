@@ -21,7 +21,8 @@ function Reffered({
   refferdDoctor,
   refferdDoctorId,
   refferdId,
-  ApiData
+  ApiData,
+  isEditable
 }: any) {
   const [filteredData, setFilteredData] = useState([]);
   const [searchedValue, setSearchedValue] = useState("");
@@ -92,7 +93,7 @@ console.log(ApiData?.referralInfo?.referrerName,"reffered name in input")
               onChange={(e) => {
                 getRefferdBy(e);
               }}
-              disabled={disablePost}
+              disabled={isEditable}
               id="payment"
               name="payment"
               defaultValue={ApiData?.referralInfo?.referrerId}
