@@ -10,6 +10,7 @@ import TransactionHistory from "./TransactionHistory";
 const BillTotal = ({
   tableItemData,
   itemPrice,
+  setItemPrice,
   apiData,
   sponsorToPay,
   netAmountToPay,
@@ -24,19 +25,27 @@ const BillTotal = ({
   
   const totalAmountFromTable = () =>{
    
-  
-  
-  const res = tableItemData.map(
-
-      (tableData: any) => { return tableData?.item?.itemPrice} // setTotalAmountFromAutoFill(tableData?.item?.itemPrice)
+    setItemPrice(
+      tableItemData.reduce(function (accumulator: any, item: any) {
+        return (
+          Number(accumulator) +
+          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+        );
+      }, 0)
     );
+    
+   
+  // const res = tableItemData.map(
+
+  //     (tableData: any) => { return tableData?.item?.itemPrice} // setTotalAmountFromAutoFill(tableData?.item?.itemPrice)
+  //   );
     
   }
 
   useEffect(() => {
     totalAmountFromTable();
-  }, []);
-  console.log(totalAmountFromTable,`totalAmountFromTable`)
+  }, [tableItemData]);
+  console.log(itemPrice,apiData?.totalAmount,`totalAmountFromTable`)
 
   const openModel = () => {
     setShowModel(true);
@@ -51,7 +60,7 @@ const BillTotal = ({
               <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
                 <div className="flex items-baseline text-2xl font-semibold">
                   <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
-                  {apiData?.totalAmount ? apiData?.totalAmount : itemPrice}
+                  {itemPrice ? itemPrice: apiData?.totalAmount }
                 </div>
               </dd>
             </div>

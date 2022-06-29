@@ -5,14 +5,13 @@ import { optionHandler } from "./ReUsableFunctions";
 import itemMaster from "../../services/content.service";
 import { Combobox } from '@headlessui/react';
 import { CheckIcon, SelectorIcon } from '@heroicons/react/solid'
-
+import refferalsservice from "../../services/referrals.service";
 
 function classNames(...classes:any) {
   return classes.filter(Boolean).join(' ')
 }
 function Reffered({
   disablePost,
-  disableAllPostIfCancel,
   setRefferdId,
   setRefferdName,
   setRefferdDocorId,
@@ -20,25 +19,21 @@ function Reffered({
   setRefferdDocor,
   refferdDoctor,
   refferdDoctorId,
-  refferdId
+  isEditable
 }: any) {
   const [filteredData, setFilteredData] = useState([]);
   const [searchedValue, setSearchedValue] = useState("");
   const [data, setData] = useState([]);
   const arrayOfData: any = [];
-  // const [selectedPerson, setSelectedPerson] = useState([]);
-  // const [query, setQuery] = useState('');
+  
   async function callItemMasterAPI() {
-    const GettingAxios = await itemMaster.getItemsData();
-    setData(GettingAxios.data.ahllItems);
-    GettingAxios.data.ahllItems.map((doctors: any, i: any) => {
-      let doctorName = doctors?.itemDetails?.itemDetailsName;
-      arrayOfData.push(doctorName);
-    });
+    const getRefferalsData:any = await refferalsservice.listReferrals();
+    setData(getRefferalsData?.data?.referral);
+    getRefferalsData?.data?.referral.map((res:any)=>{
+        let doctorName = res?.referralName;
+        arrayOfData.push(doctorName);
+    })
   }
-
- console.log(refferdId,"RefDocID")
-  // console.log(selectedPerson,"SelectPEroson")
   useEffect(() => {
     callItemMasterAPI();
   }, []);
@@ -56,18 +51,16 @@ function Reffered({
       return;
     }
     const result: any = data.filter((res: any) =>
-      res.itemDetails.itemDetailsName
-        .toLowerCase()
-        .includes(searchedValue.toLowerCase())
+    res?.referralName.toLowerCase().includes(searchedValue.toLowerCase())
     );
     setFilteredData(result);
   };
 
 
   const doctorResulthandler = (context: any) => {
-    setSearchedValue(context?.itemDetails?.itemDetailsName);
-    setRefferdDocor(context?.itemDetails?.itemDetailsName);
-    setRefferdDocorId(context?.itemDetails?.itemDetailsId);
+    setSearchedValue(context?.referralName);
+    setRefferdDocor(context?.referralName);
+    setRefferdDocorId(context?.referralId);
     setFilteredData([]);
   };
   const getDoctorIdName = (e: any) => {
@@ -75,7 +68,6 @@ function Reffered({
     setRefferdDocor(optionsData[0]);
     setRefferdDocorId(optionsData[1]);
   };
-  console.log(refferdDoctor, refferdDoctorId,"Filterdoctors Data")
   return (
     <div>
       <div className="p-4 sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 sm:pt-5">
@@ -88,7 +80,7 @@ function Reffered({
               onChange={(e) => {
                 getRefferdBy(e);
               }}
-              disabled={disablePost||disableAllPostIfCancel}
+              disabled={isEditable}
               id="payment"
               // defaultValue={refferdId}
               name="payment"
@@ -128,7 +120,7 @@ function Reffered({
                       >
                         {({ active, selected }) => (
                           <>
-                            <span className={classNames('block truncate', selected && 'font-semibold')} onClick={(e) => doctorResulthandler(context)} >{context?.itemDetails?.itemDetailsName}</span>
+                            <span className={classNames('block truncate', selected && 'font-semibold')} onClick={(e) => doctorResulthandler(context)} >{context?.referralName}</span>
                             {selected && (
                               <span
                                 className={classNames(
@@ -136,7 +128,7 @@ function Reffered({
                                   active ? 'text-white' : 'text-indigo-600'
                                 )}
                               >
-                                <CheckIcon className="h-5 w-5" aria-hidden="true" />
+                                {/* <CheckIcon className="h-5 w-5" aria-hidden="true" /> */}
                               </span>
                             )}
                           </>

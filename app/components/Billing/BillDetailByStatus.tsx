@@ -13,21 +13,22 @@ import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import Fuse from "fuse.js";
 import { dateNew } from "./ReUsableFunctions";
+import { addHours } from "date-fns/esm";
 
-import { stat } from "fs";
+
 const moment = require("moment");
 
 function OpenBill() {
   const router = useRouter();
   let billStatus: any;
-  if (router?.route == "/billing/cancelledBill") {
-    billStatus = "cancelled";
-  } else if (router?.route == "/billing/openBill") {
+  if (router?.route == "/billing/openBill") {
     billStatus = "open";
-  } else if (router?.route == "/billing/closeBill") {
-    billStatus = "closed";
-  } else if (router?.route == "/billing/finalisedBill") {
-    billStatus = "finalized";
+  // } else if (router?.route == "/billing/cancelledBill") {
+  //   billStatus = "cancelled";
+  // } else if (router?.route == "/billing/closeBill") {
+  //   billStatus = "closed";
+  // } else if (router?.route == "/billing/finalisedBill") {
+  //   billStatus = "finalized";
   }
 
   const [loading, setLoading] = useState(false);
@@ -50,7 +51,7 @@ function OpenBill() {
   const [state, setState] = useState([
     {
       startDate: new Date(),
-      endDate: addDays(new Date(), 0),
+      endDate: addDays(new Date(),0),
       key: "selection",
     },
   ]);
@@ -58,10 +59,10 @@ function OpenBill() {
     state?.[0]?.startDate.toLocaleDateString()
   );
   const [toDateFilter, setToDateFilter] = useState(
-    state?.[0]?.endDate.toLocaleDateString()
+    addDays(state?.[0]?.endDate,1).toLocaleDateString()
   );
 
-  console.log(state, "date value");
+console.log(fromDateFilter,toDateFilter,"from and to initial call")
   const selectionRange = {
     startDate: new Date(),
     endDate: new Date(),
@@ -75,19 +76,20 @@ function OpenBill() {
 
   const getData = async (fromDateFilter: any, toDateFilter: any) => {
     setOrderDataByFilter([]);
-    let today: any = new Date();
-    const yyyy = today.getFullYear();
-    let mm = today.getMonth() + 1; // Months start at 0!
-    let dd = today.getDate();
-    if (dd < 10) dd = "0" + dd;
-    if (mm < 10) mm = "0" + mm;
-    let fromDate = dd - 5 + "/" + mm + "/" + yyyy;
-    today = dd + "/" + mm + "/" + yyyy;
-    console.log(fromDateFilter, "getting from date filter");
-    let fromUnix = moment(fromDateFilter, "YYYY-MM-DD").unix();
-    console.log(fromUnix, "from date passing in service");
-    let toUnix = moment(toDateFilter, "DD/MM/YYYY").unix();
+    // let today: any = new Date();
+    // const yyyy = today.getFullYear();
+    // let mm = today.getMonth() + 1; // Months start at 0!
+    // let dd = today.getDate();
+    // if (dd < 10) dd = "0" + dd;
+    // if (mm < 10) mm = "0" + mm;
+    // let fromDate = dd - 5 + "/" + mm + "/" + yyyy;
+    // today = dd + "/" + mm + "/" + yyyy;
+    console.log(fromDateFilter,toDateFilter,"getting date in date ")
+    let fromUnix = moment(fromDateFilter,'DD/MM/YYYY').unix();
+    let toUnix = moment(toDateFilter,'DD/MM/YYYY').unix();
 
+
+    console.log(fromUnix,toUnix,"from and to passing in unixs")
     const orderStatus = await AHLLBilling.getOrderList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       fromUnix,
@@ -99,14 +101,6 @@ function OpenBill() {
     setStoreAllData(orderStatus?.data?.orders);
     try {
       setLoading(true);
-
-      //================= Created ServiceByStatus Re usable Component named as ServiceByStatus  start ==============//
-
-      // if (orderStatus?.ahllOrder?.length) {
-      //   setGettingData(orderStatus.ahllOrder);
-      // }
-      //================= Created ServiceByStatus Re usable Component named as ServiceByStatus  Ends ==============//
-      // alert(JSON.stringify(gettingData));
       setLoading(false);
     } catch (error: any) {
       console.log(error.message);
@@ -116,7 +110,7 @@ function OpenBill() {
     let val = e.target.value;
     setPostPerPage(val);
   };
-console.log(currentPage,postPerPage,"currentPage,currentPost,postperpage")
+
   const mapOrderDate = (orderDate: any) => {
     let ts: any = orderDate;
 
@@ -150,7 +144,6 @@ console.log(currentPage,postPerPage,"currentPage,currentPost,postperpage")
 
   /*====================== Pagination Number Logic method Starts   ====================== */
   // Re usable Pagination code in ServiceByStatus Component this paginateIndex Function coming from ServieByStatus Component
-  console.log(state, "stae value of date");
   const currentPost = paginateIndex(
     currentPage,
     postPerPage,
@@ -166,18 +159,23 @@ console.log(currentPage,postPerPage,"currentPage,currentPost,postperpage")
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;
   let currentPostInPage = orderDataByFilter.slice(indexOfFirstPost, indexOfLastPost);
-    console.log(currentPostInPage,"current post in page")
+
   /*====================== Pagination Number Logic method Ends   ====================== */
 
   //==============================filtering order by date ==================================
   const getFromDate = (item) => {
     setState([item.selection]);
-    console.log(item, "item data in date func");
     let fromDate = item?.selection?.startDate.toLocaleDateString();
     let toDate = item?.selection?.endDate.toLocaleDateString();
+if(fromDate===toDate){
+  toDate=addDays(item?.selection?.endDate,1).toLocaleDateString()
+
+}
     setFromDateFilter(fromDate);
     setToDateFilter(toDate);
-    console.log(fromDate, toDate, "from date in func");
+    setDisplayDatePicker(false)
+    console.log(fromDate,toDate,item,'setting to date')
+
   };
 
   //============================filtering order by status============================
@@ -190,12 +188,11 @@ console.log(currentPage,postPerPage,"currentPage,currentPost,postperpage")
     let tempData = getDataFromDates.filter(
       (orders: any) => orders?.status === e.target.value
     );
-    console.log(tempData, e.target.value, "temp data");
     setOrderDataByFilter(tempData);
     setAllDataFromStatus(tempData);
   };
 
-  //================================filtering order by name ===============================
+  //================================filtering order by name/number/email ===============================
   const filterOrderByName = (e: any) => {
     setPatientName(e.target.value);
     const usingFuse = new Fuse(
@@ -210,7 +207,6 @@ console.log(currentPage,postPerPage,"currentPage,currentPost,postperpage")
       }
     );
     let result = usingFuse.search(e.target.value).map((search) => search.item);
-    console.log(result, "result from filter");
     setOrderDataByFilter(
       result.length
         ? result
@@ -229,7 +225,8 @@ console.log(currentPage,postPerPage,"currentPage,currentPost,postperpage")
     getData(fromDateFilter, toDateFilter);
     setAllDataFromStatus([]);
   };
-  console.log(orderDataByFilter, "order data by filter");
+console.log(orderDataByFilter,"api data")
+
   return (
     <>
       {loading && <p className="mt-4  bold h-8">Loading...</p>}
@@ -237,7 +234,7 @@ console.log(currentPage,postPerPage,"currentPage,currentPost,postperpage")
       <div className="flex flex-col min-w-full mt-4">
         <div className="flex items-center justify-center">
           <div className="mb-3">
-            <h1>Filter By Date</h1>
+          <h5 className="font-medium leading-tight text-xl mt-0  text-gray-600">Filter By Date</h5>
           </div>
           <div className="datepicker relative form-floating mb-3 xl:w-96 flex">
             <input
@@ -245,14 +242,14 @@ console.log(currentPage,postPerPage,"currentPage,currentPost,postperpage")
               onClick={() => setDisplayDatePicker(true)}
               value={fromDateFilter + "  " + toDateFilter}
               readOnly
-              className="form-control block w-full px-3 py-1.5 text-base font-normal text-gray-700 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
+              className=" form-control block ml-2 px-3 py-1.5 w-52 text-base font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
               placeholder="Select a date"
             />
             {displayDatePicker ? (
               <svg
                 onClick={() => setDisplayDatePicker(false)}
                 xmlns="http://www.w3.org/2000/svg"
-                className="h-6 w-6"
+                className="h-6 w-6 mt-1 ml-1 hover:cursor-pointer "
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -275,38 +272,7 @@ console.log(currentPage,postPerPage,"currentPage,currentPost,postperpage")
           </div>
         ) : null}
         
-        {/* <div NameName="flex p-4 shadow-md">
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 m-4">
-            From Date
-            <input
-              className="max-w-sm ml-2 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-              // onChange={(e) => getFromDate(e)}
-              type="date"
-            />
-          </div>
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 m-4">
-            To Date
-            <input
-              min={
-                new Date(fromDateFilter ? fromDateFilter : null).getFullYear() +
-                "-" +
-                (
-                  "0" +
-                  (new Date(fromDateFilter ? fromDateFilter : null).getMonth() +
-                    1)
-                ).slice(-2) +
-                "-" +
-                (
-                  "0" +
-                  new Date(fromDateFilter ? fromDateFilter : null).getDate()
-                ).slice(-2)
-              }
-              className="max-w-sm ml-2 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-              onChange={(e) => getToDate(e)}
-              type="date"
-            />
-          </div>
-        </div> */}
+       
         <div className="flex p-4 ">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 m-4 ">
             Filter By Status
@@ -337,7 +303,7 @@ console.log(currentPage,postPerPage,"currentPage,currentPost,postperpage")
           <div>
             <button
               onClick={clearFilter}
-              className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-2 px-4 border border-blue-500 hover:border-transparent rounded"
+              className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded mt-1"
             >
               Clear
             </button>
@@ -473,7 +439,7 @@ console.log(currentPage,postPerPage,"currentPage,currentPost,postperpage")
                             </p>
                           </td>
 
-                          {billStatus == "closed" ? (
+                          {/* {billStatus == "closed" ? (
                             <td
                               onClick={() => {
                                 Router.push({
@@ -490,7 +456,7 @@ console.log(currentPage,postPerPage,"currentPage,currentPost,postperpage")
                                 ReOpen
                               </a>
                             </td>
-                          ) : (
+                          ) : ( */}
                             <td
                               className="px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
                               onClick={() => {
@@ -515,7 +481,7 @@ console.log(currentPage,postPerPage,"currentPage,currentPost,postperpage")
                                 </svg>
                               </a>
                             </td>
-                          )}
+                          {/* )} */}
 
                           {/* <td
                             className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
@@ -533,7 +499,7 @@ console.log(currentPage,postPerPage,"currentPage,currentPost,postperpage")
                               View
                             </a>
                           </td> */}
-                          {billStatus == "closed" ? (
+                          {/* {billStatus == "closed" ? (
                             <td
                               className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
                               onClick={() => {
@@ -563,7 +529,7 @@ console.log(currentPage,postPerPage,"currentPage,currentPost,postperpage")
                                 </svg>
                               </a>
                             </td>
-                          ) : null}
+                          ) : null} */}
                         </tr>
                       ))
                     : currentPost

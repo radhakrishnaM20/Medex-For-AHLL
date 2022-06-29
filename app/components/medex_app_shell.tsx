@@ -78,10 +78,10 @@ const navigation = [
     icon: ClockIcon,
     current: false,
     children: [
-      { name: "Open Bills", href: "../../billing/openBill" },
+      { name: "Orders Dashboard", href: "../../billing/openBill" },
       // { name: "Finalized Bills", href: "../../billing/finalisedBill" },
-      { name: "Closed Bills", href: "../../billing/closeBill" },
-      { name: "Cancelled Bills", href: "../../billing/cancelledBill" },
+      // { name: "Closed Bills", href: "../../billing/closeBill" },
+      // { name: "Cancelled Bills", href: "../../billing/cancelledBill" },
       { name: "Credi Note List", href: "../../billing/creditNoteList" },
     ],
   },

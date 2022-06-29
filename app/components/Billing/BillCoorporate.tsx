@@ -6,20 +6,25 @@ import { useAppSelector } from "../../redux/hooks";
 import { PaperClipIcon, PencilIcon } from "@heroicons/react/outline";
 import { Pencil } from "heroicons-react";
 import conetnt from "../../services/content.service";
-
+import blobService from "../../services/blob.service";
 import React, { useState, useEffect } from "react";
 import employerSettings from "../../services/employer.service";
 import Slider from "./slider";
+import { nanoid } from "nanoid";
+
 
 const BillInfo = ({ apiData,disableAllPostIfCancel,
   
   setItemsOfSelectedRateCard,
   setTableItemData,
   setSelectedEmployerDetails,
-  
+  setSelectedAgreementDetails,
+  selectedAgreementDetails,
   tableItemData,
   setCheckStatus,
-  checkStatus
+  checkStatus,
+  setBlobUrl,
+  isEditable
 
 
 
@@ -29,9 +34,10 @@ const BillInfo = ({ apiData,disableAllPostIfCancel,
   const [rateCards, setRateCards] = useState([]);
   const [show,setShow] = useState(false)
   const [employeeDocuments, setEmployeeDocuments] = useState({});
+  const [billInstructions, setBillInstructions] = useState()
 
 
-  console.log(apiData, `apiData`)
+  console.log(isEditable, `apiData Coarporate Component`)
   // const agreementsList = async () => {
   //   const res = await employerSettings.getEmployersList()
   //   console.log(res?.data?.agreement, `agreementList`)
@@ -89,6 +95,19 @@ console.log(corporateAgreements, `111111111111`)
         const imageData = {file: e.target?.result};
         setEmployeeDocuments(imageData);
     };
+    const formData = new FormData();
+      formData.append("file", file[0]);
+      const photoid = nanoid();
+      const data = {
+        photoid: photoid,
+        thumbnailWidth: 65,
+        thumbnailHeight: 65,
+        file: formData,
+      };
+      const uploadResult = await blobService.uploadBlob(data);
+      const result = JSON.parse(JSON.stringify(uploadResult));
+      console.log(result.data.data.blobUrl,  `blobyrll`)
+      setBlobUrl(result.data.data.blobUrl);
 };
 console.log(employeeDocuments, `tableitemdata`)
 
@@ -125,14 +144,19 @@ console.log(employeeDocuments, `tableitemdata`)
       event.target.options[event.target.options.selectedIndex].text;
     let isCorporateNamesId = event.target.value;
    // getItemsOfRateCard(isCorporateNamesId);
-    setSelectedEmployerDetails({
-      employeId: isCorporateNamesId,
-      employeName: isCorporateNamesText,
-    });
+   
     corporateAgreements.map((agreements: any) => {
+      
 
       if (agreements?.agreementId == isCorporateNamesId) {
-        console.log(agreements?.skus, `itemdetails`)
+       
+        setSelectedAgreementDetails({
+          agreementId: isCorporateNamesId,
+          agreementName: isCorporateNamesText,
+          sponsorshipPercent:agreements?.sponsorshipPercent,
+        });
+        setBillInstructions(agreements?.instructionsForBilling)
+        console.log(agreements, `itemdetails`)
         // setSkuItems(agreements?.skus)
         for (let lopa = 0; lopa < agreements?.skus.length; lopa++) {
           lineItems = {
@@ -181,7 +205,7 @@ console.log(employeeDocuments, `tableitemdata`)
   const showSlider = (e) =>{
     setShow(true)
   }
-  console.log(show, `show in main`)
+  console.log(apiData?.agreementInfo?.agreementId, `show in main`)
 
   return (
     <>
@@ -191,13 +215,16 @@ console.log(employeeDocuments, `tableitemdata`)
           Coorporate Package
         </label>
         <div className="mt-1 sm:mt-0 sm:col-span-7 inline-flex items-center">
+
           <select
             id="agreement"
             disabled={disableAllPostIfCancel}
             name="agreement"
             autoComplete="agreement-name"
-           // defaultValue={apiData?.agreementInfo?.agreementId}
+            defaultValue={apiData?.agreementInfo?.agreementId}
+            value={apiData?.agreementInfo?.agreementId}
             onChange={(e) => isCorporateNamesHandler(e)}
+            disabled={isEditable}
             className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
           >            <option value="">select </option>
             {corporateAgreements ? corporateAgreements.map((context: any,idx:any) => (
@@ -215,7 +242,16 @@ console.log(employeeDocuments, `tableitemdata`)
             </a>
           </div>
           <div>
-          <div className="flex ml-6 items-end">
+           {billInstructions?
+            <div className="ml-6 mr-6 sm:col-span-1">
+            <dt className="text-sm font-medium text-gray-500">Billing Instructions: </dt>
+            <dd className="mt-1 text-sm font-bold text-pink-600		">{billInstructions}</dd>
+          </div>
+           
+           : null}
+          </div>
+          <div>
+          <div className="flex ml-10 items-end">
                         <div className="file_select">
                             <div className="flex w-50  items-center justify-center bg-grey-lighter">
                                 <label
@@ -235,6 +271,8 @@ console.log(employeeDocuments, `tableitemdata`)
                                         type="file"
                                         className="hidden"
                                         onChange={(e) => fileHandler(e)}
+                                        disabled={isEditable}
+
                                     />
                                 </label>
                             </div>
