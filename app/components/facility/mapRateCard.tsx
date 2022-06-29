@@ -40,11 +40,11 @@ const RateCard = () => {
     console.log(data, `data`);
     const result = await facilityService.getFacilityRateCardList(data);
     console.log(result, `data123`);
-    setFacilityRateCard(result?.data?.facility[0]?.rateCardInfo);
+    setFacilityRateCard(result?.data?.facility[0]?.rateCardInfo?result?.data?.facility[0]?.rateCardInfo:[]);
     setInvoiceTemplate(result?.data?.facility[0]?.invoiceTemplate);
     setBlobUrl(result?.data?.facility[0]?.logo);
     setFacilityId(result?.data?.facility[0]?.facilityId);
-    setRateCard(result?.data?.facility[0]?.rateCardInfo);
+    setRateCard(result?.data?.facility[0]?.rateCardInfo?result?.data?.facility[0]?.rateCardInfo:[]);
     console.log(
       result?.data?.facility[0]?.logo,
       `result?.data?.facility[0]?.logo`
@@ -56,7 +56,7 @@ const RateCard = () => {
   async function getRateCards() {
     try {
       const res = await contentService.getRateCard();
-      setRateCards(res?.data?.rateCards ?? []);
+      setRateCards(res?.data?.rateCards );
       console.log("Rate cards list in map rate card", res?.data?.rateCards);
     } catch (e) {
       const message = `Error Fetching details`;
@@ -64,7 +64,7 @@ const RateCard = () => {
       toast.error(message);
     }
   }
-
+  console.log("Rate card", rateCards);
   useEffect(() => {
     getRateCards();
     getRateCardList();
@@ -225,10 +225,11 @@ const RateCard = () => {
   };
 
   const addFilteredItems = async (items: any) => {
+   
     let rateCardName = items?.rateCardName;
     let rateCardId = items?.rateCardId;
-
-    for (let i = 0; i < rateCard.length; i++) {
+    
+    for (let i = 0; i < rateCard?.length; i++) {
       if (rateCard[i].rateCardId === items?.rateCardId) {
         alert("item Exists");
         return;

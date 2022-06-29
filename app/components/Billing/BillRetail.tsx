@@ -8,14 +8,15 @@ import React, { useEffect, useState } from "react";
 import facilityService from "../../services/facility.service";
 import Slider from "./slider";
 import conetnt from "../../services/content.service";
+import { MedexOrderStatus } from "../../models/MedexOrder";
 import { Console } from "console";
 
 
-const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData,apiData, rateCardId,rateCardName, isEditable }: any) => {
+const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, apiData, rateCardId, rateCardName, isEditable }: any) => {
     const [show, setShow] = useState(false)
     const [rateCards, setRateCards] = useState([]);
     const [retailRateCard, setRetailRateCard] = useState([])
-   
+
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
     );
@@ -31,7 +32,7 @@ const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData,apiData, 
 
 
 
-console.log(apiData, rateCardId,rateCardName ,"ratecardid")
+    console.log(apiData, rateCardId, rateCardName, "ratecardid")
 
     const getRetailRateCard = async () => {
         setRateCards([]);
@@ -40,11 +41,14 @@ console.log(apiData, rateCardId,rateCardName ,"ratecardid")
         ).then((res) => {
             console.log("Facility Rate card list ", res);
             const rateCards = [];
-            res?.data?.facility[0]?.rateCardInfo?.map((rateCard: any) => {
-                rateCards.push(rateCard);
+            res?.data?.facility[0]?.rateCardInfo?.map((rate: any) => {
+                rateCards.push(rate);
             });
+
             setRateCards(rateCards);
+
         });
+
     };
 
     useEffect(() => {
@@ -64,9 +68,9 @@ console.log(apiData, rateCardId,rateCardName ,"ratecardid")
         console.log("Selected RateCard ID ", e.target.value);
         const selectedRateCardId = e.target.value;
         getItemsOfRateCard(e.target.value)
-      
-        let rateCardName=
-        e.target.options[e.target.options.selectedIndex].text;
+
+        let rateCardName =
+            e.target.options[e.target.options.selectedIndex].text;
         setRateCardId(selectedRateCardId);
         setRateCardName(rateCardName);
     }
@@ -135,7 +139,7 @@ console.log(apiData, rateCardId,rateCardName ,"ratecardid")
         }
         setRetailRateCard(lineItemsArray)
     };
-    console.log(rateCardName,"ratecardsdetails")
+    console.log(rateCardName, "ratecardsdetails")
 
     return (
         <>
@@ -148,6 +152,7 @@ console.log(apiData, rateCardId,rateCardName ,"ratecardid")
                         id="country"
                         name="country"
                         autoComplete="country-name"
+                        disabled={apiData?.status == MedexOrderStatus.CLOSED}
                         defaultValue={rateCardId}
                         value={rateCardId}
                         className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
@@ -172,8 +177,9 @@ console.log(apiData, rateCardId,rateCardName ,"ratecardid")
                     <div className="px-4">
                         <button
                             onClick={() => showSlider(true)}
+                            disabled={apiData?.status == MedexOrderStatus?.CLOSED}
 
-                            className="underline text-blue-800 mt-2 mr-2 cursor-pointer">
+                            className={apiData?.status == MedexOrderStatus.CLOSED ? "underline text-gray-500 mt-2 mr-2 cursor-pointer" : "underline text-blue-800 mt-2 mr-2 cursor-pointer"}>
                             View Items
                         </button>
                     </div>
