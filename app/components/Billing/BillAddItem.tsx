@@ -64,16 +64,16 @@ const BillAddItem = ({
     let contentData: any = {};
     contentData["rateCardId"] = rateCardId;
     if (serviceInput) {
-      contentData["item.itemName"] = {
+      contentData["itemInfo.itemName"] = {
         $regex: `.*${serviceInput}.*`,
         $options: "i",
       };
     }
     if (serviceGroup) {
-      contentData["item.group.groupName"] = serviceGroup;
+      contentData["itemInfo.group.groupName"] = serviceGroup;
     }
     if (serviceSubGroup) {
-      contentData["item.subGroup.subGroupName"] = serviceSubGroup;
+      contentData["itemInfo.subGroup.subGroupName"] = serviceSubGroup;
     }
     const searchResult: any = await conetnt.getRateCardByFilter(contentData);
     setFilterData(searchResult?.data?.rateCard);
@@ -88,26 +88,29 @@ const BillAddItem = ({
     console.log(contentData, "rate card id in filter");
     const searchResult: any = await conetnt
       .getRateCardServiceGroupFilter(contentData)
-      .then((res) => {
-        console.log(res, "response from servicegroupfilter");
-      });
+      // .then((res) => {
+      //   console.log(res?.data?.rateCard, "response from servicegroupfilter");
+      // });
+      console.log(searchResult?.data?.rateCard, "response from servicegroupfilter");
     searchResult?.data?.rateCard.map((res: any) => {
-      setServiceGroups1(res?.serviceGroupName);
+      setServiceGroups1(res?.groupName);
     });
   };
+  console.log(serviceGroups1, `servicegroups1`)
 
   //api call for service sub Group  dropdown
 
   const subGroupService = async (rateCardId: any, serviceGroup: any) => {
     let contentData: any = {
       rateCardId: rateCardId,
-      "item.group.groupName": serviceGroup,
+      "itemInfo.group.groupName": serviceGroup,
     };
     const searchResult: any = await conetnt.getServiceSubGroupByFilter(
       contentData
     );
+    console.log(searchResult, `serviceSubGroup`)
     searchResult?.data?.rateCard.map((res: any) => {
-      setServiceSubGroups1(res?.serviceSubGroupName);
+      setServiceSubGroups1(res?.subGroupName);
     });
   };
 
