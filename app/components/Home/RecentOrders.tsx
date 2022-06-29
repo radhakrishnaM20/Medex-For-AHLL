@@ -19,10 +19,10 @@ const RecentOrders = () => {
     
     const callAPI = async () => {
             let openOrder:any = []
-            const res = await axios.get(`https://orders.play.medeintegra.dev/orders/list?facilityId=medex_facility|b1963db5-d48a-4206-9b0c-3b584198edc2&startEpoch=1655424000&endEpoch=${currentTimeStamp}`);
+            const res = await axios.get(`https://orders.play.medeintegra.dev/orders/list?facilityId=medex_facility|b1963db5-d48a-4206-9b0c-3b584198edc2&startEpoch=${startTimeStamp}&endEpoch=${currentTimeStamp}`);
             // console.log("API data",res?.data?.orders);
             const dt = res?.data?.orders;
-            const filtered = dt.filter((order)=>order?.openInfo?.openedAt<=currentTimeStamp && order?.openInfo?.openedAt>=1655424000)
+            const filtered = dt.filter((order)=>order?.openInfo?.openedAt<=currentTimeStamp && order?.openInfo?.openedAt>=startTimeStamp)
             const top =filtered.sort().reverse()
             // console.log('abc',top)
             let arr =[]

@@ -17,6 +17,7 @@ import { useAppSelector } from "../redux/hooks";
 import withAuthHoc from "./hoc/authHoc";
 import { toast } from "react-toastify";
 import jwt_decode from "jwt-decode";
+import {SearchCommandPalette } from "./Home/SearchCommandPalette";
 
 const navigation = [
   { name: "Home", href: "/home", children: [
@@ -149,9 +150,19 @@ function MedeXAppShell({
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { isAuthenticated, isLoading } = useAuth0();
-  const [searchField, setSearchField] = useState(false);  
+  const [searchField, setSearchField] = useState(false);
+  const [show,setShow] = useState(false)
+
+  const [open, setOpen] = useState(true);
+  function SearchModalViewHandler(){
+    setSearchField(!searchField)
+    setShow(true)
+  }
+  console.log("search field", searchField )
+
 
   useEffect(() => {
+
     if (!isLoading && !isAuthenticated) {
       // console.log('clearing storage called in app shell')
       return clearLocalStorage();
@@ -178,10 +189,13 @@ function MedeXAppShell({
       });
     }
   }, [isAuthenticated, isLoading]);
+  
+
 
 
   return (
-    <div className="min-h-full">
+    <div className="min-h-full"> 
+    <SearchCommandPalette show={show} setShow={setShow}  setSearchField={setSearchField}/> 
       <Transition.Root show={sidebarOpen} as={Fragment}>
         <Dialog
           as="div"
@@ -473,7 +487,9 @@ function MedeXAppShell({
                   aria-hidden="true"
                 />
               </div>
-              <input 
+              <input onClick={()=>SearchModalViewHandler()}
+              //@ts-ignore
+              onfocusout={()=>setSearchField(false)}
                 type="text"
                 name="search"
                 id="search"
