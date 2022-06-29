@@ -46,6 +46,8 @@ export const SearchCommandPalette = ({show, setShow,setSearchField}:any) => {
     setShow(false)
   }
 
+ 
+
   return (
 <Transition.Root show={show}  as={Fragment} afterLeave={() => setQuery('')} appear>
       <Dialog as="div" className="relative z-10" onClose={()=>close()}>
@@ -164,11 +166,15 @@ export const SearchCommandPalette = ({show, setShow,setSearchField}:any) => {
                               <button
                                 type="button"
                                 className="mt-6 w-full rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                                onClick={(e) =>
-                                    setPatientJSONData(
-                                      activeOption?.medexUID,
-                                      activeOption?.appUserId
-                                    )
+                                onClick={(e) => {setPatientJSONData(
+                                    activeOption?.medexUID,
+                                    activeOption?.appUserId
+                                  )
+                                setShow(false)
+                                setUsersData([])
+
+                            }
+                                   
                                   }
                               >
                                 View Profile
