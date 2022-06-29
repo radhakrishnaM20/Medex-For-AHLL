@@ -16,7 +16,8 @@ const BillInfo = ({ apiData,
   setItemsOfSelectedRateCard,
   setTableItemData,
   setSelectedEmployerDetails,
-  
+  setSelectedAgreementDetails,
+  selectedAgreementDetails,
   tableItemData,
   setCheckStatus,
   checkStatus
@@ -125,14 +126,18 @@ console.log(employeeDocuments, `tableitemdata`)
       event.target.options[event.target.options.selectedIndex].text;
     let isCorporateNamesId = event.target.value;
    // getItemsOfRateCard(isCorporateNamesId);
-    setSelectedEmployerDetails({
-      employeId: isCorporateNamesId,
-      employeName: isCorporateNamesText,
-    });
+   
     corporateAgreements.map((agreements: any) => {
+      
 
       if (agreements?.agreementId == isCorporateNamesId) {
-        console.log(agreements?.skus, `itemdetails`)
+       
+        setSelectedAgreementDetails({
+          agreementId: isCorporateNamesId,
+          agreementName: isCorporateNamesText,
+          sponsorshipPercent:agreements?.sponsorshipPercent,
+        });
+        console.log(selectedAgreementDetails, `itemdetails`)
         // setSkuItems(agreements?.skus)
         for (let lopa = 0; lopa < agreements?.skus.length; lopa++) {
           lineItems = {
@@ -181,7 +186,7 @@ console.log(employeeDocuments, `tableitemdata`)
   const showSlider = (e) =>{
     setShow(true)
   }
-  console.log(show, `show in main`)
+  console.log(apiData?.agreementInfo?.agreementId, `show in main`)
 
   return (
     <>
@@ -195,7 +200,8 @@ console.log(employeeDocuments, `tableitemdata`)
             id="agreement"
             name="agreement"
             autoComplete="agreement-name"
-           // defaultValue={apiData?.agreementInfo?.agreementId}
+            defaultValue={apiData?.agreementInfo?.agreementId}
+            value={apiData?.agreementInfo?.agreementId}
             onChange={(e) => isCorporateNamesHandler(e)}
             className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
           >            <option value="">select </option>
