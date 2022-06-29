@@ -349,10 +349,13 @@ const BillActionCenter = ({
                 ApiData.lineItems[idx].isCancelled = true;
             })
         })
-        ApiData.cancelInfo.cancelledAt=moment(new Date()).unix();
-        ApiData.cancelInfo.cancelledBy="";
-        ApiData.cancelInfo.cancelReason=reason;
-        ApiData.cancelInfo.description="";
+        let cancelInfo = {
+            cancelledAt: moment(new Date()).unix(),
+            cancelledBy: "",
+            cancelReason: reason,
+            description: "",
+        };
+        ApiData.cancelInfo = cancelInfo;
         
         console.log(ApiData,"ApiData while cancelled")
         const orderSchema = {
