@@ -24,7 +24,7 @@ const BillAddItem = ({
   const [serviceGroup, setServiceGroup] = useState("");
   const [serviceGroups1, setServiceGroups1] = useState([]);
   const [serviceSubGroups1, setServiceSubGroups1] = useState([]);
-  const [serviceSubGroup, setServiceSubGroup] = useState(null);
+  const [serviceSubGroup, setServiceSubGroup] = useState("");
 
   const [serviceInput, setServiceInput] = useState("");
 
@@ -39,9 +39,12 @@ const BillAddItem = ({
   // serviceGroup
 
   const serviceGroupHandler = async (e: any) => {
+    
     let cardTypeText: any =
       e.target.options[e.target.options.selectedIndex].text;
     setServiceGroup(cardTypeText);
+    setServiceSubGroups1([])
+    console.log("subgroup",serviceSubGroup)
   };
   useEffect(() => {
     subGroupService(rateCardId, serviceGroup);
@@ -49,6 +52,8 @@ const BillAddItem = ({
 
   //service sub group
   const serviceSubGroupHandler = async (e: any) => {
+    // setServiceSubGroup("")
+    
     let cardTypeText = e.target.options[e.target.options.selectedIndex].text;
     setServiceSubGroup(cardTypeText);
     serviceFilter(serviceGroup, "", cardTypeText);
@@ -226,7 +231,7 @@ const BillAddItem = ({
   useEffect(() => {
     groupService(rateCardId);
   }, [rateCardId]);
-
+  
   return (
       <div className="border-t bg-white">
         <div className="p-4">
@@ -236,7 +241,7 @@ const BillAddItem = ({
                 id="serviceType"
                 onChange={(e: any) => serviceGroupHandler(e)}
                 className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-            >
+           >
               <option selected defaultValue="">
                 Select Group
               </option>
@@ -251,13 +256,15 @@ const BillAddItem = ({
             </select>
             {serviceGroup ? (
                 <select
+
                     onChange={(e: any) => serviceSubGroupHandler(e)}
                     className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                >
-                  <option defaultValue="">Select Sub-Group</option>
+                    
+               >
+                  <option value="" >Select Sub-Group</option>
                   {serviceSubGroups1
                       ? serviceSubGroups1.map((res: any, idx: any) => {
-                        return <option key={idx}>{res}</option>;
+                        return <option key={idx} >{res}</option>;
                       })
                       : ""}
                 </select>
