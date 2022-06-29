@@ -889,7 +889,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
                     setRateCardId={setRateCardId}
                     setTableItemData={setTableItemData}
                     toggleReview={toggleReview}
-                    status={apiData.status}
+                    status={getStatus}
                     apiData={apiData}
                     rateCardId={rateCardId}
                     rateCardName={rateCardName}
