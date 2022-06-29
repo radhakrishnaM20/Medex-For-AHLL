@@ -2,8 +2,6 @@
 import type { NextPage } from 'next';
 import router, { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { array } from 'yup';
 import skuservice from '../../services/sku.service';
 // import * as XLSX from "xlsx";
 const Skumanagement: NextPage = () => {

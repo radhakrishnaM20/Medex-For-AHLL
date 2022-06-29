@@ -217,13 +217,14 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
 
           <select
             id="agreement"
-            disabled={disableAllPostIfCancel}
+            // disabled={disableAllPostIfCancel}
+            disabled={(getStatus == MedexOrderStatus.CLOSED) || isEditable}
             name="agreement"
             autoComplete="agreement-name"
             defaultValue={apiData?.agreementInfo?.agreementId}
             value={apiData?.agreementInfo?.agreementId}
             onChange={(e) => isCorporateNamesHandler(e)}
-            disabled={(getStatus == MedexOrderStatus.CLOSED) || isEditable}
+
 
             // disabled={isEditable}
             className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
@@ -231,7 +232,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
             {corporateAgreements ? corporateAgreements.map((context: any, idx: any) => (
 
 
-              <option value={context?.agreementId}>{context?.agreementName}</option>
+              <option key={context?.agreementId} value={context?.agreementId}>{context?.agreementName}</option>
             )) : null}
 
           </select>
@@ -269,11 +270,11 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
                     </svg>
                     <span className="mt-2 text-sm">Select a file</span>
                     <input
-                      disabled={disableAllPostIfCancel}
+                      // disabled={disableAllPostIfCancel}
+                      disabled={isEditable}
                       type="file"
                       className="hidden"
                       onChange={(e) => fileHandler(e)}
-                      disabled={isEditable}
 
                     />
                   </label>
