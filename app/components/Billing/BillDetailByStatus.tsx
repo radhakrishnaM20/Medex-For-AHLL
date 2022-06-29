@@ -12,6 +12,7 @@ import { DateRangePicker } from "react-date-range";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import Fuse from "fuse.js";
+import { dateNew } from "./ReUsableFunctions";
 
 import { stat } from "fs";
 const moment = require("moment");
@@ -43,6 +44,9 @@ function OpenBill() {
   const [getDataFromDates, setGetDataFromDates] = useState([]);
   const [storeAllData, setStoreAllData] = useState([]);
   const [displayDatePicker, setDisplayDatePicker] = useState(false);
+  const[disablePrevious,setDisablePrevious]=useState(false)
+  const [disableNext,setDisableNext]=useState(false)
+
   const [state, setState] = useState([
     {
       startDate: new Date(),
@@ -112,7 +116,7 @@ function OpenBill() {
     let val = e.target.value;
     setPostPerPage(val);
   };
-
+console.log(currentPage,postPerPage,"currentPage,currentPost,postperpage")
   const mapOrderDate = (orderDate: any) => {
     let ts: any = orderDate;
 
@@ -152,14 +156,17 @@ function OpenBill() {
     postPerPage,
     orderDataByFilter
   );
-  const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
+  const paginate = (pageNumber: number,) => { 
+    setCurrentPage(pageNumber),setDisablePrevious(false),setDisableNext(false),pageNumber*postPerPage>=orderDataByFilter.length?setDisableNext(true):setDisableNext(false),pageNumber<=1?setDisablePrevious(true):setDisablePrevious(false)
+    
+   };
 
   //The Orginal Code ==>
 
-  // let indexOfLastPost = currentPage * postPerPage;
-  // let indexOfFirstPost = indexOfLastPost - postPerPage;
-  // let currentPost = orderDataByFilter.slice(indexOfFirstPost, indexOfLastPost);
-
+  let indexOfLastPost = currentPage * postPerPage;
+  let indexOfFirstPost = indexOfLastPost - postPerPage;
+  let currentPostInPage = orderDataByFilter.slice(indexOfFirstPost, indexOfLastPost);
+    console.log(currentPostInPage,"current post in page")
   /*====================== Pagination Number Logic method Ends   ====================== */
 
   //==============================filtering order by date ==================================
@@ -267,7 +274,7 @@ function OpenBill() {
             />
           </div>
         ) : null}
-        ;
+        
         {/* <div NameName="flex p-4 shadow-md">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 m-4">
             From Date
@@ -335,6 +342,24 @@ function OpenBill() {
               Clear
             </button>
           </div>
+         { orderDataByFilter?.length >= 10 ? (
+          <div className="flex ">
+            <Pagination
+              postPerPage={postPerPage}
+              totalPosts={orderDataByFilter.length}
+              paginate={paginate}
+              currentPage={currentPage}
+              setCurrentPage={setCurrentPage}
+              disablePrevious={disablePrevious}
+              setDisablePrevious={setDisablePrevious}
+              disableNext={disableNext}
+              setDisableNext={setDisableNext}
+            />
+            
+          </div>
+        ) : (
+          ""
+        )}
         </div>
         <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -370,7 +395,7 @@ function OpenBill() {
                     </th>
                     <th
                       scope="col"
-                      className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
                       Mobile NO
                     </th>
@@ -395,7 +420,7 @@ function OpenBill() {
 
                     <th
                       colSpan={3}
-                      className="px-6 py-3 text-center text-xs font-large text-gray-500 uppercase tracking-wider"
+                      className="px-6 py-3 text-left text-xs font-large text-gray-500 uppercase tracking-wider"
                     >
                       Actions
                     </th>
@@ -403,8 +428,8 @@ function OpenBill() {
                 </thead>
 
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {orderDataByFilter.length
-                    ? orderDataByFilter.map((contest: any, idx: any) => (
+                  {currentPostInPage.length
+                    ? currentPostInPage.map((contest: any, idx: any) => (
                         <tr key={idx}>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {(currentPage - 1) * postPerPage + (idx + 1)}
@@ -414,14 +439,16 @@ function OpenBill() {
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.openInfo?.openedAt
-                              ? mapOrderDate(contest?.openInfo?.openedAt)
+                              ? 
+                              // mapOrderDate(contest?.openInfo?.openedAt)
+                              dateNew(contest?.openInfo?.openedAt)
                               : ""}
                           </td>
 
                           <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
                             {contest?.customerInfo?.fullName}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                          <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
                             {contest?.customerInfo?.phone}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
@@ -537,7 +564,6 @@ function OpenBill() {
                               </a>
                             </td>
                           ) : null}
-                          <td></td>
                         </tr>
                       ))
                     : currentPost
@@ -558,10 +584,10 @@ function OpenBill() {
                           <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
                             {contest?.customerInfo?.fullName}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                          <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
                             {contest?.customerInfo?.phone}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                          <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
                             {contest?.totalAmount}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
@@ -672,35 +698,7 @@ function OpenBill() {
           </div>
         </div>
       </div>
-      <div className="flex justify-center ">
-        {orderDataByFilter?.length ? (
-          orderDataByFilter.length
-        ) : gettingData?.length >= 10 ? (
-          <div className="flex">
-            <Pagination
-              postPerPage={postPerPage}
-              totalPosts={gettingData.length}
-              paginate={paginate}
-            />
-            {orderDataByFilter?.length ? (
-              orderDataByFilter.length
-            ) : gettingData.length >= 15 ? (
-              <select
-                onChange={(e) => {
-                  paginationOrder(e);
-                }}
-                className="mt-2 block z-10 dropdown-toggle  cursor-pointer bg-indigo-50 ml-8 justify-end  m-2  relative  items-center px-4  border text-sm font-medium pl-3 pr-10 py-2  bor  der-gray-300 focus:outline-none  sm:text-sm rounded-md"
-              >
-                <option value="10">10</option>
-                <option value="15">15</option>
-                <option value="20">20</option>
-              </select>
-            ) : null}
-          </div>
-        ) : (
-          ""
-        )}
-      </div>
+    
     </>
   );
 }

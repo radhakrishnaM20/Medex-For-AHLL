@@ -110,7 +110,7 @@ export const dateNew = (handleDate: any)=>{
   const year = date.getFullYear();
   const month = months[date.getMonth()];
   const dt = date.getDate();
-  const check = `${dt}/${month}/${year}`;
+  const check = `${dt}-${month}-${year}`;
   console.log(`${check}`, "DateFormate");
   return check;
 }
