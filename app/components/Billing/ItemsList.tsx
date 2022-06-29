@@ -15,9 +15,10 @@ const ItemsList = ({
   setLineItemsSchema,
   isEditable,
   toggleReview,
-  checkStatus,
   selectedItemListAmount,
-  setSelectedItemListAmount
+  setSelectedItemListAmount,
+  checkStatus,
+  itemPrice
 }: any) => {
   const [loading, setLoading] = useState(false);
   const [qty, setQty] = useState(1);

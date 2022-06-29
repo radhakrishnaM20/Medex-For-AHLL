@@ -12,9 +12,7 @@ import { MedexOrderStatus } from "../../models/MedexOrder";
 import { Console } from "console";
 
 
-
-
-const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, apiData, rateCardId, rateCardName }: any) => {
+const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, apiData, rateCardId, rateCardName, isEditable }: any) => {
     const [show, setShow] = useState(false)
     const [rateCards, setRateCards] = useState([]);
     const [retailRateCard, setRetailRateCard] = useState([])
@@ -56,6 +54,7 @@ const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, apiData,
     useEffect(() => {
         getRetailRateCard();
         setRateCardName(apiData?.rateCardInfo?.rateCardName)
+        setRateCardId(apiData?.rateCardInfo?.rateCardId)
     }, [
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     ]);
@@ -154,9 +153,12 @@ const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, apiData,
                         name="country"
                         autoComplete="country-name"
                         disabled={apiData?.status == MedexOrderStatus.CLOSED}
+                        defaultValue={rateCardId}
+                        value={rateCardId}
                         className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                         onChange={(e) => rateCardHandler(e)}
-                    >
+                        disabled={isEditable}
+                    > <option value="" hidden>select one</option>
                         {rateCards.length ? (
                             rateCards.map((context: any, idx: any) => {
                                 return (

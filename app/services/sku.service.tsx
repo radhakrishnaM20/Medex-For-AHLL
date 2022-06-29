@@ -27,11 +27,11 @@ class IGetsku {
   }
 
   viewSkudata(skuId: string) {
-    //let utl1 = `${this.skuConfig.url}/${this.skuConfig.path.sku.skuview}${skuId}`;
-    // alert(utl1)
+   //let utl1 = `${this.skuConfig.url}/${this.skuConfig.path.sku.skuview}/${skuId}`;
+   // alert(utl1)
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.skuConfig.url}/${this.skuConfig.path.sku.skuview}${skuId}`,
+      url: `${this.skuConfig.url}/${this.skuConfig.path.sku.skuview}/${skuId}`,
     });
   }
   skuDataByTextOrCode(text: any) {

@@ -1,15 +1,21 @@
+
 // @ts-nocheck
 
 import CustomerInfo from "./CustomerInfo";
 import jsPDF from "jspdf";
 import Modal from "../Billing/Modal";
 import Link from 'next/link';
+import { Fragment, useState } from 'react'
+import { Dialog, Transition } from '@headlessui/react'
+import { CheckIcon } from '@heroicons/react/outline'
+import { ExclamationIcon } from '@heroicons/react/outline'
+
 
 
 import BillingDetails from "./billingDetails";
 import ItemsList from "./ItemsList";
 import BillTotal from "./BillTotal";
-import { useState, useEffect, useCallback } from "react";
+import { useEffect, useCallback } from "react";
 import { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
@@ -53,11 +59,13 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         (state: any) => state.loggedInUserInfo
     );
 
+    const [blobUrl, setBlobUrl] = useState<any>();
 
     const [apiData, setApiData] = useState<any>([]);
     const [orderType, setOrderType] = useState<any>([]);
     const [showModal, setShowModal] = useState(false);
-
+    const [open, setOpen] = useState(false);
+      const[titleDataValue,setTitleDatavalue]=useState("")
     const [tableItemData, setTableItemData] = useState([]);
     const [getStatus, setGetStatus] = useState();
     const [cancelReason, setCancelReason] = useState("");
@@ -97,7 +105,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     const [corporateStatusFlag, setcorporateStatusFlag] = useState<boolean>();
     const [lineItemsSchema, setLineItemsSchema] = useState([])
     const [checkStatus, setCheckStatus] = useState(false)
-    console.log(lineItemsSchema, "Main Line Items Schema ")
+
     const [selectedEmployerDetails, setSelectedEmployerDetails] = useState({
         employeId: null,
         employeName: null,
@@ -143,12 +151,12 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
                     objOrderId,
                     loggedInUser?.decodedTokenInfo?.facility?.facilityId
                 ).then((res) => res.data?.order);
-                console.log("medexOrder ", medexOrder);
-                localStorage.setItem("orderId", objOrderId);
+                localStorage.setItem("orderId",objOrderId);
+                setRefferdName(medexOrder?.referralInfo?.referrerType ? medexOrder?.referralInfo?.referrerType :"self")
+                setRefferdDocor(medexOrder?.referralInfo?.referrerName ? medexOrder?.referralInfo?.referrerName :"")
                 setApiData(medexOrder);
                 setOrderType(medexOrder?.orderType);
-                // console.log(medexOrder, "medex data")
-                // console.log(medexOrder, "medex data 0100101")
+                console.log(medexOrder,"response From All View(ORDER ID)")
 
                 //===========================setting line items schema =================================//
                 let lineItemsArray: any = [];
@@ -169,10 +177,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
                         }
                     }
                     lineItemsArray.push(lineItemsSchema);
-                    // console.log(lineItemsArray, "lIneItemS Array")
                 }
                 setLineItemsSchema(lineItemsArray);
-                // console.log(medexOrder?.lineItems, "Line Items In main")
 
                 let apiDataItemList = medexOrder?.lineItems;
                 let settinSponsorToPay = medexOrder?.agreementInfo
@@ -224,12 +230,14 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
             }
             if (queryId) {
                 vistId = queryId;
-                setCheckStatus(true);
+                
                 medexOrder = await AHLLBilling.getPDetailsByVisit(
                     queryId,
                     loggedInUser?.decodedTokenInfo?.facility?.facilityId
                 );
                 setOrderType(medexOrder?.data?.ahllVisit?.orderType);
+                console.log(medexOrder,"response From All View(VISIT ID)")
+
                 //**************** Date Handler Function From reUsble Function Component starts  ******************/
                 const dateHandler = await dateHandlerfunction(
                     medexOrder?.ahllOrder
@@ -237,9 +245,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
                 setOrderDate(dateHandler[0]);
                 // setFinalizedDate(dateHandler[1]);
                 //**************** Date Handler Function From reUsble Function Component Ends  ******************/
-                console.log(medexOrder?.data?.ahllVisit, `orderData`)
                 setApiData(medexOrder?.data?.ahllVisit);
-                console.log(medexOrder?.data?.ahllVisit, "In Query Id")
                 setPatientId(medexOrder?.data?.ahllVisit.patientId);
                 setGetStatus("open");
                 setPlanType(medexOrder?.ahllVisit?.planType?.planName);
@@ -279,13 +285,13 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
             }, 0) / 100
             : 0;
         setTransactionHistoryPayment(transactionHistory);
-        let netAmountToPay = apiData?.agreementInfo?.sponsorshipPercent
-            ? Number(apiData?.totalAmount) -
-            (Number(apiData?.totalAmount) *
+            let netAmountToPay = apiData?.agreementInfo?.sponsorshipPercent
+            ? Number(itemPrice?itemPrice:apiData?.totalAmount) -
+            (Number(itemPrice?itemPrice:apiData?.totalAmount) *
                 Number(apiData?.agreementInfo?.sponsorshipPercent)) /
             100 -
             Number(transactionHistory)
-            : Number(apiData?.totalAmount) - Number(transactionHistory);
+            : Number(itemPrice?itemPrice:apiData?.totalAmount) - Number(transactionHistory);
         setNetAmountToPay(Math.round(netAmountToPay));
     };
 
@@ -341,7 +347,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     // console.log(itemPrice, "item price in visit");
     useEffect(() => {
         getTrasactionHistoryPayment();
-    }, [apiData]);
+    }, [itemPrice?itemPrice:apiData]);
     const canceRefund = () => {
         Router.push({
             pathname: "creditNote",
@@ -384,14 +390,15 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         },
         referralInfo: {
             referrerId: refferdId,
-            referrerType: "",
-            referrerName: refferdName,
+            referrerType:refferdName,
+            referrerName: refferdDoctor,
+            referrerNameId: refferdDoctorId,
         },
         //patientId: apiData?.patientId,
         employerInfo: {
             employerId: selectedEmployerSettings?.employerInfo?.employerId,
             employerName: selectedEmployerSettings?.employerInfo?.employerName,
-            employeeIdentityDocuments: selectedEmployerSettings?.documents,
+            employeeIdentityDocuments: selectedEmployerSettings?.documents ?selectedEmployerSettings?.documents: blobUrl ,
             employerAddress: selectedEmployerSettings?.address,
         },
         rateCardInfo: {
@@ -489,28 +496,41 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         if (getStatus === "open") {
             if (visitId) {
                 CreateOrdersData();
-                alert("Created successfully");
+                // alert("Created successfully");
+                setTitleDatavalue( "Created Successfully");
+                setOpen(true);
             } else {
                 // UpdateOrdersData();
                 updateOpenOrder();
-                alert("Updated successfully");
+                // alert("Updated successfully");
+                setTitleDatavalue("Updated Successfully");
+                setOpen(true);
             }
+            setTitleDatavalue("Updated Successfully");
+            setOpen(true);
+          
+                            // router.push("./openBill");
 
-            router.push("./openBill");
+           
         }
         if (getStatus == "cancelled") {
             UpdateOrdersData();
-            alert("Updated successfully");
-            router.push("./cancelledBill");
+            // alert("Updated successfully");
+            setTitleDatavalue("Updated Successfully");
+            setOpen(true);
+            router.push("./openBill");
         }
         if (getStatus == "finalized") {
             UpdateOrdersData();
-            alert("Updated successfully");
-            router.push("./finalisedBill");
-        }
+            // alert("Updated successfully");
+            setTitleDatavalue("Updated Successfully");
+            setOpen(true);
+            router.push("./openBill");        }
         if (getStatus == "closed") {
             createPaymentOrder();
-            alert("Updated successfully");
+            // alert("Updated successfully");
+            setTitleDatavalue("Updated Successfully");
+            setOpen(true);
             //router.push("./openBill");
         }
     };
@@ -519,7 +539,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     //**************** Updating Order data by  status Function  starts ******************/
     const CreateOrdersData = () => {
         AHLLBilling.createOrdersData(apiSchema).then((res) => {
-            console.log(JSON.stringify(res), "res");
             if (res?.data?.status == "Success") {
                 apiSchema.orderId = res?.data?.orderId;
                 console.log(apiSchema.orderId, "apiSchema.orderId");
@@ -527,33 +546,44 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
                 if (getStatus == "closed") {
                 } else if (getStatus == "cancelled") {
                 } else if (getStatus == "cancelled") {
-                    alert("Updated successfully");
-                    router.push("./cancelledBill");
+                    // alert("Updated successfully");
+                    setTitleDatavalue("Updated Successfully");
+                    setOpen(true);
+                    router.push("./openBill");
                 } else if (getStatus == "finalized") {
-                    alert("Updated successfully");
-                    router.push("./finalisedBill");
+                    // alert("Updated successfully");
+                    setTitleDatavalue("Updated Successfully");
+                    setOpen(true);
+                    router.push("./openBill");
                 }
             } else {
-                alert("something went wrong");
+                // alert("something went wrong");
+                setTitleDatavalue("Something went wrong");
+                    setOpen(true);
             }
         });
     };
     const updateOpenOrder = () => {
         AHLLBilling.createOrdersData(apiSchema).then((res) => {
-            console.log(JSON.stringify(res), "res");
             if (res?.data?.status == "Success") {
                 apiSchema.orderId = res?.data?.orderId;
                 if (getStatus == "closed") {
                 } else if (getStatus == "cancelled") {
                 } else if (getStatus == "cancelled") {
-                    alert("Updated successfully");
-                    router.push("./cancelledBill");
+                    // alert("Updated successfully");
+                    setTitleDatavalue("Updated Successfully");
+                    setOpen(true);
+                    router.push("./openBill");
                 } else if (getStatus == "finalized") {
-                    alert("Updated successfully");
-                    router.push("./finalisedBill");
+                    // alert("Updated successfully");
+                    setTitleDatavalue("Updated Successfully");
+                    setOpen(true);
+                    router.push("./openBill");
                 }
             } else {
-                alert("something went wrong");
+                // alert("something went wrong");
+                setTitleDatavalue("Something went wrong");
+                    setOpen(true);
             }
         });
     };
@@ -563,17 +593,24 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
                 if (getStatus == "closed") {
                 } else if (getStatus == "cancelled") {
                 } else if (getStatus == "cancelled") {
-                    alert("Updated successfully");
+                    // alert("Updated successfully");
+                    setTitleDatavalue("Updated Successfully");
+                    setOpen(true);
                     router.push("./cancelledBill");
                 } else if (getStatus == "finalized") {
-                    alert("Updated successfully");
+                    // alert("Updated successfully");
+                    setTitleDatavalue("Updated Successfully");
+                    setOpen(true);
                     router.push("./finalisedBill");
                 }
             } else {
-                alert("something went wrong");
+                // alert("something went wrong");
+                setTitleDatavalue("something went wrong");
+                    setOpen(true);
             }
         });
     };
+    // console.log(titleData,"title data value")
     //**************** Updating Order data by  status Function  Ends ******************/
 
     //**************** Creating Payment OrderFunction  Starts ******************/
@@ -706,9 +743,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
             creator: 'AhLL'
         });
         //  var imgData = '../invoiceTemplates/apollo-hospitals-logo.png'
-
-
-        // console.log("content", content);
         doc.html(content, {
 
             x: 28,
@@ -726,10 +760,89 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
             },
         });
     };
+
+    const disableModule=()=>{
+      setOpen(false)
+      if(titleDataValue === "Updated Successfully" || titleDataValue==="Created Successfully" ){
+        router.push('./openBill')
+      }
+     
+    }
     console.log(getStatus, "status of order");
 
     return (
         <div className="bg-white overflow-x-hidden">
+          <div>
+          <div>
+        <Transition.Root show={open} as={Fragment}>
+          <Dialog as="div" className="relative z-10" onClose={setOpen}>
+            <Transition.Child
+              as={Fragment}
+              enter="ease-out duration-300"
+              enterFrom="opacity-0"
+              enterTo="opacity-100"
+              leave="ease-in duration-200"
+              leaveFrom="opacity-100"
+              leaveTo="opacity-0"
+            >
+              <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+            </Transition.Child>
+
+            <div className="fixed z-10 inset-0 overflow-y-auto">
+              <div className="flex items-end sm:items-center justify-center min-h-full p-4 text-center sm:p-0">
+                <Transition.Child
+                  as={Fragment}
+                  enter="ease-out duration-300"
+                  enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                  enterTo="opacity-100 translate-y-0 sm:scale-100"
+                  leave="ease-in duration-200"
+                  leaveFrom="opacity-100 translate-y-0 sm:scale-100"
+                  leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                >
+                  <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-sm sm:w-full sm:p-6">
+                    <div>
+                      {titleDataValue === "Updated Successfully" || titleDataValue==="Created Successfully" ? (
+                        <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
+                          <CheckIcon
+                            className="h-6 w-6 text-green-600"
+                            aria-hidden="true"
+                          />
+                        </div>
+                      ) : (
+                        <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100">
+                          <ExclamationIcon
+                            className="h-6 w-6 text-red-600"
+                            aria-hidden="true"
+                          />
+                        </div>
+                      )}
+
+                      <div className="mt-3 text-center sm:mt-5">
+                        <Dialog.Title
+                          as="h3"
+                          className="text-lg leading-6 font-medium text-gray-900"
+                        >
+                          {titleDataValue}
+                        </Dialog.Title>
+                      </div>
+                    </div>
+                    <div className="mt-5 sm:mt-6">
+                      <button
+                        type="button"
+                        className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                        onClick={ disableModule}
+                      >
+                        OK
+                      </button>
+                    </div>
+                  </Dialog.Panel>
+                </Transition.Child>
+              </div>
+            </div>
+          </Dialog>
+        </Transition.Root>
+      </div>
+          </div>
             {/*<CustomerInfo patientDetails={patientDetails} />*/}
             <BillActionCenter
                 orderStatus={getStatus}
@@ -766,6 +879,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
                 refferdDoctorId={refferdDoctorId}
                 refferdId={refferdId}
                 ApiData={apiData}
+                isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
+
             />
 
             {orderType === MedexOrderType.RETAIL ?
@@ -778,7 +893,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
                     apiData={apiData}
                     rateCardId={rateCardId}
                     rateCardName={rateCardName}
+                    isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
 
+                    
                 />
                 : null
             }
@@ -794,12 +911,14 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
                     checkStatus={checkStatus}
                     setSelectedAgreementDetails={setSelectedAgreementDetails}
                     selectedAgreementDetails={selectedAgreementDetails}
+                    setBlobUrl={setBlobUrl}
+                    isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
+                    
                 />
                 : null
             }
 
-
-            {rateCardId ? (
+            {checkStatus ? null: rateCardId ? (
                 <BillAddItem
                     rateCardId={rateCardId}
                     rateCardName={rateCardName}
@@ -809,10 +928,11 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
                     toggleReview={toggleReview}
                     status={apiData.status}
 
+                    checkStatus={checkStatus}
+                    isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
+                    hide={getStatus === MedexOrderStatus.OPEN || MedexOrderStatus.PENDING}
                 />
-            ) : (
-                "please select a rate card"
-            )}
+            ) :"select a ratecard"}
 
             {toggleReview ? <Message reason={reason} setReason={setReason} creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
 
@@ -841,6 +961,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
                 checkStatus={checkStatus}
                 selectedItemListAmount={selectedItemListAmount}
                 setSelectedItemListAmount={setSelectedItemListAmount}
+
             />
 
             <BillTotal

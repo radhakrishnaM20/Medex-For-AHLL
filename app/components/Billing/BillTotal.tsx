@@ -49,7 +49,8 @@ const BillTotal = ({
   useEffect(() => {
     totalAmountFromTable();
   }, [tableItemData]);
-  console.log(itemPrice, `totalAmountFromTable`)
+  // console.log(itemPrice, `totalAmountFromTable`)
+  //console.log(itemPrice,apiData?.totalAmount,`totalAmountFromTable`)
 
   const openModel = () => {
     setShowModel(true);
@@ -66,7 +67,7 @@ const BillTotal = ({
   return (
     <>
       <div className="border-t border-b">
-        <dl className={toggleReview ? "grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-5 md:divide-y-0 md:divide-x":"grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-4 md:divide-y-0 md:divide-x"}>
+        <dl className={toggleReview ? "grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-5 md:divide-y-0 md:divide-x" : "grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-4 md:divide-y-0 md:divide-x"}>
           <div className="px-4 py-5 sm:p-6">
             <dt className="text-base font-normal text-gray-900">Total Amount</dt>
             <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
