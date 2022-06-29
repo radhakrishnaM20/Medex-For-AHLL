@@ -12,9 +12,6 @@ import { useAppSelector } from "../../redux/hooks";
 
 
 
-
-
-
 class CheckoutType {
     static CHECKOUT = "Checkout"
     static PARTIAL_CHECKOUT = "Partial Checkout"
@@ -212,7 +209,7 @@ const BillActionCenter = ({
 
 
     }
-    console.log(ApiData?.status, "Statussss")
+    // console.log(ApiData?.status, "Statussss")
 
     useEffect(() => {
         dateSethandler();
@@ -303,16 +300,16 @@ const BillActionCenter = ({
                             {ApiData?.openInfo?.openedAt ? <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">OpenedAt</dt>
                                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2"> {openDate}</dd>
-                            </div> :""}
+                            </div> : ""}
                             {ApiData?.cancelInfo?.cancelledAt ? <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">CancelledAt</dt>
                                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{cancelledDate}</dd>
-                            </div> :""}
+                            </div> : ""}
                             {ApiData?.closedInfo?.closedAt ? <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                                 <dt className="text-sm font-medium text-gray-500">ClosedAt</dt>
                                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{closeDate}</dd>
-                            </div> :""}
-                           
+                            </div> : ""}
+
                         </dl>
                     </div>
                 </div>
@@ -327,8 +324,8 @@ const BillActionCenter = ({
                             ? "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
                             : ApiData?.status === "closed"
                                 ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
-                                : "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"}>
-                        {orderStatus}
+                                :ApiData?.status === "cancelled"?  "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full":"flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"}>
+                        {ApiData?.status ? orderStatus :`New Visit`}
                     </div>
                     {queryId ? "" :
                         <a className="mt-1 max-w-2xl text-sm underline text-gray-500 cursor-pointer" onClick={() => setShowModal(true)}>View Log</a>
