@@ -194,7 +194,7 @@ const BillActionCenter = ({
             cancelInfo: {
                 cancelledAt: moment(new Date()).unix(),
                 cancelledBy: "",
-                cancelReason:reason?reason: ApiData?.cancleInfo?.cancelReason,
+                cancelReason: reason ? reason : ApiData?.cancleInfo?.cancelReason,
                 description: "",//ApiData?.cancleInfo?.description,
             },
             //discountAmount: ApiData?.discountAmount ? ApiData?.discountAmount : 0,
@@ -349,12 +349,16 @@ const BillActionCenter = ({
                 ApiData.lineItems[idx].isCancelled = true;
             })
         })
-        ApiData.cancelInfo.cancelledAt=moment(new Date()).unix();
-        ApiData.cancelInfo.cancelledBy="";
-        ApiData.cancelInfo.cancelReason=reason;
-        ApiData.cancelInfo.description="";
-        
-        console.log(ApiData,"ApiData while cancelled")
+        let cancelInfo = {
+            cancelledAt: moment(new Date()).unix(),
+            cancelledBy: "",
+            cancelReason: reason,
+            description: "",
+        };
+        ApiData.cancelInfo = cancelInfo;
+
+
+        console.log(ApiData, "ApiData while cancelled")
         const orderSchema = {
             order: ApiData,
             creditNote: creditNoteShema,
@@ -537,7 +541,7 @@ const BillActionCenter = ({
                                 className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             >Print Invoice</button>
                         ) : null} */}
-                        {orderStatus === MedexOrderStatus.CLOSED && !hidecancel ? (
+                        {orderStatus === MedexOrderStatus.CLOSED || orderStatus === MedexOrderStatus.PENDING && !hidecancel ? (
                             <button
                                 onClick={cancelbillHandler}
                                 type="submit"

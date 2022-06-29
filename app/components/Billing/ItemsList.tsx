@@ -165,7 +165,7 @@ const ItemsList = ({
       lineItemsSchema.map((items: any, idx: any) => {
         if (items.itemId === context.itemId) {
           // console.log(idx,"idx value")
-          lineItemsSchema[idx].isCancelled = false
+          lineItemsSchema[idx].isCancelled = false;
           setLineItemsSchema([...lineItemsSchema])
 
         }
@@ -173,7 +173,7 @@ const ItemsList = ({
       tableItemData.map((items: any, idx: any) => {
         if (items.itemId === context.itemId) {
           // console.log(idx,"idx value")
-          tableItemData[idx].isCancelled = true
+          tableItemData[idx].isCancelled = false;
           setTableItemData([...tableItemData])
         }
       })
@@ -260,7 +260,8 @@ const ItemsList = ({
                     tableItemData.map((contest: any, idx: any) => {
                       const message = "No items Added";
                       return (
-                        <tr key={idx} className={contest?.isCancelled || (toggleReview && ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) ? "bg-gray-100" : ""}>
+                        //className={contest?.isCancelled || (toggleReview && ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) ? "bg-gray-100" : ""}
+                        <tr key={idx} >
 
                           <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
@@ -362,8 +363,9 @@ const ItemsList = ({
                               <input type="checkbox" checked={contest.isCancelled} disabled={contest.isCancelled} onChange={(e) => checkBoxHandler(e, contest, idx)} />}
                           </td> */}
 
+{/* disabled={contest.isCancelled} */}
                           {checkStatus ? "" :
-                            <td><input type="checkbox" checked={contest.isCancelled} disabled={contest.isCancelled} onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>
+                            <td><input type="checkbox" checked={contest.isCancelled}  onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>
                           }
                         </tr>
                       );

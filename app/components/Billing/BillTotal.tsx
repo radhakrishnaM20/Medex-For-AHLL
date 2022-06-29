@@ -38,7 +38,7 @@ const BillTotal = ({
       }, 0)
     );
 
-
+//console.log(apiData?.totalAmount - apiData?.employerToPay - (paidAmount / 100) - selectedItemListAmount,"cancelled Amount")
     // const res = tableItemData.map(
 
     //     (tableData: any) => { return tableData?.item?.itemPrice} // setTotalAmountFromAutoFill(tableData?.item?.itemPrice)
@@ -121,7 +121,8 @@ const BillTotal = ({
             <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
               <div className="flex items-baseline text-2xl font-semibold">
                 <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
-                {(apiData?.totalAmount - apiData?.employerToPay - (paidAmount / 100) - dueAmount <= 0) ? paidAmount / 100 : 0}
+                {apiData?.totalAmount - apiData?.employerToPay - (paidAmount / 100) - selectedItemListAmount }
+                {/* {(apiData?.totalAmount - apiData?.employerToPay - (paidAmount / 100) - selectedItemListAmount <= 0) ? paidAmount / 100 : 0} */}
               </div>
             </dd>
           </div> :
@@ -130,7 +131,8 @@ const BillTotal = ({
               <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
                 <div className="flex items-baseline text-2xl font-semibold">
                   <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
-                  {selectedItemListAmount}
+                  {(apiData?.totalAmount - apiData?.employerToPay - (paidAmount / 100) - selectedItemListAmount)<0?-(apiData?.totalAmount - apiData?.employerToPay - (paidAmount / 100) - selectedItemListAmount):0 }
+                  {/* {selectedItemListAmount} */}
                 </div>
               </dd>
             </div> : null
