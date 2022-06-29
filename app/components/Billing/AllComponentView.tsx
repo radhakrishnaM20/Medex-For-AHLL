@@ -720,7 +720,6 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 ApiData={apiData}
                 lineItemsSchema={lineItemsSchema}
                 queryId={queryId}
-                setCheckStatus={setCheckStatus}
                 checkStatus={checkStatus}
             />
 

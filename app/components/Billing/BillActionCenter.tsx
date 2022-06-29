@@ -12,9 +12,6 @@ import { useAppSelector } from "../../redux/hooks";
 
 
 
-
-
-
 class CheckoutType {
     static CHECKOUT = "Checkout"
     static PARTIAL_CHECKOUT = "Partial Checkout"
@@ -45,7 +42,6 @@ const BillActionCenter = ({
     disable,
     lineItemsSchema,
     ApiData,
-    checkStatus,
     queryId
 }: any) => {
 
@@ -54,7 +50,7 @@ const BillActionCenter = ({
     const [openDate, setOpenDate] = useState('');
     const [closeDate, setCloseDate] = useState('');
     const [cancelledDate, setCancelledDate] = useState('');
-    console.log(checkStatus, "Check Statis")
+
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
     );
@@ -201,7 +197,7 @@ const BillActionCenter = ({
         dateSethandler();
     }, [ApiData?.openInfo?.openedAt, ApiData?.closedInfo?.closedAt, ApiData?.cancelInfo?.cancelledAt])
 
-    console.log(checkStatus, "Statussss")
+
 
     return (
         <>
