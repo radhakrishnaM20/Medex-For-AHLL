@@ -18,7 +18,8 @@ const BillAddItem = ({
   tableItemData,
   setTableItemData,
   setItemPrice,
-  checkStatus
+  checkStatus,
+  isEditable
 }: any) => {
   const [filterData, setFilterData] = useState([]);
   const [dropDownData, setDropDownData] = useState();
@@ -229,6 +230,7 @@ const BillAddItem = ({
             <select
                 id="serviceType"
                 onChange={(e: any) => serviceGroupHandler(e)}
+                disabled={isEditable}
                 className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
             >
               <option selected defaultValue="">
@@ -271,15 +273,18 @@ const BillAddItem = ({
             <Combobox as="div" value={selectedPerson} onChange={setSelectedPerson}>
       {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
       <div className="relative mt-1">
+        {isEditable ? null: 
         <Combobox.Input
+                  disabled={isEditable}
+
           className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
           onChange={(e) => {
             serviceGroup ? filterService(e) : filterFun(e);
           }}
           
-        />
-        <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
-          <SelectorIcon className="h-5 w-5 text-gray-400" aria-hidden="true" />
+        />}
+        <Combobox.Button disabled={isEditable} className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
+          <SelectorIcon  className="h-5 w-5 text-gray-400" aria-hidden="true" />
         </Combobox.Button>
           <ul>
         {filterData.length > 0 && (

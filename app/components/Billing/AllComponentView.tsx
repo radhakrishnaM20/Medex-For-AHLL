@@ -742,6 +742,8 @@ console.log(itemPrice,`update itemprice`)
                 refferdName={refferdName}
                 refferdDoctor={refferdDoctor}
                 refferdDoctorId={refferdDoctorId}
+                isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
+
             />
 
             {orderType === MedexOrderType.RETAIL ?
@@ -752,6 +754,8 @@ console.log(itemPrice,`update itemprice`)
                     apiData={apiData}
                     rateCardId={rateCardId}
                     rateCardName={rateCardName}
+                    isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
+
                     
                 />
                 : null
@@ -768,6 +772,7 @@ console.log(itemPrice,`update itemprice`)
                     setSelectedAgreementDetails={setSelectedAgreementDetails}
                     selectedAgreementDetails={selectedAgreementDetails}
                     setBlobUrl={setBlobUrl}
+                    isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
                     
                 />
                 : null
@@ -782,6 +787,8 @@ console.log(itemPrice,`update itemprice`)
                     tableItemData={tableItemData}
                     setTableItemData={setTableItemData}
                     checkStatus={checkStatus}
+                    isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
+
                 />
             ) :"select a ratecard"}
 

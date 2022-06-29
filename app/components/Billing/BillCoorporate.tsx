@@ -23,7 +23,8 @@ const BillInfo = ({ apiData,
   tableItemData,
   setCheckStatus,
   checkStatus,
-  setBlobUrl
+  setBlobUrl,
+  isEditable
 
 
 
@@ -36,7 +37,7 @@ const BillInfo = ({ apiData,
   const [billInstructions, setBillInstructions] = useState()
 
 
-  console.log(apiData, `apiData Coarporate Component`)
+  console.log(isEditable, `apiData Coarporate Component`)
   // const agreementsList = async () => {
   //   const res = await employerSettings.getEmployersList()
   //   console.log(res?.data?.agreement, `agreementList`)
@@ -214,6 +215,7 @@ console.log(employeeDocuments, `tableitemdata`)
           Coorporate Package
         </label>
         <div className="mt-1 sm:mt-0 sm:col-span-7 inline-flex items-center">
+
           <select
             id="agreement"
             name="agreement"
@@ -221,6 +223,7 @@ console.log(employeeDocuments, `tableitemdata`)
             defaultValue={apiData?.agreementInfo?.agreementId}
             value={apiData?.agreementInfo?.agreementId}
             onChange={(e) => isCorporateNamesHandler(e)}
+            disabled={isEditable}
             className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
           >            <option value="">select </option>
             {corporateAgreements ? corporateAgreements.map((context: any,idx:any) => (
@@ -266,6 +269,8 @@ console.log(employeeDocuments, `tableitemdata`)
                                         type="file"
                                         className="hidden"
                                         onChange={(e) => fileHandler(e)}
+                                        disabled={isEditable}
+
                                     />
                                 </label>
                             </div>
