@@ -18,6 +18,7 @@ const BillAddItem = ({
   tableItemData,
   setTableItemData,
   setItemPrice,
+  checkStatus
 }: any) => {
   const [filterData, setFilterData] = useState([]);
   const [dropDownData, setDropDownData] = useState();

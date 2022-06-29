@@ -6,10 +6,12 @@ import { useAppSelector } from "../../redux/hooks";
 import { PaperClipIcon, PencilIcon } from "@heroicons/react/outline";
 import { Pencil } from "heroicons-react";
 import conetnt from "../../services/content.service";
-
+import blobService from "../../services/blob.service";
 import React, { useState, useEffect } from "react";
 import employerSettings from "../../services/employer.service";
 import Slider from "./slider";
+import { nanoid } from "nanoid";
+
 
 const BillInfo = ({ apiData,
   
@@ -20,7 +22,8 @@ const BillInfo = ({ apiData,
   selectedAgreementDetails,
   tableItemData,
   setCheckStatus,
-  checkStatus
+  checkStatus,
+  setBlobUrl
 
 
 
@@ -30,6 +33,7 @@ const BillInfo = ({ apiData,
   const [rateCards, setRateCards] = useState([]);
   const [show,setShow] = useState(false)
   const [employeeDocuments, setEmployeeDocuments] = useState({});
+  const [billInstructions, setBillInstructions] = useState()
 
 
   console.log(apiData, `apiData`)
@@ -90,6 +94,19 @@ console.log(corporateAgreements, `111111111111`)
         const imageData = {file: e.target?.result};
         setEmployeeDocuments(imageData);
     };
+    const formData = new FormData();
+      formData.append("file", file[0]);
+      const photoid = nanoid();
+      const data = {
+        photoid: photoid,
+        thumbnailWidth: 65,
+        thumbnailHeight: 65,
+        file: formData,
+      };
+      const uploadResult = await blobService.uploadBlob(data);
+      const result = JSON.parse(JSON.stringify(uploadResult));
+      console.log(result.data.data.blobUrl,  `blobyrll`)
+      setBlobUrl(result.data.data.blobUrl);
 };
 console.log(employeeDocuments, `tableitemdata`)
 
@@ -137,7 +154,8 @@ console.log(employeeDocuments, `tableitemdata`)
           agreementName: isCorporateNamesText,
           sponsorshipPercent:agreements?.sponsorshipPercent,
         });
-        console.log(selectedAgreementDetails, `itemdetails`)
+        setBillInstructions(agreements?.instructionsForBilling)
+        console.log(agreements, `itemdetails`)
         // setSkuItems(agreements?.skus)
         for (let lopa = 0; lopa < agreements?.skus.length; lopa++) {
           lineItems = {
@@ -220,7 +238,16 @@ console.log(employeeDocuments, `tableitemdata`)
             </a>
           </div>
           <div>
-          <div className="flex ml-6 items-end">
+           {billInstructions?
+            <div className="ml-6 mr-6 sm:col-span-1">
+            <dt className="text-sm font-medium text-gray-500">Billing Instructions: </dt>
+            <dd className="mt-1 text-sm font-bold text-pink-600		">{billInstructions}</dd>
+          </div>
+           
+           : null}
+          </div>
+          <div>
+          <div className="flex ml-10 items-end">
                         <div className="file_select">
                             <div className="flex w-50  items-center justify-center bg-grey-lighter">
                                 <label
