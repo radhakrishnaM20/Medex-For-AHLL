@@ -13,7 +13,7 @@ import Slider from "./slider";
 import { nanoid } from "nanoid";
 
 
-const BillInfo = ({ apiData,
+const BillInfo = ({ apiData,disableAllPostIfCancel,
   
   setItemsOfSelectedRateCard,
   setTableItemData,
@@ -218,6 +218,7 @@ console.log(employeeDocuments, `tableitemdata`)
 
           <select
             id="agreement"
+            disabled={disableAllPostIfCancel}
             name="agreement"
             autoComplete="agreement-name"
             defaultValue={apiData?.agreementInfo?.agreementId}
@@ -266,6 +267,7 @@ console.log(employeeDocuments, `tableitemdata`)
                                     </svg>
                                     <span className="mt-2 text-sm">Select a file</span>
                                     <input
+                                    disabled={disableAllPostIfCancel}
                                         type="file"
                                         className="hidden"
                                         onChange={(e) => fileHandler(e)}

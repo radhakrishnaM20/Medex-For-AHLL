@@ -56,6 +56,10 @@ export default function PatientNewvisit({ color }: any, e: any) {
   const [PincodeData, setPincodeData] = useState([]);
   const [Prisamuhid, SetPrisamuhid] = useState("");
 
+  //router check
+  const routerNew = useRouter();
+  routerNew.query?.showPackage;
+
   // corporate
 
   const [Corpempname, SetCorpempname] = useState<any>("");
@@ -80,7 +84,12 @@ export default function PatientNewvisit({ color }: any, e: any) {
   const displayuserDetails = async () => {
     const userInfo = await userinfo.getAppUserInfo(router.query.appuserid);
     const patientData = JSON.parse(JSON.stringify(userInfo));
-    console.log("patient dataaaaaaaa" + JSON.stringify(userInfo));
+    console.log("patient dataaaaaaaa", patientData);
+    if (patientData?.data?.user?.appUserInfo?.employerInfo) {
+      SetOtype("corporate_agreement");
+    } else {
+      SetOtype("retail");
+    }
     SetAppUserId(patientData?.data?.user?.appUserId);
     SetPTitle(patientData?.data?.user?.appUserInfo?.title);
     SetFname(patientData?.data?.user?.appUserInfo?.firstName);
@@ -392,6 +401,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
         AppUserId
     );
   };
+  console.log(Otype, `Otype`);
   const myDate = new Date(Dob * 1000);
   const pedate = moment(myDate).utc(true).format("YYYY-MM-DD");
   return (
@@ -545,58 +555,62 @@ export default function PatientNewvisit({ color }: any, e: any) {
             </div>
 
             <div className="col-span-12 sm:col-span-3 lg:col-span-3">
-              <div className="bg-white shadow rounded-md">
-                <div className="p-2 mx-2" style={{ minHeight: "250px" }}>
-                  <div className="flex justify-between items-center mb-2">
-                    <p className="font-medium">Package Details</p>
-                    <button
-                      onClick={(e) => Familytagging()}
-                      type="button"
-                      className="inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                    >
-                      Family Tagging
-                    </button>
-                  </div>
-
-                  <div className="bg-gray-200 rounded-md mt-3 p-2">
+              {routerNew.query?.showPackage === "hide" ? (
+                <div />
+              ) : (
+                <div className="bg-white shadow rounded-md">
+                  <div className="p-2 mx-2" style={{ minHeight: "250px" }}>
                     <div className="flex justify-between items-center mb-2">
-                      <p className="text-sm font-medium text-gray-900">
-                        Package / Rate Card
-                      </p>
-                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                        Test
-                      </span>
+                      <p className="font-medium">Package Details</p>
+                      <button
+                        onClick={(e) => Familytagging()}
+                        type="button"
+                        className="inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                      >
+                        Family Tagging
+                      </button>
                     </div>
 
-                    <div className="flex justify-between items-center mb-2">
-                      <p className="text-sm font-medium text-gray-900">
-                        Valid Till
-                      </p>
-                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                        10-10-2022
-                      </span>
-                    </div>
+                    <div className="bg-gray-200 rounded-md mt-3 p-2">
+                      <div className="flex justify-between items-center mb-2">
+                        <p className="text-sm font-medium text-gray-900">
+                          Package / Rate Card
+                        </p>
+                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                          Test
+                        </span>
+                      </div>
 
-                    <div className="flex justify-between items-center mb-2">
-                      <p className="text-sm font-medium text-gray-900">
-                        Service Last Availed On
-                      </p>
-                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                        Test
-                      </span>
-                    </div>
+                      <div className="flex justify-between items-center mb-2">
+                        <p className="text-sm font-medium text-gray-900">
+                          Valid Till
+                        </p>
+                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                          10-10-2022
+                        </span>
+                      </div>
 
-                    <div className="flex justify-between items-center">
-                      <p className="text-sm font-medium text-gray-900">
-                        Reward Points
-                      </p>
-                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                        999
-                      </span>
+                      <div className="flex justify-between items-center mb-2">
+                        <p className="text-sm font-medium text-gray-900">
+                          Service Last Availed On
+                        </p>
+                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                          Test
+                        </span>
+                      </div>
+
+                      <div className="flex justify-between items-center">
+                        <p className="text-sm font-medium text-gray-900">
+                          Reward Points
+                        </p>
+                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                          999
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
 
@@ -622,6 +636,8 @@ export default function PatientNewvisit({ color }: any, e: any) {
                               </label>
                               <select
                                 id="ordertype"
+                                defaultValue={Otype}
+                                value={Otype}
                                 onChange={(e) => SetOtype(e.target.value)}
                                 className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                               >
@@ -636,13 +652,37 @@ export default function PatientNewvisit({ color }: any, e: any) {
                                 {errors.ordertype?.message}
                               </div>
                             </div>
-                            <button
-                              type="button"
-                              onClick={() => Placeorder()}
-                              className="ml-2 mt-6 inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                            >
-                              Place Order
-                            </button>
+                            {routerNew.query?.showPackage === "hide" ? (
+                              <div>
+                                {" "}
+                                <button
+                                  type="button"
+                                  onClick={() => Placeorder()}
+                                  className="ml-2 mt-6 inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                >
+                                  New Order
+                                </button>
+                                <div>
+                                  {Otype == "corporate_agreement" ? (
+                                    <button className="ml-2 mt-6 inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                      {" "}
+                                      new sponsored order
+                                    </button>
+                                  ) : (
+                                    ""
+                                  )}
+                                </div>
+                              </div>
+                            ) : (
+                              <button
+                                className="ml-2 mt-6 inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                type="button"
+                                onClick={() => Placeorder()}
+                              >
+                                {" "}
+                                Place Order{" "}
+                              </button>
+                            )}
                           </form>
                         </div>
                       </div>
@@ -663,66 +703,74 @@ export default function PatientNewvisit({ color }: any, e: any) {
             </div>
             <div className="col-span-12 sm:col-span-12 lg:col-span-3">
               <div className="bg-white shadow rounded-md">
-                <div
-                  className="py-2 px-4 text-left"
-                  style={{ minHeight: "350px" }}
-                >
-                  <p className="mb-3 font-medium">Visits</p>
-                  <div className="mb-3 relative rounded-lg border border-gray-300 bg-white px-2 py-2 shadow-sm  hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
-                    <div className="flex justify-between items-center mb-2">
-                      <p className="text-sm font-medium text-gray-900">
-                        Visit Id
-                      </p>
-                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                        V123456
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center mb-2">
-                      <p className="text-sm font-medium text-gray-900">Date</p>
-                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                        01-01-2022
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center mb-2">
-                      <p className="text-sm font-medium text-gray-900">
-                        Reason
-                      </p>
-                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                        Reason
-                      </span>
+                {routerNew.query?.showPackage === "hide" ? (
+                  <div />
+                ) : (
+                  <div
+                    className="py-2 px-4 text-left"
+                    style={{ minHeight: "350px" }}
+                  >
+                    <p className="mb-3 font-medium">Visits</p>
+                    <div className="mb-3 relative rounded-lg border border-gray-300 bg-white px-2 py-2 shadow-sm  hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
+                      <div className="flex justify-between items-center mb-2">
+                        <p className="text-sm font-medium text-gray-900">
+                          Visit Id
+                        </p>
+                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                          V123456
+                        </span>
+                      </div>
+                      <div className="flex justify-between items-center mb-2">
+                        <p className="text-sm font-medium text-gray-900">
+                          Date
+                        </p>
+                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                          01-01-2022
+                        </span>
+                      </div>
+                      <div className="flex justify-between items-center mb-2">
+                        <p className="text-sm font-medium text-gray-900">
+                          Reason
+                        </p>
+                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                          Reason
+                        </span>
+                      </div>
+
+                      <div className="text-right">
+                        <a className="text-xs text-indigo-800">View All</a>
+                      </div>
                     </div>
 
-                    <div className="text-right">
-                      <a className="text-xs text-indigo-800">View All</a>
+                    <div className="mb-3 relative rounded-lg border border-gray-300 bg-white px-2 py-2 shadow-sm  hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
+                      <div className="flex justify-between items-center mb-2">
+                        <p className="text-sm font-medium text-gray-900">
+                          Visit Id
+                        </p>
+                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                          V123456
+                        </span>
+                      </div>
+
+                      <div className="flex justify-between items-center mb-2">
+                        <p className="text-sm font-medium text-gray-900">
+                          Date
+                        </p>
+                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                          01-01-2022
+                        </span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <p className="text-sm font-medium text-gray-900">
+                          Reason
+                        </p>
+                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
+                          Reason
+                        </span>
+                      </div>
                     </div>
                   </div>
-
-                  <div className="mb-3 relative rounded-lg border border-gray-300 bg-white px-2 py-2 shadow-sm  hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
-                    <div className="flex justify-between items-center mb-2">
-                      <p className="text-sm font-medium text-gray-900">
-                        Visit Id
-                      </p>
-                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                        V123456
-                      </span>
-                    </div>
-
-                    <div className="flex justify-between items-center mb-2">
-                      <p className="text-sm font-medium text-gray-900">Date</p>
-                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                        01-01-2022
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <p className="text-sm font-medium text-gray-900">
-                        Reason
-                      </p>
-                      <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                        Reason
-                      </span>
-                    </div>
-                  </div>
-                </div>
+                )}
               </div>
             </div>
           </div>

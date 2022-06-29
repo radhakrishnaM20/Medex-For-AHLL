@@ -1,7 +1,199 @@
-import React from 'react'
+//@ts-nocheck
 
-export const SearchCommandPalette = () => {
+
+import { Fragment, useState } from 'react'
+import Router, { useRouter } from "next/router";
+import { Combobox, Dialog, Transition } from '@headlessui/react'
+import { SearchIcon } from '@heroicons/react/solid'
+import { UsersIcon } from '@heroicons/react/outline'
+import { ChevronRightIcon } from '@heroicons/react/solid'
+import iamService from "../../services/iam.service";
+import Image from 'next/image';
+
+
+function classNames(...classes:any) {
+  return classes.filter(Boolean).join(' ')
+}
+
+export const SearchCommandPalette = ({show, setShow,setSearchField}:any) => {
+    const [query, setQuery] = useState('')
+
+  const [open, setOpen] = useState(true)
+  const [usersData,setUsersData] = useState([])
+  const [DpPhoto, SetDpPhoto] = useState()
+  const searchingHandler=async(event)=>{
+     console.log(event.target.value,'serached vagvd')
+     setQuery(event.target.value)
+     if(event.target.value.length>=10){
+        const searchResult = await iamService.searchUserByPhoneNumber(
+            event.target.value
+          );
+          console.log(searchResult?.data?.users,'data from aoi call')
+          setUsersData(searchResult?.data?.users)
+          SetDpPhoto(
+            searchResult?.data?.user?.appUserInfo?.dp ||
+            searchResult?.data?.user?.appUserInfo?.capturePicture ||
+            "../images/df.png"
+          );
+     }
+  }
+  const setPatientJSONData = async (medxid: any, userid: any) => {
+    setOpen(false)
+    Router.push(`/registration/PatientNewvisit?appuserid=${userid}&showPackage=hide`);
+
+  };
+  const close =() => {
+    setShow(false)
+  }
+
   return (
-    <div>SearchCommandPalette</div>
-  )
+<Transition.Root show={show}  as={Fragment} afterLeave={() => setQuery('')} appear>
+      <Dialog as="div" className="relative z-10" onClose={()=>close()}>
+        <Transition.Child
+          as={Fragment}
+          enter="ease-out duration-300"
+          enterFrom="opacity-0"
+          enterTo="opacity-100"
+          leave="ease-in duration-200"
+          leaveFrom="opacity-100"
+          leaveTo="opacity-0"
+        >
+          <div className="fixed inset-0 bg-gray-500 bg-opacity-25 transition-opacity" />
+        </Transition.Child>
+
+        <div className="fixed inset-0 z-10 overflow-y-auto p-4 sm:p-6 md:p-20">
+          <Transition.Child
+            as={Fragment}
+            enter="ease-out duration-300"
+            enterFrom="opacity-0 scale-95"
+            enterTo="opacity-100 scale-100"
+            leave="ease-in duration-200"
+            leaveFrom="opacity-100 scale-100"
+            leaveTo="opacity-0 scale-95"
+          >
+            <Dialog.Panel className="mx-auto max-w-3xl transform divide-y divide-gray-100 overflow-hidden rounded-xl bg-white shadow-2xl ring-1 ring-black ring-opacity-5 transition-all">
+              <Combobox onChange={(person) => console.log(person)}>
+                {({ activeOption }) => (
+                  <>
+                  <div className="flex justify-between">
+                    <div/>
+                  <div className="py-2 px-4 cursor-pointer" onClick={()=>setSearchField(false)}>
+                        x
+                      </div>
+                  </div>
+                   
+                    <div className="relative">
+                      <SearchIcon
+                        className="pointer-events-none absolute top-3.5 left-4 h-5 w-5 text-gray-400"
+                        aria-hidden="true"
+                      />
+                      <Combobox.Input
+                        className="h-12 w-full border-0 bg-transparent pl-11 pr-4 text-gray-800 placeholder-gray-400 focus:ring-0 sm:text-sm"
+                        placeholder="Enter Mobile Number..."
+                        onChange={(event) => searchingHandler(event)}
+                      />
+                    </div>
+                    
+                    {(query !== '' || usersData.length > 0) && (
+                      <Combobox.Options as="div" static hold className="flex divide-x divide-gray-100">
+                        <div
+                          className={classNames(
+                            'max-h-96 min-w-0 flex-auto scroll-py-4 overflow-y-auto px-6 py-4',
+                            activeOption && 'sm:h-96'
+                          )}
+                        >
+                          {/* {query === '' && (
+                            <h2 className="mt-2 mb-4 text-xs font-semibold text-gray-500">Recent searches</h2>
+                          )} */}
+                          <div className="-mx-2 text-sm text-gray-700">
+                            {(query === '' ? [] : usersData).map((person) => (
+                              <Combobox.Option
+                                as="div"
+                                key={person.appId}
+                                value={person}
+                                className={({ active }) =>
+                                  classNames(
+                                    'flex cursor-default select-none items-center rounded-md p-2',
+                                    active && 'bg-gray-100 text-gray-900'
+                                  )
+                                }
+                              >
+                                {({ active }) => (
+                                  <>
+                                    <img src={DpPhoto} width="20px" height="20px" alt="22"
+                        className="h-6 w-6 flex-none rounded-full" />
+                                    <span className="ml-3 flex-auto truncate">{person?.appUserInfo?.name}</span>
+                                    {active && (
+                                      <ChevronRightIcon
+                                        className="ml-3 h-5 w-5 flex-none text-gray-400"
+                                        aria-hidden="true"
+                                      />
+                                    )}
+                                  </>
+                                )}
+                              </Combobox.Option>
+                            ))}
+                          </div>
+                        </div>
+
+                        {activeOption && (
+                          <div className="hidden h-96 w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
+                            <div className="flex-none p-6 text-center" >
+                              <img src={DpPhoto} width="40px" height="40px" alt="" className="mx-auto h-16 w-16 rounded-full" />
+                              <h2 className="mt-3 font-semibold text-gray-900">{activeOption.appUserInfo?.name}</h2>
+                              <p className="text-sm leading-6 text-gray-500">{activeOption.role}</p>
+                            </div>
+                            <div className="flex flex-auto flex-col justify-between p-6">
+                              <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm text-gray-700">
+                              <dt className="col-end-1 font-semibold text-gray-900">Age</dt>
+                              <dd className="truncate">
+                                  
+                                    {activeOption.appUserInfo?.age}
+                                </dd>
+                                <dt className="col-end-1 font-semibold text-gray-900">Phone</dt>
+                                <dd>{activeOption.appUserInfo?.mobileNumber}</dd>
+                                
+                               
+                                <dt className="col-end-1 font-semibold text-gray-900">Email</dt>
+                                <dd className="truncate">
+                                  <a href={`mailto:${activeOption.appUserInfo?.email}`} className="text-indigo-600 underline">
+                                    {activeOption.appUserInfo?.email}
+                                  </a>
+                                </dd>
+                              </dl>
+                              <button
+                                type="button"
+                                className="mt-6 w-full rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                                onClick={(e) =>
+                                    setPatientJSONData(
+                                      activeOption?.medexUID,
+                                      activeOption?.appUserId
+                                    )
+                                  }
+                              >
+                                View Profile
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </Combobox.Options>
+                    )} 
+
+                    {/* {query !== '' && filteredPeople.length === 0 && (
+                      <div className="py-14 px-6 text-center text-sm sm:px-14">
+                        <UsersIcon className="mx-auto h-6 w-6 text-gray-400" aria-hidden="true" />
+                        <p className="mt-4 font-semibold text-gray-900">No people found</p>
+                        <p className="mt-2 text-gray-500">
+                          We couldn’t find anything with that term. Please try again.
+                        </p>
+                      </div>
+                    )} */}
+                  </>
+                )}
+              </Combobox>
+            </Dialog.Panel>
+          </Transition.Child>
+        </div>
+      </Dialog>
+    </Transition.Root>  )
 }
