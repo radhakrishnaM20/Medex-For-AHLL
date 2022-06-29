@@ -752,7 +752,6 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 : null
             }
 
-
             {checkStatus ? null: rateCardId ? (
                 <BillAddItem
                     rateCardId={rateCardId}
@@ -762,7 +761,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                     setTableItemData={setTableItemData}
                     checkStatus={checkStatus}
                     isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
-
+                    hide={getStatus === MedexOrderStatus.OPEN || MedexOrderStatus.PENDING}
                 />
             ) :"select a ratecard"}
 
