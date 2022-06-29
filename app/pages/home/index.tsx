@@ -5,7 +5,6 @@ import { Menu, Popover, Transition } from '@headlessui/react'
 import {
   AcademicCapIcon,
   BadgeCheckIcon,
-  BellIcon,
   CashIcon,
   ClockIcon,
   MenuIcon,
@@ -21,16 +20,7 @@ import WelcomePanel from '../../components/Home/WelcomePanel'
 
 
 
-// const userNavigation = [
-//   { name: 'Your Profile', href: '#' },
-//   { name: 'Settings', href: '#' },
-//   { name: 'Sign out', href: '#' },
-// ]
-const stats = [
-  { label: '@Play AHLL' },
-  { label: 'Facility Name' },
-  { label: 'Facility Email' },
-]
+
 const actions = [
   {
     icon: ClockIcon,
@@ -55,13 +45,13 @@ const actions = [
   },
   { icon: CashIcon, 
     name: 'Orders', 
-    href: '#', 
+    href: '/fulfillments/dashboard', 
     iconForeground: 'text-yellow-700', 
     iconBackground: 'bg-yellow-50' },
   {
     icon: ReceiptRefundIcon,
     name: 'SCM',
-    href: '/fulfillments/dashboard',
+    href: '#',
     iconForeground: 'text-rose-700',
     iconBackground: 'bg-rose-50',
   },
