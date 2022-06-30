@@ -639,7 +639,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                                 defaultValue={Otype}
                                 value={Otype}
                                 onChange={(e) => SetOtype(e.target.value)}
-                                className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                                className="mt-1 block w-28 py- px-3  border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                               >
                                 <option value="">Select</option>
                                 <option value="retail">Retail</option>
@@ -657,13 +657,14 @@ export default function PatientNewvisit({ color }: any, e: any) {
                                 {" "}
                                 
                                 <div>
-                                  {Otype == "corporate_agreement" ? (
+                                  {Otype == "corporate_agreement" || Otype == "retail" ? (
                                     <button 
+                                    type="button"
                                     onClick={() => Placeorder()}
 
                                     className="ml-2 mt-6 inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
                                       {" "}
-                                      new sponsored order
+                                     { Otype == "corporate_agreement" ? "new sponsored order" : Otype == "retail" ?"new order" : "Place Order"} 
                                     </button>
                                   ) : (
                                     ""
