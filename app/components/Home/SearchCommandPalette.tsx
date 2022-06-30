@@ -77,12 +77,7 @@ export const SearchCommandPalette = ({show, setShow,setSearchField}:any) => {
               <Combobox onChange={(person) => console.log(person)}>
                 {({ activeOption }) => (
                   <>
-                  <div className="flex justify-between">
-                    <div/>
-                  <div className="py-2 px-4 cursor-pointer" onClick={()=>setSearchField(false)}>
-                        x
-                      </div>
-                  </div>
+                  
                    
                     <div className="relative">
                       <SearchIcon

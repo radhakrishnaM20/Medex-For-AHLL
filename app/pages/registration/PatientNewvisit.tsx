@@ -658,7 +658,10 @@ export default function PatientNewvisit({ color }: any, e: any) {
                                 
                                 <div>
                                   {Otype == "corporate_agreement" ? (
-                                    <button className="ml-2 mt-6 inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                    <button 
+                                    onClick={() => Placeorder()}
+
+                                    className="ml-2 mt-6 inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
                                       {" "}
                                       new sponsored order
                                     </button>
