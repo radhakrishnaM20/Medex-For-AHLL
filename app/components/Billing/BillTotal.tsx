@@ -107,7 +107,8 @@ const BillTotal = ({
     )
   }, 0)))):0;
 
-  console.log(refund,"refund");
+  refund=apiData?.orderType== MedexOrderType?.CORPORATE_AGREEMENT?paidAmount?paidAmount/100:0:refund;
+  
 
   return (
     <>
