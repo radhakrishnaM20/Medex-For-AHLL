@@ -38,7 +38,7 @@ const BillTotal = ({
       }, 0)
     );
 
-
+//console.log(apiData?.totalAmount - apiData?.employerToPay - (paidAmount / 100) - selectedItemListAmount,"cancelled Amount")
     // const res = tableItemData.map(
 
     //     (tableData: any) => { return tableData?.item?.itemPrice} // setTotalAmountFromAutoFill(tableData?.item?.itemPrice)
@@ -62,7 +62,53 @@ const BillTotal = ({
     );
   }, 0)
 
-  let dueAmount = apiData?.totalAmount - apiData?.employerToPay - (paidAmount / 100);
+  let dueAmount = (apiData?.totalAmount?apiData?.totalAmount:(tableItemData.reduce(function (accumulator: any, item: any) {
+    return (
+       (Number(accumulator) +
+        Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) 
+    )
+  }, 0)))-(apiData?.employerToPay?apiData?.employerToPay:0)-(paidAmount?(paidAmount/100):0)-((tableItemData.reduce(function (accumulator: any, item: any) {
+    return (
+      item?.isCancelled ? (Number(accumulator) +
+        Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
+          Number(0))
+    )
+  }, 0)))>=0?((apiData?.totalAmount?apiData?.totalAmount:(tableItemData.reduce(function (accumulator: any, item: any) {
+    return (
+       (Number(accumulator) +
+        Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) 
+    )
+  }, 0)))-(apiData?.employerToPay?apiData?.employerToPay:0)-(paidAmount?(paidAmount/100):0)-((tableItemData.reduce(function (accumulator: any, item: any) {
+    return (
+      item?.isCancelled ? (Number(accumulator) +
+        Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
+          Number(0))
+    )
+  }, 0)))):0;
+
+  
+
+  let refund = apiData?.totalAmount  - ((paidAmount?paidAmount:0) / 100)-(tableItemData.reduce(function (accumulator: any, item: any) {
+    return (
+      item?.isCancelled ? (Number(accumulator) +
+        Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
+          Number(0))
+    )
+  }, 0))<0?-((apiData?.totalAmount?apiData?.totalAmount:(tableItemData.reduce(function (accumulator: any, item: any) {
+    return (
+       (Number(accumulator) +
+        Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) 
+    )
+  }, 0)))-(apiData?.employerToPay?apiData?.employerToPay:0)-(paidAmount?(paidAmount/100):0)-((tableItemData.reduce(function (accumulator: any, item: any) {
+    return (
+      item?.isCancelled ? (Number(accumulator) +
+        Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
+          Number(0))
+    )
+  }, 0)))):0;
+
+  refund=apiData?.orderType== MedexOrderType?.CORPORATE_AGREEMENT?paidAmount?paidAmount/100:0:refund;
+  
 
   return (
     <>
@@ -112,7 +158,8 @@ const BillTotal = ({
             <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
               <div className="flex items-baseline text-2xl font-semibold">
                 <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
-                {apiData?.totalAmount ? netAmountToPay : netAmountToPayInVisit ? netAmountToPayInVisit : itemPrice}
+                {dueAmount}
+                {/* {apiData?.totalAmount ? netAmountToPay : netAmountToPayInVisit ? netAmountToPayInVisit : itemPrice} */}
               </div>
             </dd>
           </div>
@@ -121,7 +168,9 @@ const BillTotal = ({
             <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
               <div className="flex items-baseline text-2xl font-semibold">
                 <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
-                {(apiData?.totalAmount - apiData?.employerToPay - (paidAmount / 100) - dueAmount <= 0) ? paidAmount / 100 : 0}
+                {refund}
+                {/* {apiData?.totalAmount - apiData?.employerToPay - (paidAmount / 100) - selectedItemListAmount } */}
+                {/* {(apiData?.totalAmount - apiData?.employerToPay - (paidAmount / 100) - selectedItemListAmount <= 0) ? paidAmount / 100 : 0} */}
               </div>
             </dd>
           </div> :
@@ -130,10 +179,22 @@ const BillTotal = ({
               <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
                 <div className="flex items-baseline text-2xl font-semibold">
                   <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
-                  {selectedItemListAmount}
+                  {refund}
+                  {/* {(apiData?.totalAmount - apiData?.employerToPay - (paidAmount / 100) - selectedItemListAmount)<0?-(apiData?.totalAmount - apiData?.employerToPay - (paidAmount / 100) - selectedItemListAmount):0 } */}
+                  {/* {selectedItemListAmount} */}
                 </div>
               </dd>
-            </div> : null
+            </div> : <div className="px-4 py-5 sm:p-6">
+              <dt className="text-base font-normal text-gray-900">Refund Amount</dt>
+              <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                <div className="flex items-baseline text-2xl font-semibold">
+                  <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
+                  {refund}
+                  {/* {(apiData?.totalAmount - apiData?.employerToPay - (paidAmount / 100) - selectedItemListAmount)<0?-(apiData?.totalAmount - apiData?.employerToPay - (paidAmount / 100) - selectedItemListAmount):0 } */}
+                  {/* {selectedItemListAmount} */}
+                </div>
+              </dd>
+            </div> 
           }
         </dl>
       </div>
