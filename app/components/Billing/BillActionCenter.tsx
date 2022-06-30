@@ -238,6 +238,8 @@ const BillActionCenter = ({
                     <div
                         className={ApiData?.status === "open"
                             ? "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
+                            :ApiData?.status === "pending"
+                            ? "flex-shrink-0 px-3 py-1 text-red-800 text-md text-base bg-red-200 rounded-full"
                             : ApiData?.status === "closed"
                                 ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
                                 :ApiData?.status === "cancelled"?  "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full":"flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"}>

@@ -905,6 +905,7 @@ const AllComponentView = ({disablePost, orderId, reOpenStatus}: any) => {
                 setLineItemsSchema={setLineItemsSchema}
                 lineItemsSchema={lineItemsSchema}
                 checkStatus={checkStatus}
+                getStatus={getStatus}
 
             />
 

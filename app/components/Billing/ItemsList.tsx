@@ -14,7 +14,8 @@ const ItemsList = ({
   setLineItemsSchema,
   isEditable,
   checkStatus,
-  itemPrice
+  itemPrice,
+  getStatus
 }: any) => {
   const [loading, setLoading] = useState(false);
   const [qty, setQty] = useState(1);
@@ -119,9 +120,10 @@ const ItemsList = ({
   //     alert("please select rate card");
   //   }
   // };
-  console.log(isEditable, "isEditable in item list");
+  console.log(getStatus, "isEditable in item list");
   console.log(tableItemData, itemPrice, "table item data pushed");
   console.log(itemsOfSelectedRateCard, "items of selected rate card");
+  
   const quantityDecrementhanler = async (idx: any) => {
     if (tableItemData[idx].quantity > 1) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity - 1;
@@ -325,7 +327,7 @@ const ItemsList = ({
                               </button>
                             </td>
                           )}
-                          {checkStatus ? "" :
+                          {checkStatus   ? "" : getStatus==="open" ? "":
                           <td><input type="checkbox" checked={contest.isCancelled} disabled={contest.isCancelled} onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>
                               }
                           </tr>
