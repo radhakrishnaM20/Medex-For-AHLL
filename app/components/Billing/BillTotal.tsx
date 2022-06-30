@@ -62,19 +62,31 @@ const BillTotal = ({
     );
   }, 0)
 
-  let dueAmount = apiData?.totalAmount - apiData?.employerToPay - ((paidAmount?paidAmount:0) / 100)-(tableItemData.reduce(function (accumulator: any, item: any) {
+  let dueAmount = (apiData?.totalAmount?apiData?.totalAmount:(tableItemData.reduce(function (accumulator: any, item: any) {
+    return (
+       (Number(accumulator) +
+        Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) 
+    )
+  }, 0)))-(apiData?.employerToPay?apiData?.employerToPay:0)-(paidAmount?(paidAmount/100):0)-((tableItemData.reduce(function (accumulator: any, item: any) {
     return (
       item?.isCancelled ? (Number(accumulator) +
         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
           Number(0))
     )
-  }, 0))>0?(apiData?.totalAmount - apiData?.employerToPay - ((paidAmount?paidAmount:0) / 100)-(tableItemData.reduce(function (accumulator: any, item: any) {
+  }, 0)))>=0?((apiData?.totalAmount?apiData?.totalAmount:(tableItemData.reduce(function (accumulator: any, item: any) {
+    return (
+       (Number(accumulator) +
+        Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) 
+    )
+  }, 0)))-(apiData?.employerToPay?apiData?.employerToPay:0)-(paidAmount?(paidAmount/100):0)-((tableItemData.reduce(function (accumulator: any, item: any) {
     return (
       item?.isCancelled ? (Number(accumulator) +
         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
           Number(0))
     )
-  }, 0))):0;
+  }, 0)))):0;
+
+  
 
   let refund = apiData?.totalAmount  - ((paidAmount?paidAmount:0) / 100)-(tableItemData.reduce(function (accumulator: any, item: any) {
     return (
@@ -82,13 +94,18 @@ const BillTotal = ({
         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
           Number(0))
     )
-  }, 0))<0?-(apiData?.totalAmount  - ((paidAmount?paidAmount:0) / 100)-(tableItemData.reduce(function (accumulator: any, item: any) {
+  }, 0))<0?-((apiData?.totalAmount?apiData?.totalAmount:(tableItemData.reduce(function (accumulator: any, item: any) {
+    return (
+       (Number(accumulator) +
+        Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) 
+    )
+  }, 0)))-(apiData?.employerToPay?apiData?.employerToPay:0)-(paidAmount?(paidAmount/100):0)-((tableItemData.reduce(function (accumulator: any, item: any) {
     return (
       item?.isCancelled ? (Number(accumulator) +
         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
           Number(0))
     )
-  }, 0))):0;
+  }, 0)))):0;
 
   console.log(refund,"refund");
 
