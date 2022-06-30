@@ -15,6 +15,7 @@ import {
 import RecentOrders from '../../components/Home/RecentOrders'
 import RecentAppointments from '../../components/Home/RecentAppointments'
 import WelcomePanel from '../../components/Home/WelcomePanel'
+import EmrStudioConfig from "../../config/medexAppsConfig";
 
 //import { SearchIcon } from '@heroicons/react/solid'
 
@@ -39,7 +40,7 @@ const actions = [
   {
     icon: UsersIcon,
     name: 'EMR Studio',
-    href: '#',
+    href: EmrStudioConfig.getEmrStudioUrl(),
     iconForeground: 'text-sky-700',
     iconBackground: 'bg-sky-50',
   },
@@ -51,7 +52,7 @@ const actions = [
   {
     icon: ReceiptRefundIcon,
     name: 'SCM',
-    href: '#',
+    href: EmrStudioConfig.getScmUrl(),
     iconForeground: 'text-rose-700',
     iconBackground: 'bg-rose-50',
   },
