@@ -8,7 +8,7 @@ import SendURLSMS from "../../services/sendsms.service";
 import { useForm } from "react-hook-form";
 import { registerLocale } from "react-datepicker";
 
-function importcorpcsv() {
+function ImportCorpCsv() {
   const [value2, setValue2] = useState("indv");
   const [ExcelData, SetExcelData] = useState<any>([]);
   const [mobileno, setmobileno] = useState<any>("");
@@ -305,4 +305,4 @@ function importcorpcsv() {
     </div>
   );
 }
-export default importcorpcsv;
+export default ImportCorpCsv;
