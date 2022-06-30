@@ -194,7 +194,7 @@ const BillActionCenter = ({
             cancelInfo: {
                 cancelledAt: moment(new Date()).unix(),
                 cancelledBy: "",
-                cancelReason:reason?reason: ApiData?.cancleInfo?.cancelReason,
+                cancelReason: reason ? reason : ApiData?.cancleInfo?.cancelReason,
                 description: "",//ApiData?.cancleInfo?.description,
             },
             //discountAmount: ApiData?.discountAmount ? ApiData?.discountAmount : 0,
@@ -257,7 +257,8 @@ const BillActionCenter = ({
         );
     }, 0)
 
-    dueAmount = ApiData?.totalAmount - ApiData?.employerToPay - (paidAmount / 100);
+    dueAmount=(ApiData?.totalAmount - ApiData?.employerToPay - ((paidAmount?paidAmount:0) / 100) - selectedItemListAmount)>0?(ApiData?.totalAmount - ApiData?.employerToPay - ((paidAmount?paidAmount:0) / 100) - selectedItemListAmount):0;
+   // dueAmount = ApiData?.totalAmount - ApiData?.employerToPay - (paidAmount / 100);
 
     //   refund = ApiData?.totalAmount-ApiData?.employerToPay - (paidAmount/100);
 
@@ -278,18 +279,21 @@ const BillActionCenter = ({
         console.log(ApiData, "Api Data");
         // console.log(, 'lineItemsSchema')
 
-        if (ApiData?.orderType == MedexOrderType.CORPORATE_AGREEMENT) {
-            if (ApiData?.totalAmount - ApiData?.employerToPay - (paidAmount / 100) - dueAmount <= 0) {
-                refund = paidAmount;
-            }
-        } else {
-            if (ApiData?.totalAmount - (paidAmount / 100) - dueAmount <= 0) {
-                if (selectedItemListAmount <= paidAmount) {
-                    console.log("selectedItemListAmount", selectedItemListAmount)
-                    refund = selectedItemListAmount
-                }
-            }
-        }
+        // if (ApiData?.orderType == MedexOrderType.CORPORATE_AGREEMENT) {
+        //     if (ApiData?.totalAmount - ApiData?.employerToPay - (paidAmount / 100) - dueAmount <= 0) {
+        //         refund = paidAmount;
+        //     }
+        // } else {
+        //     if (ApiData?.totalAmount - (paidAmount / 100) - dueAmount <= 0) {
+        //         if (selectedItemListAmount <= paidAmount) {
+        //             console.log("selectedItemListAmount", selectedItemListAmount)
+        //             refund = selectedItemListAmount
+        //         }
+        //     }
+        // }
+
+        refund= (ApiData?.totalAmount  - ((paidAmount?paidAmount:0) / 100) - selectedItemListAmount)<0?-(ApiData?.totalAmount  - ((paidAmount?paidAmount:0) / 100) - selectedItemListAmount):0; 
+       
         const creditNoteShema = {
             invoiceId: "",
             orderId: ApiData?.orderId,
@@ -356,8 +360,9 @@ const BillActionCenter = ({
             description: "",
         };
         ApiData.cancelInfo = cancelInfo;
-        
-        console.log(ApiData,"ApiData while cancelled")
+
+
+        console.log(ApiData, "ApiData while cancelled")
         const orderSchema = {
             order: ApiData,
             creditNote: creditNoteShema,
@@ -418,7 +423,7 @@ const BillActionCenter = ({
 
                     <div className="flex-auto flex gap-x-4 items-center justify-end">
 
-                        {orderStatus === MedexOrderStatus.CLOSED || orderStatus === MedexOrderStatus.CANCELLED ? null : (
+                        {orderStatus === MedexOrderStatus.CLOSED || orderStatus === MedexOrderStatus.CANCELLED ||orderStatus === MedexOrderStatus.PENDING ? null : (
                             <button
                                 onClick={updateHandler}
                                 disabled={disable}
@@ -434,7 +439,7 @@ const BillActionCenter = ({
                             </button>
                         )}
 
-                        {orderStatus === MedexOrderStatus.CLOSED || orderStatus === MedexOrderStatus.CANCELLED ? null : (
+                        {orderStatus === MedexOrderStatus.CLOSED || orderStatus === MedexOrderStatus.CANCELLED|| orderStatus === MedexOrderStatus.PENDING ? null : (
                             <button
                                 onClick={() => setShowEstimateModal(true)}
                                 className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
@@ -456,7 +461,7 @@ const BillActionCenter = ({
                             </div>
                         )}
 
-                        {orderStatus === MedexOrderStatus.CLOSED || orderStatus === MedexOrderStatus.CANCELLED ? null : (
+                        {orderStatus === MedexOrderStatus.CLOSED || orderStatus === MedexOrderStatus.CANCELLED || hidecancel? null : (
                             <Listbox value={selectedCheckout} onChange={setSelectedCheckout}>
                                 {({ open }) => (
                                     <>
@@ -540,7 +545,7 @@ const BillActionCenter = ({
                                 className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             >Print Invoice</button>
                         ) : null} */}
-                        {orderStatus === MedexOrderStatus.CLOSED && !hidecancel ? (
+                        {orderStatus === MedexOrderStatus.CLOSED || orderStatus === MedexOrderStatus.PENDING && !hidecancel ? (
                             <button
                                 onClick={cancelbillHandler}
                                 type="submit"
