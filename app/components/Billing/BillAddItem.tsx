@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { MedexOrderStatus } from "../../models/MedexOrder";
 import conetnt from "../../services/content.service";
 import { CheckIcon, SelectorIcon } from '@heroicons/react/solid'
 import { Combobox } from '@headlessui/react'
@@ -34,7 +35,7 @@ const BillAddItem = ({
   const [query, setQuery] = useState('')
   const [selectedPerson, setSelectedPerson] = useState()
 
-  
+
 
   // console.log(rateCardId, `ratecardid .........`);
   // console.log(tableItemData, `tableItemData .........`);
@@ -143,28 +144,28 @@ const BillAddItem = ({
     } else {
       setFilterData([]);
     }
-    
+
   };
   function filterFun(e: any) {
     searchItems(e);
   }
   const addFilteredItems = async (items: any) => {
     let compareId: any;
-    console.log("items",items);
+    console.log("items", items);
     let indx = 0;
     let itemStatus: boolean = false;
     tableItemData
       ? tableItemData.map((res: any, idx: any) => {
-          compareId = res?.itemId;
+        compareId = res?.itemId;
 
-          if (res?.itemId === items?.itemInfo?.itemId) {
-            itemStatus = true;
-            const delconfirm = confirm("Are you sure want to Add Another ...!");
-            if (delconfirm) {
-              tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-            }
+        if (res?.itemId === items?.itemInfo?.itemId) {
+          itemStatus = true;
+          const delconfirm = confirm("Are you sure want to Add Another ...!");
+          if (delconfirm) {
+            tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
           }
-        })
+        }
+      })
       : null;
 
     if (!itemStatus) {
@@ -361,7 +362,7 @@ const BillAddItem = ({
         :null }
         
 
-        {/* <ul className="ml-48 px-4">
+      {/* <ul className="ml-48 px-4">
           <table className="w-24 ml-52 mb-8 pl-10 divide-y divide-gray-300">
             <tbody className="divide-y divide-gray-200 bg-white">
             {filterData
@@ -394,7 +395,7 @@ const BillAddItem = ({
             </tbody>
           </table>
         </ul> */}
-      </div>
+    </div>
   );
 };
 

@@ -6,6 +6,8 @@ import { optionHandler } from "./ReUsableFunctions";
 import itemMaster from "../../services/content.service";
 import { Combobox } from '@headlessui/react';
 import { CheckIcon, SelectorIcon } from '@heroicons/react/solid'
+import { MedexOrderStatus } from "../../models/MedexOrder";
+
 import refferalsservice from "../../services/referrals.service";
 
 function classNames(...classes:any) {
@@ -93,7 +95,8 @@ console.log(ApiData?.referralInfo?.referrerName,"reffered name in input")
               onChange={(e) => {
                 getRefferdBy(e);
               }}
-              disabled={isEditable}
+              disabled={disablePost||isEditable || (ApiData?.status == MedexOrderStatus.CLOSED)}
+             // disabled={isEditable}
               id="payment"
               name="payment"
               defaultValue={ApiData?.referralInfo?.referrerId}

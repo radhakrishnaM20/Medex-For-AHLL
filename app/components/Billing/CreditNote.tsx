@@ -29,7 +29,7 @@ function CreditNote() {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  
+
   const [orderLineItem, setOrderLineItem] = useState([]);
   const current = new Date();
   let currentDate1 = ("0" + current.getDate()).slice(-2);
@@ -63,16 +63,16 @@ function CreditNote() {
 
     //==================================Credit Note Data By OrderId==================================
     const getDataFromOrderId =
-    await AHLLBilling.getOrderByOrderId(
-      orderId ? orderId : orderIdFromCreditNote,
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    );
+      await AHLLBilling.getOrderByOrderId(
+        orderId ? orderId : orderIdFromCreditNote,
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      );
     setOrderData(getDataFromOrderId?.data?.orders);
-      let lineItems=[]
+    let lineItems = []
 
     getDataFromOrderId?.data?.orders?.lineItems?.map((contest) => {
 
-       let orderLineItems = {
+      let orderLineItems = {
         itemId: contest?.itemId,
         itemName: contest?.itemName,
         unitPrice: contest?.unitPrice,
@@ -90,20 +90,20 @@ function CreditNote() {
         isCancelled: contest?.isCancelled,
       };
       lineItems.push(orderLineItems)
-      console.log(orderLineItems,"orderLineItems")
+      console.log(orderLineItems, "orderLineItems")
     });
-   
+
     setOrderLineItem(lineItems);
     console.log(orderLineItem, "order line item befor chec");
     setPatientInfo(getDataFromOrderId?.data?.orders?.customerInfo);
 
     let patientPaid = getDataFromOrderId?.data?.orders?.payments
       ? getDataFromOrderId?.data?.orders?.payments?.reduce(function (
-          accumulator: any,
-          item: any
-        ) {
-          return Number(accumulator) + Number(item?.paymentAmount) / 100;
-        },
+        accumulator: any,
+        item: any
+      ) {
+        return Number(accumulator) + Number(item?.paymentAmount) / 100;
+      },
         0)
       : 0;
     setPatientPaidAmount(Math.round(patientPaid));
@@ -126,16 +126,16 @@ function CreditNote() {
         getDataFromOrderId?.data?.orders?.employerInfo?.sponsorshipPercent
       )
         ? amountToRefundToPatient +
-          Number(items?.price) * items?.quantity -
-          (Number(items?.price) *
-            items?.quantity *
-            Number(
-              getDataFromOrderId?.data?.orders?.employerInfo?.sponsorshipPercent
-            )) /
-            100
+        Number(items?.price) * items?.quantity -
+        (Number(items?.price) *
+          items?.quantity *
+          Number(
+            getDataFromOrderId?.data?.orders?.employerInfo?.sponsorshipPercent
+          )) /
+        100
         : //0+
-          amountToRefundToPatient +
-          Number(items?.price) * Number(items?.quantity);
+        amountToRefundToPatient +
+        Number(items?.price) * Number(items?.quantity);
       setamountToRefundToPatient(Math.round(updateRefundAmountToPatient));
       setSelectedItemPrice(
         Number(items?.price) * items?.quantity + selectedItemPrice
@@ -148,7 +148,7 @@ function CreditNote() {
           Number(
             getDataFromOrderId?.data?.orders?.employerInfo?.sponsorshipPercent
           )) /
-          100;
+        100;
       setamountToRefundToEmployer(Math.round(updateRefundableAmountToEmployer));
 
       let lineItems = {
@@ -200,23 +200,25 @@ function CreditNote() {
     //   });
     setCancelItems(selectedRateCardList);
   };
+
+  
   useEffect(() => {
     getOrderIdDetails();
-    
+
   }, [orderId, loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
   console.log(cancelledItems, "cancelled items");
 
   //getting value from remarks field
   const settingRemarks = (e: any) => {
-   
+
     let remarks = e.target.value;
-    orderData.cancelInfo={
+    orderData.cancelInfo = {
       cancelledAt: unixTimestamp,
       cancelledBy: "",
       cancelReason: e.target.value,
       description: "",
     };
-    orderData.closedInfo={
+    orderData.closedInfo = {
       closedAt: unixTimestamp,
       closedBy: "",
       description: e.target.value,
@@ -257,13 +259,13 @@ function CreditNote() {
           let updateRefundAmountToPatient: any = patientPaidAmount
             ? orderData?.employerInfo?.sponsorshipPercent
               ? amountToRefundToPatient +
-                Number(items?.price) * items?.quantity -
-                (Number(items?.price) *
-                  items?.quantity *
-                  Number(orderData?.employerInfo?.sponsorshipPercent)) /
-                  100
+              Number(items?.price) * items?.quantity -
+              (Number(items?.price) *
+                items?.quantity *
+                Number(orderData?.employerInfo?.sponsorshipPercent)) /
+              100
               : amountToRefundToPatient +
-                Number(items?.price) * Number(items?.quantity)
+              Number(items?.price) * Number(items?.quantity)
             : 0;
 
           setamountToRefundToPatient(Math.round(updateRefundAmountToPatient));
@@ -276,7 +278,7 @@ function CreditNote() {
             (Number(items?.price) *
               items?.quantity *
               Number(orderData?.employerInfo?.sponsorshipPercent)) /
-              100;
+            100;
           setamountToRefundToEmployer(
             Math.round(updateRefundableAmountToEmployer)
           );
@@ -348,12 +350,12 @@ function CreditNote() {
           let updateRefundAmountToPatient: any = orderData?.employerInfo
             ?.sponsorshipPercent
             ? Number(amountToRefundToPatient) -
-              (Number(items?.price) * items?.quantity -
-                (Number(items?.price) *
-                  Number(orderData?.employerInfo?.sponsorshipPercent)) /
-                  100)
+            (Number(items?.price) * items?.quantity -
+              (Number(items?.price) *
+                Number(orderData?.employerInfo?.sponsorshipPercent)) /
+              100)
             : Number(amountToRefundToPatient) -
-              Number(items?.price) * items?.quantity;
+            Number(items?.price) * items?.quantity;
           setamountToRefundToPatient(Math.round(updateRefundAmountToPatient));
           setSelectedItemPrice(
             selectedItemPrice - items?.unitPrice * items?.quantity
@@ -365,7 +367,7 @@ function CreditNote() {
             amountToRefundToEmployer -
             (Number(items?.price) *
               Number(orderData?.employerInfo?.sponsorshipPercent)) /
-              100;
+            100;
 
           setamountToRefundToEmployer(
             Math.round(updateRefundableAmountToEmployer)
@@ -375,7 +377,7 @@ function CreditNote() {
     });
     orderData.lineItems = [];
     orderData.lineItems = orderLineItem;
-    
+
     // setOrderData(orderData);
     console.log(orderLineItem, "order line item in order line item");
     console.log(orderData, "order data on itemcheck");
@@ -587,11 +589,11 @@ function CreditNote() {
           Patient Paid Amount :
           {orderData?.payments
             ? orderData?.payments?.reduce(function (
-                accumulator: any,
-                item: any
-              ) {
-                return Number(accumulator) + Number(item?.paymentAmount) / 100;
-              },
+              accumulator: any,
+              item: any
+            ) {
+              return Number(accumulator) + Number(item?.paymentAmount) / 100;
+            },
               0)
             : 0}
         </h1>
@@ -599,12 +601,12 @@ function CreditNote() {
           Pending Amount :
           {orderData?.payments
             ? Number(orderData?.customerToPay) -
-              orderData?.payments?.reduce(function (
-                accumulator: any,
-                item: any
-              ) {
-                return Number(accumulator) + Number(item?.paymentAmount) / 100;
-              },
+            orderData?.payments?.reduce(function (
+              accumulator: any,
+              item: any
+            ) {
+              return Number(accumulator) + Number(item?.paymentAmount) / 100;
+            },
               0)
             : Number(orderData?.customerToPay) - patientPaidAmount}
         </h1>
@@ -622,71 +624,71 @@ function CreditNote() {
             {selectedItemPrice === 0
               ? 0
               : orderData?.totalAmount - selectedItemPrice > 0
-              ? orderData?.totalAmount -
+                ? orderData?.totalAmount -
                   selectedItemPrice -
                   (orderData?.totalAmount - selectedItemPrice) *
-                    (Number(orderData?.employerInfo?.sponsorshipPercent) /
-                      100) >
-                patientPaidAmount
-                ? Math.round(
+                  (Number(orderData?.employerInfo?.sponsorshipPercent) /
+                    100) >
+                  patientPaidAmount
+                  ? Math.round(
                     patientPaidAmount -
                       (orderData?.totalAmount -
                         selectedItemPrice -
                         (orderData?.totalAmount - selectedItemPrice) *
-                          (Number(orderData?.employerInfo?.sponsorshipPercent) /
-                            100)) <=
+                        (Number(orderData?.employerInfo?.sponsorshipPercent) /
+                          100)) <=
                       0
                       ? 0
                       : orderData?.totalAmount -
-                          selectedItemPrice -
-                          (orderData?.totalAmount - selectedItemPrice) *
-                            (Number(
-                              orderData?.employerInfo?.sponsorshipPercent
-                            ) /
-                              100) -
-                          patientPaidAmount
+                      selectedItemPrice -
+                      (orderData?.totalAmount - selectedItemPrice) *
+                      (Number(
+                        orderData?.employerInfo?.sponsorshipPercent
+                      ) /
+                        100) -
+                      patientPaidAmount
+                  )
+                  : Math.round(
+                    patientPaidAmount -
+                    (orderData?.totalAmount -
+                      selectedItemPrice -
+                      (orderData?.totalAmount - selectedItemPrice) *
+                      (Number(orderData?.employerInfo?.sponsorshipPercent) /
+                        100))
                   )
                 : Math.round(
-                    patientPaidAmount -
-                      (orderData?.totalAmount -
-                        selectedItemPrice -
-                        (orderData?.totalAmount - selectedItemPrice) *
-                          (Number(orderData?.employerInfo?.sponsorshipPercent) /
-                            100))
-                  )
-              : Math.round(
                   patientPaidAmount -
-                    (orderData?.totalAmount - selectedItemPrice)
+                  (orderData?.totalAmount - selectedItemPrice)
                 )}
           </span>
         </h1>
         <h1 className="mr-4">
-          Customer To Pay :{}
+          Customer To Pay :{ }
           <span className="">
             {orderData?.payments
               ? Number(orderData?.customerToPay) -
-                  Number(amountToRefundToPatient) -
-                  orderData?.payments?.reduce(function (
-                    accumulator: any,
-                    item: any
-                  ) {
-                    return (
-                      Number(accumulator) + Number(item?.paymentAmount) / 100
-                    );
-                  },
+                Number(amountToRefundToPatient) -
+                orderData?.payments?.reduce(function (
+                  accumulator: any,
+                  item: any
+                ) {
+                  return (
+                    Number(accumulator) + Number(item?.paymentAmount) / 100
+                  );
+                },
                   0) <=
                 0
                 ? 0
                 : Number(orderData?.customerToPay) -
-                  Number(amountToRefundToPatient) -
-                  orderData?.payments?.reduce(function (
-                    accumulator: any,
-                    item: any
-                  ) {
-                    return (
-                      Number(accumulator) + Number(item?.paymentAmount) / 100
-                    );
-                  },
+                Number(amountToRefundToPatient) -
+                orderData?.payments?.reduce(function (
+                  accumulator: any,
+                  item: any
+                ) {
+                  return (
+                    Number(accumulator) + Number(item?.paymentAmount) / 100
+                  );
+                },
                   0)
               : orderData?.customerToPay - amountToRefundToPatient}
           </span>
