@@ -15,6 +15,7 @@ import {
 import RecentOrders from '../../components/Home/RecentOrders'
 import RecentAppointments from '../../components/Home/RecentAppointments'
 import WelcomePanel from '../../components/Home/WelcomePanel'
+import Link from "next/link";
 
 //import { SearchIcon } from '@heroicons/react/solid'
 
@@ -199,11 +200,13 @@ const HomePage = () => {
                         </div>
                         <div className="mt-8">
                           <h3 className="text-lg font-medium">
-                            <a target="_blank" href={action.href} className="focus:outline-none">
-                              {/* Extend touch target to entire panel */}
-                              <span className="absolute inset-0" aria-hidden="true" />
-                              {action.name}
-                            </a>
+                            <Link href={action.href} className="focus:outline-none">
+                              <a target="_blank">
+                                {/* Extend touch target to entire panel */}
+                                <span className="absolute inset-0" aria-hidden="true" />
+                                {action.name}
+                              </a>
+                            </Link>
                           </h3>
                           <p className="mt-2 text-sm text-gray-500">
                             Doloribus dolores nostrum quia qui natus officia quod et dolorem. Sit repellendus qui ut at
