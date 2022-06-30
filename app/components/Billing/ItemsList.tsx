@@ -261,7 +261,7 @@ const ItemsList = ({
                       const message = "No items Added";
                       return (
                         //className={contest?.isCancelled || (toggleReview && ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) ? "bg-gray-100" : ""}
-                        <tr key={idx} >
+                        <tr key={idx} className={(toggleReview || (ApiData?.cancelInfo?.cancelReason && contest?.isCancelled) || ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) ? "bg-gray-100" : ""}>
 
                           <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
@@ -365,7 +365,7 @@ const ItemsList = ({
 
 {/* disabled={contest.isCancelled} */}
                           {checkStatus ? "" :
-                            <td><input type="checkbox" checked={contest.isCancelled}  onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>
+                            <td><input type="checkbox" disabled={ApiData?.cancelInfo?.cancelReason?contest?.isCancelled:contest?.isCancelled}checked={contest.isCancelled}  onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>
                           }
                         </tr>
                       );
