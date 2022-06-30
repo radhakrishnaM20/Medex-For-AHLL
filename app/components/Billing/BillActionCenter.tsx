@@ -263,7 +263,7 @@ const BillActionCenter = ({
     //   refund = ApiData?.totalAmount-ApiData?.employerToPay - (paidAmount/100);
 
 
-
+console.log(dueAmount,"dueAmount");
 
     const cancelPackage = (e: any) => {
 
@@ -293,7 +293,8 @@ const BillActionCenter = ({
         // }
 
         refund= (ApiData?.totalAmount  - ((paidAmount?paidAmount:0) / 100) - selectedItemListAmount)<0?-(ApiData?.totalAmount  - ((paidAmount?paidAmount:0) / 100) - selectedItemListAmount):0; 
-       
+      
+
         const creditNoteShema = {
             invoiceId: "",
             orderId: ApiData?.orderId,
