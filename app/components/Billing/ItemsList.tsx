@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { table } from "console";
-import { MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderStatus,MedexOrderType } from "../../models/MedexOrder";
+
 
 const ItemsList = ({
   rateCardId,
@@ -19,7 +20,6 @@ const ItemsList = ({
   setSelectedItemListAmount,
   checkStatus,
   itemPrice,
-  getStatus
 }: any) => {
   const [loading, setLoading] = useState(false);
   const [qty, setQty] = useState(1);
@@ -190,7 +190,6 @@ const ItemsList = ({
       }, 0)
     )
   }
-
   return (
     <>
       <div className="flex flex-col border ">
@@ -357,7 +356,7 @@ const ItemsList = ({
                               </button>
                             </td>
                           )}
-                          {checkStatus   ? "" : getStatus==="open" ? "":
+                          {checkStatus   ? "" : MedexOrderStatus.OPEN  ? "":
                           <td><input type="checkbox" checked={contest.isCancelled} disabled={contest.isCancelled} onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>
                               }
                           </tr>
