@@ -88,11 +88,14 @@ const ActionsPanel = () => {
           </div>
           <div className="mt-8">
             <h3 className="text-lg font-medium">
-              <a target="_blank" href={action.href} className="focus:outline-none">
+              <link  href={action.href} className="focus:outline-none">
+              
+              <a target="_blank">
                 {/* Extend touch target to entire panel */}
                 <span className="absolute inset-0" aria-hidden="true" />
                 {action.name}
               </a>
+              </link>
             </h3>
             <p className="mt-2 text-sm text-gray-500">
               Doloribus dolores nostrum quia qui natus officia quod et dolorem. Sit repellendus qui ut at
