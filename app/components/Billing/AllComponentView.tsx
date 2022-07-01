@@ -205,7 +205,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         for (var i = 0; i < tableItemData.length; i++) {
           itemsDataList.push(tableItemData[i]);
         }
-
+      
+       // console.log(tableItemData, "tableItemData with cancelled");
         // //**************** Date Handler Function From reUsble Function Component starts  ******************/
         // const dateHandler = await dateHandlerfunction(
         //     medexOrder?.ahllOrder
@@ -994,15 +995,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         setItemPrice={setItemPrice}
         tableItemData={tableItemData}
         sponsorToPay={Number(sponsorToPay)}
-        netAmountToPay={Number(netAmountToPay)}
-        selectedEmployerSettings={selectedEmployerSettings}
         sponsorToPayInVisit={Number(sponsorToPayInVisit)}
-        netAmountToPayInVisit={Number(netAmountToPayInVisit)}
         transactionHistoryPayment={Number(transactionHistoryPayment)}
-        toggleReview={toggleReview}
-        selectedItemListAmount={selectedItemListAmount}
-        setSelectedItemListAmount={setSelectedItemListAmount}
-
       />
 
 
