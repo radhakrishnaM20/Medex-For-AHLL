@@ -8,6 +8,7 @@ import {
     UsersIcon,
   } from '@heroicons/react/outline'
 import EmrStudioConfig from "../../config/medexAppsConfig";
+import Link from 'next/link';
 
 
 const actions = [
@@ -64,7 +65,7 @@ const ActionsPanel = () => {
       <h2 className="sr-only" id="quick-links-title">
         Quick links
       </h2>
-      {actions.map((action, actionIdx) => (
+      {actions.map((action: any, actionIdx) => (
         <div
           key={action.name}
           className={classNames(
@@ -88,14 +89,14 @@ const ActionsPanel = () => {
           </div>
           <div className="mt-8">
             <h3 className="text-lg font-medium">
-              <link  href={action.href} className="focus:outline-none">
+              <Link  href={action?.href} className="focus:outline-none">
               
               <a target="_blank">
                 {/* Extend touch target to entire panel */}
                 <span className="absolute inset-0" aria-hidden="true" />
                 {action.name}
               </a>
-              </link>
+              </Link>
             </h3>
             <p className="mt-2 text-sm text-gray-500">
               Doloribus dolores nostrum quia qui natus officia quod et dolorem. Sit repellendus qui ut at
