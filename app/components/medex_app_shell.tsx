@@ -19,12 +19,10 @@ import { toast } from "react-toastify";
 import jwt_decode from "jwt-decode";
 import {SearchCommandPalette } from "./Home/SearchCommandPalette";
 
+const homeNav = [{ name: "Home", href: "/home", 
+ icon: HomeIcon, current: false },];
 const navigation = [
-  { name: "Home", path: "/home", 
-  children: [
-    { name: "Home", href: "/home" },
-  ],
-   icon: HomeIcon, current: true },
+  
   {
     name: "Admin",
     href: "/",
@@ -504,6 +502,57 @@ function MedeXAppShell({
           {/* Navigation */}
           <nav className="px-3 mt-6">
             <div className="space-y-1">
+              <div>  {homeNav.map((item:any) =>
+                !item ? (
+                  <div key={item.name}>
+                    <a
+                      href="#"
+                      className={classNames(
+                        item.current
+                          ? "bg-gray-100 text-gray-900"
+                          : "bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900",
+                        "group w-full flex items-center pl-2 py-2 text-sm font-medium rounded-md"
+                      )}
+                    >
+                      <item.icon
+                        className={classNames(
+                          item.current
+                            ? "text-gray-500"
+                            : "text-gray-400 group-hover:text-gray-500",
+                          "mr-3 flex-shrink-0 h-6 w-6"
+                        )}
+                        aria-hidden="true"
+                      />
+                      {item.name}
+                    </a>
+                  </div>
+                ) : (
+                  <Disclosure as="div" key={item.name} className="space-y-1">
+                    {({ open }) => (
+                      <>
+                      <Link href={homeNav[0]?.href}>
+                        <Disclosure.Button
+                          className={classNames(
+                            item.current
+                              ? "bg-gray-100 text-gray-900"
+                              : "bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900",
+                            "group w-full flex items-center pl-2 pr-1 py-2 text-left text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                          )}
+                        >
+                          
+                          <item.icon
+                            className="mr-3 flex-shrink-0 h-6 w-6 text-gray-400 group-hover:text-gray-500"
+                            aria-hidden="true"
+                          />
+                          <span className="flex-1">{homeNav[0]?.name}</span>
+                         
+                        </Disclosure.Button>
+                        </Link>
+                      </>
+                    )}
+                  </Disclosure>
+                )
+              )} </div>
               {navigation.map((item) =>
                 !item.children ? (
                   <div key={item.name}>
