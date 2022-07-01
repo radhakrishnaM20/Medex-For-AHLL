@@ -9,9 +9,7 @@ import { useRouter } from 'next/router';
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
-
-
-
+import DailogBox from "./DailogBox";
 
 class CheckoutType {
     static CHECKOUT = "Checkout"
@@ -58,7 +56,8 @@ const BillActionCenter = ({
     const [openDate, setOpenDate] = useState('');
     const [closeDate, setCloseDate] = useState('');
     const [cancelledDate, setCancelledDate] = useState('');
-
+    const [titleDataValue, setTitleDatavalue] = useState("");
+    const [open, setOpen] = useState(false);
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
     );
@@ -207,12 +206,15 @@ const BillActionCenter = ({
         };
         console.log("datatata", orderSchema)
 
-        // AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId);
+        AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId);
+        setTitleDatavalue("Cancelled Successfully");
+        setOpen(true);
         // alert("updated successfully");
 
     }
     return (
         <>
+          <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
             {/******************* View Log Model Starts From ReUsable modal Component*********************/}
             <Modal
                 title="Estimate"
