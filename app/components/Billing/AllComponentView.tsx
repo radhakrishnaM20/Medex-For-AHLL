@@ -911,6 +911,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         checkStatus={checkStatus}
         selectedItemListAmount={selectedItemListAmount}
         setSelectedItemListAmount={setSelectedItemListAmount}
+        getStatus={getStatus}
 
       />
 

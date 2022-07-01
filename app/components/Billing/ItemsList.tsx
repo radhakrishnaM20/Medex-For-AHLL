@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { table } from "console";
-import { MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderStatus,MedexOrderType } from "../../models/MedexOrder";
+
 
 const ItemsList = ({
   rateCardId,
@@ -18,14 +19,15 @@ const ItemsList = ({
   selectedItemListAmount,
   setSelectedItemListAmount,
   checkStatus,
-  itemPrice
+  itemPrice,
+  getStatus
 }: any) => {
   const [loading, setLoading] = useState(false);
   const [qty, setQty] = useState(1);
   const [editModal, setEditModal] = useState(false);
   const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
 
-  // console.log(ApiData, "api data in itemList");
+   console.log(getStatus, "api data in itemList");
   // console.log(tableItemData, "tableItemData data in itemList");
 
 
@@ -189,7 +191,6 @@ const ItemsList = ({
       }, 0)
     )
   }
-
   return (
     <>
       <div className="flex flex-col border ">
@@ -356,18 +357,10 @@ const ItemsList = ({
                               </button>
                             </td>
                           )}
-                          {/* <td>
-                            {ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT && toggleReview ? 
-                            <input type="checkbox" checked={contest.isCancelled || (toggleReview && ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT)} disabled={contest.isCancelled || (toggleReview && ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT)} onChange={(e) => checkBoxHandler(e, contest, idx)}  />
-                              :
-                              <input type="checkbox" checked={contest.isCancelled} disabled={contest.isCancelled} onChange={(e) => checkBoxHandler(e, contest, idx)} />}
-                          </td> */}
-
-{/* disabled={contest.isCancelled} */}
-                          {checkStatus ? "" :
-                            <td><input type="checkbox" disabled={ApiData?.cancelInfo?.cancelReason?contest?.isCancelled:contest?.isCancelled}checked={contest.isCancelled}  onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>
-                          }
-                        </tr>
+                          {checkStatus   ? "" : getStatus==="open"  ? "":
+                          <td><input type="checkbox" checked={contest.isCancelled} disabled={contest.isCancelled} onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>
+                              }
+                          </tr>
                       );
 
                     })
