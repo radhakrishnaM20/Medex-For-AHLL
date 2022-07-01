@@ -24,6 +24,8 @@ export default function PatientNewvisit({ color }: any, e: any) {
   const [Otype, SetOtype] = useState("");
   const [userdatafull, setUserData] = useState<any>("");
   const [AppUserId, SetAppUserId] = useState<string>();
+  const [MedexUid, SetMedexUid] = useState<string>();
+  const [AppUserDisplayId, SetAppUserDisplayId] = useState<string>();
   const [PTitle, SetPTitle] = useState<string>();
   const [FName, SetFname] = useState<string>();
   const [MName, SetMname] = useState<string>();
@@ -91,6 +93,8 @@ export default function PatientNewvisit({ color }: any, e: any) {
       SetOtype("retail");
     }
     SetAppUserId(patientData?.data?.user?.appUserId);
+    SetAppUserDisplayId(patientData?.data?.user?.appUserDisplayId);
+    SetMedexUid(patientData?.data?.user?.medexUID);
     SetPTitle(patientData?.data?.user?.appUserInfo?.title);
     SetFname(patientData?.data?.user?.appUserInfo?.firstName);
     SetMname(patientData?.data?.user?.appUserInfo?.middleName);
@@ -377,6 +381,9 @@ export default function PatientNewvisit({ color }: any, e: any) {
             Country +
             ", " +
             Pincode,
+          medexUid: MedexUid,
+          appUserId: AppUserId,
+          appUserDisplayId: AppUserDisplayId,
 
           //prisamuhid: Prisamuhid,
         },
@@ -386,7 +393,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
       facilityId: localStorage.getItem("facilityId"),
     };
     const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
-    //alert("billingObject : " + JSON.stringify(billingObject));
+    alert("billingObject : " + JSON.stringify(billingObject));
     //alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
     Router.push(
       "../billing/AllComponentViewPage?visitId=" + visitdetails.data.ahllVisitId
