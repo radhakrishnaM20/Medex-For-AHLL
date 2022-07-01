@@ -97,6 +97,17 @@ const navigation = [
       // { name: "Subscription", href: "/orders/subscription" },
     ],
   },
+  {
+    name: "Support Dashboard",
+    href: "/billsupportDashboard",
+    icon: ClockIcon,
+    current: false,
+    children: [
+      { name: "Dashboard", href: "/billsupportDashboard/openBill" },
+      // { name: "New Order", href: "/orders/create-order" },
+      // { name: "Subscription", href: "/orders/subscription" },
+    ],
+  },
   // {
   //   name: "Item Master",
   //   href: "/",
