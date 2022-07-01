@@ -16,6 +16,7 @@ import "react-tabs/style/react-tabs.css";
 //import { route } from "next/dist/server/router";
 import blobservice from "../../services/blob.service";
 import { nanoid } from "nanoid";
+import { dateNew } from "../../components/Billing/ReUsableFunctions";
 export default function PatientNewvisit({ color }: any, e: any) {
   let facilityId = localStorage.getItem("facilityId");
   //console.log(localStorage.getItem("facilityId"));
@@ -455,6 +456,9 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             />
                           </svg>
                         </button>
+                        {routerNew.query?.showPackage === "hide" ? (
+                <div />
+              ) : (
                         <button
                           type="button"
                           onClick={() => csetOpen(true)}
@@ -479,13 +483,13 @@ export default function PatientNewvisit({ color }: any, e: any) {
                               d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
                             />
                           </svg>
-                        </button>
+                        </button> )}
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="col-span-12 sm:col-span-8 lg:col-span-8">
+                <div className="col-span-12 sm:col-span-8 lg:col-span-8" style={{width:`${routerNew.query?.showPackage === "hide" ?"55vw":"100%"}`}}>
                   <div className="bg-white shadow rounded-l-none rounded-r-md">
                     <div className="py-2 px-5" style={{ minHeight: "250px" }}>
                       <div className="grid grid-cols-12 gap-1">
@@ -554,10 +558,11 @@ export default function PatientNewvisit({ color }: any, e: any) {
               </div>
             </div>
 
-            <div className="col-span-12 sm:col-span-3 lg:col-span-3">
+           
               {routerNew.query?.showPackage === "hide" ? (
-                <div />
+                null
               ) : (
+                <div className="col-span-12 sm:col-span-3 lg:col-span-3">
                 <div className="bg-white shadow rounded-md">
                   <div className="p-2 mx-2" style={{ minHeight: "250px" }}>
                     <div className="flex justify-between items-center mb-2">
@@ -610,13 +615,13 @@ export default function PatientNewvisit({ color }: any, e: any) {
                     </div>
                   </div>
                 </div>
-              )}
-            </div>
+              
+            </div>)}
           </div>
 
           <div className="grid grid-cols-12 gap-6 mt-4 mb-4">
             <div className="col-span-12 sm:col-span-12 lg:col-span-9">
-              <div className="bg-white shadow rounded-md">
+              <div className="bg-white shadow rounded-md" style={{width:`${routerNew.query?.showPackage === "hide" ?"74.5vw":"100%"}`}}>
                 <div className="p-2 text-left" style={{ minHeight: "350px" }}>
                   <div>
                     <Tabs>
@@ -643,9 +648,10 @@ export default function PatientNewvisit({ color }: any, e: any) {
                               >
                                 <option value="">Select</option>
                                 <option value="retail">Retail</option>
-                                <option value="corporate_agreement">
+                                { Otype == "retail"  ? "" : <option value="corporate_agreement">
                                   Corporate
-                                </option>
+                                </option>}
+                                
                                 <option value="custom">Custom</option>
                               </select>
                               <div className="invalid-feedback text-red-500 text-sm">

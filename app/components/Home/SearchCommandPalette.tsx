@@ -5,11 +5,9 @@ import { Fragment, useState } from 'react'
 import Router, { useRouter } from "next/router";
 import { Combobox, Dialog, Transition } from '@headlessui/react'
 import { SearchIcon } from '@heroicons/react/solid'
-import { UsersIcon } from '@heroicons/react/outline'
+//import { UsersIcon } from '@heroicons/react/outline'
 import { ChevronRightIcon } from '@heroicons/react/solid'
 import iamService from "../../services/iam.service";
-import Image from 'next/image';
-
 
 function classNames(...classes:any) {
   return classes.filter(Boolean).join(' ')
@@ -22,7 +20,7 @@ export const SearchCommandPalette = ({show, setShow,setSearchField}:any) => {
   const [usersData,setUsersData] = useState([])
   const [DpPhoto, SetDpPhoto] = useState()
   const searchingHandler=async(event)=>{
-     console.log(event.target.value,'serached vagvd')
+     //console.log(event.target.value,'serached value')
      setQuery(event.target.value)
      if(event.target.value.length>=10){
         const searchResult = await iamService.searchUserByPhoneNumber(

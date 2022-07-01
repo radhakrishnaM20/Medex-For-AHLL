@@ -20,9 +20,11 @@ import jwt_decode from "jwt-decode";
 import {SearchCommandPalette } from "./Home/SearchCommandPalette";
 
 const navigation = [
-  { name: "Home", href: "/home", children: [
+  { name: "Home", path: "/home", 
+  children: [
     { name: "Home", href: "/home" },
-  ], icon: HomeIcon, current: true },
+  ],
+   icon: HomeIcon, current: true },
   {
     name: "Admin",
     href: "/",
@@ -248,6 +250,7 @@ function MedeXAppShell({
               </div>
               <div className="mt-5 flex-1 h-0 overflow-y-auto">
                 <nav className="px-2">
+                  
                   <div className="space-y-1">
                     {navigation.map((item) => (
                       <a
