@@ -394,7 +394,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
       facilityId: localStorage.getItem("facilityId"),
     };
     const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
-    alert("billingObject : " + JSON.stringify(billingObject));
+    //alert("billingObject : " + JSON.stringify(billingObject));
     //alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
     Router.push(
       "../billing/AllComponentViewPage?visitId=" + visitdetails.data.ahllVisitId
