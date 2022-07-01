@@ -273,7 +273,7 @@ console.log(orderDataByFilter,"api data")
         ) : null}
         
        
-        <div className="flex p-4 ">
+        <div className="flex p-4 justify-between">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 m-4 ">
             Filter By Status
             <select
