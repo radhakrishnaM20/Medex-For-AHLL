@@ -7,7 +7,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
             {/* <dt className="text-sm font-medium text-gray-500">UHID</dt> */}
             <dt className="text-sm font-medium text-gray-500">Customer Identifier</dt>
             <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
-              <a>{customerDetails?.uhid || customerDetails?.appUserId}</a>
+              <a>{customerDetails?.uhid || customerDetails?.appUserDisplayId}</a>
               {/*<PencilIcon className="w-4 h-4 mx-2 text-gray-400" aria-hidden="true" />*/}
             </dd>
           </div>

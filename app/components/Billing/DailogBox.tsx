@@ -11,7 +11,8 @@ const DailogBox = ({ open, setOpen, titleDataValue }: any) => {
     setOpen(false);
     if (
       titleDataValue === "Updated Successfully" ||
-      titleDataValue === "Created Successfully"
+      titleDataValue === "Created Successfully" ||
+      titleDataValue === "Cancelled Successfully"
     ) {
       router.push("./openBill");
     }
