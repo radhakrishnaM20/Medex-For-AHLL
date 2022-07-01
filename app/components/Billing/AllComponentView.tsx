@@ -365,12 +365,12 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     status: getStatus ? getStatus : "open",
     orderId: queryId ? null : router.query?.orderId,
     customerInfo: {
-      medexUid: queryId ? apiData?.patientId : apiData?.customerInfo?.medexUid,
+      medexUid: queryId ? apiData?.patientDetails?.[0]?.medexUid : apiData?.customerInfo?.medexUid,
       appUserId: queryId
-        ? apiData?.patientId
+        ? apiData?.patientDetails?.[0]?.appUserId
         : apiData?.customerInfo?.appUserId,
       appUserDisplayId: queryId
-        ? apiData?.patientId
+        ? apiData?.patientDetails?.[0]?.appUserDisplayId
         : apiData?.customerInfo?.appUserDisplayId,
       fullName: queryId
         ? patientDetails?.patientName
