@@ -45,9 +45,9 @@ const WelcomePanel = () => {
                                 <Link href="/user/profile">
                                     <a
                                         className="flex justify-center items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
-                                    />
+                                    >                                View profile
+                                    </a>
                                 </Link>
-                                View profile
                             </div>
                         </div>
                     </div>
