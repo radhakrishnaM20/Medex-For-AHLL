@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { table } from "console";
-import { MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderStatus,MedexOrderType } from "../../models/MedexOrder";
+
 
 const ItemsList = ({
   rateCardId,
@@ -24,8 +25,7 @@ const ItemsList = ({
   const [qty, setQty] = useState(1);
   const [editModal, setEditModal] = useState(false);
   const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
-
-  // console.log(ApiData, "api data in itemList");
+   
   // console.log(tableItemData, "tableItemData data in itemList");
 
 
@@ -189,7 +189,6 @@ const ItemsList = ({
       }, 0)
     )
   }
-
   return (
     <>
       <div className="flex flex-col border ">

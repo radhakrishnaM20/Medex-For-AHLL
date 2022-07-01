@@ -4,12 +4,15 @@ import { useEffect, useState } from "react";
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import AppUserId from "../../services/getAppUserId.service";
+import DailogBox from "../../components/Billing/DailogBox";
 
 const PaymentSuccess = () => {
   const router = useRouter();
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  const [open,setOpen]=useState(false)
+  const [titleDataValue,setTitleDatavalue]=useState("")
   const [paymentDetails, setpaymentDetails] = useState({});
   const [userInfo, setUserInfo] = useState({});
   const patientDetails = localStorage.getItem("pdetails");
@@ -125,10 +128,14 @@ const PaymentSuccess = () => {
 //           });
 // */
 //         });
-        alert("Updated successfully");
-        router.push("./openBill");
+        // alert("Updated successfully");
+        // router.push("./openBill");
+        setTitleDatavalue("Updated Successfully");
+        setOpen(true);
       } else {
-        alert("something went wrong");
+        // alert("something went wrong");
+        setTitleDatavalue("something went wrong");
+        setOpen(true);
       }
     });
   };
@@ -274,6 +281,11 @@ const PaymentSuccess = () => {
           </button>
         </div>
       </div>
+      <div>
+      <DailogBox open={open}setOpen={setOpen}titleDataValue={titleDataValue}/>
+      </div>
+      
+
     </>
   );
 };
