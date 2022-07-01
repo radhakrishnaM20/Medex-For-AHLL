@@ -16,6 +16,7 @@ const BillTotal = ({
   sponsorToPay,
   sponsorToPayInVisit,
   transactionHistoryPayment,
+  toggleReview
 }: any) => {
   
   const [showModel, setShowModel] = useState(false);
@@ -34,7 +35,7 @@ const BillTotal = ({
 
   useEffect(() => {
     totalAmountFromTable();
-  }, [tableItemData]);
+  }, [tableItemData,toggleReview]);
   const openModel = () => {
     setShowModel(true);
   };
@@ -83,9 +84,9 @@ const BillTotal = ({
           Number(0))
     )
   }, 0)))) : 0;
-
+if(toggleReview===true){
   refund = apiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT ? transactionHistoryPayment ? transactionHistoryPayment : 0 : refund;
-
+}
 
   return (
     <>

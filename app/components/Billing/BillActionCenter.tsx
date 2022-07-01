@@ -54,10 +54,7 @@ const BillActionCenter = ({
 
     const [selectedCheckout, setSelectedCheckout] = useState(checkoutOptions[0]);
     const [showModal, setShowModal] = useState(false);
-
     const [hidecancel, setHideCancel] = useState(false);
-    // const [toggleReview, setReview] = useState(MedexOrderStatus.HIDDEN)
-    // const [ApiData , setApiData] = useState(ApiData?.data?.order);
     const [openDate, setOpenDate] = useState('');
     const [closeDate, setCloseDate] = useState('');
     const [cancelledDate, setCancelledDate] = useState('');

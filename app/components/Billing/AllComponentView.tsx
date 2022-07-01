@@ -204,8 +204,8 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         for (var i = 0; i < tableItemData.length; i++) {
           itemsDataList.push(tableItemData[i]);
         }
-      
-       // console.log(tableItemData, "tableItemData with cancelled");
+
+        // console.log(tableItemData, "tableItemData with cancelled");
         // //**************** Date Handler Function From reUsble Function Component starts  ******************/
         // const dateHandler = await dateHandlerfunction(
         //     medexOrder?.ahllOrder
@@ -783,14 +783,14 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     });
   };
 
- 
+
   console.log(getStatus, "status of order");
 
   return (
     <div className="bg-white overflow-x-hidden">
       <div>
         <div>
-         <DailogBox open={open}setOpen={setOpen}titleDataValue={titleDataValue}/>
+          <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
         </div>
       </div>
       {/*<CustomerInfo patientDetails={patientDetails} />*/}
@@ -878,7 +878,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           setTableItemData={setTableItemData}
           toggleReview={toggleReview}
           status={apiData.status}
-
           checkStatus={checkStatus}
           isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
           hide={getStatus === MedexOrderStatus.OPEN || MedexOrderStatus.PENDING}
@@ -896,11 +895,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         tableItemData={tableItemData}
         setItemList={setItemList}
         itemList={itemList}
-        itemPrice={Number(itemPrice)}
         setItemPrice={setItemPrice}
-        itemsOfSelectedRateCard={itemsOfSelectedRateCard}
-        setItemsOfSelectedRateCard={setItemsOfSelectedRateCard}
-        orderId={orderId}
         isRetail={isRetail}
         setpartialAmount={setpartialAmount}
         agreementLineItems={agreementLineItems}
@@ -909,10 +904,9 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         setLineItemsSchema={setLineItemsSchema}
         lineItemsSchema={lineItemsSchema}
         toggleReview={toggleReview}
-        checkStatus={checkStatus}
         selectedItemListAmount={selectedItemListAmount}
         setSelectedItemListAmount={setSelectedItemListAmount}
-        getStatus={getStatus}
+
 
       />
 
@@ -925,6 +919,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         sponsorToPay={Number(sponsorToPay)}
         sponsorToPayInVisit={Number(sponsorToPayInVisit)}
         transactionHistoryPayment={Number(transactionHistoryPayment)}
+        toggleReview={toggleReview}
       />
 
 
