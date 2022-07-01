@@ -20,13 +20,14 @@ const ItemsList = ({
   setSelectedItemListAmount,
   checkStatus,
   itemPrice,
+  getStatus
 }: any) => {
   const [loading, setLoading] = useState(false);
   const [qty, setQty] = useState(1);
   const [editModal, setEditModal] = useState(false);
   const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
 
-  // console.log(ApiData, "api data in itemList");
+   console.log(getStatus, "api data in itemList");
   // console.log(tableItemData, "tableItemData data in itemList");
 
 
@@ -356,7 +357,7 @@ const ItemsList = ({
                               </button>
                             </td>
                           )}
-                          {checkStatus   ? "" : MedexOrderStatus.OPEN  ? "":
+                          {checkStatus   ? "" : getStatus==="open"  ? "":
                           <td><input type="checkbox" checked={contest.isCancelled} disabled={contest.isCancelled} onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>
                               }
                           </tr>
