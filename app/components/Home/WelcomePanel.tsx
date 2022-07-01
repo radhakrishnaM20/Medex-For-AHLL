@@ -3,10 +3,6 @@
 import {useAppSelector} from "../../redux/hooks";
 import Link from "next/link";
 
-function classNames(...classes: any) {
-    return classes.filter(Boolean).join(' ')
-}
-
 const WelcomePanel = () => {
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
