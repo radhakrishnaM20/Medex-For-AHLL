@@ -35,7 +35,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
   const [billInstructions, setBillInstructions] = useState()
 
 
-  console.log(isEditable, `apiData Coarporate Component`)
+  console.log(apiData, `apiData Coarporate Component`)
   // const agreementsList = async () => {
   //   const res = await employerSettings.getEmployersList()
   //   console.log(res?.data?.agreement, `agreementList`)
@@ -48,10 +48,10 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
   }
   console.log(corporateAgreements, `111111111111`)
   useEffect(() => {
-    //agreementsList()
+    //agreementsList()  
     getItemsOfRateCard(apiData?.employerInfo?.employerName)
     setCheckStatus(true)
-  }, [apiData])
+  }, [apiData?.employerInfo?.employerName])
   console.log(checkStatus, `checkStatus`)
 
   const loggedInUser: any = useAppSelector(
@@ -157,9 +157,10 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
         console.log(agreements, `itemdetails`)
         // setSkuItems(agreements?.skus)
         for (let lopa = 0; lopa < agreements?.skus.length; lopa++) {
+          console.log(agreements?.skus, "tableAgreements")
           lineItems = {
             itemId: agreements?.skus?.[lopa]?.skuId,
-            itemName: agreements?.skus?.[lopa]?.skuName,
+            itemName: agreements?.skus?.[lopa]?.skuName ,
             itemCode: agreements?.skus?.[lopa]?.skuCode,
             itemDescription: agreements?.skus?.[lopa]?.skuDescription,
             itemType: agreements?.skus?.[lopa]?.skuType,
@@ -173,11 +174,11 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
               (agreements?.skus?.[lopa]?.quantity ? agreements?.skus?.[lopa]?.quantity : 1),
             group: {
               groupId: agreements?.skus?.[lopa]?.skuGroup?.skuGroupId,
-              groupName: agreements?.skus?.[lopa]?.skuGroup?.skuGroupName,
+              groupName: agreements?.skus?.[lopa]?.skuGroup?.skuGroupName ?agreements?.skus?.[lopa]?.skuGroup?.skuGroupName: agreements?.skus?.[lopa]?.skuGroup?.skuGroup,
             },
             subGroup: {
-              subGroupId: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId,
-              subGroupName: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupName,
+              subGroupId: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId ?agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId : agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId,
+              subGroupName: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupName ? agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupName: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroup,
             },
             remarks: "string",
           };
