@@ -86,7 +86,8 @@ console.log(fromDateFilter,toDateFilter,"from and to initial call")
     // today = dd + "/" + mm + "/" + yyyy;
     console.log(fromDateFilter,toDateFilter,"getting date in date ")
     let fromUnix = moment(fromDateFilter,'DD/MM/YYYY').unix();
-    let toUnix = moment(toDateFilter,'DD/MM/YYYY').unix();
+    let passingToDate=moment(toDateFilter,'DD/MM/YYYY').unix()
+    let toUnix = passingToDate+86399;
 
 
     console.log(fromUnix,toUnix,"from and to passing in unixs")
@@ -167,10 +168,7 @@ console.log(fromDateFilter,toDateFilter,"from and to initial call")
     setState([item.selection]);
     let fromDate = item?.selection?.startDate.toLocaleDateString();
     let toDate = item?.selection?.endDate.toLocaleDateString();
-if(fromDate===toDate){
-  toDate=addDays(item?.selection?.endDate,1).toLocaleDateString()
 
-}
     setFromDateFilter(fromDate);
     setToDateFilter(toDate);
     setDisplayDatePicker(false)
@@ -273,7 +271,7 @@ console.log(orderDataByFilter,"api data")
         ) : null}
         
        
-        <div className="flex p-4 ">
+        <div className="flex p-4 justify-between">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 m-4 ">
             Filter By Status
             <select

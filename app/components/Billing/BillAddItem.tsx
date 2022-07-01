@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { MedexOrderStatus } from "../../models/MedexOrder";
 import conetnt from "../../services/content.service";
 import { CheckIcon, SelectorIcon } from '@heroicons/react/solid'
 import { Combobox } from '@headlessui/react'
@@ -34,7 +35,7 @@ const BillAddItem = ({
   const [query, setQuery] = useState('')
   const [selectedPerson, setSelectedPerson] = useState()
 
-  
+
 
   // console.log(rateCardId, `ratecardid .........`);
   // console.log(tableItemData, `tableItemData .........`);
@@ -143,28 +144,28 @@ const BillAddItem = ({
     } else {
       setFilterData([]);
     }
-    
+
   };
   function filterFun(e: any) {
     searchItems(e);
   }
   const addFilteredItems = async (items: any) => {
     let compareId: any;
-    console.log("items",items);
+    console.log("items", items);
     let indx = 0;
     let itemStatus: boolean = false;
     tableItemData
       ? tableItemData.map((res: any, idx: any) => {
-          compareId = res?.itemId;
+        compareId = res?.itemId;
 
-          if (res?.itemId === items?.itemInfo?.itemId) {
-            itemStatus = true;
-            const delconfirm = confirm("Are you sure want to Add Another ...!");
-            if (delconfirm) {
-              tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-            }
+        if (res?.itemId === items?.itemInfo?.itemId) {
+          itemStatus = true;
+          const delconfirm = confirm("Are you sure want to Add Another ...!");
+          if (delconfirm) {
+            tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
           }
-        })
+        }
+      })
       : null;
 
     if (!itemStatus) {
@@ -241,58 +242,13 @@ const BillAddItem = ({
         <div className="p-4">
         <h3 className="text-lg leading-6 font-medium text-gray-900">Search and Add an Item</h3>
         <div className="w-full items-center grid sm:grid-cols-3">
-          <select
-              id="serviceType"
-              onChange={(e: any) => serviceGroupHandler(e)}
-              disabled={isEditable}
-              className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-         >
-            <option selected defaultValue="">
-              Select Group
-            </option>
-
-            {serviceGroups1
-                ? //@ts-ignore
-
-                serviceGroups1?.map((res: any, idx: any) => {
-                  return <option key={idx}>{res}</option>;
-                })
-                : ""}
-          </select>
-          {serviceGroup ? (
-              <select
-
-                  onChange={(e: any) => serviceSubGroupHandler(e)}
-                  className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  
-             >
-                <option value="" >Select Sub-Group</option>
-                {serviceSubGroups1
-                    ? serviceSubGroups1.map((res: any, idx: any) => {
-                      return <option key={idx} >{res}</option>;
-                    })
-                    : ""}
-              </select>
-          ) : (
-              " "
-          )}
-          {/* <input
-              id="inputField"
-              type="text"
-              onChange={(e) => {
-                serviceGroup ? filterService(e) : filterFun(e);
-              }}
-              placeholder="Search Here.."
-              className="sm:col-span-1 form-control block w-full px-3 py-3 text-base font-normal text-gray-700 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out my-5 ml-2 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
-          /> */}
-
-          <Combobox as="div" value={selectedPerson} onChange={setSelectedPerson}>
+        <Combobox as="div" value={selectedPerson} onChange={setSelectedPerson}>
     {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
-    <div className="relative mt-1">
+    <div className="relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
       {isEditable ? null: 
       <Combobox.Input
                 disabled={isEditable}
-
+        placeholder="Search Item......"
         className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
         onChange={(e) => {
           serviceGroup ? filterService(e) : filterFun(e);
@@ -300,7 +256,9 @@ const BillAddItem = ({
         
       />}
       <Combobox.Button disabled={isEditable} className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
+      
         <SelectorIcon  className="h-5 w-5 text-gray-400" aria-hidden="true" />
+        
       </Combobox.Button>
         <ul>
       {filterData.length > 0 && (
@@ -355,46 +313,52 @@ const BillAddItem = ({
       </ul>
     </div>
   </Combobox>
+          <select
+              id="serviceType"
+              onChange={(e: any) => serviceGroupHandler(e)}
+              disabled={isEditable}
+              className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+         >
+            <option selected defaultValue="">
+              Select Group
+            </option>
+
+            {serviceGroups1
+                ? //@ts-ignore
+
+                serviceGroups1?.map((res: any, idx: any) => {
+                  return <option key={idx}>{res}</option>;
+                })
+                : ""}
+          </select>
+          {serviceGroup ? (
+              <select
+
+                  onChange={(e: any) => serviceSubGroupHandler(e)}
+                  className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  
+             >
+                <option value="" >Select Sub-Group</option>
+                {serviceSubGroups1
+                    ? serviceSubGroups1.map((res: any, idx: any) => {
+                      return <option key={idx} >{res}</option>;
+                    })
+                    : ""}
+              </select>
+          ) : (
+              " "
+          )}
+
+
+    
 
         </div>
       </div>
         :null }
         
 
-        {/* <ul className="ml-48 px-4">
-          <table className="w-24 ml-52 mb-8 pl-10 divide-y divide-gray-300">
-            <tbody className="divide-y divide-gray-200 bg-white">
-            {filterData
-                ? filterData.map((eachitems: any) => {
-                  return (
-                      <li
-                          key={eachitems.itemId}
-                          onClick={() => {
-                            addFilteredItems(eachitems);
-                          }}
-                          className="col-span-1 bg-white rounded-lg cursor-pointer shadow divide-y divide-gray-200 hover:bg-slate-300 active:bg-slate-300 focus:outline-none focus:ring focus:ring-slate-700"
-                      >
-                        <tr className="">
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            <p>{eachitems?.itemInfo?.itemName}</p>
-                          </td>
-                          <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
-                            -
-                          </td>
-                          <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
-                            <span className="inline-flex rounded-full bg-green-100 px-2 text-xs font-semibold leading-5 text-green-800">
-                              ₹ {eachitems?.itemInfo?.itemPrice}
-                            </span>
-                          </td>
-                        </tr>
-                      </li>
-                  );
-                })
-                : null}
-            </tbody>
-          </table>
-        </ul> */}
-      </div>
+
+    </div>
   );
 };
 

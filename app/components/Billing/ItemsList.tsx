@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { table } from "console";
+import { MedexOrderStatus,MedexOrderType } from "../../models/MedexOrder";
+
 
 const ItemsList = ({
   rateCardId,
@@ -7,21 +9,21 @@ const ItemsList = ({
   tableItemData,
   setTableItemData,
   setItemPrice,
-  itemsOfSelectedRateCard,
+  
   ApiData,
-  orderId,
+  
   lineItemsSchema,
   setLineItemsSchema,
   isEditable,
-  checkStatus,
-  itemPrice
+  toggleReview,
+  setSelectedItemListAmount,
 }: any) => {
   const [loading, setLoading] = useState(false);
   const [qty, setQty] = useState(1);
   const [editModal, setEditModal] = useState(false);
   const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
-
-  console.log(ApiData, "api data in itemList");
+   
+  // console.log(tableItemData, "tableItemData data in itemList");
 
 
   useEffect(() => {
@@ -51,7 +53,7 @@ const ItemsList = ({
         remarks: "string",
         isCancelled: itemDetails?.lineItems?.isCancelled
       }));
-      console.log(tempTableItemData, "temp table item data");
+      // console.log(tempTableItemData, "temp table item data");
       setTableItemData(tempTableItemData);
       setItemsForAutoFill(true);
     }
@@ -97,7 +99,7 @@ const ItemsList = ({
       `itemId:${itemId} and tableItemData:${JSON.stringify(tableItemData[idx])}`
     );
     if (itemId === tableItemData[idx].itemId) {
-      console.log(`itemId:${itemId} and Index:${idx}`);
+      // console.log(`itemId:${itemId} and Index:${idx}`);
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
       // setQty(tableItemData[idx]?.quantity);
       setItemPrice(
@@ -119,9 +121,9 @@ const ItemsList = ({
   //     alert("please select rate card");
   //   }
   // };
-  console.log(isEditable, "isEditable in item list");
-  console.log(tableItemData, itemPrice, "table item data pushed");
-  console.log(itemsOfSelectedRateCard, "items of selected rate card");
+  // console.log(isEditable, "isEditable in item list");
+  // console.log(tableItemData, "table item data pushed");
+  // console.log(itemsOfSelectedRateCard, "items of selected rate card");
   const quantityDecrementhanler = async (idx: any) => {
     if (tableItemData[idx].quantity > 1) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity - 1;
@@ -140,27 +142,50 @@ const ItemsList = ({
 
   const [lineItemsArray, setLineItemsArrya] = useState([])
   const checkBoxHandler = (e: any, context: any, idx: any) => {
-    if(e.target.checked){
-      lineItemsSchema.map((items:any,idx:any)=>{
-        if(items.itemId===context.itemId){
-          console.log(idx,"idx value")
-          lineItemsSchema[idx].isCancelled=true
+    if (e.target.checked) {
+      lineItemsSchema.map((items: any, idx: any) => {
+        if (items.itemId === context.itemId) {
+          // console.log(idx,"idx value")
+          lineItemsSchema[idx].isCancelled = true
           setLineItemsSchema([...lineItemsSchema])
         }
-    })
-    }else{
-      lineItemsSchema.map((items:any,idx:any)=>{
-        if(items.itemId===context.itemId){
-          console.log(idx,"idx value")
-          lineItemsSchema[idx].isCancelled=false
+      })
+
+      tableItemData.map((items: any, idx: any) => {
+        if (items.itemId === context.itemId) {
+          // console.log(idx,"idx value")
+          tableItemData[idx].isCancelled = true
+          setTableItemData([...tableItemData])
+        }
+      })
+    } else {
+      lineItemsSchema.map((items: any, idx: any) => {
+        if (items.itemId === context.itemId) {
+          // console.log(idx,"idx value")
+          lineItemsSchema[idx].isCancelled = false;
           setLineItemsSchema([...lineItemsSchema])
 
         }
-    })}
-   
-   
+      })
+      tableItemData.map((items: any, idx: any) => {
+        if (items.itemId === context.itemId) {
+          // console.log(idx,"idx value")
+          tableItemData[idx].isCancelled = false;
+          setTableItemData([...tableItemData])
+        }
+      })
+    }
+
+    setSelectedItemListAmount(
+      lineItemsSchema.reduce(function (accumulator: any, item: any) {
+        return (
+          item?.isCancelled ? (Number(accumulator) +
+            Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
+              Number(0))
+        )
+      }, 0)
+    )
   }
-
   return (
     <>
       <div className="flex flex-col border ">
@@ -222,6 +247,7 @@ const ItemsList = ({
                         Actions
                       </th>
                     )}
+                    <th></th>
                   </tr>
 
                 </thead>
@@ -230,23 +256,19 @@ const ItemsList = ({
                     tableItemData.map((contest: any, idx: any) => {
                       const message = "No items Added";
                       return (
-                        <tr key={idx} className={contest?.isCancelled ? "bg-gray-100" : ""}>
+                        
+                        <tr key={idx} className={(toggleReview || (ApiData?.linteItems?.filter((items:any)=>items.itemId===contest?.itemId && items.isCancelled===true)) || ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) ? "bg-gray-100" : ""}>
 
                           <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.group?.groupName}
-                            {/* contest?.item?.serviceGroup?.serviceGroupName
-                                ? contest?.item?.serviceGroup?.serviceGroupName
-                                : */}
+                           
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.subGroup?.subGroupName}
-                            {/* contest?.item?.serviceSubGroup?.serviceSubGroupName
-                                ? contest?.item?.serviceSubGroup
-                                    ?.serviceSubGroupName
-                                : */}
+                            
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.item?.itemName
@@ -325,10 +347,14 @@ const ItemsList = ({
                               </button>
                             </td>
                           )}
-                          {checkStatus ? "" :
-                          <td><input type="checkbox" checked={contest.isCancelled} disabled={contest.isCancelled} onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>
-                              }
-                          </tr>
+                          {
+                            ((ApiData.status==="pending"||ApiData.status==="closed") && ApiData?.orderType == MedexOrderType?.RETAIL)?
+                            ApiData?.linteItems?.filter((items:any)=>items.itemId===contest?.itemId && items.isCancelled===true)?
+                            <td><input type="checkbox" disabled={contest?.isCancelled} checked={contest?.isCancelled}  onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>
+                            :<td><input type="checkbox"  checked={contest?.isCancelled}  onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>
+                            :""
+                          }
+                        </tr>
                       );
 
                     })
