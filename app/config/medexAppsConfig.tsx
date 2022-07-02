@@ -15,7 +15,7 @@ class CONFIG {
     getScmUrl() {
         switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
             case "play":
-                return "https://scm.play.medeintegra.app";
+                return "https://rise.hng.co.in/SupplyChainManagement/indentlanding";
             case "test":
                 return "https://scm.test.medeintegra.app";
             case "demo":

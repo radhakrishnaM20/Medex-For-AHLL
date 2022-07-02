@@ -23,11 +23,11 @@ const RecentOrders = () => {
         // console.log("API data",res?.data?.orders);
         const dt = res?.data?.orders;
         const filtered = dt.filter((order) => order?.openInfo?.openedAt <= currentTimeStamp && order?.openInfo?.openedAt >= startTimeStamp)
-        const top = filtered.sort().reverse()
+        const top = filtered.sort()
         // console.log('abc',top)
         let arr = []
         for (let i = 0; i < 6; i++) {
-            arr.push(top[i])
+            if(top[i]) arr.push(top[i])
         }
         setOrdersData(arr)
         // console.log('xyz',arr)
