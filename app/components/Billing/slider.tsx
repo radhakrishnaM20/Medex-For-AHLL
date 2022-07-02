@@ -4,11 +4,11 @@ import { Dialog, Transition } from '@headlessui/react'
 import { XIcon } from '@heroicons/react/outline'
 import ViewRateCardItems from './ViewRateCardItems'
 
-export default function Slider({show, setShow, tableItemData, rateCardName}:any) {
+export default function Slider({show, setShow, retailRateCard, rateCardName}:any) {
   const close =( ) => {
     setShow(false)
 }
-console.log(tableItemData, `table1111`)
+console.log(retailRateCard, `table1111`)
 
 
   
@@ -54,7 +54,7 @@ console.log(tableItemData, `table1111`)
                     <div className="relative mt-6 flex-1 px-4 sm:px-6">
                         
                       {/* Replace with your content */}
-                      <ViewRateCardItems tableItemData={tableItemData}
+                      <ViewRateCardItems retailRateCard={retailRateCard}
   />    {/* /End replace */}
                     </div>
                   </div>

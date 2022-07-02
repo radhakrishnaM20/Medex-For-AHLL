@@ -12,27 +12,20 @@ import { MedexOrderStatus } from "../../models/MedexOrder";
 import { Console } from "console";
 
 
-const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, apiData, rateCardId, rateCardName, isEditable }: any) => {
+const BillRetail = ({ apiData,setApiSchemaData ,setTableItemData,tableItemData}: any) => {
     const [show, setShow] = useState(false)
     const [rateCards, setRateCards] = useState([]);
     const [retailRateCard, setRetailRateCard] = useState([])
-
+    const [selectedRateCard, setSelectedRateCard] = useState({ rateCardId: apiData?.rateCardInfo?.rateCardId, rateCardName: apiData?.ratecardIn?.rateCardName });
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
     );
+    //let lineItemsArray: any = [];
     const router = useRouter();
 
     let objOrderId = router.query.orderId;
 
-    console.log(
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        objOrderId,
-        "logged in user id in billInfo"
-    );
-
-
-
-    console.log(apiData, rateCardId, rateCardName, "ratecardid")
+    console.log(apiData, "ratecardid")
 
     const getRetailRateCard = async () => {
         setRateCards([]);
@@ -44,17 +37,14 @@ const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, apiData,
             res?.data?.facility[0]?.rateCardInfo?.map((rate: any) => {
                 rateCards.push(rate);
             });
-
             setRateCards(rateCards);
-
         });
-
     };
 
     useEffect(() => {
         getRetailRateCard();
-        setRateCardName(apiData?.rateCardInfo?.rateCardName)
-        setRateCardId(apiData?.rateCardInfo?.rateCardId)
+        // setRateCardName(apiData?.rateCardInfo?.rateCardName)
+        // setRateCardId(apiData?.rateCardInfo?.rateCardId)
     }, [
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     ]);
@@ -71,8 +61,11 @@ const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, apiData,
 
         let rateCardName =
             e.target.options[e.target.options.selectedIndex].text;
-        setRateCardId(selectedRateCardId);
-        setRateCardName(rateCardName);
+        
+        setSelectedRateCard({rateCardId:selectedRateCardId,rateCardName:rateCardName});
+        apiData.rateCardInfo.rateCardId=selectedRateCardId;
+        apiData.rateCardInfo.rateCardName=rateCardName;
+        setApiSchemaData(apiData);
     }
     const getItemsOfRateCard = async (selectedRateCardId: any) => {
 
@@ -98,9 +91,7 @@ const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, apiData,
             },
             remarks: "string",
         };
-        let lineItemsArray: any = [];
-
-
+        
         const rateCardIdSchema = {
             rateCardId: selectedRateCardId,
         };
@@ -133,13 +124,14 @@ const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, apiData,
                     },
                     remarks: "string",
                 };
-                lineItemsArray.push(lineItems)
+                retailRateCard.push(lineItems)
             })
 
         }
-        setRetailRateCard(lineItemsArray)
+       // apiData.lineItems=lineItemsArray;
+       setRetailRateCard([...retailRateCard]);
     };
-    console.log(rateCardName, "ratecardsdetails")
+   // console.log(rateCardName, "ratecardsdetails")
 
     return (
         <>
@@ -152,10 +144,8 @@ const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, apiData,
                         id="country"
                         name="country"
                         autoComplete="country-name"
-                        // disabled={apiData?.status == MedexOrderStatus.CLOSED}
-                        disabled={isEditable}
-                        defaultValue={rateCardId}
-                        value={rateCardId}
+                        defaultValue={selectedRateCard?selectedRateCard.ratecardId:apiData?.rateCardInfo.ratecardId}
+                        value={apiData?.rateCardInfo?apiData?.rateCardInfo?.ratecardId:selectedRateCard.ratecardId}
                         className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                         onChange={(e) => rateCardHandler(e)}
                     > <option value="" hidden>select one</option>
@@ -186,9 +176,7 @@ const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, apiData,
                 </div>
             </div>
             <Slider
-                show={show} setShow={setShow} tableItemData={retailRateCard} rateCardName={rateCardName} />
-
-
+                show={show} setShow={setShow} retailRateCard={retailRateCard} rateCardName={selectedRateCard?.rateCardName} />
         </>
     );
 };

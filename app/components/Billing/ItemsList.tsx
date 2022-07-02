@@ -4,27 +4,15 @@ import { MedexOrderStatus,MedexOrderType } from "../../models/MedexOrder";
 
 
 const ItemsList = ({
-  rateCardId,
-  disablePost,
   tableItemData,
   setTableItemData,
-  setItemPrice,
-  
-  ApiData,
-  
-  lineItemsSchema,
-  setLineItemsSchema,
-  isEditable,
-  toggleReview,
-  setSelectedItemListAmount,
+  ApiData
 }: any) => {
-  const [loading, setLoading] = useState(false);
-  const [qty, setQty] = useState(1);
-  const [editModal, setEditModal] = useState(false);
-  const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
-   
-  // console.log(tableItemData, "tableItemData data in itemList");
-
+  
+   const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
+  console.log(tableItemData,"tableItemData while adding in items");
+  
+let isEditable=ApiData?.orderType === MedexOrderType.RETAIL && ApiData?.status === MedexOrderStatus.OPEN;
 
   useEffect(() => {
     if (tableItemData[0]?.itemId === undefined) {
@@ -58,16 +46,8 @@ const ItemsList = ({
       setItemsForAutoFill(true);
     }
     console.log(tableItemData, "use effect calling");
-    setItemPrice(
-      tableItemData.reduce(function (accumulator: any, item: any) {
-        return (
-          Number(accumulator) +
-          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-        );
-      }, 0)
-    );
   }, [
-    (tableItemData[0]?.itemId && tableItemData[0]?.item?.itemId) || rateCardId,
+     ApiData?.rateCardInfo?.rateCardId,
   ]);
 
   console.log(tableItemData, "table item data from auto fill");
@@ -83,11 +63,7 @@ const ItemsList = ({
         );
 
         setTableItemData(newTableItemData);
-        setItemPrice(
-          newTableItemData.reduce(function (accumulator: any, item: any) {
-            return Number(accumulator) + Number(item?.price);
-          }, 0)
-        );
+        
       }
     } else {
       alert("you can not delete all items...!");
@@ -99,58 +75,20 @@ const ItemsList = ({
       `itemId:${itemId} and tableItemData:${JSON.stringify(tableItemData[idx])}`
     );
     if (itemId === tableItemData[idx].itemId) {
-      // console.log(`itemId:${itemId} and Index:${idx}`);
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
-      // setQty(tableItemData[idx]?.quantity);
-      setItemPrice(
-        tableItemData.reduce(function (accumulator: any, item: any) {
-          return (
-            Number(accumulator) +
-            Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-          );
-        }, 0)
-      );
     }
   };
 
-  // const autoFillItems = () => {
-  //   console.log(itemsOfSelectedRateCard, "itemsOfSelectedRateCard");
-  //   if (rateCardId) {
-  //     setTableItemData(itemsOfSelectedRateCard);
-  //   } else {
-  //     alert("please select rate card");
-  //   }
-  // };
-  // console.log(isEditable, "isEditable in item list");
-  // console.log(tableItemData, "table item data pushed");
-  // console.log(itemsOfSelectedRateCard, "items of selected rate card");
   const quantityDecrementhanler = async (idx: any) => {
     if (tableItemData[idx].quantity > 1) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity - 1;
-      // setQty(tableItemData[idx]?.quantity);
     }
-    setItemPrice(
-      tableItemData.reduce(function (accumulator: any, item: any) {
-        return (
-          Number(accumulator) +
-          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-        );
-      }, 0)
-    );
   };
 
 
-  const [lineItemsArray, setLineItemsArrya] = useState([])
+  
   const checkBoxHandler = (e: any, context: any, idx: any) => {
     if (e.target.checked) {
-      lineItemsSchema.map((items: any, idx: any) => {
-        if (items.itemId === context.itemId) {
-          // console.log(idx,"idx value")
-          lineItemsSchema[idx].isCancelled = true
-          setLineItemsSchema([...lineItemsSchema])
-        }
-      })
-
       tableItemData.map((items: any, idx: any) => {
         if (items.itemId === context.itemId) {
           // console.log(idx,"idx value")
@@ -159,14 +97,7 @@ const ItemsList = ({
         }
       })
     } else {
-      lineItemsSchema.map((items: any, idx: any) => {
-        if (items.itemId === context.itemId) {
-          // console.log(idx,"idx value")
-          lineItemsSchema[idx].isCancelled = false;
-          setLineItemsSchema([...lineItemsSchema])
-
-        }
-      })
+      
       tableItemData.map((items: any, idx: any) => {
         if (items.itemId === context.itemId) {
           // console.log(idx,"idx value")
@@ -175,16 +106,7 @@ const ItemsList = ({
         }
       })
     }
-
-    setSelectedItemListAmount(
-      lineItemsSchema.reduce(function (accumulator: any, item: any) {
-        return (
-          item?.isCancelled ? (Number(accumulator) +
-            Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
-              Number(0))
-        )
-      }, 0)
-    )
+   
   }
   return (
     <>
@@ -257,7 +179,7 @@ const ItemsList = ({
                       const message = "No items Added";
                       return (
                         
-                        <tr key={idx} className={(toggleReview || (ApiData?.linteItems?.filter((items:any)=>items.itemId===contest?.itemId && items.isCancelled===true)) || ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) ? "bg-gray-100" : ""}>
+                        <tr key={idx} className={( (ApiData?.linteItems?.filter((items:any)=>items.itemId===contest?.itemId && items.isCancelled===true)) || ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) ? "bg-gray-100" : ""}>
 
                           <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
@@ -325,9 +247,7 @@ const ItemsList = ({
                                   )
                                 }
                                 style={{
-                                  pointerEvents: disablePost
-                                    ? "none"
-                                    : "initial",
+                                  pointerEvents: "initial"
                                 }}
                               >
                                 <a href="#">

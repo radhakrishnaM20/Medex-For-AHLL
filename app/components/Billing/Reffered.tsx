@@ -9,51 +9,55 @@ import { CheckIcon, SelectorIcon } from '@heroicons/react/solid'
 import { MedexOrderStatus } from "../../models/MedexOrder";
 
 import refferalsservice from "../../services/referrals.service";
+import { stringify } from "querystring";
 
 function classNames(...classes:any) {
   return classes.filter(Boolean).join(' ')
 }
-function Reffered({
-  disablePost,
-  setRefferdId,
-  setRefferdName,
-  setRefferdDocorId,
-  refferdName,
-  setRefferdDocor,
-  refferdDoctor,
-  refferdDoctorId,
-  refferdId,
-  ApiData,
-  isEditable
-}: any) {
+function Reffered({ApiData,setApiSchemaData}: any) {
+console.log(ApiData,"apiSchemaData");
+  
+
   const [filteredData, setFilteredData] = useState([]);
   const [searchedValue, setSearchedValue] = useState("");
   const [data, setData] = useState([]);
-  const arrayOfData: any = [];
+  const [referralBy, setReferralBy] = useState({referralId:101,referralBy:'Self'});
   
+  let referralSchema={
+    referrerId:referralBy?referralBy.referralId:ApiData?.referralInfo?.referrerId,
+    referrerType:referralBy?referralBy?.referralBy:ApiData?.referralInfo?.referrerType,
+    referrerName:ApiData?.referralInfo?.referrerName,
+    referrerNameId:ApiData?.referralInfo?.referrerNameId
+  }
   async function callItemMasterAPI() {
     const getRefferalsData:any = await refferalsservice.listReferrals();
     setData(getRefferalsData?.data?.referral);
-    getRefferalsData?.data?.referral.map((res:any)=>{
-        let doctorName = res?.referralName;
-        arrayOfData.push(doctorName);
-    })
   }
+  console.log(ApiData, "RefferName doc id" );
 
-  console.log(ApiData, "RefferName doc id" )
   useEffect(() => {
     callItemMasterAPI();
   }, [ApiData?.referralInfo?.referrerId]);
   
   const getRefferdBy = (e: any) => {
     const optionsData = optionHandler(e);
-    setRefferdName(optionsData[0]);
-    setRefferdId(optionsData[1]);
-    setRefferdDocor();
+    console.log(optionsData,"optionsData");
+    referralSchema.referrerId=optionsData[1];
+    referralSchema.referrerType=optionsData[0];
+    setReferralBy({referralId:optionsData[1],referralBy:optionsData[0]});
     setSearchedValue("");
   };
-  const doctroSearchHandler = (e: any) => {
+if(ApiData?.referralInfo===undefined|| ApiData?.referralInfo===null)
+{
 
+}else
+{
+  ApiData.referralInfo=referralSchema;
+  setApiSchemaData(ApiData);
+}
+  
+
+  const doctroSearchHandler = (e: any) => {
     console.log( e.target.value,"E Valueeeee")
     setSearchedValue(e.target.value);
     if (e.target.value.length == 0) {
@@ -70,16 +74,12 @@ function Reffered({
   const doctorResulthandler = (context: any) => {
     console.log(context,"Contextttttttt")
     setSearchedValue(context?.referralName);
-    setRefferdDocor(context?.referralName);
-    setRefferdDocorId(context?.referralId);
+    
+    referralSchema.referrerNameId=context?.referralId;
+    referralSchema.referrerName=context?.referralName;
     setFilteredData([]);
   };
-  console.log(refferdDoctor,"Contextttttttt refer doc")
-  const getDoctorIdName = (e: any) => {
-    const optionsData = optionHandler(e);
-    setRefferdDocor(optionsData[0]);
-    setRefferdDocorId(optionsData[1]);
-  };
+ 
 console.log(ApiData ,"APi Data in Action")
 console.log(ApiData?.referralInfo?.referrerName,"reffered name in input")
 
@@ -95,12 +95,12 @@ console.log(ApiData?.referralInfo?.referrerName,"reffered name in input")
               onChange={(e) => {
                 getRefferdBy(e);
               }}
-              disabled={disablePost||isEditable || (ApiData?.status == MedexOrderStatus.CLOSED)}
+              disabled={(ApiData?.status == MedexOrderStatus.CLOSED)}
              // disabled={isEditable}
               id="payment"
               name="payment"
-              defaultValue={ApiData?.referralInfo?.referrerId}
-              value={ApiData?.referralInfo?.referrerId}
+              defaultValue={referralBy?referralBy?.referralId:ApiData?.referralInfo?.referralId}
+              value={ApiData?.referralInfo?.referralId?ApiData?.referralInfo?.referralId:referralBy?.referralId}
               autoComplete="payment-status"
               className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
             >
@@ -109,10 +109,10 @@ console.log(ApiData?.referralInfo?.referrerName,"reffered name in input")
             </select>
           </div>
         </div>
-        {refferdName  === "Doctor" ? (
+        {(referralBy?referralBy?.referralBy:ApiData?.referralInfo?.referrerName)  === "Doctor" ? (
           <div className="sm:col-span-2">
-            <Combobox as="div" value={refferdDoctor} onChange={()=>setRefferdDocorId}>
-              <div className="relative mt-1">
+            <Combobox as="div" value={ApiData?.referralInfo?.referrerName} >
+              <div className="relative mt-1"> 
                 <Combobox.Input
 
                   className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"

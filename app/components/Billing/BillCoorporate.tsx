@@ -13,20 +13,22 @@ import Slider from "./slider";
 import { nanoid } from "nanoid";
 import { MedexOrderStatus } from "../../models/MedexOrder";
 
-const BillInfo = ({ apiData, disableAllPostIfCancel,
 
-  setItemsOfSelectedRateCard,
-  setTableItemData,
-  setSelectedEmployerDetails,
-  toggleReview,
-  setSelectedAgreementDetails,
-  selectedAgreementDetails,
-  tableItemData,
-  setCheckStatus,
-  checkStatus,
-  setBlobUrl,
-  getStatus,
-  isEditable
+// disableAllPostIfCancel,
+//   setItemsOfSelectedRateCard,
+//   setTableItemData,
+//   setSelectedEmployerDetails,
+//   toggleReview,
+//   setSelectedAgreementDetails,
+//   selectedAgreementDetails,
+//   tableItemData,
+//   setCheckStatus,
+//   checkStatus,
+//   setBlobUrl,
+//   getStatus,
+//   isEditable
+
+const BillInfo = ({ apiData,setTableItemData,setApiSchemaData, 
 }: any) => {
   const [corporateAgreements, setCorporateAgreements] = useState()
   const [rateCards, setRateCards] = useState([]);
@@ -36,23 +38,19 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
 
 
   console.log(apiData, `apiData Coarporate Component`)
-  // const agreementsList = async () => {
-  //   const res = await employerSettings.getEmployersList()
-  //   console.log(res?.data?.agreement, `agreementList`)
-  //   setCorporateAgreements(res?.data?.agreement)
-  // }
+ 
   const getItemsOfRateCard = async (data: any) => {
     const getItems = await employerSettings.getEmployerByEmployerId(data)
     console.log(getItems?.data, `getItems`)
     setCorporateAgreements(getItems?.data?.agreement)
   }
   console.log(corporateAgreements, `111111111111`)
+console.log(apiData?.employerInfo?.employerId,"getItems");
   useEffect(() => {
-    //agreementsList()  
     getItemsOfRateCard(apiData?.employerInfo?.employerName)
-    setCheckStatus(true)
+   // setCheckStatus(true)
   }, [apiData?.employerInfo?.employerName])
-  console.log(checkStatus, `checkStatus`)
+ // console.log(checkStatus, `checkStatus`)
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -67,23 +65,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
     "logged in user id in billInfo"
   );
 
-  // const getItemsOfRateCard = async (rateCardId: any) => {
-  //   const rateCardIdSchema = {
-  //     rateCardId: rateCardId,
-  //   };
-  //   if (rateCardId) {
-  //     const getItems = await conetnt.getRateCardByFilter(rateCardIdSchema);
-  //     // setItemsOfSelectedRateCard(getItems?.data?.rateCard);
-  //     // setAgreementLineItems(getItems?.data?.rateCard);
-  //     console.log(getItems?.data?.rateCard, ` itemsList `)
-
-  //   }
-
-  // };
-
-
-
-
+  
 
   const fileHandler = async (event: any) => {
     const file = event.target.files;
@@ -138,6 +120,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
     // getEmployerSettings();
     setRateCards([]);
     setTableItemData([]);
+
     let isCorporateNamesText =
       event.target.options[event.target.options.selectedIndex].text;
     let isCorporateNamesId = event.target.value;
@@ -183,20 +166,8 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
             remarks: "string",
           };
           lineItemsArray.push(lineItems)
-
         }
-
-        // corporateAgreements.filter((items:any)=> {
-        //   if()
-        // })
-
-
-
-
-
       }
-
-
     })
     console.log(lineItemsArray, `lineItems`)
     setTableItemData(lineItemsArray)
@@ -218,8 +189,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
 
           <select
             id="agreement"
-            // disabled={disableAllPostIfCancel}
-            disabled={(getStatus == MedexOrderStatus.CLOSED) || isEditable}
+            
             name="agreement"
             autoComplete="agreement-name"
             defaultValue={apiData?.agreementInfo?.agreementId}
@@ -240,9 +210,9 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
           <div className="px-4">
             <button
               onClick={() => showSlider(true)}
-              disabled={getStatus == MedexOrderStatus.CLOSED}
+              disabled={apiData?.status == MedexOrderStatus.CLOSED}
 
-              className={getStatus == MedexOrderStatus.CLOSED ? "underline text-gray-500 mt-2 mr-2 cursor-pointer" : "underline text-blue-800 mt-2 mr-2 cursor-pointer"}>              View Items
+              className={apiData?.status == MedexOrderStatus.CLOSED ? "underline text-gray-500 mt-2 mr-2 cursor-pointer" : "underline text-blue-800 mt-2 mr-2 cursor-pointer"}>              View Items
             </button>
           </div>
           <div>
@@ -271,8 +241,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
                     </svg>
                     <span className="mt-2 text-sm">Select a file</span>
                     <input
-                      // disabled={disableAllPostIfCancel}
-                      disabled={isEditable}
+                     
                       type="file"
                       className="hidden"
                       onChange={(e) => fileHandler(e)}
@@ -288,7 +257,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
         </div>
 
         <Slider
-          show={show} setShow={setShow} tableItemData={tableItemData} />
+          show={show} setShow={setShow} tableItemData={apiData?.lineItems} />
       </div>
     </>
   );

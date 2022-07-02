@@ -906,8 +906,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         toggleReview={toggleReview}
         selectedItemListAmount={selectedItemListAmount}
         setSelectedItemListAmount={setSelectedItemListAmount}
-
-
       />
 
       <BillTotal

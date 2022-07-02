@@ -3,16 +3,23 @@ import { useForm } from "react-hook-form";
 import handler from "../../pages/api/hello";
 
 
-const Message = ({ reason, setReason,creditAt, setCreditAt }: any) => {
-  // const { register , handleSubmit , formState:{errors}} = useForm({
-  //   mode : 'onSubmit'
-  // })
-  // const [creditAt, setcreditAt] = useState(initialValues);
-
+const Message = ({ apiSchemaData, setApiSchemaData, creditAt, setCreditAt }: any) => {
+  
+const[reason,setReason]=useState();
   const handler = (e: any) => {
-    // e.preventDefaiult()
-    setReason(e.target.value)
+      setReason(e.target.value);
   }
+  console.log(apiSchemaData,"apiSchemaData");
+  if(apiSchemaData?.cancelInfo===undefined||apiSchemaData?.cancelInfo===null){
+    
+  }
+  else{
+    apiSchemaData.cancelInfo.cancelReason = reason;
+  }
+  
+  setApiSchemaData(apiSchemaData);
+
+  
   // const clientTypeHandler = (e: any) => {
   //   setClientType(e.target.value)
   // }

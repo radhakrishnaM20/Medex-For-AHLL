@@ -10,42 +10,56 @@ import { MedexOrderType } from "../../models/MedexOrder";
 
 const BillTotal = ({
   tableItemData,
-  itemPrice,
-  setItemPrice,
-  apiData,
-  sponsorToPay,
-  sponsorToPayInVisit,
-  transactionHistoryPayment,
-  toggleReview
+  apiData
 }: any) => {
-  
   const [showModel, setShowModel] = useState(false);
-  const totalAmountFromTable = () => {
 
-    setItemPrice(
-      tableItemData.reduce(function (accumulator: any, item: any) {
+  let totalBillAmount=0;
+  let sponshipAmount=0;
+  let totalPaidAmount=0;
+  let totalDueAmount=0;
+  let totalRefundableAmount=0;
+
+  const totalAmountFromTable = () => {
+    totalBillAmount=  tableItemData.reduce(function (accumulator: any, item: any) {
         return (
           Number(accumulator) +
           Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
         );
       }, 0)
-    );
-
   }
 
-  useEffect(() => {
-    totalAmountFromTable();
-  }, [tableItemData,toggleReview]);
+  totalBillAmount=  tableItemData.reduce(function (accumulator: any, item: any) {
+    return (
+      Number(accumulator) +
+      Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+    );
+  }, 0)
+  
+  totalPaidAmount=apiData?.payments?.reduce(function (accumulator: any, item: any) {
+    return (
+      Number(accumulator) +
+      Number(item?.paymentAmount/100)
+    );
+  }, 0)
+
+  // useEffect(() => {
+  //   totalAmountFromTable();
+  // }, [tableItemData]);
+
+
   const openModel = () => {
     setShowModel(true);
   };
   
-  let dueAmount = (apiData?.totalAmount ? apiData?.totalAmount : (tableItemData.reduce(function (accumulator: any, item: any) {
+  sponshipAmount=apiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT?apiData?.employerToPay?apiData?.employerToPay:(apiData?.agreementInfo?.sponsorshipPercent?((apiData?.agreementInfo?.sponsorshipPercent*totalBillAmount)/100):0):0;
+  
+  totalDueAmount = (apiData?.totalAmount ? apiData?.totalAmount : (tableItemData.reduce(function (accumulator: any, item: any) {
     return (
       (Number(accumulator) +
         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
     )
-  }, 0))) - (apiData?.employerToPay ? apiData?.employerToPay : 0) - (transactionHistoryPayment ? transactionHistoryPayment : 0) - ((tableItemData.reduce(function (accumulator: any, item: any) {
+  }, 0))) - (apiData?.employerToPay ? apiData?.employerToPay : 0) - (totalPaidAmount ? totalPaidAmount : 0) - ((tableItemData.reduce(function (accumulator: any, item: any) {
     return (
       item?.isCancelled ? (Number(accumulator) +
         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
@@ -56,7 +70,7 @@ const BillTotal = ({
       (Number(accumulator) +
         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
     )
-  }, 0))) - (apiData?.employerToPay ? apiData?.employerToPay : 0) - (transactionHistoryPayment ? transactionHistoryPayment : 0) - ((tableItemData.reduce(function (accumulator: any, item: any) {
+  }, 0))) - (apiData?.employerToPay ? apiData?.employerToPay : 0) - (totalPaidAmount ? totalPaidAmount : 0) - ((tableItemData.reduce(function (accumulator: any, item: any) {
     return (
       item?.isCancelled ? (Number(accumulator) +
         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
@@ -66,7 +80,7 @@ const BillTotal = ({
 
 
 
-  let refund = apiData?.totalAmount - (transactionHistoryPayment ? transactionHistoryPayment : 0) - (tableItemData.reduce(function (accumulator: any, item: any) {
+   totalRefundableAmount = apiData?.totalAmount - (totalPaidAmount ? totalPaidAmount : 0) - (tableItemData.reduce(function (accumulator: any, item: any) {
     return (
       item?.isCancelled ? (Number(accumulator) +
         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
@@ -77,16 +91,16 @@ const BillTotal = ({
       (Number(accumulator) +
         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
     )
-  }, 0))) - (apiData?.employerToPay ? apiData?.employerToPay : 0) - (transactionHistoryPayment ? transactionHistoryPayment : 0) - ((tableItemData.reduce(function (accumulator: any, item: any) {
+  }, 0))) - (apiData?.employerToPay ? apiData?.employerToPay : 0) - (totalPaidAmount ? totalPaidAmount : 0) - ((tableItemData.reduce(function (accumulator: any, item: any) {
     return (
       item?.isCancelled ? (Number(accumulator) +
         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
           Number(0))
     )
   }, 0)))) : 0;
-if(toggleReview===true){
-  refund = apiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT ? transactionHistoryPayment ? transactionHistoryPayment : 0 : refund;
-}
+
+  totalRefundableAmount = apiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT ? totalPaidAmount ? totalPaidAmount : 0 : totalRefundableAmount;
+
 
   return (
     <>
@@ -97,7 +111,7 @@ if(toggleReview===true){
             <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
               <div className="flex items-baseline text-2xl font-semibold">
                 <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
-                {itemPrice ? itemPrice : apiData?.totalAmount}
+                {totalBillAmount ? totalBillAmount : apiData?.totalAmount}
               </div>
             </dd>
           </div>
@@ -107,7 +121,7 @@ if(toggleReview===true){
             <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
               <div className="flex items-baseline text-2xl font-semibold">
                 <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
-                {apiData?.totalAmount ? sponsorToPay : Number(sponsorToPayInVisit)}
+                {sponshipAmount}
               </div>
             </dd>
           </div>
@@ -117,11 +131,11 @@ if(toggleReview===true){
             <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
               <div className="flex items-baseline text-2xl font-semibold">
                 <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
-                {transactionHistoryPayment}
+                {totalPaidAmount}
               </div>
 
               {
-                transactionHistoryPayment > 0 ?
+                totalPaidAmount > 0 ?
                   <div onClick={openModel} className="underline cursor-pointer inline-flex items-baseline px-2.5 py-0.5 rounded-full text-sm font-medium md:mt-2 lg:mt-0">
                     View Transactions
                   </div>
@@ -136,7 +150,7 @@ if(toggleReview===true){
             <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
               <div className="flex items-baseline text-2xl font-semibold">
                 <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
-                {Math.round(dueAmount)}
+                {Math.round(totalDueAmount)}
                
               </div>
             </dd>
@@ -146,7 +160,7 @@ if(toggleReview===true){
             <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
               <div className="flex items-baseline text-2xl font-semibold">
                 <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
-                {Math.round(refund)}
+                {Math.round(totalRefundableAmount)}
               </div>
             </dd>
           </div>

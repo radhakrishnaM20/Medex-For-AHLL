@@ -13,51 +13,38 @@ function classNames(...classes: (string | boolean)[]) {
 
 
 const BillAddItem = ({
-  rateCardId,
-  rateCardName,
-  setRateCardId,
+  apiData, setApiSchemaData,
   tableItemData,
   setTableItemData,
-  setItemPrice,
-  checkStatus,
-  isEditable,
-  hide
+
 }: any) => {
   const [filterData, setFilterData] = useState([]);
-  const [dropDownData, setDropDownData] = useState();
+  
   const [serviceGroup, setServiceGroup] = useState("");
   const [serviceGroups1, setServiceGroups1] = useState([]);
   const [serviceSubGroups1, setServiceSubGroups1] = useState([]);
   const [serviceSubGroup, setServiceSubGroup] = useState("");
-
-  const [serviceInput, setServiceInput] = useState("");
-
-  const [query, setQuery] = useState('')
+ 
   const [selectedPerson, setSelectedPerson] = useState()
 
-
-
-  // console.log(rateCardId, `ratecardid .........`);
-  // console.log(tableItemData, `tableItemData .........`);
-
-  // serviceGroup
+  let isEditable = apiData?.status ? (apiData?.status === MedexOrderStatus.CLOSED || apiData?.status === MedexOrderStatus.PENDING || apiData?.status === MedexOrderStatus.CANCELLED) : false;
 
   const serviceGroupHandler = async (e: any) => {
-    
+
     let cardTypeText: any =
       e.target.options[e.target.options.selectedIndex].text;
     setServiceGroup(cardTypeText);
     setServiceSubGroups1([])
-    console.log("subgroup",serviceSubGroup)
+    console.log("subgroup", serviceSubGroup)
   };
   useEffect(() => {
-    subGroupService(rateCardId, serviceGroup);
+    subGroupService(apiData?.rateCardInfo?.rateCardId, serviceGroup);
   }, [serviceGroup]);
 
   //service sub group
   const serviceSubGroupHandler = async (e: any) => {
     // setServiceSubGroup("")
-    
+
     let cardTypeText = e.target.options[e.target.options.selectedIndex].text;
     setServiceSubGroup(cardTypeText);
     serviceFilter(serviceGroup, "", cardTypeText);
@@ -71,19 +58,19 @@ const BillAddItem = ({
     serviceSubGroup: any
   ) => {
     let contentData: any = {};
-    contentData["rateCardId"] = rateCardId;
+    contentData["rateCardId"] = apiData?.rateCardInfo?.rateCardId;
     if (serviceInput) {
       contentData["itemInfo.itemName"] = {
         $regex: `.*${serviceInput}.*`,
         $options: "i",
       };
     }
-    if (serviceGroup==="Select Group" || serviceGroup=== undefined || serviceGroup=== null) {
+    if (serviceGroup === "Select Group" || serviceGroup === undefined || serviceGroup === null) {
     }
-    else{
+    else {
       contentData["itemInfo.group.groupName"] = serviceGroup;
     }
-    if (serviceSubGroup==="Select Sub-Group" || serviceSubGroup=== undefined || serviceSubGroup=== null) {
+    if (serviceSubGroup === "Select Sub-Group" || serviceSubGroup === undefined || serviceSubGroup === null) {
     }
     else {
       contentData["itemInfo.subGroup.subGroupName"] = serviceSubGroup;
@@ -101,10 +88,10 @@ const BillAddItem = ({
     console.log(contentData, "rate card id in filter");
     const searchResult: any = await conetnt
       .getRateCardServiceGroupFilter(contentData)
-      // .then((res) => {
-      //   console.log(res?.data?.rateCard, "response from servicegroupfilter");
-      // });
-      console.log(searchResult?.data?.rateCard, "response from servicegroupfilter");
+    // .then((res) => {
+    //   console.log(res?.data?.rateCard, "response from servicegroupfilter");
+    // });
+    console.log(searchResult?.data?.rateCard, "response from servicegroupfilter");
     searchResult?.data?.rateCard.map((res: any) => {
       setServiceGroups1(res?.groupName);
     });
@@ -131,10 +118,10 @@ const BillAddItem = ({
 
   const searchItems = async (e: any) => {
     e.preventDefault();
-    console.log(rateCardId, `ratecard`)
+    console.log(apiData?.rateCardInfo?.rateCardId, `ratecard`)
     if (e.target.value.length > 0) {
       let contentData: any = {
-        rateCardId: rateCardId,
+        rateCardId: apiData?.rateCardInfo?.rateCardId,
         "itemInfo.itemName": { $regex: `.*${e.target.value}.*`, $options: "i" },
       };
       const searchResult: any = await conetnt.getRateCardByFilter(contentData);
@@ -170,21 +157,6 @@ const BillAddItem = ({
 
     if (!itemStatus) {
       let lineItem = {
-        // itemId: items?.item?.itemId,
-        // itemName: items?.item?.itemName,
-
-        // unitPrice: items?.item?.itemPrice,
-        // quantity: 1,
-        // price: items?.item?.itemPrice * 1,
-        // group: {
-        //   groupId: items?.item?.serviceGroup.serviceGroupId,
-        //   groupName: items?.item?.serviceGroup.serviceGroupName,
-        // },
-        // subGroup: {
-        //   subGroupId: items?.item?.serviceSubGroup.serviceSubGroupId,
-        //   subGroupName: items?.item?.serviceSubGroup.serviceSubGroupName,
-        // },
-        // remarks: "",
 
         itemId: items?.itemInfo?.itemId,
         itemName: items?.itemInfo?.itemName,
@@ -212,150 +184,141 @@ const BillAddItem = ({
         remarks: "string",
       };
 
-      //
-
       console.log(lineItem, "line items data");
-
       tableItemData.push(lineItem);
     }
-
-    setItemPrice(
-      tableItemData.reduce(function (accumulator: any, item: any) {
-        return Number(accumulator) + Number(item.price * item.quantity);
-      }, 0)
-    );
-    setTableItemData(tableItemData);
+    setTableItemData([...tableItemData]);
+    console.log(tableItemData,"tableItemData while adding")
     return tableItemData;
   };
 
   const filterService = async (e: any) => {
-    setServiceInput(e.target.value);
     serviceFilter(serviceGroup, e.target.value, serviceSubGroup);
   };
-  useEffect(() => {
-    groupService(rateCardId);
-  }, [rateCardId]);
-  
-  return (
-      <div className="border-t bg-white">
-        {hide? 
-        <div className="p-4">
-        <h3 className="text-lg leading-6 font-medium text-gray-900">Search and Add an Item</h3>
-        <div className="w-full items-center grid sm:grid-cols-3">
-        <Combobox as="div" value={selectedPerson} onChange={setSelectedPerson}>
-    {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
-    <div className="relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
-      {isEditable ? null: 
-      <Combobox.Input
-                disabled={isEditable}
-        placeholder="Search Item......"
-        className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-        onChange={(e) => {
-          serviceGroup ? filterService(e) : filterFun(e);
-        }}
-        
-      />}
-      <Combobox.Button disabled={isEditable} className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
-      
-        <SelectorIcon  className="h-5 w-5 text-gray-400" aria-hidden="true" />
-        
-      </Combobox.Button>
-        <ul>
-      {filterData.length > 0 && (
-        <Combobox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-          {filterData.map((item:any, idx) => (
-            <Combobox.Option
-              key={item?.itemId}
-              value={item}
-              className={({ active }) =>
-                classNames(
-                  'relative cursor-default select-none py-2 pl-3 pr-9',
-                  active ? 'bg-indigo-600 text-white' : 'text-gray-900'
-                )
-              }
-            >
-              {({ active, selected }) => (
-                <>
-                  
-                    <li onClick={() => {
-                          addFilteredItems(item);
-                        }}>
-                          <div className="flex">
-                    <span   className={classNames('truncate', selected && 'font-semibold')}>{item?.itemInfo?.itemName}</span>
-                    <span
-                      className={classNames(
-                        'ml-2 truncate text-gray-500',
-                        active ? 'text-indigo-200' : 'text-gray-500'
-                      )}
-                    >
-                      {item?.itemInfo?.itemPrice}
-                    </span>
-                    </div>
-                    </li>
-                  
 
-                  {selected && (
-                    <span
-                      className={classNames(
-                        'absolute inset-y-0 right-0 flex items-center pr-4',
-                        active ? 'text-white' : 'text-indigo-600'
-                      )}
-                    >
-                      <CheckIcon className="h-5 w-5" aria-hidden="true" />
-                    </span>
+  useEffect(() => {
+    groupService(apiData?.rateCardInfo?.rateCardId);
+  }, [apiData?.rateCardInfo?.rateCardId,apiData]);
+
+  return (
+    <div className="border-t bg-white">
+      {(apiData?.status === MedexOrderStatus.OPEN || apiData?.status === MedexOrderStatus.PENDING) ?
+        <div className="p-4">
+          <h3 className="text-lg leading-6 font-medium text-gray-900">Search and Add an Item</h3>
+          <div className="w-full items-center grid sm:grid-cols-3">
+            <Combobox as="div" value={selectedPerson} onChange={setSelectedPerson}>
+              {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
+              <div className="relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
+                {isEditable ? null :
+                  <Combobox.Input
+                    disabled={isEditable}
+                    placeholder="Search Item......"
+                    className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                    onChange={(e) => {
+                      serviceGroup ? filterService(e) : filterFun(e);
+                    }}
+
+                  />}
+                <Combobox.Button disabled={isEditable} className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
+
+                  <SelectorIcon className="h-5 w-5 text-gray-400" aria-hidden="true" />
+
+                </Combobox.Button>
+                <ul>
+                  {filterData.length > 0 && (
+                    <Combobox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                      {filterData.map((item: any, idx) => (
+                        <Combobox.Option
+                          key={item?.itemId}
+                          value={item}
+                          className={({ active }) =>
+                            classNames(
+                              'relative cursor-default select-none py-2 pl-3 pr-9',
+                              active ? 'bg-indigo-600 text-white' : 'text-gray-900'
+                            )
+                          }
+                        >
+                          {({ active, selected }) => (
+                            <>
+                              <li onClick={() => {
+                                addFilteredItems(item);
+                              }}>
+                                <div className="flex">
+                                  <span className={classNames('truncate', selected && 'font-semibold')}>{item?.itemInfo?.itemName}</span>
+                                  <span
+                                    className={classNames(
+                                      'ml-2 truncate text-gray-500',
+                                      active ? 'text-indigo-200' : 'text-gray-500'
+                                    )}
+                                  >
+                                    {item?.itemInfo?.itemPrice}
+                                  </span>
+                                </div>
+                              </li>
+
+
+                              {selected && (
+                                <span
+                                  className={classNames(
+                                    'absolute inset-y-0 right-0 flex items-center pr-4',
+                                    active ? 'text-white' : 'text-indigo-600'
+                                  )}
+                                >
+                                  <CheckIcon className="h-5 w-5" aria-hidden="true" />
+                                </span>
+                              )}
+                            </>
+                          )}
+                        </Combobox.Option>
+                      ))}
+                    </Combobox.Options>
                   )}
-                </>
-              )}
-            </Combobox.Option>
-          ))}
-        </Combobox.Options>
-      )}
-      </ul>
-    </div>
-  </Combobox>
-          <select
+                </ul>
+              </div>
+            </Combobox>
+            <select
               id="serviceType"
               onChange={(e: any) => serviceGroupHandler(e)}
               disabled={isEditable}
               className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-         >
-            <option selected defaultValue="">
-              Select Group
-            </option>
+            >
+              <option selected defaultValue="">
+                Select Group
+              </option>
 
-            {serviceGroups1
+              {serviceGroups1
                 ? //@ts-ignore
 
                 serviceGroups1?.map((res: any, idx: any) => {
                   return <option key={idx}>{res}</option>;
                 })
                 : ""}
-          </select>
-          {serviceGroup ? (
+            </select>
+            {serviceGroup ? (
               <select
 
-                  onChange={(e: any) => serviceSubGroupHandler(e)}
-                  className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  
-             >
+                onChange={(e: any) => serviceSubGroupHandler(e)}
+                className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+
+              >
                 <option value="" >Select Sub-Group</option>
                 {serviceSubGroups1
-                    ? serviceSubGroups1.map((res: any, idx: any) => {
-                      return <option key={idx} >{res}</option>;
-                    })
-                    : ""}
+                  ? serviceSubGroups1.map((res: any, idx: any) => {
+                    return <option key={idx} >{res}</option>;
+                  })
+                  : ""}
               </select>
-          ) : (
+            ) : (
               " "
-          )}
+            )}
 
 
-    
 
+
+          </div>
         </div>
-      </div>
-        :null }
-        
+        : null}
+
 
 
     </div>
