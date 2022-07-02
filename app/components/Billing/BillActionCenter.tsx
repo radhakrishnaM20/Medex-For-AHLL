@@ -405,6 +405,12 @@ console.log(dueAmount,"dueAmount");
                     </div>
                 </div>
             </Modal>
+
+
+
+
+
+            
             {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 
             <div className="w-full">
@@ -423,6 +429,7 @@ console.log(dueAmount,"dueAmount");
                     {queryId ? "" :
                         <a className="mt-1 max-w-2xl text-sm underline text-gray-500 cursor-pointer" onClick={() => setShowModal(true)}>View Log</a>
                     }
+                   
 
                     <div className="flex-auto flex gap-x-4 items-center justify-end">
 
@@ -548,6 +555,7 @@ console.log(dueAmount,"dueAmount");
                                 className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             >Print Invoice</button>
                         ) : null} */}
+                        
                         {orderStatus === MedexOrderStatus.CLOSED || orderStatus === MedexOrderStatus.PENDING && !hidecancel ? (
                             <button
                                 onClick={cancelbillHandler}

@@ -7,6 +7,7 @@ import Modal from "./Modal";
 import React from "react";
 import TransactionHistory from "./TransactionHistory";
 import { MedexOrderType } from "../../models/MedexOrder";
+import CashReceipt from "../InvoiceTemplates/cashReceipt";
 
 const BillTotal = ({
   tableItemData,
@@ -25,6 +26,8 @@ const BillTotal = ({
 }: any) => {
   const [totalAmountFromAutoFill, setTotalAmountFromAutoFill] = useState();
   const [showModel, setShowModel] = useState(false);
+  const [receiptModal, setReceiptModal] = useState(false)
+
 
 
   const totalAmountFromTable = () => {
@@ -206,6 +209,13 @@ const BillTotal = ({
       >
         <TransactionHistory apiData={apiData} />
       </Modal>
+      <Modal
+                title="Estimate"
+                onClose={() => setReceiptModal(false)}
+                show={receiptModal}
+            >
+                <CashReceipt />
+            </Modal>
     </>
   );
 };
