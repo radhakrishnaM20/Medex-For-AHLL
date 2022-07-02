@@ -15,7 +15,7 @@ const actions = [
     {
       icon: ClockIcon,
       name: 'Registration',
-      href: '/registration',
+      href: 'https://users.play.medeintegra.app',
       iconForeground: 'text-teal-700',
       iconBackground: 'bg-teal-50',
     },
@@ -47,8 +47,8 @@ const actions = [
     },
     {
       icon: AcademicCapIcon,
-      name: 'Training',
-      href: '#',
+      name: 'Admin',
+      href: 'http://localhost:1337/admin',
       iconForeground: 'text-indigo-700',
       iconBackground: 'bg-indigo-50',
     },

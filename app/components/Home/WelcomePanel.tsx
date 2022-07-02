@@ -42,7 +42,7 @@ const WelcomePanel = () => {
                                 </div>
                             </div>
                             <div className="mt-5 flex justify-center sm:mt-0">
-                                <Link href="/user/profile">
+                                <Link href="/resource/profile">
                                     <a
                                         className="flex justify-center items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
                                     >                                View profile
