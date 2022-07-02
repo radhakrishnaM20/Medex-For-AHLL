@@ -246,7 +246,7 @@ const AllComponentView = () => {
         apiSchemaFormat.payments = [];
         apiSchemaFormat.supportedDocuments = [];
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
-        apiSchemaFormat.status = MedexOrderStatus.OPEN;
+        apiSchemaFormat.status =''; //MedexOrderStatus.OPEN;
 
         setApiSchemaData(apiSchemaFormat);
         console.log(apiSchemaData, "apiSchemaData");
@@ -263,12 +263,7 @@ const AllComponentView = () => {
   };
   const partialAmountChange = async (e: any) => {
     setpartialAmount(e.target.value);
-    // if (e.target.value > netAmountToPay) {
-    //   alert("you are paying more than the bill amount");
-
-    //   e.target.value = netAmountToPay || netAmountToPayInVisit;
-    // }
-
+    
   };
   const canceRefund = () => {
     Router.push({

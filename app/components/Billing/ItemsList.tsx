@@ -12,7 +12,7 @@ const ItemsList = ({
    const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
   console.log(tableItemData,"tableItemData while adding in items");
   
-let isEditable=ApiData?.orderType === MedexOrderType.RETAIL && ApiData?.status === MedexOrderStatus.OPEN;
+let isEditable=ApiData?.orderType === MedexOrderType.RETAIL && (ApiData?.status === MedexOrderStatus.OPEN||ApiData?.status ==='');
 
   useEffect(() => {
     if (tableItemData[0]?.itemId === undefined) {
