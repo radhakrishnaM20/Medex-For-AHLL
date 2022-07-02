@@ -277,7 +277,6 @@ const AllComponentView = () => {
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId])
 
 
-
   return (
     <>
       <div>
@@ -308,7 +307,7 @@ const AllComponentView = () => {
       }
         </div>
         <div>
-        {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? null : apiSchemaData?.rateCardInfo?.rateCardId ? (
+        {apiSchemaData?.orderType === MedexOrderType.RETAIL || apiSchemaData?.rateCardInfo?.rateCardId ? (
         <BillAddItem
         apiData={apiSchemaData} setApiSchemaData={setApiSchemaData}
           tableItemData={tableItemData}
@@ -318,7 +317,8 @@ const AllComponentView = () => {
       ) : "select a ratecard"}
         </div>
         <div>
-          {<Message apiSchemaData={apiSchemaData} setApiSchemaData={setApiSchemaData} creditAt={creditAt} setCreditAt={setCreditAt} />}
+          {<Message apiSchemaData={apiSchemaData} setApiSchemaData={setApiSchemaData} 
+          creditAt={creditAt} setCreditAt={setCreditAt} />}
         </div>
         <div>
         <ItemsList

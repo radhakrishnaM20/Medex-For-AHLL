@@ -202,7 +202,7 @@ const BillAddItem = ({
 
   return (
     <div className="border-t bg-white">
-      {(apiData?.status === MedexOrderStatus.OPEN || apiData?.status === MedexOrderStatus.PENDING) ?
+      {(apiData?.status === MedexOrderStatus.OPEN || apiData?.status === MedexOrderStatus.PENDING)||apiData?.status ==='' ?
         <div className="p-4">
           <h3 className="text-lg leading-6 font-medium text-gray-900">Search and Add an Item</h3>
           <div className="w-full items-center grid sm:grid-cols-3">
