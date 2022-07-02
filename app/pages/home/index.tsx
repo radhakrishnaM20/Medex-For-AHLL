@@ -115,7 +115,7 @@ const HomePage = () => {
                 {/* Recent Orders */}
                 <RecentOrders/>
                 {/* Announcements */}
-                <RecentAppointments/>
+                {/*<RecentAppointments/>*/}
 
                 
               </div>
@@ -127,17 +127,5 @@ const HomePage = () => {
     </>
   )
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 export default HomePage

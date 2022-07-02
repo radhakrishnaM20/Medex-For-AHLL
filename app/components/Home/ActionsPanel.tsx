@@ -47,7 +47,7 @@ const actions = [
     },
     {
       icon: AcademicCapIcon,
-      name: 'Training',
+      name: 'Admin',
       href: '#',
       iconForeground: 'text-indigo-700',
       iconBackground: 'bg-indigo-50',
