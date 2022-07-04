@@ -32,25 +32,21 @@ function classNames(...classes: any) {
 }
 
 
-const BillActionCenter = ({ ApiData,updateHandler,setShowEstimateModal ,
-    partialAmountChange,canceRefund,partialPayHandler}: any) => {
-    
+const BillActionCenter = ({ ApiData, updateHandler, setShowEstimateModal,
+    partialAmountChange, canceRefund, partialPayHandler }: any) => {
+
     const [showModal, setShowModal] = useState(false);
     const [hidecancel, setHideCancel] = useState(false);
 
     const cancelbillHandler = () => {
-        // console.log(ApiData, "ApidData")
-        // setReview(true);
         MedexOrderStatus.HIDDEN = true;
         setHideCancel(true);
-
-
     }
     console.log(ApiData, "ApidDataBillActionCenter");
 
-     const [selectedCheckout, setSelectedCheckout] = useState(checkoutOptions[0]);
+    const [selectedCheckout, setSelectedCheckout] = useState(checkoutOptions[0]);
 
-    
+
     let refund: any;
     let paidAmount: any;
 
@@ -71,14 +67,14 @@ const BillActionCenter = ({ ApiData,updateHandler,setShowEstimateModal ,
 
     let totalAmount = ApiData?.lineItems?.reduce(function (accumulator: any, item: any) {
         return (
-             (Number(accumulator) +
-                Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) 
+            (Number(accumulator) +
+                Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
         )
     }, 0)
 
     refund = (ApiData?.totalAmount - ((paidAmount ? paidAmount / 100 : 0)) - cancelledAmount) < 0 ? -(ApiData?.totalAmount - ((paidAmount ? paidAmount / 100 : 0)) - cancelledAmount) : 0;
 
-const netAmountToPay=totalAmount-cancelledAmount-paidAmount;
+    const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
     const creditNoteShema = {
         invoiceId: "",
@@ -205,33 +201,35 @@ const netAmountToPay=totalAmount-cancelledAmount-paidAmount;
                     </div>
                     {ApiData?.orderId ?
                         <a className="mt-1 max-w-2xl text-sm underline text-gray-500 cursor-pointer" onClick={() => setShowModal(true)}>View Log</a>
-                        :null
+                        : null
                     }
 
                     <div className="flex-auto flex gap-x-4 items-center justify-end">
 
                         {ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.CANCELLED || ApiData?.status === MedexOrderStatus.PENDING ? null : (
-                            <button
-                                onClick={updateHandler}
-                                
-                                style={{
-                                   // backgroundColor: disable ? "#6B7AA1" : "",
-                                    pointerEvents:  "initial",
-                                    //color: disable ? "lightgrey" : "",
-                                }}
-                                type="submit"
-                                className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                            >
-                                Save as Draft
-                            </button>
-                        )}
+                            <div>
 
-                        {ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.CANCELLED || ApiData?.status === MedexOrderStatus.PENDING ? null : (
-                            <button
+                                <button
+                                    onClick={updateHandler}
+
+                                    style={{
+                                        // backgroundColor: disable ? "#6B7AA1" : "",
+                                        pointerEvents: "initial",
+                                        //color: disable ? "lightgrey" : "",
+                                    }}
+                                    type="submit"
+                                    className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                >
+                                    Save as Draft
+                                </button>
+
+                                <button
                                 onClick={() => setShowEstimateModal(true)}
                                 className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             >Print Estimate</button>
+                            </div>
                         )}
+
 
                         {(netAmountToPay > 0) && (selectedCheckout.title === CheckoutType.PARTIAL_CHECKOUT) && (
                             <div>
@@ -316,7 +314,7 @@ const netAmountToPay=totalAmount-cancelledAmount-paidAmount;
                                 )}
                             </Listbox>
                         )}
-                       
+
                         {ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.PENDING && !hidecancel ? (
                             <button
                                 onClick={cancelbillHandler}
@@ -344,28 +342,26 @@ const netAmountToPay=totalAmount-cancelledAmount-paidAmount;
                                 >Download Invoice</button>
                             ) : null
                         }
-                        
-                        {ApiData?.cancelInfo?.cancelReason && (ApiData?.status === MedexOrderStatus.CLOSED ||ApiData?.status === MedexOrderStatus.PENDING ) ?
+
+                        {hidecancel && (ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.PENDING) ?
                             (
                                 <button
                                     type="submit"
                                     onClick={(e) => cancelPackage(e)}
-                                    disabled={ApiData?.cancelInfo?.cancelReason== 0}
+                                    disabled={ApiData?.cancelInfo?.cancelReason == 0}
                                     className={ApiData?.cancelInfo?.cancelReason == 0 ? "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400" : "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"}
                                 >Review & Submit</button>
-                            ) :null
+                            ) : null
                         }
-
-
 
                         {ApiData?.status === MedexOrderStatus.CANCELLED ? (
                             <button
                                 onClick={canceRefund}
-                                
+
                                 style={{
-                                   // backgroundColor: disable ? "#6B7AA1" : "",
-                                    pointerEvents:"initial",// disable ? "none" : "initial",
-                                   // color: disable ? "lightgrey" : "",
+                                    // backgroundColor: disable ? "#6B7AA1" : "",
+                                    pointerEvents: "initial",// disable ? "none" : "initial",
+                                    // color: disable ? "lightgrey" : "",
                                 }}
                                 type="submit"
                                 className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"

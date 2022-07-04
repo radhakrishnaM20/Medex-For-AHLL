@@ -213,6 +213,9 @@ const AllComponentView = () => {
         apiSchemaFormat.customerInfo.gender = medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.gender;
         apiSchemaFormat.customerInfo.address = medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address;
 
+        apiSchemaFormat.rateCardInfo.rateCardId = "";
+        apiSchemaFormat.rateCardInfo.rateCardName = "";
+
         apiSchemaFormat.referralInfo.referrerId = "";
         apiSchemaFormat.referralInfo.referrerType = "";
         apiSchemaFormat.referralInfo.referrerName = "";
@@ -317,7 +320,7 @@ const AllComponentView = () => {
           setTableItemData={setTableItemData}
          
         />
-      ) : "select a ratecard"}
+      ) : null}
         </div>
         <div>
           {

@@ -13,7 +13,7 @@ import Slider from "./slider";
 import { nanoid } from "nanoid";
 import { MedexOrderStatus } from "../../models/MedexOrder";
 
-const BillInfo = ({ apiData,setTableItemData,setApiSchemaData, 
+const BillInfo = ({ apiData, setTableItemData, setApiSchemaData,
 }: any) => {
   const [corporateAgreements, setCorporateAgreements] = useState();
   const [show, setShow] = useState(false)
@@ -22,19 +22,19 @@ const BillInfo = ({ apiData,setTableItemData,setApiSchemaData,
 
 
   console.log(apiData, `apiData Coarporate Component`)
- 
+
   const getItemsOfRateCard = async (data: any) => {
     const getItems = await employerSettings.getEmployerByEmployerId(data)
     console.log(getItems?.data, `getItems`)
     setCorporateAgreements(getItems?.data?.agreement)
   }
   console.log(corporateAgreements, `111111111111`)
-console.log(apiData?.employerInfo?.employerId,"getItems");
+  console.log(apiData?.employerInfo?.employerId, "getItems");
   useEffect(() => {
     getItemsOfRateCard(apiData?.employerInfo?.employerName)
-   // setCheckStatus(true)
+    // setCheckStatus(true)
   }, [apiData?.employerInfo?.employerName])
- // console.log(checkStatus, `checkStatus`)
+  // console.log(checkStatus, `checkStatus`)
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -49,7 +49,7 @@ console.log(apiData?.employerInfo?.employerId,"getItems");
     "logged in user id in billInfo"
   );
 
-  
+
 
   const fileHandler = async (event: any) => {
     const file = event.target.files;
@@ -100,18 +100,14 @@ console.log(apiData?.employerInfo?.employerId,"getItems");
     };
     let lineItemsArray: any = [];
 
-
-    // getEmployerSettings();
-   // setRateCards([]);
-   apiData.rateCardInfo.rateCardId=null;
-   apiData.rateCardInfo.rateCardName=null;
+    apiData.rateCardInfo.rateCardId = null;
+    apiData.rateCardInfo.rateCardName = null;
     setTableItemData([]);
 
     let isCorporateNamesText =
       event.target.options[event.target.options.selectedIndex].text;
     let isCorporateNamesId = event.target.value;
-    // getItemsOfRateCard(isCorporateNamesId);
-
+    
     corporateAgreements.map((agreements: any) => {
       if (agreements?.agreementId == isCorporateNamesId) {
         setSelectedAgreementDetails({
@@ -120,13 +116,18 @@ console.log(apiData?.employerInfo?.employerId,"getItems");
           sponsorshipPercent: agreements?.sponsorshipPercent,
         });
         setBillInstructions(agreements?.instructionsForBilling)
-        console.log(agreements, `itemdetails`)
         
+        apiData.agreementInfo.agreementID=isCorporateNamesId;
+        apiData.agreementInfo.agreementName= isCorporateNamesText,
+        apiData.agreementInfo.sponsorshipPercent= agreements?.sponsorshipPercent,
+        console.log(agreements, `itemdetails`)
+        setApiSchemaData(apiData);
+
         for (let lopa = 0; lopa < agreements?.skus.length; lopa++) {
           console.log(agreements?.skus, "tableAgreements")
           lineItems = {
             itemId: agreements?.skus?.[lopa]?.skuId,
-            itemName: agreements?.skus?.[lopa]?.skuName ,
+            itemName: agreements?.skus?.[lopa]?.skuName,
             itemCode: agreements?.skus?.[lopa]?.skuCode,
             itemDescription: agreements?.skus?.[lopa]?.skuDescription,
             itemType: agreements?.skus?.[lopa]?.skuType,
@@ -140,11 +141,11 @@ console.log(apiData?.employerInfo?.employerId,"getItems");
               (agreements?.skus?.[lopa]?.quantity ? agreements?.skus?.[lopa]?.quantity : 1),
             group: {
               groupId: agreements?.skus?.[lopa]?.skuGroup?.skuGroupId,
-              groupName: agreements?.skus?.[lopa]?.skuGroup?.skuGroupName ?agreements?.skus?.[lopa]?.skuGroup?.skuGroupName: agreements?.skus?.[lopa]?.skuGroup?.skuGroup,
+              groupName: agreements?.skus?.[lopa]?.skuGroup?.skuGroupName ? agreements?.skus?.[lopa]?.skuGroup?.skuGroupName : agreements?.skus?.[lopa]?.skuGroup?.skuGroup,
             },
             subGroup: {
-              subGroupId: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId ?agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId : agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId,
-              subGroupName: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupName ? agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupName: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroup,
+              subGroupId: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId ? agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId : agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId,
+              subGroupName: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupName ? agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupName : agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroup,
             },
             remarks: "string",
           };
@@ -161,7 +162,7 @@ console.log(apiData?.employerInfo?.employerId,"getItems");
   console.log(status, `sta`)
   console.log(apiData?.agreementInfo?.agreementId, `show in main`)
 
-  return(
+  return (
     <>
 
       <div className="p-4 sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 sm:pt-5">
@@ -172,7 +173,7 @@ console.log(apiData?.employerInfo?.employerId,"getItems");
 
           <select
             id="agreement"
-            
+
             name="agreement"
             autoComplete="agreement-name"
             defaultValue={apiData?.agreementInfo?.agreementId}
@@ -224,7 +225,7 @@ console.log(apiData?.employerInfo?.employerId,"getItems");
                     </svg>
                     <span className="mt-2 text-sm">Select a file</span>
                     <input
-                     
+
                       type="file"
                       className="hidden"
                       onChange={(e) => fileHandler(e)}

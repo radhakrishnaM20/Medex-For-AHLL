@@ -9,7 +9,7 @@ const ItemsList = ({
   ApiData
 }: any) => {
   
-   const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
+   //const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
   console.log(tableItemData,"tableItemData while adding in items");
   
 let isEditable=ApiData?.orderType === MedexOrderType.RETAIL && (ApiData?.status === MedexOrderStatus.OPEN||ApiData?.status ==='');
@@ -41,9 +41,9 @@ let isEditable=ApiData?.orderType === MedexOrderType.RETAIL && (ApiData?.status 
         remarks: "string",
         isCancelled: itemDetails?.lineItems?.isCancelled
       }));
-      // console.log(tempTableItemData, "temp table item data");
+     
       setTableItemData(tempTableItemData);
-      setItemsForAutoFill(true);
+      //setItemsForAutoFill(true);
     }
     console.log(tableItemData, "use effect calling");
   }, [
@@ -84,14 +84,11 @@ let isEditable=ApiData?.orderType === MedexOrderType.RETAIL && (ApiData?.status 
       tableItemData[idx].quantity = tableItemData[idx]?.quantity - 1;
     }
   };
-
-
   
   const checkBoxHandler = (e: any, context: any, idx: any) => {
     if (e.target.checked) {
       tableItemData.map((items: any, idx: any) => {
         if (items.itemId === context.itemId) {
-          // console.log(idx,"idx value")
           tableItemData[idx].isCancelled = true
           setTableItemData([...tableItemData])
         }
@@ -100,7 +97,6 @@ let isEditable=ApiData?.orderType === MedexOrderType.RETAIL && (ApiData?.status 
       
       tableItemData.map((items: any, idx: any) => {
         if (items.itemId === context.itemId) {
-          // console.log(idx,"idx value")
           tableItemData[idx].isCancelled = false;
           setTableItemData([...tableItemData])
         }
