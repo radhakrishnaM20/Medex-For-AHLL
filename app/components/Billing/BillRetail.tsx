@@ -48,7 +48,7 @@ const BillRetail = ({ apiData, setApiSchemaData, setTableItemData, tableItemData
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     ]);
     const showSlider = (e) => {
-        //alert(e);
+        
         if (apiData?.rateCardInfo.rateCardId === undefined || apiData?.rateCardInfo?.rateCardId === null) {
             alert('no data found....!');
         }
@@ -57,7 +57,6 @@ const BillRetail = ({ apiData, setApiSchemaData, setTableItemData, tableItemData
             console.log("showSlider", "retailRateCard");
             setShow(true)
         }
-
     }
 
     function rateCardHandler(e: any) {
@@ -65,7 +64,7 @@ const BillRetail = ({ apiData, setApiSchemaData, setTableItemData, tableItemData
 
         console.log("Selected RateCard ID ", e.target.value);
         const selectedRateCardId = e.target.value;
-        getItemsOfRateCard(e.target.value)
+       // getItemsOfRateCard(e.target.value)
 
         let rateCardName =
             e.target.options[e.target.options.selectedIndex].text;
@@ -80,7 +79,6 @@ const BillRetail = ({ apiData, setApiSchemaData, setTableItemData, tableItemData
         setApiSchemaData(apiData);
     }
     const getItemsOfRateCard = async (selectedRateCardId: any) => {
-        //console.log(getItemsOfRateCard,"getItemsOfRateCard");
         let lineItems = {
             itemId: "",
             itemName: "",
