@@ -36,13 +36,14 @@ const BillTotal = ({
     );
   }, 0)
   
-  totalPaidAmount=apiData?.payments?.reduce(function (accumulator: any, item: any) {
+  totalPaidAmount=apiData?.payments?apiData?.payments?.reduce(function (accumulator: any, item: any) {
     return (
       Number(accumulator) +
       Number(item?.paymentAmount/100)
     );
-  }, 0)
+  }, 0):0;
 
+  
   // useEffect(() => {
   //   totalAmountFromTable();
   // }, [tableItemData]);
