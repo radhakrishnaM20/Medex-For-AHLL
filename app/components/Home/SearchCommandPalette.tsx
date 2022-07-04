@@ -5,11 +5,9 @@ import { Fragment, useState } from 'react'
 import Router, { useRouter } from "next/router";
 import { Combobox, Dialog, Transition } from '@headlessui/react'
 import { SearchIcon } from '@heroicons/react/solid'
-import { UsersIcon } from '@heroicons/react/outline'
+//import { UsersIcon } from '@heroicons/react/outline'
 import { ChevronRightIcon } from '@heroicons/react/solid'
 import iamService from "../../services/iam.service";
-import Image from 'next/image';
-
 
 function classNames(...classes:any) {
   return classes.filter(Boolean).join(' ')
@@ -22,7 +20,7 @@ export const SearchCommandPalette = ({show, setShow,setSearchField}:any) => {
   const [usersData,setUsersData] = useState([])
   const [DpPhoto, SetDpPhoto] = useState()
   const searchingHandler=async(event)=>{
-     console.log(event.target.value,'serached vagvd')
+     //console.log(event.target.value,'serached value')
      setQuery(event.target.value)
      if(event.target.value.length>=10){
         const searchResult = await iamService.searchUserByPhoneNumber(
@@ -45,6 +43,8 @@ export const SearchCommandPalette = ({show, setShow,setSearchField}:any) => {
   const close =() => {
     setShow(false)
   }
+
+ 
 
   return (
 <Transition.Root show={show}  as={Fragment} afterLeave={() => setQuery('')} appear>
@@ -75,12 +75,7 @@ export const SearchCommandPalette = ({show, setShow,setSearchField}:any) => {
               <Combobox onChange={(person) => console.log(person)}>
                 {({ activeOption }) => (
                   <>
-                  <div className="flex justify-between">
-                    <div/>
-                  <div className="py-2 px-4 cursor-pointer" onClick={()=>setSearchField(false)}>
-                        x
-                      </div>
-                  </div>
+                  
                    
                     <div className="relative">
                       <SearchIcon
@@ -164,11 +159,15 @@ export const SearchCommandPalette = ({show, setShow,setSearchField}:any) => {
                               <button
                                 type="button"
                                 className="mt-6 w-full rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                                onClick={(e) =>
-                                    setPatientJSONData(
-                                      activeOption?.medexUID,
-                                      activeOption?.appUserId
-                                    )
+                                onClick={(e) => {setPatientJSONData(
+                                    activeOption?.medexUID,
+                                    activeOption?.appUserId
+                                  )
+                                setShow(false)
+                                setUsersData([])
+
+                            }
+                                   
                                   }
                               >
                                 View Profile

@@ -9,25 +9,20 @@ const ItemsList = ({
   tableItemData,
   setTableItemData,
   setItemPrice,
-  itemsOfSelectedRateCard,
+  
   ApiData,
-  orderId,
+  
   lineItemsSchema,
   setLineItemsSchema,
   isEditable,
   toggleReview,
-  selectedItemListAmount,
   setSelectedItemListAmount,
-  checkStatus,
-  itemPrice,
-  getStatus
 }: any) => {
   const [loading, setLoading] = useState(false);
   const [qty, setQty] = useState(1);
   const [editModal, setEditModal] = useState(false);
   const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
-
-   console.log(getStatus, "api data in itemList");
+   
   // console.log(tableItemData, "tableItemData data in itemList");
 
 
@@ -261,24 +256,19 @@ const ItemsList = ({
                     tableItemData.map((contest: any, idx: any) => {
                       const message = "No items Added";
                       return (
-                        //className={contest?.isCancelled || (toggleReview && ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) ? "bg-gray-100" : ""}
-                        <tr key={idx} className={(toggleReview || (ApiData?.cancelInfo?.cancelReason && contest?.isCancelled) || ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) ? "bg-gray-100" : ""}>
+                        
+                        <tr key={idx} className={(toggleReview || (ApiData?.linteItems?.filter((items:any)=>items.itemId===contest?.itemId && items.isCancelled===true)) || ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) ? "bg-gray-100" : ""}>
 
                           <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.group?.groupName}
-                            {/* contest?.item?.serviceGroup?.serviceGroupName
-                                ? contest?.item?.serviceGroup?.serviceGroupName
-                                : */}
+                           
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.subGroup?.subGroupName}
-                            {/* contest?.item?.serviceSubGroup?.serviceSubGroupName
-                                ? contest?.item?.serviceSubGroup
-                                    ?.serviceSubGroupName
-                                : */}
+                            
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.item?.itemName
@@ -357,10 +347,14 @@ const ItemsList = ({
                               </button>
                             </td>
                           )}
-                          {checkStatus   ? "" : getStatus==="open"  ? "":
-                          <td><input type="checkbox" checked={contest.isCancelled} disabled={contest.isCancelled} onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>
-                              }
-                          </tr>
+                          {
+                            ((ApiData.status==="pending"||ApiData.status==="closed"||ApiData.status==="cancelled") && ApiData?.orderType == MedexOrderType?.RETAIL)?
+                            ApiData?.linteItems?.filter((items:any)=>items.itemId===contest?.itemId && items.isCancelled===true)?
+                            <td><input type="checkbox" disabled={contest?.isCancelled} checked={contest?.isCancelled}  onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>
+                            :<td><input type="checkbox"  checked={contest?.isCancelled}  onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>
+                            :""
+                          }
+                        </tr>
                       );
 
                     })
