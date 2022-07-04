@@ -3,7 +3,7 @@ import React, { useCallback } from "react";
 import jwt_decode from "jwt-decode";
 import iamService from "../../services/iam.service";
 import { useAppDispatch } from "../../redux/hooks";
-import * as packageJson from '../../package.json';
+import packageJson from '../../package.json';
 import {
   storeDecodedTokenInfo,
   storeLoggedInUserInfo,
