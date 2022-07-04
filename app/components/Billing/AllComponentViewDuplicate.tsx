@@ -1,4 +1,4 @@
-
+//
 import CustomerInfo from "./CustomerInfo";
 import jsPDF from "jspdf";
 import Modal from "../Billing/Modal";
@@ -15,11 +15,12 @@ import { dateHandlerfunction } from "./ReUsableFunctions";
 import iamService from "../../services/iam.service";
 import Router from "next/router";
 
-import { date } from "yup";
+
+
 import Reffered from "./Reffered";
 import TransactionHistory from "./TransactionHistory";
 import { EstimationInvoicePdf, EstimationInvoice } from "../InvoiceTemplates/templates"
-import BillInfo from "./BillInfo";
+
 import BillRetail from "./BillRetail";
 import BillCoorporate from "./BillCoorporate";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
@@ -30,6 +31,7 @@ import BillCustomerInfo from "./BillCustomerInfo";
 import { ChevronRightIcon } from "@heroicons/react/outline";
 import { CreditCardOutline } from "heroicons-react";
 import DailogBox from "./DailogBox";
+import { parse } from "node:path/win32";
 
 const initialValues = {
   clientType: "",
@@ -46,6 +48,14 @@ const AllComponentView = () => {
   const [showModal, setShowModal] = useState(false);
   const [partialAmount, setpartialAmount] = useState(0);
   const [tableItemData, setTableItemData] = useState([]);
+  const [hidecancel, setHideCancel] = useState(false);
+  const [titleDataValue, setTitleDatavalue] = useState("")
+  const [open, setOpen] = useState(false);
+  const [totalAmount,setTotalAmoiunt]=useState(0)
+
+
+
+
 
   const queryId: any = router.query?.visitId;
   let vistId: any;
@@ -99,11 +109,11 @@ const AllComponentView = () => {
     },
     lineItems: [],
 
-    totalAmount: '',
+    totalAmount: 0,
 
-    employerToPay: '',
-    customerToPay: '',
-    amountPaid: '',
+    employerToPay: 0,
+    customerToPay: 0,
+    amountPaid: 0,
     openInfo: {
       openedAt: '',
       openedBy: "",
@@ -128,12 +138,14 @@ const AllComponentView = () => {
   console.log(apiSchemaFormat, "Main Api Data With All Data ")
 
   const getData = async () => {
+    let amountPaid=0
     try {
       if (router.query.orderId) {
         const medexOrder = await AHLLBilling.getOrderByOrderId(
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         ).then((res) => res.data?.order);
+        amountPaid=   Number(medexOrder?.amountPaid)
         localStorage.setItem("orderId", objOrderId);
         console.log(medexOrder,"apiSchemaFormat1");
         apiSchemaFormat.orderId = medexOrder?.orderId;
@@ -169,7 +181,8 @@ const AllComponentView = () => {
         apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
         apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
         apiSchemaFormat.customerToPay = medexOrder?.customerToPay;
-        apiSchemaFormat.amountPaid = medexOrder?.amountPaid;
+        apiSchemaFormat.amountPaid =amountPaid;
+        
 
         apiSchemaFormat.openInfo.openedAt = medexOrder?.openInfo?.openedAt;
         apiSchemaFormat.openInfo.openedBy = medexOrder?.openInfo?.openedBy;
@@ -190,8 +203,9 @@ const AllComponentView = () => {
 
         setTableItemData(medexOrder?.lineItems);
         setApiSchemaData(apiSchemaFormat);
-        console.log(apiSchemaFormat,"apiSchemaFormat order");
+        console.log(apiSchemaFormat,medexOrder,"apiSchemaFormat order in order id func");
       }
+      console.log(amountPaid,"amount paid variable")
       if (queryId) {
         vistId = queryId;
         const medexOrder = await AHLLBilling.getPDetailsByVisit(
@@ -231,10 +245,10 @@ const AllComponentView = () => {
         apiSchemaFormat.agreementInfo.sponsorshipPercent = "";
         apiSchemaFormat.lineItems = [];
 
-        apiSchemaFormat.totalAmount = "0";
-        apiSchemaFormat.employerToPay = "0";
-        apiSchemaFormat.customerToPay = "0";
-        apiSchemaFormat.amountPaid = "0";
+        apiSchemaFormat.totalAmount = 0;
+        apiSchemaFormat.employerToPay = 0;
+        apiSchemaFormat.customerToPay = 0;
+        apiSchemaFormat.amountPaid = 0;
 
         apiSchemaFormat.openInfo.openedAt = "";
         apiSchemaFormat.openInfo.openedBy = "";
@@ -262,8 +276,228 @@ const AllComponentView = () => {
     }
   };
 
+  console.log(apiSchemaData,"api schema data first")
+
+  //====================================Create order ===============================
+  const CreateOrdersData = () => {
+    alert("calling create function")
+    console.log(apiSchemaData,"api schema in create order")
+    // AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+    //   if (res?.data?.status == "Success") {
+    //     apiSchemaData.orderId = res?.data?.orderId;
+    //     console.log(apiSchemaData.orderId, "apiSchemaData.orderId");
+    //     localStorage.setItem("orderId", apiSchemaData.orderId);
+    //     if (apiSchemaData?.status == "closed") {
+    //     } else if (apiSchemaData?.status == "cancelled") {
+    //     } else if (apiSchemaData?.status == "cancelled") {
+    //       // alert("Updated successfully");
+    //       setTitleDatavalue("Updated Successfully");
+    //       setOpen(true);
+    //       router.push("./openBill");
+    //     } else if (apiSchemaData?.status == "finalized") {
+    //       // alert("Updated successfully");
+    //       setTitleDatavalue("Updated Successfully");
+    //       setOpen(true);
+    //       router.push("./openBill");
+    //     }
+    //   } else {
+    //     // alert("something went wrong");
+    //     setTitleDatavalue("Something went wrong");
+    //     setOpen(true);
+    //   }
+    // });
+  };
+
+
+  //=====================================update order by orderId===============================
+  let paidAmount = apiSchemaData?.payments?.reduce(function (accumulator: any, item: any) {
+    return (
+      Number(accumulator) +
+      Number(item?.paymentAmount)
+    );
+  }, 0)
+  
+  let dueAmount = apiSchemaData?.totalAmount - apiSchemaData?.employerToPay - ((paidAmount ? paidAmount : 0) / 100) - (tableItemData.reduce(function (accumulator: any, item: any) {
+    return (
+      item?.isCancelled ? (Number(accumulator) +
+        Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
+          Number(0))
+    )
+  }, 0)) > 0 ? (apiSchemaData?.totalAmount - apiSchemaData?.employerToPay - ((paidAmount ? paidAmount : 0) / 100) - (tableItemData.reduce(function (accumulator: any, item: any) {
+    return (
+      item?.isCancelled ? (Number(accumulator) +
+        Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
+          Number(0))
+    )
+  }, 0))) : 0;
+
+
+  const objPackageList: any = [];
+  tableItemData?.map((items: any) => {
+    const packageschema = {
+      packageId: items?.itemId,
+      packageName: items?.itemName,
+      amountInPaise: items?.price * items?.quantity * 100,
+    };
+    objPackageList.push(packageschema);
+  });
+  const comOrderSchema = {
+    merchantId: "GPuff1BvjdrgN8",
+    packageList: objPackageList,
+    redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
+    userReferenceId: queryId
+      ? apiSchemaData?.patientId
+      : apiSchemaData?.customerInfo?.appUserId,
+    extraInfo: partialAmount ? partialAmount * 100 : dueAmount ? dueAmount * 100 : 0,
+  };
+
+
+  const updateOpenOrder = () => {
+    alert("calling update function")
+    AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+      if (res?.data?.status == "Success") {
+        apiSchemaData.orderId = res?.data?.orderId;
+        if (apiSchemaData?.status == "closed") {
+        } else if (apiSchemaData?.status == "cancelled") {
+        } else if (apiSchemaData?.status == "cancelled") {
+          // alert("Updated successfully");
+          setTitleDatavalue("Updated Successfully");
+          setOpen(true);
+          router.push("./openBill");
+        } else if (apiSchemaData?.status == "finalized") {
+          // alert("Updated successfully");
+          setTitleDatavalue("Updated Successfully");
+          setOpen(true);
+          router.push("./openBill");
+        }
+      } else {
+        // alert("something went wrong");
+        setTitleDatavalue("Something went wrong");
+        setOpen(true);
+      }
+    });
+  };
+
+  const UpdateOrdersData = () => {
+    AHLLBilling.updateOrdersData(apiSchemaData, apiSchemaData.orderId).then((res) => {
+      if (res?.data?.status == "Success") {
+        if (apiSchemaData?.status == "closed") {
+        } else if (apiSchemaData?.status == "cancelled") {
+        } else if (apiSchemaData?.status == "cancelled") {
+          // alert("Updated successfully");
+          setTitleDatavalue("Updated Successfully");
+          setOpen(true);
+          router.push("./cancelledBill");
+        } else if (apiSchemaData?.status == "finalized") {
+          // alert("Updated successfully");
+          setTitleDatavalue("Updated Successfully");
+          setOpen(true);
+          router.push("./finalisedBill");
+        }
+      } else {
+        // alert("something went wrong");
+        setTitleDatavalue("something went wrong");
+        setOpen(true);
+      }
+    });
+  };
+
+
+  const createPaymentOrder = async () => {
+    queryId ? CreateOrdersData() : "";
+    AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
+      if (res?.data?.medexOrderId) {
+        apiSchemaData.medexorderId = res?.data?.medexOrderId;
+        localStorage.setItem("orderId", apiSchemaData?.orderId);
+        //UpdateOrdersData();
+        if (res?.data?.medexOrderId) {
+          let razorpayLink = AHLLBilling.connectRazorpaygateway(
+            res?.data?.medexOrderId,
+            queryId ? apiSchemaData?.customerInfo?.phone : apiSchemaData?.customerInfo?.phone,
+            queryId ? apiSchemaData?.customerInfo : apiSchemaData?.customerInfo?.email,
+            queryId ? apiSchemaData?.patientId : apiSchemaData?.customerInfo?.appUserId
+          );
+          // console.log(razorpayLink, "razorpayLink");
+          router.push(razorpayLink);
+        }
+      }
+    });
+  };
+
+
+  //=====================================update order ===================
+  const updateOrderDetails = () => {
+    
+    if(apiSchemaData?.status===""){
+      apiSchemaData.status="open"
+    }
+    if (apiSchemaData.status === "open") {
+      if (router?.query?.visitId) {
+        CreateOrdersData();
+        // alert("Created successfully");
+        setTitleDatavalue("Created Successfully");
+        setOpen(true);
+      } else {
+        // UpdateOrdersData();
+        updateOpenOrder();
+        // alert("Updated successfully");
+        setTitleDatavalue("Updated Successfully");
+        setOpen(true);
+      }
+      // setTitleDatavalue("Updated Successfully");
+      // setOpen(true);
+
+      // router.push("./openBill");
+
+
+    }
+    if (apiSchemaData?.status == "cancelled") {
+      UpdateOrdersData();
+      // alert("Updated successfully");
+      setTitleDatavalue("Updated Successfully");
+      setOpen(true);
+      router.push("./openBill");
+    }
+    if (apiSchemaData?.status == "finalized") {
+      UpdateOrdersData();
+      // alert("Updated successfully");
+      setTitleDatavalue("Updated Successfully");
+      setOpen(true);
+      router.push("./openBill");
+    }
+    if (apiSchemaData?.status == "closed") {
+      createPaymentOrder();
+      // alert("Updated successfully");
+      setTitleDatavalue("Updated Successfully");
+      setOpen(true);
+      //router.push("./openBill");
+    }
+
+  };
+
   const updateHandler = async () => {
+    console.log(apiSchemaData,"apiSchemaData in update handler")
+    if (apiSchemaData?.status == "cancelled" && cancelReason == "") {
+      alert("Please say the reason for cancel");
+      return;
+    }
+
+    // if (queryId && apiSchemaData?.totalAmount === 0) {
+    //   alert("bill amount cant be zero");
+    //   return;
+    // }
+    if (tableItemData !== null && tableItemData.length === 0) {
+      alert("Please add Service(s) against the order ...!");
+      return;
+    }
+    if (tableItemData === null) {
+      alert("Please add Service(s) against the order ...!");
+      return;
+    }
+    updateOrderDetails();
   }
+
+
   const partialPayHandler = async () => {
     // createPaymentOrder();
   };
@@ -286,10 +520,10 @@ const AllComponentView = () => {
   return (
     <>
       <div>
-        <div>
+        <div >
           <BillActionCenter ApiData={apiSchemaData} updateHandler={updateHandler}
             partialAmountChange={partialAmountChange} canceRefund={canceRefund}
-            partialPayHandler={partialPayHandler} />
+            partialPayHandler={partialPayHandler}  hidecancel={hidecancel}setHideCancel={setHideCancel}/>
         </div>
         <div>
           <BillCustomerInfo customerDetails={apiSchemaData} />
@@ -338,7 +572,11 @@ const AllComponentView = () => {
         <div>
         <BillTotal
         apiSchemaData={apiSchemaData}
+        setApiSchemaData={setApiSchemaData}
         tableItemData={tableItemData}
+        hidecancel={hidecancel}
+
+
       />
         </div>
       </div>

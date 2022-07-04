@@ -33,10 +33,9 @@ function classNames(...classes: any) {
 
 
 const BillActionCenter = ({ ApiData, updateHandler, setShowEstimateModal,
-    partialAmountChange, canceRefund, partialPayHandler }: any) => {
+    partialAmountChange, canceRefund, partialPayHandler,hidecancel, setHideCancel }: any) => {
 
     const [showModal, setShowModal] = useState(false);
-    const [hidecancel, setHideCancel] = useState(false);
 
     const cancelbillHandler = () => {
         MedexOrderStatus.HIDDEN = true;
