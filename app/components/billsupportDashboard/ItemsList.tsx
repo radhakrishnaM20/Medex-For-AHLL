@@ -13,7 +13,7 @@ const ItemsList = ({
   orderId,
   lineItemsSchema,
   setLineItemsSchema,
-  isEditable,
+  // isEditable,
   toggleReview,
   selectedItemListAmount,
   setSelectedItemListAmount,
@@ -242,7 +242,7 @@ const ItemsList = ({
                     >
                       PRICE
                     </th>
-                    {isEditable && (
+                    { (
                       <th
                         colSpan={2}
                         scope="col"
@@ -290,7 +290,7 @@ const ItemsList = ({
                               : contest?.unitPrice}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {isEditable && (
+                            {(
                               <button
                                 type="button"
                                 onClick={() => quantityDecrementhanler(idx)}
@@ -300,7 +300,7 @@ const ItemsList = ({
                               </button>
                             )}
                             {tableItemData[idx].quantity}
-                            {isEditable && (
+                            { (
                               <button
                                 type="button"
                                 onClick={() =>
@@ -319,7 +319,7 @@ const ItemsList = ({
                                 : contest?.price * tableItemData[idx].quantity
                             )}
                           </td>
-                          {isEditable && (
+                          {(
                             <td
                               className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
                               colSpan={3}

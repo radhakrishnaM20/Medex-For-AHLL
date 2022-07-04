@@ -26,7 +26,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
   checkStatus,
   setBlobUrl,
   getStatus,
-  isEditable
+  // isEditable
 }: any) => {
   const [corporateAgreements, setCorporateAgreements] = useState()
   const [rateCards, setRateCards] = useState([]);
@@ -35,7 +35,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
   const [billInstructions, setBillInstructions] = useState()
 
 
-  console.log(isEditable, `apiData Coarporate Component`)
+  // console.log(isEditable, `apiData Coarporate Component`)
   // const agreementsList = async () => {
   //   const res = await employerSettings.getEmployersList()
   //   console.log(res?.data?.agreement, `agreementList`)
@@ -218,7 +218,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
           <select
             id="agreement"
             // disabled={disableAllPostIfCancel}
-            disabled={(getStatus == MedexOrderStatus.CLOSED) || isEditable}
+            // disabled={(getStatus == MedexOrderStatus.CLOSED) || isEditable}
             name="agreement"
             autoComplete="agreement-name"
             defaultValue={apiData?.agreementInfo?.agreementId}
@@ -271,7 +271,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
                     <span className="mt-2 text-sm">Select a file</span>
                     <input
                       // disabled={disableAllPostIfCancel}
-                      disabled={isEditable}
+                      // disabled={isEditable}
                       type="file"
                       className="hidden"
                       onChange={(e) => fileHandler(e)}

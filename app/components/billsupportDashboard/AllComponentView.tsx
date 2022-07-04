@@ -818,7 +818,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
       <BillCustomerInfo customerDetails={patientDetails} />
       <Reffered
-        disablePost={disablePost}
+        // disablePost={disablePost}
         setRefferdId={setRefferdId}
         setRefferdName={setRefferdName}
         setRefferdDocor={setRefferdDocor}
@@ -828,7 +828,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         refferdDoctorId={refferdDoctorId}
         refferdId={refferdId}
         ApiData={apiData}
-        isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
+        //isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
 
       />
 
@@ -842,7 +842,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           apiData={apiData}
           rateCardId={rateCardId}
           rateCardName={rateCardName}
-          isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
+          // isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
 
 
         />
@@ -862,7 +862,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           selectedAgreementDetails={selectedAgreementDetails}
           setBlobUrl={setBlobUrl}
           status={getStatus}
-          isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
+          // isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
 
         />
         : null
@@ -879,7 +879,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           status={apiData.status}
 
           checkStatus={checkStatus}
-          isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
+          // isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
           hide={getStatus === MedexOrderStatus.OPEN || MedexOrderStatus.PENDING}
         />
       ) : "select a ratecard"}
@@ -887,7 +887,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       {toggleReview ? <Message reason={reason} setReason={setReason} creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
 
       <ItemsList
-        disablePost={disablePost}
+        // disablePost={disablePost}
         ApiData={apiData}
         rateCardId={rateCardId}
         rateCardName={rateCardName}
@@ -904,7 +904,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         setpartialAmount={setpartialAmount}
         agreementLineItems={agreementLineItems}
         setAgreementLineItems={setAgreementLineItems}
-        isEditable={orderType === MedexOrderType.RETAIL && getStatus === MedexOrderStatus.OPEN}
+        // isEditable={orderType === MedexOrderType.RETAIL && getStatus === MedexOrderStatus.OPEN}
         setLineItemsSchema={setLineItemsSchema}
         lineItemsSchema={lineItemsSchema}
         toggleReview={toggleReview}
@@ -915,7 +915,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
       />
 
       <BillTotal
-        disablePost={disablePost}
+        // disablePost={disablePost}
         apiData={apiData}
         itemPrice={Number(itemPrice)}
         setItemPrice={setItemPrice}

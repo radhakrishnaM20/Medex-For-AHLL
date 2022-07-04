@@ -153,7 +153,7 @@ const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, apiData,
                         name="country"
                         autoComplete="country-name"
                         // disabled={apiData?.status == MedexOrderStatus.CLOSED}
-                        disabled={isEditable}
+                        // disabled={isEditable}
                         defaultValue={rateCardId}
                         value={rateCardId}
                         className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
