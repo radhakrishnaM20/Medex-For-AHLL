@@ -834,43 +834,10 @@ const ViewCustomPage = ({ disablePost, orderId, reOpenStatus }: any) => {
 
       />
 
-      {orderType === MedexOrderType.RETAIL ?
-        <BillRetail
-          setRateCardName={setRateCardName}
-          setRateCardId={setRateCardId}
-          setTableItemData={setTableItemData}
-          toggleReview={toggleReview}
-          status={getStatus}
-          apiData={apiData}
-          rateCardId={rateCardId}
-          rateCardName={rateCardName}
-          isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
+      
+      
 
-
-        />
-        : null
-      }
-
-      {orderType === MedexOrderType.CORPORATE_AGREEMENT ?
-        <BillCoorporate apiData={apiData}
-          setItemsOfSelectedRateCard={setItemsOfSelectedRateCard}
-          setTableItemData={setTableItemData}
-          setSelectedEmployerDetails={setSelectedEmployerDetails}
-          tableItemData={tableItemData}
-          toggleReview={toggleReview}
-          setCheckStatus={setCheckStatus}
-          checkStatus={checkStatus}
-          setSelectedAgreementDetails={setSelectedAgreementDetails}
-          selectedAgreementDetails={selectedAgreementDetails}
-          setBlobUrl={setBlobUrl}
-          status={getStatus}
-          isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
-
-        />
-        : null
-      }
-
-      {checkStatus ? null : rateCardId ? (
+      { (
         <BillAddItem
           rateCardId={rateCardId}
           rateCardName={rateCardName}
@@ -878,12 +845,12 @@ const ViewCustomPage = ({ disablePost, orderId, reOpenStatus }: any) => {
           tableItemData={tableItemData}
           setTableItemData={setTableItemData}
           toggleReview={toggleReview}
-          status={apiData.status}
+          
           checkStatus={checkStatus}
           isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
           hide={getStatus === MedexOrderStatus.OPEN || MedexOrderStatus.PENDING}
         />
-      ) : "select a ratecard"}
+      ) }
 
       {toggleReview ? <Message reason={reason} setReason={setReason} creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
 
