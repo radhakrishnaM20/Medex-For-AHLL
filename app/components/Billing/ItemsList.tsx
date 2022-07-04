@@ -347,13 +347,13 @@ const ItemsList = ({
                               </button>
                             </td>
                           )}
-                          {
+                          {/* {
                             ((ApiData.status==="pending"||ApiData.status==="closed"||ApiData.status==="cancelled") && ApiData?.orderType == MedexOrderType?.RETAIL)?
                             ApiData?.linteItems?.filter((items:any)=>items.itemId===contest?.itemId && items.isCancelled===true)?
                             <td><input type="checkbox" disabled={contest?.isCancelled} checked={contest?.isCancelled}  onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>
                             :<td><input type="checkbox"  checked={contest?.isCancelled}  onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>
                             :""
-                          }
+                          } */}
                         </tr>
                       );
 
