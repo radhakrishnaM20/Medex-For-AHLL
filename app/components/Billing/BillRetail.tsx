@@ -12,7 +12,7 @@ import { MedexOrderStatus } from "../../models/MedexOrder";
 import { Console } from "console";
 
 
-const BillRetail = ({ apiData,setApiSchemaData ,setTableItemData,tableItemData}: any) => {
+const BillRetail = ({ apiData, setApiSchemaData, setTableItemData, tableItemData }: any) => {
     const [show, setShow] = useState(false)
     const [rateCards, setRateCards] = useState([]);
     const [retailRateCard, setRetailRateCard] = useState([])
@@ -43,11 +43,21 @@ const BillRetail = ({ apiData,setApiSchemaData ,setTableItemData,tableItemData}:
 
     useEffect(() => {
         getRetailRateCard();
+
     }, [
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     ]);
     const showSlider = (e) => {
-        setShow(true)
+        //alert(e);
+        if (apiData?.rateCardInfo.rateCardId === undefined || apiData?.rateCardInfo?.rateCardId === null) {
+            alert('no data found....!');
+        }
+        else {
+            getItemsOfRateCard(apiData?.rateCardInfo.rateCardId);
+            console.log("showSlider", "retailRateCard");
+            setShow(true)
+        }
+
     }
 
     function rateCardHandler(e: any) {
@@ -59,18 +69,18 @@ const BillRetail = ({ apiData,setApiSchemaData ,setTableItemData,tableItemData}:
 
         let rateCardName =
             e.target.options[e.target.options.selectedIndex].text;
-        
-        setSelectedRateCard({rateCardId:selectedRateCardId,rateCardName:rateCardName});
-        apiData.rateCardInfo.rateCardId=selectedRateCardId;
-        apiData.rateCardInfo.rateCardName=rateCardName;
-        apiData.agreementInfo.agreementId =null;
+
+        setSelectedRateCard({ rateCardId: selectedRateCardId, rateCardName: rateCardName });
+        apiData.rateCardInfo.rateCardId = selectedRateCardId;
+        apiData.rateCardInfo.rateCardName = rateCardName;
+        apiData.agreementInfo.agreementId = null;
         apiData.agreementInfo.agreementName = null;
         apiData.agreementInfo.sponsorshipPercent = null;
 
         setApiSchemaData(apiData);
     }
     const getItemsOfRateCard = async (selectedRateCardId: any) => {
-
+        //console.log(getItemsOfRateCard,"getItemsOfRateCard");
         let lineItems = {
             itemId: "",
             itemName: "",
@@ -93,7 +103,7 @@ const BillRetail = ({ apiData,setApiSchemaData ,setTableItemData,tableItemData}:
             },
             remarks: "string",
         };
-        
+
         const rateCardIdSchema = {
             rateCardId: selectedRateCardId,
         };
@@ -130,10 +140,11 @@ const BillRetail = ({ apiData,setApiSchemaData ,setTableItemData,tableItemData}:
             })
 
         }
-       // apiData.lineItems=lineItemsArray;
-       setRetailRateCard([...retailRateCard]);
+        // apiData.lineItems=lineItemsArray;
+        console.log(retailRateCard, "retailRateCard");
+        setRetailRateCard([...retailRateCard]);
     };
-   // console.log(rateCardName, "ratecardsdetails")
+    // console.log(rateCardName, "ratecardsdetails")
 
     return (
         <>
@@ -146,8 +157,8 @@ const BillRetail = ({ apiData,setApiSchemaData ,setTableItemData,tableItemData}:
                         id="country"
                         name="country"
                         autoComplete="country-name"
-                        defaultValue={selectedRateCard?selectedRateCard.rateCardId:apiData?.rateCardInfo.rateCardId}
-                        value={apiData?.rateCardInfo?apiData?.rateCardInfo?.rateCardId:selectedRateCard.rateCardId}
+                        defaultValue={selectedRateCard ? selectedRateCard.rateCardId : apiData?.rateCardInfo.rateCardId}
+                        value={apiData?.rateCardInfo ? apiData?.rateCardInfo?.rateCardId : selectedRateCard.rateCardId}
                         className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                         onChange={(e) => rateCardHandler(e)}
                     > <option value="" hidden>select one</option>
@@ -168,7 +179,7 @@ const BillRetail = ({ apiData,setApiSchemaData ,setTableItemData,tableItemData}:
                     </select>
                     <div className="px-4">
                         <button
-                            onClick={() => showSlider(true)}
+                            onClick={(e) => showSlider(e)}
                             disabled={apiData?.status == MedexOrderStatus?.CLOSED}
 
                             className={apiData?.status == MedexOrderStatus.CLOSED ? "underline text-gray-500 mt-2 mr-2 cursor-pointer" : "underline text-blue-800 mt-2 mr-2 cursor-pointer"}>
