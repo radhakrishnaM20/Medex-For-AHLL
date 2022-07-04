@@ -30,7 +30,7 @@ const BillTotal = ({
 
 
   const totalAmountFromTable = () => {
-    totalBillAmount=  tableItemData.reduce(function (accumulator: any, item: any) {
+    totalBillAmount=  tableItemData?.reduce(function (accumulator: any, item: any) {
         return (
           Number(accumulator) +
           Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
@@ -41,7 +41,7 @@ const BillTotal = ({
 
 
 
-  totalBillAmount=  tableItemData.reduce(function (accumulator: any, item: any) {
+  totalBillAmount=  tableItemData?.reduce(function (accumulator: any, item: any) {
     return (
       Number(accumulator) +
       Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
@@ -66,23 +66,23 @@ const BillTotal = ({
   
   sponshipAmount=apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT?apiSchemaData?.employerToPay?apiSchemaData?.employerToPay:(apiSchemaData?.agreementInfo?.sponsorshipPercent?((apiSchemaData?.agreementInfo?.sponsorshipPercent*totalBillAmount)/100):0):0;
   
-  totalDueAmount = (apiSchemaData?.totalAmount ? apiSchemaData?.totalAmount : (tableItemData.reduce(function (accumulator: any, item: any) {
+  totalDueAmount = (apiSchemaData?.totalAmount ? apiSchemaData?.totalAmount : (tableItemData?.reduce(function (accumulator: any, item: any) {
     return (
       (Number(accumulator) +
         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
     )
-  }, 0))) - (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) - (totalPaidAmount ? totalPaidAmount : 0) - ((tableItemData.reduce(function (accumulator: any, item: any) {
+  }, 0))) - (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) - (totalPaidAmount ? totalPaidAmount : 0) - ((tableItemData?.reduce(function (accumulator: any, item: any) {
     return (
       item?.isCancelled ? (Number(accumulator) +
         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
           Number(0))
     )
-  }, 0))) >= 0 ? ((apiSchemaData?.totalAmount ? apiSchemaData?.totalAmount : (tableItemData.reduce(function (accumulator: any, item: any) {
+  }, 0))) >= 0 ? ((apiSchemaData?.totalAmount ? apiSchemaData?.totalAmount : (tableItemData?.reduce(function (accumulator: any, item: any) {
     return (
       (Number(accumulator) +
         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
     )
-  }, 0))) - (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) - (totalPaidAmount ? totalPaidAmount : 0) - ((tableItemData.reduce(function (accumulator: any, item: any) {
+  }, 0))) - (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) - (totalPaidAmount ? totalPaidAmount : 0) - ((tableItemData?.reduce(function (accumulator: any, item: any) {
     return (
       item?.isCancelled ? (Number(accumulator) +
         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
@@ -93,18 +93,18 @@ const BillTotal = ({
 
 
 
-   totalRefundableAmount = apiSchemaData?.totalAmount - (totalPaidAmount ? totalPaidAmount : 0) - (tableItemData.reduce(function (accumulator: any, item: any) {
+   totalRefundableAmount = apiSchemaData?.totalAmount - (totalPaidAmount ? totalPaidAmount : 0) - (tableItemData?.reduce(function (accumulator: any, item: any) {
     return (
       item?.isCancelled ? (Number(accumulator) +
         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
           Number(0))
     )
-  }, 0)) < 0 ? -((apiSchemaData?.totalAmount ? apiSchemaData?.totalAmount : (tableItemData.reduce(function (accumulator: any, item: any) {
+  }, 0)) < 0 ? -((apiSchemaData?.totalAmount ? apiSchemaData?.totalAmount : (tableItemData?.reduce(function (accumulator: any, item: any) {
     return (
       (Number(accumulator) +
         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
     )
-  }, 0))) - (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) - (totalPaidAmount ? totalPaidAmount : 0) - ((tableItemData.reduce(function (accumulator: any, item: any) {
+  }, 0))) - (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) - (totalPaidAmount ? totalPaidAmount : 0) - ((tableItemData?.reduce(function (accumulator: any, item: any) {
     return (
       item?.isCancelled ? (Number(accumulator) +
         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +

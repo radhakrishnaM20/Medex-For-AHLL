@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { table } from "console";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 
-const ItemsList = ({ tableItemData, setTableItemData, ApiData }: any) => {
+const ItemsList = ({ tableItemData, setTableItemData, ApiData,setApiSchemaData }: any) => {
   //const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
   console.log(tableItemData, "tableItemData while adding in items");
 
@@ -67,6 +67,7 @@ const ItemsList = ({ tableItemData, setTableItemData, ApiData }: any) => {
     let tableData=[...tableItemData]
     if (itemId === tableData[idx].itemId) {
       tableData[idx].quantity = tableData[idx]?.quantity + 1;
+      tableData[idx].price=tableData[idx].price*tableData[idx].quantity
     }
     setTableItemData(tableData)
   };
@@ -96,8 +97,15 @@ const ItemsList = ({ tableItemData, setTableItemData, ApiData }: any) => {
       });
     }
   };
+useEffect(()=>{
+  if(ApiData?.lineItems){
+    ApiData.lineItems=tableItemData
+setApiSchemaData(ApiData)
+  }
 
-  console.log(tableItemData, "table item data out func");
+})
+
+  console.log(ApiData, "table item data out func");
   return (
     <>
       <div className="flex flex-col border ">
@@ -224,11 +232,10 @@ const ItemsList = ({ tableItemData, setTableItemData, ApiData }: any) => {
                             )}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {Number(
-                              contest?.item?.itemPrice
-                                ? contest?.item?.itemPrice
-                                : contest?.price * tableItemData[idx].quantity
-                            )}
+                            {
+                              
+                                Number(contest?.unitPrice) *Number( tableItemData[idx]?.quantity)
+                            }
                           </td>
                           {isEditable && (
                             <td

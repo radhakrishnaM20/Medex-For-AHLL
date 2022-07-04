@@ -282,30 +282,30 @@ const AllComponentView = () => {
   const CreateOrdersData = () => {
     alert("calling create function")
     console.log(apiSchemaData,"api schema in create order")
-    // AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
-    //   if (res?.data?.status == "Success") {
-    //     apiSchemaData.orderId = res?.data?.orderId;
-    //     console.log(apiSchemaData.orderId, "apiSchemaData.orderId");
-    //     localStorage.setItem("orderId", apiSchemaData.orderId);
-    //     if (apiSchemaData?.status == "closed") {
-    //     } else if (apiSchemaData?.status == "cancelled") {
-    //     } else if (apiSchemaData?.status == "cancelled") {
-    //       // alert("Updated successfully");
-    //       setTitleDatavalue("Updated Successfully");
-    //       setOpen(true);
-    //       router.push("./openBill");
-    //     } else if (apiSchemaData?.status == "finalized") {
-    //       // alert("Updated successfully");
-    //       setTitleDatavalue("Updated Successfully");
-    //       setOpen(true);
-    //       router.push("./openBill");
-    //     }
-    //   } else {
-    //     // alert("something went wrong");
-    //     setTitleDatavalue("Something went wrong");
-    //     setOpen(true);
-    //   }
-    // });
+    AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+      if (res?.data?.status == "Success") {
+        apiSchemaData.orderId = res?.data?.orderId;
+        console.log(apiSchemaData.orderId, "apiSchemaData.orderId");
+        localStorage.setItem("orderId", apiSchemaData.orderId);
+        if (apiSchemaData?.status == "closed") {
+        } else if (apiSchemaData?.status == "cancelled") {
+        } else if (apiSchemaData?.status == "cancelled") {
+          // alert("Updated successfully");
+          setTitleDatavalue("Updated Successfully");
+          setOpen(true);
+          router.push("./openBill");
+        } else if (apiSchemaData?.status == "finalized") {
+          // alert("Updated successfully");
+          setTitleDatavalue("Updated Successfully");
+          setOpen(true);
+          router.push("./openBill");
+        }
+      } else {
+        // alert("something went wrong");
+        setTitleDatavalue("Something went wrong");
+        setOpen(true);
+      }
+    });
   };
 
 
@@ -317,7 +317,7 @@ const AllComponentView = () => {
     );
   }, 0)
   
-  let dueAmount = apiSchemaData?.totalAmount - apiSchemaData?.employerToPay - ((paidAmount ? paidAmount : 0) / 100) - (tableItemData.reduce(function (accumulator: any, item: any) {
+  let dueAmount = apiSchemaData?.totalAmount - apiSchemaData?.employerToPay - ((paidAmount ? paidAmount : 0) / 100) - (tableItemData?.reduce(function (accumulator: any, item: any) {
     return (
       item?.isCancelled ? (Number(accumulator) +
         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
@@ -405,6 +405,7 @@ const AllComponentView = () => {
 
   const createPaymentOrder = async () => {
     queryId ? CreateOrdersData() : "";
+    console.log(apiSchemaData,"api schema in create order")
     AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
       if (res?.data?.medexOrderId) {
         apiSchemaData.medexorderId = res?.data?.medexOrderId;
@@ -486,7 +487,7 @@ const AllComponentView = () => {
     //   alert("bill amount cant be zero");
     //   return;
     // }
-    if (tableItemData !== null && tableItemData.length === 0) {
+    if (tableItemData !== null && tableItemData?.length === 0) {
       alert("Please add Service(s) against the order ...!");
       return;
     }
@@ -520,6 +521,9 @@ const AllComponentView = () => {
   return (
     <>
       <div>
+         <div>
+          <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
+        </div>
         <div >
           <BillActionCenter ApiData={apiSchemaData} updateHandler={updateHandler}
             partialAmountChange={partialAmountChange} canceRefund={canceRefund}
@@ -565,8 +569,10 @@ const AllComponentView = () => {
         <div>
         <ItemsList
         ApiData={apiSchemaData}
+        setApiSchemaData={setApiSchemaData}
         setTableItemData={setTableItemData}
         tableItemData={tableItemData}
+        
       />
         </div>
         <div>
