@@ -396,9 +396,14 @@ export default function PatientNewvisit({ color }: any, e: any) {
     const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
     //alert("billingObject : " + JSON.stringify(billingObject));
     //alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
-    Router.push(
-      "../billing/AllComponentViewPage?visitId=" + visitdetails.data.ahllVisitId
-    );
+    // Router.push(
+    //   "../billing/AllComponentViewPage?visitId=" + visitdetails.data.ahllVisitId
+    // );
+    if (Otype === "custom"){
+      Router.push(
+        "../billing/viewCustomPage?visitId=" + visitdetails.data.ahllVisitId
+      )
+    }
   };
 
   const Familytagging = async () => {
@@ -670,7 +675,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                                 {" "}
                                 
                                 <div>
-                                  {Otype == "corporate_agreement" || Otype == "retail" ? (
+                                  {Otype == "corporate_agreement" || Otype == "retail" || Otype == "custom"?(
                                     <button 
                                     type="button"
                                     onClick={() => Placeorder()}
