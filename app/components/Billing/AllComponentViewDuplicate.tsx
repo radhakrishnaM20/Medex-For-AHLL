@@ -500,7 +500,7 @@ const AllComponentView = () => {
 
 
   const partialPayHandler = async () => {
-    // createPaymentOrder();
+    createPaymentOrder();
   };
   const partialAmountChange = async (e: any) => {
     setpartialAmount(e.target.value);
