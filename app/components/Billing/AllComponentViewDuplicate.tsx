@@ -148,6 +148,9 @@ const AllComponentView = () => {
         apiSchemaFormat.customerInfo.gender = medexOrder?.customerInfo?.gender;
         apiSchemaFormat.customerInfo.address = medexOrder?.customerInfo?.address;
 
+        apiSchemaFormat.rateCardInfo.rateCardId = medexOrder?.rateCardInfo?.rateCardId;
+        apiSchemaFormat.rateCardInfo.rateCardName = medexOrder?.rateCardInfo?.rateCardName;
+
         apiSchemaFormat.referralInfo.referrerId = medexOrder?.referralInfo?.referrerId;
         apiSchemaFormat.referralInfo.referrerType = medexOrder?.referralInfo?.referrerType;
         apiSchemaFormat.referralInfo.referrerName = medexOrder?.referralInfo?.referrerName;
@@ -317,8 +320,10 @@ const AllComponentView = () => {
       ) : "select a ratecard"}
         </div>
         <div>
-          {<Message apiSchemaData={apiSchemaData} setApiSchemaData={setApiSchemaData} 
-          creditAt={creditAt} setCreditAt={setCreditAt} />}
+          {
+            (apiSchemaData?.status===MedexOrderStatus.PENDING || apiSchemaData?.status===MedexOrderStatus?.CLOSED)  ?
+            <Message apiSchemaData={apiSchemaData} setApiSchemaData={setApiSchemaData} 
+          creditAt={creditAt} setCreditAt={setCreditAt} />:null}
         </div>
         <div>
         <ItemsList

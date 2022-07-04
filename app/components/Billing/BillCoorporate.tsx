@@ -13,25 +13,9 @@ import Slider from "./slider";
 import { nanoid } from "nanoid";
 import { MedexOrderStatus } from "../../models/MedexOrder";
 
-
-// disableAllPostIfCancel,
-//   setItemsOfSelectedRateCard,
-//   setTableItemData,
-//   setSelectedEmployerDetails,
-//   toggleReview,
-//   setSelectedAgreementDetails,
-//   selectedAgreementDetails,
-//   tableItemData,
-//   setCheckStatus,
-//   checkStatus,
-//   setBlobUrl,
-//   getStatus,
-//   isEditable
-
 const BillInfo = ({ apiData,setTableItemData,setApiSchemaData, 
 }: any) => {
-  const [corporateAgreements, setCorporateAgreements] = useState()
-  const [rateCards, setRateCards] = useState([]);
+  const [corporateAgreements, setCorporateAgreements] = useState();
   const [show, setShow] = useState(false)
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [billInstructions, setBillInstructions] = useState()
@@ -118,7 +102,9 @@ console.log(apiData?.employerInfo?.employerId,"getItems");
 
 
     // getEmployerSettings();
-    setRateCards([]);
+   // setRateCards([]);
+   apiData.rateCardInfo.rateCardId=null;
+   apiData.rateCardInfo.rateCardName=null;
     setTableItemData([]);
 
     let isCorporateNamesText =
@@ -127,10 +113,7 @@ console.log(apiData?.employerInfo?.employerId,"getItems");
     // getItemsOfRateCard(isCorporateNamesId);
 
     corporateAgreements.map((agreements: any) => {
-
-
       if (agreements?.agreementId == isCorporateNamesId) {
-
         setSelectedAgreementDetails({
           agreementId: isCorporateNamesId,
           agreementName: isCorporateNamesText,
@@ -138,7 +121,7 @@ console.log(apiData?.employerInfo?.employerId,"getItems");
         });
         setBillInstructions(agreements?.instructionsForBilling)
         console.log(agreements, `itemdetails`)
-        // setSkuItems(agreements?.skus)
+        
         for (let lopa = 0; lopa < agreements?.skus.length; lopa++) {
           console.log(agreements?.skus, "tableAgreements")
           lineItems = {

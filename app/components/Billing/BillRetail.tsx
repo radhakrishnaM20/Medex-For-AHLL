@@ -16,7 +16,7 @@ const BillRetail = ({ apiData,setApiSchemaData ,setTableItemData,tableItemData}:
     const [show, setShow] = useState(false)
     const [rateCards, setRateCards] = useState([]);
     const [retailRateCard, setRetailRateCard] = useState([])
-    const [selectedRateCard, setSelectedRateCard] = useState({ rateCardId: apiData?.rateCardInfo?.rateCardId, rateCardName: apiData?.ratecardIn?.rateCardName });
+    const [selectedRateCard, setSelectedRateCard] = useState({ rateCardId: apiData?.rateCardInfo?.rateCardId, rateCardName: apiData?.rateCardInfo?.rateCardName });
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
     );
@@ -25,7 +25,7 @@ const BillRetail = ({ apiData,setApiSchemaData ,setTableItemData,tableItemData}:
 
     let objOrderId = router.query.orderId;
 
-    console.log(apiData, "ratecardid")
+    console.log(selectedRateCard, "ratecardid")
 
     const getRetailRateCard = async () => {
         setRateCards([]);
@@ -43,8 +43,6 @@ const BillRetail = ({ apiData,setApiSchemaData ,setTableItemData,tableItemData}:
 
     useEffect(() => {
         getRetailRateCard();
-        // setRateCardName(apiData?.rateCardInfo?.rateCardName)
-        // setRateCardId(apiData?.rateCardInfo?.rateCardId)
     }, [
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     ]);
@@ -65,6 +63,10 @@ const BillRetail = ({ apiData,setApiSchemaData ,setTableItemData,tableItemData}:
         setSelectedRateCard({rateCardId:selectedRateCardId,rateCardName:rateCardName});
         apiData.rateCardInfo.rateCardId=selectedRateCardId;
         apiData.rateCardInfo.rateCardName=rateCardName;
+        apiData.agreementInfo.agreementId =null;
+        apiData.agreementInfo.agreementName = null;
+        apiData.agreementInfo.sponsorshipPercent = null;
+
         setApiSchemaData(apiData);
     }
     const getItemsOfRateCard = async (selectedRateCardId: any) => {
@@ -144,8 +146,8 @@ const BillRetail = ({ apiData,setApiSchemaData ,setTableItemData,tableItemData}:
                         id="country"
                         name="country"
                         autoComplete="country-name"
-                        defaultValue={selectedRateCard?selectedRateCard.ratecardId:apiData?.rateCardInfo.ratecardId}
-                        value={apiData?.rateCardInfo?apiData?.rateCardInfo?.ratecardId:selectedRateCard.ratecardId}
+                        defaultValue={selectedRateCard?selectedRateCard.rateCardId:apiData?.rateCardInfo.rateCardId}
+                        value={apiData?.rateCardInfo?apiData?.rateCardInfo?.rateCardId:selectedRateCard.rateCardId}
                         className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                         onChange={(e) => rateCardHandler(e)}
                     > <option value="" hidden>select one</option>
