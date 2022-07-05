@@ -1,18 +1,14 @@
 import { useState, useEffect, useCallback } from "react";
 import { table } from "console";
-import { MedexOrderStatus,MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 
+const ItemsList = ({ tableItemData, setTableItemData, ApiData,setApiSchemaData }: any) => {
+  //const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
+  console.log(tableItemData, "tableItemData while adding in items");
 
-const ItemsList = ({
-  tableItemData,
-  setTableItemData,
-  ApiData
-}: any) => {
-  
-   //const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
-  console.log(tableItemData,"tableItemData while adding in items");
-  
-let isEditable=ApiData?.orderType === MedexOrderType.RETAIL && (ApiData?.status === MedexOrderStatus.OPEN||ApiData?.status ==='');
+  let isEditable =
+    ApiData?.orderType === MedexOrderType.RETAIL &&
+    (ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === "");
 
   useEffect(() => {
     if (tableItemData[0]?.itemId === undefined) {
@@ -39,16 +35,14 @@ let isEditable=ApiData?.orderType === MedexOrderType.RETAIL && (ApiData?.status 
           subGroupName: itemDetails?.skuSubGroup?.skuSubGroupName,
         },
         remarks: "string",
-        isCancelled: itemDetails?.lineItems?.isCancelled
+        isCancelled: itemDetails?.lineItems?.isCancelled,
       }));
-     
+
       setTableItemData(tempTableItemData);
       //setItemsForAutoFill(true);
     }
     console.log(tableItemData, "use effect calling");
-  }, [
-     ApiData?.rateCardInfo?.rateCardId,
-  ]);
+  }, [ApiData?.rateCardInfo?.rateCardId]);
 
   console.log(tableItemData, "table item data from auto fill");
 
@@ -63,7 +57,6 @@ let isEditable=ApiData?.orderType === MedexOrderType.RETAIL && (ApiData?.status 
         );
 
         setTableItemData(newTableItemData);
-        
       }
     } else {
       alert("you can not delete all items...!");
@@ -71,39 +64,48 @@ let isEditable=ApiData?.orderType === MedexOrderType.RETAIL && (ApiData?.status 
   };
 
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
-    console.log(
-      `itemId:${itemId} and tableItemData:${JSON.stringify(tableItemData[idx])}`
-    );
-    if (itemId === tableItemData[idx].itemId) {
-      tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
+    let tableData=[...tableItemData]
+    if (itemId === tableData[idx].itemId) {
+      tableData[idx].quantity = tableData[idx]?.quantity + 1;
+      tableData[idx].price=tableData[idx].price*tableData[idx].quantity
     }
+    setTableItemData(tableData)
   };
 
   const quantityDecrementhanler = async (idx: any) => {
-    if (tableItemData[idx].quantity > 1) {
-      tableItemData[idx].quantity = tableItemData[idx]?.quantity - 1;
+    let tableData=[...tableItemData]
+    if (tableData[idx].quantity > 1) {
+      tableData[idx].quantity = tableData[idx]?.quantity - 1;
     }
+    setTableItemData(tableData)
   };
-  
+
   const checkBoxHandler = (e: any, context: any, idx: any) => {
     if (e.target.checked) {
       tableItemData.map((items: any, idx: any) => {
         if (items.itemId === context.itemId) {
-          tableItemData[idx].isCancelled = true
-          setTableItemData([...tableItemData])
+          tableItemData[idx].isCancelled = true;
+          setTableItemData([...tableItemData]);
         }
-      })
+      });
     } else {
-      
       tableItemData.map((items: any, idx: any) => {
         if (items.itemId === context.itemId) {
           tableItemData[idx].isCancelled = false;
-          setTableItemData([...tableItemData])
+          setTableItemData([...tableItemData]);
         }
-      })
+      });
     }
-   
+  };
+useEffect(()=>{
+  if(ApiData?.lineItems){
+    ApiData.lineItems=tableItemData
+setApiSchemaData(ApiData)
   }
+
+})
+
+  console.log(ApiData, "table item data out func");
   return (
     <>
       <div className="flex flex-col border ">
@@ -167,26 +169,34 @@ let isEditable=ApiData?.orderType === MedexOrderType.RETAIL && (ApiData?.status 
                     )}
                     <th></th>
                   </tr>
-
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
                   {tableItemData && tableItemData?.length ? (
                     tableItemData.map((contest: any, idx: any) => {
                       const message = "No items Added";
                       return (
-                        
-                        <tr key={idx} className={( (ApiData?.linteItems?.filter((items:any)=>items.itemId===contest?.itemId && items.isCancelled===true)) || ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) ? "bg-gray-100" : ""}>
-
+                        <tr
+                          key={idx}
+                          className={
+                            ApiData?.linteItems?.filter(
+                              (items: any) =>
+                                items.itemId === contest?.itemId &&
+                                items.isCancelled === true
+                            ) ||
+                            ApiData?.orderType ==
+                              MedexOrderType?.CORPORATE_AGREEMENT
+                              ? "bg-gray-100"
+                              : ""
+                          }
+                        >
                           <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.group?.groupName}
-                           
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.subGroup?.subGroupName}
-                            
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.item?.itemName
@@ -222,11 +232,10 @@ let isEditable=ApiData?.orderType === MedexOrderType.RETAIL && (ApiData?.status 
                             )}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {Number(
-                              contest?.item?.itemPrice
-                                ? contest?.item?.itemPrice
-                                : contest?.price * tableItemData[idx].quantity
-                            )}
+                            {
+                              
+                                Number(contest?.unitPrice) *Number( tableItemData[idx]?.quantity)
+                            }
                           </td>
                           {isEditable && (
                             <td
@@ -243,7 +252,7 @@ let isEditable=ApiData?.orderType === MedexOrderType.RETAIL && (ApiData?.status 
                                   )
                                 }
                                 style={{
-                                  pointerEvents: "initial"
+                                  pointerEvents: "initial",
                                 }}
                               >
                                 <a href="#">
@@ -263,20 +272,46 @@ let isEditable=ApiData?.orderType === MedexOrderType.RETAIL && (ApiData?.status 
                               </button>
                             </td>
                           )}
-                          {
-                            ((ApiData?.status==="pending"||ApiData?.status==="closed") && ApiData?.orderType == MedexOrderType?.RETAIL)?
-                            ApiData?.linteItems?.filter((items:any)=>items.itemId===contest?.itemId && items.isCancelled===true)?
-                            <td><input type="checkbox" disabled={contest?.isCancelled} checked={contest?.isCancelled}  onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>
-                            :<td><input type="checkbox"  checked={contest?.isCancelled}  onClick={(e) => checkBoxHandler(e, contest, idx)} /></td>
-                            :""
-                          }
+                          {(ApiData?.status === "pending" ||
+                            ApiData?.status === "closed") &&
+                          ApiData?.orderType == MedexOrderType?.RETAIL ? (
+                            ApiData?.linteItems?.filter(
+                              (items: any) =>
+                                items.itemId === contest?.itemId &&
+                                items.isCancelled === true
+                            ) ? (
+                              <td>
+                                <input
+                                  type="checkbox"
+                                  disabled={contest?.isCancelled}
+                                  checked={contest?.isCancelled}
+                                  onClick={(e) =>
+                                    checkBoxHandler(e, contest, idx)
+                                  }
+                                />
+                              </td>
+                            ) : (
+                              <td>
+                                <input
+                                  type="checkbox"
+                                  checked={contest?.isCancelled}
+                                  onClick={(e) =>
+                                    checkBoxHandler(e, contest, idx)
+                                  }
+                                />
+                              </td>
+                            )
+                          ) : (
+                            ""
+                          )}
                         </tr>
                       );
-
                     })
                   ) : (
                     <tr>
-                      <td className="pl-5 pr-5 pb-5 text-end block text-md font-large text-gray-800 sm:mt-px sm:pt-4">No Items Added</td>
+                      <td className="pl-5 pr-5 pb-5 text-end block text-md font-large text-gray-800 sm:mt-px sm:pt-4">
+                        No Items Added
+                      </td>
                     </tr>
                   )}
                 </tbody>

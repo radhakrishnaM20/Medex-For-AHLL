@@ -33,10 +33,9 @@ function classNames(...classes: any) {
 
 
 const BillActionCenter = ({ ApiData, updateHandler, setShowEstimateModal,
-    partialAmountChange, canceRefund, partialPayHandler }: any) => {
+    partialAmountChange, canceRefund, partialPayHandler,hidecancel, setHideCancel }: any) => {
 
     const [showModal, setShowModal] = useState(false);
-    const [hidecancel, setHideCancel] = useState(false);
 
     const cancelbillHandler = () => {
         MedexOrderStatus.HIDDEN = true;
@@ -50,12 +49,12 @@ const BillActionCenter = ({ ApiData, updateHandler, setShowEstimateModal,
     let refund: any;
     let paidAmount: any;
 
-    paidAmount = ApiData?.payments?.reduce(function (accumulator: any, item: any) {
+    paidAmount = ApiData?.payments?ApiData?.payments?.reduce(function (accumulator: any, item: any) {
         return (
             Number(accumulator) +
             Number(item?.paymentAmount)
         );
-    }, 0)
+    }, 0):0;
 
     let cancelledAmount = ApiData?.lineItems?.reduce(function (accumulator: any, item: any) {
         return (
@@ -73,6 +72,7 @@ const BillActionCenter = ({ ApiData, updateHandler, setShowEstimateModal,
     }, 0)
 
     refund = (ApiData?.totalAmount - ((paidAmount ? paidAmount / 100 : 0)) - cancelledAmount) < 0 ? -(ApiData?.totalAmount - ((paidAmount ? paidAmount / 100 : 0)) - cancelledAmount) : 0;
+
 
     const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
@@ -231,6 +231,7 @@ const BillActionCenter = ({ ApiData, updateHandler, setShowEstimateModal,
                         )}
 
 
+                        {console.log(netAmountToPay,selectedCheckout.title ,"amount to pay partial")}
                         {(netAmountToPay > 0) && (selectedCheckout.title === CheckoutType.PARTIAL_CHECKOUT) && (
                             <div>
                                 <div>
