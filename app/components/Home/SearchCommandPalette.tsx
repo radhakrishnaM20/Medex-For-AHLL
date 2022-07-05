@@ -16,18 +16,30 @@ function classNames(...classes:any) {
 export const SearchCommandPalette = ({show, setShow,setSearchField}:any) => {
     const [query, setQuery] = useState('')
 
-  const [open, setOpen] = useState(true)
-  const [usersData,setUsersData] = useState([])
-  const [DpPhoto, SetDpPhoto] = useState()
+  const [open, setOpen] = useState(true);
+  const [usersData,setUsersData] = useState([]);
+  const [DpPhoto, SetDpPhoto] = useState();
+  const [SearchMno, setSearchMno] = useState("");
+  const [dataFound, setDataFound] = useState("");
+
   const searchingHandler=async(event)=>{
      //console.log(event.target.value,'serached value')
      setQuery(event.target.value)
+     setSearchMno(event.target.value)
      if(event.target.value.length>=10){
         const searchResult = await iamService.searchUserByPhoneNumber(
             event.target.value
           );
           console.log(searchResult?.data?.users,'data from aoi call')
           setUsersData(searchResult?.data?.users)
+          if(searchResult?.data?.users.length === 1){
+            setDataFound("Yes")
+          }
+          if(searchResult?.data?.users.length === 0){
+            setDataFound("No")
+
+          }
+          
           SetDpPhoto(
             searchResult?.data?.user?.appUserInfo?.dp ||
             searchResult?.data?.user?.appUserInfo?.capturePicture ||
@@ -43,7 +55,11 @@ export const SearchCommandPalette = ({show, setShow,setSearchField}:any) => {
   const close =() => {
     setShow(false)
   }
-
+  const addnewpatient = async (e: any) => {
+    setShow(false)
+    setUsersData([])
+    Router.push("/registration/OpRegistration?mobileno=" + SearchMno);
+  };
  
 
   return (
@@ -129,7 +145,75 @@ export const SearchCommandPalette = ({show, setShow,setSearchField}:any) => {
                               </Combobox.Option>
                             ))}
                           </div>
+                          {usersData?.length ? (
+                    <li>
+                      <div
+                        className="bg-white px-2 py-2 shadow rounded-lg flex items-center justify-center"
+                        style={{ minHeight: "180px" }}
+                      >
+                        <button
+                          type="button"
+                          onClick={addnewpatient}
+                          className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                        >
+                          <svg
+                            className="-ml-1 mr-2 h-5 w-5"
+                            x-description="Heroicon name: solid/plus"
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                              clipRule="evenodd"
+                            ></path>
+                          </svg>
+                          Add New Patient
+                        </button>
+                      </div>
+                    </li>
+                  ) : (
+                    ""
+                  )}
+
+{dataFound === "No" ? (
+                  <div>
+                    <div className="bg-white px-2 py-4 shadow rounded-lg">
+                      <div className="text-center">
+                        No Details Found With Given Search Data
+                        <div className="mt-6">
+                          <button
+                            type="button"
+                            onClick={addnewpatient}
+                            className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                          >
+                            <svg
+                              className="-ml-1 mr-2 h-5 w-5"
+                              x-description="Heroicon name: solid/plus"
+                              xmlns="http://www.w3.org/2000/svg"
+                              viewBox="0 0 20 20"
+                              fill="currentColor"
+                              aria-hidden="true"
+                            >
+                              <path
+                                fillRule="evenodd"
+                                d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                clipRule="evenodd"
+                              ></path>
+                            </svg>
+                            Add New Patient
+                          </button>
                         </div>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  ""
+                )}                  
+                        </div>
+                       
 
                         {activeOption && (
                           <div className="hidden h-96 w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
