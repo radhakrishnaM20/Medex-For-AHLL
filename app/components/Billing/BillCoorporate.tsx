@@ -273,21 +273,20 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
           </div> */}
           <ul>
 {corporateAgreements ? corporateAgreements.map((agreements, idx)=>(
-            <li key={idx} onClick={(e)=>{isCorporateNamesHandler(agreements)}}>
+            <li className="h-48 shadow-xl mb-20 lg:h-auto rounded-b-xl flex-none bg-cover rounded-t lg:rounded-t-none lg:rounded-l text-center overflow-hidden" key={idx} onClick={(e)=>{isCorporateNamesHandler(agreements)}}>
             
 
 
                 <div className="grid grid-cols-2 gap-4 ml-3 pb-4">
 {" "}
-                  <div className="lg:ml-20">
-                    <div className="text-gray-700 text-lg  font-medium">Employer Information</div>
-                    <div className="text-gray-700 pt-1 capitalize"><span className="text-gray-500">Name: </span>{agreements?.employerInfo.employerName}</div>
+                  {/* <div className="lg:ml-20">
+                    <div className="text-gray-700 pt-1 capitalize"><span className="text-gray-500">Name: </span>{agreements?.agreementName}</div>
                     <div className="text-gray-700 pt-1"><span className="text-gray-500">instructionsForBilling: </span>{agreements?.instructionsForBilling}</div>
                     <div className="text-gray-700 pt-1"><span className="text-gray-500">sponsorshipPercent: </span>{agreements?.sponsorshipPercent}</div>
 
-                  </div>
+                  </div> */}
                   <div className="lg:ml-20">
-                    <div className="text-gray-700 text-lg font-medium">SKU Details</div>
+                    <div className="text-gray-700 text-lg font-medium">{agreements?.agreementName}Details</div>
                     {agreements?.skus?.map((sku)=>(
 
                     <div className="text-gray-700 pt-1"><span className="text-gray-500">Name: </span>{sku?.skuName}</div>
