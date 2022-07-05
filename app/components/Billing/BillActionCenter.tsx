@@ -9,6 +9,7 @@ import { useRouter } from 'next/router';
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
+import DailogBox from "./DailogBox";
 
 
 
@@ -36,6 +37,8 @@ const BillActionCenter = ({ ApiData, updateHandler, setShowEstimateModal,
     partialAmountChange, canceRefund, partialPayHandler,hidecancel, setHideCancel }: any) => {
 
     const [showModal, setShowModal] = useState(false);
+    const [open,setOpen]=useState(false)
+    const  [titleDataValue,setTitleDatavalue]=useState("")
 
     const cancelbillHandler = () => {
         MedexOrderStatus.HIDDEN = true;
@@ -152,7 +155,8 @@ const cancelPackage=(e:any)=>{
     console.log("datatata", orderSchema)
 
     AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId);
-    alert("updated successfully");
+    setTitleDatavalue("Updated Successfully");
+    setOpen(true)
 
 }
    
@@ -377,6 +381,9 @@ const cancelPackage=(e:any)=>{
                     </div>
                 </div>
             </div>
+            <div>
+          <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
+        </div>
         </>
     );
 };

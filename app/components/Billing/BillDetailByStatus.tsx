@@ -459,7 +459,7 @@ console.log(orderDataByFilter,"api data")
                               className="px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
                               onClick={() => {
                                 Router.push({
-                                  pathname: "/billing/AllComponentViewPage",
+                                  pathname: "/billing/AllComponentViewDuplicatePage",
                                   query: { orderId: contest?.orderId },
                                 });
                               }}
