@@ -43,7 +43,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
   // }
   const getItemsOfRateCard = async (data: any) => {
     const getItems = await employerSettings.getEmployerByEmployerId(data)
-    console.log(getItems?.data, `getItems`)
+    console.log(getItems?.data?.agreement, `getItems`)
     setCorporateAgreements(getItems?.data?.agreement)
   }
   console.log(corporateAgreements, `111111111111`)
@@ -67,19 +67,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
     "logged in user id in billInfo"
   );
 
-  // const getItemsOfRateCard = async (rateCardId: any) => {
-  //   const rateCardIdSchema = {
-  //     rateCardId: rateCardId,
-  //   };
-  //   if (rateCardId) {
-  //     const getItems = await conetnt.getRateCardByFilter(rateCardIdSchema);
-  //     // setItemsOfSelectedRateCard(getItems?.data?.rateCard);
-  //     // setAgreementLineItems(getItems?.data?.rateCard);
-  //     console.log(getItems?.data?.rateCard, ` itemsList `)
-
-  //   }
-
-  // };
+  
 
 
 
@@ -109,7 +97,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
   };
   console.log(employeeDocuments, `tableitemdata`)
 
-  const isCorporateNamesHandler = (event: any) => {
+  const isCorporateNamesHandler = (contest: any) => {
     let lineItems = {
       itemId: "",
       itemName: "",
@@ -138,9 +126,9 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
     // getEmployerSettings();
     setRateCards([]);
     setTableItemData([]);
-    let isCorporateNamesText =
-      event.target.options[event.target.options.selectedIndex].text;
-    let isCorporateNamesId = event.target.value;
+     let isCorporateNamesText =contest?.agreementName
+    //   event.target.options[event.target.options.selectedIndex].text;
+     let isCorporateNamesId = contest?.agreementId;
     // getItemsOfRateCard(isCorporateNamesId);
 
     corporateAgreements.map((agreements: any) => {
@@ -160,7 +148,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
           console.log(agreements?.skus, "tableAgreements")
           lineItems = {
             itemId: agreements?.skus?.[lopa]?.skuId,
-            itemName: agreements?.skus?.[lopa]?.skuName ,
+            itemName: agreements?.skus?.[lopa]?.skuName,
             itemCode: agreements?.skus?.[lopa]?.skuCode,
             itemDescription: agreements?.skus?.[lopa]?.skuDescription,
             itemType: agreements?.skus?.[lopa]?.skuType,
@@ -174,11 +162,11 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
               (agreements?.skus?.[lopa]?.quantity ? agreements?.skus?.[lopa]?.quantity : 1),
             group: {
               groupId: agreements?.skus?.[lopa]?.skuGroup?.skuGroupId,
-              groupName: agreements?.skus?.[lopa]?.skuGroup?.skuGroupName ?agreements?.skus?.[lopa]?.skuGroup?.skuGroupName: agreements?.skus?.[lopa]?.skuGroup?.skuGroup,
+              groupName: agreements?.skus?.[lopa]?.skuGroup?.skuGroupName ? agreements?.skus?.[lopa]?.skuGroup?.skuGroupName : agreements?.skus?.[lopa]?.skuGroup?.skuGroup,
             },
             subGroup: {
-              subGroupId: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId ?agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId : agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId,
-              subGroupName: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupName ? agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupName: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroup,
+              subGroupId: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId ? agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId : agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId,
+              subGroupName: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupName ? agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupName : agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroup,
             },
             remarks: "string",
           };
@@ -207,7 +195,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
   console.log(status, `sta`)
   console.log(apiData?.agreementInfo?.agreementId, `show in main`)
 
-  return(
+  return (
     <>
 
       <div className="p-4 sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 sm:pt-5">
@@ -216,7 +204,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
         </label>
         <div className="mt-1 sm:mt-0 sm:col-span-7 inline-flex items-center">
 
-          <select
+          {/* <select
             id="agreement"
             // disabled={disableAllPostIfCancel}
             disabled={(getStatus == MedexOrderStatus.CLOSED) || isEditable}
@@ -236,16 +224,16 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
               <option key={context?.agreementId} value={context?.agreementId}>{context?.agreementName}</option>
             )) : null}
 
-          </select>
-          <div className="px-4">
+          </select> */}
+          {/* <div className="px-4">
             <button
               onClick={() => showSlider(true)}
               disabled={getStatus == MedexOrderStatus.CLOSED}
 
               className={getStatus == MedexOrderStatus.CLOSED ? "underline text-gray-500 mt-2 mr-2 cursor-pointer" : "underline text-blue-800 mt-2 mr-2 cursor-pointer"}>              View Items
             </button>
-          </div>
-          <div>
+          </div> */}
+          {/* <div>
             {billInstructions ?
               <div className="ml-6 mr-6 sm:col-span-1">
                 <dt className="text-sm font-medium text-gray-500">Billing Instructions: </dt>
@@ -253,8 +241,8 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
               </div>
 
               : null}
-          </div>
-          <div>
+          </div> */}
+          {/* <div>
             <div className="flex ml-10 items-end">
               <div className="file_select">
                 <div className="flex w-50  items-center justify-center bg-grey-lighter">
@@ -281,9 +269,44 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
                   </label>
                 </div>
               </div>
-              {/* <input type="file" name="select" id="select" className=" w-100 pl-1 mx-2 mb-3 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md" /> */}
             </div>
-          </div>
+          </div> */}
+          <ul>
+{corporateAgreements ? corporateAgreements.map((agreements, idx)=>(
+            <li key={idx} onClick={(e)=>{isCorporateNamesHandler(agreements)}}>
+            
+
+
+                <div className="grid grid-cols-2 gap-4 ml-3 pb-4">
+{" "}
+                  <div className="lg:ml-20">
+                    <div className="text-gray-700 text-lg  font-medium">Employer Information</div>
+                    <div className="text-gray-700 pt-1 capitalize"><span className="text-gray-500">Name: </span>{agreements?.employerInfo.employerName}</div>
+                    <div className="text-gray-700 pt-1"><span className="text-gray-500">instructionsForBilling: </span>{agreements?.instructionsForBilling}</div>
+                    <div className="text-gray-700 pt-1"><span className="text-gray-500">sponsorshipPercent: </span>{agreements?.sponsorshipPercent}</div>
+
+                  </div>
+                  <div className="lg:ml-20">
+                    <div className="text-gray-700 text-lg font-medium">SKU Details</div>
+                    {agreements?.skus?.map((sku)=>(
+
+                    <div className="text-gray-700 pt-1"><span className="text-gray-500">Name: </span>{sku?.skuName}</div>
+                    )) }
+
+                    {/* <div className="text-gray-700 pt-1"><span className="text-gray-500">Unit Price: </span></div>
+                    <div className="text-gray-700 pt-1"><span className="text-gray-500">Quantity: </span></div>
+                    <div className="text-gray-700 pt-1"><span className="text-gray-500">Total Price: </span></div>
+                    <div className="text-gray-700 pt-1"><span className="text-gray-500">Group: </span></div>
+                    <div className="text-gray-700 pt-1"><span className="text-gray-500">Sub-Group: </span></div> */}
+                  </div>
+                 
+
+                </div>
+             
+            </li>
+            )): ""}
+          </ul>
+
 
         </div>
 

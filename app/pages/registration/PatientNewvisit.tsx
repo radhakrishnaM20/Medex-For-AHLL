@@ -397,20 +397,12 @@ export default function PatientNewvisit({ color }: any, e: any) {
     //alert("billingObject : " + JSON.stringify(billingObject));
    // alert("AHLL Visit Id : " + Otype);
 
-    if(Otype ===  'corporate_aggrement'){
-      
-
+    if(Otype ===  'corporate_agreement'){
       Router.push(
         "../billing/corporatebill?visitId=" + visitdetails.data.ahllVisitId
-      );
+      )
     }
-    // Router.push(
-    //   "../billing/corporatebill?visitId=" + visitdetails.data.ahllVisitId
-    // );
-    //alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
-    // Router.push(
-    //   "../billing/AllComponentViewPage?visitId=" + visitdetails.data.ahllVisitId
-    // );
+    
     if (Otype === "custom"){
       Router.push(
         "../billing/viewCustomPage?visitId=" + visitdetails.data.ahllVisitId
