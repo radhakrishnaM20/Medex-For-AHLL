@@ -59,7 +59,7 @@ function OpenBill() {
     state?.[0]?.startDate.toLocaleDateString()
   );
   const [toDateFilter, setToDateFilter] = useState(
-    addDays(state?.[0]?.endDate,1).toLocaleDateString()
+    addDays(state?.[0]?.endDate,0).toLocaleDateString()
   );
 
 console.log(fromDateFilter,toDateFilter,"from and to initial call")
