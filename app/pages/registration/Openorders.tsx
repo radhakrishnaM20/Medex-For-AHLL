@@ -3,6 +3,7 @@ import OPOrdersInfo from "../../services/OPordersinfo.service";
 import moment from "moment";
 import React, { Fragment, useEffect, useState } from "react";
 import Router, { useRouter } from "next/router";
+import { dateNew } from "../../components/Billing/ReUsableFunctions";
 const Openorders: NextPage = () => {
   const [Orderslist, setOrderslist] = useState<any>([]);
   const router = useRouter();
@@ -60,7 +61,7 @@ const Openorders: NextPage = () => {
                       </th>
                       <th
                         scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
                       >
                         Date / Time
                       </th>
@@ -109,10 +110,11 @@ const Openorders: NextPage = () => {
                           <td className="px-6 py-4 text-sm font-medium text-gray-900">
                             {OpenOrdersData?.orderId}
                           </td>
-                          <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          <td className="px-2 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">
+                            {dateNew(OpenOrdersData?.metaInfo?.createdAt)}<br/>
                             {moment(new Date(OpenOrdersData?.metaInfo?.createdAt * 1000))
                               .utc(true)
-                              .format("YYYY-MM-DD hh:mm:ss")}
+                              .format("hh:mm:ss")}
                           </td>
                           <td className="px-6 py-4 text-sm font-medium text-gray-900">
                             {

@@ -163,6 +163,7 @@ const cancelPackage=(e:any)=>{
 
     return (
         <>
+          <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
             {/******************* View Log Model Starts From ReUsable modal Component*********************/}
             <Modal
                 title="Estimate"
