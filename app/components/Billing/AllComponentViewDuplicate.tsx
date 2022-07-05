@@ -45,20 +45,6 @@ const initialValues = {
 
 const AllComponentView = () => {
   const router = useRouter();
-  const [apiSchemaData, setApiSchemaData] = useState();
-  const [creditAt, setCreditAt] = useState(initialValues);
-  const [showModal, setShowModal] = useState(false);
-  const [partialAmount, setpartialAmount] = useState(0);
-  const [tableItemData, setTableItemData] = useState([]);
-  const [hidecancel, setHideCancel] = useState(false);
-  const [titleDataValue, setTitleDatavalue] = useState("")
-  const [open, setOpen] = useState(false);
-  const [totalAmount,setTotalAmoiunt]=useState(0)
-
-
-
-
-
   const queryId: any = router.query?.visitId;
   let vistId: any;
   let objOrderId: any = router.query.orderId;
@@ -74,6 +60,20 @@ const AllComponentView = () => {
     facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
   }
+  
+  const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
+  const [creditAt, setCreditAt] = useState(initialValues);
+  const [showModal, setShowModal] = useState(false);
+  const [partialAmount, setpartialAmount] = useState(0);
+  const [tableItemData, setTableItemData] = useState([]);
+  const [hidecancel, setHideCancel] = useState(false);
+  const [titleDataValue, setTitleDatavalue] = useState("")
+  const [open, setOpen] = useState(false);
+  const [totalAmount,setTotalAmoiunt]=useState(0)
+
+  
+
+  
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ")
 
@@ -144,6 +144,7 @@ const AllComponentView = () => {
         apiSchemaFormat.orderType = medexOrder?.orderType;
 
         setTableItemData(medexOrder?.lineItems);
+        //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
         console.log(apiSchemaFormat,medexOrder,"apiSchemaFormat order in order id func");
       }
@@ -211,8 +212,9 @@ const AllComponentView = () => {
         apiSchemaFormat.status =''; //MedexOrderStatus.OPEN;
 
         setTableItemData([]);
+        //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
-        console.log(apiSchemaFormat, "apiSchemaData in visit");
+        console.log(apiSchemaFormat,apiSchemaData, "apiSchemaFormat-apiSchemaData");
       }
     } catch (error: any) {
       console.log(error.message);
@@ -461,7 +463,8 @@ const AllComponentView = () => {
 
   useEffect(() => {
     getData();
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId])
+    setApiSchemaData(apiSchemaFormat);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
 
   return (
