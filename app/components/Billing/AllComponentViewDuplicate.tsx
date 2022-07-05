@@ -33,6 +33,7 @@ import { CreditCardOutline } from "heroicons-react";
 import DailogBox from "./DailogBox";
 import {ordersSchema} from '../../schemaFiles/orders'
 import { parse } from "node:path/win32";
+import moment from "moment";
 
 const initialValues = {
   clientType: "",
@@ -75,6 +76,8 @@ const AllComponentView = () => {
   }
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ")
+
+
 
   const getData = async () => {
     let amountPaid=0
@@ -207,9 +210,9 @@ const AllComponentView = () => {
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
         apiSchemaFormat.status =''; //MedexOrderStatus.OPEN;
 
-        //apiSchemaData.push(apiSchemaFormat);
+        setTableItemData([]);
         setApiSchemaData(apiSchemaFormat);
-        console.log(apiSchemaFormat, "apiSchemaData");
+        console.log(apiSchemaFormat, "apiSchemaData in visit");
       }
     } catch (error: any) {
       console.log(error.message);
@@ -220,9 +223,12 @@ const AllComponentView = () => {
 
   //====================================Create order ===============================
   const CreateOrdersData = () => {
-    alert("calling create function")
+    let openDate=moment(new Date()).unix()
+    apiSchemaData.openInfo.openedAt=openDate;
+    setApiSchemaData(apiSchemaData)
+    
     console.log(apiSchemaData,"api schema in create order")
-    AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         console.log(apiSchemaData.orderId, "apiSchemaData.orderId");
@@ -460,7 +466,7 @@ const AllComponentView = () => {
 
   return (
     <>
-      <div>
+
          <div>
           <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
         </div>
@@ -525,7 +531,7 @@ const AllComponentView = () => {
 
       />
         </div>
-      </div>
+
     </>
   );
 }
