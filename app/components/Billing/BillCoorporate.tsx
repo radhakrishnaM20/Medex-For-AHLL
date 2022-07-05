@@ -110,11 +110,11 @@ const BillInfo = ({ apiData, setTableItemData, setApiSchemaData,
     
     corporateAgreements.map((agreements: any) => {
       if (agreements?.agreementId == isCorporateNamesId) {
-        setSelectedAgreementDetails({
-          agreementId: isCorporateNamesId,
-          agreementName: isCorporateNamesText,
-          sponsorshipPercent: agreements?.sponsorshipPercent,
-        });
+        // setSelectedAgreementDetails({
+        //   agreementId: isCorporateNamesId,
+        //   agreementName: isCorporateNamesText,
+        //   sponsorshipPercent: agreements?.sponsorshipPercent,
+        // });
         setBillInstructions(agreements?.instructionsForBilling)
         
         apiData.agreementInfo.agreementID=isCorporateNamesId;

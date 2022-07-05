@@ -115,16 +115,17 @@ const BillTotal = ({
   totalRefundableAmount = apiSchemaData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT ? totalPaidAmount ? totalPaidAmount : 0 : totalRefundableAmount;
 
   console.log(totalDueAmount,"total due amounts")
+  apiSchemaData.totalAmount=totalBillAmount
+  apiSchemaData.totalPaidAmount=totalPaidAmount
+  apiSchemaData.customerToPay=totalBillAmount
+  apiSchemaData.employerToPay=sponshipAmount
+  setApiSchemaData(apiSchemaData)
 
-  useEffect(()=>{
-    if(apiSchemaData){
-      apiSchemaData.totalAmount=totalBillAmount
-      apiSchemaData.totalPaidAmount=totalPaidAmount
-      apiSchemaData.customerToPay=totalBillAmount
-      apiSchemaData.employerToPay=sponshipAmount
-      setApiSchemaData(apiSchemaData)
-    }
-  },[totalBillAmount,totalPaidAmount,totalBillAmount,sponshipAmount])
+  // useEffect(()=>{
+  //   if(apiSchemaData){
+     
+  //   }
+  // },[tableItemData])
 
   return (
     <>
