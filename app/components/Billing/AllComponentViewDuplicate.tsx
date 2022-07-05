@@ -30,7 +30,7 @@ import BillCustomerInfo from "./BillCustomerInfo";
 import { ChevronRightIcon } from "@heroicons/react/outline";
 import { CreditCardOutline } from "heroicons-react";
 import DailogBox from "./DailogBox";
-
+import {ordersSchema} from '../../schemaFiles/orders'
 const initialValues = {
   clientType: "",
   refundMode: "",
@@ -55,75 +55,13 @@ const AllComponentView = () => {
   );
   console.log(loggedInUser, "loggedInUser");
 
-  const apiSchemaFormat = {
-    clientId: loggedInUser?.appId,
-    status: '',
-    orderId: queryId ? null : router.query?.orderId,
-    customerInfo: {
-      medexUid: '',
-      appUserId: '',
-      appUserDisplayId: '',
-      fullName: '',
-      age: '',
-      gender: '',
-      email: '',
-      phone: '',
-      address: '',
-    },
-    facilityInfo: {
-      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-    },
-    referralInfo: {
-      referrerId: '',
-      referrerType: '',
-      referrerName: '',
-      referrerNameId: '',
-    },
-
-    employerInfo: {
-      employerId: '',
-      employerName: '',
-      employeeIdentityDocuments: '', //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
-      employerAddress: '',
-    },
-    rateCardInfo: {
-      rateCardId: '',
-      rateCardName: '',
-    },
-    agreementInfo: {
-      agreementId: '',
-      agreementName: ',',
-      sponsorshipPercent: '',
-
-    },
-    lineItems: [],
-
-    totalAmount: '',
-
-    employerToPay: '',
-    customerToPay: '',
-    amountPaid: '',
-    openInfo: {
-      openedAt: '',
-      openedBy: "",
-      description: "",
-    },
-    closedInfo: {
-      closedAt: "",
-      closedBy: "",
-      description: "",
-    },
-    cancelInfo: {
-      cancelledAt: "",
-      cancelledBy: "",
-      cancelReason: "",
-      description: "",
-    },
-    payments: [],
-    supportedDocuments: [],
-    orderType: ''
-  };
+  const apiSchemaFormat = ordersSchema;
+  apiSchemaFormat.clientId= loggedInUser?.appId,
+  apiSchemaFormat.orderId= objOrderId ? objOrderId : null,
+  apiSchemaFormat.facilityInfo= {
+    facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+  }
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ")
 
@@ -169,7 +107,7 @@ const AllComponentView = () => {
         apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
         apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
         apiSchemaFormat.customerToPay = medexOrder?.customerToPay;
-        apiSchemaFormat.amountPaid = medexOrder?.amountPaid;
+        apiSchemaFormat.amountPaid =isNaN(medexOrder?.amountPaid)?Number(0): Number(medexOrder?.amountPaid);
 
         apiSchemaFormat.openInfo.openedAt = medexOrder?.openInfo?.openedAt;
         apiSchemaFormat.openInfo.openedBy = medexOrder?.openInfo?.openedBy;
@@ -231,10 +169,10 @@ const AllComponentView = () => {
         apiSchemaFormat.agreementInfo.sponsorshipPercent = "";
         apiSchemaFormat.lineItems = [];
 
-        apiSchemaFormat.totalAmount = "0";
-        apiSchemaFormat.employerToPay = "0";
-        apiSchemaFormat.customerToPay = "0";
-        apiSchemaFormat.amountPaid = "0";
+        apiSchemaFormat.totalAmount = 0;
+        apiSchemaFormat.employerToPay = 0;
+        apiSchemaFormat.customerToPay = 0;
+        apiSchemaFormat.amountPaid = 0;
 
         apiSchemaFormat.openInfo.openedAt = "";
         apiSchemaFormat.openInfo.openedBy = "";
