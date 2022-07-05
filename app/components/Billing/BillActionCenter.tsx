@@ -45,7 +45,6 @@ const BillActionCenter = ({ ApiData, updateHandler, setShowEstimateModal,
 
     const [selectedCheckout, setSelectedCheckout] = useState(checkoutOptions[0]);
 
-
     let refund: any;
     let paidAmount: any;
 
@@ -75,6 +74,8 @@ const BillActionCenter = ({ ApiData, updateHandler, setShowEstimateModal,
 
 
     const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
+
+const cancelPackage=(e:any)=>{
 
     const creditNoteShema = {
         invoiceId: "",
@@ -143,15 +144,18 @@ const BillActionCenter = ({ ApiData, updateHandler, setShowEstimateModal,
         ApiData.amountPaid = paidAmount / 100;
     }
     console.log(ApiData, "ApiData while cancelled")
+
     const orderSchema = {
         order: ApiData,
         creditNote: creditNoteShema,
     };
     console.log("datatata", orderSchema)
 
-    // AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId);
-    // alert("updated successfully");
+    AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId);
+    alert("updated successfully");
 
+}
+   
 
     return (
         <>

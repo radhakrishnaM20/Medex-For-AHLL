@@ -207,8 +207,9 @@ const AllComponentView = () => {
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
         apiSchemaFormat.status =''; //MedexOrderStatus.OPEN;
 
+        //apiSchemaData.push(apiSchemaFormat);
         setApiSchemaData(apiSchemaFormat);
-        console.log(apiSchemaData, "apiSchemaData");
+        console.log(apiSchemaFormat, "apiSchemaData");
       }
     } catch (error: any) {
       console.log(error.message);

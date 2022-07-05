@@ -6,7 +6,7 @@ import ViewRateCardItems from "./ViewRateCardItems";
 import Modal from "./Modal";
 import React from "react";
 import TransactionHistory from "./TransactionHistory";
-import { MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 
 const BillTotal = ({
   tableItemData,
@@ -179,7 +179,7 @@ const BillTotal = ({
               </div>
             </dd>
           </div>
-          {hidecancel?<div className="px-4 py-5 sm:p-6">
+          {(hidecancel||apiSchemaData?.status===MedexOrderStatus.CANCELLED)?<div className="px-4 py-5 sm:p-6">
             <dt className="text-base font-normal text-gray-900">Refund Amount</dt>
             <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
               <div className="flex items-baseline text-2xl font-semibold">
