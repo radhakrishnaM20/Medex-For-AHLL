@@ -12,6 +12,7 @@ import employerSettings from "../../services/employer.service";
 import Slider from "./slider";
 import { nanoid } from "nanoid";
 import { MedexOrderStatus } from "../../models/MedexOrder";
+import { CheckCircleIcon, ChevronRightIcon, MailIcon } from '@heroicons/react/solid'
 
 const BillInfo = ({ apiData, disableAllPostIfCancel,
 
@@ -33,7 +34,45 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
   const [show, setShow] = useState(false)
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [billInstructions, setBillInstructions] = useState()
-
+  const applications = [
+    {
+      applicant: {
+        name: 'Ricardo Cooper',
+        email: 'ricardo.cooper@example.com',
+        imageUrl:
+          'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
+      },
+      date: '2020-01-07',
+      dateFull: 'January 7, 2020',
+      stage: 'Completed phone screening',
+      href: '#',
+    },
+    {
+      applicant: {
+        name: 'Kristen Ramos',
+        email: 'kristen.ramos@example.com',
+        imageUrl:
+          'https://images.unsplash.com/photo-1550525811-e5869dd03032?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
+      },
+      date: '2020-01-07',
+      dateFull: 'January 7, 2020',
+      stage: 'Completed phone screening',
+      href: '#',
+    },
+    {
+      applicant: {
+        name: 'Ted Fox',
+        email: 'ted.fox@example.com',
+        imageUrl:
+          'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
+      },
+      date: '2020-01-07',
+      dateFull: 'January 7, 2020',
+      stage: 'Completed phone screening',
+      href: '#',
+    },
+  ]
+  
 
   console.log(apiData, `apiData Coarporate Component`)
   // const agreementsList = async () => {
@@ -67,7 +106,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
     "logged in user id in billInfo"
   );
 
-  
+
 
 
 
@@ -126,11 +165,11 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
     // getEmployerSettings();
     setRateCards([]);
     setTableItemData([]);
-     let isCorporateNamesText =contest?.agreementName
+    let isCorporateNamesText = contest?.agreementName
     //   event.target.options[event.target.options.selectedIndex].text;
-     let isCorporateNamesId = contest?.agreementId;
+    let isCorporateNamesId = contest?.agreementId;
     // getItemsOfRateCard(isCorporateNamesId);
-
+console.log(contest,`itemdetails`)
     corporateAgreements.map((agreements: any) => {
 
 
@@ -144,13 +183,13 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
         setBillInstructions(agreements?.instructionsForBilling)
         console.log(agreements, `itemdetails`)
         // setSkuItems(agreements?.skus)
-        for (let lopa = 0; lopa < agreements?.skus.length; lopa++) {
-          console.log(agreements?.skus, "tableAgreements")
+        for (let lopa = 0; lopa < agreements?.skus[0]?.inclusions.length; lopa++) {
+          console.log(agreements?.skus[0], "tableAgreements")
           lineItems = {
-            itemId: agreements?.skus?.[lopa]?.skuId,
-            itemName: agreements?.skus?.[lopa]?.skuName,
-            itemCode: agreements?.skus?.[lopa]?.skuCode,
-            itemDescription: agreements?.skus?.[lopa]?.skuDescription,
+            itemId: agreements?.skus[0]?.inclusions?.[lopa]?.skuId,
+            itemName: agreements?.skus[0]?.inclusions?.[lopa]?.skuName,
+            itemCode: agreements?.skus[0]?.inclusions?.[lopa]?.skuCode,
+            itemDescription: agreements?.skus[0]?.inclusions?.[lopa]?.skuDescription,
             itemType: agreements?.skus?.[lopa]?.skuType,
             inclusions: agreements?.skus?.[lopa]?.inclusions ? agreements?.skus?.[lopa]?.inclusions : [],
             status: "", // will be added in fulfillments
@@ -198,52 +237,29 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
   return (
     <>
 
-      <div className="p-4 sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 sm:pt-5">
-        <label htmlFor="agreement" className="block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2">
-          Coorporate Package
-        </label>
-        <div className="mt-1 sm:mt-0 sm:col-span-7 inline-flex items-center">
+      <div className=" sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 ">
+        
+        <div className="mt-1 sm:mt-0 sm:col-span-7  items-center">
 
-          {/* <select
-            id="agreement"
-            // disabled={disableAllPostIfCancel}
-            disabled={(getStatus == MedexOrderStatus.CLOSED) || isEditable}
-            name="agreement"
-            autoComplete="agreement-name"
-            defaultValue={apiData?.agreementInfo?.agreementId}
-            value={apiData?.agreementInfo?.agreementId}
-            onChange={(e) => isCorporateNamesHandler(e)}
+         
+          <div className="grid grid-cols-3 gap-4 pb-4">
+          <div className="lg:mt-10 pl-4">
+            <div className="text-gray-700 text-left  mb-5  uppercase"><span>Employer Info</span></div>
+           
+            {/* <div className="text-gray-700 pt-1"><span className="text-gray-500">instructionsForBilling: </span></div>
+            <div className="text-gray-700 pt-1"><span className="text-gray-500">sponsorshipPercent: </span></div> */}
 
+          </div>
+          <div className="mt-10">
+            <div className="text-gray-700 text-leftmb-5  uppercase"><p className="text-gray-500 mr-1 capitalize">Employer Name:<span >{corporateAgreements ? corporateAgreements[0]?.employerInfo?.employerName : null} </span></p></div>
+           
+            {/* <div className="text-gray-700 pt-1"><span className="text-gray-500">instructionsForBilling: </span></div>
+            <div className="text-gray-700 pt-1"><span className="text-gray-500">sponsorshipPercent: </span></div> */}
 
-            // disabled={isEditable}
-            className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-          >            <option value="">select </option>
-            {corporateAgreements ? corporateAgreements.map((context: any, idx: any) => (
-
-
-              <option key={context?.agreementId} value={context?.agreementId}>{context?.agreementName}</option>
-            )) : null}
-
-          </select> */}
-          {/* <div className="px-4">
-            <button
-              onClick={() => showSlider(true)}
-              disabled={getStatus == MedexOrderStatus.CLOSED}
-
-              className={getStatus == MedexOrderStatus.CLOSED ? "underline text-gray-500 mt-2 mr-2 cursor-pointer" : "underline text-blue-800 mt-2 mr-2 cursor-pointer"}>              View Items
-            </button>
-          </div> */}
-          {/* <div>
-            {billInstructions ?
-              <div className="ml-6 mr-6 sm:col-span-1">
-                <dt className="text-sm font-medium text-gray-500">Billing Instructions: </dt>
-                <dd className="mt-1 text-sm font-bold text-pink-600		">{billInstructions}</dd>
-              </div>
-
-              : null}
-          </div> */}
-          {/* <div>
-            <div className="flex ml-10 items-end">
+          </div>
+          <div>
+          <div>
+            <div className="flex mt-10 items-end">
               <div className="file_select">
                 <div className="flex w-50  items-center justify-center bg-grey-lighter">
                   <label
@@ -270,44 +286,54 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
                 </div>
               </div>
             </div>
-          </div> */}
-          <ul>
-{corporateAgreements ? corporateAgreements.map((agreements, idx)=>(
-            <li className="h-48 shadow-xl mb-20 lg:h-auto rounded-b-xl flex-none bg-cover rounded-t lg:rounded-t-none lg:rounded-l text-center overflow-hidden" key={idx} onClick={(e)=>{isCorporateNamesHandler(agreements)}}>
-            
-
-
-                <div className="grid grid-cols-2 gap-4 ml-3 pb-4">
-{" "}
-                  {/* <div className="lg:ml-20">
-                    <div className="text-gray-700 pt-1 capitalize"><span className="text-gray-500">Name: </span>{agreements?.agreementName}</div>
-                    <div className="text-gray-700 pt-1"><span className="text-gray-500">instructionsForBilling: </span>{agreements?.instructionsForBilling}</div>
-                    <div className="text-gray-700 pt-1"><span className="text-gray-500">sponsorshipPercent: </span>{agreements?.sponsorshipPercent}</div>
-
-                  </div> */}
-                  <div className="lg:ml-20">
-                    <div className="text-gray-700 text-lg font-medium">{agreements?.agreementName}Details</div>
-                    {agreements?.skus?.map((sku)=>(
-
-                    <div className="text-gray-700 pt-1"><span className="text-gray-500">Name: </span>{sku?.skuName}</div>
-                    )) }
-
-                    {/* <div className="text-gray-700 pt-1"><span className="text-gray-500">Unit Price: </span></div>
-                    <div className="text-gray-700 pt-1"><span className="text-gray-500">Quantity: </span></div>
-                    <div className="text-gray-700 pt-1"><span className="text-gray-500">Total Price: </span></div>
-                    <div className="text-gray-700 pt-1"><span className="text-gray-500">Group: </span></div>
-                    <div className="text-gray-700 pt-1"><span className="text-gray-500">Sub-Group: </span></div> */}
-                  </div>
+          </div>
+          </div>
+         
+          </div>
+          <div className="ml-20 grid grid-cols-1 gap-4 pb-4">
+      <ul role="list" className="divide-y divide-gray-200">
+        {corporateAgreements ? corporateAgreements.map((agreement,idx) => (
+          <li             onClick={(e) => isCorporateNamesHandler(agreement)}
+          key={idx}>
+            <a  className="block hover:bg-gray-50">
+              <div className="flex items-center px-4 py-4 sm:px-6">
+                <div className="min-w-0 flex-1 flex items-center">
                  
-
+                  <div className="min-w-0 flex-1 px-4 md:grid md:grid-cols-2 md:gap-4">
+                    <div>
+                      <p className="text-sm font-medium text-indigo-600 truncate">Agreement Name</p>
+                      <p className="mt-2 flex items-center text-sm text-gray-500">
+                        <span className="truncate  uppercase">{agreement?.agreementName}</span>
+                      </p>
+                    </div>
+                    <div className="hidden md:block">
+                      <div>
+                      package Name
+                      {agreement?.skus.map((sku)=>(
+                        <p className="mt-2 flex items-center text-sm text-gray-500">
+                          
+                          <CheckCircleIcon className="flex-shrink-0 mr-1.5 h-5 w-5 text-green-400 uppercase" aria-hidden="true" />
+                          {sku?.skuName}
+                        </p>
+                      ))}
+                        
+                      </div>
+                    </div>
+                  </div>
                 </div>
-             
-            </li>
-            )): ""}
-          </ul>
-
-
+                <div>
+                  <ChevronRightIcon className="h-5 w-5 text-gray-400" aria-hidden="true" />
+                </div>
+              </div>
+            </a>
+          </li>
+        )): null}
+      </ul>
+    </div>
+        
         </div>
+        
+          
 
         <Slider
           show={show} setShow={setShow} tableItemData={tableItemData} />
