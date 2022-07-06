@@ -396,9 +396,12 @@ export default function PatientNewvisit({ color }: any, e: any) {
     const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
     //alert("billingObject : " + JSON.stringify(billingObject));
     //alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
-    Router.push(
-      "../billing/AllComponentViewDuplicatePage?visitId=" + visitdetails.data.ahllVisitId
-    );
+    if(Otype==="retail"){
+      Router.push(
+        "../billing/retailBill?visitId=" + visitdetails.data.ahllVisitId
+      );
+    }
+    
   };
 
   const Familytagging = async () => {

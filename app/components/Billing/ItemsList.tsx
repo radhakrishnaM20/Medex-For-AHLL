@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { table } from "console";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import rateCard from "../../pages/billing/rateCard";
 
 const ItemsList = ({ tableItemData, setTableItemData, ApiData,setApiSchemaData }: any) => {
   //const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
@@ -109,6 +110,7 @@ setApiSchemaData(ApiData)
   return (
     <>
       <div className="flex flex-col border ">
+      <div><h1>{ApiData?.rateCardInfo?.rateCardName}</h1></div>
         <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow overflow-hidden border-b border-gray-200 ">
@@ -120,6 +122,12 @@ setApiSchemaData(ApiData)
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
                       SL. NO
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                    >
+                      Rate Card
                     </th>
                     <th
                       scope="col"
@@ -151,6 +159,12 @@ setApiSchemaData(ApiData)
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
                       QUANTITY
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                    >
+                      Tax
                     </th>
                     <th
                       scope="col"
@@ -193,8 +207,12 @@ setApiSchemaData(ApiData)
                             {idx + 1}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {ApiData?.rateCardInfo?.rateCardName}
+                          </td>
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.group?.groupName}
                           </td>
+                         
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.subGroup?.subGroupName}
                           </td>
@@ -230,6 +248,9 @@ setApiSchemaData(ApiData)
                                 +
                               </button>
                             )}
+                          </td>
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            20
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {

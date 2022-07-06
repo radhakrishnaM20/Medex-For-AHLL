@@ -48,6 +48,7 @@ function OpenBill() {
   const[disablePrevious,setDisablePrevious]=useState(false)
   const [disableNext,setDisableNext]=useState(false)
 
+
   const [state, setState] = useState([
     {
       startDate: new Date(),
@@ -458,10 +459,13 @@ console.log(orderDataByFilter,"api data")
                             <td
                               className="px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
                               onClick={() => {
-                                Router.push({
-                                  pathname: "/billing/AllComponentViewDuplicatePage",
-                                  query: { orderId: contest?.orderId },
-                                });
+                                if(contest?.orderType==="retail"){
+                                  Router.push({
+                                    pathname: "/billing/retailBill",
+                                    query: { orderId: contest?.orderId },
+                                  });
+                                }
+                              
                               }}
                             >
                               <a
