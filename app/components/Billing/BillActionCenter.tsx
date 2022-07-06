@@ -79,13 +79,11 @@ const BillActionCenter = ({ ApiData, updateHandler, setShowEstimateModal,
     const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
 const cancelPackage=(e:any)=>{
-
     const creditNoteShema = {
         invoiceId: "",
         orderId: ApiData?.orderId,
         clientId: ApiData?.clientId,
         status: "initiated",
-        // createdAt:'date',
         customerInfo: {
             medexUid: ApiData?.customerInfo?.medexUid,
             appUserId: ApiData?.customerInfo?.appUserId,
@@ -157,10 +155,7 @@ const cancelPackage=(e:any)=>{
     AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId);
     setTitleDatavalue("Updated Successfully");
     setOpen(true)
-
 }
-   
-
     return (
         <>
           <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
