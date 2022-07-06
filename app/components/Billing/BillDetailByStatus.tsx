@@ -59,7 +59,7 @@ function OpenBill() {
     state?.[0]?.startDate.toLocaleDateString()
   );
   const [toDateFilter, setToDateFilter] = useState(
-    addDays(state?.[0]?.endDate,1).toLocaleDateString()
+    addDays(state?.[0]?.endDate,0).toLocaleDateString()
   );
 
 console.log(fromDateFilter,toDateFilter,"from and to initial call")
@@ -459,7 +459,7 @@ console.log(orderDataByFilter,"api data")
                               className="px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
                               onClick={() => {
                                 Router.push({
-                                  pathname: "/billing/AllComponentViewPage",
+                                  pathname: "/billing/AllComponentViewDuplicatePage",
                                   query: { orderId: contest?.orderId },
                                 });
                               }}

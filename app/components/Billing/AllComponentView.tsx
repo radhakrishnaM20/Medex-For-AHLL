@@ -844,8 +844,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           rateCardId={rateCardId}
           rateCardName={rateCardName}
           isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
-
-
         />
         : null
       }
@@ -864,7 +862,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           setBlobUrl={setBlobUrl}
           status={getStatus}
           isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
-
         />
         : null
       }
@@ -906,8 +903,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         toggleReview={toggleReview}
         selectedItemListAmount={selectedItemListAmount}
         setSelectedItemListAmount={setSelectedItemListAmount}
-
-
       />
 
       <BillTotal

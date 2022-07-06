@@ -1,11 +1,11 @@
 import conetnt from "../../services/content.service";
 
 function ViewRateCardItems({
-  tableItemData,
+  retailRateCard,
   itemsOfSelectedRateCard,
   agreementLineItems,
 }: any) {
-  console.log(tableItemData,"view items");
+  console.log(retailRateCard,"view items");
   console.log(agreementLineItems, "agreement line items in view");
   return (
     <div>
@@ -46,8 +46,8 @@ function ViewRateCardItems({
           <tbody className="bg-white divide-y  divide-gray-200">
             {/* //need to change a validatioin for rateCardId or
             itemsOfSelectedRateCard */}
-            {tableItemData ? (
-              tableItemData.map((selectedRateCardItems: any, idx: number) => {
+            {retailRateCard ? (
+              retailRateCard.map((selectedRateCardItems: any, idx: number) => {
                 return (
                   <tr key={idx}>
                     <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
