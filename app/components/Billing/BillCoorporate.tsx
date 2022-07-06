@@ -14,23 +14,9 @@ import { nanoid } from "nanoid";
 import { MedexOrderStatus } from "../../models/MedexOrder";
 import { CheckCircleIcon, ChevronRightIcon, MailIcon } from '@heroicons/react/solid'
 
-const BillInfo = ({ apiData, disableAllPostIfCancel,
-
-  setItemsOfSelectedRateCard,
-  setTableItemData,
-  setSelectedEmployerDetails,
-  toggleReview,
-  setSelectedAgreementDetails,
-  selectedAgreementDetails,
-  tableItemData,
-  setCheckStatus,
-  checkStatus,
-  setBlobUrl,
-  getStatus,
-  isEditable
+const BillInfo = ({ apiData, setTableItemData, setApiSchemaData,
 }: any) => {
-  const [corporateAgreements, setCorporateAgreements] = useState()
-  const [rateCards, setRateCards] = useState([]);
+  const [corporateAgreements, setCorporateAgreements] = useState();
   const [show, setShow] = useState(false)
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [billInstructions, setBillInstructions] = useState()
@@ -38,23 +24,19 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
   
 
   console.log(apiData, `apiData Coarporate Component`)
-  // const agreementsList = async () => {
-  //   const res = await employerSettings.getEmployersList()
-  //   console.log(res?.data?.agreement, `agreementList`)
-  //   setCorporateAgreements(res?.data?.agreement)
-  // }
+
   const getItemsOfRateCard = async (data: any) => {
     const getItems = await employerSettings.getEmployerByEmployerId(data)
     console.log(getItems?.data?.agreement, `getItems`)
     setCorporateAgreements(getItems?.data?.agreement)
   }
   console.log(corporateAgreements, `111111111111`)
+  console.log(apiData?.employerInfo?.employerId, "getItems");
   useEffect(() => {
-    //agreementsList()  
     getItemsOfRateCard(apiData?.employerInfo?.employerName)
-    setCheckStatus(true)
+    // setCheckStatus(true)
   }, [apiData?.employerInfo?.employerName])
-  console.log(checkStatus, `checkStatus`)
+  // console.log(checkStatus, `checkStatus`)
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -68,10 +50,6 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
     objOrderId,
     "logged in user id in billInfo"
   );
-
-
-
-
 
 
 
@@ -124,9 +102,8 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
     };
     let lineItemsArray: any = [];
 
-
-    // getEmployerSettings();
-    setRateCards([]);
+    apiData.rateCardInfo.rateCardId = null;
+    apiData.rateCardInfo.rateCardName = null;
     setTableItemData([]);
     let isCorporateNamesText = contest?.agreementName
     //   event.target.options[event.target.options.selectedIndex].text;
@@ -134,16 +111,17 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
     // getItemsOfRateCard(isCorporateNamesId);
 console.log(contest,`itemdetails`)
     corporateAgreements.map((agreements: any) => {
-
-
       if (agreements?.agreementId == isCorporateNamesId) {
-
-        setSelectedAgreementDetails({
-          agreementId: isCorporateNamesId,
-          agreementName: isCorporateNamesText,
-          sponsorshipPercent: agreements?.sponsorshipPercent,
-        });
+        // setSelectedAgreementDetails({
+        //   agreementId: isCorporateNamesId,
+        //   agreementName: isCorporateNamesText,
+        //   sponsorshipPercent: agreements?.sponsorshipPercent,
+        // });
         setBillInstructions(agreements?.instructionsForBilling)
+        
+        apiData.agreementInfo.agreementID=isCorporateNamesId;
+        apiData.agreementInfo.agreementName= isCorporateNamesText,
+        apiData.agreementInfo.sponsorshipPercent= agreements?.sponsorshipPercent,
         console.log(agreements, `itemdetails`)
         // setSkuItems(agreements?.skus)
         for (let lopa = 0; lopa < agreements?.skus[0]?.inclusions.length; lopa++) {
@@ -173,20 +151,8 @@ console.log(contest,`itemdetails`)
             remarks: "string",
           };
           lineItemsArray.push(lineItems)
-
         }
-
-        // corporateAgreements.filter((items:any)=> {
-        //   if()
-        // })
-
-
-
-
-
       }
-
-
     })
     console.log(lineItemsArray, `lineItems`)
     setTableItemData(lineItemsArray)
@@ -238,8 +204,7 @@ console.log(contest,`itemdetails`)
                     </svg>
                     <span className="mt-2 text-sm">Select a file</span>
                     <input
-                      // disabled={disableAllPostIfCancel}
-                      disabled={isEditable}
+
                       type="file"
                       className="hidden"
                       onChange={(e) => fileHandler(e)}
@@ -262,7 +227,7 @@ console.log(contest,`itemdetails`)
               <div className="flex items-center px-4 py-4 sm:px-6">
                 <div className="min-w-0 flex-1 flex items-center">
                  
-                  <div className="min-w-0 flex-1 px-4 md:grid md:grid-cols-2 md:gap-4">
+                  <div className="min-w-0 flex-1 px-  4 md:grid md:grid-cols-2 md:gap-4">
                     <div>
                       <p className="text-sm font-medium text-indigo-600 truncate">Agreement Name</p>
                       <p className="mt-2 flex items-center text-sm text-gray-500">
@@ -299,7 +264,7 @@ console.log(contest,`itemdetails`)
           
 
         <Slider
-          show={show} setShow={setShow} tableItemData={tableItemData} />
+          show={show} setShow={setShow} tableItemData={apiData?.lineItems} />
       </div>
     </>
   );
