@@ -3,16 +3,13 @@ import style from "./Billing.module.css";
 // import AppUserId from "../../services/getAppUserId.service";
 import { useRouter } from "next/router";
 import { useAppSelector } from "../../redux/hooks";
-import { PaperClipIcon, PencilIcon } from "@heroicons/react/outline";
-import { Pencil } from "heroicons-react";
-import conetnt from "../../services/content.service";
 import blobService from "../../services/blob.service";
 import React, { useState, useEffect } from "react";
 import employerSettings from "../../services/employer.service";
 import Slider from "./slider";
 import { nanoid } from "nanoid";
 import { MedexOrderStatus } from "../../models/MedexOrder";
-import { CheckCircleIcon, ChevronRightIcon, MailIcon } from '@heroicons/react/solid'
+import { CheckCircleIcon, ChevronRightIcon } from '@heroicons/react/solid'
 
 const BillInfo = ({ apiData, setTableItemData, setApiSchemaData,
 }: any) => {
@@ -124,30 +121,28 @@ const BillInfo = ({ apiData, setTableItemData, setApiSchemaData,
       remarks: "string",
     };
     let lineItemsArray: any = [];
-
+    
     apiData.rateCardInfo.rateCardId = null;
     apiData.rateCardInfo.rateCardName = null;
     setTableItemData([]);
     let isCorporateNamesText = contest?.agreementName
-    //   event.target.options[event.target.options.selectedIndex].text;
     let isCorporateNamesId = contest?.agreementId;
-    // getItemsOfRateCard(isCorporateNamesId);
     corporateAgreements.map((agreements: any) => {
       if (agreements?.agreementId == isCorporateNamesId) {
-        // setSelectedAgreementDetails({
-        //   agreementId: isCorporateNamesId,
-        //   agreementName: isCorporateNamesText,
-        //   sponsorshipPercent: agreements?.sponsorshipPercent,
-        // });
+        
         setBillInstructions(agreements?.instructionsForBilling)
-
+        console.log(agreements,`employerInfo`)
         apiData.agreementInfo.agreementId = isCorporateNamesId;
         apiData.agreementInfo.agreementName = isCorporateNamesText,
           apiData.agreementInfo.sponsorshipPercent = agreements?.sponsorshipPercent,
-          console.log(agreements, `itemdetails`)
+          console.log(agreements?.skus[0].inclusions, `itemdetails`)
         // setSkuItems(agreements?.skus)
+        //console.log(json.parse(lineItemSkus), "tableAgreements")
+
+
         for (let lopa = 0; lopa < agreements?.skus.length; lopa++) {
-          console.log(agreements?.skus[0], "tableAgreements")
+       
+
           lineItems = {
             itemId: agreements?.skus?.[lopa]?.skuId,
             itemName: agreements?.skus?.[lopa]?.skuName,
@@ -179,11 +174,8 @@ const BillInfo = ({ apiData, setTableItemData, setApiSchemaData,
     console.log(lineItemsArray, `lineItems`)
     setTableItemData(lineItemsArray)
   };
-  const showSlider = (e) => {
-    setShow(true)
-  }
-  console.log(status, `sta`)
-  console.log(apiData?.agreementInfo?.agreementId, `show in main`)
+  
+
 
   return (
     <>
@@ -202,17 +194,20 @@ const BillInfo = ({ apiData, setTableItemData, setApiSchemaData,
 
             </div>
             <div className="mt-10">
-              <div className="text-gray-700 text-leftmb-5  uppercase"><p className="text-gray-500 mr-1 capitalize">Employer Name:<span >{corporateAgreements ? corporateAgreements[0]?.employerInfo?.employerName : apiData?.employerInfo?.employerId} </span></p></div>
+              <div className="text-gray-700 text-left mb-5  uppercase"><p className="text-gray-500 mr-1 capitalize">Employer Name:<span >{corporateAgreements ? corporateAgreements[0]?.employerInfo?.employerName : apiData?.employerInfo?.employerName} </span></p></div>
 
               {/* <div className="text-gray-700 pt-1"><span className="text-gray-500">instructionsForBilling: </span></div>
             <div className="text-gray-700 pt-1"><span className="text-gray-500">sponsorshipPercent: </span></div> */}
 
             </div>
-            {billInstructions ? <div>
-              <p>billInstructions : {billInstructions}</p>  
-              <a onClick={() => getItemsOfRateCard(employeId)}>Change package</a>
+            {MedexOrderStatus.OPEN===apiData?.status || billInstructions ? <div className="mt-10">
+              <p className="ml-2.5 text-sm font-medium uppercase">bill Instructions : {billInstructions}</p>  
+              <a 
+className="underline ml-2.5 text-red-500 mt-2 mr-2 cursor-pointer"
+              onClick={() => getItemsOfRateCard(employeId)}>Change package</a>
 
             </div> : null}
+            
             <div>
 
               <div>
