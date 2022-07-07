@@ -226,7 +226,7 @@ const AllComponentView = () => {
   //====================================Create order ===============================
   const CreateOrdersData = () => {
     let openDate=moment(new Date()).unix()
-    apiSchemaData.openInfo.openedAt=openDate;
+    apiSchemaData.openInfo.openedAt=openDate.toString();
     setApiSchemaData(apiSchemaData)
     
     console.log(apiSchemaData,"api schema in create order")
@@ -293,9 +293,7 @@ const AllComponentView = () => {
     merchantId: "GPuff1BvjdrgN8",
     packageList: objPackageList,
     redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-    userReferenceId: queryId
-      ? apiSchemaData?.patientId
-      : apiSchemaData?.customerInfo?.appUserId,
+    userReferenceId: apiSchemaData?.customerInfo?.appUserId,
     extraInfo: partialAmount ? partialAmount * 100 : dueAmount ? dueAmount * 100 : 0,
   };
 
@@ -362,9 +360,9 @@ const AllComponentView = () => {
         if (res?.data?.medexOrderId) {
           let razorpayLink = AHLLBilling.connectRazorpaygateway(
             res?.data?.medexOrderId,
-            queryId ? apiSchemaData?.customerInfo?.phone : apiSchemaData?.customerInfo?.phone,
-            queryId ? apiSchemaData?.customerInfo : apiSchemaData?.customerInfo?.email,
-            queryId ? apiSchemaData?.customerInfo : apiSchemaData?.customerInfo?.appUserId
+            apiSchemaData?.customerInfo?.phone,
+            apiSchemaData?.customerInfo?.email,
+            apiSchemaData?.customerInfo?.appUserId
           );
           // console.log(razorpayLink, "razorpayLink");
           router.push(razorpayLink);
@@ -426,7 +424,7 @@ const AllComponentView = () => {
 
   const updateHandler = async () => {
     console.log(apiSchemaData,"apiSchemaData in update handler")
-    if (apiSchemaData?.status == "cancelled" && cancelReason == "") {
+    if (apiSchemaData?.status == "cancelled" && apiSchemaFormat.cancelInfo.cancelReason == "") {
       alert("Please say the reason for cancel");
       return;
     }
@@ -457,7 +455,7 @@ const AllComponentView = () => {
   const canceRefund = () => {
     Router.push({
       pathname: "creditNote",
-      query: { orderId },
+      query: { objOrderId},
     });
   };
 
