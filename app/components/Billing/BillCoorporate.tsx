@@ -13,46 +13,28 @@ import Slider from "./slider";
 import { nanoid } from "nanoid";
 import { MedexOrderStatus } from "../../models/MedexOrder";
 
-const BillInfo = ({ apiData, disableAllPostIfCancel,
-
-  setItemsOfSelectedRateCard,
-  setTableItemData,
-  setSelectedEmployerDetails,
-  toggleReview,
-  setSelectedAgreementDetails,
-  selectedAgreementDetails,
-  tableItemData,
-  setCheckStatus,
-  checkStatus,
-  setBlobUrl,
-  getStatus,
-  isEditable
+const BillInfo = ({ apiData, setTableItemData, setApiSchemaData,
 }: any) => {
-  const [corporateAgreements, setCorporateAgreements] = useState()
-  const [rateCards, setRateCards] = useState([]);
+  const [corporateAgreements, setCorporateAgreements] = useState();
   const [show, setShow] = useState(false)
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [billInstructions, setBillInstructions] = useState()
 
 
   console.log(apiData, `apiData Coarporate Component`)
-  // const agreementsList = async () => {
-  //   const res = await employerSettings.getEmployersList()
-  //   console.log(res?.data?.agreement, `agreementList`)
-  //   setCorporateAgreements(res?.data?.agreement)
-  // }
+
   const getItemsOfRateCard = async (data: any) => {
     const getItems = await employerSettings.getEmployerByEmployerId(data)
     console.log(getItems?.data, `getItems`)
     setCorporateAgreements(getItems?.data?.agreement)
   }
   console.log(corporateAgreements, `111111111111`)
+  console.log(apiData?.employerInfo?.employerId, "getItems");
   useEffect(() => {
-    //agreementsList()  
     getItemsOfRateCard(apiData?.employerInfo?.employerName)
-    setCheckStatus(true)
+    // setCheckStatus(true)
   }, [apiData?.employerInfo?.employerName])
-  console.log(checkStatus, `checkStatus`)
+  // console.log(checkStatus, `checkStatus`)
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -66,22 +48,6 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
     objOrderId,
     "logged in user id in billInfo"
   );
-
-  // const getItemsOfRateCard = async (rateCardId: any) => {
-  //   const rateCardIdSchema = {
-  //     rateCardId: rateCardId,
-  //   };
-  //   if (rateCardId) {
-  //     const getItems = await conetnt.getRateCardByFilter(rateCardIdSchema);
-  //     // setItemsOfSelectedRateCard(getItems?.data?.rateCard);
-  //     // setAgreementLineItems(getItems?.data?.rateCard);
-  //     console.log(getItems?.data?.rateCard, ` itemsList `)
-
-  //   }
-
-  // };
-
-
 
 
 
@@ -134,33 +100,34 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
     };
     let lineItemsArray: any = [];
 
-
-    // getEmployerSettings();
-    setRateCards([]);
+    apiData.rateCardInfo.rateCardId = null;
+    apiData.rateCardInfo.rateCardName = null;
     setTableItemData([]);
+
     let isCorporateNamesText =
       event.target.options[event.target.options.selectedIndex].text;
     let isCorporateNamesId = event.target.value;
-    // getItemsOfRateCard(isCorporateNamesId);
-
+    
     corporateAgreements.map((agreements: any) => {
-
-
       if (agreements?.agreementId == isCorporateNamesId) {
-
-        setSelectedAgreementDetails({
-          agreementId: isCorporateNamesId,
-          agreementName: isCorporateNamesText,
-          sponsorshipPercent: agreements?.sponsorshipPercent,
-        });
+        // setSelectedAgreementDetails({
+        //   agreementId: isCorporateNamesId,
+        //   agreementName: isCorporateNamesText,
+        //   sponsorshipPercent: agreements?.sponsorshipPercent,
+        // });
         setBillInstructions(agreements?.instructionsForBilling)
+        
+        apiData.agreementInfo.agreementID=isCorporateNamesId;
+        apiData.agreementInfo.agreementName= isCorporateNamesText,
+        apiData.agreementInfo.sponsorshipPercent= agreements?.sponsorshipPercent,
         console.log(agreements, `itemdetails`)
-        // setSkuItems(agreements?.skus)
+        setApiSchemaData(apiData);
+
         for (let lopa = 0; lopa < agreements?.skus.length; lopa++) {
           console.log(agreements?.skus, "tableAgreements")
           lineItems = {
             itemId: agreements?.skus?.[lopa]?.skuId,
-            itemName: agreements?.skus?.[lopa]?.skuName ,
+            itemName: agreements?.skus?.[lopa]?.skuName,
             itemCode: agreements?.skus?.[lopa]?.skuCode,
             itemDescription: agreements?.skus?.[lopa]?.skuDescription,
             itemType: agreements?.skus?.[lopa]?.skuType,
@@ -174,29 +141,17 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
               (agreements?.skus?.[lopa]?.quantity ? agreements?.skus?.[lopa]?.quantity : 1),
             group: {
               groupId: agreements?.skus?.[lopa]?.skuGroup?.skuGroupId,
-              groupName: agreements?.skus?.[lopa]?.skuGroup?.skuGroupName ?agreements?.skus?.[lopa]?.skuGroup?.skuGroupName: agreements?.skus?.[lopa]?.skuGroup?.skuGroup,
+              groupName: agreements?.skus?.[lopa]?.skuGroup?.skuGroupName ? agreements?.skus?.[lopa]?.skuGroup?.skuGroupName : agreements?.skus?.[lopa]?.skuGroup?.skuGroup,
             },
             subGroup: {
-              subGroupId: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId ?agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId : agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId,
-              subGroupName: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupName ? agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupName: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroup,
+              subGroupId: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId ? agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId : agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId,
+              subGroupName: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupName ? agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupName : agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroup,
             },
             remarks: "string",
           };
           lineItemsArray.push(lineItems)
-
         }
-
-        // corporateAgreements.filter((items:any)=> {
-        //   if()
-        // })
-
-
-
-
-
       }
-
-
     })
     console.log(lineItemsArray, `lineItems`)
     setTableItemData(lineItemsArray)
@@ -207,7 +162,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
   console.log(status, `sta`)
   console.log(apiData?.agreementInfo?.agreementId, `show in main`)
 
-  return(
+  return (
     <>
 
       <div className="p-4 sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 sm:pt-5">
@@ -218,8 +173,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
 
           <select
             id="agreement"
-            // disabled={disableAllPostIfCancel}
-            disabled={(getStatus == MedexOrderStatus.CLOSED) || isEditable}
+
             name="agreement"
             autoComplete="agreement-name"
             defaultValue={apiData?.agreementInfo?.agreementId}
@@ -240,9 +194,9 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
           <div className="px-4">
             <button
               onClick={() => showSlider(true)}
-              disabled={getStatus == MedexOrderStatus.CLOSED}
+              disabled={apiData?.status == MedexOrderStatus.CLOSED}
 
-              className={getStatus == MedexOrderStatus.CLOSED ? "underline text-gray-500 mt-2 mr-2 cursor-pointer" : "underline text-blue-800 mt-2 mr-2 cursor-pointer"}>              View Items
+              className={apiData?.status == MedexOrderStatus.CLOSED ? "underline text-gray-500 mt-2 mr-2 cursor-pointer" : "underline text-blue-800 mt-2 mr-2 cursor-pointer"}>              View Items
             </button>
           </div>
           <div>
@@ -271,8 +225,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
                     </svg>
                     <span className="mt-2 text-sm">Select a file</span>
                     <input
-                      // disabled={disableAllPostIfCancel}
-                      disabled={isEditable}
+
                       type="file"
                       className="hidden"
                       onChange={(e) => fileHandler(e)}
@@ -288,7 +241,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
         </div>
 
         <Slider
-          show={show} setShow={setShow} tableItemData={tableItemData} />
+          show={show} setShow={setShow} tableItemData={apiData?.lineItems} />
       </div>
     </>
   );

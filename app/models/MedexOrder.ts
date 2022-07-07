@@ -12,3 +12,4 @@ export class MedexOrderStatus {
     static HIDDEN = false;
     static PENDING = 'pending';
 }
+
