@@ -3,6 +3,7 @@ import { MedexOrderStatus } from "../../models/MedexOrder";
 import conetnt from "../../services/content.service";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { Combobox } from "@headlessui/react";
+import { content } from "html2canvas/dist/types/css/property-descriptors/content";
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
@@ -16,10 +17,11 @@ const BillAddItem = ({
 }: any) => {
   const [filterData, setFilterData] = useState([]);
 
-  const [serviceGroup, setServiceGroup] = useState("");
+  const [serviceGroup, setServiceGroup] = useState(null);
   const [serviceGroups1, setServiceGroups1] = useState([]);
   const [serviceSubGroups1, setServiceSubGroups1] = useState([]);
-  const [serviceSubGroup, setServiceSubGroup] = useState("");
+  const [serviceSubGroup, setServiceSubGroup] = useState(null);
+  const [getRateCardIds, setRateCardIds] = useState([]);
 
   const [selectedPerson, setSelectedPerson] = useState();
 
@@ -30,6 +32,7 @@ const BillAddItem = ({
     : false;
 
   const serviceGroupHandler = async (e: any) => {
+    console.log(e.target.value, "all value from group");
     let cardTypeText: any =
       e.target.options[e.target.options.selectedIndex].text;
     setServiceGroup(cardTypeText);
@@ -39,6 +42,68 @@ const BillAddItem = ({
   useEffect(() => {
     subGroupService(apiData?.rateCardInfo?.rateCardId, serviceGroup);
   }, [serviceGroup]);
+
+  console.log(serviceGroup, serviceSubGroup, "group names");
+
+  useEffect(() => {
+    gettingRateCardList();
+  }, []);
+
+  //===================================getting rate card list ===================================
+  const gettingRateCardList = async () => {
+    const rateCardId = await conetnt.getRateCardList();
+    setRateCardIds(rateCardId.data.rateCards);
+    console.log(rateCardId, "rate card id");
+  };
+
+  let collectRateCardId: any = [];
+  getRateCardIds.map((rateCardIds: any) => {
+    collectRateCardId.push(rateCardIds.rateCardId);
+  });
+  console.log(collectRateCardId, " get rate card id");
+
+  //================================getting group and subGroup====================================
+
+  const groupService = async (rateCardId: any) => {
+    let contentData: any = {
+      rateCardId: rateCardId,
+    };
+
+    const filter = { $and: [{ rateCardId: { $in: collectRateCardId } }] };
+
+    console.log(contentData, "rate card id in filter");
+
+    const searchResult: any = await conetnt.getRateCardServiceGroupFilter(
+      filter
+    );
+    // .then((res) => {
+    //   console.log(res?.data?.rateCard, "response from servicegroupfilter");
+    // });
+    console.log(
+      searchResult?.data?.rateCard,
+      "response from servicegroupfilter"
+    );
+    searchResult?.data?.rateCard.map((res: any) => {
+      setServiceGroups1(res?.groupName);
+    });
+  };
+
+  console.log(serviceGroups1, `servicegroups1`);
+
+  //api call for service sub Group  dropdown
+
+  const subGroupService = async (rateCardId: any, serviceGroup: any) => {
+    let contentData: any = {
+      rateCardId: collectRateCardId,
+      "itemInfo.group.groupName": serviceGroup,
+    };
+    const filter = { $and: [{ rateCardId: { $in: collectRateCardId } }] };
+    const searchResult: any = await conetnt.getServiceSubGroupByFilter(filter);
+    console.log(searchResult, `serviceSubGroup`);
+    searchResult?.data?.rateCard.map((res: any) => {
+      setServiceSubGroups1(res?.subGroupName);
+    });
+  };
 
   //service sub group
   const serviceSubGroupHandler = async (e: any) => {
@@ -86,54 +151,42 @@ const BillAddItem = ({
 
   //api call for serviceGroup dropdown
 
-  const groupService = async (rateCardId: any) => {
-    let contentData: any = {
-      rateCardId: rateCardId,
-    };
-    console.log(contentData, "rate card id in filter");
-    const searchResult: any = await conetnt.getRateCardServiceGroupFilter(
-      contentData
-    );
-    // .then((res) => {
-    //   console.log(res?.data?.rateCard, "response from servicegroupfilter");
-    // });
-    console.log(
-      searchResult?.data?.rateCard,
-      "response from servicegroupfilter"
-    );
-    searchResult?.data?.rateCard.map((res: any) => {
-      setServiceGroups1(res?.groupName);
-    });
-  };
-  console.log(serviceGroups1, `servicegroups1`);
-
-  //api call for service sub Group  dropdown
-
-  const subGroupService = async (rateCardId: any, serviceGroup: any) => {
-    let contentData: any = {
-      rateCardId: rateCardId,
-      "itemInfo.group.groupName": serviceGroup,
-    };
-    const searchResult: any = await conetnt.getServiceSubGroupByFilter(
-      contentData
-    );
-    console.log(searchResult, `serviceSubGroup`);
-    searchResult?.data?.rateCard.map((res: any) => {
-      setServiceSubGroups1(res?.subGroupName);
-    });
-  };
-
   // filter based on input search
 
   const searchItems = async (e: any) => {
     e.preventDefault();
     console.log(apiData?.rateCardInfo?.rateCardId, `ratecard`);
     if (e.target.value.length > 0) {
-      let contentData: any = {
-        rateCardId: apiData?.rateCardInfo?.rateCardId,
-        "itemInfo.itemName": { $regex: `.*${e.target.value}.*`, $options: "i" },
+      const filter = {
+        $and: [
+          { "itemInfo.group.groupName": "Biochemistry" },
+          { "itemInfo.subGroup.subGroupName": "Laboratory" },
+          {
+            rateCardId: {
+              $in: [
+                "9e188641-de51-46b9-a9c2-a808deeaf66f",
+                "100a06d9-cc2b-4351-a214-d7e35409a0d3",
+              ],
+            },
+            $or: [
+              {
+                "itemInfo.itemName": {
+                  $regex: `.*${e.target.value}.*`,
+                  $options: "i",
+                },
+              },
+              {
+                "itemInfo.itemCode": {
+                  $regex: `.*${e.target.value}.*`,
+                  $options: "i",
+                },
+              },
+            ],
+          },
+        ],
       };
-      const searchResult: any = await conetnt.getRateCardByFilter(contentData);
+
+      const searchResult: any = await conetnt.getRateCardByFilter(filter);
       console.log(searchResult, `searchresult`);
 
       setFilterData(searchResult?.data?.rateCard);
@@ -205,7 +258,7 @@ const BillAddItem = ({
 
   useEffect(() => {
     groupService(apiData?.rateCardInfo?.rateCardId);
-  }, [apiData?.rateCardInfo?.rateCardId, apiData]);
+  }, [apiData?.rateCardInfo?.rateCardId, apiData, getRateCardIds]);
 
   return (
     <div className="border-t bg-white">
@@ -230,7 +283,7 @@ const BillAddItem = ({
                     placeholder="Search Item......"
                     className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                     onChange={(e) => {
-                      serviceGroup ? filterService(e) : filterFun(e);
+                      filterFun(e);
                     }}
                   />
                 )}

@@ -110,7 +110,7 @@ const ItemsList = ({
     }
   });
 
-  console.log(ApiData, "table item data out func");
+  console.log(tableItemData, "table item data out func");
   return (
     <>
       <div className="flex flex-col border ">

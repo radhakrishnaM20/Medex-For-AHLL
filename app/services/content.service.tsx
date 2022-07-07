@@ -108,6 +108,20 @@ class Conetnt {
       data,
     });
   }
+
+  getRateCardList() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.getRateCardList}`,
+    });
+  }
+  searchRateCardItemByText(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.searchRateCardItemByText}`,
+      data,
+    });
+  }
   getItemService() {
     return axios({
       method: HTTP_METHODS.GET,
