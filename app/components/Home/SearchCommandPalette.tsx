@@ -24,11 +24,12 @@ export const SearchCommandPalette = ({
   const [DpPhoto, SetDpPhoto] = useState();
   const [SearchMno, setSearchMno] = useState("");
   const [dataFound, setDataFound] = useState("");
-
+  const [searchedValue,setSearchedValue]=useState("")
   const searchingHandler = async (event) => {
     //console.log(event.target.value,'serached value')
     setQuery(event.target.value);
     setSearchMno(event.target.value);
+    setSearchedValue(event.target.value)
     if (event.target.value.length >= 10) {
       const searchResult = await iamService.searchUserByPhoneNumber(
         event.target.value
@@ -48,8 +49,8 @@ export const SearchCommandPalette = ({
           "../images/df.png"
       );
     }
-    if(event.target.value.length===0){
-      setUsersData([])
+    if (event.target.value.length === 0) {
+      setUsersData([]);
     }
   };
   const setPatientJSONData = async (medxid: any, userid: any) => {
@@ -166,39 +167,42 @@ export const SearchCommandPalette = ({
                             ))}
                           </div>
                           {usersData?.length ? (
-                            <div>
-                              <div
-                                className="flex items-center justify-center "
-                                style={{ minHeight: "55px" }}
+                            <div className="grid grid-cols-1 ">
+                              <div>
+                              {/* <div>
+                                <div
+                                  className="flex items-center justify-center "
+                                  style={{ minHeight: "55px" }}
+                                ></div>
+                              </div> */}
+                              <button
+                                type="button"
+                                onClick={addnewpatient}
+                                className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                               >
-                                <button
-                                  type="button"
-                                  onClick={addnewpatient}
-                                  className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                <svg
+                                  className="-ml-1 mr-2 h-5 w-5"
+                                  x-description="Heroicon name: solid/plus"
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  viewBox="0 0 20 20"
+                                  fill="currentColor"
+                                  aria-hidden="true"
                                 >
-                                  <svg
-                                    className="-ml-1 mr-2 h-5 w-5"
-                                    x-description="Heroicon name: solid/plus"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    viewBox="0 0 20 20"
-                                    fill="currentColor"
-                                    aria-hidden="true"
-                                  >
-                                    <path
-                                      fillRule="evenodd"
-                                      d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                                      clipRule="evenodd"
-                                    ></path>
-                                  </svg>
-                                  Add New Patient
-                                </button>
+                                  <path
+                                    fillRule="evenodd"
+                                    d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                    clipRule="evenodd"
+                                  ></path>
+                                </svg>
+                                Add New Patient
+                              </button>
                               </div>
                             </div>
                           ) : (
                             ""
                           )}
 
-                          {(dataFound === "No" && usersData.length==0) ? (
+                          {(dataFound === "No" && usersData.length == 0 && searchedValue.length==10)? (
                             <div>
                               <div className="bg-white px-2 py-4 shadow rounded-lg">
                                 <div className="text-center">
