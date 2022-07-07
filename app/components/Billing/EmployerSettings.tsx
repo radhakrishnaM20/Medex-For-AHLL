@@ -1,961 +1,1182 @@
 //@ts-nocheck
-import { Fragment, useEffect, useState } from 'react';
-import { optionHandler } from './ReUsableFunctions';
-import conetnt from '../../services/employer.service';
+import { Fragment, useEffect, useState } from "react";
+import { optionHandler } from "./ReUsableFunctions";
+import conetnt from "../../services/employer.service";
 import { useAppSelector } from "../../redux/hooks";
-import { useRouter } from 'next/router';
-import iamService from '../../services/iam.service';
-import blobService from '../../services/blob.service';
-import { nanoid } from 'nanoid';
-import employerSettings from '../../services/employer.service';
+import { useRouter } from "next/router";
+import iamService from "../../services/iam.service";
+import blobService from "../../services/blob.service";
+import { nanoid } from "nanoid";
+import employerSettings from "../../services/employer.service";
 import contentService from "../../services/content.service";
-import { useForm } from 'react-hook-form';
-
+import { useForm } from "react-hook-form";
 
 const EmployerSettings = () => {
+  const { reset } = useForm();
+  //=============State Setting Starts=====================//
+  const [employerApiData, setEmployerApiData] = useState([]);
+  const [rateCardData, setRateCardData] = useState([]);
+  const [allRateCards, setAllRateCards] = useState([]);
+  const [rateCardValue, setRateCardValue] = useState();
+  const [rateCardtext, setRateCardText] = useState();
+  const [employerId, setEmployerId] = useState();
+  const [employerName, setEmployerName] = useState();
+  const [isActive, setIsActive] = useState(true);
+  const [effectiveFrom, setEffectiveFrom] = useState();
+  const [effectiveTo, setEffectiveTo] = useState();
+  const [appId, setAppId] = useState();
+  const [agrementId, setAgrimentId] = useState();
+  const [agrementName, setAgrimentName] = useState();
+  const [sponsorShipPercent, SetSponsorShipPercent] = useState();
+  const [employerTableData, setEmployerTableData] = useState([]);
+  const [aggrementData, setaggrementData] = useState([]);
+  const [doucmentUploadFile, setDocumentuploadFile] = useState([]);
+  const [doucmentUploadFileURL, setDocumentuploadFileURL] = useState();
+  const [singleRateCard, setSingleRateCard] = useState([]);
+  const [trail, setTrail] = useState(0);
+  const [editIndex, setEditIndex] = useState(-1);
+  const [instructionsBilling, setInstructionsBilling] = useState([]);
+  const [changeRatecardId, setChangeRateCardId] = useState();
+  const [changeRatecardName, setChangeRateCardName] = useState();
+  const [editSingleRateCard, setEditSingleRateCard] = useState([]);
+  //=============State Setting Ends=====================//
 
+  //=============Variable section Starts=====================//
+  const mainHeading = "Employer Options";
+  const uploadDocumentArray: any = [];
+  const [skuSchemaData, setSkuSchemaData] = useState([]);
+  //=============Variable section Ends=====================//
 
-    const { reset } = useForm();
-    //=============State Setting Starts=====================//
-    const [employerApiData, setEmployerApiData] = useState([]);
-    const [rateCardData, setRateCardData] = useState([]);
-    const [allRateCards, setAllRateCards] = useState([]);
-    const [rateCardValue, setRateCardValue] = useState();
-    const [rateCardtext, setRateCardText] = useState();
-    const [employerId, setEmployerId] = useState();
-    const [employerName, setEmployerName] = useState();
-    const [isActive, setIsActive] = useState(true);
-    const [effectiveFrom, setEffectiveFrom] = useState();
-    const [effectiveTo, setEffectiveTo] = useState();
-    const [appId, setAppId] = useState();
-    const [agrementId, setAgrimentId] = useState();
-    const [agrementName, setAgrimentName] = useState();
-    const [sponsorShipPercent, SetSponsorShipPercent] = useState();
-    const [employerTableData, setEmployerTableData] = useState([]);
-    const [aggrementData, setaggrementData] = useState([]);
-    const [doucmentUploadFile, setDocumentuploadFile] = useState([]);
-    const [doucmentUploadFileURL, setDocumentuploadFileURL] = useState();
-    const [singleRateCard, setSingleRateCard] = useState([]);
-    const [trail, setTrail] = useState(0)
-    const [editIndex, setEditIndex] = useState(-1)
-    const [instructionsBilling, setInstructionsBilling] = useState([]);
-    const [changeRatecardId, setChangeRateCardId] = useState();
-    const [changeRatecardName, setChangeRateCardName] = useState();
-    const [editSingleRateCard, setEditSingleRateCard] = useState([]);
-    //=============State Setting Ends=====================//
+  //==============getting Agrement Id From The Employer List Through agrementId Router Function Starts================//
+  const router = useRouter();
+  const employerQueryId = router.query.employerId;
+  let isFlag: boolean = router.query.flagStatus;
+  //==============getting Agrement Id From The Employer List Through agrementId Router Function Ends================//
 
-    //=============Variable section Starts=====================//
-    const mainHeading = 'Employer Options';
-    const uploadDocumentArray: any = [];
-    const [skuSchemaData, setSkuSchemaData] = useState([]);
-    //=============Variable section Ends=====================//
+  //=============Logged in User for AppUser id (appID) section  Starts=====================//
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+  //=============Logged in User for AppUser id (appID) section  Ends=====================//
 
+  const handleChangeFiles = (event: any) => {
+    setDocumentuploadFile(event.target.files[0]);
+  };
 
-    //==============getting Agrement Id From The Employer List Through agrementId Router Function Starts================//
-    const router = useRouter();
-    const employerQueryId = router.query.employerId;
-    let isFlag: boolean = router.query.flagStatus;
-    //==============getting Agrement Id From The Employer List Through agrementId Router Function Ends================//
+  const imageUploadBloghandler = async () => {
+    const formData = new FormData();
+    formData.append("file", doucmentUploadFile);
+    const photoid = nanoid();
+    const data = {
+      photoid: photoid,
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: formData,
+    };
+    const uploadResult = await blobService.uploadBlob(data);
+    const result = JSON.parse(JSON.stringify(uploadResult));
+    const imageData = result?.data?.data?.blobUrl;
+    setDocumentuploadFileURL(imageData);
+    // onAgrementSubmitHandler(imageData)
+  };
 
+  //=============Document Upload Function  Ends=====================//
 
-    //=============Logged in User for AppUser id (appID) section  Starts=====================//
-    const loggedInUser: any = useAppSelector(
-        (state: any) => state.loggedInUserInfo
-    );
-    //=============Logged in User for AppUser id (appID) section  Ends=====================//
+  //====================== Date Format Handlers Fucntion Starts ==================//
+  const effectiveFromDateCovertHandler = (e) => {
+    e.preventDefault();
+    const dateStr = effectiveFrom;
+    const date = new Date(dateStr);
+    console.log(typeof date.toString(), "date");
+    const timeStamp = date.getTime();
+    console.log(typeof timeStamp.toString(), "Stamp");
+    const unixFormate = Math.floor(date.getTime() / 1000);
+    console.log(typeof unixFormate.toString(), "UNI");
+  };
 
-    const handleChangeFiles = (event: any) => {
-        setDocumentuploadFile(event.target.files[0]);
-    }
+  const effectiveToDateCovertHandler = (e) => {
+    e.preventDefault();
+    const dateStr = effectiveTo;
+    const date = new Date(dateStr);
+    console.log(typeof date.toString(), "date");
+    const timeStamp = date.getTime();
+    console.log(typeof timeStamp.toString(), "Stamp");
+    const unixFormate = Math.floor(date.getTime() / 1000);
+    console.log(typeof unixFormate.toString(), "UNI");
+  };
+  //====================== Date Format Handlers Fucntion ends ==================//
 
-    const imageUploadBloghandler = async () => {
-        const formData = new FormData();
-        formData.append("file", doucmentUploadFile);
-        const photoid = nanoid();
-        const data = {
-            photoid: photoid,
-            thumbnailWidth: 65,
-            thumbnailHeight: 65,
-            file: formData,
-        };
-        const uploadResult = await blobService.uploadBlob(data);
-        const result = JSON.parse(JSON.stringify(uploadResult));
-        const imageData = result?.data?.data?.blobUrl;
-        setDocumentuploadFileURL(imageData);
-        // onAgrementSubmitHandler(imageData)
-    }
+  //=============getEmployerByAgrementId Function  Starts=====================//
 
-    //=============Document Upload Function  Ends=====================//
-
-
-    //====================== Date Format Handlers Fucntion Starts ==================//
-    const effectiveFromDateCovertHandler = (e) => {
-        e.preventDefault();
-        const dateStr = effectiveFrom;
-        const date = new Date(dateStr);
-        console.log(typeof date.toString(), "date")
-        const timeStamp = date.getTime();
-        console.log(typeof timeStamp.toString(), "Stamp")
-        const unixFormate = Math.floor(date.getTime() / 1000);
-        console.log(typeof unixFormate.toString(), "UNI")
-    }
-
-    const effectiveToDateCovertHandler = (e) => {
-        e.preventDefault();
-        const dateStr = effectiveTo;
-        const date = new Date(dateStr);
-        console.log(typeof date.toString(), "date")
-        const timeStamp = date.getTime();
-        console.log(typeof timeStamp.toString(), "Stamp");
-        const unixFormate = Math.floor(date.getTime() / 1000);
-        console.log(typeof unixFormate.toString(), "UNI")
-    }
-    //====================== Date Format Handlers Fucntion ends ==================//
-
-
-
-    //=============getEmployerByAgrementId Function  Starts=====================//
-
-    const getEmployerByEmployerId = async (employerQueryId) => {
-        const employerDataByAgrementId = await conetnt.getEmployerByEmployerId(employerQueryId).then((res: any) => {
-
-            uploadDocumentArray.push(doucmentUploadFileURL);
-            let skuLoopArray: any = [];
-            if (res?.data?.agreement.length > 0) {
-                res?.data?.agreement.map((context, idx) => {
-                    skuLoopArray = [];
-                    for (let lop = 0; lop < context?.skus?.length; lop++) {
-                        let skuSchema =
-                        {
-                            "skuId": context?.skus?.[lop]?.skuId,
-                            "skuName": context?.skus?.[lop]?.skuName,
-                            "clientId": context?.skus?.[lop]?.clientId,
-                            "skuCode": context?.skus?.[lop]?.skuCode,
-                            "skuDescription": context?.skus?.[lop]?.skuDescription,
-                            "inclusions": context?.skus?.[lop]?.inclusions,
-                            "skuGroup": {
-                                "skuGroupId": context?.skus?.[lop]?.skuGroup?.skuGroupId,
-                                "skuGroupName": context?.skus?.[lop]?.skuGroup?.skuGroupName
-                            },
-                            "skuSubGroup": {
-                                "skuSubGroupId": context?.skus?.[lop]?.skuSubGroup?.skuSubGroupId,
-                                "skuSubGroupName": context?.skus?.[lop]?.skuSubGroup?.skuSubGroupName
-                            },
-                            "skuType": context?.skus?.[lop]?.skuType,
-                            "skuPrice": context?.skus?.[lop]?.skuPrice,
-                            "isActive": context?.skus?.[lop]?.isActive
-                        }
-                        skuLoopArray.push(skuSchema);
-
-                    }
-                    const agreementtableData: any = {
-                        agreementName: context?.agreementName,
-                        effectiveFrom: context?.effectiveFrom,
-                        effectiveTo: context?.effectiveTo,
-                        rateCardInfo: {
-                            rateCardId: context?.rateCardInfo?.rateCardId,//rateCardValue,
-                            rateCardName: context?.rateCardInfo?.rateCardName,
-                        },
-                        skus: skuLoopArray,
-                        employerInfo: {
-                            employerId: context?.employerInfo?.employerId,
-                            employerName: context?.employerInfo?.employerName
-                        },
-                        aggrementId: context?.agreementId,
-                        sponsorshipPercent: context?.sponsorshipPercent,
-                        documents: context?.documents,
-                        isActive: context?.isActive,
-                        instructionsForBilling: context?.instructionsForBilling
-                    }
-                    aggrementData.push(agreementtableData);
-                    setaggrementData([...aggrementData]);
-                })
-                setAgrimentName(res?.data?.agreement?.agreementName);
-                setRateCardValue(res?.data?.agreement?.rateCardInfo?.rateCardId);
-                setRateCardText(res?.data?.agreement?.rateCardInfo?.rateCardName);
-                SetSponsorShipPercent(res?.data?.agreement?.sponsorShipPercent);
-                setEffectiveFrom(res?.data?.agreement?.effectiveFrom);
-                setEffectiveTo(res?.data?.agreement?.effectiveTo);
-                setEmployerId(res?.data?.agreement?.employerInfo?.employerId);
-                setEmployerName(res?.data?.agreement?.employerInfo?.employerName);
-                setIsActive(res?.data?.agreement?.isActive);
-                setAgrimentId(res?.data?.agreement?.agreementId);
-                setDocumentuploadFileURL(doucmentUploadFileURL);
-            }
-
-        });
-    }
-    //=============getEmployerByAgrementId Function  Starts=====================//
-
-
-    //=============== get All Rate Cards Call From Conetent Service Fro Conent Ends ===============//
-    const getSingleRateCardByFilter = async (rateCardId, context) => {
-
-        let testArray: any = []
-        const singleRateCardData = await contentService.getRateCardByFilter({ rateCardId: rateCardId }).then((response: any) => {
-            console.log(response?.data?.rateCard, "response?.data?.rateCard");
-            for (var i = 0; i < response?.data?.rateCard?.length; i++) {
-                const rateCardSchema = {
-                    checked: false,
-                    effectiveFrom: response?.data?.rateCard?.[i]?.effectiveFrom,
-                    effectiveTo: response?.data?.rateCard?.[i]?.effectiveTo,
-                    itemInfo: {
-                        skuId: response?.data?.rateCard?.[i]?.itemInfo?.itemId,
-                        skuName: response?.data?.rateCard?.[i]?.itemInfo?.itemName,
-                        skuPrice: response?.data?.rateCard?.[i]?.itemInfo?.itemPrice,
-                        skuCode: response?.data?.rateCard?.[i]?.itemInfo?.itemCode,
-                        inclusions: response?.data?.rateCard?.[i]?.itemInfo?.inclusions,
-                        skuType: response?.data?.rateCard?.[i]?.itemInfo?.itemType,
-                        skuDescription: response?.data?.rateCard?.[i]?.itemInfo?.itemDescription,
-                        skuQuantity: response?.data?.rateCard?.[i]?.itemInfo?.itemQuantity,
-                        skuGroup: {
-                            skuGroupId: response?.data?.rateCard?.[i]?.itemInfo?.group?.groupId,
-                            skuGroupName: response?.data?.rateCard?.[i]?.itemInfo?.group?.groupName
-                        },
-                        skuSubGroup: {
-                            skuSubGroupId: response?.data?.rateCard?.[i]?.itemInfo?.subGroup?.subGroupId,
-                            skuSubGroupName: response?.data?.rateCard?.[i]?.itemInfo?.subGroup?.subGroupName,
-                        }
-                    },
-                    rateCardId: response?.data?.rateCard?.[i]?.rateCardId,
-                    rateCardName: response?.data?.rateCard?.[i]?.rateCardName,
-                }
-                testArray.push(rateCardSchema);
-            }
-
-            setChangeRateCardId(rateCardId);
-            setChangeRateCardName(response?.data?.rateCard?.[0]?.rateCardName);
-        })
-
-        for (let lop = 0; lop < context?.skus.length; lop++) {
-            for (let i = 0; i < testArray.length; i++) {
-                if (context?.skus?.[lop]?.skuId === testArray?.[i]?.itemInfo?.skuId) {
-                    testArray[i].checked = true;
-                }
-            }
-        }
-        setSingleRateCard(testArray);
-    }
-
-
-    //=============Calling Employers Form The IAM service Function  Starts=====================//
-    const gettingemployerData = async () => {
-        const employerApidData = await iamService.getEmployers().then((res) => {
-            if (res.status === 200 && res.statusText === "OK") {
-                setEmployerApiData(res?.data?.employers);
-            }
-        })
-    }
-    //=============Calling Employers Form The IAM service Function  Ends=====================//
-
-
-
-    //=============Aggrement Check Book Function adn updated schema  Starts=====================//
-
-    const aggrementListCheckBoxHandler = (e, context, idx) => {
-        singleRateCard[idx].checked = e.target.checked;
-        if (e.target.checked) {
-            setChangeRateCardName(context?.rateCardName);
-            const rateCardSchema = {
-                checked: e.target.checked,
-                effectiveFrom: context?.effectiveFrom,
-                effectiveTo: context?.effectiveTo,
-                itemInfo: {
-                    skuId: context?.itemInfo?.skuId,
-                    skuName: context?.itemInfo?.skuName,
-                    skuPrice: context?.itemInfo?.skuPrice,
-                    skuCode: context?.itemInfo?.skuCode,
-                    inclusions: context?.item?.inclusions,
-                    skuType: context?.itemInfo?.skuType,
-                    skuDescription: context?.itemInfo?.skuDescription,
-                    skuQuantity: context?.itemInfo?.skuQuantity,
-                    skuGroup: {
-                        skuGroupId: context?.itemInfo?.skuGroup?.skuGroupId,
-                        skuGroupName: context?.itemInfo?.skuGroup?.skuGroupName
-                    },
-                    skuSubGroup: {
-                        skuSubGroupId: context?.itemInfo?.skuSubGroup?.skuSubGroupId,
-                        skuSubGroupName: context?.itemInfo?.skuSubGroup?.skuSubGroupName,
-                    }
+  const getEmployerByEmployerId = async (employerQueryId) => {
+    const employerDataByAgrementId = await conetnt
+      .getEmployerByEmployerId(employerQueryId)
+      .then((res: any) => {
+        uploadDocumentArray.push(doucmentUploadFileURL);
+        let skuLoopArray: any = [];
+        if (res?.data?.agreement.length > 0) {
+          res?.data?.agreement.map((context, idx) => {
+            skuLoopArray = [];
+            for (let lop = 0; lop < context?.skus?.length; lop++) {
+              let skuSchema = {
+                skuId: context?.skus?.[lop]?.skuId,
+                skuName: context?.skus?.[lop]?.skuName,
+                clientId: context?.skus?.[lop]?.clientId,
+                skuCode: context?.skus?.[lop]?.skuCode,
+                skuDescription: context?.skus?.[lop]?.skuDescription,
+                inclusions: context?.skus?.[lop]?.inclusions,
+                skuGroup: {
+                  skuGroupId: context?.skus?.[lop]?.skuGroup?.skuGroupId,
+                  skuGroupName: context?.skus?.[lop]?.skuGroup?.skuGroupName,
                 },
-                rateCardId: context?.rateCardId,
-                rateCardName: context?.rateCardName,
-            }
-            skuSchemaData.push(rateCardSchema);
-            setSkuSchemaData([...skuSchemaData]);
-        }
-        setSingleRateCard([...singleRateCard]);
-        return singleRateCard;
-    }
-    //=============Aggrement Check Book Function adn updated schema  Ends=====================//
-
-
-    //=============Employer Options Data {getting reusable Function from ReusableFunctions Component } Starts=====================//
-    const onChangeEmployerNameHandler = async (event: any) => {
-        const employerOptions = optionHandler(event);
-        setEmployerId(employerOptions[1])
-        setEmployerName(employerOptions[0]);
-        testRateCardsFromEmployer(event.target.value);
-        getEmployerByEmployerId(employerOptions[1]);
-    }
-    //=============RateCard Options Data {getting reusable Function from ReusableFunctions Component } Ends=====================//
-
-
-
-    //=============RateCard Options Data {getting reusable Function from ReusableFunctions Component } Starts=====================//
-    const onChangeRateCardDataHandler = async (event: any) => {
-        const rateCardOptions = optionHandler(event);
-        setRateCardValue(rateCardOptions[1]);
-        setRateCardText(rateCardOptions[0]);
-        getSingleRateCardByFilter(rateCardOptions[1]);
-
-    }
-    //=============RateCard Options Data {getting reusable Function from ReusableFunctions Component } Ends=====================//
-
-
-
-    //=============RateCard Data From Eployer ID Function  Starts=====================//
-
-    const testRateCardsFromEmployer = async (e: any) => {
-        const rateCardsFormEmployer = await employerSettings.getEmployerSettings(e).then((response: any) => {
-            setRateCardData(response?.data?.agreement);
-        })
-    }
-    //=============RateCard Data From Eployer ID Function  Ends=====================//
-
-
-    //=============Insturactions Billing Function  Starts=====================//
-
-    const insturactionsHandler = (e: any) => {
-        setInstructionsBilling(e.target.value);
-    }
-    //=============Insturactions Billing Function  Ends=====================//
-
-
-
-
-    //=============== get All Rate Cards Call From Conetent Service Fro Conent Starts ===============//
-    const getAllRateCardsData = async () => {
-        const rateCardList = await contentService.getRateCard().then((response: any) => {
-            setAllRateCards(response?.data?.rateCards);
-        })
-        return rateCardList;
-    }
-    //=============== get All Rate Cards Call From Conetent Service Fro Conent Ends ===============//
-
-
-    //=============isActive Check box Functions Starts=====================//
-    const isActiveHandler = async (event: any) => {
-        setIsActive(event.target.checked);
-    }
-    //=============isActive Check box Functions Ends=====================//
-
-
-    //=============Create Employer Functions Starts=====================//
-    const createEmployerHandler = async () => {
-
-        for (let k = 0; k < aggrementData.length; k++) {
-            if (aggrementData[k]?.aggrementId === undefined || aggrementData[k]?.aggrementId === null) {
-
-                const aggrementSchema = {
-                    "clientId": appId,
-                    "agreementName": aggrementData?.[k]?.agreementName,
-                    "sponsorshipPercent": aggrementData?.[k]?.sponsorshipPercent,
-                    "effectiveFrom": aggrementData?.[k]?.effectiveFrom,
-                    "effectiveTo": aggrementData?.[k]?.effectiveTo,
-                    "skus": aggrementData?.[k]?.skus,
-                    "employerInfo": {
-                        "employerId": aggrementData?.[0]?.employerInfo?.employerId ? aggrementData?.[0]?.employerInfo?.employerId : employerId,
-                        "employerName": aggrementData?.[0]?.employerInfo?.employerName ? aggrementData?.[0]?.employerInfo?.employerName : employerName
-                    },
-                    "rateCardInfo": {
-                        "rateCardId": aggrementData?.[k]?.rateCardInfo?.rateCardId,
-                        "rateCardName": aggrementData?.[k]?.rateCardInfo?.rateCardName
-                    },
-                    "instructionsForBilling": aggrementData?.[k]?.instructionsForBilling,
-                    "isActive": aggrementData?.[k]?.isActive,
-                    "documents": [
-                        {
-                            "name": "Doc",
-                            "url": doucmentUploadFileURL
-                        }
-                    ]
-                }
-
-                const newEmployer = await conetnt.createEmployer([aggrementSchema]).then((response: any) => {
-                    if (response.status === 201) {
-                        alert('Data Created Successfully...!');
-                        router.push('/billing/employerAgreementsList');
-                    }
-                })
-            }
-            else {
-                const updateEmployer = await conetnt.updateEmployerByAgrementId(aggrementData[k], aggrementData[k]?.aggrementId).then((response: any) => {
-                    alert('Data Updated Successfully...!');
-                    router.push('/billing/employerAgreementsList');
-                })
-            }
-        }
-    }
-
-    //================== Add data In table Handler starts ================//
-    const addDataTableHandler = async (imageUrl: any) => {
-        let addSkuLoopArray: any = [];
-        for (let lop = 0; lop < singleRateCard.length; lop++) {
-            if (singleRateCard[lop]?.checked === true) {
-                let skuSchema =
-                {
-                    "skuId": singleRateCard[lop]?.itemInfo?.skuId,
-                    "skuName": singleRateCard[lop]?.itemInfo?.skuName,
-                    "skuCode": singleRateCard[lop]?.itemInfo?.skuCode,
-                    "inclusions": singleRateCard[lop]?.itemInfo?.inclusions,
-                    "skuDescription": singleRateCard[lop]?.itemInfo?.skuDescription,
-                    "skuGroup": {
-                        "skuGroupId": singleRateCard[lop]?.itemInfo?.skuGroup?.skuGroupId,
-                        "skuGroupName": singleRateCard[lop]?.itemInfo?.skuGroup?.skuGroupName
-                    },
-                    "skuSubGroup": {
-                        "skuSubGroupId": singleRateCard[lop]?.itemInfo?.skuSubGroup?.skuSubGroupId,
-                        "skuSubGroupName": singleRateCard[lop]?.itemInfo?.skuSubGroup?.skuSubGroupName
-                    },
-                    "skuType": singleRateCard[lop]?.itemInfo?.skuType,
-                    "skuPrice": singleRateCard[lop]?.itemInfo?.skuPrice,
-                    "isActive": singleRateCard[lop]?.checked
-                }
-                addSkuLoopArray.push(skuSchema);
-
-            }
-        }
-
-        const agreementtableData: any = {
-            effectiveFrom: effectiveFrom ? effectiveFrom : aggrementData?.[0]?.effectiveFrom,
-            effectiveTo: effectiveTo ? effectiveTo : aggrementData?.[0]?.effectiveTo,
-            agreementName: agrementName,
-            rateCardInfo: {
-                rateCardId: changeRatecardId,//rateCardValue,
-                rateCardName: changeRatecardName
-            },
-            skus: addSkuLoopArray,
-            employerInfo: {
-                employerId: employerId,
-                employerName: employerName
-            },
-            aggrementId: null,
-            sponsorshipPercent: sponsorShipPercent,
-            documents: imageUrl,
-            isActive: true,
-            instructionsForBilling: instructionsBilling
-        }
-
-        // aggrement data addded here
-        aggrementData.push(agreementtableData);
-        setaggrementData([...aggrementData]);
-    }
-
-    //==================Get Agremets By Employer ID  Function Ends============//
-    const [agreementDate$, setAgreementDate$] = useState();
-
-    //==================Table Edit  Function Starts============//
-    const tableEditHandler = async (e, context, idx) => {
-        e.preventDefault();
-        setTrail(1)
-        setEditIndex(idx);
-        setAgrimentName(context?.agreementName);;
-        setRateCardText(context?.rateCardInfo?.rateCardName);
-        setRateCardValue(context?.rateCardInfo?.rateCardId);
-        SetSponsorShipPercent(context?.sponsorshipPercent);
-        setEffectiveFrom(context?.effectiveFrom);
-        setEffectiveTo(context?.effectiveTo);
-        setInstructionsBilling(context?.instructionsForBilling);
-        getSingleRateCardByFilter(context?.rateCardInfo?.rateCardId, context);
-        for (let j = 0; j < context?.skus.length; j++) {
-
-            const rateCardSchema = {
-                checked: context?.isActive,
-                effectiveFrom: context?.effectiveFrom,
-                effectiveTo: context?.effectiveTo,
-                itemInfo: {
-                    skuId: context?.skus?.skuId,
-                    skuName: context?.skus?.skuName,
-                    skuPrice: context?.skus?.skuPrice,
-                    skuCode: context?.skus?.skuCode,
-                    skuGroup: {
-                        skuGroupId: context?.skus?.skuGroup?.skuGroupId,
-                        skuGroupName: context?.skus?.skuGroup?.gskuGroupNameroupName
-                    },
-                    skuSubGroup: {
-                        subGroupId: context?.skus?.skuSubGroup?.skuSubGroupId,
-                        subGroupName: context?.skus?.skuSubGroup?.skuSubGroupName,
-                    }
+                skuSubGroup: {
+                  skuSubGroupId:
+                    context?.skus?.[lop]?.skuSubGroup?.skuSubGroupId,
+                  skuSubGroupName:
+                    context?.skus?.[lop]?.skuSubGroup?.skuSubGroupName,
                 },
-                rateCardId: context?.rateCardInfo?.rateCardId,
+                skuType: context?.skus?.[lop]?.skuType,
+                skuPrice: context?.skus?.[lop]?.skuPrice,
+                isActive: context?.skus?.[lop]?.isActive,
+              };
+              skuLoopArray.push(skuSchema);
+            }
+            const agreementtableData: any = {
+              agreementName: context?.agreementName,
+              effectiveFrom: context?.effectiveFrom,
+              effectiveTo: context?.effectiveTo,
+              rateCardInfo: {
+                rateCardId: context?.rateCardInfo?.rateCardId, //rateCardValue,
                 rateCardName: context?.rateCardInfo?.rateCardName,
-            }
-            editSingleRateCard.push(rateCardSchema);
-
-        }
-
-        setEditSingleRateCard([...editSingleRateCard]);
-
-    }
-
-    //==================Table Edit  Function Ends============//
-
-    //==================Add Data in table Handler Function Ends============//
-    const onAgrementSubmitHandler = async (imageData: any) => {
-        if (editIndex >= 0) {
-            aggrementData[editIndex].sponsorshipPercent = sponsorShipPercent;
-            aggrementData[editIndex].rateCardInfo.rateCardName = rateCardtext;
-            aggrementData[editIndex].agreementName = agrementName;
-            aggrementData[editIndex].instructionsForBilling = instructionsBilling;
-
-            for (let k = 0; k < singleRateCard.length; k++) {
-                if (singleRateCard[k].rateCardId === aggrementData[editIndex].rateCardInfo.rateCardId && singleRateCard[k]?.checked === true) {
-                    const agreevalidate = aggrementData[editIndex].skus.map((skus) => skus.skuId === singleRateCard[k]?.itemInfo?.skuId)
-                    if (agreevalidate === true) {
-                        for (let j = 0; j < aggrementData[editIndex].skus.length; j++) {
-                            if (aggrementData[editIndex].skus[j].skuId === singleRateCard[k]?.itemInfo?.skuId) {
-                                aggrementData[editIndex].skus[j].skuId = singleRateCard[k].itemInfo?.skuId,
-                                    aggrementData[editIndex].skus[j].skuName = singleRateCard[k].itemInfo?.skuName,
-                                    aggrementData[editIndex].skus[j].skuCode = singleRateCard[k].itemInfo?.skuCode,
-                                    aggrementData[editIndex].skus[j].skuDescription = singleRateCard[k].itemInfo?.skuDescription,
-                                    aggrementData[editIndex].skus[j].skuPrice = singleRateCard[k].itemInfo?.skuPrice,
-                                    aggrementData[editIndex].skus[j].skuGroup = { "skuGroup": singleRateCard[k]?.itemInfo?.skuGroup?.skuGroupId, "skuGroup": singleRateCard[k]?.itemInfo?.skuGroup?.skuGroupName },
-                                    aggrementData[editIndex].skus[j].skuSubGroup = { "skuSubGroup": singleRateCard[k]?.itemInfo?.skuSubGroup?.skuSubGroupId, "skuSubGroup": singleRateCard[k]?.itemInfo?.skuSubGroup?.skuSubGroupName },
-                                    aggrementData[editIndex].skus[j].skuType = singleRateCard[k]?.skuType;
-                                aggrementData[editIndex].skus[j].isActive = singleRateCard[k]?.checked;
-                            }
-                        }
-                    }
-                    else {
-                        // to avoid duplicates
-                        let aggrementDataValidate = false;
-                        for (let l = 0; l < aggrementData[editIndex].skus.length; l++) {
-                            if (aggrementData[editIndex].skus[l].skuId === singleRateCard[k].itemInfo?.skuId) {
-                                aggrementDataValidate = true;
-                            }
-                        }
-                        if (aggrementDataValidate === false) {
-                            let skuschema = {
-                                "skuId": singleRateCard[k].itemInfo?.skuId,
-                                "skuName": singleRateCard[k].itemInfo?.skuName,
-                                "skuCode": singleRateCard[k].itemInfo?.skuCode,
-                                "skuDescription": singleRateCard[k]?.itemInfo?.skuDescription,
-                                "inclusions": singleRateCard[k]?.itemInfo?.inclusions,
-                                "skuType": singleRateCard[k]?.itemInfo?.skuType,
-                                "skuPrice": singleRateCard[k].itemInfo?.skuPrice,
-                                "skuGroup": { "skuGroup": singleRateCard[k]?.itemInfo?.skuGroup?.skuGroupId, "skuGroup": singleRateCard[k]?.itemInfo?.skuGroup?.skuGroupName },
-                                "skuSubGroup": { "skuSubGroup": singleRateCard[k]?.itemInfo?.skuSubGroup?.skuSubGroupId, "skuSubGroup": singleRateCard[k]?.itemInfo?.skuSubGroup?.skuSubGroupName },
-                                "isActive": singleRateCard[k]?.checked
-                            }
-                            aggrementData[editIndex].skus.push(skuschema);
-                        }
-                    }
-                }
-                else {
-
-                    for (let l = 0; l < aggrementData[editIndex].skus.length; l++) {
-                        if (aggrementData[editIndex].skus[l].skuId === singleRateCard[k].itemInfo?.skuId) {
-                            aggrementData[editIndex].skus.splice(l, 1);
-                        }
-
-                    }
-                }
-            }
-
+              },
+              skus: skuLoopArray,
+              employerInfo: {
+                employerId: context?.employerInfo?.employerId,
+                employerName: context?.employerInfo?.employerName,
+              },
+              aggrementId: context?.agreementId,
+              sponsorshipPercent: context?.sponsorshipPercent,
+              documents: context?.documents,
+              isActive: context?.isActive,
+              instructionsForBilling: context?.instructionsForBilling,
+            };
+            aggrementData.push(agreementtableData);
             setaggrementData([...aggrementData]);
-            alert("Agreement Updated Success.!");
-
+          });
+          setAgrimentName(res?.data?.agreement?.agreementName);
+          setRateCardValue(res?.data?.agreement?.rateCardInfo?.rateCardId);
+          setRateCardText(res?.data?.agreement?.rateCardInfo?.rateCardName);
+          SetSponsorShipPercent(res?.data?.agreement?.sponsorShipPercent);
+          setEffectiveFrom(res?.data?.agreement?.effectiveFrom);
+          setEffectiveTo(res?.data?.agreement?.effectiveTo);
+          setEmployerId(res?.data?.agreement?.employerInfo?.employerId);
+          setEmployerName(res?.data?.agreement?.employerInfo?.employerName);
+          setIsActive(res?.data?.agreement?.isActive);
+          setAgrimentId(res?.data?.agreement?.agreementId);
+          setDocumentuploadFileURL(doucmentUploadFileURL);
         }
-        else {
-            addDataTableHandler(imageData);
+      });
+  };
+  //=============getEmployerByAgrementId Function  Starts=====================//
+
+  //=============== get All Rate Cards Call From Conetent Service Fro Conent Ends ===============//
+  const getSingleRateCardByFilter = async (rateCardId, context) => {
+    let testArray: any = [];
+    const singleRateCardData = await contentService
+      .getRateCardByFilter({ rateCardId: rateCardId })
+      .then((response: any) => {
+        console.log(response?.data?.rateCard, "response?.data?.rateCard");
+        for (var i = 0; i < response?.data?.rateCard?.length; i++) {
+          const rateCardSchema = {
+            checked: false,
+            effectiveFrom: response?.data?.rateCard?.[i]?.effectiveFrom,
+            effectiveTo: response?.data?.rateCard?.[i]?.effectiveTo,
+            itemInfo: {
+              skuId: response?.data?.rateCard?.[i]?.itemInfo?.itemId,
+              skuName: response?.data?.rateCard?.[i]?.itemInfo?.itemName,
+              skuPrice: response?.data?.rateCard?.[i]?.itemInfo?.itemPrice,
+              skuCode: response?.data?.rateCard?.[i]?.itemInfo?.itemCode,
+              inclusions: response?.data?.rateCard?.[i]?.itemInfo?.inclusions,
+              skuType: response?.data?.rateCard?.[i]?.itemInfo?.itemType,
+              skuDescription:
+                response?.data?.rateCard?.[i]?.itemInfo?.itemDescription,
+              skuQuantity:
+                response?.data?.rateCard?.[i]?.itemInfo?.itemQuantity,
+              skuGroup: {
+                skuGroupId:
+                  response?.data?.rateCard?.[i]?.itemInfo?.group?.groupId,
+                skuGroupName:
+                  response?.data?.rateCard?.[i]?.itemInfo?.group?.groupName,
+              },
+              skuSubGroup: {
+                skuSubGroupId:
+                  response?.data?.rateCard?.[i]?.itemInfo?.subGroup?.subGroupId,
+                skuSubGroupName:
+                  response?.data?.rateCard?.[i]?.itemInfo?.subGroup
+                    ?.subGroupName,
+              },
+            },
+            rateCardId: response?.data?.rateCard?.[i]?.rateCardId,
+            rateCardName: response?.data?.rateCard?.[i]?.rateCardName,
+          };
+          testArray.push(rateCardSchema);
         }
 
+        setChangeRateCardId(rateCardId);
+        setChangeRateCardName(response?.data?.rateCard?.[0]?.rateCardName);
+      });
+
+    for (let lop = 0; lop < context?.skus.length; lop++) {
+      for (let i = 0; i < testArray.length; i++) {
+        if (context?.skus?.[lop]?.skuId === testArray?.[i]?.itemInfo?.skuId) {
+          testArray[i].checked = true;
+        }
+      }
     }
-    //==================Get Agremets By Employer ID  Function Starts============//
+    setSingleRateCard(testArray);
+  };
 
-    //==================Table Item Delete Handler Function Starts============//
-    const tableDeleteHandler = async (context, idx) => {
-        const deleteTableData = await conetnt.deleteEmployerByAgrementId(context?.aggrementId).then((res: any) => {
-            alert("Item Deleted Successful...!")
-            const splicedArray = aggrementData.splice(idx, 1);
-            setEmployerTableData([...employerTableData])
-        })
+  //=============Calling Employers Form The IAM service Function  Starts=====================//
+  const gettingemployerData = async () => {
+    const employerApidData = await iamService.getEmployers().then((res) => {
+      if (res.status === 200 && res.statusText === "OK") {
+        setEmployerApiData(res?.data?.employers);
+      }
+    });
+  };
+  //=============Calling Employers Form The IAM service Function  Ends=====================//
+
+  //=============Aggrement Check Book Function adn updated schema  Starts=====================//
+
+  const aggrementListCheckBoxHandler = (e, context, idx) => {
+    singleRateCard[idx].checked = e.target.checked;
+    if (e.target.checked) {
+      setChangeRateCardName(context?.rateCardName);
+      const rateCardSchema = {
+        checked: e.target.checked,
+        effectiveFrom: context?.effectiveFrom,
+        effectiveTo: context?.effectiveTo,
+        itemInfo: {
+          skuId: context?.itemInfo?.skuId,
+          skuName: context?.itemInfo?.skuName,
+          skuPrice: context?.itemInfo?.skuPrice,
+          skuCode: context?.itemInfo?.skuCode,
+          inclusions: context?.item?.inclusions,
+          skuType: context?.itemInfo?.skuType,
+          skuDescription: context?.itemInfo?.skuDescription,
+          skuQuantity: context?.itemInfo?.skuQuantity,
+          skuGroup: {
+            skuGroupId: context?.itemInfo?.skuGroup?.skuGroupId,
+            skuGroupName: context?.itemInfo?.skuGroup?.skuGroupName,
+          },
+          skuSubGroup: {
+            skuSubGroupId: context?.itemInfo?.skuSubGroup?.skuSubGroupId,
+            skuSubGroupName: context?.itemInfo?.skuSubGroup?.skuSubGroupName,
+          },
+        },
+        rateCardId: context?.rateCardId,
+        rateCardName: context?.rateCardName,
+      };
+      skuSchemaData.push(rateCardSchema);
+      setSkuSchemaData([...skuSchemaData]);
     }
-    //==================Table Item Delete Handler Function Starts============//
-    useEffect(() => {
-        getAllRateCardsData();
-        gettingemployerData();
-        setAppId(loggedInUser?.appId);
-        if (employerQueryId == undefined || employerQueryId === null || employerQueryId === "") {
-            setAgrimentName();
-            setRateCardValue();
-            setRateCardText();
-            SetSponsorShipPercent();
-            setEffectiveFrom();
-            setEffectiveTo();
-            setEmployerId();
-            setEmployerName();
-            setIsActive();
-            setAgrimentId();
-            setDocumentuploadFileURL();
-            setaggrementData([]);
-            setSingleRateCard([]);
-            reset();
-            document.getElementById("EmployerSettings").reset();
+    setSingleRateCard([...singleRateCard]);
+    return singleRateCard;
+  };
+  //=============Aggrement Check Book Function adn updated schema  Ends=====================//
+
+  //=============Employer Options Data {getting reusable Function from ReusableFunctions Component } Starts=====================//
+  const onChangeEmployerNameHandler = async (event: any) => {
+    const employerOptions = optionHandler(event);
+    setEmployerId(employerOptions[1]);
+    setEmployerName(employerOptions[0]);
+    testRateCardsFromEmployer(event.target.value);
+    getEmployerByEmployerId(employerOptions[1]);
+  };
+  //=============RateCard Options Data {getting reusable Function from ReusableFunctions Component } Ends=====================//
+
+  //=============RateCard Options Data {getting reusable Function from ReusableFunctions Component } Starts=====================//
+  const onChangeRateCardDataHandler = async (event: any) => {
+    const rateCardOptions = optionHandler(event);
+    setRateCardValue(rateCardOptions[1]);
+    setRateCardText(rateCardOptions[0]);
+    getSingleRateCardByFilter(rateCardOptions[1]);
+  };
+  //=============RateCard Options Data {getting reusable Function from ReusableFunctions Component } Ends=====================//
+
+  //=============RateCard Data From Eployer ID Function  Starts=====================//
+
+  const testRateCardsFromEmployer = async (e: any) => {
+    const rateCardsFormEmployer = await employerSettings
+      .getEmployerSettings(e)
+      .then((response: any) => {
+        setRateCardData(response?.data?.agreement);
+      });
+  };
+  //=============RateCard Data From Eployer ID Function  Ends=====================//
+
+  //=============Insturactions Billing Function  Starts=====================//
+
+  const insturactionsHandler = (e: any) => {
+    setInstructionsBilling(e.target.value);
+  };
+  //=============Insturactions Billing Function  Ends=====================//
+
+  //=============== get All Rate Cards Call From Conetent Service Fro Conent Starts ===============//
+  const getAllRateCardsData = async () => {
+    const rateCardList = await contentService
+      .getRateCard()
+      .then((response: any) => {
+        setAllRateCards(response?.data?.rateCards);
+      });
+    return rateCardList;
+  };
+  //=============== get All Rate Cards Call From Conetent Service Fro Conent Ends ===============//
+
+  //=============isActive Check box Functions Starts=====================//
+  const isActiveHandler = async (event: any) => {
+    setIsActive(event.target.checked);
+  };
+  //=============isActive Check box Functions Ends=====================//
+
+  //=============Create Employer Functions Starts=====================//
+  const createEmployerHandler = async () => {
+    for (let k = 0; k < aggrementData.length; k++) {
+      if (
+        aggrementData[k]?.aggrementId === undefined ||
+        aggrementData[k]?.aggrementId === null
+      ) {
+        const aggrementSchema = {
+          clientId: appId,
+          agreementName: aggrementData?.[k]?.agreementName,
+          sponsorshipPercent: aggrementData?.[k]?.sponsorshipPercent,
+          effectiveFrom: aggrementData?.[k]?.effectiveFrom,
+          effectiveTo: aggrementData?.[k]?.effectiveTo,
+          skus: aggrementData?.[k]?.skus,
+          employerInfo: {
+            employerId: aggrementData?.[0]?.employerInfo?.employerId
+              ? aggrementData?.[0]?.employerInfo?.employerId
+              : employerId,
+            employerName: aggrementData?.[0]?.employerInfo?.employerName
+              ? aggrementData?.[0]?.employerInfo?.employerName
+              : employerName,
+          },
+          rateCardInfo: {
+            rateCardId: aggrementData?.[k]?.rateCardInfo?.rateCardId,
+            rateCardName: aggrementData?.[k]?.rateCardInfo?.rateCardName,
+          },
+          instructionsForBilling: aggrementData?.[k]?.instructionsForBilling,
+          isActive: aggrementData?.[k]?.isActive,
+          documents: [
+            {
+              name: "Doc",
+              url: doucmentUploadFileURL,
+            },
+          ],
+        };
+
+        const newEmployer = await conetnt
+          .createEmployer([aggrementSchema])
+          .then((response: any) => {
+            if (response.status === 201) {
+              alert("Data Created Successfully...!");
+              router.push("/billing/employerAgreementsList");
+            }
+          });
+      } else {
+        const updateEmployer = await conetnt
+          .updateEmployerByAgrementId(
+            aggrementData[k],
+            aggrementData[k]?.aggrementId
+          )
+          .then((response: any) => {
+            alert("Data Updated Successfully...!");
+            router.push("/billing/employerAgreementsList");
+          });
+      }
+    }
+  };
+
+  //================== Add data In table Handler starts ================//
+  const addDataTableHandler = async (imageUrl: any) => {
+    let addSkuLoopArray: any = [];
+    for (let lop = 0; lop < singleRateCard.length; lop++) {
+      if (singleRateCard[lop]?.checked === true) {
+        let skuSchema = {
+          skuId: singleRateCard[lop]?.itemInfo?.skuId,
+          skuName: singleRateCard[lop]?.itemInfo?.skuName,
+          skuCode: singleRateCard[lop]?.itemInfo?.skuCode,
+          inclusions: singleRateCard[lop]?.itemInfo?.inclusions,
+          skuDescription: singleRateCard[lop]?.itemInfo?.skuDescription,
+          skuGroup: {
+            skuGroupId: singleRateCard[lop]?.itemInfo?.skuGroup?.skuGroupId,
+            skuGroupName: singleRateCard[lop]?.itemInfo?.skuGroup?.skuGroupName,
+          },
+          skuSubGroup: {
+            skuSubGroupId:
+              singleRateCard[lop]?.itemInfo?.skuSubGroup?.skuSubGroupId,
+            skuSubGroupName:
+              singleRateCard[lop]?.itemInfo?.skuSubGroup?.skuSubGroupName,
+          },
+          skuType: singleRateCard[lop]?.itemInfo?.skuType,
+          skuPrice: singleRateCard[lop]?.itemInfo?.skuPrice,
+          isActive: singleRateCard[lop]?.checked,
+        };
+        addSkuLoopArray.push(skuSchema);
+      }
+    }
+
+    const agreementtableData: any = {
+      effectiveFrom: effectiveFrom
+        ? effectiveFrom
+        : aggrementData?.[0]?.effectiveFrom,
+      effectiveTo: effectiveTo ? effectiveTo : aggrementData?.[0]?.effectiveTo,
+      agreementName: agrementName,
+      rateCardInfo: {
+        rateCardId: changeRatecardId, //rateCardValue,
+        rateCardName: changeRatecardName,
+      },
+      skus: addSkuLoopArray,
+      employerInfo: {
+        employerId: employerId,
+        employerName: employerName,
+      },
+      aggrementId: null,
+      sponsorshipPercent: sponsorShipPercent,
+      documents: imageUrl,
+      isActive: true,
+      instructionsForBilling: instructionsBilling,
+    };
+
+    // aggrement data addded here
+    aggrementData.push(agreementtableData);
+    setaggrementData([...aggrementData]);
+  };
+
+  //==================Get Agremets By Employer ID  Function Ends============//
+  const [agreementDate$, setAgreementDate$] = useState();
+
+  //==================Table Edit  Function Starts============//
+  const tableEditHandler = async (e, context, idx) => {
+    e.preventDefault();
+    setTrail(1);
+    setEditIndex(idx);
+    setAgrimentName(context?.agreementName);
+    setRateCardText(context?.rateCardInfo?.rateCardName);
+    setRateCardValue(context?.rateCardInfo?.rateCardId);
+    SetSponsorShipPercent(context?.sponsorshipPercent);
+    setEffectiveFrom(context?.effectiveFrom);
+    setEffectiveTo(context?.effectiveTo);
+    setInstructionsBilling(context?.instructionsForBilling);
+    getSingleRateCardByFilter(context?.rateCardInfo?.rateCardId, context);
+    for (let j = 0; j < context?.skus.length; j++) {
+      const rateCardSchema = {
+        checked: context?.isActive,
+        effectiveFrom: context?.effectiveFrom,
+        effectiveTo: context?.effectiveTo,
+        itemInfo: {
+          skuId: context?.skus?.skuId,
+          skuName: context?.skus?.skuName,
+          skuPrice: context?.skus?.skuPrice,
+          skuCode: context?.skus?.skuCode,
+          skuGroup: {
+            skuGroupId: context?.skus?.skuGroup?.skuGroupId,
+            skuGroupName: context?.skus?.skuGroup?.gskuGroupNameroupName,
+          },
+          skuSubGroup: {
+            subGroupId: context?.skus?.skuSubGroup?.skuSubGroupId,
+            subGroupName: context?.skus?.skuSubGroup?.skuSubGroupName,
+          },
+        },
+        rateCardId: context?.rateCardInfo?.rateCardId,
+        rateCardName: context?.rateCardInfo?.rateCardName,
+      };
+      editSingleRateCard.push(rateCardSchema);
+    }
+
+    setEditSingleRateCard([...editSingleRateCard]);
+  };
+
+  //==================Table Edit  Function Ends============//
+
+  //==================Add Data in table Handler Function Ends============//
+  const onAgrementSubmitHandler = async (imageData: any) => {
+    if (editIndex >= 0) {
+      aggrementData[editIndex].sponsorshipPercent = sponsorShipPercent;
+      aggrementData[editIndex].rateCardInfo.rateCardName = rateCardtext;
+      aggrementData[editIndex].agreementName = agrementName;
+      aggrementData[editIndex].instructionsForBilling = instructionsBilling;
+
+      for (let k = 0; k < singleRateCard.length; k++) {
+        if (
+          singleRateCard[k].rateCardId ===
+            aggrementData[editIndex].rateCardInfo.rateCardId &&
+          singleRateCard[k]?.checked === true
+        ) {
+          const agreevalidate = aggrementData[editIndex].skus.map(
+            (skus) => skus.skuId === singleRateCard[k]?.itemInfo?.skuId
+          );
+          if (agreevalidate === true) {
+            for (let j = 0; j < aggrementData[editIndex].skus.length; j++) {
+              if (
+                aggrementData[editIndex].skus[j].skuId ===
+                singleRateCard[k]?.itemInfo?.skuId
+              ) {
+                (aggrementData[editIndex].skus[j].skuId =
+                  singleRateCard[k].itemInfo?.skuId),
+                  (aggrementData[editIndex].skus[j].skuName =
+                    singleRateCard[k].itemInfo?.skuName),
+                  (aggrementData[editIndex].skus[j].skuCode =
+                    singleRateCard[k].itemInfo?.skuCode),
+                  (aggrementData[editIndex].skus[j].skuDescription =
+                    singleRateCard[k].itemInfo?.skuDescription),
+                  (aggrementData[editIndex].skus[j].skuPrice =
+                    singleRateCard[k].itemInfo?.skuPrice),
+                  (aggrementData[editIndex].skus[j].skuGroup = {
+                    skuGroup: singleRateCard[k]?.itemInfo?.skuGroup?.skuGroupId,
+                    skuGroup:
+                      singleRateCard[k]?.itemInfo?.skuGroup?.skuGroupName,
+                  }),
+                  (aggrementData[editIndex].skus[j].skuSubGroup = {
+                    skuSubGroup:
+                      singleRateCard[k]?.itemInfo?.skuSubGroup?.skuSubGroupId,
+                    skuSubGroup:
+                      singleRateCard[k]?.itemInfo?.skuSubGroup?.skuSubGroupName,
+                  }),
+                  (aggrementData[editIndex].skus[j].skuType =
+                    singleRateCard[k]?.skuType);
+                aggrementData[editIndex].skus[j].isActive =
+                  singleRateCard[k]?.checked;
+              }
+            }
+          } else {
+            // to avoid duplicates
+            let aggrementDataValidate = false;
+            for (let l = 0; l < aggrementData[editIndex].skus.length; l++) {
+              if (
+                aggrementData[editIndex].skus[l].skuId ===
+                singleRateCard[k].itemInfo?.skuId
+              ) {
+                aggrementDataValidate = true;
+              }
+            }
+            if (aggrementDataValidate === false) {
+              let skuschema = {
+                skuId: singleRateCard[k].itemInfo?.skuId,
+                skuName: singleRateCard[k].itemInfo?.skuName,
+                skuCode: singleRateCard[k].itemInfo?.skuCode,
+                skuDescription: singleRateCard[k]?.itemInfo?.skuDescription,
+                inclusions: singleRateCard[k]?.itemInfo?.inclusions,
+                skuType: singleRateCard[k]?.itemInfo?.skuType,
+                skuPrice: singleRateCard[k].itemInfo?.skuPrice,
+                skuGroup: {
+                  skuGroup: singleRateCard[k]?.itemInfo?.skuGroup?.skuGroupId,
+                  skuGroup: singleRateCard[k]?.itemInfo?.skuGroup?.skuGroupName,
+                },
+                skuSubGroup: {
+                  skuSubGroup:
+                    singleRateCard[k]?.itemInfo?.skuSubGroup?.skuSubGroupId,
+                  skuSubGroup:
+                    singleRateCard[k]?.itemInfo?.skuSubGroup?.skuSubGroupName,
+                },
+                isActive: singleRateCard[k]?.checked,
+              };
+              aggrementData[editIndex].skus.push(skuschema);
+            }
+          }
+        } else {
+          for (let l = 0; l < aggrementData[editIndex].skus.length; l++) {
+            if (
+              aggrementData[editIndex].skus[l].skuId ===
+              singleRateCard[k].itemInfo?.skuId
+            ) {
+              aggrementData[editIndex].skus.splice(l, 1);
+            }
+          }
         }
-        else {
-            getEmployerByEmployerId(employerQueryId);
-        }
-    }, [])
+      }
 
+      setaggrementData([...aggrementData]);
+      alert("Agreement Updated Success.!");
+    } else {
+      addDataTableHandler(imageData);
+    }
+  };
+  //==================Get Agremets By Employer ID  Function Starts============//
 
-    // const testValid = (e: any) => {
-    //     e.preventDefault();
-    //     let empName = document.getElementById("empName");
-    //     let agreName = document.getElementById("aggrementName");
-    //     let perName = document.getElementById("sponserPercentage");
-    //     if( empName.value === null || empName.value === " "){
-    //         alert("Select Employer..");
-    //         return false  
-    //     }else if(perName.value === null || perName.value === ""){
-    //         alert("enter Percentage..");
-    //         return false
-    //     }else if(agreName.value === null || agreName.value === ""){
-    //         alert("Enter agrement name ");
-    //         return false
-    //     }
-    // }
+  //==================Table Item Delete Handler Function Starts============//
+  const tableDeleteHandler = async (context, idx) => {
+    const deleteTableData = await conetnt
+      .deleteEmployerByAgrementId(context?.aggrementId)
+      .then((res: any) => {
+        alert("Item Deleted Successful...!");
+        const splicedArray = aggrementData.splice(idx, 1);
+        setEmployerTableData([...employerTableData]);
+      });
+  };
+  //==================Table Item Delete Handler Function Starts============//
+  useEffect(() => {
+    getAllRateCardsData();
+    gettingemployerData();
+    setAppId(loggedInUser?.appId);
+    if (
+      employerQueryId == undefined ||
+      employerQueryId === null ||
+      employerQueryId === ""
+    ) {
+      setAgrimentName();
+      setRateCardValue();
+      setRateCardText();
+      SetSponsorShipPercent();
+      setEffectiveFrom();
+      setEffectiveTo();
+      setEmployerId();
+      setEmployerName();
+      setIsActive();
+      setAgrimentId();
+      setDocumentuploadFileURL();
+      setaggrementData([]);
+      setSingleRateCard([]);
+      reset();
+      document.getElementById("EmployerSettings").reset();
+    } else {
+      getEmployerByEmployerId(employerQueryId);
+    }
+  }, []);
 
-    return (
-        <Fragment>
-            <form id="EmployerSettings" name="testForm">
-                {/* <button onClick={(e) => testValid(e)}>Test Valid </button> */}
-                <div className='grid grid-cols-1  '>
-                    <div className='flex flex-col rounded-lg overflow-hidden mx-5  bg-white  p-10'>
-                        <h3 className="text-2xl leading-6 pb-3 font-medium text-gray-600 ">{mainHeading}</h3>
-                        <div className='grid grid-cols-3 rounded-lg overflow-hidden  bg-white  pb-6 pt-10'>
-                            <div className='flex'>
-                                <div className="flex justify-start align-middle">
-                                    <label htmlFor="empName" className="block self-center text-sm font-medium text-gray-700">
-                                        Employer Name :
-                                    </label>
-                                </div>
-                                <div>
-                                    <select
-                                        id="empName"
-                                        onChange={(e: any) => onChangeEmployerNameHandler(e)}
-                                        value={aggrementData ? aggrementData?.[0]?.employerInfo?.employerId : employerId}
-                                        defaultValue={employerId ? employerId : aggrementData?.[0]?.employerInfo?.employerId}
-                                        name="employerName"
-                                        placeholder='Employer Name'
-                                        className={isFlag ? "pointer-events-none shadow-sm  focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-60 sm:text-sm border-gray-300 rounded-md" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-60 sm:text-sm border-gray-300 rounded-md"} >
-                                        <option value=" ">Select One </option>
-                                        {employerApiData && employerApiData.map((context: any, idx: any) => (
+  // const testValid = (e: any) => {
+  //     e.preventDefault();
+  //     let empName = document.getElementById("empName");
+  //     let agreName = document.getElementById("aggrementName");
+  //     let perName = document.getElementById("sponserPercentage");
+  //     if( empName.value === null || empName.value === " "){
+  //         alert("Select Employer..");
+  //         return false
+  //     }else if(perName.value === null || perName.value === ""){
+  //         alert("enter Percentage..");
+  //         return false
+  //     }else if(agreName.value === null || agreName.value === ""){
+  //         alert("Enter agrement name ");
+  //         return false
+  //     }
+  // }
 
-                                            <option key={idx} value={context?.employerId} >{context?.employerName} </option>
-                                        ))}
-                                    </select>
-                                </div>
-                            </div>
-
-
-                        </div>
-                    </div>
+  return (
+    <Fragment>
+      <form id="EmployerSettings" name="testForm">
+        {/* <button onClick={(e) => testValid(e)}>Test Valid </button> */}
+        <div className="grid grid-cols-1  ">
+          <div className="flex flex-col rounded-lg overflow-hidden mx-5  bg-white  p-10">
+            <h3 className="text-2xl leading-6 pb-3 font-medium text-gray-600 ">
+              {mainHeading}
+            </h3>
+            <div className="grid grid-cols-3 rounded-lg overflow-hidden  bg-white  pb-6 pt-10">
+              <div className="flex">
+                <div className="flex justify-start align-middle">
+                  <label
+                    htmlFor="empName"
+                    className="block self-center text-sm font-medium text-gray-700"
+                  >
+                    Employer Name :
+                  </label>
                 </div>
-
-                {/*==============Test Design Agreement  Starts=============== */}
-                <div className='rounded-lg align-middle  overflow-hidden m-5 my-5 bg-white  p-10'>
-                    <h3 className="text-2xl leading-6 pb-3 font-medium text-gray-600 ">Agreements</h3>
-                    <div className='grid grid-cols-3 gap-16 rounded-lg align-middle  overflow-hidden  my-5 bg-white'>
-                        <div className="flex justify-start align-middle">
-                            <div>
-                                <div>
-                                    <label htmlFor="agreementName" className='block text-sm font-medium self-center text-gray-700 my-3'>Agreement Name : </label>
-                                </div>
-                                <input
-                                    type="text"
-                                    name="aggrementName"
-                                    id="aggrementName"
-                                    defaultValue={agrementName}
-                                    value={agrementName}
-                                    onChange={(e: any) => setAgrimentName(e.target.value)}
-                                    className={`${isFlag ? "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md pointer-events-none" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"}`}
-                                    placeholder="Agrement Name"
-                                />
-                            </div>
-                        </div>
-                        <div className="flex justify-start align-middle">
-                            <div>
-                                <div>
-                                    <label htmlFor="empId" className='block text-sm font-medium self-center text-gray-700 my-3'>
-                                        Effective From :
-                                    </label>
-                                </div>
-                                <input
-                                    type="date"
-                                    name="effectiveDateFrom"
-                                    id="effectiveDateFrom"
-                                    defaultValue={trail ? effectiveFrom : ""}
-                                    onChange={(e: any) => setEffectiveFrom(e.target.value)}
-                                    className={isFlag ? "pointer-events-none shadow-sm focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"}
-                                />
-                            </div>
-                        </div>
-                        <div className="flex justify-start align-middle">
-                            <div>
-                                <div >
-                                    <label htmlFor="empName" className='block text-sm font-medium self-center text-gray-700 my-3'>
-                                        Effective To :
-                                    </label>
-                                </div>
-                                <input
-                                    type="date"
-                                    name="effectiveDateTo"
-                                    id="effectiveDateTo"
-                                    defaultValue={trail ? effectiveTo : ""}
-                                    value={effectiveTo}
-                                    onChange={(e: any) => setEffectiveTo(e.target.value)}
-                                    className={isFlag ? "pointer-events-none shadow-sm focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"}
-                                />
-                            </div>
-                        </div>
-                        <div className='flex justify-start'>
-                            <div>
-                                <div>
-                                    <label htmlFor="hh align-center" className='block text-sm font-medium self-center text-gray-700 my-3'>RateCard : </label>
-                                </div>
-                                <select
-                                    id="rateCardName "
-                                    name="rateCardName"
-                                    defaultValue={rateCardValue}
-                                    value={rateCardValue}
-                                    onChange={(event: any) => onChangeRateCardDataHandler(event)}
-                                    className={`${isFlag ? "pointer-events-none block  w-full pl-5 self-center  text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md" : "block  w-full pl-5 self-center  text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"}`}
-                                >
-                                    <option >Select RateCard</option>
-                                    {allRateCards?.length ? allRateCards.map((contest: any, idx: any) => (
-                                        <option key={idx} value={contest?.rateCardId}>{contest?.rateCardName}</option>
-                                    )) : <option >No Data</option>
-                                    }
-                                </select>
-                            </div>
-                        </div>
-                        <div className='flex justify-start align-middle'>
-                            <div>
-                                <div>
-                                    <label htmlFor="percentage" className='block text-sm font-medium self-center text-gray-700 my-3'>Percentage : </label>
-                                </div>
-                                <input
-                                    type="text"
-                                    name="sponserPercentage"
-                                    id="sponserPercentage"
-                                    defaultValue={sponsorShipPercent}
-                                    value={sponsorShipPercent}
-                                    onChange={(e: any) => SetSponsorShipPercent(e.target.value)}
-                                    className={`${isFlag ? "shadow-sm  focus:ring-indigo-500 focus:border-indigo-500 block sm:text-sm border-gray-300 rounded-md pointer-events-none" : "shadow-sm  focus:ring-indigo-500 focus:border-indigo-500 block sm:text-sm border-gray-300 rounded-md"}`}
-                                    placeholder="Percentage"
-                                />
-                            </div>
-                        </div>
-                        <div className='flex justify-start align-middle'>
-                            <input type="file" className='self-center' disabled={isFlag} onChange={(e) => handleChangeFiles(e)} />
-
-                        </div>
-                    </div>
+                <div>
+                  <select
+                    id="empName"
+                    onChange={(e: any) => onChangeEmployerNameHandler(e)}
+                    value={
+                      aggrementData
+                        ? aggrementData?.[0]?.employerInfo?.employerId
+                        : employerId
+                    }
+                    defaultValue={
+                      employerId
+                        ? employerId
+                        : aggrementData?.[0]?.employerInfo?.employerId
+                    }
+                    name="employerName"
+                    placeholder="Employer Name"
+                    className={
+                      isFlag
+                        ? "pointer-events-none shadow-sm  focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-60 sm:text-sm border-gray-300 rounded-md"
+                        : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-60 sm:text-sm border-gray-300 rounded-md"
+                    }
+                  >
+                    <option value=" ">Select One </option>
+                    {employerApiData &&
+                      employerApiData.map((context: any, idx: any) => (
+                        <option key={idx} value={context?.employerId}>
+                          {context?.employerName}{" "}
+                        </option>
+                      ))}
+                  </select>
                 </div>
-                {/*==============Test Design Agreement  Ends=============== */}
+              </div>
+            </div>
+          </div>
+        </div>
 
-
-                {/****************** rate Card Items In Single Rate Card Table Starts ************************* */}
-                <div className="px-4 sm:px-6 lg:px-8">
-                    <div className="sm:flex sm:items-center">
-                        <h3 className="text-2xl leading-6 pb-3 font-medium mx-3 text-gray-600 ">Rate Card Items</h3>
-                    </div>
-                    <div className="mt-8 flex flex-col">
-                        <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
-                            <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
-                                <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
-                                    <table className="min-w-full divide-y divide-gray-300">
-                                        <thead className="bg-gray-50">
-                                            <tr>
-                                                <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
-                                                    S.NO
-                                                </th>
-                                                <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
-                                                    Item Name
-                                                </th>
-                                                <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                    Price
-                                                </th>
-                                                <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                    service Group
-                                                </th>
-                                                <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                    service Sub Group
-                                                </th>
-                                                <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                    Quantity
-                                                </th>
-                                                <th scope="col" className="relative py-3.5 pl-3 pr-4 sm:pr-6">
-                                                    Action
-                                                </th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-gray-200 bg-white">
-                                            {singleRateCard ? singleRateCard.map((context: any, idx: number) => (
-                                                <tr key={idx}>
-                                                    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                                                        {idx + 1}
-                                                    </td>
-                                                    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                                                        {context?.itemInfo?.skuName}
-                                                    </td>
-                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.itemInfo?.skuPrice}</td>
-                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.itemInfo?.skuGroup?.skuGroupName}</td>
-                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.itemInfo?.skuSubGroup?.skuSubGroupName}</td>
-                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.itemInfo?.skuQuantity}</td>
-                                                    <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
-                                                        <div className="flex  justify-center align-middle">
-                                                            <input type="checkbox"
-                                                                checked={context?.checked}
-                                                                onChange={(e) => aggrementListCheckBoxHandler(e, context, idx)} />
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            )) : <p className='p-5 mx-5 '>Rate Card Items will be Disply Here..!</p>}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+        {/*==============Test Design Agreement  Starts=============== */}
+        <div className="rounded-lg align-middle  overflow-hidden m-5 my-5 bg-white  p-10">
+          <h3 className="text-2xl leading-6 pb-3 font-medium text-gray-600 ">
+            Agreements
+          </h3>
+          <div className="grid grid-cols-3 gap-16 rounded-lg align-middle  overflow-hidden  my-5 bg-white">
+            <div className="flex justify-start align-middle">
+              <div>
+                <div>
+                  <label
+                    htmlFor="agreementName"
+                    className="block text-sm font-medium self-center text-gray-700 my-3"
+                  >
+                    Agreement Name :{" "}
+                  </label>
                 </div>
-                {/****************** rate Card Items In Single Rate Card Table Ends ************************* */}
+                <input
+                  type="text"
+                  name="aggrementName"
+                  id="aggrementName"
+                  defaultValue={agrementName}
+                  value={agrementName}
+                  onChange={(e: any) => setAgrimentName(e.target.value)}
+                  className={`${
+                    isFlag
+                      ? "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md pointer-events-none"
+                      : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                  }`}
+                  placeholder="Agrement Name"
+                />
+              </div>
+            </div>
+            <div className="flex justify-start align-middle">
+              <div>
+                <div>
+                  <label
+                    htmlFor="empId"
+                    className="block text-sm font-medium self-center text-gray-700 my-3"
+                  >
+                    Effective From :
+                  </label>
+                </div>
+                <input
+                  type="date"
+                  disabled={trail === 1 ? true : false}
+                  name="effectiveDateFrom"
+                  id="effectiveDateFrom"
+                  defaultValue={trail ? effectiveFrom : ""}
+                  onChange={(e: any) => setEffectiveFrom(e.target.value)}
+                  className={
+                    isFlag
+                      ? "pointer-events-none shadow-sm focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                      : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                  }
+                />
+              </div>
+            </div>
+            <div className="flex justify-start align-middle">
+              <div>
+                <div>
+                  <label
+                    htmlFor="empName"
+                    className="block text-sm font-medium self-center text-gray-700 my-3"
+                  >
+                    Effective To :
+                  </label>
+                </div>
+                <input
+                  type="date"
+                  name="effectiveDateTo"
+                  id="effectiveDateTo"
+                  defaultValue={trail ? effectiveTo : ""}
+                  value={effectiveTo}
+                  onChange={(e: any) => setEffectiveTo(e.target.value)}
+                  className={
+                    isFlag
+                      ? "pointer-events-none shadow-sm focus:ring-indigo-500 bg-gray-50 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                      : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                  }
+                />
+              </div>
+            </div>
+            <div className="flex justify-start">
+              <div>
+                <div>
+                  <label
+                    htmlFor="hh align-center"
+                    className="block text-sm font-medium self-center text-gray-700 my-3"
+                  >
+                    RateCard :{" "}
+                  </label>
+                </div>
+                <select
+                  id="rateCardName "
+                  name="rateCardName"
+                  defaultValue={rateCardValue}
+                  value={rateCardValue}
+                  onChange={(event: any) => onChangeRateCardDataHandler(event)}
+                  className={`${
+                    isFlag
+                      ? "pointer-events-none block  w-full pl-5 self-center  text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                      : "block  w-full pl-5 self-center  text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                  }`}
+                >
+                  <option>Select RateCard</option>
+                  {allRateCards?.length ? (
+                    allRateCards.map((contest: any, idx: any) => (
+                      <option key={idx} value={contest?.rateCardId}>
+                        {contest?.rateCardName}
+                      </option>
+                    ))
+                  ) : (
+                    <option>No Data</option>
+                  )}
+                </select>
+              </div>
+            </div>
+            <div className="flex justify-start align-middle">
+              <div>
+                <div>
+                  <label
+                    htmlFor="percentage"
+                    className="block text-sm font-medium self-center text-gray-700 my-3"
+                  >
+                    Percentage :{" "}
+                  </label>
+                </div>
+                <input
+                  type="text"
+                  name="sponserPercentage"
+                  id="sponserPercentage"
+                  defaultValue={sponsorShipPercent}
+                  value={sponsorShipPercent}
+                  onChange={(e: any) => SetSponsorShipPercent(e.target.value)}
+                  className={`${
+                    isFlag
+                      ? "shadow-sm  focus:ring-indigo-500 focus:border-indigo-500 block sm:text-sm border-gray-300 rounded-md pointer-events-none"
+                      : "shadow-sm  focus:ring-indigo-500 focus:border-indigo-500 block sm:text-sm border-gray-300 rounded-md"
+                  }`}
+                  placeholder="Percentage"
+                />
+              </div>
+            </div>
+            <div className="flex justify-start align-middle">
+              <input
+                type="file"
+                className="self-center"
+                disabled={isFlag}
+                onChange={(e) => handleChangeFiles(e)}
+              />
+            </div>
+          </div>
+        </div>
+        {/*==============Test Design Agreement  Ends=============== */}
 
-
-                <div className=' grid grid-cols-2 mx-8 my-5'>
-                    <div>
-                        <textarea
-                            onChange={(e) => insturactionsHandler(e)}
-                            className={`${isFlag ? "pointer-events-none form-control block focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none  w-full  m-0 px-3 py-1.5 text-base font-normal text-gray-700 bg-gray-100 bg-clip-padding border border-solid border-gray-300 rounded transition  ease-in-out" : "form-control block focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none  w-full  m-0 px-3 py-1.5 text-base font-normal text-gray-700 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition  ease-in-out"}`}
-                            id="instructionsFroBilling"
-                            rows="3"
-                            dis
-                            defaultValue={instructionsBilling}
-                            value={instructionsBilling}
-                            placeholder="Instructions For Billing"
-                        ></textarea>
-                    </div>
-                    <div className="flex mt-4 sm:mt-0 sm:ml-16 sm:flex-none justify-start align-middle">
-                        <div className="flex justify-start align-middle">
-                            <label htmlFor="empName" className="block text-sm font-medium self-center text-gray-700">
-                                isActive :
-                            </label>
-                            <div className="mt-1 flex">
+        {/****************** rate Card Items In Single Rate Card Table Starts ************************* */}
+        <div className="px-4 sm:px-6 lg:px-8">
+          <div className="sm:flex sm:items-center">
+            <h3 className="text-2xl leading-6 pb-3 font-medium mx-3 text-gray-600 ">
+              Rate Card Items
+            </h3>
+          </div>
+          <div className="mt-8 flex flex-col">
+            <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
+              <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+                <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                  <table className="min-w-full divide-y divide-gray-300">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th
+                          scope="col"
+                          className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+                        >
+                          S.NO
+                        </th>
+                        <th
+                          scope="col"
+                          className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+                        >
+                          Item Name
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                        >
+                          Price
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                        >
+                          service Group
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                        >
+                          service Sub Group
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                        >
+                          Quantity
+                        </th>
+                        <th
+                          scope="col"
+                          className="relative py-3.5 pl-3 pr-4 sm:pr-6"
+                        >
+                          Action
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200 bg-white">
+                      {singleRateCard ? (
+                        singleRateCard.map((context: any, idx: number) => (
+                          <tr key={idx}>
+                            <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                              {idx + 1}
+                            </td>
+                            <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                              {context?.itemInfo?.skuName}
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                              {context?.itemInfo?.skuPrice}
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                              {context?.itemInfo?.skuGroup?.skuGroupName}
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                              {context?.itemInfo?.skuSubGroup?.skuSubGroupName}
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                              {context?.itemInfo?.skuQuantity}
+                            </td>
+                            <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
+                              <div className="flex  justify-center align-middle">
                                 <input
-                                    type="checkbox"
-                                    name="active"
-                                    id="active"
-                                    disabled={isFlag}
-                                    // defaultChecked={true}
-                                    checked={isActive}
-                                    onChange={(e: any) => isActiveHandler(e)}
-                                    className="p-2 self-center  block sm:text-sm  rounded-md"
+                                  type="checkbox"
+                                  checked={context?.checked}
+                                  onChange={(e) =>
+                                    aggrementListCheckBoxHandler(
+                                      e,
+                                      context,
+                                      idx
+                                    )
+                                  }
                                 />
-                            </div>
-                        </div>
-                        <div className='mx-5 self-center'>
-                            <button
-                                type="button" onClick={onAgrementSubmitHandler}
-                                className={isFlag ? " pointer-events-none rounded-md border border-transparent  bg-indigo-400 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto" : "inline-flex items-center justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto"}
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                      ) : (
+                        <p className="p-5 mx-5 ">
+                          Rate Card Items will be Disply Here..!
+                        </p>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {/****************** rate Card Items In Single Rate Card Table Ends ************************* */}
+
+        <div className=" grid grid-cols-2 mx-8 my-5">
+          <div>
+            <textarea
+              onChange={(e) => insturactionsHandler(e)}
+              className={`${
+                isFlag
+                  ? "pointer-events-none form-control block focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none  w-full  m-0 px-3 py-1.5 text-base font-normal text-gray-700 bg-gray-100 bg-clip-padding border border-solid border-gray-300 rounded transition  ease-in-out"
+                  : "form-control block focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none  w-full  m-0 px-3 py-1.5 text-base font-normal text-gray-700 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition  ease-in-out"
+              }`}
+              id="instructionsFroBilling"
+              rows="3"
+              dis
+              defaultValue={instructionsBilling}
+              value={instructionsBilling}
+              placeholder="Instructions For Billing"
+            ></textarea>
+          </div>
+          <div className="flex mt-4 sm:mt-0 sm:ml-16 sm:flex-none justify-start align-middle">
+            <div className="flex justify-start align-middle">
+              <label
+                htmlFor="empName"
+                className="block text-sm font-medium self-center text-gray-700"
+              >
+                isActive :
+              </label>
+              <div className="mt-1 flex">
+                <input
+                  type="checkbox"
+                  name="active"
+                  id="active"
+                  disabled={isFlag}
+                  // defaultChecked={true}
+                  checked={isActive}
+                  onChange={(e: any) => isActiveHandler(e)}
+                  className="p-2 self-center  block sm:text-sm  rounded-md"
+                />
+              </div>
+            </div>
+            <div className="mx-5 self-center">
+              <button
+                type="button"
+                onClick={onAgrementSubmitHandler}
+                className={
+                  isFlag
+                    ? " pointer-events-none rounded-md border border-transparent  bg-indigo-400 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto"
+                    : "inline-flex items-center justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto"
+                }
+              >
+                {trail > 0 ? "Update" : "Add"}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/*================Add Agrement Table starts======================= */}
+
+        <div className="px-4 sm:px-6 lg:px-8 my-3">
+          <div className="sm:flex sm:items-center">
+            <div className="sm:flex-auto">
+              <h1 className="text-xl font-semibold text-gray-700 ml-6">
+                Agrement Details
+              </h1>
+            </div>
+          </div>
+          <div className="mt-8 flex flex-col">
+            <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
+              <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+                <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                  <table className="min-w-full divide-y divide-gray-100">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th
+                          scope="col"
+                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                        >
+                          S.No
+                        </th>
+                        <th
+                          scope="col"
+                          className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+                        >
+                          Agrement Name
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                        >
+                          RateCard Name
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                        >
+                          SponsorShipPercent
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                        >
+                          Documents
+                        </th>
+
+                        <th
+                          scope="col"
+                          colSpan={2}
+                          className="relative py-3.5 pl-3 pr-4 sm:pr-6"
+                        >
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200 bg-white">
+                      {aggrementData.length > 0 ? (
+                        aggrementData.map((context: any, idx: any) => (
+                          <tr key={idx}>
+                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                              {idx + 1}
+                            </td>
+                            <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                              {context?.agreementName}
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                              {context?.rateCardInfo?.rateCardName}
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                              {context?.sponsorshipPercent}
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                              Test
+                            </td>
+                            <td
+                              className="relative whitespace-nowrap  py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6"
+                              disabled={isFlag}
                             >
-                                {trail > 0 ? "Update" : "Add"}
-                            </button>
+                              <div className="flex justify-center">
+                                <a
+                                  href="#"
+                                  className={
+                                    isFlag
+                                      ? "pointer-events-none text-indigo-400 hover:text-indigo-900 mx-2"
+                                      : "text-indigo-600 hover:text-indigo-900  mx-2"
+                                  }
+                                  onClick={() =>
+                                    tableDeleteHandler(context, idx)
+                                  }
+                                >
+                                  Delete
+                                </a>
+                                <a
+                                  href="#"
+                                  className={
+                                    isFlag
+                                      ? "pointer-events-none text-indigo-400 hover:text-indigo-900 mx-2"
+                                      : "text-indigo-600 hover:text-indigo-900 mx-2"
+                                  }
+                                  onClick={(e) =>
+                                    tableEditHandler(e, context, idx)
+                                  }
+                                >
+                                  Edit
+                                </a>
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                      ) : (
+                        <div className="grid grid-cols-1 text-center my-5 ">
+                          <p>No Data Found</p>
                         </div>
-                    </div>
+                      )}
+                    </tbody>
+                  </table>
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {/*==============Add Agrement table Ends=============== */}
 
-                {/*================Add Agrement Table starts======================= */}
-
-                <div className="px-4 sm:px-6 lg:px-8 my-3">
-                    <div className="sm:flex sm:items-center">
-                        <div className="sm:flex-auto">
-                            <h1 className="text-xl font-semibold text-gray-700 ml-6">Agrement Details</h1>
-                        </div>
-                    </div>
-                    <div className="mt-8 flex flex-col">
-                        <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
-                            <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
-                                <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
-                                    <table className="min-w-full divide-y divide-gray-100" >
-                                        <thead className="bg-gray-50">
-                                            <tr>
-                                                <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                    S.No
-                                                </th>
-                                                <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
-                                                    Agrement Name
-                                                </th>
-                                                <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                    RateCard Name
-                                                </th>
-                                                <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                    SponsorShipPercent
-                                                </th>
-                                                <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                    Documents
-                                                </th>
-
-                                                <th scope="col" colSpan={2} className="relative py-3.5 pl-3 pr-4 sm:pr-6">
-                                                    Actions
-                                                </th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-gray-200 bg-white">
-                                            {aggrementData.length > 0 ? aggrementData.map((context: any, idx: any) => (
-                                                <tr key={idx}>
-                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{idx + 1}</td>
-                                                    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                                                        {context?.agreementName}
-                                                    </td>
-                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.rateCardInfo?.rateCardName}</td>
-                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.sponsorshipPercent}</td>
-                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                                        Test
-                                                    </td>
-                                                    <td className="relative whitespace-nowrap  py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6" disabled={isFlag}>
-
-                                                        <div className='flex justify-center'>
-                                                            <a href="#" className={isFlag ? "pointer-events-none text-indigo-400 hover:text-indigo-900 mx-2" : "text-indigo-600 hover:text-indigo-900  mx-2"} onClick={() => tableDeleteHandler(context, idx)}>
-                                                                Delete
-                                                            </a>
-                                                            <a href="#" className={isFlag ? "pointer-events-none text-indigo-400 hover:text-indigo-900 mx-2" : "text-indigo-600 hover:text-indigo-900 mx-2"} onClick={(e) => tableEditHandler(e, context, idx)}>
-                                                                Edit
-                                                            </a>
-                                                        </div>
-
-                                                    </td>
-                                                </tr>
-                                            )) : <div className='grid grid-cols-1 text-center my-5 '><p>No Data Found</p></div>}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                {/*==============Add Agrement table Ends=============== */}
-
-                <div className='flex justify-end p-5 '>
-                    <button onClick={createEmployerHandler} type="button" className={isFlag ? "pointer-events-none text-white w-40 bg-blue-400 hover:bg-blue-400 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 mr-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800" : "text-white w-40 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 mr-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"} >Submit</button>
-                </div>
-
-            </form>
-        </Fragment>
-    )
-}
+        <div className="flex justify-end p-5 ">
+          <button
+            onClick={createEmployerHandler}
+            type="button"
+            className={
+              isFlag
+                ? "pointer-events-none text-white w-40 bg-blue-400 hover:bg-blue-400 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 mr-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+                : "text-white w-40 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 mr-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+            }
+          >
+            Submit
+          </button>
+        </div>
+      </form>
+    </Fragment>
+  );
+};
 
 export default EmployerSettings;
-
-

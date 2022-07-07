@@ -413,7 +413,6 @@ const RetailBill = () => {
         setTitleDatavalue("Updated Successfully");
         setOpen(true);
       }
-
     }
     if (apiSchemaData?.status == "cancelled") {
       UpdateOrdersData();
@@ -440,7 +439,6 @@ const RetailBill = () => {
       alert("Please say the reason for cancel");
       return;
     }
-
 
     if (tableItemData !== null && tableItemData?.length === 0) {
       alert("Please add Service(s) against the order ...!");
@@ -471,10 +469,9 @@ const RetailBill = () => {
     setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
-  console.log(apiSchemaData,"api schema data in bill retail")
+  console.log(apiSchemaData, "api schema data in bill retail");
 
   return (
-
     <>
       <div>
         <DailogBox
@@ -510,16 +507,20 @@ const RetailBill = () => {
           />
         ) : null}
       </div>
-     
+
       <div>
         {apiSchemaData?.orderType === MedexOrderType.RETAIL ||
         apiSchemaData?.rateCardInfo?.rateCardId ? (
-          <BillAddItem
-            apiData={apiSchemaData}
-            setApiSchemaData={setApiSchemaData}
-            tableItemData={tableItemData}
-            setTableItemData={setTableItemData}
-          />
+          apiSchemaData.status === MedexOrderStatus.PENDING ||
+          apiSchemaData.status === MedexOrderStatus.CLOSED ||
+          apiSchemaData.status === MedexOrderStatus.CANCELLED ? null : (
+            <BillAddItem
+              apiData={apiSchemaData}
+              setApiSchemaData={setApiSchemaData}
+              tableItemData={tableItemData}
+              setTableItemData={setTableItemData}
+            />
+          )
         ) : null}
       </div>
       <div>

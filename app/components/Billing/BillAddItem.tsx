@@ -1,41 +1,40 @@
 import { useState, useEffect } from "react";
 import { MedexOrderStatus } from "../../models/MedexOrder";
 import conetnt from "../../services/content.service";
-import { CheckIcon, SelectorIcon } from '@heroicons/react/solid'
-import { Combobox } from '@headlessui/react'
-
-
+import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
+import { Combobox } from "@headlessui/react";
 
 function classNames(...classes: (string | boolean)[]) {
-  return classes.filter(Boolean).join(' ')
+  return classes.filter(Boolean).join(" ");
 }
 
-
-
 const BillAddItem = ({
-  apiData, setApiSchemaData,
+  apiData,
+  setApiSchemaData,
   tableItemData,
   setTableItemData,
-
 }: any) => {
   const [filterData, setFilterData] = useState([]);
-  
+
   const [serviceGroup, setServiceGroup] = useState("");
   const [serviceGroups1, setServiceGroups1] = useState([]);
   const [serviceSubGroups1, setServiceSubGroups1] = useState([]);
   const [serviceSubGroup, setServiceSubGroup] = useState("");
- 
-  const [selectedPerson, setSelectedPerson] = useState()
 
-  let isEditable = apiData?.status ? (apiData?.status === MedexOrderStatus.CLOSED || apiData?.status === MedexOrderStatus.PENDING || apiData?.status === MedexOrderStatus.CANCELLED) : false;
+  const [selectedPerson, setSelectedPerson] = useState();
+
+  let isEditable = apiData?.status
+    ? apiData?.status === MedexOrderStatus.CLOSED ||
+      apiData?.status === MedexOrderStatus.PENDING ||
+      apiData?.status === MedexOrderStatus.CANCELLED
+    : false;
 
   const serviceGroupHandler = async (e: any) => {
-
     let cardTypeText: any =
       e.target.options[e.target.options.selectedIndex].text;
     setServiceGroup(cardTypeText);
-    setServiceSubGroups1([])
-    console.log("subgroup", serviceSubGroup)
+    setServiceSubGroups1([]);
+    console.log("subgroup", serviceSubGroup);
   };
   useEffect(() => {
     subGroupService(apiData?.rateCardInfo?.rateCardId, serviceGroup);
@@ -65,14 +64,20 @@ const BillAddItem = ({
         $options: "i",
       };
     }
-    if (serviceGroup === "Select Group" || serviceGroup === undefined || serviceGroup === null) {
-    }
-    else {
+    if (
+      serviceGroup === "Select Group" ||
+      serviceGroup === undefined ||
+      serviceGroup === null
+    ) {
+    } else {
       contentData["itemInfo.group.groupName"] = serviceGroup;
     }
-    if (serviceSubGroup === "Select Sub-Group" || serviceSubGroup === undefined || serviceSubGroup === null) {
-    }
-    else {
+    if (
+      serviceSubGroup === "Select Sub-Group" ||
+      serviceSubGroup === undefined ||
+      serviceSubGroup === null
+    ) {
+    } else {
       contentData["itemInfo.subGroup.subGroupName"] = serviceSubGroup;
     }
     const searchResult: any = await conetnt.getRateCardByFilter(contentData);
@@ -86,17 +91,21 @@ const BillAddItem = ({
       rateCardId: rateCardId,
     };
     console.log(contentData, "rate card id in filter");
-    const searchResult: any = await conetnt
-      .getRateCardServiceGroupFilter(contentData)
+    const searchResult: any = await conetnt.getRateCardServiceGroupFilter(
+      contentData
+    );
     // .then((res) => {
     //   console.log(res?.data?.rateCard, "response from servicegroupfilter");
     // });
-    console.log(searchResult?.data?.rateCard, "response from servicegroupfilter");
+    console.log(
+      searchResult?.data?.rateCard,
+      "response from servicegroupfilter"
+    );
     searchResult?.data?.rateCard.map((res: any) => {
       setServiceGroups1(res?.groupName);
     });
   };
-  console.log(serviceGroups1, `servicegroups1`)
+  console.log(serviceGroups1, `servicegroups1`);
 
   //api call for service sub Group  dropdown
 
@@ -108,7 +117,7 @@ const BillAddItem = ({
     const searchResult: any = await conetnt.getServiceSubGroupByFilter(
       contentData
     );
-    console.log(searchResult, `serviceSubGroup`)
+    console.log(searchResult, `serviceSubGroup`);
     searchResult?.data?.rateCard.map((res: any) => {
       setServiceSubGroups1(res?.subGroupName);
     });
@@ -118,20 +127,19 @@ const BillAddItem = ({
 
   const searchItems = async (e: any) => {
     e.preventDefault();
-    console.log(apiData?.rateCardInfo?.rateCardId, `ratecard`)
+    console.log(apiData?.rateCardInfo?.rateCardId, `ratecard`);
     if (e.target.value.length > 0) {
       let contentData: any = {
         rateCardId: apiData?.rateCardInfo?.rateCardId,
         "itemInfo.itemName": { $regex: `.*${e.target.value}.*`, $options: "i" },
       };
       const searchResult: any = await conetnt.getRateCardByFilter(contentData);
-      console.log(searchResult, `searchresult`)
+      console.log(searchResult, `searchresult`);
 
       setFilterData(searchResult?.data?.rateCard);
     } else {
       setFilterData([]);
     }
-
   };
   function filterFun(e: any) {
     searchItems(e);
@@ -143,21 +151,20 @@ const BillAddItem = ({
     let itemStatus: boolean = false;
     tableItemData
       ? tableItemData.map((res: any, idx: any) => {
-        compareId = res?.itemId;
+          compareId = res?.itemId;
 
-        if (res?.itemId === items?.itemInfo?.itemId) {
-          itemStatus = true;
-          const delconfirm = confirm("Are you sure want to Add Another ...!");
-          if (delconfirm) {
-            tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
+          if (res?.itemId === items?.itemInfo?.itemId) {
+            itemStatus = true;
+            const delconfirm = confirm("Are you sure want to Add Another ...!");
+            if (delconfirm) {
+              tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
+            }
           }
-        }
-      })
+        })
       : null;
 
     if (!itemStatus) {
       let lineItem = {
-
         itemId: items?.itemInfo?.itemId,
         itemName: items?.itemInfo?.itemName,
         itemCode: items?.itemInfo?.itemCode,
@@ -188,7 +195,7 @@ const BillAddItem = ({
       tableItemData.push(lineItem);
     }
     setTableItemData([...tableItemData]);
-    console.log(tableItemData,"tableItemData while adding")
+    console.log(tableItemData, "tableItemData while adding");
     return tableItemData;
   };
 
@@ -198,18 +205,26 @@ const BillAddItem = ({
 
   useEffect(() => {
     groupService(apiData?.rateCardInfo?.rateCardId);
-  }, [apiData?.rateCardInfo?.rateCardId,apiData]);
+  }, [apiData?.rateCardInfo?.rateCardId, apiData]);
 
   return (
     <div className="border-t bg-white">
-      {(apiData?.status === MedexOrderStatus.OPEN || apiData?.status === MedexOrderStatus.PENDING)||apiData?.status ==='' ?
+      {apiData?.status === MedexOrderStatus.OPEN ||
+      apiData?.status === MedexOrderStatus.PENDING ||
+      apiData?.status === "" ? (
         <div className="p-4">
-          <h3 className="text-lg leading-6 font-medium text-gray-900">Search and Add an Item</h3>
+          <h3 className="text-lg leading-6 font-medium text-gray-900">
+            Search and Add an Item
+          </h3>
           <div className="w-full items-center grid sm:grid-cols-3">
-            <Combobox as="div" value={selectedPerson} onChange={setSelectedPerson}>
+            <Combobox
+              as="div"
+              value={selectedPerson}
+              onChange={setSelectedPerson}
+            >
               {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
-              <div className="relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
-                {isEditable ? null :
+              <div className="relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer  focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
+                {isEditable ? null : (
                   <Combobox.Input
                     disabled={isEditable}
                     placeholder="Search Item......"
@@ -217,12 +232,16 @@ const BillAddItem = ({
                     onChange={(e) => {
                       serviceGroup ? filterService(e) : filterFun(e);
                     }}
-
-                  />}
-                <Combobox.Button disabled={isEditable} className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
-
-                  <SelectorIcon className="h-5 w-5 text-gray-400" aria-hidden="true" />
-
+                  />
+                )}
+                <Combobox.Button
+                  disabled={isEditable}
+                  className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none"
+                >
+                  <SelectorIcon
+                    className="h-5 w-5 text-gray-400"
+                    aria-hidden="true"
+                  />
                 </Combobox.Button>
                 <ul>
                   {filterData.length > 0 && (
@@ -233,22 +252,35 @@ const BillAddItem = ({
                           value={item}
                           className={({ active }) =>
                             classNames(
-                              'relative cursor-default select-none py-2 pl-3 pr-9',
-                              active ? 'bg-indigo-600 text-white' : 'text-gray-900'
+                              "relative cursor-default select-none py-2 pl-3 pr-9",
+                              active
+                                ? "bg-indigo-600 text-white"
+                                : "text-gray-900"
                             )
                           }
                         >
                           {({ active, selected }) => (
                             <>
-                              <li onClick={() => {
-                                addFilteredItems(item);
-                              }}>
+                              <li
+                                onClick={() => {
+                                  addFilteredItems(item);
+                                }}
+                              >
                                 <div className="flex">
-                                  <span className={classNames('truncate', selected && 'font-semibold')}>{item?.itemInfo?.itemName}</span>
                                   <span
                                     className={classNames(
-                                      'ml-2 truncate text-gray-500',
-                                      active ? 'text-indigo-200' : 'text-gray-500'
+                                      "truncate",
+                                      selected && "font-semibold"
+                                    )}
+                                  >
+                                    {item?.itemInfo?.itemName}
+                                  </span>
+                                  <span
+                                    className={classNames(
+                                      "ml-2 truncate text-gray-500",
+                                      active
+                                        ? "text-indigo-200"
+                                        : "text-gray-500"
                                     )}
                                   >
                                     {item?.itemInfo?.itemPrice}
@@ -256,15 +288,17 @@ const BillAddItem = ({
                                 </div>
                               </li>
 
-
                               {selected && (
                                 <span
                                   className={classNames(
-                                    'absolute inset-y-0 right-0 flex items-center pr-4',
-                                    active ? 'text-white' : 'text-indigo-600'
+                                    "absolute inset-y-0 right-0 flex items-center pr-4",
+                                    active ? "text-white" : "text-indigo-600"
                                   )}
                                 >
-                                  <CheckIcon className="h-5 w-5" aria-hidden="true" />
+                                  <CheckIcon
+                                    className="h-5 w-5"
+                                    aria-hidden="true"
+                                  />
                                 </span>
                               )}
                             </>
@@ -289,38 +323,29 @@ const BillAddItem = ({
               {serviceGroups1
                 ? //@ts-ignore
 
-                serviceGroups1?.map((res: any, idx: any) => {
-                  return <option key={idx}>{res}</option>;
-                })
+                  serviceGroups1?.map((res: any, idx: any) => {
+                    return <option key={idx}>{res}</option>;
+                  })
                 : ""}
             </select>
             {serviceGroup ? (
               <select
-
                 onChange={(e: any) => serviceSubGroupHandler(e)}
                 className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-
               >
-                <option value="" >Select Sub-Group</option>
+                <option value="">Select Sub-Group</option>
                 {serviceSubGroups1
                   ? serviceSubGroups1.map((res: any, idx: any) => {
-                    return <option key={idx} >{res}</option>;
-                  })
+                      return <option key={idx}>{res}</option>;
+                    })
                   : ""}
               </select>
             ) : (
               " "
             )}
-
-
-
-
           </div>
         </div>
-        : null}
-
-
-
+      ) : null}
     </div>
   );
 };
