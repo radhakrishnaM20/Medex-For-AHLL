@@ -193,15 +193,15 @@ const AllComponentView = () => {
         apiSchemaFormat.customerToPay = 0;
         apiSchemaFormat.amountPaid = 0;
 
-        apiSchemaFormat.openInfo.openedAt = "";
+        apiSchemaFormat.openInfo.openedAt = 0;
         apiSchemaFormat.openInfo.openedBy = "";
         apiSchemaFormat.openInfo.description = "";
 
-        apiSchemaFormat.closedInfo.closedAt = "";
+        apiSchemaFormat.closedInfo.closedAt = 0;
         apiSchemaFormat.closedInfo.closedBy = "";
         apiSchemaFormat.closedInfo.description = "";
 
-        apiSchemaFormat.cancelInfo.cancelledAt = "";
+        apiSchemaFormat.cancelInfo.cancelledAt = 0;
         apiSchemaFormat.cancelInfo.cancelledBy = "";
         apiSchemaFormat.cancelInfo.cancelReason = "";
         apiSchemaFormat.cancelInfo.description = "";
@@ -226,7 +226,7 @@ const AllComponentView = () => {
   //====================================Create order ===============================
   const CreateOrdersData = () => {
     let openDate=moment(new Date()).unix()
-    apiSchemaData.openInfo.openedAt=openDate.toString();
+    apiSchemaData.openInfo.openedAt=openDate;
     setApiSchemaData(apiSchemaData)
     
     console.log(apiSchemaData,"api schema in create order")

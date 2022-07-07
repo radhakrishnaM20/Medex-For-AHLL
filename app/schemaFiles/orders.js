@@ -48,17 +48,17 @@ export const ordersSchema={
     customerToPay: 0,
     amountPaid: 0,
     openInfo: {
-      openedAt: '',
+      openedAt: 0,
       openedBy: "",
       description: "",
     },
     closedInfo: {
-      closedAt: "",
+      closedAt: 0,
       closedBy: "",
       description: "",
     },
     cancelInfo: {
-      cancelledAt: "",
+      cancelledAt: 0,
       cancelledBy: "",
       cancelReason: "",
       description: "",
