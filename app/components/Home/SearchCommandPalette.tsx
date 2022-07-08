@@ -24,12 +24,12 @@ export const SearchCommandPalette = ({
   const [DpPhoto, SetDpPhoto] = useState();
   const [SearchMno, setSearchMno] = useState("");
   const [dataFound, setDataFound] = useState("");
-  const [searchedValue,setSearchedValue]=useState("")
+  const [searchedValue, setSearchedValue] = useState("");
   const searchingHandler = async (event) => {
     //console.log(event.target.value,'serached value')
     setQuery(event.target.value);
     setSearchMno(event.target.value);
-    setSearchedValue(event.target.value)
+    setSearchedValue(event.target.value);
     if (event.target.value.length >= 10) {
       const searchResult = await iamService.searchUserByPhoneNumber(
         event.target.value
@@ -119,61 +119,58 @@ export const SearchCommandPalette = ({
                         as="div"
                         static
                         hold
-                        className="flex divide-x divide-gray-100"
+                        className="flex divide-x divide-gray-100 justify-center"
                       >
-                        <div className="w-80">
-                        <div
-                          className={classNames(
-                            "max-h-96 min-w-0 flex-auto scroll-py-4 overflow-y-auto px-6 py-4",
-                            activeOption && "sm:h-96"
-                          )}
-                        >
-                          {/* {query === '' && (
+                        <div className="w-80 max-h-96 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
+                          <div
+                            className={classNames(
+                              "max-h-65 min-w-0 flex-auto scroll-py-4 overflow-y-auto overscroll-none pr-4 py-4",
+                              activeOption && "sm:h-96"
+                            )}
+                          >
+                            {/* {query === '' && (
                             <h2 className="mt-2 mb-4 text-xs font-semibold text-gray-500">Recent searches</h2>
                           )} */}
-                          <div className="mx-2 text-sm text-gray-700 ">
-                            {(query === "" ? [] : usersData).map((person) => (
-                              <Combobox.Option
-                                as="div"
-                                key={person.appId}
-                                value={person}
-                                className={({ active }) =>
-                                  classNames(
-                                    "flex cursor-default select-none items-center rounded-md p-2",
-                                    active && "bg-gray-100 text-gray-900"
-                                  )
-                                }
-                              >
-                                {({ active }) => (
-                                  <>
-                                    <img
-                                      src={DpPhoto}
-                                      width="20px"
-                                      height="20px"
-                                      alt="22"
-                                      className="h-6 w-6 flex-none rounded-full"
-                                    />
-                                    <span className="ml-3 flex-auto truncate">
-                                      {person?.appUserInfo?.name}
-                                    </span>
-                                    {active && (
-                                      <ChevronRightIcon
-                                        className="ml-3 h-5 w-5 flex-none text-gray-400"
-                                        aria-hidden="true"
+                            <div className="mx-2 text-sm text-gray-700 ">
+                              {(query === "" ? [] : usersData).map((person) => (
+                                <Combobox.Option
+                                  as="div"
+                                  key={person.appId}
+                                  value={person}
+                                  className={({ active }) =>
+                                    classNames(
+                                      "flex cursor-default select-none items-center rounded-md p-2",
+                                      active && "bg-gray-100 text-gray-900"
+                                    )
+                                  }
+                                >
+                                  {({ active }) => (
+                                    <>
+                                      <img
+                                        src={DpPhoto}
+                                        width="20px"
+                                        height="20px"
+                                        alt="22"
+                                        className="h-6 w-6 flex-none rounded-full"
                                       />
-                                    )}
-                                  </>
-                                )}
-                              </Combobox.Option>
-                            ))}
+                                      <span className="ml-3 flex-auto truncate">
+                                        {person?.appUserInfo?.name}
+                                      </span>
+                                      {active && (
+                                        <ChevronRightIcon
+                                          className="ml-3 h-5 w-5 flex-none text-gray-400"
+                                          aria-hidden="true"
+                                        />
+                                      )}
+                                    </>
+                                  )}
+                                </Combobox.Option>
+                              ))}
+                            </div>
                           </div>
-                          
-                        </div>
 
-
-                        {usersData?.length ? (
-                            <div className="grid grid-cols-1 ">
-                              <div>
+                          {usersData?.length ? (
+                            <div className="min-w-10 px-14 py-6">
                               {/* <div>
                                 <div
                                   className="flex items-center justify-center "
@@ -201,15 +198,16 @@ export const SearchCommandPalette = ({
                                 </svg>
                                 Add New Patient
                               </button>
-                              </div>
                             </div>
                           ) : (
                             ""
                           )}
-        
-                          {(dataFound === "No" && usersData.length == 0 && searchedValue.length==10)? (
+
+                          {dataFound === "No" &&
+                          usersData.length == 0 &&
+                          searchedValue.length == 10 ? (
                             <div>
-                              <div className="bg-white px-2 py-4 shadow rounded-lg">
+                              <div className="bg-white px-2 rounded-lg mb-5 ">
                                 <div className="text-center">
                                   No Details Found With Given Search Data
                                   <div className="mt-6">
@@ -241,9 +239,7 @@ export const SearchCommandPalette = ({
                           ) : (
                             ""
                           )}
-
                         </div>
-
 
                         {activeOption && (
                           <div className="hidden h-96 w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
