@@ -88,9 +88,7 @@ const BillAddItem = ({
     console.log(contentData, "rate card id in filter");
     const searchResult: any = await conetnt
       .getRateCardServiceGroupFilter(contentData)
-    // .then((res) => {
-    //   console.log(res?.data?.rateCard, "response from servicegroupfilter");
-    // });
+    
     console.log(searchResult?.data?.rateCard, "response from servicegroupfilter");
     searchResult?.data?.rateCard.map((res: any) => {
       setServiceGroups1(res?.groupName);

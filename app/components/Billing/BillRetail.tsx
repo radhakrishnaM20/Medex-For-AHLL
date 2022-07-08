@@ -48,7 +48,7 @@ const BillRetail = ({ apiData, setApiSchemaData, setTableItemData, tableItemData
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     ]);
     const showSlider = (e) => {
-        
+
         if (apiData?.rateCardInfo.rateCardId === undefined || apiData?.rateCardInfo?.rateCardId === null) {
             alert('no data found....!');
         }
@@ -64,7 +64,7 @@ const BillRetail = ({ apiData, setApiSchemaData, setTableItemData, tableItemData
 
         console.log("Selected RateCard ID ", e.target.value);
         const selectedRateCardId = e.target.value;
-       // getItemsOfRateCard(e.target.value)
+        // getItemsOfRateCard(e.target.value)
 
         let rateCardName =
             e.target.options[e.target.options.selectedIndex].text;
@@ -152,6 +152,7 @@ const BillRetail = ({ apiData, setApiSchemaData, setTableItemData, tableItemData
                 </label>
                 <div className="mt-1 sm:mt-0 sm:col-span-7 inline-flex items-center">
                     <select
+                        disabled={apiData?.status === MedexOrderStatus.OPEN ? false : true}
                         id="country"
                         name="country"
                         autoComplete="country-name"
@@ -178,7 +179,7 @@ const BillRetail = ({ apiData, setApiSchemaData, setTableItemData, tableItemData
                     <div className="px-4">
                         <button
                             onClick={(e) => showSlider(e)}
-                            disabled={apiData?.status == MedexOrderStatus?.CLOSED}
+                            disabled={(apiData?.status == MedexOrderStatus.OPEN)?false:true}
 
                             className={apiData?.status == MedexOrderStatus.CLOSED ? "underline text-gray-500 mt-2 mr-2 cursor-pointer" : "underline text-blue-800 mt-2 mr-2 cursor-pointer"}>
                             View Items

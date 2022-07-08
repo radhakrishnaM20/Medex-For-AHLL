@@ -13,7 +13,7 @@ import Slider from "./slider";
 import { nanoid } from "nanoid";
 import { MedexOrderStatus } from "../../models/MedexOrder";
 
-const BillInfo = ({ apiData, setTableItemData, setApiSchemaData,disable
+const BillInfo = ({ apiData, setTableItemData, setApiSchemaData, disable
 }: any) => {
   const [corporateAgreements, setCorporateAgreements] = useState();
   const [show, setShow] = useState(false)
@@ -107,7 +107,7 @@ const BillInfo = ({ apiData, setTableItemData, setApiSchemaData,disable
     let isCorporateNamesText =
       event.target.options[event.target.options.selectedIndex].text;
     let isCorporateNamesId = event.target.value;
-    
+
     corporateAgreements.map((agreements: any) => {
       if (agreements?.agreementId == isCorporateNamesId) {
         // setSelectedAgreementDetails({
@@ -116,11 +116,11 @@ const BillInfo = ({ apiData, setTableItemData, setApiSchemaData,disable
         //   sponsorshipPercent: agreements?.sponsorshipPercent,
         // });
         setBillInstructions(agreements?.instructionsForBilling)
-        
-        apiData.agreementInfo.agreementID=isCorporateNamesId;
-        apiData.agreementInfo.agreementName= isCorporateNamesText,
-        apiData.agreementInfo.sponsorshipPercent= agreements?.sponsorshipPercent,
-        console.log(agreements, `itemdetails`)
+
+        apiData.agreementInfo.agreementID = isCorporateNamesId;
+        apiData.agreementInfo.agreementName = isCorporateNamesText,
+          apiData.agreementInfo.sponsorshipPercent = agreements?.sponsorshipPercent,
+          console.log(agreements, `itemdetails`)
         setApiSchemaData(apiData);
 
         for (let lopa = 0; lopa < agreements?.skus.length; lopa++) {
@@ -159,29 +159,25 @@ const BillInfo = ({ apiData, setTableItemData, setApiSchemaData,disable
   const showSlider = (e) => {
     setShow(true)
   }
-  
+
   console.log(apiData?.agreementInfo?.agreementId, `show in main`)
 
   return (
     <>
 
-      <div  className="p-4 sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 sm:pt-5">
+      <div className="p-4 sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 sm:pt-5">
         <label htmlFor="agreement" className="block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2">
           Coorporate Package
         </label>
         <div className="mt-1 sm:mt-0 sm:col-span-7 inline-flex items-center">
-
           <select
             id="agreement"
-
             name="agreement"
             autoComplete="agreement-name"
             defaultValue={apiData?.agreementInfo?.agreementId}
             value={apiData?.agreementInfo?.agreementId}
             onChange={(e) => isCorporateNamesHandler(e)}
-
-
-            // disabled={isEditable}
+            disabled={(ApiData?.status == MedexOrderStatus.OPEN) ? false : true}
             className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
           >            <option value="">select </option>
             {corporateAgreements ? corporateAgreements.map((context: any, idx: any) => (
@@ -194,8 +190,7 @@ const BillInfo = ({ apiData, setTableItemData, setApiSchemaData,disable
           <div className="px-4">
             <button
               onClick={() => showSlider(true)}
-              disabled={apiData?.status == MedexOrderStatus.CLOSED}
-
+              disabled={(ApiData?.status == MedexOrderStatus.OPEN) ? false : true}
               className={apiData?.status == MedexOrderStatus.CLOSED ? "underline text-gray-500 mt-2 mr-2 cursor-pointer" : "underline text-blue-800 mt-2 mr-2 cursor-pointer"}>              View Items
             </button>
           </div>
@@ -225,7 +220,7 @@ const BillInfo = ({ apiData, setTableItemData, setApiSchemaData,disable
                     </svg>
                     <span className="mt-2 text-sm">Select a file</span>
                     <input
-
+                      disabled={(ApiData?.status == MedexOrderStatus.OPEN) ? false : true}
                       type="file"
                       className="hidden"
                       onChange={(e) => fileHandler(e)}

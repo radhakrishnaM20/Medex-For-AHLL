@@ -162,7 +162,7 @@ const BillCancelProgress = () => {
         <BillCustomerInfo customerDetails={apiSchemaData} />
       </div>
       <div>
-        <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData}
+        <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} 
         />
       </div>
       <div>
