@@ -121,6 +121,7 @@ export const SearchCommandPalette = ({
                         hold
                         className="flex divide-x divide-gray-100"
                       >
+                        <div className="w-80">
                         <div
                           className={classNames(
                             "max-h-96 min-w-0 flex-auto scroll-py-4 overflow-y-auto px-6 py-4",
@@ -166,7 +167,11 @@ export const SearchCommandPalette = ({
                               </Combobox.Option>
                             ))}
                           </div>
-                          {usersData?.length ? (
+                          
+                        </div>
+
+
+                        {usersData?.length ? (
                             <div className="grid grid-cols-1 ">
                               <div>
                               {/* <div>
@@ -201,7 +206,7 @@ export const SearchCommandPalette = ({
                           ) : (
                             ""
                           )}
-
+        
                           {(dataFound === "No" && usersData.length == 0 && searchedValue.length==10)? (
                             <div>
                               <div className="bg-white px-2 py-4 shadow rounded-lg">
@@ -236,7 +241,9 @@ export const SearchCommandPalette = ({
                           ) : (
                             ""
                           )}
+
                         </div>
+
 
                         {activeOption && (
                           <div className="hidden h-96 w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
