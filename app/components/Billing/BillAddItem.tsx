@@ -3,6 +3,8 @@ import { MedexOrderStatus } from "../../models/MedexOrder";
 import conetnt from "../../services/content.service";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { Combobox } from "@headlessui/react";
+import Slider from "./slider";
+
 import { content } from "html2canvas/dist/types/css/property-descriptors/content";
 
 function classNames(...classes: (string | boolean)[]) {
@@ -22,6 +24,8 @@ const BillAddItem = ({
   const [serviceSubGroups1, setServiceSubGroups1] = useState([]);
   const [serviceSubGroup, setServiceSubGroup] = useState(null);
   const [getRateCardIds, setRateCardIds] = useState([]);
+  const [show, setShow] = useState(false);
+  const [itemsOfAllRateCards, setItemsOfAllRateCards] = useState([]);
 
   const [selectedPerson, setSelectedPerson] = useState();
 
@@ -145,8 +149,12 @@ const BillAddItem = ({
     } else {
       contentData["itemInfo.subGroup.subGroupName"] = serviceSubGroup;
     }
+
     const searchResult: any = await conetnt.getRateCardByFilter(contentData);
     setFilterData(searchResult?.data?.rateCard);
+    // searchResult?.data?.rateCard.map((item:any)=>{
+
+    // })
   };
 
   //api call for serviceGroup dropdown
@@ -188,6 +196,12 @@ const BillAddItem = ({
 
       const searchResult: any = await conetnt.getRateCardByFilter(filter);
       console.log(searchResult, `searchresult`);
+
+      const itemInfo = searchResult?.data?.rateCard.map(
+        (items: any) => items.itemInfo
+      );
+      setItemsOfAllRateCards(itemInfo);
+      console.log(itemInfo, "items details");
 
       setFilterData(searchResult?.data?.rateCard);
     } else {
@@ -259,6 +273,19 @@ const BillAddItem = ({
   useEffect(() => {
     groupService(apiData?.rateCardInfo?.rateCardId);
   }, [apiData?.rateCardInfo?.rateCardId, apiData, getRateCardIds]);
+
+  const showSlider = (e) => {
+    if (
+      apiData?.rateCardInfo.rateCardId === undefined ||
+      apiData?.rateCardInfo?.rateCardId === null
+    ) {
+      alert("no data found....!");
+    } else {
+      console.log("showSlider", "retailRateCard");
+      setShow(true);
+    }
+  };
+  console.log(filterData, "filter data");
 
   return (
     <div className="border-t bg-white">
@@ -399,6 +426,25 @@ const BillAddItem = ({
           </div>
         </div>
       ) : null}
+      <div className="px-4">
+        <button
+          onClick={(e) => showSlider(e)}
+          disabled={apiData?.status == MedexOrderStatus?.CLOSED}
+          className={
+            apiData?.status == MedexOrderStatus.CLOSED
+              ? "underline text-gray-500 mt-2 mr-2 cursor-pointer"
+              : "underline text-blue-800 mt-2 mr-2 cursor-pointer"
+          }
+        >
+          View Items
+        </button>
+      </div>
+      <Slider
+        show={show}
+        setShow={setShow}
+        retailRateCard={itemsOfAllRateCards}
+        // rateCardName={selectedRateCard?.rateCardName}
+      />
     </div>
   );
 };
