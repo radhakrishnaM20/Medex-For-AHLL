@@ -243,9 +243,11 @@ console.log(ApiData,"api data in setting total amount")
                             {/* {contest?.item?.itemPrice
                               ? contest?.item?.itemPrice
                               : contest?.unitPrice} */}
-                              <input  type="number" defaultValue={contest?.item?.skuPrice
-                              ? contest?.item?.skuPrice
-                              : contest?.unitPrice}
+                              <input  type="number" 
+                              defaultValue={0}
+                              // defaultValue={contest?.item?.skuPrice
+                              // ? contest?.item?.skuPrice
+                              // : contest?.unitPrice}
                               className="w-24 py-1 px-2 rounded-lg"                                
                               onChange = {(e)=> {
                                 settingTotalAmount(e,contest)}}
