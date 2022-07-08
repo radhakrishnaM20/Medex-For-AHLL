@@ -265,7 +265,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
                                 </div>
                             )
                         }
-                        {ApiData?.status === MedexOrderStatus.CANCELLED ? (
+                        {ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                             <Listbox value={selectedApproval} onChange={setSelectedApproval}>
                                 {({ open }) => (
                                     <>
