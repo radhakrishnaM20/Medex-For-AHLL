@@ -486,28 +486,29 @@ const EmployerSettings = () => {
         setInstructionsBilling(context?.instructionsForBilling);
         getSingleRateCardByFilter(context?.rateCardInfo?.rateCardId, context);
         for (let j = 0; j < context?.skus.length; j++) {
-
+           
             const rateCardSchema = {
                 checked: context?.isActive,
                 effectiveFrom: context?.effectiveFrom,
                 effectiveTo: context?.effectiveTo,
                 itemInfo: {
-                    skuId: context?.skus?.skuId,
-                    skuName: context?.skus?.skuName,
-                    skuPrice: context?.skus?.skuPrice,
-                    skuCode: context?.skus?.skuCode,
+                    skuId: context?.skus[j]?.skuId,
+                    skuName: context?.skus[j]?.skuName,
+                    skuPrice: context?.skus[j]?.skuPrice,
+                    skuCode: context?.skus[j]?.skuCode,
                     skuGroup: {
-                        skuGroupId: context?.skus?.skuGroup?.skuGroupId,
-                        skuGroupName: context?.skus?.skuGroup?.gskuGroupNameroupName
+                        skuGroupId: context?.skus[j]?.skuGroup?.skuGroupId,
+                        skuGroupName: context?.skus[j]?.skuGroup?.gskuGroupNameroupName
                     },
                     skuSubGroup: {
-                        subGroupId: context?.skus?.skuSubGroup?.skuSubGroupId,
-                        subGroupName: context?.skus?.skuSubGroup?.skuSubGroupName,
+                        subGroupId: context?.skus[j]?.skuSubGroup?.skuSubGroupId,
+                        subGroupName: context?.skus[j]?.skuSubGroup?.skuSubGroupName,
                     }
                 },
                 rateCardId: context?.rateCardInfo?.rateCardId,
                 rateCardName: context?.rateCardInfo?.rateCardName,
             }
+            
             editSingleRateCard.push(rateCardSchema);
 
         }
@@ -515,6 +516,8 @@ const EmployerSettings = () => {
         setEditSingleRateCard([...editSingleRateCard]);
 
     }
+
+    
     //==================Table Edit  Function Ends============//
 
     //==================Add Data in table Handler Function Ends============//
