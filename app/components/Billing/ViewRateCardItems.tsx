@@ -5,14 +5,11 @@ function ViewRateCardItems({
   itemsOfSelectedRateCard,
   agreementLineItems,
 }: any) {
-  console.log(retailRateCard,"view items");
+  console.log(retailRateCard, "view items");
   console.log(agreementLineItems, "agreement line items in view");
   return (
     <div>
-      <div
-      className="w-52"
-       
-      >
+      <div className="w-52">
         <table className="w-full divide-y  divide-gray-200">
           <thead className="bg-gray-50">
             <tr>
@@ -60,7 +57,7 @@ function ViewRateCardItems({
                       {selectedRateCardItems?.itemName}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-left">
-                      {selectedRateCardItems?.unitPrice}
+                      {selectedRateCardItems?.itemPrice}
                     </td>
                   </tr>
                 );

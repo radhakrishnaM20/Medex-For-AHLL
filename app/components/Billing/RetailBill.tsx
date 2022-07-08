@@ -497,7 +497,7 @@ const RetailBill = () => {
       <div>
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
-      <div>
+      {/* <div>
         {apiSchemaData?.orderType === MedexOrderType.RETAIL ? (
           <BillRetail
             apiData={apiSchemaData}
@@ -506,7 +506,7 @@ const RetailBill = () => {
             tableItemData={tableItemData}
           />
         ) : null}
-      </div>
+      </div> */}
 
       <div>
         {apiSchemaData?.orderType === MedexOrderType.RETAIL ||

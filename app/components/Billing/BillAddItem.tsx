@@ -4,6 +4,7 @@ import conetnt from "../../services/content.service";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { Combobox } from "@headlessui/react";
 import Slider from "./slider";
+import { useAppSelector } from "../../redux/hooks";
 
 import { content } from "html2canvas/dist/types/css/property-descriptors/content";
 
@@ -18,7 +19,6 @@ const BillAddItem = ({
   setTableItemData,
 }: any) => {
   const [filterData, setFilterData] = useState([]);
-
   const [serviceGroup, setServiceGroup] = useState(null);
   const [serviceGroups1, setServiceGroups1] = useState([]);
   const [serviceSubGroups1, setServiceSubGroups1] = useState([]);
@@ -26,8 +26,11 @@ const BillAddItem = ({
   const [getRateCardIds, setRateCardIds] = useState([]);
   const [show, setShow] = useState(false);
   const [itemsOfAllRateCards, setItemsOfAllRateCards] = useState([]);
-
   const [selectedPerson, setSelectedPerson] = useState();
+
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
 
   let isEditable = apiData?.status
     ? apiData?.status === MedexOrderStatus.CLOSED ||
@@ -213,7 +216,7 @@ const BillAddItem = ({
   }
   const addFilteredItems = async (items: any) => {
     let compareId: any;
-    console.log("items", items);
+    console.log("items in addfilter", items);
     let indx = 0;
     let itemStatus: boolean = false;
     tableItemData
@@ -231,15 +234,27 @@ const BillAddItem = ({
       : null;
 
     if (!itemStatus) {
+      const group: any = {
+        groupId: items?.itemInfo?.group?.groupId,
+        groupName: items?.itemInfo?.group?.groupName,
+      };
+      const subGroup = {
+        subGroupId: items?.itemInfo?.subGroup?.subGroupId,
+        subGroupName: items?.itemInfo?.subGroup?.subGroupName,
+      };
+      const targetFacilityInfo = {
+        facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+      };
       let lineItem = {
+        rateCardId: items?.rateCardId,
+        rateCardName: items?.rateCardName,
         itemId: items?.itemInfo?.itemId,
         itemName: items?.itemInfo?.itemName,
         itemCode: items?.itemInfo?.itemCode,
-        itemDescription: items?.itemInfo?.itemDescription,
         itemType: items?.itemInfo?.itemType,
+        itemDescription: items?.itemInfo?.itemDescription,
         inclusions: items?.inclusions ? items?.inclusions : [],
-        status: "", // will be added in fulfillments
-        statusLog: [], // will be added in fulfillments
         unitPrice: items?.itemInfo?.itemPrice,
         quantity: items?.itemInfo?.itemQuantity
           ? items?.itemInfo?.itemQuantity
@@ -247,16 +262,16 @@ const BillAddItem = ({
         price:
           items?.itemInfo?.itemPrice *
           (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1),
-        group: {
-          groupId: items?.itemInfo?.group?.groupId,
-          groupName: items?.itemInfo?.group?.groupName,
-        },
-        subGroup: {
-          subGroupId: items?.itemInfo?.subGroup?.subGroupId,
-          subGroupName: items?.itemInfo?.subGroup?.subGroupName,
-        },
-        remarks: "string",
+        group: group,
+        subGroup: subGroup,
+        targetFacilityInfo: targetFacilityInfo,
+        remarks: "",
+        isCancelled: false,
       };
+
+      apiData.rateCardInfo.rateCardName = items?.rateCardName;
+      apiData.rateCardInfo.rateCardId = items?.rateCardId;
+      setApiSchemaData(apiData);
 
       console.log(lineItem, "line items data");
       tableItemData.push(lineItem);
@@ -285,7 +300,7 @@ const BillAddItem = ({
       setShow(true);
     }
   };
-  console.log(filterData, "filter data");
+  console.log(tableItemData, "filter data");
 
   return (
     <div className="border-t bg-white">
@@ -296,7 +311,7 @@ const BillAddItem = ({
           <h3 className="text-lg leading-6 font-medium text-gray-900">
             Search and Add an Item
           </h3>
-          <div className="w-full items-center grid sm:grid-cols-3">
+          <div className="w-full items-center flex justify-between sm:grid-cols-3 ">
             <Combobox
               as="div"
               value={selectedPerson}
@@ -423,22 +438,23 @@ const BillAddItem = ({
             ) : (
               " "
             )}
+            <div className="px-4 ">
+              <button
+                onClick={(e) => showSlider(e)}
+                disabled={apiData?.status == MedexOrderStatus?.CLOSED}
+                className={
+                  apiData?.status == MedexOrderStatus.CLOSED
+                    ? "underline text-gray-500 mt-2 mr-2 cursor-pointer"
+                    : "underline text-blue-800 mt-2 mr-2 cursor-pointer"
+                }
+              >
+                View Items
+              </button>
+            </div>
           </div>
         </div>
       ) : null}
-      <div className="px-4">
-        <button
-          onClick={(e) => showSlider(e)}
-          disabled={apiData?.status == MedexOrderStatus?.CLOSED}
-          className={
-            apiData?.status == MedexOrderStatus.CLOSED
-              ? "underline text-gray-500 mt-2 mr-2 cursor-pointer"
-              : "underline text-blue-800 mt-2 mr-2 cursor-pointer"
-          }
-        >
-          View Items
-        </button>
-      </div>
+
       <Slider
         show={show}
         setShow={setShow}
