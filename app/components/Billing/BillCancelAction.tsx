@@ -186,7 +186,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
             }
             else {
                 ApiData.status = MedexOrderStatus.CANCELLED;
-                cancelInfo.description = rejectRemarks;
+                ApiData.cancelInfo.description = rejectRemarks;
             }
         }
 
