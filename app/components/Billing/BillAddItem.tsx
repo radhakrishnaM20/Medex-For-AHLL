@@ -167,35 +167,127 @@ const BillAddItem = ({
   const searchItems = async (e: any) => {
     e.preventDefault();
     console.log(apiData?.rateCardInfo?.rateCardId, `ratecard`);
+    let filter: any;
     if (e.target.value.length > 0) {
-      const filter = {
-        $and: [
-          { "itemInfo.group.groupName": "Biochemistry" },
-          { "itemInfo.subGroup.subGroupName": "Laboratory" },
-          {
-            rateCardId: {
-              $in: [
-                "9e188641-de51-46b9-a9c2-a808deeaf66f",
-                "100a06d9-cc2b-4351-a214-d7e35409a0d3",
+      if (serviceGroup === null && serviceSubGroup === null) {
+        filter = {
+          $and: [
+            { groupName: null },
+            { subGroupName: null },
+            {
+              rateCardId: {
+                $in: [
+                  "9e188641-de51-46b9-a9c2-a808deeaf66f",
+                  "100a06d9-cc2b-4351-a214-d7e35409a0d3",
+                ],
+              },
+              $or: [
+                {
+                  "itemInfo.itemName": {
+                    $regex: `.*${e.target.value}.*`,
+                    $options: "i",
+                  },
+                },
+                {
+                  "itemInfo.itemCode": {
+                    $regex: `.*${e.target.value}.*`,
+                    $options: "i",
+                  },
+                },
               ],
             },
-            $or: [
-              {
-                "itemInfo.itemName": {
-                  $regex: `.*${e.target.value}.*`,
-                  $options: "i",
-                },
+          ],
+        };
+      }
+
+      if (serviceGroup !== null && serviceSubGroup === null) {
+        filter = {
+          $and: [
+            { "itemInfo.group.groupName": serviceGroup },
+            { subGroupName: null },
+            {
+              rateCardId: {
+                $in: [
+                  "9e188641-de51-46b9-a9c2-a808deeaf66f",
+                  "100a06d9-cc2b-4351-a214-d7e35409a0d3",
+                ],
               },
-              {
-                "itemInfo.itemCode": {
-                  $regex: `.*${e.target.value}.*`,
-                  $options: "i",
+              $or: [
+                {
+                  "itemInfo.itemName": {
+                    $regex: `.*${e.target.value}.*`,
+                    $options: "i",
+                  },
                 },
+                {
+                  "itemInfo.itemCode": {
+                    $regex: `.*${e.target.value}.*`,
+                    $options: "i",
+                  },
+                },
+              ],
+            },
+          ],
+        };
+      } else if (serviceSubGroup !== null && serviceGroup === null) {
+        filter = {
+          $and: [
+            { groupName: null },
+            { "itemInfo.subGroup.subGroupName": serviceSubGroup },
+            {
+              rateCardId: {
+                $in: [
+                  "9e188641-de51-46b9-a9c2-a808deeaf66f",
+                  "100a06d9-cc2b-4351-a214-d7e35409a0d3",
+                ],
               },
-            ],
-          },
-        ],
-      };
+              $or: [
+                {
+                  "itemInfo.itemName": {
+                    $regex: `.*${e.target.value}.*`,
+                    $options: "i",
+                  },
+                },
+                {
+                  "itemInfo.itemCode": {
+                    $regex: `.*${e.target.value}.*`,
+                    $options: "i",
+                  },
+                },
+              ],
+            },
+          ],
+        };
+      } else if (serviceGroup !== null && serviceSubGroup !== null) {
+        filter = {
+          $and: [
+            { "itemInfo.group.groupName": serviceGroup },
+            { "itemInfo.subGroup.subGroupName": serviceSubGroup },
+            {
+              rateCardId: {
+                $in: [
+                  "9e188641-de51-46b9-a9c2-a808deeaf66f",
+                  "100a06d9-cc2b-4351-a214-d7e35409a0d3",
+                ],
+              },
+              $or: [
+                {
+                  "itemInfo.itemName": {
+                    $regex: `.*${e.target.value}.*`,
+                    $options: "i",
+                  },
+                },
+                {
+                  "itemInfo.itemCode": {
+                    $regex: `.*${e.target.value}.*`,
+                    $options: "i",
+                  },
+                },
+              ],
+            },
+          ],
+        };
+      }
 
       const searchResult: any = await conetnt.getRateCardByFilter(filter);
       console.log(searchResult, `searchresult`);
@@ -411,7 +503,7 @@ const BillAddItem = ({
               disabled={isEditable}
               className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
             >
-              <option selected defaultValue="">
+              <option selected defaultValue="" hidden>
                 Select Group
               </option>
 
@@ -428,7 +520,9 @@ const BillAddItem = ({
                 onChange={(e: any) => serviceSubGroupHandler(e)}
                 className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               >
-                <option value="">Select Sub-Group</option>
+                <option value="" hidden>
+                  Select Sub-Group
+                </option>
                 {serviceSubGroups1
                   ? serviceSubGroups1.map((res: any, idx: any) => {
                       return <option key={idx}>{res}</option>;
