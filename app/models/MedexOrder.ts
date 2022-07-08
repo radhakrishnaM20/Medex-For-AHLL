@@ -11,5 +11,6 @@ export class MedexOrderStatus {
     static CANCELLED = 'cancelled';
     static HIDDEN = false;
     static PENDING = 'pending';
+    static CANCELLATION_IN_PROGRESS = 'cancellation_in_progress';
 }
 

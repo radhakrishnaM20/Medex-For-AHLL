@@ -13,7 +13,7 @@ import Slider from "./slider";
 import { nanoid } from "nanoid";
 import { MedexOrderStatus } from "../../models/MedexOrder";
 
-const BillInfo = ({ apiData, setTableItemData, setApiSchemaData,
+const BillInfo = ({ apiData, setTableItemData, setApiSchemaData,disable
 }: any) => {
   const [corporateAgreements, setCorporateAgreements] = useState();
   const [show, setShow] = useState(false)
@@ -159,13 +159,13 @@ const BillInfo = ({ apiData, setTableItemData, setApiSchemaData,
   const showSlider = (e) => {
     setShow(true)
   }
-  console.log(status, `sta`)
+  
   console.log(apiData?.agreementInfo?.agreementId, `show in main`)
 
   return (
     <>
 
-      <div className="p-4 sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 sm:pt-5">
+      <div  className="p-4 sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 sm:pt-5">
         <label htmlFor="agreement" className="block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2">
           Coorporate Package
         </label>

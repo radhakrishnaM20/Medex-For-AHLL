@@ -59,11 +59,6 @@ const BillTotal = ({
   }, 0):0;
 
   
-
-
-
-  
-  
   sponshipAmount=apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT?apiSchemaData?.employerToPay?apiSchemaData?.employerToPay:(apiSchemaData?.agreementInfo?.sponsorshipPercent?((apiSchemaData?.agreementInfo?.sponsorshipPercent*totalBillAmount)/100):0):0;
   
   totalDueAmount = (apiSchemaData?.totalAmount ? apiSchemaData?.totalAmount : (tableItemData?.reduce(function (accumulator: any, item: any) {
@@ -114,18 +109,12 @@ const BillTotal = ({
 
   totalRefundableAmount = apiSchemaData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT ? totalPaidAmount ? totalPaidAmount : 0 : totalRefundableAmount;
 
-  console.log(totalDueAmount,"total due amounts")
-  apiSchemaData.totalAmount=totalBillAmount
-  apiSchemaData.totalPaidAmount=totalPaidAmount
-  apiSchemaData.customerToPay=totalBillAmount
-  apiSchemaData.employerToPay=sponshipAmount
-  setApiSchemaData(apiSchemaData)
-
-  // useEffect(()=>{
-  //   if(apiSchemaData){
-     
-  //   }
-  // },[tableItemData])
+  console.log(totalDueAmount,"total due amounts");
+  apiSchemaData.totalAmount=totalBillAmount;
+  apiSchemaData.totalPaidAmount=totalPaidAmount;
+  apiSchemaData.customerToPay=totalBillAmount;
+  apiSchemaData.employerToPay=sponshipAmount;
+  setApiSchemaData(apiSchemaData);
 
   return (
     <>

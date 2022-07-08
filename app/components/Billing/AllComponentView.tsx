@@ -448,27 +448,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     },
     supportedDocuments: [],
     orderType: apiData?.orderType
-
-    //discountAmount: apiData?.discountAmount ? apiData?.discountAmount : 0,
-    //couponDetails: "0",
-    // patientDetails: [
-    //   {
-    //     patientName: patientDetails?.patientName,
-
-    //     mobileNo: patientDetails?.mobileNo,
-    //     emailId: patientDetails?.emailId,
-    //     address: patientDetails?.address,
-    //   },
-    // ],
-
-    //cancelReason: "",
-    //reOpenReason: "",
-    //finalizedDate: finalizedDate,
-    //visitId: apiData?.visitId ? apiData?.visitId : queryId,
-    // facilityId: facilityID
-    //   ? facilityID
-    //   : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    //medexorderId: "",
   };
   console.log(apiSchema, "Main Api Data With All Data ")
 
@@ -793,7 +772,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
         </div>
       </div>
-      {/*<CustomerInfo patientDetails={patientDetails} />*/}
+      
       <BillActionCenter
         orderStatus={getStatus}
         setOrderStatus={setGetStatus}
@@ -829,7 +808,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         refferdDoctorId={refferdDoctorId}
         refferdId={refferdId}
         ApiData={apiData}
-        isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
+        isEditable={getStatus === MedexOrderStatus.CLOSED  || getStatus === MedexOrderStatus.CANCELLATION_IN_PROGRESS || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
 
       />
 
@@ -843,7 +822,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           apiData={apiData}
           rateCardId={rateCardId}
           rateCardName={rateCardName}
-          isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
+          isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.CANCELLATION_IN_PROGRESS  || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
         />
         : null
       }
@@ -861,7 +840,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           selectedAgreementDetails={selectedAgreementDetails}
           setBlobUrl={setBlobUrl}
           status={getStatus}
-          isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
+          isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.CANCELLATION_IN_PROGRESS  || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
         />
         : null
       }
@@ -876,7 +855,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           toggleReview={toggleReview}
           status={apiData.status}
           checkStatus={checkStatus}
-          isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLED}
+          isEditable={getStatus === MedexOrderStatus.CLOSED || getStatus === MedexOrderStatus.PENDING || getStatus === MedexOrderStatus.CANCELLATION_IN_PROGRESS  || getStatus === MedexOrderStatus.CANCELLED}
           hide={getStatus === MedexOrderStatus.OPEN || MedexOrderStatus.PENDING}
         />
       ) : "select a ratecard"}
@@ -916,61 +895,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         transactionHistoryPayment={Number(transactionHistoryPayment)}
         toggleReview={toggleReview}
       />
-
-
-      {/*<div>*/}
-      {/*    <BillingDetails*/}
-      {/*        loggedInUser={loggedInUser}*/}
-      {/*        reOpenStatus={reOpenStatus}*/}
-      {/*        disablePost={disablePost}*/}
-      {/*        ApiData={apiData}*/}
-      {/*        getStatus={getStatus}*/}
-      {/*        setGetStatus={setGetStatus}*/}
-      {/*        cancelReason={setCancelReason}*/}
-      {/*        setPaymentMode={setPaymentMode}*/}
-      {/*        setPlanId={setPlanId}*/}
-      {/*        itemsOfSelectedRateCard={itemsOfSelectedRateCard}*/}
-      {/*        setItemsOfSelectedRateCard={setItemsOfSelectedRateCard}*/}
-      {/*        // userInfo={userInfo}*/}
-      {/*        getPlanType={getPlanType}*/}
-      {/*        setPlanType={setPlanType}*/}
-      {/*        setPlanName={setPlanName}*/}
-      {/*        setPlanNameId={setPlanNameId}*/}
-      {/*        setFinalizedDate={setFinalizedDate}*/}
-      {/*        finalizedDate={finalizedDate}*/}
-      {/*        rateCardName={rateCardName}*/}
-      {/*        rateCardId={rateCardId}*/}
-      {/*        setRateCardId={setRateCardId}*/}
-      {/*        setTableItemData={setTableItemData}*/}
-      {/*        setRateCardName={setRateCardName}*/}
-      {/*        rateCard={rateCard}*/}
-      {/*        isCorporateNames={isCorporateNames}*/}
-      {/*        visitId={visitId}*/}
-      {/*        orderId={orderId}*/}
-      {/*        tableItemData={tableItemData}*/}
-      {/*        setOrderDate={setOrderDate}*/}
-      {/*        orderDate={orderDate}*/}
-      {/*        employerDetails={employerDetails}*/}
-      {/*        setEmployerDetails={setEmployerDetails}*/}
-      {/*        setSelectedEmployerDetails={setSelectedEmployerDetails}*/}
-      {/*        selectedEmployerDetails={selectedEmployerDetails}*/}
-      {/*        selectedEmployerSettings={selectedEmployerSettings}*/}
-      {/*        setSelectedEmployerSettings={setSelectedEmployerSettings}*/}
-      {/*        isRetail={isRetail}*/}
-      {/*        setIsRetail={setIsRetail}*/}
-      {/*        currentDate={currentDate}*/}
-      {/*        agreementLineItems={agreementLineItems}*/}
-      {/*        setAgreementLineItems={setAgreementLineItems}*/}
-      {/*        corporateStatusFlag={corporateStatusFlag}*/}
-      {/*        setcorporateStatusFlag={setcorporateStatusFlag}*/}
-      {/*        setItemPrice={setItemPrice}*/}
-      {/*    />*/}
-      {/*</div>*/}
-
-      {/*<div>*/}
-      {/*  {visitId ? null : <TransactionHistory apiData={apiData} />}*/}
-      {/*</div>*/}
-
 
       <Modal
         title="Estimate"
