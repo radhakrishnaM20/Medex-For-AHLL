@@ -3,8 +3,8 @@ import { MedexOrderStatus } from "../../models/MedexOrder";
 import conetnt from "../../services/content.service";
 import { CheckIcon, SelectorIcon } from '@heroicons/react/solid'
 import { Combobox } from '@headlessui/react'
-
-
+import configService from '../../config/index'
+import skuservice from '../../services/sku.service'
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(' ')
@@ -25,7 +25,10 @@ const BillAddItem = ({
   const [serviceSubGroups1, setServiceSubGroups1] = useState([]);
   const [serviceSubGroup, setServiceSubGroup] = useState("");
  
-  const [selectedPerson, setSelectedPerson] = useState()
+  const [selectedPerson, setSelectedPerson] = useState();
+
+  const [skuListItems, setSkuListItems] = useState([ ]);
+  
 
   let isEditable = apiData?.status ? (apiData?.status === MedexOrderStatus.CLOSED || apiData?.status === MedexOrderStatus.PENDING || apiData?.status === MedexOrderStatus.CANCELLED) : false;
 
@@ -37,8 +40,19 @@ const BillAddItem = ({
     setServiceSubGroups1([])
     console.log("subgroup", serviceSubGroup)
   };
+
+  const skuList=async(e:any)=>{
+    const list = await skuservice.skuDataByTextOrCode(e.target.value)
+    console.log(list?.data,'data from text')
+    
+    setSkuListItems(list?.data?.skus)
+
+
+  }
+  console.log(skuListItems, `skuListItems`)
   useEffect(() => {
     subGroupService(apiData?.rateCardInfo?.rateCardId, serviceGroup);
+   
   }, [serviceGroup]);
 
   //service sub group
@@ -138,14 +152,14 @@ const BillAddItem = ({
   }
   const addFilteredItems = async (items: any) => {
     let compareId: any;
-    console.log("items", items);
+    console.log("items1223", items);
     let indx = 0;
     let itemStatus: boolean = false;
     tableItemData
       ? tableItemData.map((res: any, idx: any) => {
         compareId = res?.itemId;
 
-        if (res?.itemId === items?.itemInfo?.itemId) {
+        if (res?.itemId === items?.skuId) {
           itemStatus = true;
           const delconfirm = confirm("Are you sure want to Add Another ...!");
           if (delconfirm) {
@@ -158,28 +172,28 @@ const BillAddItem = ({
     if (!itemStatus) {
       let lineItem = {
 
-        itemId: items?.itemInfo?.itemId,
-        itemName: items?.itemInfo?.itemName,
-        itemCode: items?.itemInfo?.itemCode,
-        itemDescription: items?.itemInfo?.itemDescription,
-        itemType: items?.itemInfo?.itemType,
+        itemId: items?.skuId,
+        itemName: items?.skuName,
+        itemCode: items?.skuCode,
+        itemDescription: items?.skuDescription,
+        itemType: items?.skuType,
         inclusions: items?.inclusions ? items?.inclusions : [],
         status: "", // will be added in fulfillments
         statusLog: [], // will be added in fulfillments
-        unitPrice: items?.itemInfo?.itemPrice,
-        quantity: items?.itemInfo?.itemQuantity
-          ? items?.itemInfo?.itemQuantity
+        unitPrice: items?.skuPrice,
+        quantity: items?.skuQuantity
+          ? items?.skuQuantity
           : 1,
         price:
-          items?.itemInfo?.itemPrice *
-          (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1),
+          items?.skuPrice *
+          (items?.quantity ? items?.quantity : 1),
         group: {
-          groupId: items?.itemInfo?.group?.groupId,
-          groupName: items?.itemInfo?.group?.groupName,
+          groupId: items?.skuGroup?.skuGroupId,
+          groupName: items?.skuGroup?.skuGroupName,
         },
         subGroup: {
-          subGroupId: items?.itemInfo?.subGroup?.subGroupId,
-          subGroupName: items?.itemInfo?.subGroup?.subGroupName,
+          subGroupId: items?.skuSubGroup?.skuSubGroupId,
+          subGroupName: items?.skuSubGroup?.skuSubGroupName,
         },
         remarks: "string",
       };
@@ -215,7 +229,8 @@ const BillAddItem = ({
                     placeholder="Search Item......"
                     className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                     onChange={(e) => {
-                      serviceGroup ? filterService(e) : filterFun(e);
+                      
+                      skuList(e)
                     }}
 
                   />}
@@ -225,9 +240,9 @@ const BillAddItem = ({
 
                 </Combobox.Button>
                 <ul>
-                  {filterData.length > 0 && (
+                  {skuListItems.length > 0 && (
                     <Combobox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                      {filterData.map((item: any, idx) => (
+                      {skuListItems.map((item: any, idx) => (
                         <Combobox.Option
                           key={item?.itemId}
                           value={item}
@@ -244,14 +259,14 @@ const BillAddItem = ({
                                 addFilteredItems(item);
                               }}>
                                 <div className="flex">
-                                  <span className={classNames('truncate', selected && 'font-semibold')}>{item?.itemInfo?.itemName}</span>
+                                  <span className={classNames('truncate', selected && 'font-semibold')}>{item?.skuName}</span>
                                   <span
                                     className={classNames(
                                       'ml-2 truncate text-gray-500',
                                       active ? 'text-indigo-200' : 'text-gray-500'
                                     )}
                                   >
-                                    {item?.itemInfo?.itemPrice}
+                                    {item?.skuPrice}
                                   </span>
                                 </div>
                               </li>

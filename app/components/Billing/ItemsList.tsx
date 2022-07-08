@@ -63,6 +63,15 @@ const ItemsList = ({ tableItemData, setTableItemData, ApiData,setApiSchemaData }
     }
   };
 
+  // const [amountToPay, setAmountToPay] = useState(" ");
+//   const amountToPay = async(e:any)=>{
+//     const list = await tableItemData.amountToPay(e.target.value)
+//     // console.log(list?.data,'data from text')
+    
+//     amountToPay(tableItemData?.skuPrice)
+//   }
+// console.log(tableItemData?.skuPrice, 'shreyaaa')
+
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
     let tableData=[...tableItemData]
     if (itemId === tableData[idx].itemId) {
@@ -104,6 +113,29 @@ setApiSchemaData(ApiData)
   }
 
 })
+
+const settingTotalAmount = (e :any,contest:any) => {
+  
+  
+  // ApiData?.lineItems?.map((items:any)=>{
+
+  //   if(items.itemId===contest.itemId){
+  //     items.unitPrice=e.target.value
+  //     items.price=items.quantity*items.unitPrice
+  //     console.log(items,"item of changed price")
+
+  //   }
+  // })
+
+  
+  // ApiData.totalAmount=Number(e.target.value)
+  // ApiData.lineItems[0].unitPrice=Number(e.target.value)
+  // ApiData.price=ApiData.lineItems[0].quantity*ApiData.lineItems[0].unitPrice
+  // setApiSchemaData(ApiData)
+  console.log(ApiData,"api data in setting total amount")
+}
+console.log(ApiData,"api data in setting total amount")
+
 
   console.log(ApiData, "table item data out func");
   return (
@@ -204,9 +236,17 @@ setApiSchemaData(ApiData)
                               : contest?.itemName}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.item?.itemPrice
+                            {/* {contest?.item?.itemPrice
                               ? contest?.item?.itemPrice
+                              : contest?.unitPrice} */}
+                              <input  type="text" defaultValue={contest?.item?.skuPrice
+                              ? contest?.item?.skuPrice
                               : contest?.unitPrice}
+
+                              onChange = {(e)=> {
+                                settingTotalAmount(e,contest)}}
+
+                              />
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {isEditable && (
