@@ -177,7 +177,7 @@ const BillInfo = ({ apiData, setTableItemData, setApiSchemaData, disable
             defaultValue={apiData?.agreementInfo?.agreementId}
             value={apiData?.agreementInfo?.agreementId}
             onChange={(e) => isCorporateNamesHandler(e)}
-            disabled={(ApiData?.status == MedexOrderStatus.OPEN) ? false : true}
+            disabled={apiData?.status === MedexOrderStatus.OPEN ? false : true}
             className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
           >            <option value="">select </option>
             {corporateAgreements ? corporateAgreements.map((context: any, idx: any) => (
@@ -190,7 +190,7 @@ const BillInfo = ({ apiData, setTableItemData, setApiSchemaData, disable
           <div className="px-4">
             <button
               onClick={() => showSlider(true)}
-              disabled={(ApiData?.status == MedexOrderStatus.OPEN) ? false : true}
+              disabled={(apiData?.status == MedexOrderStatus.OPEN) ? false : true}
               className={apiData?.status == MedexOrderStatus.CLOSED ? "underline text-gray-500 mt-2 mr-2 cursor-pointer" : "underline text-blue-800 mt-2 mr-2 cursor-pointer"}>              View Items
             </button>
           </div>
@@ -220,7 +220,7 @@ const BillInfo = ({ apiData, setTableItemData, setApiSchemaData, disable
                     </svg>
                     <span className="mt-2 text-sm">Select a file</span>
                     <input
-                      disabled={(ApiData?.status == MedexOrderStatus.OPEN) ? false : true}
+                      disabled={(apiData?.status == MedexOrderStatus.OPEN) ? false : true}
                       type="file"
                       className="hidden"
                       onChange={(e) => fileHandler(e)}
