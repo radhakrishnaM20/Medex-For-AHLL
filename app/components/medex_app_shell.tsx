@@ -53,7 +53,7 @@ function MedeXAppShell({
     setSearchField(!searchField)
     setShow(true)
   }
-  console.log("search field", searchField )
+  // console.log("search field", searchField )
 
 
   useEffect(() => {
