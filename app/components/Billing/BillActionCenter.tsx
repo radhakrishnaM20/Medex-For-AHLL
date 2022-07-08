@@ -377,7 +377,7 @@ const BillActionCenter = ({ ApiData, updateHandler, setShowEstimateModal,
                                 ) : null}
 
                             </div>
-                        )}
+                        )
                     </div>
                 </div>
             </div>
