@@ -198,9 +198,8 @@ const BillInfo = ({ apiData, setTableItemData, setApiSchemaData, disable
             {billInstructions ?
               <div className="ml-6 mr-6 sm:col-span-1">
                 <dt className="text-sm font-medium text-gray-500">Billing Instructions: </dt>
-                <dd className="mt-1 text-sm font-bold text-pink-600		">{billInstructions}</dd>
+                <dd className="mt-1 text-sm font-bold text-pink-600">{billInstructions}</dd>
               </div>
-
               : null}
           </div>
           <div>
