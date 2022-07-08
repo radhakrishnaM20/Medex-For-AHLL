@@ -10,6 +10,7 @@ import { nanoid } from 'nanoid';
 import employerSettings from '../../services/employer.service';
 import contentService from "../../services/content.service";
 import { useForm } from 'react-hook-form';
+import skuservice from '../../services/sku.service';
 
 
 const EmployerSettings = () => {
@@ -253,29 +254,37 @@ const EmployerSettings = () => {
     //=============Aggrement Check Book Function adn updated schema  Starts=====================//
 
     const aggrementListCheckBoxHandler = (e, context, idx) => {
-        singleRateCard[idx].checked = e.target.checked;
-        if (e.target.checked) {
+        console.log(context, `context`)
+        //singleRateCard[idx].checked = e.target.checked;
+        if (context) {
+           //alert("hi")
+           for (let i = 0; i < singleRateCard?.length; i++) {
+            if (singleRateCard[i].itemInfo?.skuId === context?.skuId) {
+              alert("item Exists");
+              return;
+            }
+          }
             setChangeRateCardName(context?.rateCardName);
             const rateCardSchema = {
-                checked: e.target.checked,
+                checked: "",
                 effectiveFrom: context?.effectiveFrom,
                 effectiveTo: context?.effectiveTo,
                 itemInfo: {
-                    skuId: context?.itemInfo?.skuId,
-                    skuName: context?.itemInfo?.skuName,
-                    skuPrice: context?.itemInfo?.skuPrice,
-                    skuCode: context?.itemInfo?.skuCode,
-                    inclusions: context?.item?.inclusions,
-                    skuType: context?.itemInfo?.skuType,
-                    skuDescription: context?.itemInfo?.skuDescription,
-                    skuQuantity: context?.itemInfo?.skuQuantity,
+                    skuId: context?.skuId,
+                    skuName: context?.skuName,
+                    skuPrice: context?.skuPrice,
+                    skuCode: context?.skuCode,
+                    inclusions: context?.inclusions,
+                    skuType: context?.skuType,
+                    skuDescription: context?.skuDescription,
+                    skuQuantity: context?.skuQuantity ? 1 : 1,
                     skuGroup: {
-                        skuGroupId: context?.itemInfo?.skuGroup?.skuGroupId,
-                        skuGroupName: context?.itemInfo?.skuGroup?.skuGroupName
-                    },
+                        skuGroupId: context?.skuGroup?.skuGroupId,
+                        skuGroupName: context?.skuGroup?.skuGroupName
+                    },  
                     skuSubGroup: {
-                        skuSubGroupId: context?.itemInfo?.skuSubGroup?.skuSubGroupId,
-                        skuSubGroupName: context?.itemInfo?.skuSubGroup?.skuSubGroupName,
+                        skuSubGroupId: context?.skuSubGroup?.skuSubGroupId,
+                        skuSubGroupName: context?.skuSubGroup?.skuSubGroupName,
                     }
                 },
                 rateCardId: context?.rateCardId,
@@ -283,12 +292,16 @@ const EmployerSettings = () => {
             }
             skuSchemaData.push(rateCardSchema);
             setSkuSchemaData([...skuSchemaData]);
+            
+
         }
-        setSingleRateCard([...singleRateCard]);
+
+      
+        setSingleRateCard([...skuSchemaData]);
         return singleRateCard;
     }
     //=============Aggrement Check Book Function adn updated schema  Ends=====================//
-
+    console.log(singleRateCard,`singleRateCard`)
 
     //=============Employer Options Data {getting reusable Function from ReusableFunctions Component } Starts=====================//
     const onChangeEmployerNameHandler = async (event: any) => {
@@ -353,7 +366,7 @@ const EmployerSettings = () => {
 
     //=============Create Employer Functions Starts=====================//
     const createEmployerHandler = async () => {
-
+        console.log(aggrementData,`aggrementData`)
         for (let k = 0; k < aggrementData.length; k++) {
             if (aggrementData[k]?.aggrementId === undefined || aggrementData[k]?.aggrementId === null) {
 
@@ -390,6 +403,7 @@ const EmployerSettings = () => {
                 })
             }
             else {
+                //console.log(aggrementData[k], aggrementData[k]?.aggrementId,`aggrementData[k], aggrementData[k]?.aggrementId`)
                 const updateEmployer = await conetnt.updateEmployerByAgrementId(aggrementData[k], aggrementData[k]?.aggrementId).then((response: any) => {
                     alert('Data Updated Successfully...!');
                     router.push('/billing/employerAgreementsList');
@@ -402,7 +416,7 @@ const EmployerSettings = () => {
     const addDataTableHandler = async (imageUrl: any) => {
         let addSkuLoopArray: any = [];
         for (let lop = 0; lop < singleRateCard.length; lop++) {
-            if (singleRateCard[lop]?.checked === true) {
+            if (singleRateCard[lop]) {
                 let skuSchema =
                 {
                     "skuId": singleRateCard[lop]?.itemInfo?.skuId,
@@ -422,10 +436,12 @@ const EmployerSettings = () => {
                     "skuPrice": singleRateCard[lop]?.itemInfo?.skuPrice,
                     "isActive": singleRateCard[lop]?.checked
                 }
+                console.log(skuSchema,`addSkuLoopArray`)
                 addSkuLoopArray.push(skuSchema);
 
             }
         }
+        
 
         const agreementtableData: any = {
             effectiveFrom: effectiveFrom ? effectiveFrom : aggrementData?.[0]?.effectiveFrom,
@@ -457,6 +473,7 @@ const EmployerSettings = () => {
 
     //==================Table Edit  Function Starts============//
     const tableEditHandler = async (e, context, idx) => {
+        console.log(context,`context123`)
         e.preventDefault();
         setTrail(1)
         setEditIndex(idx);
@@ -498,11 +515,11 @@ const EmployerSettings = () => {
         setEditSingleRateCard([...editSingleRateCard]);
 
     }
-
     //==================Table Edit  Function Ends============//
 
     //==================Add Data in table Handler Function Ends============//
     const onAgrementSubmitHandler = async (imageData: any) => {
+        console.log(imageData, `singleRtecrds`)
         if (editIndex >= 0) {
             aggrementData[editIndex].sponsorshipPercent = sponsorShipPercent;
             aggrementData[editIndex].rateCardInfo.rateCardName = rateCardtext;
@@ -562,8 +579,8 @@ const EmployerSettings = () => {
                     }
                 }
             }
-
-            setaggrementData([...aggrementData]);
+            console.log(aggrementData,`aggrementData` )
+         setaggrementData([...aggrementData]);
             alert("Agreement Updated Success.!");
 
         }
@@ -572,6 +589,8 @@ const EmployerSettings = () => {
         }
 
     }
+
+    
     //==================Get Agremets By Employer ID  Function Starts============//
 
     //==================Table Item Delete Handler Function Starts============//
@@ -584,6 +603,7 @@ const EmployerSettings = () => {
     }
     //==================Table Item Delete Handler Function Starts============//
     useEffect(() => {
+       // skus()
         getAllRateCardsData();
         gettingemployerData();
         setAppId(loggedInUser?.appId);
@@ -626,6 +646,38 @@ const EmployerSettings = () => {
     //         return false
     //     }
     // }
+    const [skuData, setSkuData] = useState([])
+    const skus = async () => {
+        const res = await skuservice.getSkudata()
+        
+        setSkuData(res?.data?.sku)
+    }
+    console.log(skuData, `skudata`)
+
+
+    const searchItem = (e) => {
+        const getSkuDataByText = async () => {
+          if (e.target.value) {
+            const data = await skuservice.skuDataByTextOrCode(e.target.value);
+            console.log(data, "sku data on search");
+            setSkuData(data?.data?.skus);
+          } else {
+            setSkuData([]);
+          }
+        };
+        getSkuDataByText();
+       // setSkuData();
+      };
+    
+
+      const deleteHandler = (item: any) => {
+      
+        const dt = singleRateCard;
+        const fltr = dt.filter((e) => e?.itemInfo?.skuId !== item?.itemInfo?.skuId);
+       console.log(fltr, "filtered items");
+       setSingleRateCard(fltr)
+       
+      };
 
     return (
         <Fragment>
@@ -720,27 +772,7 @@ const EmployerSettings = () => {
                                 />
                             </div>
                         </div>
-                        <div className='flex justify-start'>
-                            <div>
-                                <div>
-                                    <label htmlFor="hh align-center" className='block text-sm font-medium self-center text-gray-700 my-3'>RateCard : </label>
-                                </div>
-                                <select
-                                    id="rateCardName "
-                                    name="rateCardName"
-                                    defaultValue={rateCardValue}
-                                    value={rateCardValue}
-                                    onChange={(event: any) => onChangeRateCardDataHandler(event)}
-                                    className={`${isFlag ? "pointer-events-none block  w-full pl-5 self-center  text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md" : "block  w-full pl-5 self-center  text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"}`}
-                                >
-                                    <option >Select RateCard</option>
-                                    {allRateCards?.length ? allRateCards.map((contest: any, idx: any) => (
-                                        <option key={idx} value={contest?.rateCardId}>{contest?.rateCardName}</option>
-                                    )) : <option >No Data</option>
-                                    }
-                                </select>
-                            </div>
-                        </div>
+                        
                         <div className='flex justify-start align-middle'>
                             <div>
                                 <div>
@@ -766,7 +798,47 @@ const EmployerSettings = () => {
                 </div>
                 {/*==============Test Design Agreement  Ends=============== */}
 
+<div className='h-auto overscroll-contain'>
+<input
+                    type="search"
+                    className="form-control  shadow-lg  relative flex-auto mb-2 min-w-0 block px-3 py-1.5 text-base font-normal text-gray-700 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
+                    placeholder="Search Item"
+                    aria-label="Search"
+                    aria-describedby="button-addon2"
+                 //   disabled={isViewMode}
+                    onChange={(e) => searchItem(e)}
+                  />
 
+                  <ul role="list overscroll-contain">
+                    <div className="inline-block overscroll-contain min-w-full py-2 align-middle md:px-6 lg:px-8">
+                      <table className="min-w-full overscroll-contain divide-y divide-gray-300">
+                        <tbody className="divide-y overscroll-contain divide-gray-200 bg-white">
+                          {skuData
+                            ? skuData.map((skus: any, idx:any) => {
+                                return (
+                                  <li
+                                    key={skus?.skuId}
+                                    onClick={(e) => {
+                                       aggrementListCheckBoxHandler(e, skus, idx) 
+                                    //  addItemBySearch(skus);
+                                    }}
+                                    className="col-span-1 bg-white rounded-lg cursor-pointer shadow divide-y divide-gray-200 hover:bg-slate-300 active:bg-slate-300 focus:outline-none focus:ring focus:ring-slate-700"
+                                  >
+                                    <tr className="">
+                                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        <p>{skus?.skuName}</p>
+                                      </td>
+                                    </tr>
+                                  </li>
+                                );
+                              })
+                            : null}
+                        </tbody>
+                      </table>
+                    </div>
+                  </ul>
+
+</div>
                 {/****************** rate Card Items In Single Rate Card Table Starts ************************* */}
                 <div className="px-4 sm:px-6 lg:px-8">
                     <div className="sm:flex sm:items-center">
@@ -816,11 +888,10 @@ const EmployerSettings = () => {
                                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.itemInfo?.skuSubGroup?.skuSubGroupName}</td>
                                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.itemInfo?.skuQuantity}</td>
                                                     <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
-                                                        <div className="flex  justify-center align-middle">
-                                                            <input type="checkbox"
-                                                                checked={context?.checked}
-                                                                onChange={(e) => aggrementListCheckBoxHandler(e, context, idx)} />
-                                                        </div>
+                                                    <a
+                                    className="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 mr-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900" onClick={() => {
+                                deleteHandler(context);
+                              }}>delete</a>
                                                     </td>
                                                 </tr>
                                             )) : <p className='p-5 mx-5 '>Rate Card Items will be Disply Here..!</p>}
