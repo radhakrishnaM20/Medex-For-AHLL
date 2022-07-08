@@ -397,7 +397,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
     //alert("billingObject : " + JSON.stringify(billingObject));
     //alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
     Router.push(
-      "../billing/AllComponentViewPage?visitId=" + visitdetails.data.ahllVisitId
+      "../billing/AllComponentViewDuplicatePage?visitId=" + visitdetails.data.ahllVisitId
     );
   };
 
