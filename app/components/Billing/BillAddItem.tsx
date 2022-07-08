@@ -170,33 +170,68 @@ const BillAddItem = ({
       : null;
 
     if (!itemStatus) {
+      const group:any={
+        groupId: items?.skuGroup?.skuGroupId,
+        groupName: items?.skuGroup?.skuGroupName
+      }
+      const subGroup={
+        subGroupId: items?.skuSubGroup?.skuSubGroupId,
+        subGroupName: items?.skuSubGroup?.skuSubGroupName
+      }
+      const targetFacilityInfo={
+          facilityId:"",
+          facilityName:""
+      }
       let lineItem = {
 
-        itemId: items?.skuId,
-        itemName: items?.skuName,
-        itemCode: items?.skuCode,
-        itemDescription: items?.skuDescription,
-        itemType: items?.skuType,
-        inclusions: items?.inclusions ? items?.inclusions : [],
-        status: "", // will be added in fulfillments
-        statusLog: [], // will be added in fulfillments
-        unitPrice: items?.skuPrice,
+        rateCardId:"",
+    rateCardName:"",
+    itemId: items?.skuId,
+    itemName: items?.skuName,
+    itemCode: items?.skuCode,
+    itemDescription: items?.skuDescription,
+    itemType: items?.skuType,
+    inclusions: items?.inclusions ? items?.inclusions : [],
+    unitPrice: items?.skuPrice,
         quantity: items?.skuQuantity
           ? items?.skuQuantity
           : 1,
         price:
           items?.skuPrice *
           (items?.quantity ? items?.quantity : 1),
-        group: {
-          groupId: items?.skuGroup?.skuGroupId,
-          groupName: items?.skuGroup?.skuGroupName,
-        },
-        subGroup: {
-          subGroupId: items?.skuSubGroup?.skuSubGroupId,
-          subGroupName: items?.skuSubGroup?.skuSubGroupName,
-        },
-        remarks: "string",
-      };
+    group:group,
+    subGroup:subGroup,
+    targetFacilityInfo:targetFacilityInfo,
+    remarks:"",
+    isCancelled:false
+}
+
+
+      //   itemId: items?.skuId,
+      //   itemName: items?.skuName,
+      //   itemCode: items?.skuCode,
+      //   itemDescription: items?.skuDescription,
+      //   itemType: items?.skuType,
+      //   inclusions: items?.inclusions ? items?.inclusions : [],
+      //   status: "", // will be added in fulfillments
+      //   statusLog: [], // will be added in fulfillments
+      //   unitPrice: items?.skuPrice,
+      //   quantity: items?.skuQuantity
+      //     ? items?.skuQuantity
+      //     : 1,
+      //   price:
+      //     items?.skuPrice *
+      //     (items?.quantity ? items?.quantity : 1),
+      //   group: {
+      //     groupId: items?.skuGroup?.skuGroupId,
+      //     groupName: items?.skuGroup?.skuGroupName,
+      //   },
+      //   subGroup: {
+      //     subGroupId: items?.skuSubGroup?.skuSubGroupId,
+      //     subGroupName: items?.skuSubGroup?.skuSubGroupName,
+      //   },
+      //   remarks: "string",
+      // };
 
       console.log(lineItem, "line items data");
       tableItemData.push(lineItem);
