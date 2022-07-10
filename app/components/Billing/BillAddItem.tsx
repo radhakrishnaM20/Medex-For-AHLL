@@ -24,6 +24,7 @@ const BillAddItem = ({
   const [serviceSubGroups1, setServiceSubGroups1] = useState([]);
   const [serviceSubGroup, setServiceSubGroup] = useState(null);
   const [getRateCardIds, setRateCardIds] = useState([]);
+  const [allRateCardForFilter, setAllRateCardForFilter] = useState([]);
   const [show, setShow] = useState(false);
   const [itemsOfAllRateCards, setItemsOfAllRateCards] = useState([]);
   const [selectedPerson, setSelectedPerson] = useState();
@@ -60,8 +61,10 @@ const BillAddItem = ({
   const gettingRateCardList = async () => {
     const rateCardId = await conetnt.getRateCardList();
     setRateCardIds(rateCardId.data.rateCards);
+    setAllRateCardForFilter(rateCardId.data.rateCards.rateCardId);
     console.log(rateCardId, "rate card id");
   };
+  console.log(getRateCardIds, "all rate card ids");
 
   let collectRateCardId: any = [];
   getRateCardIds.map((rateCardIds: any) => {
@@ -176,10 +179,7 @@ const BillAddItem = ({
             { subGroupName: null },
             {
               rateCardId: {
-                $in: [
-                  "9e188641-de51-46b9-a9c2-a808deeaf66f",
-                  "100a06d9-cc2b-4351-a214-d7e35409a0d3",
-                ],
+                $in: collectRateCardId,
               },
               $or: [
                 {
@@ -207,10 +207,7 @@ const BillAddItem = ({
             { subGroupName: null },
             {
               rateCardId: {
-                $in: [
-                  "9e188641-de51-46b9-a9c2-a808deeaf66f",
-                  "100a06d9-cc2b-4351-a214-d7e35409a0d3",
-                ],
+                $in: collectRateCardId,
               },
               $or: [
                 {
@@ -236,10 +233,7 @@ const BillAddItem = ({
             { "itemInfo.subGroup.subGroupName": serviceSubGroup },
             {
               rateCardId: {
-                $in: [
-                  "9e188641-de51-46b9-a9c2-a808deeaf66f",
-                  "100a06d9-cc2b-4351-a214-d7e35409a0d3",
-                ],
+                $in: collectRateCardId,
               },
               $or: [
                 {
@@ -265,10 +259,7 @@ const BillAddItem = ({
             { "itemInfo.subGroup.subGroupName": serviceSubGroup },
             {
               rateCardId: {
-                $in: [
-                  "9e188641-de51-46b9-a9c2-a808deeaf66f",
-                  "100a06d9-cc2b-4351-a214-d7e35409a0d3",
-                ],
+                $in: collectRateCardId,
               },
               $or: [
                 {
@@ -377,9 +368,35 @@ const BillAddItem = ({
     serviceFilter(serviceGroup, e.target.value, serviceSubGroup);
   };
 
+  const settingAllRateCard = async () => {
+    const filter = {
+      $and: [
+        {
+          rateCardId: {
+            $in: collectRateCardId,
+          },
+        },
+      ],
+    };
+    const searchResult: any = await conetnt.getRateCardByFilter(filter);
+    console.log(searchResult, `searchresult`);
+
+    const itemInfo = searchResult?.data?.rateCard.map(
+      (items: any) => items.itemInfo
+    );
+    setItemsOfAllRateCards(itemInfo);
+    console.log(itemInfo, "items details");
+
+    setFilterData(searchResult?.data?.rateCard);
+  };
+  console.log(itemsOfAllRateCards, "items of all rate cards");
+
   useEffect(() => {
     groupService(apiData?.rateCardInfo?.rateCardId);
   }, [apiData?.rateCardInfo?.rateCardId, apiData, getRateCardIds]);
+  useEffect(() => {
+    settingAllRateCard();
+  }, [allRateCardForFilter]);
 
   const showSlider = (e) => {
     if (
