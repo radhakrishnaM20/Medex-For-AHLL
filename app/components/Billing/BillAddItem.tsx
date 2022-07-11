@@ -350,15 +350,6 @@ const BillAddItem = ({
             if (delconfirm) {
               tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
             }
-            if (res?.itemId === items?.itemInfo?.itemId) {
-              itemStatus = true;
-              const delconfirm = confirm(
-                "Are you sure want to Add Another ...!"
-              );
-              if (delconfirm) {
-                tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-              }
-            }
           }
         })
       : null;
@@ -570,7 +561,7 @@ const BillAddItem = ({
                                   addFilteredItems(item);
                                 }}
                               >
-                                <div className="flex">
+                                <div className="flex overflow-x-auto ">
                                   <span
                                     className={classNames(
                                       "truncate",
@@ -587,16 +578,19 @@ const BillAddItem = ({
                                   >
                                     {item?.itemInfo?.itemName}
                                   </span>
-                                  <span
-                                    className={classNames(
-                                      "ml-2 truncate text-gray-500",
-                                      active
-                                        ? "text-indigo-200"
-                                        : "text-gray-500"
-                                    )}
-                                  >
-                                    {item?.skuPrice}
-                                  </span>
+                                  {apiData?.orderType ===
+                                  MedexOrderType.RETAIL ? (
+                                    <span
+                                      className={classNames(
+                                        "ml-2 truncate text-gray-500",
+                                        active
+                                          ? "text-indigo-200"
+                                          : "text-gray-500"
+                                      )}
+                                    >
+                                      {item?.rateCardName}
+                                    </span>
+                                  ) : null}
                                 </div>
                               </li>
 
