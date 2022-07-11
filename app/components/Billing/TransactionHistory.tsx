@@ -1,7 +1,50 @@
 import React from "react";
+import jsPDF from "jspdf";
+import {CashReceipt} from "../InvoiceTemplates/CashReceiptPdf";
+
 
 function TransactionHistory({ apiSchemaData }: any) {
   console.log(apiSchemaData, "transaction info in transaction history");
+
+
+
+  const invoiceGenerator = (contest:any) => {
+
+    
+
+
+    // console.log(tableItemData, `itemData`)
+
+    const bs64 = btoa(CashReceipt(apiSchemaData, contest));
+
+    const content = atob(bs64);
+
+    let doc = new jsPDF("p", "pt", "a4");
+    var img = new Image();
+    doc.setProperties({
+      title: 'Estimation Bill',
+
+
+      creator: 'AhLL'
+    });
+    //  var imgData = '../invoiceTemplates/apollo-hospitals-logo.png'
+    doc.html(content, {
+
+      x: 28,
+      y: 18,
+      html2canvas: {
+        scale: 0.95,
+      },
+
+      callback: (pdf) => {
+        // doc.addImage(imgData, 'JPEG', 15, 40, 180, 160)
+        //doc.addImage(img, 'PNG', 1, 2);
+
+        //doc.output("dataurlnewwindow");
+        doc.save("cashreceipt")
+      },
+    });
+  };
   return (
     <div>
       <div className="billTotal-main mt-3 ">
@@ -37,6 +80,12 @@ function TransactionHistory({ apiSchemaData }: any) {
                   >
                     <h1>Payment Status</h1>
                   </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left font-bold  text-xs  text-gray-500 uppercase tracking-wider"
+                  >
+                    <h1>Actions</h1>
+                  </th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
@@ -54,6 +103,15 @@ function TransactionHistory({ apiSchemaData }: any) {
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           {contest?.paymentStatus}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    
+
+                        <button
+          className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+
+          onClick={(e)=>{invoiceGenerator(contest)}}>download
+        </button>
                         </td>
                       </tr>
                     ))
@@ -75,6 +133,7 @@ function TransactionHistory({ apiSchemaData }: any) {
             </div> */}
       </div>
     </div>
+    
     //   </div>
   );
 }

@@ -14,6 +14,7 @@ import "react-date-range/dist/theme/default.css";
 import Fuse from "fuse.js";
 import { dateNew } from "./ReUsableFunctions";
 import { addHours } from "date-fns/esm";
+import {  MedexOrderType } from "../../models/MedexOrder";
 
 
 const moment = require("moment");
@@ -223,7 +224,20 @@ console.log(fromDateFilter,toDateFilter,"from and to initial call")
     getData(fromDateFilter, toDateFilter);
     setAllDataFromStatus([]);
   };
-console.log(orderDataByFilter,"api data")
+const routeHandler =(contest) =>{
+  if(MedexOrderType.CORPORATE_AGREEMENT ===  contest.orderType){
+    Router.push({
+      pathname:"../billing/corporatebill" ,
+      query: { orderId: contest?.orderId }
+  })
+  }
+  
+  if (MedexOrderType.CORPORATE_AGREEMENT ===  contest.orderType){
+    // Router.push(
+    //   "../billing/viewCustomPage?visitId=" + visitdetails.data.ahllVisitId
+    // )
+  }
+}
 
   return (
     <>
@@ -457,12 +471,7 @@ console.log(orderDataByFilter,"api data")
                           ) : ( */}
                             <td
                               className="px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
-                              onClick={() => {
-                                Router.push({
-                                  pathname: "/billing/AllComponentViewDuplicatePage",
-                                  query: { orderId: contest?.orderId },
-                                });
-                              }}
+                              onClick={() =>{routeHandler(contest)}}
                             >
                               <a
                                 href="#"

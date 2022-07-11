@@ -1,8 +1,12 @@
 import { useState, useEffect, useCallback } from "react";
 import { table } from "console";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import Slider from "./slider";
+import ViewRateCardItems from "./ViewRateCardItems";
 
 const ItemsList = ({ tableItemData, setTableItemData, ApiData,setApiSchemaData }: any) => {
+  const [show, setShow] = useState(false)
+
   //const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
   console.log(tableItemData, "tableItemData while adding in items");
 
@@ -140,6 +144,10 @@ const settingTotalAmount = (e :any,contest:any) => {
 }
 console.log(ApiData,"api data in setting total amount")
 
+const showSlider = () => {
+  setShow(true) 
+  
+}
 
   console.log(ApiData, "table item data out func");
   return (
@@ -181,7 +189,6 @@ console.log(ApiData,"api data in setting total amount")
                     >
                       UNIT PRICE
                     </th>
-
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
@@ -229,7 +236,19 @@ console.log(ApiData,"api data in setting total amount")
                             {idx + 1}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.group?.groupName}
+                            {MedexOrderType.CORPORATE_AGREEMENT === ApiData?.orderType ? 
+                            <div>
+                              <a 
+                               onClick={(e) => showSlider()}
+                              className="underline text-grey-700 mt-2 mr-2 cursor-pointer">
+                              {contest?.group?.groupName}
+                              </a>
+                            </div>
+                          :
+                          <>{contest?.group?.groupName}</>
+                          
+                          }
+                            
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.subGroup?.subGroupName}
@@ -367,6 +386,9 @@ console.log(ApiData,"api data in setting total amount")
           </div>
         </div>
       </div>
+      <Slider
+                show={show} setShow={setShow} tableItemData={tableItemData}  >
+                  </Slider>
     </>
   );
 };
