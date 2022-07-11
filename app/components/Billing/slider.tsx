@@ -1,23 +1,37 @@
 /* This example requires Tailwind CSS v2.0+ */
-import { Fragment, useEffect, useState } from 'react'
-import { Dialog, Transition } from '@headlessui/react'
-import { XIcon } from '@heroicons/react/outline'
-import ViewRateCardItems from './ViewRateCardItems'
+import { Fragment, useEffect, useState } from "react";
+import { Dialog, Transition } from "@headlessui/react";
+import { XIcon } from "@heroicons/react/outline";
+import ViewRateCardItems from "./ViewRateCardItems";
 
-export default function Slider({show, setShow, tableItemData}:any) {
-  const close =( ) => {
-    setShow(false)
-}
+export default function Slider({
+  show,
+  setShow,
+  tableItemData,
+  retailRateCard,
+  apiData,
+}: any) {
+  const close = () => {
+    setShow(false);
+  };
 
-console.log(tableItemData, `tableItemData slider`)
-  
+  console.log(tableItemData, `tableItemData slider`);
+
   return (
-    <Transition.Root show={show} as={Fragment}
-    leave="transition ease-in duration-100"
-    leaveFrom="opacity-100"
-    leaveTo="opacity-0"
+    <Transition.Root
+      show={show}
+      as={Fragment}
+      leave="transition ease-in duration-100"
+      leaveFrom="opacity-100"
+      leaveTo="opacity-0"
     >
-      <Dialog as="div" className="relative z-10" onClose={()=>{close()}}>
+      <Dialog
+        as="div"
+        className="relative z-10"
+        onClose={() => {
+          close();
+        }}
+      >
         <div className="fixed inset-0" />
 
         <div className="fixed inset-0 overflow-hidden">
@@ -36,8 +50,9 @@ console.log(tableItemData, `tableItemData slider`)
                   <div className="flex h-full flex-col w-full overflow-y-scroll bg-white py-4  shadow-xl">
                     <div className="px-1 sm:px-6">
                       <div className="flex items-start justify-between">
-                      
-                        <Dialog.Title className="text-lg font-medium text-gray-900">{tableItemData[0]?.itemName}</Dialog.Title>
+                        <Dialog.Title className="text-lg font-medium text-gray-900">
+                          {tableItemData?.[0]?.itemName}
+                        </Dialog.Title>
                         <div className="ml-3 flex h-7 items-center">
                           <button
                             type="button"
@@ -51,11 +66,14 @@ console.log(tableItemData, `tableItemData slider`)
                       </div>
                     </div>
                     <div className="relative mt-6 flex-1 px-4 sm:px-6">
-                        
                       {/* Replace with your content */}
-                      <ViewRateCardItems tableItemData={tableItemData}/>  
+                      <ViewRateCardItems
+                        tableItemData={tableItemData}
+                        retailRateCard={retailRateCard}
+                        apiData={apiData}
+                      />
 
-    {/* /End replace */}
+                      {/* /End replace */}
                     </div>
                   </div>
                 </Dialog.Panel>
@@ -65,5 +83,5 @@ console.log(tableItemData, `tableItemData slider`)
         </div>
       </Dialog>
     </Transition.Root>
-  )
+  );
 }

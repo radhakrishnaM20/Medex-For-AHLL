@@ -14,8 +14,7 @@ import "react-date-range/dist/theme/default.css";
 import Fuse from "fuse.js";
 import { dateNew } from "./ReUsableFunctions";
 import { addHours } from "date-fns/esm";
-import {  MedexOrderType } from "../../models/MedexOrder";
-
+import { MedexOrderType } from "../../models/MedexOrder";
 
 const moment = require("moment");
 
@@ -24,12 +23,12 @@ function OpenBill() {
   let billStatus: any;
   if (router?.route == "/billing/openBill") {
     billStatus = "open";
-  // } else if (router?.route == "/billing/cancelledBill") {
-  //   billStatus = "cancelled";
-  // } else if (router?.route == "/billing/closeBill") {
-  //   billStatus = "closed";
-  // } else if (router?.route == "/billing/finalisedBill") {
-  //   billStatus = "finalized";
+    // } else if (router?.route == "/billing/cancelledBill") {
+    //   billStatus = "cancelled";
+    // } else if (router?.route == "/billing/closeBill") {
+    //   billStatus = "closed";
+    // } else if (router?.route == "/billing/finalisedBill") {
+    //   billStatus = "finalized";
   }
 
   const [loading, setLoading] = useState(false);
@@ -46,13 +45,13 @@ function OpenBill() {
   const [getDataFromDates, setGetDataFromDates] = useState([]);
   const [storeAllData, setStoreAllData] = useState([]);
   const [displayDatePicker, setDisplayDatePicker] = useState(false);
-  const[disablePrevious,setDisablePrevious]=useState(false)
-  const [disableNext,setDisableNext]=useState(false)
+  const [disablePrevious, setDisablePrevious] = useState(false);
+  const [disableNext, setDisableNext] = useState(false);
 
   const [state, setState] = useState([
     {
       startDate: new Date(),
-      endDate: addDays(new Date(),0),
+      endDate: addDays(new Date(), 0),
       key: "selection",
     },
   ]);
@@ -60,10 +59,10 @@ function OpenBill() {
     state?.[0]?.startDate.toLocaleDateString()
   );
   const [toDateFilter, setToDateFilter] = useState(
-    addDays(state?.[0]?.endDate,0).toLocaleDateString()
+    addDays(state?.[0]?.endDate, 0).toLocaleDateString()
   );
 
-console.log(fromDateFilter,toDateFilter,"from and to initial call")
+  console.log(fromDateFilter, toDateFilter, "from and to initial call");
   const selectionRange = {
     startDate: new Date(),
     endDate: new Date(),
@@ -85,13 +84,12 @@ console.log(fromDateFilter,toDateFilter,"from and to initial call")
     // if (mm < 10) mm = "0" + mm;
     // let fromDate = dd - 5 + "/" + mm + "/" + yyyy;
     // today = dd + "/" + mm + "/" + yyyy;
-    console.log(fromDateFilter,toDateFilter,"getting date in date ")
-    let fromUnix = moment(fromDateFilter,'DD/MM/YYYY').unix();
-    let passingToDate=moment(toDateFilter,'DD/MM/YYYY').unix()
-    let toUnix = passingToDate+86399;
+    console.log(fromDateFilter, toDateFilter, "getting date in date ");
+    let fromUnix = moment(fromDateFilter, "DD/MM/YYYY").unix();
+    let passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
+    let toUnix = passingToDate + 86399;
 
-
-    console.log(fromUnix,toUnix,"from and to passing in unixs")
+    console.log(fromUnix, toUnix, "from and to passing in unixs");
     const orderStatus = await AHLLBilling.getOrderList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       fromUnix,
@@ -151,16 +149,24 @@ console.log(fromDateFilter,toDateFilter,"from and to initial call")
     postPerPage,
     orderDataByFilter
   );
-  const paginate = (pageNumber: number,) => { 
-    setCurrentPage(pageNumber),setDisablePrevious(false),setDisableNext(false),pageNumber*postPerPage>=orderDataByFilter.length?setDisableNext(true):setDisableNext(false),pageNumber<=1?setDisablePrevious(true):setDisablePrevious(false)
-    
-   };
+  const paginate = (pageNumber: number) => {
+    setCurrentPage(pageNumber),
+      setDisablePrevious(false),
+      setDisableNext(false),
+      pageNumber * postPerPage >= orderDataByFilter.length
+        ? setDisableNext(true)
+        : setDisableNext(false),
+      pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
+  };
 
   //The Orginal Code ==>
 
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;
-  let currentPostInPage = orderDataByFilter.slice(indexOfFirstPost, indexOfLastPost);
+  let currentPostInPage = orderDataByFilter.slice(
+    indexOfFirstPost,
+    indexOfLastPost
+  );
 
   /*====================== Pagination Number Logic method Ends   ====================== */
 
@@ -172,9 +178,8 @@ console.log(fromDateFilter,toDateFilter,"from and to initial call")
 
     setFromDateFilter(fromDate);
     setToDateFilter(toDate);
-    setDisplayDatePicker(false)
-    console.log(fromDate,toDate,item,'setting to date')
-
+    setDisplayDatePicker(false);
+    console.log(fromDate, toDate, item, "setting to date");
   };
 
   //============================filtering order by status============================
@@ -224,20 +229,21 @@ console.log(fromDateFilter,toDateFilter,"from and to initial call")
     getData(fromDateFilter, toDateFilter);
     setAllDataFromStatus([]);
   };
-const routeHandler =(contest) =>{
-  if(MedexOrderType.CORPORATE_AGREEMENT ===  contest.orderType){
-    Router.push({
-      pathname:"../billing/corporatebill" ,
-      query: { orderId: contest?.orderId }
-  })
-  }
-  
-  if (MedexOrderType.CORPORATE_AGREEMENT ===  contest.orderType){
-    // Router.push(
-    //   "../billing/viewCustomPage?visitId=" + visitdetails.data.ahllVisitId
-    // )
-  }
-}
+  const routeHandler = (contest) => {
+    if (MedexOrderType.CORPORATE_AGREEMENT === contest.orderType) {
+      Router.push({
+        pathname: "../billing/corporatebill",
+        query: { orderId: contest?.orderId },
+      });
+    }
+
+    if (MedexOrderType.RETAIL === contest.orderType) {
+      Router.push({
+        pathname: "/billing/retailBill",
+        query: { orderId: contest?.orderId },
+      });
+    }
+  };
 
   return (
     <>
@@ -246,7 +252,9 @@ const routeHandler =(contest) =>{
       <div className="flex flex-col min-w-full mt-4">
         <div className="flex items-center justify-center">
           <div className="mb-3">
-          <h5 className="font-medium leading-tight text-xl mt-0  text-gray-600">Filter By Date</h5>
+            <h5 className="font-medium leading-tight text-xl mt-0  text-gray-600">
+              Filter By Date
+            </h5>
           </div>
           <div className="datepicker relative form-floating mb-3 xl:w-96 flex">
             <input
@@ -283,8 +291,7 @@ const routeHandler =(contest) =>{
             />
           </div>
         ) : null}
-        
-       
+
         <div className="flex p-4 justify-between">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 m-4 ">
             Filter By Status
@@ -320,24 +327,23 @@ const routeHandler =(contest) =>{
               Clear
             </button>
           </div>
-         { orderDataByFilter?.length >= 10 ? (
-          <div className="flex ">
-            <Pagination
-              postPerPage={postPerPage}
-              totalPosts={orderDataByFilter.length}
-              paginate={paginate}
-              currentPage={currentPage}
-              setCurrentPage={setCurrentPage}
-              disablePrevious={disablePrevious}
-              setDisablePrevious={setDisablePrevious}
-              disableNext={disableNext}
-              setDisableNext={setDisableNext}
-            />
-            
-          </div>
-        ) : (
-          ""
-        )}
+          {orderDataByFilter?.length >= 10 ? (
+            <div className="flex ">
+              <Pagination
+                postPerPage={postPerPage}
+                totalPosts={orderDataByFilter.length}
+                paginate={paginate}
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPage}
+                disablePrevious={disablePrevious}
+                setDisablePrevious={setDisablePrevious}
+                disableNext={disableNext}
+                setDisableNext={setDisableNext}
+              />
+            </div>
+          ) : (
+            ""
+          )}
         </div>
         <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -417,9 +423,8 @@ const routeHandler =(contest) =>{
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.openInfo?.openedAt
-                              ? 
-                              // mapOrderDate(contest?.openInfo?.openedAt)
-                              dateNew(contest?.openInfo?.openedAt)
+                              ? // mapOrderDate(contest?.openInfo?.openedAt)
+                                dateNew(contest?.openInfo?.openedAt)
                               : ""}
                           </td>
 
@@ -469,25 +474,27 @@ const routeHandler =(contest) =>{
                               </a>
                             </td>
                           ) : ( */}
-                            <td
-                              className="px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
-                              onClick={() =>{routeHandler(contest)}}
+                          <td
+                            className="px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
+                            onClick={() => {
+                              routeHandler(contest);
+                            }}
+                          >
+                            <a
+                              href="#"
+                              className="text-indigo-600 hover:text-indigo-900"
                             >
-                              <a
-                                href="#"
-                                className="text-indigo-600 hover:text-indigo-900"
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-6 w-6"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
                               >
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  className="h-6 w-6"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke="currentColor"
-                                >
-                                  <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                              </a>
-                            </td>
+                                <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                              </svg>
+                            </a>
+                          </td>
                           {/* )} */}
 
                           {/* <td
@@ -671,7 +678,6 @@ const routeHandler =(contest) =>{
           </div>
         </div>
       </div>
-    
     </>
   );
 }

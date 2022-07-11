@@ -1,18 +1,13 @@
+import { MedexOrderType } from "../../models/MedexOrder";
 import conetnt from "../../services/content.service";
 
-function ViewRateCardItems({
-  tableItemData
-}: any) {
+function ViewRateCardItems({ tableItemData, retailRateCard, apiData }: any) {
   //console.log(retailRateCard,"view items");
- // let inclusions = JSON.parse(tableItemData[0].inclusions)
-  console.log(JSON.parse(tableItemData[0].inclusions[0]), "agreement line items in view");
+  // let inclusions = JSON.parse(tableItemData[0].inclusions)
 
   return (
     <div>
-      <div
-      className="w-52"
-       
-      >
+      <div className="w-52">
         <table className="w-full divide-y  divide-gray-200">
           <thead className="bg-gray-50">
             <tr>
@@ -34,29 +29,48 @@ function ViewRateCardItems({
               >
                 Item Name
               </th>
-
             </tr>
           </thead>
           <tbody className="bg-white divide-y  divide-gray-200">
+            {apiData.orderType === MedexOrderType.RETAIL
+              ? retailRateCard?.map((item: any, idx: any) => {
+                  return (
+                    <tr key={idx}>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {item?.group?.groupName}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {item?.subGroup?.subGroupName}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {item?.itemName}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {item?.itemPrice}
+                      </td>
+                    </tr>
+                  );
+                })
+              : null}
+            {tableItemData
+              ? tableItemData[0].inclusions.map((skus: any, idx: any) => {
+                  let inclusions = JSON.parse(skus);
 
-
-            {tableItemData ? tableItemData[0].inclusions.map((skus:any,idx:any)=>{
-             let inclusions = JSON.parse(skus)
-
-              return(
-              <tr key={idx}>
-              <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                {inclusions?.skuGroup?.skuGroupName}
-              </td>
-              <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                {inclusions?.skuSubGroup?.skuSubGroupName}
-              </td>
-              <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                {inclusions?.skuName}
-              </td>
-              
-            </tr>)
-}):null}
+                  return (
+                    <tr key={idx}>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {inclusions?.skuGroup?.skuGroupName}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {inclusions?.skuSubGroup?.skuSubGroupName}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {inclusions?.skuName}
+                      </td>
+                    </tr>
+                  );
+                })
+              : null}
             {/* //need to change a validatioin for rateCardId or
             itemsOfSelectedRateCard */}
             {/* {tableItemData ? (
@@ -73,7 +87,7 @@ function ViewRateCardItems({
                       {selectedRateCardItems?.itemName}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-left">
-                      {selectedRateCardItems?.unitPrice}
+                      {selectedRateCardItems?.itemPrice}
                     </td>
                   </tr>
                 );
