@@ -169,11 +169,12 @@ const BillActionCenter = ({
     console.log(ApiData, "ApiData while cancelled");
 
     const orderSchema = {
-      order: ApiData,
+      ApiData,
       //   creditNote: creditNoteShema,
     };
+    console.log(orderSchema, "api data on console");
 
-    AHLLBilling.createOrdersData(orderSchema);
+    AHLLBilling.createOrdersData(ApiData);
     setTitleDatavalue("Updated Successfully");
     setOpen(true);
   };
@@ -218,7 +219,7 @@ const BillActionCenter = ({
                     CancelledAt
                   </dt>
                   <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                    {ApiData?.cancelInfo?.cancelledAt}
+                    {dateNew(ApiData?.cancelInfo?.cancelledAt)}
                   </dd>
                 </div>
               ) : (
@@ -230,7 +231,7 @@ const BillActionCenter = ({
                     ClosedAt
                   </dt>
                   <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                    {ApiData?.closedInfo?.closedAt}
+                    {dateNew(ApiData?.closedInfo?.closedAt)}
                   </dd>
                 </div>
               ) : (
@@ -274,7 +275,9 @@ const BillActionCenter = ({
           <div className="flex-auto flex gap-x-4 items-center justify-end">
             {ApiData?.status === MedexOrderStatus.CLOSED ||
             ApiData?.status === MedexOrderStatus.CANCELLED ||
-            ApiData?.status === MedexOrderStatus.PENDING ? null : (
+            ApiData?.status === MedexOrderStatus.PENDING ||
+            ApiData?.status ===
+              MedexOrderStatus.CANCELLATION_IN_PROGRESS ? null : (
               <div>
                 <button
                   onClick={updateHandler}
@@ -321,6 +324,7 @@ const BillActionCenter = ({
 
             {ApiData?.status === MedexOrderStatus.CLOSED ||
             ApiData?.status === MedexOrderStatus.CANCELLED ||
+            ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
             hidecancel ? null : (
               <Listbox value={selectedCheckout} onChange={setSelectedCheckout}>
                 {({ open }) => (

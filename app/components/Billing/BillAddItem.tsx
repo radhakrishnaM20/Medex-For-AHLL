@@ -93,9 +93,24 @@ const BillAddItem = ({
       searchResult?.data?.rateCard,
       "response from servicegroupfilter"
     );
-    searchResult?.data?.rateCard.map((res: any) => {
-      setServiceGroups1(res?.groupName);
+    const groupNames = searchResult?.data?.rateCard.map((res: any) => {
+      // setServiceGroups1(res?.groupName);
+      // groupNames = [...res.groupName];
+      return res.groupName;
     });
+    let passingGroupNames = groupNames.reduce(
+      (r: any, e: any) => (r.push(...e), r),
+      []
+    );
+    console.log(passingGroupNames, "group names spread");
+    let removigDuplicateDataFromGroupName: any = Array.from(
+      new Set(passingGroupNames)
+    );
+    setServiceGroups1(removigDuplicateDataFromGroupName);
+    console.log(
+      removigDuplicateDataFromGroupName,
+      "removigDuplicateDataFromGroupName"
+    );
   };
 
   console.log(serviceGroups1, `servicegroups1`);
@@ -286,7 +301,7 @@ const BillAddItem = ({
       const itemInfo = searchResult?.data?.rateCard.map(
         (items: any) => items.itemInfo
       );
-      setItemsOfAllRateCards(itemInfo);
+      // setItemsOfAllRateCards(itemInfo);
       console.log(itemInfo, "items details");
 
       setFilterData(searchResult?.data?.rateCard);
@@ -398,7 +413,7 @@ const BillAddItem = ({
     settingAllRateCard();
   }, [allRateCardForFilter]);
 
-  const showSlider = (e) => {
+  const showSlider = (e: any) => {
     if (
       apiData?.rateCardInfo.rateCardId === undefined ||
       apiData?.rateCardInfo?.rateCardId === null
