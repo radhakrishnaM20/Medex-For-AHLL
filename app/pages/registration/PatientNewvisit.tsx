@@ -17,6 +17,7 @@ import "react-tabs/style/react-tabs.css";
 import blobservice from "../../services/blob.service";
 import { nanoid } from "nanoid";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
+import { MedexOrderType } from "../../models/MedexOrder";
 export default function PatientNewvisit({ color }: any, e: any) {
   let facilityId = localStorage.getItem("facilityId");
   //console.log(localStorage.getItem("facilityId"));
@@ -396,20 +397,20 @@ export default function PatientNewvisit({ color }: any, e: any) {
     const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
     //alert("billingObject : " + JSON.stringify(billingObject));
     //alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
-    if (Otype === "retail") {
+    if (Otype === MedexOrderType.RETAIL) {
       Router.push(
         "../billing/retailBill?visitId=" + visitdetails.data.ahllVisitId
       );
     }
     // alert("AHLL Visit Id : " + Otype);
 
-    if (Otype === "corporate_agreement") {
+    if (Otype === MedexOrderType.CORPORATE_AGREEMENT) {
       Router.push(
         "../billing/corporatebill?visitId=" + visitdetails.data.ahllVisitId
       );
     }
 
-    if (Otype === "custom") {
+    if (Otype === MedexOrderType.CUSTOM) {
       Router.push(
         "../billing/viewCustomPage?visitId=" + visitdetails.data.ahllVisitId
       );
@@ -772,7 +773,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                               >
                                 <option value="">Select</option>
                                 <option value="retail">Retail</option>
-                                {Otype == "retail" ? (
+                                {Otype === MedexOrderType.RETAIL ? (
                                   ""
                                 ) : (
                                   <option value="corporate_agreement">
@@ -790,18 +791,20 @@ export default function PatientNewvisit({ color }: any, e: any) {
                               <div>
                                 {" "}
                                 <div>
-                                  {Otype == "corporate_agreement" ||
-                                  Otype == "retail" ||
-                                  Otype == "custom" ? (
+                                  {Otype ===
+                                    MedexOrderType.CORPORATE_AGREEMENT ||
+                                  Otype === MedexOrderType.RETAIL ||
+                                  Otype === MedexOrderType.CUSTOM ? (
                                     <button
                                       type="button"
                                       onClick={() => Placeorder()}
                                       className="ml-2 mt-6 inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                                     >
                                       {" "}
-                                      {Otype == "corporate_agreement"
+                                      {Otype ===
+                                      MedexOrderType.CORPORATE_AGREEMENT
                                         ? "New Sponsored Order"
-                                        : Otype == "retail"
+                                        : Otype === MedexOrderType.RETAIL
                                         ? "New Order"
                                         : "Place Order"}
                                     </button>
