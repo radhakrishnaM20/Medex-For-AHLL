@@ -18,7 +18,6 @@ const BillInfo = ({ apiData, setTableItemData, setApiSchemaData, disable
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [billInstructions, setBillInstructions] = useState()
 
-
   let employeId = apiData?.employerInfo?.employerName
   console.log(apiData, `apiData Coarporate Component`)
 
@@ -31,8 +30,6 @@ const BillInfo = ({ apiData, setTableItemData, setApiSchemaData, disable
     amount.agreementInfo.agreementId = ""
     amount.agreementInfo.agreementName = ""
     amount.agreementInfo.sponsorshipPercent = ""
-
-
 
     setApiSchemaData(amount)
     const getItems = await employerSettings.getEmployerByEmployerId(employeId)
@@ -98,6 +95,7 @@ const BillInfo = ({ apiData, setTableItemData, setApiSchemaData, disable
 
   const isCorporateNamesHandler = (contest: any) => {
     setCorporateAgreements([contest])
+    
     let lineItems = {
       itemId: "",
       itemName: "",

@@ -53,20 +53,20 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
         );
     }, 0) : 0;
 
-    let cancelledAmount = ApiData?.lineItems?.reduce(function (accumulator: any, item: any) {
-        return (
-            item?.isCancelled ? (Number(accumulator) +
-                Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
-                    Number(0))
-        )
-    }, 0)
+    // let cancelledAmount = ApiData?.lineItems?.reduce(function (accumulator: any, item: any) {
+    //     return (
+    //         item?.isCancelled ? (Number(accumulator) +
+    //             Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
+    //                 Number(0))
+    //     )
+    // }, 0)
 
-    let totalAmount = ApiData?.lineItems?.reduce(function (accumulator: any, item: any) {
-        return (
-            (Number(accumulator) +
-                Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
-        )
-    }, 0)
+    // let totalAmount = ApiData?.lineItems?.reduce(function (accumulator: any, item: any) {
+    //     return (
+    //         (Number(accumulator) +
+    //             Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
+    //     )
+    // }, 0)
 
 
     refund = ApiData?.totalAmount - (paidAmount ? paidAmount : 0) - (tableItemData?.reduce(function (accumulator: any, item: any) {
@@ -183,7 +183,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
 
             AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId).then((res) => {
                 if (res?.data?.status == "Success") {
-                    setTitleDatavalue("Updated Successfully....!");
+                    setTitleDatavalue("Updated Successfully");
                     setOpen(true)
                 }
                 else {
@@ -218,19 +218,17 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
                 ApiData.status = MedexOrderStatus.CLOSED;
             }
             if (lineItemsSum > totalPaymentSum) {
-                ApiData.closedInfo.closedAt = moment(new Date()).unix();
-                ApiData.closedInfo.closedBy = "";
-               // ApiData.closedInfo.cancelReason = rejectRemarks;
-                ApiData.closedInfo.description = rejectRemarks;
+               // ApiData.closedInfo.closedAt = moment(new Date()).unix();
+               // ApiData.closedInfo.closedBy = "";
+                ApiData.openInfo.description = rejectRemarks;
                 ApiData.status = MedexOrderStatus.PENDING;
             }
-            // ApiData.status = MedexOrderStatus.CANCELLED;
-            //ApiData.cancelInfo = cancelInfo;
+            ApiData.cancelInfo.cancelledAt = "";
             ApiData.amountPaid = paidAmount / 100;
 
             AHLLBilling.createOrdersData(ApiData).then((res) => {
                 if (res?.data?.status == "Success") {
-                    setTitleDatavalue("Updated Successfully....!");
+                    setTitleDatavalue("Updated Successfully");
                     setOpen(true)
                 }
                 else {
@@ -267,7 +265,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
                     }
 
                     <div className="flex-auto flex gap-x-4 items-center justify-end">
-                        {(selectedApproval.title === ApprovalType.APPROVED) && ApiData?.status === MedexOrderStatus.CANCELLED && (
+                        {(selectedApproval.title === ApprovalType.APPROVED) && ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS && (
                             <div>
                                 <div>
                                     <input
@@ -283,7 +281,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
                         )
                         }
                         {
-                            (selectedApproval.title === ApprovalType.REJECTED) && ApiData?.status === MedexOrderStatus.CANCELLED && (
+                            (selectedApproval.title === ApprovalType.REJECTED) && ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS && (
                                 <div>
                                     <div>
                                         <input

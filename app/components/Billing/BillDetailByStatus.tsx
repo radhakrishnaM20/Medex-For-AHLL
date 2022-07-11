@@ -28,7 +28,7 @@ function OpenBill() {
     // } else if (router?.route == "/billing/closeBill") {
     //   billStatus = "closed";
     // } else if (router?.route == "/billing/finalisedBill") {
-    //   billStatus = "finalized";
+    //   billStatus = "finalized";  
   }
 
   const [loading, setLoading] = useState(false);
