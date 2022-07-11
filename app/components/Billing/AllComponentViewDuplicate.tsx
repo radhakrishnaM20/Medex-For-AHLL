@@ -1,4 +1,4 @@
-//
+//@ts-nocheck
 import CustomerInfo from "./CustomerInfo";
 import jsPDF from "jspdf";
 import Modal from "../Billing/Modal";
