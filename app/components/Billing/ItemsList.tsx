@@ -277,9 +277,9 @@ const ItemsList = ({
                             </td>
                           ) : null}
 
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {MedexOrderType.CORPORATE_AGREEMENT ===
-                            ApiData?.orderType ? (
+                          {MedexOrderType.CORPORATE_AGREEMENT ===
+                          ApiData?.orderType ? (
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               <div>
                                 {contest.inclusions.length > 0 ? (
                                   <a
@@ -292,10 +292,9 @@ const ItemsList = ({
                                   contest?.group?.groupName
                                 )}
                               </div>
-                            ) : (
-                              <>{contest?.rateCardName}</>
-                            )}
-                          </td>
+                            </td>
+                          ) : null}
+
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.group?.groupName}
                           </td>
