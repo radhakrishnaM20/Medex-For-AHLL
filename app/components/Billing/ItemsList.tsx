@@ -399,7 +399,9 @@ const ItemsList = ({
                             </td>
                           )}
                           {(ApiData?.status === "pending" ||
-                            ApiData?.status === "closed") &&
+                            ApiData?.status === "closed" ||
+                            ApiData?.status ===
+                              MedexOrderStatus.CANCELLATION_IN_PROGRESS) &&
                           ApiData?.orderType == MedexOrderType?.RETAIL ? (
                             ApiData?.linteItems?.filter(
                               (items: any) =>
