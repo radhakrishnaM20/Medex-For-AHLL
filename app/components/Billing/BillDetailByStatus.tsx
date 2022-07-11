@@ -438,9 +438,10 @@ function OpenBill() {
                             {contest?.totalAmount}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                            {contest?.orderType === "corporate_agreement"
+                            {contest?.orderType
+                            /* {contest?.orderType === "corporate_agreement"
                               ? "Corporate"
-                              : "Retail"}
+                              : "Retail"} */}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
                             <p
