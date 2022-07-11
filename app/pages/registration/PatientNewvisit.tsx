@@ -17,6 +17,7 @@ import "react-tabs/style/react-tabs.css";
 import blobservice from "../../services/blob.service";
 import { nanoid } from "nanoid";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
+import { MedexOrderType } from "../../models/MedexOrder";
 export default function PatientNewvisit({ color }: any, e: any) {
   let facilityId = localStorage.getItem("facilityId");
   //console.log(localStorage.getItem("facilityId"));
@@ -400,17 +401,23 @@ export default function PatientNewvisit({ color }: any, e: any) {
     //   "../billing/AllComponentViewPage?visitId=" + visitdetails.data.ahllVisitId
     // );
    // alert("AHLL Visit Id : " + Otype);
+    if (Otype === MedexOrderType.RETAIL) {
+      Router.push(
+        "../billing/retailBill?visitId=" + visitdetails.data.ahllVisitId
+      );
+    }
+    // alert("AHLL Visit Id : " + Otype);
 
-    if(Otype ===  'corporate_agreement'){
+    if (Otype === MedexOrderType.CORPORATE_AGREEMENT) {
       Router.push(
         "../billing/corporatebill?visitId=" + visitdetails.data.ahllVisitId
-      )
+      );
     }
-    
-    if (Otype === "custom"){
+
+    if (Otype === MedexOrderType.CUSTOM) {
       Router.push(
         "../billing/viewCustomPage?visitId=" + visitdetails.data.ahllVisitId
-      )
+      );
     }
   };
 
@@ -477,39 +484,47 @@ export default function PatientNewvisit({ color }: any, e: any) {
                           </svg>
                         </button>
                         {routerNew.query?.showPackage === "hide" ? (
-                <div />
-              ) : (
-                        <button
-                          type="button"
-                          onClick={() => csetOpen(true)}
-                          className="text-white bg-yellow-500 hover:bg-yellow-800 focus:ring-4 focus:ring-yellow-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-yellow-600 dark:hover:bg-yellow-700 dark:focus:ring-yellow-800"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-4 w-4"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth={2}
+                          <div />
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => csetOpen(true)}
+                            className="text-white bg-yellow-500 hover:bg-yellow-800 focus:ring-4 focus:ring-yellow-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-yellow-600 dark:hover:bg-yellow-700 dark:focus:ring-yellow-800"
                           >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                            />
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                            />
-                          </svg>
-                        </button> )}
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-4 w-4"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                              strokeWidth={2}
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+                              />
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                              />
+                            </svg>
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="col-span-12 sm:col-span-8 lg:col-span-8" style={{width:`${routerNew.query?.showPackage === "hide" ?"55vw":"100%"}`}}>
+                <div
+                  className="col-span-12 sm:col-span-8 lg:col-span-8"
+                  style={{
+                    width: `${
+                      routerNew.query?.showPackage === "hide" ? "55vw" : "100%"
+                    }`,
+                  }}
+                >
                   <div className="bg-white shadow rounded-l-none rounded-r-md">
                     <div className="py-2 px-5" style={{ minHeight: "250px" }}>
                       <div className="grid grid-cols-12 gap-1">
@@ -578,11 +593,8 @@ export default function PatientNewvisit({ color }: any, e: any) {
               </div>
             </div>
 
-           
-              {routerNew.query?.showPackage === "hide" ? (
-                null
-              ) : (
-                <div className="col-span-12 sm:col-span-3 lg:col-span-3">
+            {routerNew.query?.showPackage === "hide" ? null : (
+              <div className="col-span-12 sm:col-span-3 lg:col-span-3">
                 <div className="bg-white shadow rounded-md">
                   <div className="p-2 mx-2" style={{ minHeight: "250px" }}>
                     <div className="flex justify-between items-center mb-2">
@@ -635,71 +647,110 @@ export default function PatientNewvisit({ color }: any, e: any) {
                     </div>
                   </div>
                 </div>
+              </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-12 gap-6 mt-4 mb-4">
+            <div className="col-span-12 sm:col-span-12 lg:col-span-9">
+              <div
+                className="bg-white shadow rounded-md"
+                style={{
+                  width: `${
+                    routerNew.query?.showPackage === "hide" ? "74.5vw" : "100%"
+                  }`,
+                }}
+              >
               
             </div>)}
           </div> */}
 
-<div className="bg-white shadow overflow-hidden sm:rounded-lg">
-      <div className="px-4 py-5 sm:px-6">
-        <h3 className="text-lg leading-6 font-medium text-gray-900">Patient Information</h3>
-      </div>
-      <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
-        <dl className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-3">
-          <div className="sm:col-span-1">
-            <dt className="text-sm font-medium text-gray-500">Full name</dt>
-            <dd className="mt-1 text-sm text-gray-900">{PTitle + "." + FName + " " + MName + " " + LName}</dd>
-          </div>
-          <div className="sm:col-span-1">
-            <dt className="text-sm font-medium text-gray-500">Gender</dt>
-            <dd className="mt-1 text-sm text-gray-900">{Gender}</dd>
-          </div>
-          <div className="sm:col-span-1">
-            <dt className="text-sm font-medium text-gray-500">Date Of Birth</dt>
-            <dd className="mt-1 text-sm text-gray-900">{" "}
-            {moment(pedate).format("DD-MM-YYYY")}
-            </dd>
-          </div>
-          <div className="sm:col-span-1">
-            <dt className="text-sm font-medium text-gray-500">Email address</dt>
-            <dd className="mt-1 text-sm text-gray-900">{Emailid}</dd>
-          </div>
-          
-          <div className="sm:col-span-1">
-            <dt className="text-sm font-medium text-gray-500">Mobile Number</dt>
-            <dd className="mt-1 text-sm text-gray-900">{Mnumber}</dd>
-          </div>
-          <div className="sm:col-span-1">
-            <dt className="text-sm font-medium text-gray-500">Address</dt>
-            <dd className="mt-1 text-sm text-gray-900">{Address}</dd>
-          </div>
-          <div className="sm:col-span-1">
-            <dt className="text-sm font-medium text-gray-500">City</dt>
-            <dd className="mt-1 text-sm text-gray-900">{City}</dd>
-          </div>
-          <div className="sm:col-span-1">
-            <dt className="text-sm font-medium text-gray-500">Pincode</dt>
-            <dd className="mt-1 text-sm text-gray-900">{Pincode}</dd>
-          </div>
-          <div className="sm:col-span-1">
-            <dt className="text-sm font-medium text-gray-500">Marital Status</dt>
-            <dd className="mt-1 text-sm text-gray-900">{Mstatus}</dd>
-          </div>  
-          <div className="sm:col-span-1">
-            <dt className="text-sm font-medium text-gray-500">Blood Group</dt>
-            <dd className="mt-1 text-sm text-gray-900">{Bloodgroup}</dd>
-          </div>   
-          <div className="sm:col-span-1">
-            <dt className="text-sm font-medium text-gray-500">Corporate Name</dt>
-            <dd className="mt-1 text-sm text-gray-900">{Corpempname}</dd>
-          </div>     
-        </dl>
-      </div>
+          <div className="bg-white shadow overflow-hidden sm:rounded-lg">
+            <div className="px-4 py-5 sm:px-6">
+              <h3 className="text-lg leading-6 font-medium text-gray-900">
+                Patient Information
+              </h3>
+            </div>
+            <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
+              <dl className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-3">
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500">
+                    Full name
+                  </dt>
+                  <dd className="mt-1 text-sm text-gray-900">
+                    {PTitle + "." + FName + " " + MName + " " + LName}
+                  </dd>
+                </div>
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500">Gender</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{Gender}</dd>
+                </div>
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500">
+                    Date Of Birth
+                  </dt>
+                  <dd className="mt-1 text-sm text-gray-900">
+                    {" "}
+                    {moment(pedate).format("DD-MM-YYYY")}
+                  </dd>
+                </div>
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500">
+                    Email address
+                  </dt>
+                  <dd className="mt-1 text-sm text-gray-900">{Emailid}</dd>
+                </div>
+
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500">
+                    Mobile Number
+                  </dt>
+                  <dd className="mt-1 text-sm text-gray-900">{Mnumber}</dd>
+                </div>
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500">Address</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{Address}</dd>
+                </div>
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500">City</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{City}</dd>
+                </div>
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500">Pincode</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{Pincode}</dd>
+                </div>
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500">
+                    Marital Status
+                  </dt>
+                  <dd className="mt-1 text-sm text-gray-900">{Mstatus}</dd>
+                </div>
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500">
+                    Blood Group
+                  </dt>
+                  <dd className="mt-1 text-sm text-gray-900">{Bloodgroup}</dd>
+                </div>
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500">
+                    Corporate Name
+                  </dt>
+                  <dd className="mt-1 text-sm text-gray-900">{Corpempname}</dd>
+                </div>
+              </dl>
+            </div>
           </div>
 
-          
           <div className="bg-white shadow overflow-hidden sm:rounded-lg grid grid-cols-8 gap-6 mt-4 mb-4">
             <div className="col-span-8 sm:col-span-8 lg:col-span-8">
-              <div className="bg-white shadow rounded-md" style={{width:`${routerNew.query?.showPackage === "hide" ?"95.5vw":"100%"}`}}>
+              <div
+                className="bg-white shadow rounded-md"
+                style={{
+                  width: `${
+                    routerNew.query?.showPackage === "hide" ? "95.5vw" : "100%"
+                  }`,
+                }}
+              >
                 <div className="p-2 text-left" style={{ minHeight: "350px" }}>
                   <div>
                     <Tabs>
@@ -726,10 +777,14 @@ export default function PatientNewvisit({ color }: any, e: any) {
                               >
                                 <option value="">Select</option>
                                 <option value="retail">Retail</option>
-                                { Otype == "retail"  ? "" : <option value="corporate_agreement">
-                                  Corporate
-                                </option>}
-                                
+                                {Otype === MedexOrderType.RETAIL ? (
+                                  ""
+                                ) : (
+                                  <option value="corporate_agreement">
+                                    Corporate
+                                  </option>
+                                )}
+
                                 <option value="custom">Custom</option>
                               </select>
                               <div className="invalid-feedback text-red-500 text-sm">
@@ -739,16 +794,23 @@ export default function PatientNewvisit({ color }: any, e: any) {
                             {routerNew.query?.showPackage === "hide" ? (
                               <div>
                                 {" "}
-                                
                                 <div>
-                                  {Otype == "corporate_agreement" || Otype == "retail" || Otype == "custom"?(
-                                    <button 
-                                    type="button"
-                                    onClick={() => Placeorder()}
-
-                                    className="ml-2 mt-6 inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                  {Otype ===
+                                    MedexOrderType.CORPORATE_AGREEMENT ||
+                                  Otype === MedexOrderType.RETAIL ||
+                                  Otype === MedexOrderType.CUSTOM ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => Placeorder()}
+                                      className="ml-2 mt-6 inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                    >
                                       {" "}
-                                     { Otype == "corporate_agreement" ? "New Sponsored Order" : Otype == "retail" ?"New Order" : "Place Order"} 
+                                      {Otype ===
+                                      MedexOrderType.CORPORATE_AGREEMENT
+                                        ? "New Sponsored Order"
+                                        : Otype === MedexOrderType.RETAIL
+                                        ? "New Order"
+                                        : "Place Order"}
                                     </button>
                                   ) : (
                                     ""
@@ -856,8 +918,6 @@ export default function PatientNewvisit({ color }: any, e: any) {
               </div>
             </div>
           </div>
-          
-
         </div>
       </div>
 
@@ -1436,7 +1496,8 @@ export default function PatientNewvisit({ color }: any, e: any) {
                                 })}
                               </ul>
                             </>
-                          }x  
+                          }
+                          x
                         </div>
                       </div>
                       <div className="grid grid-cols-12 gap-6 mb-3">
