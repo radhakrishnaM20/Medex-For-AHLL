@@ -243,6 +243,12 @@ function OpenBill() {
         query: { orderId: contest?.orderId },
       });
     }
+    if (MedexOrderType.CUSTOM === contest.orderType) {
+      Router.push({
+        pathname: "../billing/viewCustomPage",
+        query: { orderId: contest?.orderId },
+      });
+    }
   };
 
   return (
