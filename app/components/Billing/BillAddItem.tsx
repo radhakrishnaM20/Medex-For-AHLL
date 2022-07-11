@@ -344,23 +344,16 @@ const BillAddItem = ({
     let itemStatus: boolean = false;
     tableItemData
       ? tableItemData.map((res: any, idx: any) => {
+        console.log(res?.itemId, items , `add another`)
           compareId = res?.itemId;
 
-          if (res?.itemId === items?.skuId) {
+          if (res?.itemId === items?.itemInfo?.itemId) {
             itemStatus = true;
             const delconfirm = confirm("Are you sure want to Add Another ...!");
             if (delconfirm) {
               tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
             }
-            if (res?.itemId === items?.itemInfo?.itemId) {
-              itemStatus = true;
-              const delconfirm = confirm(
-                "Are you sure want to Add Another ...!"
-              );
-              if (delconfirm) {
-                tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-              }
-            }
+            
           }
         })
       : null;
@@ -402,7 +395,7 @@ const BillAddItem = ({
           // items?.skuPrice === 0 || items?.skuPrice
           //   ? items?.skuPrice
           //   : items?.itemInfo?.itemPrice,
-          items?.itemInfo?.itemPrice
+          items?.itemInfo?.itemPrice && apiData?.orderType !== MedexOrderType.CUSTOM
             ? items?.itemInfo?.itemPrice
             : items?.skuPrice,
         quantity: items?.skuQuantity ? items?.itemInfo?.itemQuantity : 1,
@@ -448,7 +441,7 @@ const BillAddItem = ({
       apiData.rateCardInfo.rateCardId = items?.rateCardId;
       setApiSchemaData(apiData);
 
-      console.log(lineItem, "line items data");
+      console.log(lineItem, "line items data in custom");
       tableItemData.push(lineItem);
     }
     setTableItemData([...tableItemData]);

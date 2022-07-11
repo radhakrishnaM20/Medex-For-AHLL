@@ -19,10 +19,10 @@ const ItemsList = ({
   setApiSchemaData,
 }: any) => {
   const [show, setShow] = useState(false);
-  const [priceOfItemForCustom, setPriceOfItemForCustom] = useState(0);
+  const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();
 
   //const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
-  console.log(tableItemData, "tableItemData while adding in items");
+  console.log(ApiData, "tableItemData while adding in items");
 
   let isEditable =
     ApiData?.orderType === MedexOrderType.RETAIL ||
@@ -32,7 +32,9 @@ const ItemsList = ({
 
   useEffect(() => {
     if (tableItemData[0]?.itemId === undefined) {
+
       const tempTableItemData = tableItemData?.map((itemDetails: any) => ({
+
         itemId: itemDetails?.skuId,
         itemName: itemDetails?.skuName,
         itemCode: itemDetails?.skuCode,
@@ -41,7 +43,7 @@ const ItemsList = ({
         inclusions: itemDetails?.inclusions ? itemDetails?.inclusions : [],
         status: "", // will be added in fulfillments
         statusLog: [], // will be added in fulfillments
-        unitPrice: itemDetails?.skuPrice ? 0 : itemDetails?.skuPrice,
+        unitPrice: itemDetails?.skuPrice ? itemDetails?.skuPrice : itemDetails?.skuPrice,
         quantity: itemDetails?.quantity ? itemDetails?.quantity : 1,
         price:
           itemDetails?.skuPrice *
@@ -57,6 +59,7 @@ const ItemsList = ({
         remarks: "string",
         isCancelled: itemDetails?.lineItems?.isCancelled,
       }));
+
 
       setTableItemData(tempTableItemData);
       //setItemsForAutoFill(true);
@@ -130,6 +133,7 @@ const ItemsList = ({
     if (ApiData?.lineItems) {
       ApiData.lineItems = tableItemData;
       setApiSchemaData(ApiData);
+      //setPriceOfItemForCustom(0)
     }
   });
 
@@ -277,9 +281,10 @@ const ItemsList = ({
                             </td>
                           ) : null}
 
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {MedexOrderType.CORPORATE_AGREEMENT ===
                             ApiData?.orderType ? (
+                              <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+
                               <div>
                                 {contest.inclusions.length > 0 ? (
                                   <a
@@ -292,10 +297,9 @@ const ItemsList = ({
                                   contest?.group?.groupName
                                 )}
                               </div>
-                            ) : (
-                              <>{contest?.rateCardName}</>
-                            )}
-                          </td>
+                              </td>
+                            ) :null}
+                          
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.group?.groupName}
                           </td>
@@ -315,7 +319,7 @@ const ItemsList = ({
                             {MedexOrderType.CUSTOM === ApiData?.orderType ? (
                               <input
                                 type="number"
-                                defaultValue={0}
+                                defaultValue={ApiData?.orderId? contest?.unitPrice : 0}
                                 // defaultValue={contest?.item?.skuPrice
                                 // ? contest?.item?.skuPrice
                                 // : contest?.unitPrice}
@@ -324,7 +328,7 @@ const ItemsList = ({
                                   settingTotalAmount(e, contest);
                                 }}
                               />
-                            ) : contest?.item?.itemPrice ? (
+                            ) :  contest?.item?.itemPrice ? (
                               contest?.item?.itemPrice
                             ) : (
                               contest?.unitPrice
