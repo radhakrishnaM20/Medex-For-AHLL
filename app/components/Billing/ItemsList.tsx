@@ -26,7 +26,7 @@ const ItemsList = ({ tableItemData, setTableItemData, ApiData,setApiSchemaData }
         inclusions: itemDetails?.inclusions ? itemDetails?.inclusions : [],
         status: "", // will be added in fulfillments
         statusLog: [], // will be added in fulfillments
-        unitPrice: itemDetails?.skuPrice,
+        unitPrice: itemDetails?.skuPrice ? 0 : itemDetails?.skuPrice ,
         quantity: itemDetails?.quantity ? itemDetails?.quantity : 1,
         price:
           itemDetails?.skuPrice *
@@ -115,6 +115,7 @@ useEffect(()=>{
   if(ApiData?.lineItems){
     ApiData.lineItems=tableItemData
 setApiSchemaData(ApiData)
+
   }
 
 })
@@ -259,9 +260,11 @@ const showSlider = () => {
                               : contest?.itemName}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                       
                             {/* {contest?.item?.itemPrice
                               ? contest?.item?.itemPrice
                               : contest?.unitPrice} */}
+                              {MedexOrderType.CUSTOM === ApiData?.orderType ? 
                               <input  type="number" 
                               defaultValue={0}
                               // defaultValue={contest?.item?.skuPrice
@@ -271,7 +274,12 @@ const showSlider = () => {
                               onChange = {(e)=> {
                                 settingTotalAmount(e,contest)}}
 
-                              />
+                              /> : 
+                              contest?.item?.itemPrice
+                              ? contest?.item?.itemPrice
+                              : contest?.unitPrice
+                              }
+                 
                          
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -297,11 +305,14 @@ const showSlider = () => {
                               </button>
                             )}
                           </td>
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500"  >
+                          <div>
                             {
+
                               
-                                Number(contest?.unitPrice) *Number( tableItemData[idx]?.quantity)
+                                Number(contest?.unitPrice) * Number( tableItemData[idx]?.quantity)
                             }
+                            </div>
                           </td>
                           {isEditable && (
                             <td
