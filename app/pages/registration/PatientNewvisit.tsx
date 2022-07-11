@@ -395,10 +395,19 @@ export default function PatientNewvisit({ color }: any, e: any) {
     };
     const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
     //alert("billingObject : " + JSON.stringify(billingObject));
-    //alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
-    Router.push(
-      "../billing/AllComponentViewDuplicatePage?visitId=" + visitdetails.data.ahllVisitId
-    );
+   // alert("AHLL Visit Id : " + Otype);
+
+    if(Otype ===  'corporate_agreement'){
+      Router.push(
+        "../billing/corporatebill?visitId=" + visitdetails.data.ahllVisitId
+      )
+    }
+    
+    if (Otype === "custom"){
+      Router.push(
+        "../billing/viewCustomPage?visitId=" + visitdetails.data.ahllVisitId
+      )
+    }
   };
 
   const Familytagging = async () => {
@@ -728,7 +737,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                                 {" "}
                                 
                                 <div>
-                                  {Otype == "corporate_agreement" || Otype == "retail" ? (
+                                  {Otype == "corporate_agreement" || Otype == "retail" || Otype == "custom"?(
                                     <button 
                                     type="button"
                                     onClick={() => Placeorder()}
@@ -1423,7 +1432,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                                 })}
                               </ul>
                             </>
-                          }
+                          }x  
                         </div>
                       </div>
                       <div className="grid grid-cols-12 gap-6 mb-3">

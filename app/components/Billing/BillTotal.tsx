@@ -117,7 +117,7 @@ const BillTotal = ({
   console.log(totalDueAmount,"total due amounts")
   apiSchemaData.totalAmount=totalBillAmount
   apiSchemaData.totalPaidAmount=totalPaidAmount
-  apiSchemaData.customerToPay=totalBillAmount
+  apiSchemaData.customerToPay=apiSchemaData?.orderType===MedexOrderType.CORPORATE_AGREEMENT?(totalBillAmount-sponshipAmount): totalBillAmount
   apiSchemaData.employerToPay=sponshipAmount
   setApiSchemaData(apiSchemaData)
 
