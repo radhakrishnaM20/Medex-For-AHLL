@@ -19,9 +19,9 @@ const ItemsList = ({
   console.log(ApiData, "tableItemData while adding in items");
 
   let isEditable =
-    ApiData?.orderType === MedexOrderType.RETAIL ||
-    (ApiData?.orderType === MedexOrderType.CUSTOM &&
-      (ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === ""));
+   (ApiData?.orderType === MedexOrderType.RETAIL ||
+    ApiData?.orderType === MedexOrderType.CUSTOM) &&
+      (ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === "");
   console.log(isEditable, "Custom is editable check");
 
   useEffect(() => {
@@ -122,13 +122,13 @@ const ItemsList = ({
       });
     }
   };
-  useEffect(() => {
-    if (ApiData?.lineItems) {
-      ApiData.lineItems = tableItemData;
-      setApiSchemaData(ApiData);
-      //setPriceOfItemForCustom(0)
-    }
-  });
+  // useEffect(() => {
+  //   if (ApiData?.lineItems) {
+  //     ApiData.lineItems = tableItemData;
+  //     setApiSchemaData(ApiData);
+  //     //setPriceOfItemForCustom(0)
+  //   }
+  // });
 
   console.log(tableItemData, "table item data out func");
 
@@ -143,21 +143,25 @@ const ItemsList = ({
         console.log(items, "item of changed price");
       }
     });
-    ApiData.lineItems = lineItems;
+   // ApiData.lineItems = lineItems;
     setTableItemData(lineItems);
-    setApiSchemaData(ApiData);
+    //setApiSchemaData(ApiData);
 
     // ApiData.totalAmount=Number(e.target.value)
     // ApiData.lineItems[0].unitPrice=Number(e.target.value)
     // ApiData.price=ApiData.lineItems[0].quantity*ApiData.lineItems[0].unitPrice
     // setApiSchemaData(ApiData)
-    console.log(ApiData?.lineItems, "api data in setting total amount");
+    //console.log(ApiData?.lineItems, "api data in setting total amount");
   };
   console.log(ApiData, "api data in setting total amount");
 
   const showSlider = () => {
     setShow(true);
   };
+  console.log(ApiData?.lineItems?.filter(
+    (items: any) =>
+      items.isCancelled === true
+  ), "tablelineitemsData")
 
   console.log(ApiData, "table item data out func");
   return (
@@ -254,7 +258,7 @@ const ItemsList = ({
                         <tr
                           key={idx}
                           className={
-                            ApiData?.linteItems?.filter(
+                            ApiData?.lineItems?.filter(
                               (items: any) =>
                                 items.itemId === contest?.itemId &&
                                 items.isCancelled === true
@@ -400,10 +404,10 @@ const ItemsList = ({
                             ApiData?.status === MedexOrderStatus.CLOSED ||
                             ApiData?.status ===
                               MedexOrderStatus.CANCELLATION_IN_PROGRESS) &&
-                          ApiData?.orderType == MedexOrderType?.RETAIL ? (
-                            ApiData?.linteItems?.filter(
+                          (ApiData?.orderType === MedexOrderType?.RETAIL||ApiData?.orderType === MedexOrderType?.CUSTOM) ? (
+                            ApiData?.lineItems?.filter(
                               (items: any) =>
-                                items.itemId === contest?.itemId &&
+                                items.itemId ===  contest?.itemId &&
                                 items.isCancelled === true
                             ) ? (
                               <td>
