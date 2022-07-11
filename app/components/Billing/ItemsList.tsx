@@ -11,10 +11,12 @@ const ItemsList = ({
   setTableItemData,
   ApiData,
   setApiSchemaData,
+  setHideCancel,
+  hidecancel
 }: any) => {
   const [show, setShow] = useState(false);
   const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();
-
+console.log(hidecancel,"hidecancel");
  
   //const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
   console.log(ApiData, "tableItemData while adding in items");
@@ -395,13 +397,13 @@ const ItemsList = ({
                           {(ApiData?.status === MedexOrderStatus.PENDING ||
                             ApiData?.status === MedexOrderStatus.CLOSED ||
                             ApiData?.status ===
-                              MedexOrderStatus.CANCELLATION_IN_PROGRESS) &&
+                              MedexOrderStatus.CANCELLATION_IN_PROGRESS)  &&
                           (ApiData?.orderType === MedexOrderType?.RETAIL||ApiData?.orderType === MedexOrderType?.CUSTOM) ? (
                             ApiData?.lineItems?.filter(
                               (items: any) =>
                                 items.itemId ===  contest?.itemId &&
-                                items.isCancelled === true
-                            ) ? (
+                                items.isCancelled === true 
+                            ) && hidecancel===false? (
                               <td>
                                 <input
                                   type="checkbox"
