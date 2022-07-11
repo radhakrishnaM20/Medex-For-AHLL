@@ -19,10 +19,10 @@ const ItemsList = ({
   setApiSchemaData,
 }: any) => {
   const [show, setShow] = useState(false);
-  const [priceOfItemForCustom, setPriceOfItemForCustom] = useState(0);
+  const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();
 
   //const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
-  console.log(tableItemData, "tableItemData while adding in items");
+  console.log(ApiData, "tableItemData while adding in items");
 
   let isEditable =
     ApiData?.orderType === MedexOrderType.RETAIL ||
@@ -41,7 +41,9 @@ const ItemsList = ({
         inclusions: itemDetails?.inclusions ? itemDetails?.inclusions : [],
         status: "", // will be added in fulfillments
         statusLog: [], // will be added in fulfillments
-        unitPrice: itemDetails?.skuPrice ? 0 : itemDetails?.skuPrice,
+        unitPrice: itemDetails?.skuPrice
+          ? itemDetails?.skuPrice
+          : itemDetails?.skuPrice,
         quantity: itemDetails?.quantity ? itemDetails?.quantity : 1,
         price:
           itemDetails?.skuPrice *
@@ -130,6 +132,7 @@ const ItemsList = ({
     if (ApiData?.lineItems) {
       ApiData.lineItems = tableItemData;
       setApiSchemaData(ApiData);
+      //setPriceOfItemForCustom(0)
     }
   });
 
@@ -166,11 +169,11 @@ const ItemsList = ({
   return (
     <>
       <div className="flex flex-col border ">
-        <div className="bg-white  border-b border-gray-200 sm:px-6">
+        {/* <div className="bg-white  border-b border-gray-200 sm:px-6">
           <h3 className="text-lg leading-6 font-medium text-gray-900">
             {ApiData?.rateCardInfo?.rateCardName}
           </h3>
-        </div>
+        </div> */}
         <div>
           <h1></h1>
         </div>
@@ -272,14 +275,14 @@ const ItemsList = ({
                             {idx + 1}
                           </td>
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
-                            <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {ApiData?.rateCardInfo?.rateCardName}
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {contest?.rateCardName}
                             </td>
                           ) : null}
 
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {MedexOrderType.CORPORATE_AGREEMENT ===
-                            ApiData?.orderType ? (
+                          {MedexOrderType.CORPORATE_AGREEMENT ===
+                          ApiData?.orderType ? (
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               <div>
                                 {contest.inclusions.length > 0 ? (
                                   <a
@@ -292,10 +295,9 @@ const ItemsList = ({
                                   contest?.group?.groupName
                                 )}
                               </div>
-                            ) : (
-                              <>{contest?.rateCardName}</>
-                            )}
-                          </td>
+                            </td>
+                          ) : null}
+
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.group?.groupName}
                           </td>
@@ -307,7 +309,7 @@ const ItemsList = ({
                               ? contest?.item?.itemName
                               : contest?.itemName}
                           </td>
-                         
+
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {/* {contest?.item?.itemPrice
                               ? contest?.item?.itemPrice
@@ -315,10 +317,13 @@ const ItemsList = ({
                             {MedexOrderType.CUSTOM === ApiData?.orderType ? (
                               <input
                                 type="number"
-                                defaultValue={0}
+                                defaultValue={
+                                  ApiData?.orderId ? contest?.unitPrice : 0
+                                }
                                 // defaultValue={contest?.item?.skuPrice
                                 // ? contest?.item?.skuPrice
                                 // : contest?.unitPrice}
+                                disabled={!isEditable}
                                 className="w-24 py-1 px-2 rounded-lg"
                                 onChange={(e) => {
                                   settingTotalAmount(e, contest);
