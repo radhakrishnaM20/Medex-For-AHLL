@@ -15,6 +15,7 @@ const ItemsList = ({
   const [show, setShow] = useState(false);
   const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();
 
+ 
   //const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
   console.log(ApiData, "tableItemData while adding in items");
 
@@ -79,15 +80,6 @@ const ItemsList = ({
     }
   };
 
-  // const [amountToPay, setAmountToPay] = useState(" ");
-  //   const amountToPay = async(e:any)=>{
-  //     const list = await tableItemData.amountToPay(e.target.value)
-  //     // console.log(list?.data,'data from text')
-
-  //     amountToPay(tableItemData?.skuPrice)
-  //   }
-  // console.log(tableItemData?.skuPrice, 'shreyaaa')
-
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
     let tableData = [...tableItemData];
     if (itemId === tableData[idx].itemId) {
@@ -122,20 +114,20 @@ const ItemsList = ({
       });
     }
   };
-  // useEffect(() => {
-  //   if (ApiData?.lineItems) {
-  //     ApiData.lineItems = tableItemData;
-  //     setApiSchemaData(ApiData);
-  //     //setPriceOfItemForCustom(0)
-  //   }
-  // });
+  //useEffect(() => {
+    // if (ApiData?.lineItems) {
+    //   ApiData.lineItems = tableItemData;
+    //   setApiSchemaData(ApiData);
+    //   //setPriceOfItemForCustom(0)
+    // }
+  //});
 
   console.log(tableItemData, "table item data out func");
 
   const settingTotalAmount = (e: any, contest: any) => {
     setPriceOfItemForCustom(e.target.value);
 
-    let lineItems = [...tableItemData];
+    let lineItems =tableItemData; //[...tableItemData];
     lineItems.map((items: any) => {
       if (items.itemId === contest.itemId) {
         items.unitPrice = Number(e.target.value);
@@ -144,7 +136,7 @@ const ItemsList = ({
       }
     });
    // ApiData.lineItems = lineItems;
-    setTableItemData(lineItems);
+    //setTableItemData(lineItems);
     //setApiSchemaData(ApiData);
 
     // ApiData.totalAmount=Number(e.target.value)
