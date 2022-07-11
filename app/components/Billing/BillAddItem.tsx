@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { MedexOrderStatus } from "../../models/MedexOrder";
+import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import conetnt from "../../services/content.service";
 import { CheckIcon, SelectorIcon } from '@heroicons/react/solid'
 import { Combobox } from '@headlessui/react'
@@ -25,8 +25,6 @@ const BillAddItem = ({
   const [serviceGroups1, setServiceGroups1] = useState([]);
   const [serviceSubGroups1, setServiceSubGroups1] = useState([]);
   
- 
- 
 
   const [skuListItems, setSkuListItems] = useState([ ]);
   
@@ -59,10 +57,7 @@ const BillAddItem = ({
   const skuList=async(e:any)=>{
     const list = await skuservice.skuDataByTextOrCode(e.target.value)
     console.log(list?.data,'data from text')
-    
-    setSkuListItems(list?.data?.skus)
-
-
+    setSkuListItems(list?.data?.skus);
   }
   console.log(skuListItems, `skuListItems`)
   useEffect(() => {
@@ -209,8 +204,8 @@ const BillAddItem = ({
       if (serviceGroup === null && serviceSubGroup === null) {
         filter = {
           $and: [
-            { groupName: null },
-            { subGroupName: null },
+           // { groupName: null },
+            //{ subGroupName: null },
             {
               rateCardId: {
                 $in: collectRateCardId,
@@ -238,7 +233,7 @@ const BillAddItem = ({
         filter = {
           $and: [
             { "itemInfo.group.groupName": serviceGroup },
-            { subGroupName: null },
+           // { subGroupName: null },
             {
               rateCardId: {
                 $in: collectRateCardId,
@@ -263,7 +258,7 @@ const BillAddItem = ({
       } else if (serviceSubGroup !== null && serviceGroup === null) {
         filter = {
           $and: [
-            { groupName: null },
+           // { groupName: null },
             { "itemInfo.subGroup.subGroupName": serviceSubGroup },
             {
               rateCardId: {
@@ -313,7 +308,7 @@ const BillAddItem = ({
           ],
         };
       }
-
+      //alert(`${e.target.value}-${JSON.stringify(filter)}`);
       const searchResult: any = await conetnt.getRateCardByFilter(filter);
       console.log(searchResult, `searchresult`);
 
@@ -328,8 +323,16 @@ const BillAddItem = ({
       setFilterData([]);
     }
   };
-  function filterFun(e: any) {
-    searchItems(e);
+  function filterFun(e: any) {;
+    if(apiData?.orderType===MedexOrderType.RETAIL){
+      searchItems(e);
+      console.log(e,"retail");
+    }
+    if(apiData?.orderType===MedexOrderType.CUSTOM){
+      skuList(e)
+      console.log(e,"custom");
+    }
+    
   }
   const addFilteredItems = async (items: any) => {
     items.skuPrice=0
@@ -511,8 +514,6 @@ const BillAddItem = ({
                     placeholder="Search Item......"
                     className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                     onChange={(e) => {
-                      
-                      skuList(e)
                       filterFun(e);
                     }}
                   />

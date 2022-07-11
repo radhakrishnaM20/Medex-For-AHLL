@@ -285,10 +285,12 @@ console.log(ApiData,"api data in setting total amount")
                                 </a>
                               </div>
                             ) : (
-                              <>{contest?.group?.groupName}</>
+                              <>{contest?.rateCardName}</>
                             )}
                           </td>
-
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.group?.groupName}
+                          </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.subGroup?.subGroupName}
                           </td>
@@ -297,9 +299,7 @@ console.log(ApiData,"api data in setting total amount")
                               ? contest?.item?.itemName
                               : contest?.itemName}
                           </td>
-                          <td>
-                            
-                          </td>
+                         
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                        
                             {/* {contest?.item?.itemPrice
