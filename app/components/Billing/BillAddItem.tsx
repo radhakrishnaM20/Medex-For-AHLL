@@ -564,14 +564,14 @@ const BillAddItem = ({
                                 }}
                               >
                                 <div className="flex">
-                                  {/* <span
+                                  <span
                                     className={classNames(
                                       "truncate",
                                       selected && "font-semibold"
                                     )}
                                   >
                                     {item?.skuName}
-                                  </span> */}
+                                  </span>
                                   <span
                                     className={classNames(
                                       "truncate",
