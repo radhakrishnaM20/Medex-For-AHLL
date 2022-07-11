@@ -345,7 +345,14 @@ const BillAddItem = ({
         console.log(res?.itemId, items , `add another`)
           compareId = res?.itemId;
 
-          if (res?.itemId === items?.itemInfo?.itemId) {
+          if (res?.itemId === items?.itemInfo?.itemId && res?.rateCardId===items?.rateCardId && apiData?.orderType===MedexOrderType.RETAIL) {
+            itemStatus = true;
+            const delconfirm = confirm("Are you sure want to Add Another ...!");
+            if (delconfirm) {
+              tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
+            }
+          }
+         else if (res?.itemId === items?.itemInfo?.itemId) {
             itemStatus = true;
             const delconfirm = confirm("Are you sure want to Add Another ...!");
             if (delconfirm) {
