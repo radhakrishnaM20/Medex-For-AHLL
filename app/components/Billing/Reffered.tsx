@@ -14,18 +14,20 @@ function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
 function Reffered({ ApiData, setApiSchemaData }: any) {
-
   const [filteredData, setFilteredData] = useState([]);
   const [searchedValue, setSearchedValue] = useState("");
   const [data, setData] = useState([]);
   const [referralBy, setReferralBy] = useState({
-    referralId: ApiData?.referralInfo?.referrerId?ApiData?.referralInfo?.referrerId:101
-      // ? ApiData?.referralInfo?.referrerId
-      // : 101,
-      ,
-    referralBy: ApiData?.referralInfo?.referrerType?ApiData?.referralInfo?.referrerType:'Self'
-      // ? ApiData?.referralInfo?.referrerType
-      // : "Self",
+    referralId: ApiData?.referralInfo?.referrerId
+      ? ApiData?.referralInfo?.referrerId
+      : 101,
+    // ? ApiData?.referralInfo?.referrerId
+    // : 101,
+    referralBy: ApiData?.referralInfo?.referrerType
+      ? ApiData?.referralInfo?.referrerType
+      : "Self",
+    // ? ApiData?.referralInfo?.referrerType
+    // : "Self",
   });
 
   // let referralSchema = {
@@ -61,12 +63,11 @@ function Reffered({ ApiData, setApiSchemaData }: any) {
     setSearchedValue("");
     if (ApiData?.referralInfo === undefined || ApiData?.referralInfo === null) {
     } else {
-      ApiData.referralInfo.referrerId=optionsData[1];
-      ApiData.referralInfo.referrerType=optionsData[0];
+      ApiData.referralInfo.referrerId = optionsData[1];
+      ApiData.referralInfo.referrerType = optionsData[0];
       setApiSchemaData(ApiData);
     }
   };
-  
 
   const doctroSearchHandler = (e: any) => {
     console.log(e.target.value, "E Valueeeee");
@@ -87,8 +88,8 @@ function Reffered({ ApiData, setApiSchemaData }: any) {
 
     // referralSchema.referrerNameId = context?.referralId;
     // referralSchema.referrerName = context?.referralName;
-    ApiData.referralInfo.referrerNameId=context?.referralId;
-      ApiData.referralInfo.referrerName=context?.referralName;
+    ApiData.referralInfo.referrerNameId = context?.referralId;
+    ApiData.referralInfo.referrerName = context?.referralName;
     setFilteredData([]);
   };
 
@@ -110,14 +111,16 @@ function Reffered({ ApiData, setApiSchemaData }: any) {
               onChange={(e) => {
                 getRefferdBy(e);
               }}
-              disabled={(ApiData?.status == MedexOrderStatus.OPEN)?false:true}
-              // disabled={isEditable}
+              disabled={
+                ApiData?.status === MedexOrderStatus.PENDING ||
+                ApiData?.status === MedexOrderStatus.CLOSED ||
+                ApiData?.status === MedexOrderStatus.CANCELLED
+              }
               id="payment"
               name="payment"
               defaultValue={
                 referralBy?.referralId
-                  ? 
-                  referralBy?.referralId
+                  ? referralBy?.referralId
                   : ApiData?.referralInfo?.referrerId
               }
               value={
@@ -135,8 +138,7 @@ function Reffered({ ApiData, setApiSchemaData }: any) {
           </div>
         </div>
         {(ApiData?.referralInfo?.referrerType
-          ? 
-          ApiData?.referralInfo?.referrerType
+          ? ApiData?.referralInfo?.referrerType
           : referralBy?.referralBy) === "Doctor" ? (
           <div className="sm:col-span-2">
             <Combobox disabled={(ApiData?.status == MedexOrderStatus.OPEN)?false:true}

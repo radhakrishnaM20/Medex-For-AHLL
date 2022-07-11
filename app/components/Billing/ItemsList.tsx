@@ -1,8 +1,25 @@
 import { useState, useEffect, useCallback } from "react";
 import { table } from "console";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import rateCard from "../../pages/billing/rateCard";
 
-const ItemsList = ({ tableItemData, setTableItemData, ApiData,setApiSchemaData }: any) => {
+// const ItemsList = ({
+//   tableItemData,
+//   setTableItemData,
+//   ApiData,
+//   setApiSchemaData,
+// }: any) => {
+import Slider from "./slider";
+import ViewRateCardItems from "./ViewRateCardItems";
+
+const ItemsList = ({
+  tableItemData,
+  setTableItemData,
+  ApiData,
+  setApiSchemaData,
+}: any) => {
+  const [show, setShow] = useState(false);
+
   //const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
   console.log(tableItemData, "tableItemData while adding in items");
 
@@ -64,20 +81,20 @@ const ItemsList = ({ tableItemData, setTableItemData, ApiData,setApiSchemaData }
   };
 
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
-    let tableData=[...tableItemData]
+    let tableData = [...tableItemData];
     if (itemId === tableData[idx].itemId) {
       tableData[idx].quantity = tableData[idx]?.quantity + 1;
-      tableData[idx].price=tableData[idx].price*tableData[idx].quantity
+      tableData[idx].price = tableData[idx].price * tableData[idx].quantity;
     }
-    setTableItemData(tableData)
+    setTableItemData(tableData);
   };
 
   const quantityDecrementhanler = async (idx: any) => {
-    let tableData=[...tableItemData]
+    let tableData = [...tableItemData];
     if (tableData[idx].quantity > 1) {
       tableData[idx].quantity = tableData[idx]?.quantity - 1;
     }
-    setTableItemData(tableData)
+    setTableItemData(tableData);
   };
 
   const checkBoxHandler = (e: any, context: any, idx: any) => {
@@ -97,18 +114,31 @@ const ItemsList = ({ tableItemData, setTableItemData, ApiData,setApiSchemaData }
       });
     }
   };
-useEffect(()=>{
-  if(ApiData?.lineItems){
-    ApiData.lineItems=tableItemData
-setApiSchemaData(ApiData)
-  }
+  useEffect(() => {
+    if (ApiData?.lineItems) {
+      ApiData.lineItems = tableItemData;
+      setApiSchemaData(ApiData);
+    }
+  });
 
-})
+  console.log(tableItemData, "table item data out func");
+
+  const showSlider = () => {
+    setShow(true);
+  };
 
   console.log(ApiData, "table item data out func");
   return (
     <>
       <div className="flex flex-col border ">
+        <div className="bg-white  border-b border-gray-200 sm:px-6">
+          <h3 className="text-lg leading-6 font-medium text-gray-900">
+            {ApiData?.rateCardInfo?.rateCardName}
+          </h3>
+        </div>
+        <div>
+          <h1></h1>
+        </div>
         <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow overflow-hidden border-b border-gray-200 ">
@@ -120,6 +150,12 @@ setApiSchemaData(ApiData)
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
                       SL. NO
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                    >
+                      Rate Card
                     </th>
                     <th
                       scope="col"
@@ -145,13 +181,18 @@ setApiSchemaData(ApiData)
                     >
                       UNIT PRICE
                     </th>
-
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
                       QUANTITY
                     </th>
+                    {/* <th
+                      scope="col"
+                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                    >
+                      Tax
+                    </th> */}
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
@@ -193,8 +234,21 @@ setApiSchemaData(ApiData)
                             {idx + 1}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.group?.groupName}
+                            {MedexOrderType.CORPORATE_AGREEMENT ===
+                            ApiData?.orderType ? (
+                              <div>
+                                <a
+                                  onClick={(e) => showSlider()}
+                                  className="underline text-grey-700 mt-2 mr-2 cursor-pointer"
+                                >
+                                  {contest?.group?.groupName}
+                                </a>
+                              </div>
+                            ) : (
+                              <>{contest?.group?.groupName}</>
+                            )}
                           </td>
+
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.subGroup?.subGroupName}
                           </td>
@@ -231,11 +285,12 @@ setApiSchemaData(ApiData)
                               </button>
                             )}
                           </td>
+                          {/* <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            20
+                          </td> */}
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {
-                              
-                                Number(contest?.unitPrice) *Number( tableItemData[idx]?.quantity)
-                            }
+                            {Number(contest?.unitPrice) *
+                              Number(tableItemData[idx]?.quantity)}
                           </td>
                           {isEditable && (
                             <td
@@ -320,6 +375,11 @@ setApiSchemaData(ApiData)
           </div>
         </div>
       </div>
+      <Slider
+        show={show}
+        setShow={setShow}
+        tableItemData={tableItemData}
+      ></Slider>
     </>
   );
 };
