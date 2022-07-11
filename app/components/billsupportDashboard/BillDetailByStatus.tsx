@@ -1,0 +1,672 @@
+//@ts-nocheck
+import React from "react";
+import Router from "next/router";
+import { useEffect, useState } from "react";
+import Pagination from "./Pagination";
+import { useAppSelector } from "../../redux/hooks";
+import { paginateIndex } from "./ReUsableFunctions";
+import { useRouter } from "next/router";
+import AHLLBilling from "../../services/ahllbilling.service";
+import { addDays } from "date-fns";
+import { DateRangePicker } from "react-date-range";
+import "react-date-range/dist/styles.css";
+import "react-date-range/dist/theme/default.css";
+import Fuse from "fuse.js";
+import { dateNew } from "./ReUsableFunctions";
+import { addHours } from "date-fns/esm";
+
+
+const moment = require("moment");
+
+function OpenBill() {
+  const router = useRouter();
+  let billStatus: any;
+  if (router?.route == "/bill/openBill") {
+    billStatus = "open";
+  // } else if (router?.route == "/billing/cancelledBill") {
+  //   billStatus = "cancelled";
+  // } else if (router?.route == "/billing/closeBill") {
+  //   billStatus = "closed";
+  // } else if (router?.route == "/billing/finalisedBill") {
+  //   billStatus = "finalized";
+  }
+
+  const [loading, setLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [postPerPage, setPostPerPage] = useState(10);
+  const [gettingData, setGettingData] = useState<any>([]);
+  const [facilityID, setFacilityID] = useState("");
+  const [orderDataByFilter, setOrderDataByFilter] = useState([]);
+  const [orderDate, setOrderDate] = useState("");
+  const [orderStatus, setOrderStatus] = useState("none");
+  const [patientName, setPatientName] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [allDataFromStatus, setAllDataFromStatus] = useState([]);
+  const [getDataFromDates, setGetDataFromDates] = useState([]);
+  const [storeAllData, setStoreAllData] = useState([]);
+  const [displayDatePicker, setDisplayDatePicker] = useState(false);
+  const[disablePrevious,setDisablePrevious]=useState(false)
+  const [disableNext,setDisableNext]=useState(false)
+
+  const [state, setState] = useState([
+    {
+      startDate: new Date(),
+      endDate: addDays(new Date(),0),
+      key: "selection",
+    },
+  ]);
+  const [fromDateFilter, setFromDateFilter] = useState(
+    state?.[0]?.startDate.toLocaleDateString()
+  );
+  const [toDateFilter, setToDateFilter] = useState(
+    addDays(state?.[0]?.endDate,1).toLocaleDateString()
+  );
+
+console.log(fromDateFilter,toDateFilter,"from and to initial call")
+  const selectionRange = {
+    startDate: new Date(),
+    endDate: new Date(),
+    key: "selection",
+  };
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+
+  //==================================converting ist to yyyy-mm-dd===========================
+
+  const getData = async (fromDateFilter: any, toDateFilter: any) => {
+    setOrderDataByFilter([]);
+    // let today: any = new Date();
+    // const yyyy = today.getFullYear();
+    // let mm = today.getMonth() + 1; // Months start at 0!
+    // let dd = today.getDate();
+    // if (dd < 10) dd = "0" + dd;
+    // if (mm < 10) mm = "0" + mm;
+    // let fromDate = dd - 5 + "/" + mm + "/" + yyyy;
+    // today = dd + "/" + mm + "/" + yyyy;
+    console.log(fromDateFilter,toDateFilter,"getting date in date ")
+    let fromUnix = moment(fromDateFilter,'DD/MM/YYYY').unix();
+    let toUnix = moment(toDateFilter,'DD/MM/YYYY').unix();
+
+
+    console.log(fromUnix,toUnix,"from and to passing in unixs")
+    const orderStatus = await AHLLBilling.getOrderList(
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      fromUnix,
+      toUnix
+    );
+    setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+    setOrderDataByFilter(orderStatus?.data?.orders);
+    setGetDataFromDates(orderStatus?.data?.orders);
+    setStoreAllData(orderStatus?.data?.orders);
+    try {
+      setLoading(true);
+      setLoading(false);
+    } catch (error: any) {
+      console.log(error.message);
+    }
+  };
+  const paginationOrder = (e: any) => {
+    let val = e.target.value;
+    setPostPerPage(val);
+  };
+
+  const mapOrderDate = (orderDate: any) => {
+    let ts: any = orderDate;
+
+    let ts_ms = ts * 1000;
+
+    let date_ob = new Date(ts_ms);
+
+    let year = date_ob.getFullYear();
+
+    let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
+
+    let date = ("0" + date_ob.getDate()).slice(-2);
+
+    let dateg = year + "-" + month + "-" + date;
+    return dateg;
+  };
+
+  // useEffect(() => {
+  //   if (loggedInUser?.decodedTokenInfo?.facility?.facilityId) getData();
+  // }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+
+  useEffect(() => {
+    if (fromDateFilter && toDateFilter) {
+      getData(fromDateFilter, toDateFilter);
+    }
+  }, [
+    loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    fromDateFilter,
+    toDateFilter,
+  ]);
+
+  /*====================== Pagination Number Logic method Starts   ====================== */
+  // Re usable Pagination code in ServiceByStatus Component this paginateIndex Function coming from ServieByStatus Component
+  const currentPost = paginateIndex(
+    currentPage,
+    postPerPage,
+    orderDataByFilter
+  );
+  const paginate = (pageNumber: number,) => { 
+    setCurrentPage(pageNumber),setDisablePrevious(false),setDisableNext(false),pageNumber*postPerPage>=orderDataByFilter.length?setDisableNext(true):setDisableNext(false),pageNumber<=1?setDisablePrevious(true):setDisablePrevious(false)
+    
+   };
+
+  //The Orginal Code ==>
+
+  let indexOfLastPost = currentPage * postPerPage;
+  let indexOfFirstPost = indexOfLastPost - postPerPage;
+  let currentPostInPage = orderDataByFilter.slice(indexOfFirstPost, indexOfLastPost);
+
+  /*====================== Pagination Number Logic method Ends   ====================== */
+
+  //==============================filtering order by date ==================================
+  const getFromDate = (item) => {
+    setState([item.selection]);
+    let fromDate = item?.selection?.startDate.toLocaleDateString();
+    let toDate = item?.selection?.endDate.toLocaleDateString();
+if(fromDate===toDate){
+  toDate=addDays(item?.selection?.endDate,1).toLocaleDateString()
+
+}
+    setFromDateFilter(fromDate);
+    setToDateFilter(toDate);
+    setDisplayDatePicker(false)
+    console.log(fromDate,toDate,item,'setting to date')
+
+  };
+
+  //============================filtering order by status============================
+
+  const filterOrderByStatus = (e: any) => {
+    setOrderStatus(e.target.value);
+    if (e.target.value === "none") {
+      getData(fromDateFilter, toDateFilter);
+    }
+    let tempData = getDataFromDates.filter(
+      (orders: any) => orders?.status === e.target.value
+    );
+    setOrderDataByFilter(tempData);
+    setAllDataFromStatus(tempData);
+  };
+
+  //================================filtering order by name/number/email ===============================
+  const filterOrderByName = (e: any) => {
+    setPatientName(e.target.value);
+    const usingFuse = new Fuse(
+      allDataFromStatus.length ? allDataFromStatus : storeAllData,
+      {
+        keys: [
+          "customerInfo.fullName",
+          "customerInfo.phone",
+          "customerInfo.email",
+        ],
+        includeScore: false,
+      }
+    );
+    let result = usingFuse.search(e.target.value).map((search) => search.item);
+    setOrderDataByFilter(
+      result.length
+        ? result
+        : allDataFromStatus.length
+        ? allDataFromStatus
+        : storeAllData
+    );
+  };
+
+  //====================================clearing the filter ===============================
+  const clearFilter = () => {
+    setOrderDataByFilter([]);
+    setOrderStatus("none");
+    setPatientName("");
+    setPhoneNumber("");
+    getData(fromDateFilter, toDateFilter);
+    setAllDataFromStatus([]);
+  };
+console.log(orderDataByFilter,"api data")
+
+  return (
+    <>
+      {loading && <p className="mt-4  bold h-8">Loading...</p>}
+
+      <div className="flex flex-col min-w-full mt-4">
+        <div className="flex items-center justify-center">
+          <div className="mb-3">
+          <h5 className="font-medium leading-tight text-xl mt-0  text-gray-600">Filter By Date</h5>
+          </div>
+          <div className="datepicker relative form-floating mb-3 xl:w-96 flex">
+            <input
+              type="text"
+              onClick={() => setDisplayDatePicker(true)}
+              value={fromDateFilter + "  " + toDateFilter}
+              readOnly
+              className=" form-control block ml-2 px-3 py-1.5 w-52 text-base font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
+              placeholder="Select a date"
+            />
+            {displayDatePicker ? (
+              <svg
+                onClick={() => setDisplayDatePicker(false)}
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-6 w-6 mt-1 ml-1 hover:cursor-pointer "
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            ) : null}
+          </div>
+        </div>
+        {displayDatePicker ? (
+          <div className="flex justify-center ">
+            <DateRangePicker
+              onChange={(item) => getFromDate(item)}
+              showSelectionPreview={true}
+              moveRangeOnFirstSelection={false}
+              months={2}
+              ranges={state}
+              direction="horizontal"
+            />
+          </div>
+        ) : null}
+        
+       
+        <div className="flex p-4 justify-between">
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 m-4 ">
+            Filter By Status
+            <select
+              onChange={(e) => filterOrderByStatus(e)}
+              className="max-w-sm ml-2 h-10 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              value={orderStatus}
+            >
+              {" "}
+              <option value="none">Select All</option>
+              <option value="open">Open</option>
+              <option value="closed">Closed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ">
+            Filter By
+            <input
+              placeholder="Name/PhoneNo/Email"
+              value={patientName}
+              className="
+        max-w-sm ml-2 focus:ring-indigo-500 cursor-pointer h-10 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              onChange={(e) => filterOrderByName(e)}
+              type="text"
+            />
+          </div>
+          <div>
+            <button
+              onClick={clearFilter}
+              className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded mt-1"
+            >
+              Clear
+            </button>
+          </div>
+         { orderDataByFilter?.length >= 10 ? (
+          <div className="flex ">
+            <Pagination
+              postPerPage={postPerPage}
+              totalPosts={orderDataByFilter.length}
+              paginate={paginate}
+              currentPage={currentPage}
+              setCurrentPage={setCurrentPage}
+              disablePrevious={disablePrevious}
+              setDisablePrevious={setDisablePrevious}
+              disableNext={disableNext}
+              setDisableNext={setDisableNext}
+            />
+            
+          </div>
+        ) : (
+          ""
+        )}
+        </div>
+        <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+          <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
+            <div className=" overflow-hidden border-b border-gray-200 sm:rounded-lg shadow-lg">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      S.No
+                    </th>
+
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      OrderId
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      OPEN DATE
+                    </th>
+
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Customer Name
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Mobile NO
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      OrderPrice
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Type
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-center  text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Order Status
+                    </th>
+
+                    <th
+                      colSpan={3}
+                      className="px-6 py-3 text-left text-xs font-large text-gray-500 uppercase tracking-wider"
+                    >
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody className="bg-white divide-y divide-gray-200">
+                  {currentPostInPage.length
+                    ? currentPostInPage.map((contest: any, idx: any) => (
+                        <tr key={idx}>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {(currentPage - 1) * postPerPage + (idx + 1)}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.orderDisplayId}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.openInfo?.openedAt
+                              ? 
+                              // mapOrderDate(contest?.openInfo?.openedAt)
+                              dateNew(contest?.openInfo?.openedAt)
+                              : ""}
+                          </td>
+
+                          <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                            {contest?.customerInfo?.fullName}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                            {contest?.customerInfo?.phone}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                            {contest?.totalAmount}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                            {contest?.orderType === "corporate_agreement"
+                              ? "Corporate"
+                              : "Retail"}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                            <p
+                              className={
+                                contest.status === "open"
+                                  ? "flex-shrink-0 px-2 py-0.5 text-green-800 text-lg font-medium bg-green-100 rounded-full"
+                                  : contest.status === "closed"
+                                  ? "flex-shrink-0 px-2 py-0.5 text-blue-800 text-lg font-medium bg-blue-100 rounded-full"
+                                  : "flex-shrink-0 px-2 py-0.5 text-red-800 text-lg font-medium bg-red-200 rounded-full"
+                              }
+                            >
+                              {contest?.status}
+                            </p>
+                          </td>
+
+                          {/* {billStatus == "closed" ? (
+                            <td
+                              onClick={() => {
+                                Router.push({
+                                  pathname: "/billing/reOpen",
+                                  query: { orderId: contest?.orderId },
+                                });
+                              }}
+                              className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                            >
+                              <a
+                                href="#"
+                                className="text-indigo-600 hover:text-indigo-900"
+                              >
+                                ReOpen
+                              </a>
+                            </td>
+                          ) : ( */}
+                            <td
+                              className="px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
+                              onClick={() => {
+                                Router.push({
+                                  pathname: "/billsupportDashboard/AllComponentViewPage",
+                                  query: { orderId: contest?.orderId },
+                                });
+                              }}
+                            >
+                              <a
+                                href="#"
+                                className="text-indigo-600 hover:text-indigo-900"
+                              >
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  className="h-6 w-6"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                              </a>
+                            </td>
+                          {/* )} */}
+
+                          {/* <td
+                            className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                            onClick={() => {
+                              Router.push({
+                                pathname: "/billing/viewBills",
+                                query: { orderId: contest?.orderId },
+                              });
+                            }}
+                          >
+                            <a
+                              href="#"
+                              className="text-indigo-600 hover:text-indigo-900"
+                            >
+                              View
+                            </a>
+                          </td> */}
+                          {/* {billStatus == "closed" ? (
+                            <td
+                              className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                              onClick={() => {
+                                Router.push({
+                                  pathname: "/billing/billReciept",
+                                  query: { orderId: contest?.orderId },
+                                });
+                              }}
+                            >
+                              <a
+                                href="#"
+                                className="text-indigo-600 hover:text-indigo-900"
+                              >
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  className="h-6 w-6"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                                  />
+                                </svg>
+                              </a>
+                            </td>
+                          ) : null} */}
+                        </tr>
+                      ))
+                    : currentPost
+                    ? currentPost.map((contest: any, idx: any) => (
+                        <tr key={idx}>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {(currentPage - 1) * postPerPage + (idx + 1)}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.orderDisplayId}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.openInfo?.openedAt
+                              ? mapOrderDate(contest?.openInfo?.openedAt)
+                              : ""}
+                          </td>
+
+                          <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                            {contest?.customerInfo?.fullName}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                            {contest?.customerInfo?.phone}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                            {contest?.totalAmount}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                            <p
+                              className={
+                                contest.Staus === "open"
+                                  ? "flex-shrink-0 px-2 py-0.5 text-green-800 text-lg font-medium bg-green-100 rounded-full"
+                                  : ""
+                              }
+                            >
+                              {contest?.status}
+                            </p>
+                          </td>
+                          {/* <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-medium text-gray-900">
+                            {contest?.discountAmount}
+                          </td> */}
+
+                          {billStatus == "closed" ? (
+                            <td
+                              onClick={() => {
+                                Router.push({
+                                  pathname: "/billsupportDashboard/reOpen",
+                                  query: { orderId: contest?.orderId },
+                                });
+                              }}
+                              className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                            >
+                              <a
+                                href="#"
+                                className="text-indigo-600 hover:text-indigo-900"
+                              >
+                                ReOpen
+                              </a>
+                            </td>
+                          ) : (
+                            <td
+                              className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                              onClick={() => {
+                                Router.push({
+                                  pathname: "/billsupportDashboard/AllComponentViewPage",
+                                  query: { orderId: contest?.orderId },
+                                });
+                              }}
+                            >
+                              <a
+                                href="#"
+                                className="text-indigo-600 hover:text-indigo-900"
+                              >
+                                Edit
+                              </a>
+                            </td>
+                          )}
+
+                          {/* <td
+                            className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                            onClick={() => {
+                              Router.push({
+                                pathname: "/billing/viewBills",
+                                query: { orderId: contest?.orderId },
+                              });
+                            }}
+                          >
+                            <a
+                              href="#"
+                              className="text-indigo-600 hover:text-indigo-900"
+                            >
+                              View
+                            </a>
+                          </td> */}
+                          {billStatus == "closed" ? (
+                            <td
+                              className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                              onClick={() => {
+                                Router.push({
+                                  pathname: "/billsupportDashboard/billReciept",
+                                  query: { orderId: contest?.orderId },
+                                });
+                              }}
+                            >
+                              <a
+                                href="#"
+                                className="text-indigo-600 hover:text-indigo-900"
+                              >
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  className="h-6 w-6"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                                  />
+                                </svg>
+                              </a>
+                            </td>
+                          ) : null}
+                          <td></td>
+                        </tr>
+                      ))
+                    : null}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    
+    </>
+  );
+}
+
+export default OpenBill;

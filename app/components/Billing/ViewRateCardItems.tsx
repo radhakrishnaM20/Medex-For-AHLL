@@ -1,12 +1,13 @@
 import conetnt from "../../services/content.service";
 
-function ViewRateCardItems({
-  retailRateCard,
-  itemsOfSelectedRateCard,
-  agreementLineItems,
-}: any) {
-  console.log(retailRateCard, "view items");
-  console.log(agreementLineItems, "agreement line items in view");
+function ViewRateCardItems({ tableItemData }: any) {
+  //console.log(retailRateCard,"view items");
+  // let inclusions = JSON.parse(tableItemData[0].inclusions)
+  console.log(
+    JSON.parse(tableItemData[0].inclusions[0]),
+    "agreement line items in view"
+  );
+
   return (
     <div>
       <div className="w-52">
@@ -31,20 +32,32 @@ function ViewRateCardItems({
               >
                 Item Name
               </th>
-
-              <th
-                scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-              >
-                Price
-              </th>
             </tr>
           </thead>
           <tbody className="bg-white divide-y  divide-gray-200">
+            {tableItemData
+              ? tableItemData[0].inclusions.map((skus: any, idx: any) => {
+                  let inclusions = JSON.parse(skus);
+
+                  return (
+                    <tr key={idx}>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {inclusions?.skuGroup?.skuGroupName}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {inclusions?.skuSubGroup?.skuSubGroupName}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {inclusions?.skuName}
+                      </td>
+                    </tr>
+                  );
+                })
+              : null}
             {/* //need to change a validatioin for rateCardId or
             itemsOfSelectedRateCard */}
-            {retailRateCard ? (
-              retailRateCard.map((selectedRateCardItems: any, idx: number) => {
+            {/* {tableItemData ? (
+              tableItemData.map((selectedRateCardItems: any, idx: number) => {
                 return (
                   <tr key={idx}>
                     <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
@@ -92,7 +105,7 @@ function ViewRateCardItems({
               ))
             ) : (
               <p>Please select a rate card</p>
-            )}
+            )} */}
           </tbody>
         </table>
       </div>

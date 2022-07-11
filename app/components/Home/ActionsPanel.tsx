@@ -9,13 +9,16 @@ import {
   } from '@heroicons/react/outline'
 import EmrStudioConfig from "../../config/medexAppsConfig";
 import Link from 'next/link';
+import { SearchCommandPalette } from './SearchCommandPalette';
+import { useState } from 'react';
+
 
 
 const actions = [
     {
       icon: ClockIcon,
       name: 'Registration',
-      href: 'https://users.play.medeintegra.app',
+      href: '#',
       iconForeground: 'text-teal-700',
       iconBackground: 'bg-teal-50',
     },
@@ -58,15 +61,31 @@ const actions = [
     return classes.filter(Boolean).join(' ')
   }
 
+  
+
 const ActionsPanel = () => {
+  const [searchField, setSearchField] = useState(false);
+  const [show,setShow] = useState(false)
+  const [open, setOpen] = useState(true);
+  function SearchModalViewHandler(){
+    setSearchField(!searchField)
+    setShow(true)
+  }
+
   return (
-    <div><section aria-labelledby="quick-links-title">
+    
+    <div>
+      <SearchCommandPalette show={show} setShow={setShow}  setSearchField={setSearchField}/>
+      <section aria-labelledby="quick-links-title">
     <div className="rounded-lg bg-gray-200 overflow-hidden shadow divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px">
       <h2 className="sr-only" id="quick-links-title">
         Quick links
       </h2>
       {actions.map((action: any, actionIdx) => (
-        <div
+        <div 
+        onClick={()=>{
+          actionIdx === 0 ? SearchModalViewHandler() : ""
+           }}
           key={action.name}
           className={classNames(
             actionIdx === 0 ? 'rounded-tl-lg rounded-tr-lg sm:rounded-tr-none' : '',
@@ -74,7 +93,7 @@ const ActionsPanel = () => {
             actionIdx === actions.length - 2 ? 'sm:rounded-bl-lg' : '',
             actionIdx === actions.length - 1 ? 'rounded-bl-lg rounded-br-lg sm:rounded-bl-none' : '',
             'relative group bg-white p-6 focus-within:ring-2 focus-within:ring-inset focus-within:ring-cyan-500'
-          )}
+            )}
         >
           <div>
             <span
@@ -89,14 +108,23 @@ const ActionsPanel = () => {
           </div>
           <div className="mt-8">
             <h3 className="text-lg font-medium">
+            {actionIdx === 0 ? 
               <Link  href={action?.href} className="focus:outline-none">
+              <a 
               
-              <a target="_blank">
-                {/* Extend touch target to entire panel */}
+              >
+            
                 <span className="absolute inset-0" aria-hidden="true" />
                 {action.name}
-              </a>
-              </Link>
+              </a></Link>:
+              <Link  href={action?.href} className="focus:outline-none">
+              <a 
+              
+              target="_blank">
+                <span className="absolute inset-0" aria-hidden="true" />
+                {action.name}
+              </a></Link>
+            }
             </h3>
             <p className="mt-2 text-sm text-gray-500">
               Doloribus dolores nostrum quia qui natus officia quod et dolorem. Sit repellendus qui ut at

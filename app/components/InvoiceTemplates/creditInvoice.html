@@ -6,103 +6,109 @@
 
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Work+Sans&display=swap');
-    
+
         body {
             font-family: 'work sans';
             padding: 10px 10vw;
             line-height: 0.8;
             font-size: 12px;
         }
-    
+
         .center {
             text-align: center;
         }
 
-        .min-height-20{
+        .min-height-20 {
             height: 30px;
-            
+
         }
-    
+
         .flex {
             display: flex;
         }
-    
+
         .row {
             flex-direction: row;
         }
-    
+
         .column {
             flex-direction: column;
         }
-    
+
         .space-between {
             justify-content: space-between;
         }
-    
+
         .box {
             height: 200px
         }
-    
+
         .bold {
             font-weight: 600;
         }
-    
+
         span {
             font-weight: 300;
         }
+
         .justify-end {
             text-align: right;
         }
+
         .justify-start {
             text-align: left;
         }
-    
+
         .columns4 {
             display: grid;
             grid-template-columns: 1fr 1fr 1fr 1fr;
             width: 100%;
         }
-    
+
         .grid {
             display: grid;
-            grid-template-columns: 1fr 1fr ;
-            width:310px;
+            grid-template-columns: 1fr 1fr;
+            width: 310px;
             line-height: 0.7px;
         }
+
         .pl-10 {
             padding-left: 80px;
 
         }
-    
+
         img {
             width: auto;
             height: 100px;
         }
-    
+
         .mb {
             margin-bottom: 0;
         }
-        .width-100{
+
+        .width-100 {
             width: 100%;
         }
+
         .border-top-bottom {
-            border-top: 1px solid ;
+            border-top: 1px solid;
             border-bottom: 1px solid;
             border-width: 2px;
-            width:80px;
+            width: 80px;
 
         }
-        hr {
-  border: 1px solid black;
-  border-radius: 1px;
-}
 
+        hr {
+            border: 1px solid black;
+            border-radius: 1px;
+        }
     </style>
 
 </head>
+
 <body>
     <div>
-        <img src="../../public/ahll_logo.png"/>
+        <img src="../../public/ahll_logo.png" />
     </div>
     <hr>
     <div>
@@ -110,118 +116,128 @@
     </div>
     <div class="flex row space-between ">
         <div class="grid   ">
-            <p class="mb bold">Name</p><p>:MRs.Somasree</p>
-            <p class="mb bold">Age/Gender</p><p>:30Y F</p>
-            <p class="mb bold">Contact</p><p>:+917044229811 </p>
-            <p class="mb bold">Address</p><p>:Hyd</p>
-            <p class="mb bold">UHID</p><p>: RKON.0000040384</p>
+            <p class="mb bold">Name</p>
+            <p>:${contxt}</p>
+            <p class="mb bold">Age/Gender</p>
+            <p>:30Y F</p>
+            <p class="mb bold">Contact</p>
+            <p>:+917044229811 </p>
+            <p class="mb bold">Address</p>
+            <p>:Hyd</p>
+            <p class="mb bold">UHID</p>
+            <p>: RKON.0000040384</p>
         </div>
         <div class="grid">
-            <p class="mb bold">Bill No</p><p>: RKON-OCS-208691</p>
-            <p class="mb bold">Bill/Reg date</p><p> 17.11.2021 19:37</p>
-            <p class="mb bold">Reffered By</p><p> Dr. V PADMINI SILPA </p>
-            <p class="mb bold">Center</p><p>: Cradle Kondapur</p>
-            <p class="mb bold">Emp No/Auth Code</p><p>: </p>
+            <p class="mb bold">Bill No</p>
+            <p>: RKON-OCS-208691</p>
+            <p class="mb bold">Bill/Reg date</p>
+            <p> 17.11.2021 19:37</p>
+            <p class="mb bold">Reffered By</p>
+            <p> Dr. V PADMINI SILPA </p>
+            <p class="mb bold">Center</p>
+            <p>: Cradle Kondapur</p>
+            <p class="mb bold">Emp No/Auth Code</p>
+            <p>: </p>
         </div>
     </div>
 
     <hr>
     <div>
-    <table class="width-100" >
-        <tr class="min-height-20 center"> 
-            <th>#</th>
-            <th>Department</th>
-            <th>Description of service</th>
-            <th>SAC Code</th>
-            <th>Qty</th>
-            <th>Rate</th>
-            <th>Gross Value</th>
-            <th>Discount</th>
-            <th>CGST Rate</th>
-            <th>CGST Amt</th>
-            <th> SGST/UTGST
-                Rate
-                 </th>
-            <th>SGST/UTGST
-                Amt</th>
-            <th>Net Value</th>
-            
-            
-        </tr>
-        
-        <tr class="min-height-20 center">
-            <td>1</td>
-            <td>OP Consultation</td>
-            <td>Dr. V PADMINI
-                SILPA</td>
-            <td>999312</td>
-            <td>1</td>
-            <td>700.00</td>
-            <td>700.00</td>
-            <td>0.00</td>
-            <td>0.00</td>
-            <td>0.00</td>
-            <td> 0.00
-                 </td>
-            <td>0.00</td>
-            <td>700</td>
-            
-            
-        </tr>
+        <table class="width-100">
+            <tr class="min-height-20 center">
+                <th>#</th>
+                <th>Department</th>
+                <th>Description of service</th>
+                <th>SAC Code</th>
+                <th>Qty</th>
+                <th>Rate</th>
+                <th>Gross Value</th>
+                <th>Discount</th>
+                <th>CGST Rate</th>
+                <th>CGST Amt</th>
+                <th> SGST/UTGST
+                    Rate
+                </th>
+                <th>SGST/UTGST
+                    Amt</th>
+                <th>Net Value</th>
 
-    </table>
-    <hr>
-    
-    <div class="flex row space-between">
-        <div class="flex column bold">
-          <div class="flex row ">
-            <div class="flex column border-top-bottom">
-                <p>payments</p>
+
+            </tr>
+
+            <tr class="min-height-20 center">
+                <td>1</td>
+                <td>OP Consultation</td>
+                <td>Dr. V PADMINI
+                    SILPA</td>
+                <td>999312</td>
+                <td>1</td>
+                <td>700.00</td>
+                <td>700.00</td>
+                <td>0.00</td>
+                <td>0.00</td>
+                <td>0.00</td>
+                <td> 0.00
+                </td>
+                <td>0.00</td>
+                <td>700</td>
+
+
+            </tr>
+
+        </table>
+        <hr>
+
+        <div class="flex row space-between">
+            <div class="flex column bold">
+                <div class="flex row ">
+                    <div class="flex column border-top-bottom">
+                        <p>payments</p>
+                    </div>
+                    <div class="flex column pl-10 border-top-bottom">
+                        <p>Receipt No</p>
+                    </div>
+                    <div class="flex column pl-10 border-top-bottom">
+                        <p>Mode</p>
+                    </div>
+                    <div class="flex column pl-10 border-top-bottom">
+                        <p>Amount</p>
+                    </div>
+                </div>
+                <div>
+                    <p>Settlements</p>
+                </div>
+                <div class="flex row ">
+                    <div class="flex column ">
+                        <span>17-11-2021</span>
+                    </div>
+                    <div class="flex column pl-10">
+                        <span>RKONRCA162562</span>
+                    </div>
+                    <div class="flex column pl-10">
+                        <span>Debit Card</span>
+                    </div>
+                    <div class="flex column pl-10">
+                        <span>700.00</span>
+                    </div>
+                </div>
+
+
+                <p>Amount in Rupees: <span>Seven hundred rupees only</span></p>
             </div>
-            <div class="flex column pl-10 border-top-bottom">
-                <p>Receipt No</p>
+            <div class="flex column bold">
+                <p class="bold">Bill amount : <span> 700</span></p>
+                <p class="bold">Total Discount: <span> 700</span></p>
+                <p class="bold">Patient Payment : <span> 700</span></p>
+                <p class="bold">Amount to Refund : <span> 700</span></p>
+                <p class="bold">Authorized Signature : <span> </span></p>
             </div>
-            <div class="flex column pl-10 border-top-bottom">
-                <p>Mode</p>
-            </div>
-            <div class="flex column pl-10 border-top-bottom">
-                <p>Amount</p>
-            </div>
-          </div>
-          <div>
-              <p>Settlements</p>
-          </div>
-          <div class="flex row ">
-            <div class="flex column ">
-                <span>17-11-2021</span>
-            </div>
-            <div class="flex column pl-10">
-                <span>RKONRCA162562</span>
-            </div>
-            <div class="flex column pl-10">
-                <span>Debit Card</span>
-            </div>
-            <div class="flex column pl-10">
-                <span>700.00</span>
-            </div>
-          </div>
-            
-            
-            <p>Amount in Rupees: <span>Seven hundred rupees only</span></p>
-        </div>  
-        <div class="flex column bold">
-        <p class="bold">Bill amount : <span> 700</span></p>
-        <p class="bold">Total Discount: <span> 700</span></p>
-        <p class="bold">Patient Payment : <span> 700</span></p>
-        <p class="bold">Amount to Refund : <span> 700</span></p>
-        <p class="bold">Authorized Signature : <span> </span></p>
-    </div>
-    </div>
-    <hr>
-    <div class="bold">
-        <p>Please log on to AskApollo.com for booking Appointments</p>
-        <p>Consultation validity is only 7 days from the Date of Bill Generation</p>
-    </div>
+        </div>
+        <hr>
+        <div class="bold">
+            <p>Please log on to AskApollo.com for booking Appointments</p>
+            <p>Consultation validity is only 7 days from the Date of Bill Generation</p>
+        </div>
 </body>
 
 </html>

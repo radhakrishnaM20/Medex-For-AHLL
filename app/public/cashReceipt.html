@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+
+<head>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Work+Sans&display=swap');
+
+        body {
+            font-family: 'work sans';
+            padding: 10px 10vw;
+            line-height: 0.8;
+            font-size: 12px;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .min-height-20 {
+            height: 30px;
+
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .row {
+            flex-direction: row;
+        }
+
+        .column {
+            flex-direction: column;
+        }
+
+        .space-between {
+            justify-content: space-between;
+        }
+
+        .box {
+            height: 200px
+        }
+
+        .bold {
+            font-weight: 600;
+        }
+
+        span {
+            font-weight: 300;
+        }
+
+        .justify-end {
+            text-align: right;
+        }
+
+        .justify-start {
+            text-align: left;
+        }
+
+        .columns4 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            width: 100%;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            width: 310px;
+            line-height: 0.7px;
+        }
+
+        .pl-10 {
+            padding-left: 80px;
+
+        }
+
+        img {
+            width: auto;
+            height: 100px;
+        }
+
+        .mb {
+            margin-bottom: 0;
+        }
+
+        .width-100 {
+            width: 100%;
+        }
+
+        .border-top-bottom {
+            border-top: 1px solid;
+            border-bottom: 1px solid;
+            border-width: 2px;
+            width: 80px;
+
+        }
+
+        hr {
+            border: 1px solid black;
+            border-radius: 1px;
+        }
+    </style>
+
+</head>
+
+<body>
+    <div>
+        <img src="./ahll_logo.png" />
+    </div>
+    <hr>
+    <div>
+        <h1 class="center">Cash Receipt</h1>
+    </div>
+    <div class="flex row space-between ">
+        <div class="grid   ">
+            <p class="mb bold">Name</p>
+            <p>:${contxt}</p>
+            <p class="mb bold">Age/Gender</p>
+            <p>:30Y F</p>
+            <p class="mb bold">Contact</p>
+            <p>:+917044229811 </p>
+            <p class="mb bold">Address</p>
+            <p>:Hyd</p>
+            <p class="mb bold">UHID</p>
+            <p>: RKON.0000040384</p>
+        </div>
+        <div class="grid">
+            <p class="mb bold">Bill No</p>
+            <p>: RKON-OCS-208691</p>
+            <p class="mb bold">Bill/Reg date</p>
+            <p> 17.11.2021 19:37</p>
+            <p class="mb bold">Ratecard</p>
+            <p> Default Ratecard </p>
+            <p class="mb bold">Center</p>
+            <p>: Cradle Kondapur</p>
+            <p class="mb bold">Emp No/Auth Code</p>
+            <p>: </p>
+        </div>
+    </div>
+
+    <hr>
+    <div>
+        <table class="width-100">
+            <tr class="min-height-20 center">
+                <th>#</th>
+                <th>payments</th>
+                <th>Receipt No</th>
+                <th>Mode</th>
+                <th>Amount</th>
+                
+
+
+            </tr>
+
+            <tr class="min-height-20 center">
+                <td>1</td>
+                <td>17-11-2021</td>
+                <td>RKONRCA162562</td>
+                <td>Debit Card</td>
+                <td>700.00</td>
+                
+
+
+            </tr>
+
+        </table>
+        <hr>
+
+        <div class="flex row space-between">
+           
+            <div class="flex column bold">
+                <p class="bold">Total amount : <span> 700</span></p>
+                </div>
+        </div>
+        <hr>
+        <div class="bold">
+            <p>Please log on to AskApollo.com for booking Appointments</p>
+            <p>Consultation validity is only 7 days from the Date of Bill Generation</p>
+        </div>
+</body>
+
+</html>
