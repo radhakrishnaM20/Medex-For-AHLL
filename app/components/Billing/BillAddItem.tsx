@@ -24,10 +24,10 @@ const BillAddItem = ({
   const [serviceGroup, setServiceGroup] = useState(null);
   const [serviceGroups1, setServiceGroups1] = useState([]);
   const [serviceSubGroups1, setServiceSubGroups1] = useState([]);
-  
 
-  const [skuListItems, setSkuListItems] = useState([ ]);
-  
+
+  const [skuListItems, setSkuListItems] = useState([]);
+
   const [serviceSubGroup, setServiceSubGroup] = useState(null);
   const [getRateCardIds, setRateCardIds] = useState([]);
   const [allRateCardForFilter, setAllRateCardForFilter] = useState([]);
@@ -41,8 +41,8 @@ const BillAddItem = ({
 
   let isEditable = apiData?.status
     ? apiData?.status === MedexOrderStatus.CLOSED ||
-      apiData?.status === MedexOrderStatus.PENDING ||
-      apiData?.status === MedexOrderStatus.CANCELLED
+    apiData?.status === MedexOrderStatus.PENDING ||
+    apiData?.status === MedexOrderStatus.CANCELLED
     : false;
 
   const serviceGroupHandler = async (e: any) => {
@@ -54,15 +54,15 @@ const BillAddItem = ({
     console.log("subgroup", serviceSubGroup);
   };
 
-  const skuList=async(e:any)=>{
+  const skuList = async (e: any) => {
     const list = await skuservice.skuDataByTextOrCode(e.target.value)
-    console.log(list?.data,'data from text')
+    console.log(list?.data, 'data from text')
     setSkuListItems(list?.data?.skus);
   }
   console.log(skuListItems, `skuListItems`)
   useEffect(() => {
     subGroupService(apiData?.rateCardInfo?.rateCardId, serviceGroup);
-   
+
   }, [serviceGroup]);
 
   console.log(serviceGroup, serviceSubGroup, "group names");
@@ -204,7 +204,7 @@ const BillAddItem = ({
       if (serviceGroup === null && serviceSubGroup === null) {
         filter = {
           $and: [
-           // { groupName: null },
+            // { groupName: null },
             //{ subGroupName: null },
             {
               rateCardId: {
@@ -233,7 +233,7 @@ const BillAddItem = ({
         filter = {
           $and: [
             { "itemInfo.group.groupName": serviceGroup },
-           // { subGroupName: null },
+            // { subGroupName: null },
             {
               rateCardId: {
                 $in: collectRateCardId,
@@ -258,7 +258,7 @@ const BillAddItem = ({
       } else if (serviceSubGroup !== null && serviceGroup === null) {
         filter = {
           $and: [
-           // { groupName: null },
+            // { groupName: null },
             { "itemInfo.subGroup.subGroupName": serviceSubGroup },
             {
               rateCardId: {
@@ -323,19 +323,20 @@ const BillAddItem = ({
       setFilterData([]);
     }
   };
-  function filterFun(e: any) {;
-    if(apiData?.orderType===MedexOrderType.RETAIL){
+  function filterFun(e: any) {
+    ;
+    if (apiData?.orderType === MedexOrderType.RETAIL) {
       searchItems(e);
-      console.log(e,"retail");
+      console.log(e, "retail");
     }
-    if(apiData?.orderType===MedexOrderType.CUSTOM){
+    if (apiData?.orderType === MedexOrderType.CUSTOM) {
       skuList(e)
-      console.log(e,"custom");
+      console.log(e, "custom");
     }
-    
+
   }
   const addFilteredItems = async (items: any) => {
-    items.skuPrice=0
+    items.skuPrice = 0
     let compareId: any;
     console.log("items1223", items);
     console.log("items in addfilter", items);
@@ -343,67 +344,67 @@ const BillAddItem = ({
     let itemStatus: boolean = false;
     tableItemData
       ? tableItemData.map((res: any, idx: any) => {
-        
-          compareId = res?.itemId;
+
+        compareId = res?.itemId;
 
         if (res?.itemId === items?.skuId) {
-          
+
           itemStatus = true;
           const delconfirm = confirm("Are you sure want to Add Another ...!");
           if (delconfirm) {
-            tableItemData[idx].quantity = tableItemData[idx].quantity + 1;}
+            tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
+          }
           if (res?.itemId === items?.itemInfo?.itemId) {
             itemStatus = true;
             const delconfirm = confirm("Are you sure want to Add Another ...!");
             if (delconfirm) {
               tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
             }
-          }}
-        })
+          }
+        }
+      })
       : null;
 
     if (!itemStatus) {
-      const group:any={
+      const group: any = {
         groupId: items?.skuGroup?.skuGroupId ? items?.skuGroup?.skuGroupId : items?.itemInfo?.group?.groupId,
         groupName: items?.skuGroup?.skuGroupName ? items?.skuGroup?.skuGroupName : items?.itemInfo?.group?.groupName,
       }
-      
-      const subGroup={
+
+      const subGroup = {
         subGroupId: items?.skuSubGroup?.skuSubGroupId ? items?.skuSubGroup?.skuSubGroupId : items?.itemInfo?.subGroup?.subGroupId,
         subGroupName: items?.skuSubGroup?.skuSubGroupName ? items?.skuSubGroup?.skuSubGroupName : items?.itemInfo?.subGroup?.subGroupName,
       }
-      const targetFacilityInfo={
-          facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-          facilityName:loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+      const targetFacilityInfo = {
+        facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
 
       }
       let lineItem = {
-        
-
         rateCardId: items?.rateCardId,
         rateCardName: items?.rateCardName,
-    itemId: items?.skuId ? items?.skuId : items?.itemInfo?.itemId,
-    itemName: items?.skuName? items?.skuName : items?.itemInfo?.itemName,
-    itemCode: items?.skuCode ? items?.skuCode : items?.itemInfo?.itemCode,
-    itemDescription: items?.skuDescription ? items?.skuDescription :items?.itemInfo?.itemDescription,
-    itemType: items?.skuType ? items?.skuType : items?.itemInfo?.itemType,
-    inclusions: items?.inclusions ? items?.inclusions : [],
-    unitPrice: 
-    items?.skuPrice===0||items?.skuPrice ? items?.skuPrice : items?.itemInfo?.itemPrice,
+        itemId: items?.skuId ? items?.skuId : items?.itemInfo?.itemId,
+        itemName: items?.skuName ? items?.skuName : items?.itemInfo?.itemName,
+        itemCode: items?.skuCode ? items?.skuCode : items?.itemInfo?.itemCode,
+        itemDescription: items?.skuDescription ? items?.skuDescription : items?.itemInfo?.itemDescription,
+        itemType: items?.skuType ? items?.skuType : items?.itemInfo?.itemType,
+        inclusions: items?.inclusions ? items?.inclusions : [],
+        unitPrice:
+          (items?.skuPrice === 0 || items?.skuPrice) ? items?.skuPrice : items?.itemInfo?.itemPrice,
         quantity: items?.skuQuantity
           ? items?.itemInfo?.itemQuantity
           : 1,
         price:
           items?.skuPrice *
-          (items?.quantity ? items?.quantity : 1) ?items?.skuPrice *
-          (items?.quantity ? items?.quantity : 1):  items?.itemInfo?.itemPrice *
+            (items?.quantity ? items?.quantity : 1) ? items?.skuPrice *
+          (items?.quantity ? items?.quantity : 1) : items?.itemInfo?.itemPrice *
           (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1),
-    group:group,
-    subGroup:subGroup,
-    targetFacilityInfo:targetFacilityInfo,
-    remarks:"",
-    isCancelled:false
-}
+        group: group,
+        subGroup: subGroup,
+        targetFacilityInfo: targetFacilityInfo,
+        remarks: "",
+        isCancelled: false
+      }
 
 
       //   itemId: items?.skuId,
@@ -494,8 +495,8 @@ const BillAddItem = ({
   return (
     <div className="border-t bg-white">
       {apiData?.status === MedexOrderStatus.OPEN ||
-      apiData?.status === MedexOrderStatus.PENDING ||
-      apiData?.status === "" ? (
+        apiData?.status === MedexOrderStatus.PENDING ||
+        apiData?.status === "" ? (
         <div className="p-4">
           <h3 className="text-lg leading-6 font-medium text-gray-900">
             Search and Add an Item
@@ -528,9 +529,9 @@ const BillAddItem = ({
                   />
                 </Combobox.Button>
                 <ul>
-                  {skuListItems.length > 0 && (
+                  {filterData.length > 0 && (
                     <Combobox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                      {skuListItems.map((item: any, idx) => (
+                      {filterData.map((item: any, idx) => (
                         <Combobox.Option
                           key={item?.itemId}
                           value={item}
@@ -608,9 +609,9 @@ const BillAddItem = ({
               {serviceGroups1
                 ? //@ts-ignore
 
-                  serviceGroups1?.map((res: any, idx: any) => {
-                    return <option key={idx}>{res}</option>;
-                  })
+                serviceGroups1?.map((res: any, idx: any) => {
+                  return <option key={idx}>{res}</option>;
+                })
                 : ""}
             </select>
             {serviceGroup ? (
@@ -623,8 +624,8 @@ const BillAddItem = ({
                 </option>
                 {serviceSubGroups1
                   ? serviceSubGroups1.map((res: any, idx: any) => {
-                      return <option key={idx}>{res}</option>;
-                    })
+                    return <option key={idx}>{res}</option>;
+                  })
                   : ""}
               </select>
             ) : (
@@ -652,7 +653,7 @@ const BillAddItem = ({
         setShow={setShow}
         retailRateCard={itemsOfAllRateCards}
         apiData={apiData}
-        // rateCardName={selectedRateCard?.rateCardName}
+      // rateCardName={selectedRateCard?.rateCardName}
       />
     </div>
   );
