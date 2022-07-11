@@ -171,11 +171,11 @@ const ItemsList = ({
   return (
     <>
       <div className="flex flex-col border ">
-        <div className="bg-white  border-b border-gray-200 sm:px-6">
+        {/* <div className="bg-white  border-b border-gray-200 sm:px-6">
           <h3 className="text-lg leading-6 font-medium text-gray-900">
             {ApiData?.rateCardInfo?.rateCardName}
           </h3>
-        </div>
+        </div> */}
         <div>
           <h1></h1>
         </div>
@@ -278,7 +278,7 @@ const ItemsList = ({
                           </td>
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {ApiData?.rateCardInfo?.rateCardName}
+                              {contest?.rateCardName}
                             </td>
                           ) : null}
 
@@ -298,9 +298,9 @@ const ItemsList = ({
                                   contest?.group?.groupName
                                 )}
                               </div>
-                              </td>
-                            ) :null}
-                          
+                            </td>
+                          ) : null}
+
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.group?.groupName}
                           </td>
@@ -312,7 +312,7 @@ const ItemsList = ({
                               ? contest?.item?.itemName
                               : contest?.itemName}
                           </td>
-                         
+
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {/* {contest?.item?.itemPrice
                               ? contest?.item?.itemPrice

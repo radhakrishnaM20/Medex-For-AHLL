@@ -40,8 +40,8 @@ const BillAddItem = ({
 
   let isEditable = apiData?.status
     ? apiData?.status === MedexOrderStatus.CLOSED ||
-    apiData?.status === MedexOrderStatus.PENDING ||
-    apiData?.status === MedexOrderStatus.CANCELLED
+      apiData?.status === MedexOrderStatus.PENDING ||
+      apiData?.status === MedexOrderStatus.CANCELLED
     : false;
 
   const serviceGroupHandler = async (e: any) => {
@@ -324,16 +324,14 @@ const BillAddItem = ({
     }
   };
   function filterFun(e: any) {
-    ;
     if (apiData?.orderType === MedexOrderType.RETAIL) {
       searchItems(e);
       console.log(e, "retail");
     }
     if (apiData?.orderType === MedexOrderType.CUSTOM) {
-      skuList(e)
+      skuList(e);
       console.log(e, "custom");
     }
-
   }
   const addFilteredItems = async (items: any) => {
     items.skuPrice = 0;
@@ -353,7 +351,6 @@ const BillAddItem = ({
             if (delconfirm) {
               tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
             }
-            
           }
         })
       : null;
@@ -509,13 +506,13 @@ const BillAddItem = ({
   return (
     <div className="border-t bg-white">
       {apiData?.status === MedexOrderStatus.OPEN ||
-        apiData?.status === MedexOrderStatus.PENDING ||
-        apiData?.status === "" ? (
+      apiData?.status === MedexOrderStatus.PENDING ||
+      apiData?.status === "" ? (
         <div className="p-4">
           <h3 className="text-lg leading-6 font-medium text-gray-900">
             Search and Add an Item
           </h3>
-          <div className="w-full items-center flex justify-between sm:grid-cols-3 ">
+          <div className="w-full items-center flex justify-between sm:grid-cols-3 py-5 ">
             <Combobox
               as="div"
               value={selectedPerson}
@@ -565,7 +562,7 @@ const BillAddItem = ({
                                   addFilteredItems(item);
                                 }}
                               >
-                                <div className="flex">
+                                <div className="flex overflow-x-auto ">
                                   <span
                                     className={classNames(
                                       "truncate",
@@ -582,16 +579,19 @@ const BillAddItem = ({
                                   >
                                     {item?.itemInfo?.itemName}
                                   </span>
-                                  <span
-                                    className={classNames(
-                                      "ml-2 truncate text-gray-500",
-                                      active
-                                        ? "text-indigo-200"
-                                        : "text-gray-500"
-                                    )}
-                                  >
-                                    {item?.skuPrice}
-                                  </span>
+                                  {apiData?.orderType ===
+                                  MedexOrderType.RETAIL ? (
+                                    <span
+                                      className={classNames(
+                                        "ml-2 truncate text-gray-500",
+                                        active
+                                          ? "text-indigo-200"
+                                          : "text-gray-500"
+                                      )}
+                                    >
+                                      {item?.rateCardName}
+                                    </span>
+                                  ) : null}
                                 </div>
                               </li>
 
@@ -630,9 +630,9 @@ const BillAddItem = ({
               {serviceGroups1
                 ? //@ts-ignore
 
-                serviceGroups1?.map((res: any, idx: any) => {
-                  return <option key={idx}>{res}</option>;
-                })
+                  serviceGroups1?.map((res: any, idx: any) => {
+                    return <option key={idx}>{res}</option>;
+                  })
                 : ""}
             </select>
             {serviceGroup ? (
@@ -645,8 +645,8 @@ const BillAddItem = ({
                 </option>
                 {serviceSubGroups1
                   ? serviceSubGroups1.map((res: any, idx: any) => {
-                    return <option key={idx}>{res}</option>;
-                  })
+                      return <option key={idx}>{res}</option>;
+                    })
                   : ""}
               </select>
             ) : (
@@ -674,7 +674,7 @@ const BillAddItem = ({
         setShow={setShow}
         retailRateCard={itemsOfAllRateCards}
         apiData={apiData}
-      // rateCardName={selectedRateCard?.rateCardName}
+        // rateCardName={selectedRateCard?.rateCardName}
       />
     </div>
   );
