@@ -40,8 +40,8 @@ const BillAddItem = ({
 
   let isEditable = apiData?.status
     ? apiData?.status === MedexOrderStatus.CLOSED ||
-      apiData?.status === MedexOrderStatus.PENDING ||
-      apiData?.status === MedexOrderStatus.CANCELLED
+    apiData?.status === MedexOrderStatus.PENDING ||
+    apiData?.status === MedexOrderStatus.CANCELLED
     : false;
 
   const serviceGroupHandler = async (e: any) => {
@@ -204,8 +204,8 @@ const BillAddItem = ({
       if (serviceGroup === null && serviceSubGroup === null) {
         filter = {
           $and: [
-            { groupName: null },
-            { subGroupName: null },
+            // { groupName: null },
+            //{ subGroupName: null },
             {
               rateCardId: {
                 $in: collectRateCardId,
@@ -233,7 +233,7 @@ const BillAddItem = ({
         filter = {
           $and: [
             { "itemInfo.group.groupName": serviceGroup },
-            { subGroupName: null },
+            // { subGroupName: null },
             {
               rateCardId: {
                 $in: collectRateCardId,
@@ -258,7 +258,7 @@ const BillAddItem = ({
       } else if (serviceSubGroup !== null && serviceGroup === null) {
         filter = {
           $and: [
-            { groupName: null },
+            // { groupName: null },
             { "itemInfo.subGroup.subGroupName": serviceSubGroup },
             {
               rateCardId: {
@@ -308,7 +308,7 @@ const BillAddItem = ({
           ],
         };
       }
-
+      //alert(`${e.target.value}-${JSON.stringify(filter)}`);
       const searchResult: any = await conetnt.getRateCardByFilter(filter);
       console.log(searchResult, `searchresult`);
 
@@ -324,7 +324,16 @@ const BillAddItem = ({
     }
   };
   function filterFun(e: any) {
-    searchItems(e);
+    ;
+    if (apiData?.orderType === MedexOrderType.RETAIL) {
+      searchItems(e);
+      console.log(e, "retail");
+    }
+    if (apiData?.orderType === MedexOrderType.CUSTOM) {
+      skuList(e)
+      console.log(e, "custom");
+    }
+
   }
   const addFilteredItems = async (items: any) => {
     items.skuPrice = 0;
@@ -507,8 +516,8 @@ const BillAddItem = ({
   return (
     <div className="border-t bg-white">
       {apiData?.status === MedexOrderStatus.OPEN ||
-      apiData?.status === MedexOrderStatus.PENDING ||
-      apiData?.status === "" ? (
+        apiData?.status === MedexOrderStatus.PENDING ||
+        apiData?.status === "" ? (
         <div className="p-4">
           <h3 className="text-lg leading-6 font-medium text-gray-900">
             Search and Add an Item
@@ -541,9 +550,9 @@ const BillAddItem = ({
                   />
                 </Combobox.Button>
                 <ul>
-                  {skuListItems.length > 0 && (
+                  {filterData.length > 0 && (
                     <Combobox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                      {skuListItems.map((item: any, idx) => (
+                      {filterData.map((item: any, idx) => (
                         <Combobox.Option
                           key={item?.itemId}
                           value={item}
@@ -628,9 +637,9 @@ const BillAddItem = ({
               {serviceGroups1
                 ? //@ts-ignore
 
-                  serviceGroups1?.map((res: any, idx: any) => {
-                    return <option key={idx}>{res}</option>;
-                  })
+                serviceGroups1?.map((res: any, idx: any) => {
+                  return <option key={idx}>{res}</option>;
+                })
                 : ""}
             </select>
             {serviceGroup ? (
@@ -643,8 +652,8 @@ const BillAddItem = ({
                 </option>
                 {serviceSubGroups1
                   ? serviceSubGroups1.map((res: any, idx: any) => {
-                      return <option key={idx}>{res}</option>;
-                    })
+                    return <option key={idx}>{res}</option>;
+                  })
                   : ""}
               </select>
             ) : (
@@ -672,7 +681,7 @@ const BillAddItem = ({
         setShow={setShow}
         retailRateCard={itemsOfAllRateCards}
         apiData={apiData}
-        // rateCardName={selectedRateCard?.rateCardName}
+      // rateCardName={selectedRateCard?.rateCardName}
       />
     </div>
   );

@@ -293,10 +293,12 @@ const ItemsList = ({
                                 )}
                               </div>
                             ) : (
-                              <>{contest?.group?.groupName}</>
+                              <>{contest?.rateCardName}</>
                             )}
                           </td>
-
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.group?.groupName}
+                          </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.subGroup?.subGroupName}
                           </td>
@@ -305,6 +307,7 @@ const ItemsList = ({
                               ? contest?.item?.itemName
                               : contest?.itemName}
                           </td>
+                         
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {/* {contest?.item?.itemPrice
                               ? contest?.item?.itemPrice

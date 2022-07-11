@@ -69,15 +69,9 @@ const ViewCustomPage = () => {
   const [hidecancel, setHideCancel] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("")
   const [open, setOpen] = useState(false);
-  const [totalAmount,setTotalAmoiunt]=useState(0)
+  const [totalAmount,setTotalAmoiunt]=useState(0);
 
-  
-
-  
-
-  console.log(apiSchemaFormat, "Main Api Data With All Data ")
-
-
+  console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
   const getData = async () => {
     let amountPaid=0
@@ -227,6 +221,7 @@ const ViewCustomPage = () => {
   const CreateOrdersData = () => {
     let openDate=moment(new Date()).unix()
     apiSchemaData.openInfo.openedAt=openDate;
+    apiSchemaData.orderType=MedexOrderType.CUSTOM;
     setApiSchemaData(apiSchemaData)
     
     console.log(apiSchemaData,"api schema in create order")

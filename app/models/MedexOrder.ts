@@ -5,12 +5,12 @@ export class MedexOrderType {
 }
 
 export class MedexOrderStatus {
-  static OPEN = "open";
-  static CLOSED = "closed";
-  static PARTIALLY_CANCELLED = "partially_cancelled";
-  static CANCELLED = "cancelled";
-  static HIDDEN = false;
-  static PENDING = "pending";
-  static CANCELLATION_IN_PROGRESS = "cancellation_in_progress";
+    static OPEN = 'open';
+    static CLOSED = 'closed';
+    static PARTIALLY_CANCELLED = 'partially_cancelled';
+    static CANCELLED = 'cancelled';
+    static HIDDEN = false;
+    static PENDING = 'pending';
+    static CANCELLATION_IN_PROGRESS = 'cancellation_in_progress';
 }
 

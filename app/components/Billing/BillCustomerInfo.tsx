@@ -28,6 +28,14 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
             <dt className="text-sm font-medium text-gray-500">Address</dt>
             <dd className="mt-1 text-sm text-gray-900">{customerDetails?.customerInfo?.address}</dd>
           </div>
+          {
+            customerDetails?.employerInfo?.employerName?
+            <div className="sm:col-span-1">
+            <dt className="text-sm font-medium text-gray-500">Employer Name</dt>
+            <dd className="mt-1 text-sm text-gray-900">{customerDetails?.employerInfo?.employerName}</dd>
+          </div>:null
+          }
+         
         </dl>
       </div>
   );

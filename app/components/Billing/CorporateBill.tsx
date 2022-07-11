@@ -71,13 +71,7 @@ const CorporateBill = () => {
   const [open, setOpen] = useState(false);
   const [totalAmount,setTotalAmoiunt]=useState(0)
 
-  
-
-  
-
   console.log(apiSchemaFormat, "Main Api Data With All Data ")
-
-
 
   const getData = async () => {
     let amountPaid=0
@@ -293,9 +287,7 @@ const CorporateBill = () => {
     merchantId: "GPuff1BvjdrgN8",
     packageList: objPackageList,
     redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-    userReferenceId: queryId
-      ? apiSchemaData?.patientId
-      : apiSchemaData?.customerInfo?.appUserId,
+    userReferenceId:apiSchemaData?.customerInfo?.appUserId,
     extraInfo: partialAmount ? partialAmount * 100 : dueAmount ? dueAmount * 100 : 0,
   };
 
@@ -393,12 +385,7 @@ const CorporateBill = () => {
         setTitleDatavalue("Updated Successfully");
         setOpen(true);
       }
-      // setTitleDatavalue("Updated Successfully");
-      // setOpen(true);
-
-      // router.push("./openBill");
-
-
+      
     }
     if (apiSchemaData?.status == "cancelled") {
       UpdateOrdersData();
@@ -430,11 +417,7 @@ const CorporateBill = () => {
       alert("Please say the reason for cancel");
       return;
     }
-
-    // if (queryId && apiSchemaData?.totalAmount === 0) {
-    //   alert("bill amount cant be zero");
-    //   return;
-    // }
+    
     if (tableItemData !== null && tableItemData?.length === 0) {
       alert("Please add Service(s) against the order ...!");
       return;
@@ -445,7 +428,6 @@ const CorporateBill = () => {
     }
     updateOrderDetails();
   }
-
 
   const partialPayHandler = async () => {
     createPaymentOrder();
@@ -490,8 +472,6 @@ const CorporateBill = () => {
        
         <BillCoorporate apiData={apiSchemaData} setTableItemData={setTableItemData} setApiSchemaData={setApiSchemaData}
         />
-     
-    
         </div>
         
         <div>

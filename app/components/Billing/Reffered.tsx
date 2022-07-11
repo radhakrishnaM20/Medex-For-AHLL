@@ -141,7 +141,7 @@ function Reffered({ ApiData, setApiSchemaData }: any) {
           ? ApiData?.referralInfo?.referrerType
           : referralBy?.referralBy) === "Doctor" ? (
           <div className="sm:col-span-2">
-            <Combobox
+            <Combobox disabled={(ApiData?.status == MedexOrderStatus.OPEN)?false:true}
               as="div"
               value={ApiData?.referralInfo?.referrerName}
               onChange={() => setReferralBy}
