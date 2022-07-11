@@ -190,42 +190,45 @@ const EmployerSettings = () => {
 
 
     //=============== get All Rate Cards Call From Conetent Service Fro Conent Ends ===============//
-    const getSingleRateCardByFilter = async (rateCardId, context) => {
-
+    const getSingleRateCardByFilter = async (context) => {
+console.log(context, `contextgetSingleRateCardByFilter`) 
+let agreementId = context?.aggrementId
         let testArray: any = []
-        const singleRateCardData = await contentService.getRateCardByFilter({ rateCardId: rateCardId }).then((response: any) => {
-            console.log(response?.data?.rateCard, "response?.data?.rateCard");
-            for (var i = 0; i < response?.data?.rateCard?.length; i++) {
+        const singleRateCardData = await conetnt.getEmployerByAgrementId(agreementId).then((response: any) => {
+            console.log(response?.data?.agreement, "response?.data?.rateCard");
+            for (var i = 0; i < response?.data?.agreement[i]?.skus.length; i++) {
                 const rateCardSchema = {
                     checked: false,
-                    effectiveFrom: response?.data?.rateCard?.[i]?.effectiveFrom,
-                    effectiveTo: response?.data?.rateCard?.[i]?.effectiveTo,
+                    effectiveFrom: response?.data?.agreement?.[i]?.effectiveFrom,
+                    effectiveTo: response?.data?.agreement?.[i]?.effectiveTo,
                     itemInfo: {
-                        skuId: response?.data?.rateCard?.[i]?.itemInfo?.itemId,
-                        skuName: response?.data?.rateCard?.[i]?.itemInfo?.itemName,
-                        skuPrice: response?.data?.rateCard?.[i]?.itemInfo?.itemPrice,
-                        skuCode: response?.data?.rateCard?.[i]?.itemInfo?.itemCode,
-                        inclusions: response?.data?.rateCard?.[i]?.itemInfo?.inclusions,
-                        skuType: response?.data?.rateCard?.[i]?.itemInfo?.itemType,
-                        skuDescription: response?.data?.rateCard?.[i]?.itemInfo?.itemDescription,
-                        skuQuantity: response?.data?.rateCard?.[i]?.itemInfo?.itemQuantity,
+                        skuId: response?.data?.agreement[i]?.skus[i]?.skuId,
+                        skuName: response?.data?.agreement[i]?.skus[i]?.skuName,
+                        skuPrice: response?.data?.agreement[i]?.skus[i]?.skuPrice,
+                        skuCode: response?.data?.agreement[i]?.skus[i]?.skuCode,
+                        inclusions: response?.data?.agreement[i]?.skus[i]?.inclusions,
+                        skuType: response?.data?.agreement[i]?.skus[i]?.skuType,
+                        skuDescription: response?.data?.agreement[i]?.skus[i]?.skuDescription,
+                        skuQuantity: response?.data?.agreement[i]?.skus[i]?.skuQuantity,
                         skuGroup: {
-                            skuGroupId: response?.data?.rateCard?.[i]?.itemInfo?.group?.groupId,
-                            skuGroupName: response?.data?.rateCard?.[i]?.itemInfo?.group?.groupName
+                            skuGroupId: response?.data?.agreement[i]?.skus[i]?.skuGroup?.skuGroupId,
+                            skuGroupName: response?.data?.agreement[i]?.skus[i]?.skuGroup?.skuGroupName
                         },
                         skuSubGroup: {
-                            skuSubGroupId: response?.data?.rateCard?.[i]?.itemInfo?.subGroup?.subGroupId,
-                            skuSubGroupName: response?.data?.rateCard?.[i]?.itemInfo?.subGroup?.subGroupName,
+                            skuSubGroupId: response?.data?.agreement[i]?.skus[i]?.skuSubGroup?.skuSubGroupId,
+                            skuSubGroupName: response?.data?.agreement[i]?.skus[i]?.skuSubGroup?.skuSubGroupName,
                         }
                     },
-                    rateCardId: response?.data?.rateCard?.[i]?.rateCardId,
-                    rateCardName: response?.data?.rateCard?.[i]?.rateCardName,
+                    rateCardId: response?.data?.agreement[i]?.rateCardId,
+                    rateCardName: response?.data?.agreement[i]?.rateCardName,
                 }
+                console.log(rateCardSchema,`rateCardSchemarateCardSchema`)
+
                 testArray.push(rateCardSchema);
             }
 
-            setChangeRateCardId(rateCardId);
-            setChangeRateCardName(response?.data?.rateCard?.[0]?.rateCardName);
+            //setChangeRateCardId(rateCardId);
+            //setChangeRateCardName(response?.data?.rateCard?.[0]?.rateCardName);
         })
 
         for (let lop = 0; lop < context?.skus.length; lop++) {
@@ -290,6 +293,7 @@ const EmployerSettings = () => {
                 rateCardId: context?.rateCardId,
                 rateCardName: context?.rateCardName,
             }
+
             skuSchemaData.push(rateCardSchema);
             setSkuSchemaData([...skuSchemaData]);
             
@@ -802,10 +806,11 @@ const EmployerSettings = () => {
                 {/*==============Test Design Agreement  Ends=============== */}
 
 <div className='h-auto overscroll-contain'>
+<div className='flex justify-start align-middle e'>  <label className='block ml-10 mb-5 self-center text-sm font-medium text-gray-700 uppercase'><span>search for Item/Package</span></label></div>
 <input
                     type="search"
-                    className="form-control  shadow-lg  relative flex-auto mb-2 min-w-0 block px-3 py-1.5 text-base font-normal text-gray-700 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
-                    placeholder="Search Item"
+                    className="form-control ml-10 shadow-lg  relative flex-auto mb-2 min-w-0 block px-3 py-1.5 text-base font-normal text-gray-700 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
+                    placeholder="Search Item/Package"
                     aria-label="Search"
                     aria-describedby="button-addon2"
                  //   disabled={isViewMode}
@@ -1004,7 +1009,7 @@ const EmployerSettings = () => {
                                                             <a href="#" className={isFlag ? "pointer-events-none text-indigo-400 hover:text-indigo-900 mx-2" : "text-indigo-600 hover:text-indigo-900  mx-2"} onClick={() => tableDeleteHandler(context, idx)}>
                                                                 Delete
                                                             </a>
-                                                            <a href="#" className={isFlag ? "pointer-events-none text-indigo-400 hover:text-indigo-900 mx-2" : "text-indigo-600 hover:text-indigo-900 mx-2"} onClick={(e) => tableEditHandler(e, context, idx)}>
+                                                            <a href="#" className={isFlag ? "pointer-events-none text-indigo-400 hover:text-indigo-900 mx-2" : "text-indigo-600 hover:text-indigo-900 mx-2"} onClick={(e) => getSingleRateCardByFilter(context)}>
                                                                 Edit
                                                             </a>
                                                         </div>
