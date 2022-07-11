@@ -397,6 +397,10 @@ export default function PatientNewvisit({ color }: any, e: any) {
     const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
     //alert("billingObject : " + JSON.stringify(billingObject));
     //alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
+    // Router.push(
+    //   "../billing/AllComponentViewPage?visitId=" + visitdetails.data.ahllVisitId
+    // );
+   // alert("AHLL Visit Id : " + Otype);
     if (Otype === MedexOrderType.RETAIL) {
       Router.push(
         "../billing/retailBill?visitId=" + visitdetails.data.ahllVisitId

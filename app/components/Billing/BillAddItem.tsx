@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import { MedexOrderStatus } from "../../models/MedexOrder";
 import conetnt from "../../services/content.service";
-import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
-import { Combobox } from "@headlessui/react";
+import { CheckIcon, SelectorIcon } from '@heroicons/react/solid'
+import { Combobox } from '@headlessui/react'
+import configService from '../../config/index'
+import skuservice from '../../services/sku.service'
 import Slider from "./slider";
 import { useAppSelector } from "../../redux/hooks";
 
@@ -22,6 +24,12 @@ const BillAddItem = ({
   const [serviceGroup, setServiceGroup] = useState(null);
   const [serviceGroups1, setServiceGroups1] = useState([]);
   const [serviceSubGroups1, setServiceSubGroups1] = useState([]);
+  
+ 
+ 
+
+  const [skuListItems, setSkuListItems] = useState([ ]);
+  
   const [serviceSubGroup, setServiceSubGroup] = useState(null);
   const [getRateCardIds, setRateCardIds] = useState([]);
   const [allRateCardForFilter, setAllRateCardForFilter] = useState([]);
@@ -47,8 +55,19 @@ const BillAddItem = ({
     setServiceSubGroups1([]);
     console.log("subgroup", serviceSubGroup);
   };
+
+  const skuList=async(e:any)=>{
+    const list = await skuservice.skuDataByTextOrCode(e.target.value)
+    console.log(list?.data,'data from text')
+    
+    setSkuListItems(list?.data?.skus)
+
+
+  }
+  console.log(skuListItems, `skuListItems`)
   useEffect(() => {
     subGroupService(apiData?.rateCardInfo?.rateCardId, serviceGroup);
+   
   }, [serviceGroup]);
 
   console.log(serviceGroup, serviceSubGroup, "group names");
@@ -313,59 +332,102 @@ const BillAddItem = ({
     searchItems(e);
   }
   const addFilteredItems = async (items: any) => {
+    items.skuPrice=0
     let compareId: any;
+    console.log("items1223", items);
     console.log("items in addfilter", items);
     let indx = 0;
     let itemStatus: boolean = false;
     tableItemData
       ? tableItemData.map((res: any, idx: any) => {
+        
           compareId = res?.itemId;
 
+        if (res?.itemId === items?.skuId) {
+          
+          itemStatus = true;
+          const delconfirm = confirm("Are you sure want to Add Another ...!");
+          if (delconfirm) {
+            tableItemData[idx].quantity = tableItemData[idx].quantity + 1;}
           if (res?.itemId === items?.itemInfo?.itemId) {
             itemStatus = true;
             const delconfirm = confirm("Are you sure want to Add Another ...!");
             if (delconfirm) {
               tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
             }
-          }
+          }}
         })
       : null;
 
     if (!itemStatus) {
-      const group: any = {
-        groupId: items?.itemInfo?.group?.groupId,
-        groupName: items?.itemInfo?.group?.groupName,
-      };
-      const subGroup = {
-        subGroupId: items?.itemInfo?.subGroup?.subGroupId,
-        subGroupName: items?.itemInfo?.subGroup?.subGroupName,
-      };
-      const targetFacilityInfo = {
-        facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-      };
+      const group:any={
+        groupId: items?.skuGroup?.skuGroupId ? items?.skuGroup?.skuGroupId : items?.itemInfo?.group?.groupId,
+        groupName: items?.skuGroup?.skuGroupName ? items?.skuGroup?.skuGroupName : items?.itemInfo?.group?.groupName,
+      }
+      
+      const subGroup={
+        subGroupId: items?.skuSubGroup?.skuSubGroupId ? items?.skuSubGroup?.skuSubGroupId : items?.itemInfo?.subGroup?.subGroupId,
+        subGroupName: items?.skuSubGroup?.skuSubGroupName ? items?.skuSubGroup?.skuSubGroupName : items?.itemInfo?.subGroup?.subGroupName,
+      }
+      const targetFacilityInfo={
+          facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+          facilityName:loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+
+      }
       let lineItem = {
+        
+
         rateCardId: items?.rateCardId,
         rateCardName: items?.rateCardName,
-        itemId: items?.itemInfo?.itemId,
-        itemName: items?.itemInfo?.itemName,
-        itemCode: items?.itemInfo?.itemCode,
-        itemType: items?.itemInfo?.itemType,
-        itemDescription: items?.itemInfo?.itemDescription,
-        inclusions: items?.inclusions ? items?.inclusions : [],
-        unitPrice: items?.itemInfo?.itemPrice,
-        quantity: items?.itemInfo?.itemQuantity
+    itemId: items?.skuId ? items?.skuId : items?.itemInfo?.itemId,
+    itemName: items?.skuName? items?.skuName : items?.itemInfo?.itemName,
+    itemCode: items?.skuCode ? items?.skuCode : items?.itemInfo?.itemCode,
+    itemDescription: items?.skuDescription ? items?.skuDescription :items?.itemInfo?.itemDescription,
+    itemType: items?.skuType ? items?.skuType : items?.itemInfo?.itemType,
+    inclusions: items?.inclusions ? items?.inclusions : [],
+    unitPrice: 
+    items?.skuPrice===0||items?.skuPrice ? items?.skuPrice : items?.itemInfo?.itemPrice,
+        quantity: items?.skuQuantity
           ? items?.itemInfo?.itemQuantity
           : 1,
         price:
-          items?.itemInfo?.itemPrice *
+          items?.skuPrice *
+          (items?.quantity ? items?.quantity : 1) ?items?.skuPrice *
+          (items?.quantity ? items?.quantity : 1):  items?.itemInfo?.itemPrice *
           (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1),
-        group: group,
-        subGroup: subGroup,
-        targetFacilityInfo: targetFacilityInfo,
-        remarks: "",
-        isCancelled: false,
-      };
+    group:group,
+    subGroup:subGroup,
+    targetFacilityInfo:targetFacilityInfo,
+    remarks:"",
+    isCancelled:false
+}
+
+
+      //   itemId: items?.skuId,
+      //   itemName: items?.skuName,
+      //   itemCode: items?.skuCode,
+      //   itemDescription: items?.skuDescription,
+      //   itemType: items?.skuType,
+      //   inclusions: items?.inclusions ? items?.inclusions : [],
+      //   status: "", // will be added in fulfillments
+      //   statusLog: [], // will be added in fulfillments
+      //   unitPrice: items?.skuPrice,
+      //   quantity: items?.skuQuantity
+      //     ? items?.skuQuantity
+      //     : 1,
+      //   price:
+      //     items?.skuPrice *
+      //     (items?.quantity ? items?.quantity : 1),
+      //   group: {
+      //     groupId: items?.skuGroup?.skuGroupId,
+      //     groupName: items?.skuGroup?.skuGroupName,
+      //   },
+      //   subGroup: {
+      //     subGroupId: items?.skuSubGroup?.skuSubGroupId,
+      //     subGroupName: items?.skuSubGroup?.skuSubGroupName,
+      //   },
+      //   remarks: "string",
+      // };
 
       apiData.rateCardInfo.rateCardName = items?.rateCardName;
       apiData.rateCardInfo.rateCardId = items?.rateCardId;
@@ -449,6 +511,8 @@ const BillAddItem = ({
                     placeholder="Search Item......"
                     className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                     onChange={(e) => {
+                      
+                      skuList(e)
                       filterFun(e);
                     }}
                   />
@@ -463,9 +527,9 @@ const BillAddItem = ({
                   />
                 </Combobox.Button>
                 <ul>
-                  {filterData.length > 0 && (
+                  {skuListItems.length > 0 && (
                     <Combobox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                      {filterData.map((item: any, idx) => (
+                      {skuListItems.map((item: any, idx) => (
                         <Combobox.Option
                           key={item?.itemId}
                           value={item}
@@ -486,6 +550,7 @@ const BillAddItem = ({
                                 }}
                               >
                                 <div className="flex">
+                                  <span className={classNames('truncate', selected && 'font-semibold')}>{item?.skuName}</span>
                                   <span
                                     className={classNames(
                                       "truncate",
@@ -502,7 +567,7 @@ const BillAddItem = ({
                                         : "text-gray-500"
                                     )}
                                   >
-                                    {item?.itemInfo?.itemPrice}
+                                    {item?.skuPrice}
                                   </span>
                                 </div>
                               </li>
