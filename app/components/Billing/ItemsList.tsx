@@ -19,15 +19,16 @@ const ItemsList = ({
   setApiSchemaData,
 }: any) => {
   const [show, setShow] = useState(false);
-  const [priceOfItemForCustom,setPriceOfItemForCustom]=useState(0)
+  const [priceOfItemForCustom, setPriceOfItemForCustom] = useState(0);
 
   //const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
   console.log(tableItemData, "tableItemData while adding in items");
 
   let isEditable =
-    ApiData?.orderType === MedexOrderType.RETAIL || ApiData?.orderType === MedexOrderType.CUSTOM&&
-    (ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === "");
-    console.log(isEditable, "Custom is editable check")
+    ApiData?.orderType === MedexOrderType.RETAIL ||
+    (ApiData?.orderType === MedexOrderType.CUSTOM &&
+      (ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === ""));
+  console.log(isEditable, "Custom is editable check");
 
   useEffect(() => {
     if (tableItemData[0]?.itemId === undefined) {
@@ -40,7 +41,7 @@ const ItemsList = ({
         inclusions: itemDetails?.inclusions ? itemDetails?.inclusions : [],
         status: "", // will be added in fulfillments
         statusLog: [], // will be added in fulfillments
-        unitPrice: itemDetails?.skuPrice ? 0 : itemDetails?.skuPrice ,
+        unitPrice: itemDetails?.skuPrice ? 0 : itemDetails?.skuPrice,
         quantity: itemDetails?.quantity ? itemDetails?.quantity : 1,
         price:
           itemDetails?.skuPrice *
@@ -83,13 +84,13 @@ const ItemsList = ({
   };
 
   // const [amountToPay, setAmountToPay] = useState(" ");
-//   const amountToPay = async(e:any)=>{
-//     const list = await tableItemData.amountToPay(e.target.value)
-//     // console.log(list?.data,'data from text')
-    
-//     amountToPay(tableItemData?.skuPrice)
-//   }
-// console.log(tableItemData?.skuPrice, 'shreyaaa')
+  //   const amountToPay = async(e:any)=>{
+  //     const list = await tableItemData.amountToPay(e.target.value)
+  //     // console.log(list?.data,'data from text')
+
+  //     amountToPay(tableItemData?.skuPrice)
+  //   }
+  // console.log(tableItemData?.skuPrice, 'shreyaaa')
 
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
     let tableData = [...tableItemData];
@@ -127,7 +128,6 @@ const ItemsList = ({
   };
   useEffect(() => {
     if (ApiData?.lineItems) {
-    
       ApiData.lineItems = tableItemData;
       setApiSchemaData(ApiData);
     }
@@ -135,32 +135,28 @@ const ItemsList = ({
 
   console.log(tableItemData, "table item data out func");
 
-const settingTotalAmount = (e :any,contest:any) => {
-  setPriceOfItemForCustom(e.target.value)
-  
-  let lineItems=[...tableItemData]
-  lineItems.map((items:any)=>{
+  const settingTotalAmount = (e: any, contest: any) => {
+    setPriceOfItemForCustom(e.target.value);
 
-    if(items.itemId===contest.itemId){
-      items.unitPrice=Number(e.target.value)
-      items.price=items.quantity*items.unitPrice
-      console.log(items,"item of changed price")
+    let lineItems = [...tableItemData];
+    lineItems.map((items: any) => {
+      if (items.itemId === contest.itemId) {
+        items.unitPrice = Number(e.target.value);
+        items.price = items.quantity * items.unitPrice;
+        console.log(items, "item of changed price");
+      }
+    });
+    ApiData.lineItems = lineItems;
+    setTableItemData(lineItems);
+    setApiSchemaData(ApiData);
 
-    }
-  })
-  ApiData.lineItems=lineItems;
-  setTableItemData(lineItems)
-  setApiSchemaData(ApiData)
-
-  
-  // ApiData.totalAmount=Number(e.target.value)
-  // ApiData.lineItems[0].unitPrice=Number(e.target.value)
-  // ApiData.price=ApiData.lineItems[0].quantity*ApiData.lineItems[0].unitPrice
-  // setApiSchemaData(ApiData)
-  console.log(ApiData?.lineItems,"api data in setting total amount")
-}
-console.log(ApiData,"api data in setting total amount")
-
+    // ApiData.totalAmount=Number(e.target.value)
+    // ApiData.lineItems[0].unitPrice=Number(e.target.value)
+    // ApiData.price=ApiData.lineItems[0].quantity*ApiData.lineItems[0].unitPrice
+    // setApiSchemaData(ApiData)
+    console.log(ApiData?.lineItems, "api data in setting total amount");
+  };
+  console.log(ApiData, "api data in setting total amount");
 
   const showSlider = () => {
     setShow(true);
@@ -190,13 +186,15 @@ console.log(ApiData,"api data in setting total amount")
                     >
                       SL. NO
                     </th>
-                    {ApiData?.orderType===MedexOrderType.RETAIL?<th
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      Rate Card
-                    </th>:null}
-                    
+                    {ApiData?.orderType === MedexOrderType.RETAIL ? (
+                      <th
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                      >
+                        Rate Card
+                      </th>
+                    ) : null}
+
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
@@ -273,16 +271,26 @@ console.log(ApiData,"api data in setting total amount")
                           <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
                           </td>
+                          {ApiData?.orderType === MedexOrderType.RETAIL ? (
+                            <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {ApiData?.rateCardInfo?.rateCardName}
+                            </td>
+                          ) : null}
+
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {MedexOrderType.CORPORATE_AGREEMENT ===
                             ApiData?.orderType ? (
                               <div>
-                                <a
-                                  onClick={(e) => showSlider()}
-                                  className="underline text-grey-700 mt-2 mr-2 cursor-pointer"
-                                >
-                                  {contest?.group?.groupName}
-                                </a>
+                                {contest.inclusions.length > 0 ? (
+                                  <a
+                                    onClick={(e) => showSlider()}
+                                    className="underline text-grey-700 mt-2 mr-2 cursor-pointer"
+                                  >
+                                    {contest?.group?.groupName}
+                                  </a>
+                                ) : (
+                                  contest?.group?.groupName
+                                )}
                               </div>
                             ) : (
                               <>{contest?.rateCardName}</>
@@ -301,27 +309,26 @@ console.log(ApiData,"api data in setting total amount")
                           </td>
                          
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                       
                             {/* {contest?.item?.itemPrice
                               ? contest?.item?.itemPrice
                               : contest?.unitPrice} */}
-                              {MedexOrderType.CUSTOM === ApiData?.orderType ? 
-                              <input  type="number" 
-                              defaultValue={0}
-                              // defaultValue={contest?.item?.skuPrice
-                              // ? contest?.item?.skuPrice
-                              // : contest?.unitPrice}
-                              className="w-24 py-1 px-2 rounded-lg"                                
-                              onChange = {(e)=> {
-                                settingTotalAmount(e,contest)}}
-
-                              /> : 
+                            {MedexOrderType.CUSTOM === ApiData?.orderType ? (
+                              <input
+                                type="number"
+                                defaultValue={0}
+                                // defaultValue={contest?.item?.skuPrice
+                                // ? contest?.item?.skuPrice
+                                // : contest?.unitPrice}
+                                className="w-24 py-1 px-2 rounded-lg"
+                                onChange={(e) => {
+                                  settingTotalAmount(e, contest);
+                                }}
+                              />
+                            ) : contest?.item?.itemPrice ? (
                               contest?.item?.itemPrice
-                              ? contest?.item?.itemPrice
-                              : contest?.unitPrice
-                              }
-                 
-                         
+                            ) : (
+                              contest?.unitPrice
+                            )}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {isEditable && (
@@ -346,7 +353,7 @@ console.log(ApiData,"api data in setting total amount")
                               </button>
                             )}
                           </td>
-                          
+
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {Number(contest?.unitPrice) *
                               Number(tableItemData[idx]?.quantity)}

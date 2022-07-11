@@ -32,7 +32,7 @@ function ViewRateCardItems({ tableItemData, retailRateCard, apiData }: any) {
             </tr>
           </thead>
           <tbody className="bg-white divide-y  divide-gray-200">
-            {apiData.orderType === MedexOrderType.RETAIL
+            {apiData?.orderType === MedexOrderType.RETAIL
               ? retailRateCard?.map((item: any, idx: any) => {
                   return (
                     <tr key={idx}>
