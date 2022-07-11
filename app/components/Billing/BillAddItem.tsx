@@ -585,6 +585,7 @@ const BillAddItem = ({
         show={show}
         setShow={setShow}
         retailRateCard={itemsOfAllRateCards}
+        apiData={apiData}
         // rateCardName={selectedRateCard?.rateCardName}
       />
     </div>

@@ -424,8 +424,9 @@ const BillActionCenter = ({
               </Listbox>
             )}
 
-            {ApiData?.status === MedexOrderStatus.CLOSED ||
-            (ApiData?.status === MedexOrderStatus.PENDING && !hidecancel) ? (
+            {(ApiData?.status === MedexOrderStatus.CLOSED ||
+              ApiData?.status === MedexOrderStatus.PENDING) &&
+            !hidecancel ? (
               <button
                 onClick={cancelbillHandler}
                 type="submit"

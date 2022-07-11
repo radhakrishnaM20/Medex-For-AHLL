@@ -1,12 +1,9 @@
+import { MedexOrderType } from "../../models/MedexOrder";
 import conetnt from "../../services/content.service";
 
-function ViewRateCardItems({ tableItemData }: any) {
+function ViewRateCardItems({ tableItemData, retailRateCard, apiData }: any) {
   //console.log(retailRateCard,"view items");
   // let inclusions = JSON.parse(tableItemData[0].inclusions)
-  console.log(
-    JSON.parse(tableItemData[0].inclusions[0]),
-    "agreement line items in view"
-  );
 
   return (
     <div>
@@ -35,6 +32,26 @@ function ViewRateCardItems({ tableItemData }: any) {
             </tr>
           </thead>
           <tbody className="bg-white divide-y  divide-gray-200">
+            {apiData.orderType === MedexOrderType.RETAIL
+              ? retailRateCard?.map((item: any, idx: any) => {
+                  return (
+                    <tr key={idx}>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {item?.group?.groupName}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {item?.subGroup?.subGroupName}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {item?.itemName}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {item?.itemPrice}
+                      </td>
+                    </tr>
+                  );
+                })
+              : null}
             {tableItemData
               ? tableItemData[0].inclusions.map((skus: any, idx: any) => {
                   let inclusions = JSON.parse(skus);
