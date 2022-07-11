@@ -31,7 +31,7 @@ import BillCustomerInfo from "./BillCustomerInfo";
 import { ChevronRightIcon } from "@heroicons/react/outline";
 import { CreditCardOutline } from "heroicons-react";
 import DailogBox from "./DailogBox";
-import {ordersSchema} from '../../schemaFiles/orders'
+import { ordersSchema } from '../../schemaFiles/orders'
 import { parse } from "node:path/win32";
 import moment from "moment";
 
@@ -54,13 +54,13 @@ const CorporateBill = () => {
   console.log(loggedInUser, "loggedInUser");
 
   const apiSchemaFormat = ordersSchema;
-  apiSchemaFormat.clientId= loggedInUser?.appId,
-  apiSchemaFormat.orderId= objOrderId ? objOrderId : null,
-  apiSchemaFormat.facilityInfo= {
-    facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-  }
-  
+  apiSchemaFormat.clientId = loggedInUser?.appId,
+    apiSchemaFormat.orderId = objOrderId ? objOrderId : null,
+    apiSchemaFormat.facilityInfo = {
+      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+    }
+
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [creditAt, setCreditAt] = useState(initialValues);
   const [showModal, setShowModal] = useState(false);
@@ -69,21 +69,21 @@ const CorporateBill = () => {
   const [hidecancel, setHideCancel] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("")
   const [open, setOpen] = useState(false);
-  const [totalAmount,setTotalAmoiunt]=useState(0)
+  const [totalAmount, setTotalAmoiunt] = useState(0)
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ")
 
   const getData = async () => {
-    let amountPaid=0
+    let amountPaid = 0
     try {
       if (router.query.orderId) {
         const medexOrder = await AHLLBilling.getOrderByOrderId(
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         ).then((res) => res.data?.order);
-        amountPaid=   Number(medexOrder?.amountPaid)
+        amountPaid = Number(medexOrder?.amountPaid)
         localStorage.setItem("orderId", objOrderId);
-        console.log(medexOrder,"apiSchemaFormat1");
+        console.log(medexOrder, "apiSchemaFormat1");
         apiSchemaFormat.orderId = medexOrder?.orderId;
         apiSchemaFormat.status = medexOrder?.status;
         apiSchemaFormat.customerInfo.medexUid = medexOrder?.customerInfo.medexUid;
@@ -117,8 +117,8 @@ const CorporateBill = () => {
         apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
         apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
         apiSchemaFormat.customerToPay = medexOrder?.customerToPay;
-        apiSchemaFormat.amountPaid =amountPaid;
-        
+        apiSchemaFormat.amountPaid = amountPaid;
+
 
         apiSchemaFormat.openInfo.openedAt = medexOrder?.openInfo?.openedAt;
         apiSchemaFormat.openInfo.openedBy = medexOrder?.openInfo?.openedBy;
@@ -140,9 +140,9 @@ const CorporateBill = () => {
         setTableItemData(medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
-        console.log(apiSchemaFormat,medexOrder,"apiSchemaFormat order in order id func");
+        console.log(apiSchemaFormat, medexOrder, "apiSchemaFormat order in order id func");
       }
-      console.log(amountPaid,"amount paid variable")
+      console.log(amountPaid, "amount paid variable")
       if (queryId) {
         vistId = queryId;
         const medexOrder = await AHLLBilling.getPDetailsByVisit(
@@ -203,28 +203,28 @@ const CorporateBill = () => {
         apiSchemaFormat.payments = [];
         apiSchemaFormat.supportedDocuments = [];
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
-        apiSchemaFormat.status =''; //MedexOrderStatus.OPEN;
+        apiSchemaFormat.status = ''; //MedexOrderStatus.OPEN;
 
         setTableItemData([]);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
-        console.log(apiSchemaFormat,apiSchemaData, "apiSchemaFormat-apiSchemaData");
+        console.log(apiSchemaFormat, apiSchemaData, "apiSchemaFormat-apiSchemaData");
       }
     } catch (error: any) {
       console.log(error.message);
     }
   };
 
-  console.log(apiSchemaData,"api schema data first")
+  console.log(apiSchemaData, "api schema data first")
 
   //====================================Create order ===============================
   const CreateOrdersData = () => {
-    let openDate=moment(new Date()).unix()
-    apiSchemaData.openInfo.openedAt=openDate;
+    let openDate = moment(new Date()).unix()
+    apiSchemaData.openInfo.openedAt = openDate;
     setApiSchemaData(apiSchemaData)
-    
-    console.log(apiSchemaData,"api schema in create order")
-     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+
+    console.log(apiSchemaData, "api schema in create order")
+    AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         console.log(apiSchemaData.orderId, "apiSchemaData.orderId");
@@ -258,7 +258,7 @@ const CorporateBill = () => {
       Number(item?.paymentAmount)
     );
   }, 0)
-  
+
   let dueAmount = apiSchemaData?.totalAmount - apiSchemaData?.employerToPay - ((paidAmount ? paidAmount : 0) / 100) - (tableItemData?.reduce(function (accumulator: any, item: any) {
     return (
       item?.isCancelled ? (Number(accumulator) +
@@ -287,7 +287,7 @@ const CorporateBill = () => {
     merchantId: "GPuff1BvjdrgN8",
     packageList: objPackageList,
     redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-    userReferenceId:apiSchemaData?.customerInfo?.appUserId,
+    userReferenceId: apiSchemaData?.customerInfo?.appUserId,
     extraInfo: partialAmount ? partialAmount * 100 : dueAmount ? dueAmount * 100 : 0,
   };
 
@@ -345,7 +345,7 @@ const CorporateBill = () => {
 
   const createPaymentOrder = async () => {
     queryId ? CreateOrdersData() : "";
-    console.log(apiSchemaData,"api schema in create order")
+    console.log(apiSchemaData, "api schema in create order")
     AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
       if (res?.data?.medexOrderId) {
         apiSchemaData.medexorderId = res?.data?.medexOrderId;
@@ -368,9 +368,9 @@ const CorporateBill = () => {
 
   //=====================================update order ===================
   const updateOrderDetails = () => {
-    
-    if(apiSchemaData?.status===""){
-      apiSchemaData.status="open"
+
+    if (apiSchemaData?.status === "") {
+      apiSchemaData.status = "open"
     }
     if (apiSchemaData.status === "open") {
       if (router?.query?.visitId) {
@@ -385,7 +385,7 @@ const CorporateBill = () => {
         setTitleDatavalue("Updated Successfully");
         setOpen(true);
       }
-      
+
     }
     if (apiSchemaData?.status == "cancelled") {
       UpdateOrdersData();
@@ -412,12 +412,12 @@ const CorporateBill = () => {
   };
 
   const updateHandler = async () => {
-    console.log(apiSchemaData,"apiSchemaData in update handler")
+    console.log(apiSchemaData, "apiSchemaData in update handler")
     if (apiSchemaData?.status == "cancelled" && cancelReason == "") {
       alert("Please say the reason for cancel");
       return;
     }
-    
+
     if (tableItemData !== null && tableItemData?.length === 0) {
       alert("Please add Service(s) against the order ...!");
       return;
@@ -434,7 +434,7 @@ const CorporateBill = () => {
   };
   const partialAmountChange = async (e: any) => {
     setpartialAmount(e.target.value);
-    
+
   };
   const canceRefund = () => {
     Router.push({
@@ -452,53 +452,54 @@ const CorporateBill = () => {
   return (
     <>
 
-         <div>
-          <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
-        </div>
-        <div >
-          <BillActionCenter ApiData={apiSchemaData} updateHandler={updateHandler}
-            partialAmountChange={partialAmountChange} canceRefund={canceRefund}
-            partialPayHandler={partialPayHandler}  hidecancel={hidecancel}setHideCancel={setHideCancel}/>
-        </div>
-        <div>
-          <BillCustomerInfo customerDetails={apiSchemaData} />
-        </div>
-        <div>
-          <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData}
-          />
-        </div>
-        
-        <div>
-       
+      <div>
+        <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
+      </div>
+      <div >
+        <BillActionCenter ApiData={apiSchemaData} updateHandler={updateHandler}
+          partialAmountChange={partialAmountChange} canceRefund={canceRefund}
+          partialPayHandler={partialPayHandler} hidecancel={hidecancel} setHideCancel={setHideCancel} />
+      </div>
+      <div>
+        <BillCustomerInfo customerDetails={apiSchemaData} />
+      </div>
+      <div>
+        <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData}
+        />
+      </div>
+
+      <div>
+
         <BillCoorporate apiData={apiSchemaData} setTableItemData={setTableItemData} setApiSchemaData={setApiSchemaData}
         />
-        </div>
-        
-        <div>
-          {
-            (apiSchemaData?.status===MedexOrderStatus.PENDING || apiSchemaData?.status===MedexOrderStatus?.CLOSED)  ?
-            <Message apiSchemaData={apiSchemaData} setApiSchemaData={setApiSchemaData} 
-          creditAt={creditAt} setCreditAt={setCreditAt} />:null}
-        </div>
-        <div>
+      </div>
+
+      <div>
+        {
+          (apiSchemaData?.status === MedexOrderStatus.PENDING || apiSchemaData?.status === MedexOrderStatus?.CLOSED) ?
+            <Message apiSchemaData={apiSchemaData} setApiSchemaData={setApiSchemaData}
+              creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
+      </div>
+      <div>
         <ItemsList
-        ApiData={apiSchemaData}
-        setApiSchemaData={setApiSchemaData}
-        setTableItemData={setTableItemData}
-        tableItemData={tableItemData}
-        
-      />
-        </div>
-        <div>
+          ApiData={apiSchemaData}
+          setApiSchemaData={setApiSchemaData}
+          setTableItemData={setTableItemData}
+          tableItemData={tableItemData}
+          setHideCancel={setHideCancel}
+          hidecancel={hidecancel}
+        />
+      </div>
+      <div>
         <BillTotal
-        apiSchemaData={apiSchemaData}
-        setApiSchemaData={setApiSchemaData}
-        tableItemData={tableItemData}
-        hidecancel={hidecancel}
+          apiSchemaData={apiSchemaData}
+          setApiSchemaData={setApiSchemaData}
+          tableItemData={tableItemData}
+          hidecancel={hidecancel}
 
 
-      />
-        </div>
+        />
+      </div>
 
     </>
   );

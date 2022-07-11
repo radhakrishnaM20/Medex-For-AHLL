@@ -540,6 +540,8 @@ const RetailBill = () => {
           setApiSchemaData={setApiSchemaData}
           setTableItemData={setTableItemData}
           tableItemData={tableItemData}
+          setHideCancel={setHideCancel}
+          hidecancel={hidecancel}
         />
       </div>
       <div>
