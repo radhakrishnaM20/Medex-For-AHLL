@@ -24,7 +24,8 @@ const ItemsList = ({
   //const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
   console.log(ApiData, "tableItemData while adding in items");
 
-  let isEditable =
+  let 
+  isEditable =
     ApiData?.orderType === MedexOrderType.RETAIL ||
     (ApiData?.orderType === MedexOrderType.CUSTOM &&
       (ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === ""));
@@ -323,6 +324,7 @@ const ItemsList = ({
                                 // defaultValue={contest?.item?.skuPrice
                                 // ? contest?.item?.skuPrice
                                 // : contest?.unitPrice}
+                                disabled={!isEditable}
                                 className="w-24 py-1 px-2 rounded-lg"
                                 onChange={(e) => {
                                   settingTotalAmount(e, contest);
