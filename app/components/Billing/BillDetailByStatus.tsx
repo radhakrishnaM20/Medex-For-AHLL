@@ -14,7 +14,7 @@ import "react-date-range/dist/theme/default.css";
 import Fuse from "fuse.js";
 import { dateNew } from "./ReUsableFunctions";
 import { addHours } from "date-fns/esm";
-import { MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 
 const moment = require("moment");
 
@@ -452,9 +452,9 @@ function OpenBill() {
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
                             <p
                               className={
-                                contest.status === "open"
+                                contest.status === MedexOrderStatus.OPEN
                                   ? "flex-shrink-0 px-2 py-0.5 text-green-800 text-lg font-medium bg-green-100 rounded-full"
-                                  : contest.status === "closed"
+                                  : contest.status === MedexOrderStatus.CLOSED
                                   ? "flex-shrink-0 px-2 py-0.5 text-blue-800 text-lg font-medium bg-blue-100 rounded-full"
                                   : "flex-shrink-0 px-2 py-0.5 text-red-800 text-lg font-medium bg-red-200 rounded-full"
                               }

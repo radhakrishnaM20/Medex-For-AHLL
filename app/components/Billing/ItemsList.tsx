@@ -3,12 +3,6 @@ import { table } from "console";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import rateCard from "../../pages/billing/rateCard";
 
-// const ItemsList = ({
-//   tableItemData,
-//   setTableItemData,
-//   ApiData,
-//   setApiSchemaData,
-// }: any) => {
 import Slider from "./slider";
 import ViewRateCardItems from "./ViewRateCardItems";
 
@@ -368,7 +362,9 @@ const ItemsList = ({
                               className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
                               colSpan={3}
                             >
-                              <button
+                              {
+                                (ApiData?.status===MedexOrderStatus.OPEN) &&
+                                <button
                                 onClick={(e) =>
                                   deleteItems(
                                     contest?.item?.itemId
@@ -396,10 +392,12 @@ const ItemsList = ({
                                   </svg>
                                 </a>
                               </button>
+                              }
+                              
                             </td>
                           )}
-                          {(ApiData?.status === "pending" ||
-                            ApiData?.status === "closed" ||
+                          {(ApiData?.status === MedexOrderStatus.PENDING ||
+                            ApiData?.status === MedexOrderStatus.CLOSED ||
                             ApiData?.status ===
                               MedexOrderStatus.CANCELLATION_IN_PROGRESS) &&
                           ApiData?.orderType == MedexOrderType?.RETAIL ? (
@@ -429,9 +427,8 @@ const ItemsList = ({
                                 />
                               </td>
                             )
-                          ) : (
-                            ""
-                          )}
+                          ) : ""
+                          }
                         </tr>
                       );
                     })
