@@ -29,7 +29,7 @@ const data = {
   ]
 };
 
-export default () => ({
+const donutChat = () =>({
   displayName: 'BubbleExample',
 
   render() {
@@ -45,3 +45,4 @@ export default () => ({
     );
   }
 });
+export default donutChat;

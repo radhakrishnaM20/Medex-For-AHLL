@@ -1,5 +1,5 @@
 import React from "react";
-import ViewCustomPage from "../../components/Billing/viewCustomPage";
+import ViewCustomPage from '../../components/Billing/ViewCustomPage';
 
 function viewCustomPage() {
     return(

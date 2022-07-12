@@ -84,7 +84,8 @@ const ViewCustomPage = () => {
         amountPaid = Number(medexOrder?.amountPaid)
         localStorage.setItem("orderId", objOrderId);
         console.log(medexOrder, "apiSchemaFormat1");
-        apiSchemaFormat.orderId = medexOrder?.orderId;
+        apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId,
+          apiSchemaFormat.orderId = medexOrder?.orderId;
         apiSchemaFormat.status = medexOrder?.status;
         apiSchemaFormat.customerInfo.medexUid = medexOrder?.customerInfo.medexUid;
         apiSchemaFormat.customerInfo.appUserId = medexOrder?.customerInfo?.appUserId;
@@ -154,6 +155,7 @@ const ViewCustomPage = () => {
           medexOrder?.data.orders
         );
         console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit")
+        apiSchemaFormat.orderDisplayId="";
         apiSchemaFormat.customerInfo.medexUid = medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUid;
         apiSchemaFormat.customerInfo.appUserId = medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserId;
         apiSchemaFormat.customerInfo.appUserDisplayId = medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserDisplayId;
@@ -296,7 +298,7 @@ const ViewCustomPage = () => {
 
 
   const updateOpenOrder = () => {
-   // alert("calling update function")
+    // alert("calling update function")
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
