@@ -88,7 +88,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
   const displayuserDetails = async () => {
     const userInfo = await userinfo.getAppUserInfo(router.query.appuserid);
     const patientData = JSON.parse(JSON.stringify(userInfo));
-    console.log("patient dataaaaaaaa", patientData);
+    // console.log("patient dataaaaaaaa", patientData);
     if (patientData?.data?.user?.appUserInfo?.employerInfo) {
       SetOtype("corporate_agreement");
     } else {

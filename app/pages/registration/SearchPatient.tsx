@@ -46,6 +46,7 @@ export default function SearchPatient() {
   };
   const addnewpatient = async (e: any) => {
     Router.push("/registration/OpRegistration?mobileno=" + SearchMno);
+    // Router.push("https://users.play.medeintegra.app/auth")
   };
   return (
     <>

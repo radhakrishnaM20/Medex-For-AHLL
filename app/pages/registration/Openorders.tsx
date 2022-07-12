@@ -65,7 +65,7 @@ const Openorders: NextPage = () => {
                       >
                         Date / Time
                       </th>
-                      <th
+                      {/* <th
                         scope="col"
                         className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
@@ -76,7 +76,7 @@ const Openorders: NextPage = () => {
                         className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Service sub Group
-                      </th>
+                      </th> */}
                       <th
                         scope="col"
                         className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -108,7 +108,7 @@ const Openorders: NextPage = () => {
                                                                 {OpenOrdersData?.visitId}
                                                             </td> */}
                           <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                            {OpenOrdersData?.orderId}
+                            {OpenOrdersData?.orderDisplayId}
                           </td>
                           <td className="px-2 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">
                             {dateNew(OpenOrdersData?.metaInfo?.createdAt)}<br/>
@@ -116,7 +116,7 @@ const Openorders: NextPage = () => {
                               .utc(true)
                               .format("hh:mm:ss")}
                           </td>
-                          <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {/* <td className="px-6 py-4 text-sm font-medium text-gray-900">
                             {
                               OpenOrdersData?.lineItems?.[0]
                                 ?.group?.groupName
@@ -127,7 +127,7 @@ const Openorders: NextPage = () => {
                               OpenOrdersData?.lineItems?.[0]
                                 ?.subGroup?.subGroupName
                             }
-                          </td>
+                          </td> */}
                           <td className="px-6 py-4 text-sm font-medium text-gray-900">
                             {OpenOrdersData?.totalAmount}
                           </td>
@@ -165,7 +165,7 @@ const Openorders: NextPage = () => {
                         {" "}
                         <td
                           className="px-6 py-4 text-sm font-medium text-500 text-center"
-                          colSpan={8}
+                          colSpan={6}
                         >
                           No Orders Found
                         </td>{" "}
