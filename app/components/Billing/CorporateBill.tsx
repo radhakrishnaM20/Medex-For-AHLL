@@ -84,6 +84,7 @@ const CorporateBill = () => {
         amountPaid = Number(medexOrder?.amountPaid)
         localStorage.setItem("orderId", objOrderId);
         console.log(medexOrder, "apiSchemaFormat1");
+        apiSchemaFormat.orderDisplayId=medexOrder?.orderDisplayId,
         apiSchemaFormat.orderId = medexOrder?.orderId;
         apiSchemaFormat.status = medexOrder?.status;
         apiSchemaFormat.customerInfo.medexUid = medexOrder?.customerInfo.medexUid;
@@ -154,6 +155,7 @@ const CorporateBill = () => {
           medexOrder?.data.orders
         );
         console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit")
+        apiSchemaFormat.orderDisplayId="";
         apiSchemaFormat.customerInfo.medexUid = medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUid;
         apiSchemaFormat.customerInfo.appUserId = medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserId;
         apiSchemaFormat.customerInfo.appUserDisplayId = medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserDisplayId;

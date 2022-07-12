@@ -25,7 +25,7 @@ const data = {
   }]
 }
 
-export default () => ({
+ const barChat = () =>({
   displayName: 'BarExample',
   render() {
     return (
@@ -43,3 +43,5 @@ export default () => ({
     );
   }
 });
+
+export default barChat
