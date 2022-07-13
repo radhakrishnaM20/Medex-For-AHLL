@@ -157,6 +157,7 @@ export const SearchCommandPalette = ({
                                 <Combobox.Option
                                   as="div"
                                   key={person.appId}
+                                  onKeyPress={(e)=>keyPressHandler(e)}
                                   value={person}
                                   className={({ active }) =>
                                     classNames(
@@ -166,7 +167,7 @@ export const SearchCommandPalette = ({
                                   }
                                 >
                                   {({ active }) => (
-                                    <div onKeyPress={(e)=>keyPressHandler(e)}>
+                                    <>
                                       <img
                                         src={DpPhoto}
                                         width="20px"
@@ -183,7 +184,7 @@ export const SearchCommandPalette = ({
                                           aria-hidden="true"
                                         />
                                       )}
-                                    </div>
+                                    </>
                                   )}
                                 </Combobox.Option>
                               ))}

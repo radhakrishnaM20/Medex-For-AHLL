@@ -353,9 +353,12 @@ export default function PatientNewvisit({ color }: any, e: any) {
     displayuserDetails();
     getCorporateInfo();
   }, [router]);
+  
   const Placeorder = async (e:any) => {
+    let flowName=e.target.value
+    console.log(flowName, "values of flow")
     let employerInfo: any = null;
-    if (e.target.value === "corporate_agreement") {
+    if (flowName === "corporate_agreement") {
       employerInfo = {
         employerId: Corpempid,
         employerName: Corpempname,
@@ -392,31 +395,34 @@ export default function PatientNewvisit({ color }: any, e: any) {
           //prisamuhid: Prisamuhid,
         },
       ],
-      orderType: e.target.value,
+      orderType: flowName,
       employerInfo: employerInfo,
       facilityId: localStorage.getItem("facilityId"),
     };
+
     const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
     //alert("billingObject : " + JSON.stringify(billingObject));
     //alert("AHLL Visit Id : " + visitdetails.data.ahllVisitId);
     // Router.push(
     //   "../billing/AllComponentViewPage?visitId=" + visitdetails.data.ahllVisitId
     // );
-    // alert("AHLL Visit Id : " + e.target.value);
-    if (e.target.value === MedexOrderType.RETAIL) {
+    // alert("AHLL Visit Id : " + flowName);
+
+    if (flowName === MedexOrderType.RETAIL) {
       Router.push(
         "../billing/retailBill?visitId=" + visitdetails.data.ahllVisitId
       );
     }
-    // alert("AHLL Visit Id : " + e.target.value);
+    // alert("AHLL Visit Id : " + flowName);
 
-    if (e.target.value === MedexOrderType.CORPORATE_AGREEMENT) {
+    if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
       Router.push(
         "../billing/corporatebill?visitId=" + visitdetails.data.ahllVisitId
       );
+
     }
 
-    if (e.target.value === MedexOrderType.CUSTOM) {
+    if (flowName === MedexOrderType.CUSTOM) {
       Router.push(
         "../billing/viewCustomPage?visitId=" + visitdetails.data.ahllVisitId
       );
@@ -796,20 +802,21 @@ export default function PatientNewvisit({ color }: any, e: any) {
                               <select
                                 id="ordertype"
                                 defaultValue={Otype}
-                                value={Otype}
+                                // value={Otype}
                                 // onChange={(e) => SetOtype(e.target.value)}
                                 onChange={(e)=>Placeorder(e)}
                                 className="mt-1 block w-28 py- px-3  border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                               >
-                                <option value="">Select</option>
-                                <option value="retail">Retail</option>
-                                {Otype === MedexOrderType.RETAIL ? (
-                                  ""
+                                {Otype !== MedexOrderType.RETAIL ? (
+                                   <option value="corporate_agreement">
+                                   Corporate
+                                 </option>
                                 ) : (
-                                  <option value="corporate_agreement">
-                                    Corporate
-                                  </option>
+                                 null
                                 )}
+                                <option value="" hidden>Select</option>
+                                <option value="retail">Retail</option>
+                                
 
                                 <option value="custom">Custom</option>
                               </select>
