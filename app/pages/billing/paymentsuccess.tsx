@@ -1,50 +1,84 @@
 // @ts-nocheck
 import { useRouter } from "next/router";
-import React, {useEffect, useState} from 'react';
+import { useEffect, useState } from "react";
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import AppUserId from "../../services/getAppUserId.service";
 import DailogBox from "../../components/Billing/DailogBox";
 
-let objMedexOrderId="";
-export default function PaymentSuccess () {
+const PaymentSuccess = () => {
   const router = useRouter();
-  objMedexOrderId=router?.query?.medexOrderId;
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  const [open,setOpen]=useState(false)
-  const [titleDataValue,setTitleDatavalue]=useState("")
+  const [open,setOpen]=useState(false);
+  const [titleDataValue,setTitleDatavalue]=useState("");
   const [paymentDetails, setpaymentDetails] = useState({});
   const [userInfo, setUserInfo] = useState({});
+  const [transactionData, settransactionData] = useState([]);
   const patientDetails = localStorage.getItem("pdetails");
   console.log(`patientDetails :${patientDetails}`);
 
-  const getPaymentDetailsByMedexOrder = async(medexOrderId: any) => {
+  const getPaymentDetailsByMedexOrder = async (medexOrderId: any) => {
     const GettingAxios = await AHLLBilling.getSpecificOrderByMedexOrderId(
       medexOrderId
     );
     console.log(`payment details :${JSON.stringify(GettingAxios?.data)}`);
     setpaymentDetails(GettingAxios?.data);
+    settransactionData(GettingAxios?.data?.paymentDetails?.TransactionData);
     getAppUserId(GettingAxios?.data.userReferenceId);
   };
 
-  const getAppUserId = async(patientId: any) => {
+  const getAppUserId = async (patientId: any) => {
     const getUserData = await AppUserId.getAppUserInfo(patientId);
     setUserInfo(getUserData?.data?.user);
     console.log(getUserData?.data?.user, "getUserData from appUserId");
   };
 
   useEffect(() => {
-     getPaymentDetailsByMedexOrder(objMedexOrderId);
-  });
+    if (router?.query?.medexOrderId) {
+      getPaymentDetailsByMedexOrder(router?.query?.medexOrderId);
+    } else {
+      alert("Medex Order Id Not Found.Please Try Again....!");
+    }
+  }, []);
+
+
+
 
   const updateHandler = () => {
+    let transactionInfo: any;
+   
+    
+    if (paymentDetails?.paymentGateway === "Pine Labs") {
+      var transactionDate = transactionData.filter(data => data.Tag === "Transaction Date").map(filteredData => (
+        filteredData.Value
+      ))[0];
+  
+      var transactionTime = new Date(transactionData.filter(data => data.Tag === "Transaction Time").map(filteredData => (
+        filteredData.Value
+      ))).toLocaleDateString("en-US");
+      let paymentMode=transactionData.filter(data => data.Tag === "PaymentMode").map(filteredData => (
+        filteredData.Value
+      ))[0];
+      let amount=transactionData.filter(data => data.Tag === "FinalAmount").map(filteredData => (
+        filteredData.Value
+      ));
+      console.log(paymentMode,"paymentMode");
+      transactionInfo = {
+        method:paymentMode ,
+        amount: Math.round(amount),
+        status: paymentDetails?.paymentDetails?.ResponseMessage,
+        created_at: transactionDate,
+        gateWay:paymentDetails?.paymentGateway
+      }
+    }
+   
     const apiSchema = {
       orderId: localStorage.getItem("orderId"),
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       medexOrderId: router?.query?.medexOrderId,
-      transactionInfo: paymentDetails?.paymentDetails,
+      transactionInfo: paymentDetails?.paymentGateway === "Pine Labs"?transactionInfo: paymentDetails?.paymentDetails,
     };
 
     AHLLBilling.updateTransactionInfoByOrderId(apiSchema).then((res) => {
@@ -117,78 +151,173 @@ export default function PaymentSuccess () {
             </h3>
             <p className="mt-1 max-w-2xl text-sm text-gray-500"></p>
           </div>
-          <div className="border-t border-gray-200">
-            <dl>
-              <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
-                <dt className="text-sm font-medium text-gray-500">
-                  Transaction Id
-                </dt>
-                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                  {paymentDetails?.orderId}
-                </dd>
-                <dt className="text-sm font-medium text-gray-500">
-                  Order Amount
-                </dt>
-                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                  {paymentDetails?.orderAmount
-                    ? paymentDetails?.orderAmount / 100
-                    : 0}
-                </dd>
+          {paymentDetails?.paymentGateway === "Pine Labs" ?
+            (
+              <div className="border-t border-gray-200">
+                <dl>
+                  <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">
+                      Transaction Id
+                    </dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {
+                        transactionData.filter(data => data.Tag === "TID").map(filteredData => (
+                          filteredData.Value
+                        ))
+                      }
+                    </dd>
+                    <dt className="text-sm font-medium text-gray-500">
+                      Order Amount
+                    </dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {transactionData.filter(data => data.Tag === "Amount").map(filteredData => (
+                        filteredData.Value
+                      ))
+                      }
+                    </dd>
+                  </div>
+                  <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">
+                      Discount Amount
+                    </dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {0}
+                    </dd>
+                    <dt className="text-sm font-medium text-gray-500">
+                      Paid Amount
+                    </dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {
+                        transactionData.filter(data => data.Tag === "FinalAmount").map(filteredData => (
+                          filteredData.Value / 100
+                        ))
+                      }
+                    </dd>
+                  </div>
+                  <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">currency</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      INR
+                    </dd>
+                    <dt className="text-sm font-medium text-gray-500">Status</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {paymentDetails?.paymentDetails?.ResponseMessage}
+                    </dd>
+                  </div>
+                  <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">Mode</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {
+                        transactionData.filter(data => data.Tag === "PaymentMode").map(filteredData => (
+                          filteredData.Value
+                        ))}
+                    </dd>
+                    <dt className="text-sm font-medium text-gray-500">Bank</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {
+                        transactionData.filter(data => data.Tag === "Acquirer Name").map(filteredData => (
+                          filteredData.Value
+                        ))
+                      }
+                    </dd>
+                  </div>
+                  <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">Wallet</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      { }
+                    </dd>
+                    <dt className="text-sm font-medium text-gray-500">Email</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {
+                      }
+                    </dd>
+                  </div>
+                  <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">Contact</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      { }
+                    </dd>
+                  </div>
+                </dl>
               </div>
-              <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
-                <dt className="text-sm font-medium text-gray-500">
-                  Discount Amount
-                </dt>
-                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                  {paymentDetails?.discountAmount}
-                </dd>
-                <dt className="text-sm font-medium text-gray-500">
-                  Paid Amount
-                </dt>
-                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                  {paymentDetails?.paymentDetails
-                    ? paymentDetails?.paymentDetails?.amount / 100
-                    : 0}
-                </dd>
+
+            )
+            : (
+              <div className="border-t border-gray-200">
+                <dl>
+                  <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">
+                      Transaction Id
+                    </dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {paymentDetails?.orderId}
+                    </dd>
+                    <dt className="text-sm font-medium text-gray-500">
+                      Order Amount
+                    </dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {paymentDetails?.orderAmount
+                        ? paymentDetails?.orderAmount / 100
+                        : 0}
+                    </dd>
+                  </div>
+                  <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">
+                      Discount Amount
+                    </dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {paymentDetails?.discountAmount}
+                    </dd>
+                    <dt className="text-sm font-medium text-gray-500">
+                      Paid Amount
+                    </dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {paymentDetails?.paymentDetails
+                        ? paymentDetails?.paymentDetails?.amount / 100
+                        : 0}
+                    </dd>
+                  </div>
+                  <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">currency</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {paymentDetails?.paymentDetails?.currency}
+                    </dd>
+                    <dt className="text-sm font-medium text-gray-500">Status</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {paymentDetails?.paymentDetails?.status}
+                    </dd>
+                  </div>
+                  <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">Mode</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {paymentDetails?.paymentDetails?.method}
+                    </dd>
+                    <dt className="text-sm font-medium text-gray-500">Bank</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {paymentDetails?.paymentDetails?.bank}
+                    </dd>
+                  </div>
+                  <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">Wallet</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {paymentDetails?.paymentDetails?.wallet}
+                    </dd>
+                    <dt className="text-sm font-medium text-gray-500">Email</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {paymentDetails?.paymentDetails?.email}
+                    </dd>
+                  </div>
+                  <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">Contact</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {paymentDetails?.paymentDetails?.contact}
+                    </dd>
+                  </div>
+                </dl>
               </div>
-              <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
-                <dt className="text-sm font-medium text-gray-500">currency</dt>
-                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                  {paymentDetails?.paymentDetails?.currency}
-                </dd>
-                <dt className="text-sm font-medium text-gray-500">Status</dt>
-                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                  {paymentDetails?.paymentDetails?.status}
-                </dd>
-              </div>
-              <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
-                <dt className="text-sm font-medium text-gray-500">Mode</dt>
-                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                  {paymentDetails?.paymentDetails?.method}
-                </dd>
-                <dt className="text-sm font-medium text-gray-500">Bank</dt>
-                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                  {paymentDetails?.paymentDetails?.bank}
-                </dd>
-              </div>
-              <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
-                <dt className="text-sm font-medium text-gray-500">Wallet</dt>
-                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                  {paymentDetails?.paymentDetails?.wallet}
-                </dd>
-                <dt className="text-sm font-medium text-gray-500">Email</dt>
-                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                  {paymentDetails?.paymentDetails?.email}
-                </dd>
-              </div>
-              <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
-                <dt className="text-sm font-medium text-gray-500">Contact</dt>
-                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                  {paymentDetails?.paymentDetails?.contact}
-                </dd>
-              </div>
-            </dl>
-          </div>
+            )
+          }
+
         </div>
         <div className="flex justify-end">
           <button
@@ -203,7 +332,9 @@ export default function PaymentSuccess () {
       <div>
       <DailogBox open={open}setOpen={setOpen}titleDataValue={titleDataValue}/>
       </div>
+
     </>
   );
 };
-//export default PaymentSuccess;
+export default PaymentSuccess;
+
