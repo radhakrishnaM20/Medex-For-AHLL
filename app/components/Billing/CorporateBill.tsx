@@ -224,6 +224,8 @@ const CorporateBill = () => {
   const CreateOrdersData = () => {
     let openDate = moment(new Date()).unix()
     apiSchemaData.openInfo.openedAt = openDate;
+    apiSchemaData.status=MedexOrderStatus.OPEN;
+    apiSchemaData.orderType = MedexOrderType.RETAIL;
     setApiSchemaData(apiSchemaData)
 
     console.log(apiSchemaData, "api schema in create order")
