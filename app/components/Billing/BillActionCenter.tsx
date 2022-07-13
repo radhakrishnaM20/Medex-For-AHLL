@@ -29,7 +29,6 @@ const checkoutOptions = [
   },
 ];
 
-
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
@@ -47,10 +46,11 @@ const BillActionCenter = ({
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
-
+  const [showPrintInvoice, setPrintInvoice] = useState(true);
   const cancelbillHandler = () => {
     MedexOrderStatus.HIDDEN = true;
     setHideCancel(true);
+    setPrintInvoice(false);
   };
   console.log(ApiData, "ApidDataBillActionCenter");
 
@@ -249,7 +249,7 @@ const BillActionCenter = ({
           <h3 className="text-lg leading-6 font-medium text-gray-900">
             {ApiData?.orderDisplayId}
           </h3>
-          Order Type:{ApiData?.orderType} 
+          Order Type:{ApiData?.orderType}
           <div
             className={
               ApiData?.status === MedexOrderStatus.OPEN
@@ -263,7 +263,6 @@ const BillActionCenter = ({
                 : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
             }
           >
-           
             {ApiData?.status ? ApiData?.status : `New Visit`}
           </div>
           {ApiData?.orderId ? (
@@ -274,7 +273,6 @@ const BillActionCenter = ({
               View Log
             </a>
           ) : null}
-
           <div className="flex-auto flex gap-x-4 items-center justify-end">
             {ApiData?.status === MedexOrderStatus.CLOSED ||
             ApiData?.status === MedexOrderStatus.CANCELLED ||
@@ -450,7 +448,8 @@ const BillActionCenter = ({
 
             {
               //&& !toggleReview ?
-              ApiData?.status === MedexOrderStatus.CLOSED ? (
+              ApiData?.status === MedexOrderStatus.CLOSED &&
+              showPrintInvoice ? (
                 <button
                   onClick={() => {
                     window.print();
