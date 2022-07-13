@@ -375,7 +375,7 @@ const ViewCustomPage = () => {
   //=====================================update order ===================
   const updateOrderDetails = () => {
 
-    if (apiSchemaData?.status === "") {
+    if (apiSchemaData?.status === MedexOrderStatus.NEW) {
       apiSchemaData.status = "open"
     }
     if (apiSchemaData.status === "open") {

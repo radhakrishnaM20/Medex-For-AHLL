@@ -181,7 +181,7 @@ const BillInfo = ({ apiData, setTableItemData, tableItemData, setApiSchemaData, 
               <div className="text-gray-700 text-left mb-5  uppercase"><p className="text-gray-500 mr-1 capitalize">Employer Name:<span >{apiData?.employerInfo?.employerName} </span></p></div>
 
             </div>
-            {(MedexOrderStatus.OPEN === apiData?.status || billInstructions) ? <div className="mt-10">
+            {((MedexOrderStatus.OPEN === apiData?.status || MedexOrderStatus.NEW === apiData?.status) || billInstructions) ? <div className="mt-10">
               <p className="ml-2.5 text-sm font-medium uppercase">bill Instructions : {billInstructions}</p>
               {/* <a
                 className="underline ml-2.5 text-red-500 mt-2 mr-2 cursor-pointer"
@@ -258,7 +258,7 @@ const BillInfo = ({ apiData, setTableItemData, tableItemData, setApiSchemaData, 
                             return (
                               <ul>
                                  {
-                                  MedexOrderStatus.OPEN===apiData?.status?
+                                  (MedexOrderStatus.OPEN===apiData?.status||MedexOrderStatus.NEW===apiData?.status)?
                                   (<li className="hover:cursor-pointer" tooltip={skuInclusion.skuName} onClick={(e) => isCorporateNamesHandler(agreement, skuInclusion)}><a>{skuInclusion.skuName}</a>
                                    </li>)
                                    :(

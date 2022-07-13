@@ -24,7 +24,7 @@ const ItemsList = ({
   let isEditable =
     (ApiData?.orderType === MedexOrderType.RETAIL ||
       ApiData?.orderType === MedexOrderType.CUSTOM) &&
-    (ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === "");
+    (ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW);
   console.log(isEditable, "Custom is editable check");
 
   console.log(tableItemData, "table item data from auto fill");
@@ -230,7 +230,8 @@ const ItemsList = ({
                         <tr
                           key={idx}
                           className={
-                            ((ApiData?.status===MedexOrderStatus.OPEN || ApiData?.status==="") && ApiData?.orderType !== MedexOrderType?.CORPORATE_AGREEMENT)?"":
+                            ((ApiData?.status===MedexOrderStatus.OPEN || ApiData?.status===MedexOrderStatus.NEW) 
+                            && ApiData?.orderType !== MedexOrderType?.CORPORATE_AGREEMENT)?"":
                             (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT || 
                               ApiData?.lineItems?.filter(
                               (items: any) =>
@@ -330,7 +331,9 @@ const ItemsList = ({
                               colSpan={3}
                             >
                               {
-                                (ApiData?.status === MedexOrderStatus.OPEN||ApiData?.status === "") &&
+                                ((ApiData?.status===MedexOrderStatus.OPEN || ApiData?.status===MedexOrderStatus.NEW) 
+                                && ApiData?.orderType !== MedexOrderType?.CORPORATE_AGREEMENT)?
+
                                 <button
                                   onClick={(e) =>
                                     deleteItems(
@@ -359,6 +362,7 @@ const ItemsList = ({
                                     </svg>
                                   </a>
                                 </button>
+                                :""
                               }
 
                             </td>
@@ -373,8 +377,8 @@ const ItemsList = ({
                           //   ApiData?.status ===
                           //   MedexOrderStatus.CANCELLATION_IN_PROGRESS)&&
                           
-                            (ApiData?.orderType === MedexOrderType?.RETAIL || ApiData?.orderType === MedexOrderType?.CUSTOM) &&
-                            (ApiData?.status === MedexOrderStatus.PENDING||ApiData?.status === MedexOrderStatus.CLOSED) ? (
+                            
+                            (ApiData?.status === MedexOrderStatus.PENDING||ApiData?.status === MedexOrderStatus.CLOSED||ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS) ? (
                             ApiData?.lineItems?.filter(
                               (items: any) =>
                                 items.itemId === contest?.itemId &&
