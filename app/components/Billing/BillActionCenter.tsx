@@ -61,7 +61,7 @@ const BillActionCenter = ({
 
   paidAmount = ApiData?.payments
     ? ApiData?.payments?.reduce(function (accumulator: any, item: any) {
-        return Number(accumulator) + Number(item?.paymentAmount);
+        return Number(accumulator) + Number(item?.paymentAmount) / 100;
       }, 0)
     : 0;
 
@@ -303,8 +303,11 @@ const BillActionCenter = ({
             )}
 
             {console.log(
-              netAmountToPay,
-              selectedCheckout.title,
+              //   netAmountToPay,
+              totalAmount,
+              cancelledAmount,
+              paidAmount,
+              //   selectedCheckout.title,
               "amount to pay partial"
             )}
             {netAmountToPay > 0 &&
