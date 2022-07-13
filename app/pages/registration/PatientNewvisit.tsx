@@ -88,7 +88,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
   const displayuserDetails = async () => {
     const userInfo = await userinfo.getAppUserInfo(router.query.appuserid);
     const patientData = JSON.parse(JSON.stringify(userInfo));
-    // console.log("patient dataaaaaaaa", patientData);
+    console.log("patient dataaaaaaaa", patientData);
     if (patientData?.data?.user?.appUserInfo?.employerInfo) {
       SetOtype("corporate_agreement");
     } else {
@@ -400,7 +400,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
     // Router.push(
     //   "../billing/AllComponentViewPage?visitId=" + visitdetails.data.ahllVisitId
     // );
-   // alert("AHLL Visit Id : " + Otype);
+    // alert("AHLL Visit Id : " + Otype);
     if (Otype === MedexOrderType.RETAIL) {
       Router.push(
         "../billing/retailBill?visitId=" + visitdetails.data.ahllVisitId
@@ -666,10 +666,33 @@ export default function PatientNewvisit({ color }: any, e: any) {
           </div> */}
 
           <div className="bg-white shadow overflow-hidden sm:rounded-lg">
-            <div className="px-4 py-5 sm:px-6">
+            <div className="px-4 py-5 sm:px-6 flex justify-items-end">
               <h3 className="text-lg leading-6 font-medium text-gray-900">
                 Patient Information
               </h3>
+              {/* edit patient details */}
+              <div className="">
+                <button
+                  type="button"
+                  onClick={() => setOpen(true)}
+                  className="text-white bg-cyan-500 hover:bg-cyan-800 focus:ring-4 focus:ring-cyan-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-cyan-600 dark:hover:bg-cyan-700 dark:focus:ring-cyan-800"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                    />
+                  </svg>
+                </button>
+              </div>
             </div>
             <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
               <dl className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-3">
@@ -791,42 +814,31 @@ export default function PatientNewvisit({ color }: any, e: any) {
                                 {errors.ordertype?.message}
                               </div>
                             </div>
-                            {routerNew.query?.showPackage === "hide" ? (
+
+                            <div>
+                              {" "}
                               <div>
-                                {" "}
-                                <div>
-                                  {Otype ===
-                                    MedexOrderType.CORPORATE_AGREEMENT ||
-                                  Otype === MedexOrderType.RETAIL ||
-                                  Otype === MedexOrderType.CUSTOM ? (
-                                    <button
-                                      type="button"
-                                      onClick={() => Placeorder()}
-                                      className="ml-2 mt-6 inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                                    >
-                                      {" "}
-                                      {Otype ===
-                                      MedexOrderType.CORPORATE_AGREEMENT
-                                        ? "New Sponsored Order"
-                                        : Otype === MedexOrderType.RETAIL
-                                        ? "New Order"
-                                        : "Place Order"}
-                                    </button>
-                                  ) : (
-                                    ""
-                                  )}
-                                </div>
+                                {Otype === MedexOrderType.CORPORATE_AGREEMENT ||
+                                Otype === MedexOrderType.RETAIL ||
+                                Otype === MedexOrderType.CUSTOM ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => Placeorder()}
+                                    className="ml-2 mt-6 inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                  >
+                                    {" "}
+                                    {Otype ===
+                                    MedexOrderType.CORPORATE_AGREEMENT
+                                      ? "New Sponsored Order"
+                                      : Otype === MedexOrderType.RETAIL
+                                      ? "New Order"
+                                      : "Place Order"}
+                                  </button>
+                                ) : (
+                                  ""
+                                )}
                               </div>
-                            ) : (
-                              <button
-                                className="ml-2 mt-6 inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                                type="button"
-                                onClick={() => Placeorder()}
-                              >
-                                {" "}
-                                Place Order{" "}
-                              </button>
-                            )}
+                            </div>
                           </form>
                         </div>
                       </div>
