@@ -206,7 +206,7 @@ const CorporateBill = () => {
         apiSchemaFormat.payments = [];
         apiSchemaFormat.supportedDocuments = [];
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
-        apiSchemaFormat.status =MedexOrderStatus.OPEN;
+        apiSchemaFormat.status ='New Visit'; //MedexOrderStatus.OPEN;
 
         setTableItemData([]);
         //apiSchemaData.push(apiSchemaFormat)
