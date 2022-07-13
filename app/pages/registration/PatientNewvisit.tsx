@@ -73,6 +73,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
   const [isFilePicked1, setIsSelected1] = useState<any>("false");
   const [corporateInfo, SetCorporateInfo] = useState([]);
   const [Corpempupload, setCorpempupload] = useState<any>("");
+
   //******Get Corporate Data API**********//
   const getCorporateInfo = async () => {
     const corpInfo = await iamService.getCorporates();
@@ -85,6 +86,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
     setIsSelected1(true);
   };
   const router = useRouter();
+  console.log(router,"router")
   const displayuserDetails = async () => {
     const userInfo = await userinfo.getAppUserInfo(router.query.appuserid);
     const patientData = JSON.parse(JSON.stringify(userInfo));
@@ -350,10 +352,10 @@ export default function PatientNewvisit({ color }: any, e: any) {
   useEffect(() => {
     displayuserDetails();
     getCorporateInfo();
-  }, []);
-  const Placeorder = async () => {
+  }, [router]);
+  const Placeorder = async (e:any) => {
     let employerInfo: any = null;
-    if (Otype === "corporate_agreement") {
+    if (e.target.value === "corporate_agreement") {
       employerInfo = {
         employerId: Corpempid,
         employerName: Corpempname,
@@ -390,7 +392,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
           //prisamuhid: Prisamuhid,
         },
       ],
-      orderType: Otype,
+      orderType: e.target.value,
       employerInfo: employerInfo,
       facilityId: localStorage.getItem("facilityId"),
     };
@@ -400,21 +402,21 @@ export default function PatientNewvisit({ color }: any, e: any) {
     // Router.push(
     //   "../billing/AllComponentViewPage?visitId=" + visitdetails.data.ahllVisitId
     // );
-    // alert("AHLL Visit Id : " + Otype);
-    if (Otype === MedexOrderType.RETAIL) {
+    // alert("AHLL Visit Id : " + e.target.value);
+    if (e.target.value === MedexOrderType.RETAIL) {
       Router.push(
         "../billing/retailBill?visitId=" + visitdetails.data.ahllVisitId
       );
     }
-    // alert("AHLL Visit Id : " + Otype);
+    // alert("AHLL Visit Id : " + e.target.value);
 
-    if (Otype === MedexOrderType.CORPORATE_AGREEMENT) {
+    if (e.target.value === MedexOrderType.CORPORATE_AGREEMENT) {
       Router.push(
         "../billing/corporatebill?visitId=" + visitdetails.data.ahllVisitId
       );
     }
 
-    if (Otype === MedexOrderType.CUSTOM) {
+    if (e.target.value === MedexOrderType.CUSTOM) {
       Router.push(
         "../billing/viewCustomPage?visitId=" + visitdetails.data.ahllVisitId
       );
@@ -666,12 +668,12 @@ export default function PatientNewvisit({ color }: any, e: any) {
           </div> */}
 
           <div className="bg-white shadow overflow-hidden sm:rounded-lg">
-            <div className="px-4 py-5 sm:px-6 flex justify-items-end">
-              <h3 className="text-lg leading-6 font-medium text-gray-900">
+            <div className="px-2 py-4 sm:px-6 grid grid-cols-7 gap-4">
+              <h3 className="text-lg font-medium text-gray-900 col-start-1">
                 Patient Information
               </h3>
               {/* edit patient details */}
-              <div className="">
+              <div className="col-start-7 flex justify-items-end ml-20">
                 <button
                   type="button"
                   onClick={() => setOpen(true)}
@@ -795,7 +797,8 @@ export default function PatientNewvisit({ color }: any, e: any) {
                                 id="ordertype"
                                 defaultValue={Otype}
                                 value={Otype}
-                                onChange={(e) => SetOtype(e.target.value)}
+                                // onChange={(e) => SetOtype(e.target.value)}
+                                onChange={(e)=>Placeorder(e)}
                                 className="mt-1 block w-28 py- px-3  border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                               >
                                 <option value="">Select</option>
@@ -815,7 +818,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                               </div>
                             </div>
 
-                            <div>
+                            {/* <div>
                               {" "}
                               <div>
                                 {Otype === MedexOrderType.CORPORATE_AGREEMENT ||
@@ -823,7 +826,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                                 Otype === MedexOrderType.CUSTOM ? (
                                   <button
                                     type="button"
-                                    onClick={() => Placeorder()}
+                                    // onClick={() => Placeorder()}
                                     className="ml-2 mt-6 inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                                   >
                                     {" "}
@@ -838,7 +841,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
                                   ""
                                 )}
                               </div>
-                            </div>
+                            </div> */}
                           </form>
                         </div>
                       </div>
