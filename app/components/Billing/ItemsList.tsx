@@ -65,18 +65,18 @@ const ItemsList = ({
 
   console.log(tableItemData, "table item data from auto fill");
 
-  const deleteItems = async (index: any, e: any) => {
+  const deleteItems = async (itemId: any, e: any) => {
     e.preventDefault();
 
     if (tableItemData.length > 1) {
-      const delconfirm = confirm("Are you sure want to delete...!");
-      if (delconfirm) {
+      // const delconfirm = confirm("Are you sure want to delete...!");
+      // if (delconfirm) {
         let newTableItemData = tableItemData.filter(
-          (value: any) => value.itemId !== index
+          (value: any) => value.itemId !== itemId
         );
 
         setTableItemData(newTableItemData);
-      }
+      // }
     } else {
       alert("you can not delete all items...!");
     }
@@ -130,7 +130,7 @@ const ItemsList = ({
     setPriceOfItemForCustom(e.target.value);
 
     let lineItems = [...tableItemData];
-    lineItems.map((items: any) => {
+    lineItems.forEach((items: any) => {
       if (items.itemId === contest.itemId) {
         items.unitPrice = Number(e.target.value);
         items.price = items.quantity * items.unitPrice;
@@ -141,11 +141,11 @@ const ItemsList = ({
     setTableItemData(lineItems);
     setApiSchemaData(ApiData);
 
-    ApiData.totalAmount = Number(e.target.value)
-    ApiData.lineItems[0].unitPrice = Number(e.target.value)
-    ApiData.price = ApiData.lineItems[0].quantity * ApiData.lineItems[0].unitPrice
-    setApiSchemaData(ApiData)
-    console.log(ApiData?.lineItems, "api data in setting total amount");
+    // ApiData.totalAmount = Number(e.target.value)
+    // ApiData.lineItems[0].unitPrice = Number(e.target.value)
+    // ApiData.price = ApiData.lineItems[0].quantity * ApiData.lineItems[0].unitPrice
+    // setApiSchemaData(ApiData)
+    // console.log(ApiData?.lineItems, "api data in setting total amount");
   };
   console.log(ApiData, "api data in setting total amount");
 
@@ -317,9 +317,11 @@ const ItemsList = ({
                             {MedexOrderType.CUSTOM === ApiData?.orderType ? (
                               <input
                                 type="number"
-                                defaultValue={
-                                  ApiData?.orderId ? contest?.unitPrice : 0
-                                }
+                                // placeholder="0"
+                                // defaultValue={
+                                //   ApiData?.orderId ? contest?.unitPrice : 0
+                                // }
+                                value={contest?.unitPrice>0?contest?.unitPrice:null}
                                 disabled={!isEditable}
                                 className="w-24 py-1 px-2 rounded-lg"
                                 onChange={(e) => {
@@ -399,8 +401,11 @@ const ItemsList = ({
 
                             </td>
                           )}
-                          {(ApiData?.status === MedexOrderStatus.PENDING ||
-                            ApiData?.status === MedexOrderStatus.CLOSED ||
+                          {((ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.status === MedexOrderStatus.PENDING ) ||
+                          (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.status === MedexOrderStatus.PENDING ) ||
+                            (ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.status === MedexOrderStatus.CLOSED) ||
+                            (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.status === MedexOrderStatus.CLOSED) ||
+                            
                             ApiData?.status ===
                             MedexOrderStatus.CANCELLATION_IN_PROGRESS) &&
                             (ApiData?.orderType === MedexOrderType?.RETAIL || ApiData?.orderType === MedexOrderType?.CUSTOM) ? (
