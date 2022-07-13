@@ -21,13 +21,6 @@ import DailogBox from "./DailogBox";
 import { ordersSchema } from "../../schemaFiles/orders";
 import moment from "moment";
 
-const initialValues = {
-  clientType: "",
-  refundMode: "",
-  accountName: "",
-  accountNo: "",
-  ifsc: "",
-};
 
 const RetailBill = () => {
   const router = useRouter();
@@ -48,7 +41,7 @@ const RetailBill = () => {
     });
 
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
-  const [creditAt, setCreditAt] = useState(initialValues);
+  
   const [partialAmount, setpartialAmount] = useState(0);
   const [tableItemData, setTableItemData] = useState([]);
   const [hidecancel, setHideCancel] = useState(false);
@@ -226,7 +219,7 @@ const RetailBill = () => {
         apiSchemaFormat.payments = [];
         apiSchemaFormat.supportedDocuments = [];
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
-        apiSchemaFormat.status = MedexOrderStatus.OPEN;
+        apiSchemaFormat.status = 'New Visit';//MedexOrderStatus.OPEN;
 
         setTableItemData([]);
         setApiSchemaData(apiSchemaFormat);
@@ -485,6 +478,7 @@ const RetailBill = () => {
           partialPayHandler={partialPayHandler}
           hidecancel={hidecancel}
           setHideCancel={setHideCancel}
+          setApiSchemaData={setApiSchemaData}
         />
       </div>
       <div>
@@ -519,17 +513,7 @@ const RetailBill = () => {
           )
         ) : null}
       </div>
-      <div>
-        {apiSchemaData?.status === MedexOrderStatus.PENDING ||
-        apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
-          <Message
-            apiSchemaData={apiSchemaData}
-            setApiSchemaData={setApiSchemaData}
-            creditAt={creditAt}
-            setCreditAt={setCreditAt}
-          />
-        ) : null}
-      </div>
+     
       <div>
         <ItemsList
           ApiData={apiSchemaData}

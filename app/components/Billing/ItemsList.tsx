@@ -27,42 +27,6 @@ const ItemsList = ({
     (ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === "");
   console.log(isEditable, "Custom is editable check");
 
-  useEffect(() => {
-    if (tableItemData[0]?.itemId === undefined) {
-      const tempTableItemData = tableItemData?.map((itemDetails: any) => ({
-        itemId: itemDetails?.skuId,
-        itemName: itemDetails?.skuName,
-        itemCode: itemDetails?.skuCode,
-        itemDescription: itemDetails?.skuDescription,
-        itemType: itemDetails?.skuType,
-        inclusions: itemDetails?.inclusions ? itemDetails?.inclusions : [],
-        status: "", // will be added in fulfillments
-        statusLog: [], // will be added in fulfillments
-        unitPrice: itemDetails?.skuPrice
-          ? itemDetails?.skuPrice
-          : itemDetails?.skuPrice,
-        quantity: itemDetails?.quantity ? itemDetails?.quantity : 1,
-        price:
-          itemDetails?.skuPrice *
-          (itemDetails?.quantity ? itemDetails?.quantity : 1),
-        group: {
-          groupId: itemDetails?.skuGroup?.skuGroupId,
-          groupName: itemDetails?.skuGroup?.skuGroupName,
-        },
-        subGroup: {
-          subGroupId: itemDetails?.skuSubGroup?.skuSubGroupId,
-          subGroupName: itemDetails?.skuSubGroup?.skuSubGroupName,
-        },
-        remarks: "string",
-        isCancelled: itemDetails?.lineItems?.isCancelled,
-      }));
-
-      setTableItemData(tempTableItemData);
-      //setItemsForAutoFill(true);
-    }
-    console.log(tableItemData, "use effect calling");
-  }, [ApiData?.rateCardInfo?.rateCardId]);
-
   console.log(tableItemData, "table item data from auto fill");
 
   const deleteItems = async (itemId: any, e: any) => {
@@ -120,13 +84,13 @@ const ItemsList = ({
     if (ApiData?.lineItems) {
       ApiData.lineItems = tableItemData;
       setApiSchemaData(ApiData);
-      //setPriceOfItemForCustom(0)
+      console.log(tableItemData,"use effect calling");
     }
-  });
+  },[tableItemData]);
 
   console.log(tableItemData, "table item data out func");
 
-  const settingTotalAmount = (e: any, contest: any) => {
+  const settingTotalAmount = (e: any, contest: any,idx:any) => {
     setPriceOfItemForCustom(e.target.value);
 
     let lineItems = [...tableItemData];
@@ -141,11 +105,11 @@ const ItemsList = ({
     setTableItemData(lineItems);
     setApiSchemaData(ApiData);
 
-    // ApiData.totalAmount = Number(e.target.value)
-    // ApiData.lineItems[0].unitPrice = Number(e.target.value)
-    // ApiData.price = ApiData.lineItems[0].quantity * ApiData.lineItems[0].unitPrice
-    // setApiSchemaData(ApiData)
-    // console.log(ApiData?.lineItems, "api data in setting total amount");
+    //ApiData.totalAmount = Number(e.target.value)
+   // ApiData.lineItems[0].unitPrice = Number(e.target.value)
+   // ApiData.price = ApiData.lineItems[0].quantity * ApiData.lineItems[0].unitPrice
+    //setApiSchemaData(ApiData)
+    console.log(ApiData?.lineItems, "api data in setting total amount");
   };
   console.log(ApiData, "api data in setting total amount");
 
@@ -195,7 +159,7 @@ const ItemsList = ({
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                       >
-                        Aggrement Name
+                        Package Name
                       </th>
                     ) : null}
 
@@ -254,8 +218,9 @@ const ItemsList = ({
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {tableItemData && tableItemData?.length ? (
+                  {tableItemData  ? (
                     tableItemData.map((contest: any, idx: any) => {
+                      console.log(contest?.packageName,ApiData?.orderType,"packageName");
                       const message = "No items Added";
                       console.log(ApiData?.lineItems?.filter(
                         (items: any) =>
@@ -294,9 +259,10 @@ const ItemsList = ({
                                     onClick={(e) => showSlider()}
                                     className="underline text-grey-700 mt-2 mr-2 cursor-pointer"
                                   >
-                                    {ApiData?.agreementInfo?.agreementName}
+                                    {contest?.packageName}
                                   </a>
-                                ) : null}
+                                ) : contest?.packageName}
+
                               </div>
                             </td>
                           ) : null}
@@ -325,7 +291,7 @@ const ItemsList = ({
                                 disabled={!isEditable}
                                 className="w-24 py-1 px-2 rounded-lg"
                                 onChange={(e) => {
-                                  settingTotalAmount(e, contest);
+                                  settingTotalAmount(e, contest,idx);
                                 }}
                               />
                             ) : contest?.item?.itemPrice ? (

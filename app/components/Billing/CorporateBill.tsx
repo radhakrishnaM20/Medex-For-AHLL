@@ -70,6 +70,7 @@ const CorporateBill = () => {
   const [titleDataValue, setTitleDatavalue] = useState("")
   const [open, setOpen] = useState(false);
   const [totalAmount, setTotalAmoiunt] = useState(0)
+  const [selectedAgreement, setSelectedAgreement] = useState();
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ")
 
@@ -84,8 +85,8 @@ const CorporateBill = () => {
         amountPaid = Number(medexOrder?.amountPaid)
         localStorage.setItem("orderId", objOrderId);
         console.log(medexOrder, "apiSchemaFormat1");
-        apiSchemaFormat.orderDisplayId=medexOrder?.orderDisplayId,
-        apiSchemaFormat.orderId = medexOrder?.orderId;
+        apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId,
+          apiSchemaFormat.orderId = medexOrder?.orderId;
         apiSchemaFormat.status = medexOrder?.status;
         apiSchemaFormat.customerInfo.medexUid = medexOrder?.customerInfo.medexUid;
         apiSchemaFormat.customerInfo.appUserId = medexOrder?.customerInfo?.appUserId;
@@ -155,7 +156,7 @@ const CorporateBill = () => {
           medexOrder?.data.orders
         );
         console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit")
-        apiSchemaFormat.orderDisplayId="";
+        apiSchemaFormat.orderDisplayId = "";
         apiSchemaFormat.customerInfo.medexUid = medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUid;
         apiSchemaFormat.customerInfo.appUserId = medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserId;
         apiSchemaFormat.customerInfo.appUserDisplayId = medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserDisplayId;
@@ -174,8 +175,8 @@ const CorporateBill = () => {
         apiSchemaFormat.referralInfo.referrerName = "";
         apiSchemaFormat.referralInfo.referrerNameId = "";
 
-        apiSchemaFormat.employerInfo.employerId = medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
-        apiSchemaFormat.employerInfo.employerName = medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
+        apiSchemaFormat.employerInfo.employerId = medexOrder?.data?.ahllVisit?.employerInfo?.employerName;//medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
+        apiSchemaFormat.employerInfo.employerName = ""; //medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
         apiSchemaFormat.employerInfo.employeeIdentityDocuments = medexOrder?.data?.ahllVisit?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
         apiSchemaFormat.employerInfo.employerAddress = medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
 
@@ -205,7 +206,7 @@ const CorporateBill = () => {
         apiSchemaFormat.payments = [];
         apiSchemaFormat.supportedDocuments = [];
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
-        apiSchemaFormat.status = ''; //MedexOrderStatus.OPEN;
+        apiSchemaFormat.status ='New Visit'; //MedexOrderStatus.OPEN;
 
         setTableItemData([]);
         //apiSchemaData.push(apiSchemaFormat)
@@ -472,7 +473,9 @@ const CorporateBill = () => {
 
       <div>
 
-        <BillCoorporate apiData={apiSchemaData} setTableItemData={setTableItemData} setApiSchemaData={setApiSchemaData}
+        <BillCoorporate apiData={apiSchemaData} setTableItemData={setTableItemData} 
+        tableItemData={tableItemData} setSelectedAgreement={setSelectedAgreement} 
+        setApiSchemaData={setApiSchemaData}
         />
       </div>
 
@@ -482,26 +485,33 @@ const CorporateBill = () => {
             <Message apiSchemaData={apiSchemaData} setApiSchemaData={setApiSchemaData}
               creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
       </div>
-      <div>
-        <ItemsList
-          ApiData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
-          setTableItemData={setTableItemData}
-          tableItemData={tableItemData}
-          setHideCancel={setHideCancel}
-          hidecancel={hidecancel}
-        />
-      </div>
-      <div>
-        <BillTotal
-          apiSchemaData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
-          tableItemData={tableItemData}
-          hidecancel={hidecancel}
+      {
+        apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT && tableItemData.length>0 ? (
 
+          <div>
+            <div>
+              <ItemsList
+                ApiData={apiSchemaData}
+                setApiSchemaData={setApiSchemaData}
+                setTableItemData={setTableItemData}
+                tableItemData={tableItemData}
+                setHideCancel={setHideCancel}
+                hidecancel={hidecancel}
+              />
+            </div>
+            <div>
+              <BillTotal
+                apiSchemaData={apiSchemaData}
+                setApiSchemaData={setApiSchemaData}
+                tableItemData={tableItemData}
+                hidecancel={hidecancel}
+                selectedAgreement={selectedAgreement}
+              />
+            </div>
+          </div>
+        ) : null
+      }
 
-        />
-      </div>
 
     </>
   );
