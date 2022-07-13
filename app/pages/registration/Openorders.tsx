@@ -4,6 +4,7 @@ import moment from "moment";
 import React, { Fragment, useEffect, useState } from "react";
 import Router, { useRouter } from "next/router";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
+import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 const Openorders: NextPage = () => {
   const [Orderslist, setOrderslist] = useState<any>([]);
   const router = useRouter();
@@ -27,10 +28,33 @@ const Openorders: NextPage = () => {
   };
   useEffect(() => {
     Ordersbyid();
-  }, []);
+  }, [router]);
   const showVisitDetails = async (visitId: any) => {
     Router.push("../billing/AllComponentViewPage?orderId=" + visitId);
   };
+  const routeHandler = (contest:any) => {
+    //console.log(JSON.stringify(contest));
+    if (MedexOrderType.CORPORATE_AGREEMENT === contest.orderType) {
+      Router.push({
+        pathname: "../billing/corporatebill",
+        query: { orderId: contest?.orderId },
+      });
+    }
+
+    if (MedexOrderType.RETAIL === contest.orderType) {
+      Router.push({
+        pathname: "/billing/retailBill",
+        query: { orderId: contest?.orderId },
+      });
+    }
+    if (MedexOrderType.CUSTOM === contest.orderType) {
+      Router.push({
+        pathname: "../billing/viewCustomPage",
+        query: { orderId: contest?.orderId },
+      });
+    }
+  };
+
   return (
     <>
       <div className="overflow-hidden">
@@ -65,7 +89,7 @@ const Openorders: NextPage = () => {
                       >
                         Date / Time
                       </th>
-                      <th
+                      {/* <th
                         scope="col"
                         className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
@@ -76,7 +100,7 @@ const Openorders: NextPage = () => {
                         className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Service sub Group
-                      </th>
+                      </th> */}
                       <th
                         scope="col"
                         className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -85,7 +109,7 @@ const Openorders: NextPage = () => {
                       </th>
                       <th
                         scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Status
                       </th>
@@ -108,7 +132,7 @@ const Openorders: NextPage = () => {
                                                                 {OpenOrdersData?.visitId}
                                                             </td> */}
                           <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                            {OpenOrdersData?.orderId}
+                            {OpenOrdersData?.orderDisplayId}
                           </td>
                           <td className="px-2 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">
                             {dateNew(OpenOrdersData?.metaInfo?.createdAt)}<br/>
@@ -116,7 +140,7 @@ const Openorders: NextPage = () => {
                               .utc(true)
                               .format("hh:mm:ss")}
                           </td>
-                          <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {/* <td className="px-6 py-4 text-sm font-medium text-gray-900">
                             {
                               OpenOrdersData?.lineItems?.[0]
                                 ?.group?.groupName
@@ -127,18 +151,29 @@ const Openorders: NextPage = () => {
                               OpenOrdersData?.lineItems?.[0]
                                 ?.subGroup?.subGroupName
                             }
-                          </td>
+                          </td> */}
                           <td className="px-6 py-4 text-sm font-medium text-gray-900">
                             {OpenOrdersData?.totalAmount}
                           </td>
-                          <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                            {OpenOrdersData?.status}
+                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                            <p
+                              className={
+                                OpenOrdersData.status === MedexOrderStatus.OPEN
+                                  ? "flex-shrink-0 px-2 py-0.5 text-green-800 text-lg font-medium bg-green-100 rounded-full"
+                                  : OpenOrdersData.status === MedexOrderStatus.CLOSED
+                                  ? "flex-shrink-0 px-2 py-0.5 text-blue-800 text-lg font-medium bg-blue-100 rounded-full"
+                                  : "flex-shrink-0 px-2 py-0.5 text-red-800 text-lg font-medium bg-red-200 rounded-full"
+                              }
+                            >
+                              {OpenOrdersData?.status}
+                            </p>
                           </td>
+                          
                           <td className="px-6 py-4 text-sm font-medium text-cyan-500">
                             <button
                               className="mr-2 text-indigo-600 "
                               onClick={(e) =>
-                                showVisitDetails(OpenOrdersData?.orderId)
+                                routeHandler(OpenOrdersData)
                               }
                             >
                               <svg
@@ -165,7 +200,7 @@ const Openorders: NextPage = () => {
                         {" "}
                         <td
                           className="px-6 py-4 text-sm font-medium text-500 text-center"
-                          colSpan={8}
+                          colSpan={6}
                         >
                           No Orders Found
                         </td>{" "}
