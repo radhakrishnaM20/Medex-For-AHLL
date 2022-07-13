@@ -18,6 +18,8 @@ import blobservice from "../../services/blob.service";
 import { nanoid } from "nanoid";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import { MedexOrderType } from "../../models/MedexOrder";
+import { useAppSelector } from "../../redux/hooks";
+
 export default function PatientNewvisit({ color }: any, e: any) {
   let facilityId = localStorage.getItem("facilityId");
   //console.log(localStorage.getItem("facilityId"));
@@ -73,6 +75,9 @@ export default function PatientNewvisit({ color }: any, e: any) {
   const [isFilePicked1, setIsSelected1] = useState<any>("false");
   const [corporateInfo, SetCorporateInfo] = useState([]);
   const [Corpempupload, setCorpempupload] = useState<any>("");
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
   //******Get Corporate Data API**********//
   const getCorporateInfo = async () => {
     const corpInfo = await iamService.getCorporates();
@@ -392,7 +397,7 @@ export default function PatientNewvisit({ color }: any, e: any) {
       ],
       orderType: Otype,
       employerInfo: employerInfo,
-      facilityId: localStorage.getItem("facilityId"),
+      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     };
     const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
     //alert("billingObject : " + JSON.stringify(billingObject));
