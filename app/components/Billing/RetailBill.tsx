@@ -384,15 +384,9 @@ const RetailBill = () => {
         if (res?.data?.medexOrderId) {
           let razorpayLink = AHLLBilling.connectRazorpaygateway(
             res?.data?.medexOrderId,
-            queryId
-              ? apiSchemaData?.customerInfo?.phone
-              : apiSchemaData?.customerInfo?.phone,
-            queryId
-              ? apiSchemaData?.customerInfo
-              : apiSchemaData?.customerInfo?.email,
-            queryId
-              ? apiSchemaData?.customerInfo
-              : apiSchemaData?.customerInfo?.appUserId
+            apiSchemaData?.customerInfo?.phone,
+            apiSchemaData?.customerInfo?.email,
+            apiSchemaData?.customerInfo?.appUserId
           );
           router.push(razorpayLink);
         }
