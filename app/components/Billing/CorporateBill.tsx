@@ -175,7 +175,7 @@ const CorporateBill = () => {
         apiSchemaFormat.referralInfo.referrerName = "";
         apiSchemaFormat.referralInfo.referrerNameId = "";
 
-        apiSchemaFormat.employerInfo.employerId = medexOrder?.data?.ahllVisit?.employerInfo?.employerName;//medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
+        apiSchemaFormat.employerInfo.employerId = medexOrder?.data?.ahllVisit?.employerInfo?.employerId;//medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
         apiSchemaFormat.employerInfo.employerName = ""; //medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
         apiSchemaFormat.employerInfo.employeeIdentityDocuments = medexOrder?.data?.ahllVisit?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
         apiSchemaFormat.employerInfo.employerAddress = medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
