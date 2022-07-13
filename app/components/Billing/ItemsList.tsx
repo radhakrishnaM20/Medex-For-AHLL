@@ -399,8 +399,11 @@ const ItemsList = ({
 
                             </td>
                           )}
-                          {(ApiData?.status === MedexOrderStatus.PENDING ||
-                            ApiData?.status === MedexOrderStatus.CLOSED ||
+                          {((ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.status === MedexOrderStatus.PENDING ) ||
+                          (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.status === MedexOrderStatus.PENDING ) ||
+                            (ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.status === MedexOrderStatus.CLOSED) ||
+                            (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.status === MedexOrderStatus.CLOSED) ||
+                            
                             ApiData?.status ===
                             MedexOrderStatus.CANCELLATION_IN_PROGRESS) &&
                             (ApiData?.orderType === MedexOrderType?.RETAIL || ApiData?.orderType === MedexOrderType?.CUSTOM) ? (

@@ -13,6 +13,7 @@ const BillTotal = ({
   apiSchemaData,
   hidecancel,
   setApiSchemaData,
+  ApiData
 }: any) => {
   const [showModel, setShowModel] = useState(false);
 
@@ -250,13 +251,14 @@ const BillTotal = ({
 
   //   }
   // },[tableItemData])
+  console.log(ApiData,"order type in bil total")
 
   return (
     <>
       <div className="border-t border-b ">
         <dl
           className={
-            "grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-5 md:divide-y-0 md:divide-x"
+            "grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-4 md:divide-y-0 md:divide-x"
           }
         >
           <div className="px-4 py-5 sm:p-6">
@@ -273,19 +275,27 @@ const BillTotal = ({
             </dd>
           </div>
 
+          {/* {MedexOrderType.RETAIL === ApiData?.orderType || MedexOrderType.CORPORATE_AGREEMENT === ApiData?.orderType ? ( */}
+         
+         {ApiData?.orderType === MedexOrderType.CUSTOM ? null : 
           <div className="px-4 py-5 sm:p-6">
-            <dt className="text-base font-normal text-gray-900">
-              Amount Sponsored
-            </dt>
-            <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
-              <div className="flex items-baseline text-2xl font-semibold">
-                <span className="mr-2 text-sm font-medium text-gray-500">
-                  INR
-                </span>
-                {sponshipAmount}
-              </div>
-            </dd>
+          <dt className="text-base font-normal text-gray-900">
+            Amount Sponsored
+          </dt>
+          <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+            <div className="flex items-baseline text-2xl font-semibold">
+              <span className="mr-2 text-sm font-medium text-gray-500">
+                INR
+              </span>
+              {sponshipAmount}
+            </div>
+          </dd>
           </div>
+          } 
+          {/* ) : null } */}
+          
+         
+          
 
           <div className="px-4 py-5 sm:p-6">
             <dt className="text-base font-normal text-gray-900">Amount Paid</dt>

@@ -515,6 +515,9 @@ const BillAddItem = ({
     <div className="border-t bg-white">
       {apiData?.status === MedexOrderStatus.OPEN ||
       apiData?.status === MedexOrderStatus.PENDING ||
+      
+      
+      
       apiData?.status === "" ? (
         <div className="p-4">
           <h3 className="text-lg leading-6 font-medium text-gray-900">
