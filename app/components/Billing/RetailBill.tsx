@@ -499,19 +499,16 @@ const RetailBill = () => {
       </div> */}
 
       <div>
-        {apiSchemaData?.orderType === MedexOrderType.RETAIL ||
-        apiSchemaData?.rateCardInfo?.rateCardId ? (
-          apiSchemaData.status === MedexOrderStatus.PENDING ||
-          apiSchemaData.status === MedexOrderStatus.CLOSED ||
-          apiSchemaData.status === MedexOrderStatus.CANCELLED ? null : (
+        {
+          apiSchemaData.status === MedexOrderStatus.OPEN ||
+          apiSchemaData.status === MedexOrderStatus.NEW? (
             <BillAddItem
               apiData={apiSchemaData}
               setApiSchemaData={setApiSchemaData}
               tableItemData={tableItemData}
               setTableItemData={setTableItemData}
             />
-          )
-        ) : null}
+          ):null}
       </div>
      
       <div>
