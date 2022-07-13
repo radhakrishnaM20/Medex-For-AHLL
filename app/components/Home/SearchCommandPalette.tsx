@@ -26,7 +26,6 @@ export const SearchCommandPalette = ({
   const [SearchMno, setSearchMno] = useState("");
   const [dataFound, setDataFound] = useState("");
   const [searchedValue, setSearchedValue] = useState("");
-  const router = useRouter();
 
   const searchingHandler = async (event) => {
     //console.log(event.target.value,'serached value')
@@ -81,11 +80,13 @@ export const SearchCommandPalette = ({
   const epochToDateConverter = (date) => {
     return dateNew(date)
   }
-  const keyPressHandler=(event)=>{
-    if(event.key === 'Enter'){
+  const keyPressHandler=(e)=>{
+    e.preventDefault();
 
-    }
-    alert("Hey")
+    // if(event.key === 'Enter'){
+
+    // }
+    alert(e)
   }
 
   return (
@@ -156,8 +157,8 @@ export const SearchCommandPalette = ({
                                 <Combobox.Option
                                   as="div"
                                   key={person.appId}
+                                  onKeyPress={(e)=>keyPressHandler(e)}
                                   value={person}
-                                  onKeyPress={()=>keyPressHandler()}
                                   className={({ active }) =>
                                     classNames(
                                       "flex cursor-default select-none items-center rounded-md p-2",
