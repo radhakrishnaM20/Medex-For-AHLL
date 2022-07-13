@@ -249,19 +249,21 @@ const BillActionCenter = ({
           <h3 className="text-lg leading-6 font-medium text-gray-900">
             {ApiData?.orderDisplayId}
           </h3>
+          Order Type:{ApiData?.orderType} 
           <div
             className={
-              ApiData?.status === "open"
+              ApiData?.status === MedexOrderStatus.OPEN
                 ? "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
-                : ApiData?.status === "pending"
+                : ApiData?.status === MedexOrderStatus.PENDING
                 ? "flex-shrink-0 px-3 py-1 text-red-800 text-md text-base bg-red-200 rounded-full"
-                : ApiData?.status === "closed"
+                : ApiData?.status === MedexOrderStatus.CLOSED
                 ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
-                : ApiData?.status === "cancelled"
+                : ApiData?.status === MedexOrderStatus.CANCELLED
                 ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
                 : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
             }
           >
+           
             {ApiData?.status ? ApiData?.status : `New Visit`}
           </div>
           {ApiData?.orderId ? (
