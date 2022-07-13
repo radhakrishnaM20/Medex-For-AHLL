@@ -92,23 +92,30 @@ function MedeXAppShell({
   }, [isAuthenticated, isLoading]);
 
   const supportHandler = () => {
-    (function (d, t) {
-      var BASE_URL = "http://0.0.0.0:3000";
+    (function (d:any, t:any) {
+      var BASE_URL = "https://support.hng.one";
       var g = d.createElement(t),
         s = d.getElementsByTagName(t)[0];
 
       console.log("gggggggggggg", window);
-      //g.src=BASE_URL+"/packs/js/sdk.js";
-      // g.defer = true;
-      // g.async = true;
-      // s.parentNode.insertBefore(g,s);
-      //g.onload = function () {
-      // window.chatwootSDK.run({
-      //   websiteToken: '2Ww88XZJwMm79T99oy2mhyq1',
-      //   baseUrl: BASE_URL
-      // })
-      // };
+      g.src=BASE_URL+"/packs/js/sdk.js";
+      g.defer = true;
+      g.async = true;
+      s.parentNode.insertBefore(g,s);
+      g.onload = function () {
+        //@ts-ignore
+      window.chatwootSDK.run({
+        websiteToken: '2Ww88XZJwMm79T99oy2mhyq1',
+        baseUrl: BASE_URL
+      })
+       //@ts-ignore
+
+       window.$chatwoot.toggle("open");
+      };
+                 
+
     })(document, "script");
+
   };
   // alert("hi");
   window.addEventListener("chatwoot:ready", supportHandler);

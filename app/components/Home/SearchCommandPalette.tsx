@@ -58,7 +58,7 @@ export const SearchCommandPalette = ({
     }
   };
 
-  console.log(router, "routerrrrr")
+  // console.log(router, "routerr")
   const setPatientJSONData = async (medxid: any, userid: any) => {
     // if(router.pathname==="/registration/PatientNewvisit"){
     //   location.reload();
@@ -80,6 +80,12 @@ export const SearchCommandPalette = ({
 
   const epochToDateConverter = (date) => {
     return dateNew(date)
+  }
+  const keyPressHandler=(event)=>{
+    if(event.key === 'Enter'){
+
+    }
+    alert("Hey")
   }
 
   return (
@@ -151,6 +157,7 @@ export const SearchCommandPalette = ({
                                   as="div"
                                   key={person.appId}
                                   value={person}
+                                  onKeyPress={()=>keyPressHandler()}
                                   className={({ active }) =>
                                     classNames(
                                       "flex cursor-default select-none items-center rounded-md p-2",
