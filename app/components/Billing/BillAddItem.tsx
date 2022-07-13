@@ -32,7 +32,7 @@ const BillAddItem = ({
   const [allRateCardForFilter, setAllRateCardForFilter] = useState([]);
   const [show, setShow] = useState(false);
   const [itemsOfAllRateCards, setItemsOfAllRateCards] = useState([]);
-  const [selectedPerson, setSelectedPerson] = useState();
+  const [selectedItem, setSelectedItem] = useState();
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -515,6 +515,9 @@ const BillAddItem = ({
     <div className="border-t bg-white">
       {apiData?.status === MedexOrderStatus.OPEN ||
       apiData?.status === MedexOrderStatus.PENDING ||
+      
+      
+      
       apiData?.status === "" ? (
         <div className="p-4">
           <h3 className="text-lg leading-6 font-medium text-gray-900">
@@ -523,8 +526,8 @@ const BillAddItem = ({
           <div className="w-full items-center flex justify-between sm:grid-cols-3 py-5 ">
             <Combobox
               as="div"
-              value={selectedPerson}
-              onChange={setSelectedPerson}
+              value={selectedItem}
+              onChange={(item) => {addFilteredItems(item); setSelectedItem(item)}}
             >
               {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
               <div className="relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer  focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
@@ -532,7 +535,7 @@ const BillAddItem = ({
                   <Combobox.Input
                     disabled={isEditable}
                     placeholder="Search Item......"
-                    className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                    className="w-96 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                     onChange={(e) => {
                       callingRateCardsAndSkuList(e);
                     }}
@@ -542,14 +545,14 @@ const BillAddItem = ({
                   disabled={isEditable}
                   className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none"
                 >
-                  <SelectorIcon
+                  {/* <SelectorIcon
                     className="h-5 w-5 text-gray-400"
                     aria-hidden="true"
-                  />
+                  /> */}
                 </Combobox.Button>
                 <ul>
                   {filterData.length > 0 && (
-                    <Combobox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                    <Combobox.Options className="w-96 absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
                       {filterData.map((item: any, idx) => (
                         <Combobox.Option
                           key={item?.itemId}

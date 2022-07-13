@@ -68,8 +68,8 @@ const RetailBill = () => {
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
         console.log(medexOrder, "apiSchemaFormat1");
-        apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId,
-          apiSchemaFormat.orderId = medexOrder?.orderId;
+        (apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId),
+          (apiSchemaFormat.orderId = medexOrder?.orderId);
         apiSchemaFormat.status = medexOrder?.status;
         apiSchemaFormat.customerInfo.medexUid =
           medexOrder?.customerInfo.medexUid;
@@ -163,7 +163,7 @@ const RetailBill = () => {
         );
         //**************** Date Handler Function From reUsble Function Component starts  ******************/
         console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit");
-        apiSchemaFormat.orderDisplayId="";
+        apiSchemaFormat.orderDisplayId = "";
         apiSchemaFormat.customerInfo.medexUid =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUid;
         apiSchemaFormat.customerInfo.appUserId =
@@ -226,7 +226,7 @@ const RetailBill = () => {
         apiSchemaFormat.payments = [];
         apiSchemaFormat.supportedDocuments = [];
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
-        apiSchemaFormat.status = ""; //MedexOrderStatus.OPEN;
+        apiSchemaFormat.status = MedexOrderStatus.OPEN;
 
         setTableItemData([]);
         setApiSchemaData(apiSchemaFormat);
@@ -280,7 +280,7 @@ const RetailBill = () => {
   ) {
     return Number(accumulator) + Number(item?.paymentAmount);
   },
-    0);
+  0);
 
   let dueAmount =
     apiSchemaData?.totalAmount -
@@ -289,19 +289,19 @@ const RetailBill = () => {
       tableItemData?.reduce(function (accumulator: any, item: any) {
         return item?.isCancelled
           ? Number(accumulator) +
-          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+              Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
           : Number(accumulator) + Number(0);
       }, 0) >
-      0
+    0
       ? apiSchemaData?.totalAmount -
-      apiSchemaData?.employerToPay -
-      (paidAmount ? paidAmount : 0) / 100 -
-      tableItemData.reduce(function (accumulator: any, item: any) {
-        return item?.isCancelled
-          ? Number(accumulator) +
-          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-          : Number(accumulator) + Number(0);
-      }, 0)
+        apiSchemaData?.employerToPay -
+        (paidAmount ? paidAmount : 0) / 100 -
+        tableItemData.reduce(function (accumulator: any, item: any) {
+          return item?.isCancelled
+            ? Number(accumulator) +
+                Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+            : Number(accumulator) + Number(0);
+        }, 0)
       : 0;
 
   const objPackageList: any = [];
@@ -323,8 +323,8 @@ const RetailBill = () => {
     extraInfo: partialAmount
       ? partialAmount * 100
       : dueAmount
-        ? dueAmount * 100
-        : 0,
+      ? dueAmount * 100
+      : 0,
   };
 
   const updateOpenOrder = () => {
@@ -384,15 +384,9 @@ const RetailBill = () => {
         if (res?.data?.medexOrderId) {
           let razorpayLink = AHLLBilling.connectRazorpaygateway(
             res?.data?.medexOrderId,
-            queryId
-              ? apiSchemaData?.customerInfo?.phone
-              : apiSchemaData?.customerInfo?.phone,
-            queryId
-              ? apiSchemaData?.customerInfo
-              : apiSchemaData?.customerInfo?.email,
-            queryId
-              ? apiSchemaData?.customerInfo
-              : apiSchemaData?.customerInfo?.appUserId
+            apiSchemaData?.customerInfo?.phone,
+            apiSchemaData?.customerInfo?.email,
+            apiSchemaData?.customerInfo?.appUserId
           );
           router.push(razorpayLink);
         }
@@ -512,10 +506,10 @@ const RetailBill = () => {
 
       <div>
         {apiSchemaData?.orderType === MedexOrderType.RETAIL ||
-          apiSchemaData?.rateCardInfo?.rateCardId ? (
+        apiSchemaData?.rateCardInfo?.rateCardId ? (
           apiSchemaData.status === MedexOrderStatus.PENDING ||
-            apiSchemaData.status === MedexOrderStatus.CLOSED ||
-            apiSchemaData.status === MedexOrderStatus.CANCELLED ? null : (
+          apiSchemaData.status === MedexOrderStatus.CLOSED ||
+          apiSchemaData.status === MedexOrderStatus.CANCELLED ? null : (
             <BillAddItem
               apiData={apiSchemaData}
               setApiSchemaData={setApiSchemaData}
@@ -527,7 +521,7 @@ const RetailBill = () => {
       </div>
       <div>
         {apiSchemaData?.status === MedexOrderStatus.PENDING ||
-          apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
+        apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
           <Message
             apiSchemaData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}

@@ -4,7 +4,6 @@ import { ExclamationIcon } from "@heroicons/react/outline";
 import { Fragment } from "react";
 import { useRouter } from "next/router";
 
-
 const DailogBox = ({ open, setOpen, titleDataValue }: any) => {
   const router = useRouter();
   const disableModule = () => {
@@ -14,10 +13,15 @@ const DailogBox = ({ open, setOpen, titleDataValue }: any) => {
       titleDataValue === "Created Successfully" ||
       titleDataValue === "Cancelled Successfully"
     ) {
-      router.push("./openBill");
+      if (!router?.query?.orderId) {
+        router.push("./openBill");
+      }
+      //  else {
+      //   location.reload();
+      // }
     }
   };
-console.log(titleDataValue,"title data value")
+  console.log(titleDataValue, "title data value");
   return (
     <Transition.Root show={open} as={Fragment}>
       <Dialog as="div" className="relative z-10" onClose={setOpen}>

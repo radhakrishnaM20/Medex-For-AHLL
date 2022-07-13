@@ -359,9 +359,9 @@ const ViewCustomPage = () => {
         if (res?.data?.medexOrderId) {
           let razorpayLink = AHLLBilling.connectRazorpaygateway(
             res?.data?.medexOrderId,
-            queryId ? apiSchemaData?.customerInfo?.phone : apiSchemaData?.customerInfo?.phone,
-            queryId ? apiSchemaData?.customerInfo : apiSchemaData?.customerInfo?.email,
-            queryId ? apiSchemaData?.customerInfo : apiSchemaData?.customerInfo?.appUserId
+            apiSchemaData?.customerInfo?.phone,
+            apiSchemaData?.customerInfo?.email,
+            apiSchemaData?.customerInfo?.appUserId
           );
           // console.log(razorpayLink, "razorpayLink");
           router.push(razorpayLink);
@@ -485,20 +485,23 @@ const ViewCustomPage = () => {
 
       <div>
         {/* {apiSchemaData?.orderType === MedexOrderType.RETAIL || apiSchemaData?.rateCardInfo?.rateCardId ? ( */}
+        {apiSchemaData?.orderType === MedexOrderType.CUSTOM && apiSchemaData?.status === MedexOrderStatus.PENDING  ? null :
+
         <BillAddItem
           apiData={apiSchemaData} setApiSchemaData={setApiSchemaData}
           tableItemData={tableItemData}
           setTableItemData={setTableItemData}
 
-        />
+        /> }
 
       </div>
       <div>
         {
-          (apiSchemaData?.status === MedexOrderStatus.PENDING || apiSchemaData?.status === MedexOrderStatus?.CLOSED) ?
+          ((apiSchemaData?.orderType === MedexOrderType.RETAIL && apiSchemaData?.status === MedexOrderStatus.PENDING) || (apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT  && apiSchemaData?.status === MedexOrderStatus?.CLOSED)) ?
             <Message apiSchemaData={apiSchemaData} setApiSchemaData={setApiSchemaData}
               creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
       </div>
+
       <div>
         <ItemsList
           ApiData={apiSchemaData}
@@ -515,6 +518,7 @@ const ViewCustomPage = () => {
           setApiSchemaData={setApiSchemaData}
           tableItemData={tableItemData}
           hidecancel={hidecancel}
+          ApiData={apiSchemaData}
 
 
         />

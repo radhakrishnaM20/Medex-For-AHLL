@@ -12,7 +12,9 @@ const BillTotal = ({
   tableItemData,
   apiSchemaData,
   hidecancel,
-  setApiSchemaData, selectedAgreement
+   selectedAgreement,
+  setApiSchemaData,
+  ApiData
 }: any) => {
   const [showModel, setShowModel] = useState(false);
 
@@ -165,7 +167,7 @@ const BillTotal = ({
       <div className="border-t border-b ">
         <dl
           className={
-            "grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-5 md:divide-y-0 md:divide-x"
+            "grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-4 md:divide-y-0 md:divide-x"
           }
         >
           <div className="px-4 py-5 sm:p-6">

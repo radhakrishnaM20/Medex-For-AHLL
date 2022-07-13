@@ -151,7 +151,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
                     facilityName: ApiData?.facilityInfo?.facilityName,
                     facilityType: "",
                 },
-                lineItems: ApiData?.lineItems,
+                lineItems: ApiData?.lineItems.filter((items:any)=>items.isCancelled===true),
                 rateCardInfo: ApiData?.rateCardInfo,
                 creditAmount: approvalAmount,
                 creditTo: {
