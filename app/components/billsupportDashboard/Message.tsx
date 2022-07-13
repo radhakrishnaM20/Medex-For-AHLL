@@ -9,7 +9,8 @@ const Message = ({ apiSchemaData,setApiSchemaData,creditAt, setCreditAt,reason,s
   const handler = (e: any) => {
     setReason(e.target.value)
     apiSchemaData.cancelInfo.description=reason;
-    setApiSchemaData(apiSchemaData);
+    //console.log(apiSchemaData);
+    
   }
   
   const handleChange = async (e: any) => {

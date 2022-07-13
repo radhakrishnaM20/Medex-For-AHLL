@@ -283,10 +283,6 @@ const ItemsList = ({
                             {MedexOrderType.CUSTOM === ApiData?.orderType ? (
                               <input
                                 type="number"
-                                // placeholder="0"
-                                // defaultValue={
-                                //   ApiData?.orderId ? contest?.unitPrice : 0
-                                // }
                                 value={contest?.unitPrice>0?contest?.unitPrice:null}
                                 disabled={!isEditable}
                                 className="w-24 py-1 px-2 rounded-lg"
@@ -367,14 +363,18 @@ const ItemsList = ({
 
                             </td>
                           )}
-                          {((ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.status === MedexOrderStatus.PENDING ) ||
-                          (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.status === MedexOrderStatus.PENDING ) ||
-                            (ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.status === MedexOrderStatus.CLOSED) ||
-                            (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.status === MedexOrderStatus.CLOSED) ||
+                          {
+                          
+                          // ((ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.status === MedexOrderStatus.PENDING ) ||
+                          // (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.status === MedexOrderStatus.PENDING ) ||
+                          //   (ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.status === MedexOrderStatus.CLOSED) ||
+                          //   (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.status === MedexOrderStatus.CLOSED) ||
                             
-                            ApiData?.status ===
-                            MedexOrderStatus.CANCELLATION_IN_PROGRESS) &&
-                            (ApiData?.orderType === MedexOrderType?.RETAIL || ApiData?.orderType === MedexOrderType?.CUSTOM) ? (
+                          //   ApiData?.status ===
+                          //   MedexOrderStatus.CANCELLATION_IN_PROGRESS)&&
+                          
+                            (ApiData?.orderType === MedexOrderType?.RETAIL || ApiData?.orderType === MedexOrderType?.CUSTOM) &&
+                            (ApiData?.status === MedexOrderStatus.PENDING||ApiData?.status === MedexOrderStatus.CLOSED) ? (
                             ApiData?.lineItems?.filter(
                               (items: any) =>
                                 items.itemId === contest?.itemId &&
