@@ -397,8 +397,8 @@ export default function OpRegistration({ color }: any) {
 
     //******** calling registration fee collection API *******//
     //const billingres = await OPOrdersInfo.OPRegistrationFee(billingObject);
-    //alert("/registration/PatientNewvisit?appuserid=" + appUserId);
-    router.push("/registration/PatientNewvisit?appuserid=" + appUserId);
+    //alert("/registration/Info?appuserid=" + appUserId);
+    router.push("/registration/Info?appuserid=" + appUserId);
   };
   //*********** Save Registartion Function End ************//
   return (
