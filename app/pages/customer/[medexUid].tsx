@@ -16,6 +16,7 @@ import {nanoid} from "nanoid";
 import {dateNew} from "../../components/Billing/ReUsableFunctions";
 import {MedexOrderType} from "../../models/MedexOrder";
 import Openorders from "../registration/Openorders";
+import { useAppSelector } from "../../redux/hooks";
 
 export default function MedexUid({color}: any, e: any) {
     let facilityId = localStorage.getItem("facilityId");
@@ -58,6 +59,9 @@ export default function MedexUid({color}: any, e: any) {
     const [LocationData, setLocationData] = useState([]);
     const [PincodeData, setPincodeData] = useState([]);
     const [Prisamuhid, SetPrisamuhid] = useState("");
+    const loggedInUser: any = useAppSelector(
+        (state: any) => state.loggedInUserInfo
+      );
 
     //router check
     const routerNew = useRouter();
@@ -126,7 +130,7 @@ export default function MedexUid({color}: any, e: any) {
         );
         SetReligion(patientData?.data?.user?.appUserInfo?.personalInfo?.religion);
         SetLanguage(patientData?.data?.user?.appUserInfo?.communication);
-        SetEmailid(patientData?.data?.user?.appUserInfo?.email);
+        SetEmailid(patientData?.data?.user?.appUserInfo?.communication?.emailId);
         SetCorpempname(
             patientData?.data?.user?.appUserInfo?.employerInfo?.employerName
         );
@@ -372,7 +376,7 @@ export default function MedexUid({color}: any, e: any) {
             patientId: AppUserId,
             patientDetails: [
                 {
-                    patientName: PTitle + "." + FName + " " + MName + " " + LName,
+                    patientName: FName + " " + LName,
                     mobileNo: Mnumber,
                     emailId: Emailid,
                     age: Age + "," + Months,
@@ -398,7 +402,7 @@ export default function MedexUid({color}: any, e: any) {
             ],
             orderType: flowName,
             employerInfo: employerInfo,
-            facilityId: localStorage.getItem("facilityId"),
+            facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         };
 
         const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
@@ -710,7 +714,8 @@ export default function MedexUid({color}: any, e: any) {
                                         Full name
                                     </dt>
                                     <dd className="mt-1 text-sm text-gray-900">
-                                        {PTitle + "." + FName + " " + MName + " " + LName}
+                                    { FName + " " + LName}
+                                        {/* {PTitle + "." + FName + " " + MName + " " + LName} */}
                                     </dd>
                                 </div>
                                 <div className="sm:col-span-1">
