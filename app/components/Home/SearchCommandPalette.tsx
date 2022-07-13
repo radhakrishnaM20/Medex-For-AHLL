@@ -7,6 +7,7 @@ import { SearchIcon } from "@heroicons/react/solid";
 //import { UsersIcon } from '@heroicons/react/outline'
 import { ChevronRightIcon } from "@heroicons/react/solid";
 import iamService from "../../services/iam.service";
+import {dateNew} from "../Billing/ReUsableFunctions"
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
@@ -25,6 +26,8 @@ export const SearchCommandPalette = ({
   const [SearchMno, setSearchMno] = useState("");
   const [dataFound, setDataFound] = useState("");
   const [searchedValue, setSearchedValue] = useState("");
+  const router = useRouter();
+
   const searchingHandler = async (event) => {
     //console.log(event.target.value,'serached value')
     setQuery(event.target.value);
@@ -35,6 +38,7 @@ export const SearchCommandPalette = ({
         event.target.value
       );
       console.log(searchResult?.data?.users, "data from aoi call");
+
       setUsersData(searchResult?.data?.users);
       if (searchResult?.data?.users.length === 1) {
         setDataFound("Yes");
@@ -53,7 +57,13 @@ export const SearchCommandPalette = ({
       setUsersData([]);
     }
   };
+
+  // console.log(router, "routerr")
   const setPatientJSONData = async (medxid: any, userid: any) => {
+    // if(router.pathname==="/registration/PatientNewvisit"){
+    //   location.reload();
+    // }
+ 
     setOpen(false);
     Router.push(
       `/registration/PatientNewvisit?appuserid=${userid}&showPackage=hide`
@@ -65,8 +75,18 @@ export const SearchCommandPalette = ({
   const addnewpatient = async (e: any) => {
     setShow(false);
     setUsersData([]);
-    Router.push("/registration/OpRegistration?mobileno=" + SearchMno);
+    Router.push("https://users.play.medeintegra.app/auth");
   };
+
+  const epochToDateConverter = (date) => {
+    return dateNew(date)
+  }
+  const keyPressHandler=(event)=>{
+    if(event.key === 'Enter'){
+
+    }
+    alert("Hey")
+  }
 
   return (
     <Transition.Root
@@ -137,6 +157,7 @@ export const SearchCommandPalette = ({
                                   as="div"
                                   key={person.appId}
                                   value={person}
+                                  onKeyPress={()=>keyPressHandler()}
                                   className={({ active }) =>
                                     classNames(
                                       "flex cursor-default select-none items-center rounded-md p-2",
@@ -261,10 +282,12 @@ export const SearchCommandPalette = ({
                             <div className="flex flex-auto flex-col justify-between p-6">
                               <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm text-gray-700">
                                 <dt className="col-end-1 font-semibold text-gray-900">
-                                  Age
+                                  D.O.B
                                 </dt>
                                 <dd className="truncate">
-                                  {activeOption.appUserInfo?.age}
+                                  {/* {activeOption.appUserInfo?.age} */}
+                                  {/* {new Date(activeOption.appUserInfo?.dobInEpoch).toLocaleString().split(',')[0]} */}
+                                  {epochToDateConverter(activeOption.appUserInfo?.dobInEpoch)}
                                 </dd>
                                 <dt className="col-end-1 font-semibold text-gray-900">
                                   Phone
