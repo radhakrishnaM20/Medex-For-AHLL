@@ -131,7 +131,7 @@ export const SearchCommandPalette = ({
                                             />
                                             <Combobox.Input
                                                 className="h-12 w-full border-0 bg-transparent pl-11 pr-4 text-gray-800 placeholder-gray-400 focus:ring-0 sm:text-sm"
-                                                placeholder="Enter Mobile Number..."
+                                                placeholder="Enter Mobile Number or UHID of the Customer"
                                                 onChange={(event) => searchingHandler(event)}
                                             />
                                         </div>
@@ -178,7 +178,7 @@ export const SearchCommandPalette = ({
                                                                                 className="h-6 w-6 flex-none rounded-full"
                                                                             />
                                                                             <span className="ml-3 flex-auto truncate">
-                                        {person?.appUserInfo?.name}
+                                        {person?.appUserInfo?.fullName || person?.appUserInfo?.firstName + " " + person?.appUserInfo?.lastName}
                                       </span>
                                                                             {active && (
                                                                                 <ChevronRightIcon
@@ -277,7 +277,7 @@ export const SearchCommandPalette = ({
                                                                 className="mx-auto h-16 w-16 rounded-full"
                                                             />
                                                             <h2 className="mt-3 font-semibold text-gray-900">
-                                                                {activeOption.appUserInfo?.name}
+                                                                {activeOption?.appUserInfo?.fullName || activeOption?.appUserInfo?.firstName + " " + activeOption?.appUserInfo?.lastName}
                                                             </h2>
                                                             <p className="text-sm leading-6 text-gray-500">
                                                                 {activeOption.role}
