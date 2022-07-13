@@ -151,11 +151,7 @@ export default function SearchPatient() {
 
                               <div className="flex-1 truncate">
                                 <h3 className="text-gray-900 text-sm font-medium truncate">
-                                  {item?.appUserInfo?.title + "."}
-                                  {item?.appUserInfo?.fullName ||
-                                    item?.appUserInfo?.firstName +
-                                      " " +
-                                      item?.appUserInfo?.lastName}
+                                  {item?.appUserInfo?.fullName || item?.appUserInfo?.firstName + " " + item?.appUserInfo?.lastName}
                                 </h3>
 
                                 <span className="flex-shrink-0 inline-block px-2 py-0.5 text-green-800 text-xs font-medium bg-green-100 rounded-full">
