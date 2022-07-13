@@ -19,6 +19,15 @@ class AppiUserId {
     });
   }
 
+  getMedexUser(medexUid: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      //url: `${this.doctorConfig.url}/${this.doctorConfig.path.searchdoc.searchdocName}`,
+      url: `${this.appidConfig.url}/${this.appidConfig.path.getMedexUser}/${medexUid}`,
+      // params : data
+    });
+  }
+
   getAppUserInfo(id: any) {
      //alert("dat:" + id);
     let url1 = `${this.appidConfig.url}/${this.appidConfig.path.getuserid.getappuserid}/${id}`;
