@@ -76,7 +76,7 @@ const BillActionCenter = ({
   },
   0);
 
-  let totalAmount = ApiData?.lineItems?.reduce(function (
+  let totalAmount =ApiData?.orderType===MedexOrderType.CORPORATE_AGREEMENT? ApiData?.totalAmount:  ApiData?.lineItems?.reduce(function (
     accumulator: any,
     item: any
   ) {

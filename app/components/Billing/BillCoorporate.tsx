@@ -10,48 +10,37 @@ import Slider from "./slider";
 import { nanoid } from "nanoid";
 import { MedexOrderStatus } from "../../models/MedexOrder";
 import { CheckCircleIcon, ChevronRightIcon } from '@heroicons/react/solid'
+import Link from 'next/link'
+import { Sku_Type } from "../../models/MedexSku";
+import { lineItemsSchema } from '../../schemaFiles/orderLineItems';
 
-const BillInfo = ({ apiData, setTableItemData, setApiSchemaData, disable
+const BillInfo = ({ apiData, setTableItemData, tableItemData, setApiSchemaData, setSelectedAgreement, disable
 }: any) => {
-  const [corporateAgreements, setCorporateAgreements] = useState();
+
   const [show, setShow] = useState(false)
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [billInstructions, setBillInstructions] = useState()
-
-  let employeId = apiData?.employerInfo?.employerName
+  const [corporateAgreements, setCorporateAgreements] = useState();
+  //let employeId = apiData?.employerInfo?.employerName
   console.log(apiData, `apiData Coarporate Component`)
 
-  const getItemsOfRateCard = async (data: any) => {
-    setTableItemData([])
+  const getItemsOfRateCard = async (employerId:any) => {
+   // setTableItemData([])
     setBillInstructions()
+    setCorporateAgreements();
 
-    let amount = apiData
-    amount.employerToPay = 0
-    amount.agreementInfo.agreementId = ""
-    amount.agreementInfo.agreementName = ""
-    amount.agreementInfo.sponsorshipPercent = ""
-
-    setApiSchemaData(amount)
-    const getItems = await employerSettings.getEmployerByEmployerId(employeId)
+    const getItems = await employerSettings.getEmployerByEmployerId(employerId)
     console.log(getItems?.data?.agreement, `getItems`)
     setCorporateAgreements(getItems?.data?.agreement)
   }
 
   console.log(apiData, "api data in corporate")
 
-
   useEffect(() => {
-    if (employeId === "" || employeId === "undefined") {
-      console.log("")
-    }
+   // alert(apiData?.employerInfo?.employerId);
+    getItemsOfRateCard(apiData?.employerInfo?.employerId);
 
-    else {
-      { apiData?.lineItems.length > 0 ? '' : getItemsOfRateCard(employeId) }
-
-    }
-
-    // setCheckStatus(true)
-  }, [employeId])
+  }, [apiData?.employerInfo?.employerId])
 
 
   const loggedInUser: any = useAppSelector(
@@ -93,84 +82,81 @@ const BillInfo = ({ apiData, setTableItemData, setApiSchemaData, disable
   };
   console.log(employeeDocuments, `tableitemdata`)
 
-  const isCorporateNamesHandler = (contest: any) => {
-    setCorporateAgreements([contest])
-    
-    let lineItems = {
-      itemId: "",
-      itemName: "",
-      itemCode: "string",
-      itemDescription: "",
-      itemType: "",
-      inclusions: [],
-      status: "",
-      statusLog: [],
-      unitPrice: "",
-      price: 0,
-      quantity: 1,
-      group: {
-        groupId: "",
-        groupName: "",
-      },
-      subGroup: {
-        subGroupId: "",
-        subGroupName: "",
-      },
-      remarks: "string",
-    };
-    let lineItemsArray: any = [];
+  const isCorporateNamesHandler = (contest: any, skuInclusion: any) => {
+    setSelectedAgreement([contest])
 
     apiData.rateCardInfo.rateCardId = null;
     apiData.rateCardInfo.rateCardName = null;
-    setTableItemData([]);
-    let isCorporateNamesText = contest?.agreementName
-    let isCorporateNamesId = contest?.agreementId;
-    corporateAgreements.map((agreements: any) => {
-      if (agreements?.agreementId == isCorporateNamesId) {
+    tableItemData = [];
+    setTableItemData([...tableItemData]);
 
-        setBillInstructions(agreements?.instructionsForBilling)
-        console.log(agreements, `employerInfo`)
-        apiData.agreementInfo.agreementId = isCorporateNamesId;
-        apiData.agreementInfo.agreementName = isCorporateNamesText,
-          apiData.agreementInfo.sponsorshipPercent = agreements?.sponsorshipPercent,
-          console.log(agreements?.skus[0].inclusions, `itemdetails`)
-        // setSkuItems(agreements?.skus)
-        //console.log(json.parse(lineItemSkus), "tableAgreements")
+    setBillInstructions(contest?.instructionsForBilling)
+    console.log(contest, `employerInfo`)
+    apiData.agreementInfo.agreementId = contest?.agreementId;
+    apiData.agreementInfo.agreementName = contest?.agreementName
+    apiData.agreementInfo.sponsorshipPercent = contest?.sponsorshipPercent;
+    apiData.employerInfo.employerName=contest?.employerInfo?.employerName;
+    console.log(skuInclusion, `itemdetails`)
 
 
-        for (let lopa = 0; lopa < agreements?.skus.length; lopa++) {
+    if (Sku_Type.PACKAGE === skuInclusion?.skuType) {
+      console.log(skuInclusion.inclusions, "inclusions");
+      for (let ins = 0; ins < skuInclusion?.inclusions?.length; ins++) {
+        let objlineItemsSchema = {};
+        objlineItemsSchema.packageId = skuInclusion?.skuId;
+        objlineItemsSchema.packageName = skuInclusion?.skuName;
+        objlineItemsSchema.itemId = skuInclusion?.inclusions?.[ins]?.skuId;
+        objlineItemsSchema.itemName = skuInclusion?.inclusions?.[ins]?.skuName;
+        objlineItemsSchema.itemCode = skuInclusion?.inclusions?.[ins]?.skuCode;
+        objlineItemsSchema.itemDescription = skuInclusion?.inclusions?.[ins]?.skuDescription;
+        objlineItemsSchema.itemType = skuInclusion?.inclusions?.[ins]?.skuType;
+        objlineItemsSchema.inclusions = [];
+        objlineItemsSchema.status = "";
+        objlineItemsSchema.statusLog = [];
+        objlineItemsSchema.unitPrice = Number(skuInclusion?.inclusions?.[ins]?.skuPrice);
+        objlineItemsSchema.quantity = skuInclusion?.inclusions?.[ins]?.quantity ? skuInclusion?.inclusions?.[ins]?.quantity : 1;
+        objlineItemsSchema.price = (Number(skuInclusion?.inclusions?.[ins]?.skuPrice)) * 1;
 
-
-          lineItems = {
-            itemId: agreements?.skus?.[lopa]?.skuId,
-            itemName: agreements?.skus?.[lopa]?.skuName,
-            itemCode: agreements?.skus?.[lopa]?.skuCode,
-            itemDescription: agreements?.skus?.[lopa]?.skuDescription,
-            itemType: agreements?.skus?.[lopa]?.skuType,
-            inclusions: agreements?.skus?.[lopa]?.inclusions ? agreements?.skus?.[lopa]?.inclusions : [],
-            status: "", // will be added in fulfillments
-            statusLog: [], // will be added in fulfillments
-            unitPrice: agreements?.skus?.[lopa]?.skuPrice,
-            quantity: agreements?.skus?.[lopa]?.quantity ? agreements?.skus?.[lopa]?.quantity : 1,
-            price:
-              agreements?.skus?.[lopa]?.skuPrice *
-              (agreements?.skus?.[lopa]?.quantity ? agreements?.skus?.[lopa]?.quantity : 1),
-            group: {
-              groupId: agreements?.skus?.[lopa]?.skuGroup?.skuGroupId,
-              groupName: agreements?.skus?.[lopa]?.skuGroup?.skuGroupName ? agreements?.skus?.[lopa]?.skuGroup?.skuGroupName : agreements?.skus?.[lopa]?.skuGroup?.skuGroup,
-            },
-            subGroup: {
-              subGroupId: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId ? agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId : agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId,
-              subGroupName: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupName ? agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupName : agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroup,
-            },
-            remarks: "string",
-          };
-          lineItemsArray.push(lineItems)
+        objlineItemsSchema.group = {
+          groupId: skuInclusion?.inclusions?.[ins]?.skuGroup?.skuGroupId,
+          groupName: skuInclusion?.inclusions?.[ins]?.skuGroup?.skuGroupName,
+        };
+        objlineItemsSchema.subGroup = {
+          subGroupId: skuInclusion?.inclusions?.[ins]?.skuSubGroup?.skuSubGroupId,
+          subGroupName: skuInclusion?.inclusions?.[ins]?.skuSubGroup?.skuSubGroupName,
         }
+        console.log(objlineItemsSchema, "inclusions");
+        tableItemData.push(objlineItemsSchema);
       }
-    })
-    console.log(lineItemsArray, `lineItems`)
-    setTableItemData(lineItemsArray)
+    }
+    else {
+      let objlineItemsSchema = {};
+      objlineItemsSchema.packageId = "";
+      objlineItemsSchema.packageName = "";
+      objlineItemsSchema.itemId = skuInclusion?.skuId,
+        objlineItemsSchema.itemName = skuInclusion?.skuName,
+        objlineItemsSchema.itemCode = skuInclusion?.skuCode,
+        objlineItemsSchema.itemDescription = skuInclusion?.skuDescription,
+        objlineItemsSchema.itemType = skuInclusion?.skuType,
+        objlineItemsSchema.inclusions = [],
+        objlineItemsSchema.status = "",
+        objlineItemsSchema.statusLog = [],
+        objlineItemsSchema.unitPrice = skuInclusion?.unitPrice,
+        objlineItemsSchema.quantity = skuInclusion?.quantity,
+        objlineItemsSchema.price = (skuInclusion?.unitPrice) * 1,
+        objlineItemsSchema.group = {
+          groupId: skuInclusion?.skuGroup?.skuGroupId,
+          groupName: skuInclusion?.skuGroup?.skuGroupName,
+        },
+        objlineItemsSchema.subGroup = {
+          subGroupId: skuInclusion?.skuSubGroup?.skuSubGroupId,
+          subGroupName: skuInclusion?.skuSubGroup?.skuSubGroupName,
+        }
+      tableItemData.push(objlineItemsSchema);
+    }
+
+    console.log(tableItemData, `lineItems`)
+    setTableItemData([...tableItemData]);
   };
 
 
@@ -186,26 +172,17 @@ const BillInfo = ({ apiData, setTableItemData, setApiSchemaData, disable
           <div className="grid grid-cols-4 gap-4 pb-4">
             <div className="lg:mt-10 pl-4">
               <div className="text-gray-700 text-left  mb-5  uppercase"><span>Employer Info</span></div>
-
-              {/* <div className="text-gray-700 pt-1"><span className="text-gray-500">instructionsForBilling: </span></div>
-            <div className="text-gray-700 pt-1"><span className="text-gray-500">sponsorshipPercent: </span></div> */}
-
             </div>
             <div className="mt-10">
-              <div className="text-gray-700 text-left mb-5  uppercase"><p className="text-gray-500 mr-1 capitalize">Employer Name:<span >{corporateAgreements ? corporateAgreements[0]?.employerInfo?.employerName : apiData?.employerInfo?.employerName} </span></p></div>
-
-              {/* <div className="text-gray-700 pt-1"><span className="text-gray-500">instructionsForBilling: </span></div>
-            <div className="text-gray-700 pt-1"><span className="text-gray-500">sponsorshipPercent: </span></div> */}
+              <div className="text-gray-700 text-left mb-5  uppercase"><p className="text-gray-500 mr-1 capitalize">Employer Name:<span >{apiData?.employerInfo?.employerName} </span></p></div>
 
             </div>
             {MedexOrderStatus.OPEN === apiData?.status || billInstructions ? <div className="mt-10">
               <p className="ml-2.5 text-sm font-medium uppercase">bill Instructions : {billInstructions}</p>
               <a
                 className="underline ml-2.5 text-red-500 mt-2 mr-2 cursor-pointer"
-                onClick={() => getItemsOfRateCard(employeId)}>Change package</a>
-
+                onClick={() => getItemsOfRateCard(apiData?.employerInfo?.employerId)}>Change package</a>
             </div> : null}
-
             <div>
 
               <div>
@@ -240,7 +217,62 @@ const BillInfo = ({ apiData, setTableItemData, setApiSchemaData, disable
 
           </div>
           <div className="ml-20 grid grid-cols-1 gap-4 pb-4">
-            <ul role="list" className="divide-y divide-gray-200">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-200">
+                <tr>
+
+                  <th
+                    scope="col"
+                    className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                  >
+                    Agreement Name
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                  >
+                    Package/Item Name
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                  >
+                    Sponsorship(%)
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {
+                  corporateAgreements ? corporateAgreements.map((agreement, idx) => {
+                    return (
+                      <tr>
+                        <td className="truncate  uppercase">
+                          {agreement?.agreementName}
+                        </td>
+                        <td>
+                          {agreement?.skus?.map((skuInclusion, idx) => {
+                            return (
+                              <ul>
+                                <li className="hover:cursor-pointer" tooltip={skuInclusion.skuName} onClick={(e) => isCorporateNamesHandler(agreement, skuInclusion)}>
+                                  <a >{skuInclusion.skuName}</a>
+                                </li>
+                              </ul>
+                            )
+                          })}
+                        </td>
+                        <td>
+                          {agreement?.sponsorshipPercent}
+                        </td>
+                      </tr>
+                    )
+                  }) : null
+                }
+
+              </tbody>
+            </table>
+
+
+            {/* <ul role="list" className="divide-y divide-gray-200">
               {corporateAgreements ? corporateAgreements.map((agreement, idx) => (
                 <li onClick={(e) => isCorporateNamesHandler(agreement)}
                   key={idx}>
@@ -277,7 +309,7 @@ const BillInfo = ({ apiData, setTableItemData, setApiSchemaData, disable
                   </a>
                 </li>
               )) : null}
-            </ul>
+            </ul> */}
           </div>
 
         </div>

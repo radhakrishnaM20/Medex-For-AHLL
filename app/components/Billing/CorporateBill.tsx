@@ -70,6 +70,7 @@ const CorporateBill = () => {
   const [titleDataValue, setTitleDatavalue] = useState("")
   const [open, setOpen] = useState(false);
   const [totalAmount, setTotalAmoiunt] = useState(0)
+  const [selectedAgreement, setSelectedAgreement] = useState();
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ")
 
@@ -174,8 +175,8 @@ const CorporateBill = () => {
         apiSchemaFormat.referralInfo.referrerName = "";
         apiSchemaFormat.referralInfo.referrerNameId = "";
 
-        apiSchemaFormat.employerInfo.employerId = medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
-        apiSchemaFormat.employerInfo.employerName = medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
+        apiSchemaFormat.employerInfo.employerId = medexOrder?.data?.ahllVisit?.employerInfo?.employerName;//medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
+        apiSchemaFormat.employerInfo.employerName =""; //medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
         apiSchemaFormat.employerInfo.employeeIdentityDocuments = medexOrder?.data?.ahllVisit?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
         apiSchemaFormat.employerInfo.employerAddress = medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
 
@@ -472,7 +473,7 @@ const CorporateBill = () => {
 
       <div>
 
-        <BillCoorporate apiData={apiSchemaData} setTableItemData={setTableItemData} setApiSchemaData={setApiSchemaData}
+        <BillCoorporate apiData={apiSchemaData} setTableItemData={setTableItemData} tableItemData={tableItemData}  setSelectedAgreement={setSelectedAgreement} setApiSchemaData={setApiSchemaData}
         />
       </div>
 
@@ -498,8 +499,7 @@ const CorporateBill = () => {
           setApiSchemaData={setApiSchemaData}
           tableItemData={tableItemData}
           hidecancel={hidecancel}
-
-
+          selectedAgreement={selectedAgreement}
         />
       </div>
 
