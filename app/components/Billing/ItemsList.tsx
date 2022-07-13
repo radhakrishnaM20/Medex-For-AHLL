@@ -317,8 +317,9 @@ const ItemsList = ({
                             {MedexOrderType.CUSTOM === ApiData?.orderType ? (
                               <input
                                 type="number"
+                                placeholder="0"
                                 defaultValue={
-                                  ApiData?.orderId ? contest?.unitPrice : 0
+                                  ApiData?.orderId ? contest?.unitPrice : null
                                 }
                                 disabled={!isEditable}
                                 className="w-24 py-1 px-2 rounded-lg"
