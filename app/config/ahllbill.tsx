@@ -109,10 +109,10 @@ class CONFIG {
 
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
       case "local":
-        configObj.url = "http://localhost:4200";
+        configObj.url = "https://payments.play.medeintegra.app";
         break;
       case "play":
-        configObj.url = "http://localhost:4200";
+        configObj.url = "https://payments.play.medeintegra.app";
         break;
       case "test":
         configObj.url = "https://payments.play.medeintegra.app";
