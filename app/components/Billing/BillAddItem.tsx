@@ -32,7 +32,7 @@ const BillAddItem = ({
   const [allRateCardForFilter, setAllRateCardForFilter] = useState([]);
   const [show, setShow] = useState(false);
   const [itemsOfAllRateCards, setItemsOfAllRateCards] = useState([]);
-  const [selectedPerson, setSelectedPerson] = useState();
+  const [selectedItem, setSelectedItem] = useState();
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -526,8 +526,8 @@ const BillAddItem = ({
           <div className="w-full items-center flex justify-between sm:grid-cols-3 py-5 ">
             <Combobox
               as="div"
-              value={selectedPerson}
-              onChange={setSelectedPerson}
+              value={selectedItem}
+              onChange={(item) => {addFilteredItems(item); setSelectedItem(item)}}
             >
               {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
               <div className="relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer  focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
