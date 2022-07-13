@@ -514,11 +514,7 @@ const BillAddItem = ({
   return (
     <div className="border-t bg-white">
       {apiData?.status === MedexOrderStatus.OPEN ||
-      apiData?.status === MedexOrderStatus.PENDING ||
-      
-      
-      
-      apiData?.status === "" ? (
+      apiData?.status === "New Visit" ? (
         <div className="p-4">
           <h3 className="text-lg leading-6 font-medium text-gray-900">
             Search and Add an Item
@@ -527,7 +523,7 @@ const BillAddItem = ({
             <Combobox
               as="div"
               value={selectedItem}
-              onChange={(item) => {addFilteredItems(item); setSelectedItem(item)}}
+              onChange={(item:any) => {addFilteredItems(item); setSelectedItem(item)}}
             >
               {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
               <div className="relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer  focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">

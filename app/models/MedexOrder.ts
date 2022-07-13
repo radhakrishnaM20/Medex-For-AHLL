@@ -5,6 +5,7 @@ export class MedexOrderType {
 }
 
 export class MedexOrderStatus {
+  static NEW = 'New Visit';
   static OPEN = 'open';
   static CLOSED = 'closed';
   static PARTIALLY_CANCELLED = 'partially_cancelled';
