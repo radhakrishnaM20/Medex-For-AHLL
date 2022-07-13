@@ -141,11 +141,11 @@ const ItemsList = ({
     setTableItemData(lineItems);
     setApiSchemaData(ApiData);
 
-    ApiData.totalAmount = Number(e.target.value)
-    ApiData.lineItems[0].unitPrice = Number(e.target.value)
-    ApiData.price = ApiData.lineItems[0].quantity * ApiData.lineItems[0].unitPrice
-    setApiSchemaData(ApiData)
-    console.log(ApiData?.lineItems, "api data in setting total amount");
+    // ApiData.totalAmount = Number(e.target.value)
+    // ApiData.lineItems[0].unitPrice = Number(e.target.value)
+    // ApiData.price = ApiData.lineItems[0].quantity * ApiData.lineItems[0].unitPrice
+    // setApiSchemaData(ApiData)
+    // console.log(ApiData?.lineItems, "api data in setting total amount");
   };
   console.log(ApiData, "api data in setting total amount");
 
