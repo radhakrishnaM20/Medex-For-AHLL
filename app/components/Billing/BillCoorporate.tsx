@@ -170,12 +170,9 @@ const BillInfo = ({ apiData, setTableItemData, tableItemData, setApiSchemaData, 
 
   return (
     <>
-
       <div className=" sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 ">
-
+        
         <div className="mt-1 sm:mt-0 sm:col-span-7  items-center">
-
-
           <div className="grid grid-cols-4 gap-4 pb-4">
             <div className="lg:mt-10 pl-4">
               <div className="text-gray-700 text-left  mb-5  uppercase"><span>Employer Info</span></div>
@@ -260,9 +257,16 @@ const BillInfo = ({ apiData, setTableItemData, tableItemData, setApiSchemaData, 
                           {agreement?.skus?.map((skuInclusion, idx) => {
                             return (
                               <ul>
-                                <li className="hover:cursor-pointer" tooltip={skuInclusion.skuName} onClick={(e) => isCorporateNamesHandler(agreement, skuInclusion)}>
-                                  <a >{skuInclusion.skuName}</a>
-                                </li>
+                                 {
+                                  MedexOrderStatus.OPEN===apiData?.status?
+                                  (<li className="hover:cursor-pointer" tooltip={skuInclusion.skuName} onClick={(e) => isCorporateNamesHandler(agreement, skuInclusion)}><a>{skuInclusion.skuName}</a>
+                                   </li>)
+                                   :(
+                                    <li tooltip={skuInclusion.skuName} ><a>{skuInclusion.skuName}</a>
+                                   </li>
+                                   )
+                                 } 
+                               
                               </ul>
                             )
                           })}

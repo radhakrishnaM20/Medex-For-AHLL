@@ -479,12 +479,12 @@ const CorporateBill = () => {
         />
       </div>
 
-      <div>
+      {/* <div>
         {
           (apiSchemaData?.status === MedexOrderStatus.PENDING || apiSchemaData?.status === MedexOrderStatus?.CLOSED) ?
             <Message apiSchemaData={apiSchemaData} setApiSchemaData={setApiSchemaData}
               creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
-      </div>
+      </div> */}
       {
         apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT && tableItemData.length>0 ? (
 
