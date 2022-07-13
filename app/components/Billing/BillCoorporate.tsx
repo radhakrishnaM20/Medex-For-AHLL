@@ -12,7 +12,7 @@ import { MedexOrderStatus } from "../../models/MedexOrder";
 import { CheckCircleIcon, ChevronRightIcon } from '@heroicons/react/solid'
 import Link from 'next/link'
 import { Sku_Type } from "../../models/MedexSku";
-import { lineItemsSchema } from '../../schemaFiles/orderLineItems';
+
 
 const BillInfo = ({ apiData, setTableItemData, tableItemData, setApiSchemaData, setSelectedAgreement, disable
 }: any) => {
@@ -21,23 +21,30 @@ const BillInfo = ({ apiData, setTableItemData, tableItemData, setApiSchemaData, 
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [billInstructions, setBillInstructions] = useState()
   const [corporateAgreements, setCorporateAgreements] = useState();
-  //let employeId = apiData?.employerInfo?.employerName
+  let employerName = apiData?.employerInfo?.employerName;
   console.log(apiData, `apiData Coarporate Component`)
 
-  const getItemsOfRateCard = async (employerId:any) => {
-   // setTableItemData([])
+  const getItemsOfRateCard = async (employerId: any) => {
+    // setTableItemData([])
     setBillInstructions()
     setCorporateAgreements();
-
-    const getItems = await employerSettings.getEmployerByEmployerId(employerId)
-    console.log(getItems?.data?.agreement, `getItems`)
-    setCorporateAgreements(getItems?.data?.agreement)
+    if (employerId === undefined || employerId === null || employerId === '') { }
+    else {
+      const getItems = await employerSettings.getEmployerByEmployerId(employerId)
+      console.log(getItems?.data?.agreement, `getItems`)
+      setCorporateAgreements(getItems?.data?.agreement)
+      employerName = getItems?.data?.agreement?.[0]?.employerInfo?.employerName;
+      apiData.employerInfo.employerName=employerName;
+      setApiSchemaData(apiData);
+     // alert(employerName);
+     console.log(corporateAgreements?.filter((empName)=>empName.employerInfo.employerId===apiData?.employerInfo?.employerId),"getItems");
+    }
   }
-
+//alert(apiData?.employerInfo?.employerId);
   console.log(apiData, "api data in corporate")
 
   useEffect(() => {
-   // alert(apiData?.employerInfo?.employerId);
+    // alert(apiData?.employerInfo?.employerId);
     getItemsOfRateCard(apiData?.employerInfo?.employerId);
 
   }, [apiData?.employerInfo?.employerId])
@@ -95,7 +102,7 @@ const BillInfo = ({ apiData, setTableItemData, tableItemData, setApiSchemaData, 
     apiData.agreementInfo.agreementId = contest?.agreementId;
     apiData.agreementInfo.agreementName = contest?.agreementName
     apiData.agreementInfo.sponsorshipPercent = contest?.sponsorshipPercent;
-    apiData.employerInfo.employerName=contest?.employerInfo?.employerName;
+    apiData.employerInfo.employerName = contest?.employerInfo?.employerName;
     console.log(skuInclusion, `itemdetails`)
 
 
@@ -177,11 +184,11 @@ const BillInfo = ({ apiData, setTableItemData, tableItemData, setApiSchemaData, 
               <div className="text-gray-700 text-left mb-5  uppercase"><p className="text-gray-500 mr-1 capitalize">Employer Name:<span >{apiData?.employerInfo?.employerName} </span></p></div>
 
             </div>
-            {MedexOrderStatus.OPEN === apiData?.status || billInstructions ? <div className="mt-10">
+            {(MedexOrderStatus.OPEN === apiData?.status || billInstructions) ? <div className="mt-10">
               <p className="ml-2.5 text-sm font-medium uppercase">bill Instructions : {billInstructions}</p>
-              <a
+              {/* <a
                 className="underline ml-2.5 text-red-500 mt-2 mr-2 cursor-pointer"
-                onClick={() => getItemsOfRateCard(apiData?.employerInfo?.employerId)}>Change package</a>
+                onClick={(e) => getItemsOfRateCard(apiData?.employerInfo?.employerId)}>Change package</a> */}
             </div> : null}
             <div>
 

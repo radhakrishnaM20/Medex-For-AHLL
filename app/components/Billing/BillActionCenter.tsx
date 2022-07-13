@@ -260,10 +260,12 @@ const BillActionCenter = ({
                 ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
                 : ApiData?.status === MedexOrderStatus.CANCELLED
                 ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
+                : ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
                 : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
             }
           >
-            {ApiData?.status ? ApiData?.status : `New Visit`}
+            {ApiData?.status ? ApiData?.status===''?'open':ApiData?.status : `New Visit`}
           </div>
           {ApiData?.orderId ? (
             <a
