@@ -205,7 +205,7 @@ const ViewCustomPage = () => {
         apiSchemaFormat.payments = [];
         apiSchemaFormat.supportedDocuments = [];
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
-        apiSchemaFormat.status = ''; //MedexOrderStatus.OPEN;
+        apiSchemaFormat.status ='New Visit';// MedexOrderStatus.OPEN;
 
         setTableItemData([]);
         //apiSchemaData.push(apiSchemaFormat)
@@ -224,6 +224,7 @@ const ViewCustomPage = () => {
     let openDate = moment(new Date()).unix()
     apiSchemaData.openInfo.openedAt = openDate;
     apiSchemaData.orderType = MedexOrderType.CUSTOM;
+    apiSchemaData.status=MedexOrderStatus.OPEN;
     setApiSchemaData(apiSchemaData)
 
     console.log(apiSchemaData, "api schema in create order")
@@ -374,7 +375,7 @@ const ViewCustomPage = () => {
   //=====================================update order ===================
   const updateOrderDetails = () => {
 
-    if (apiSchemaData?.status === "") {
+    if (apiSchemaData?.status === MedexOrderStatus.NEW) {
       apiSchemaData.status = "open"
     }
     if (apiSchemaData.status === "open") {
@@ -495,12 +496,12 @@ const ViewCustomPage = () => {
         /> }
 
       </div>
-      <div>
+      {/* <div>
         {
           ((apiSchemaData?.orderType === MedexOrderType.RETAIL && apiSchemaData?.status === MedexOrderStatus.PENDING) || (apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT  && apiSchemaData?.status === MedexOrderStatus?.CLOSED)) ?
             <Message apiSchemaData={apiSchemaData} setApiSchemaData={setApiSchemaData}
               creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
-      </div>
+      </div> */}
 
       <div>
         <ItemsList

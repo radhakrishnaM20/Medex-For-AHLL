@@ -132,7 +132,7 @@ const FulfillmentDetails = () => {
 
     const openProfile = () => {
         router.push({
-            pathname: '/registration/PatientNewvisit',
+            pathname: '/registration/Info',
             query: { appuserid: fulfillment?.customerInfo?.appUserId }
         })
         // return toast.info("Under construction")

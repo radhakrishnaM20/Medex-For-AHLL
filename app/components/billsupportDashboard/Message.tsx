@@ -3,32 +3,23 @@ import { useForm } from "react-hook-form";
 import handler from "../../pages/api/hello";
 
 
-const Message = ({ reason, setReason,creditAt, setCreditAt }: any) => {
-  // const { register , handleSubmit , formState:{errors}} = useForm({
-  //   mode : 'onSubmit'
-  // })
-  // const [creditAt, setcreditAt] = useState(initialValues);
+const Message = ({ apiSchemaData,setApiSchemaData,creditAt, setCreditAt,reason,setReason }: any) => {
+  
 
   const handler = (e: any) => {
-    // e.preventDefaiult()
     setReason(e.target.value)
+    apiSchemaData.cancelInfo.description=reason;
+    //console.log(apiSchemaData);
+    
   }
-  // const clientTypeHandler = (e: any) => {
-  //   setClientType(e.target.value)
-  // }
-  // const refundHandler = (e: any) => {
-  //   setRefundMode(e.target.value)
-  // }
-  // const bankDetailsHandler = (e: any) => {
-  //   setBankDetails('')
-  // }
+  
   const handleChange = async (e: any) => {
     const { name, value } = e.target;
     await setCreditAt({
       ...creditAt,
       [name]: value,
     });
-    // console.log("set Credit details", creditAt)
+    
   }
   return (
     <div className="w-full  px-5 py-3 border-t border-grey-200 space-y-3">
@@ -44,7 +35,7 @@ const Message = ({ reason, setReason,creditAt, setCreditAt }: any) => {
 
           className=" block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm  sm:text-sm border-gray-300 rounded-md">
           <option value='' disabled={true}>Select Client Type </option>
-          <option value='customer'>Customer</option>
+          <option value='customer' >Customer</option>
           <option value='employer'>Employer</option>
         </select>
 
@@ -60,7 +51,7 @@ const Message = ({ reason, setReason,creditAt, setCreditAt }: any) => {
           <option value="" disabled={true}>Select Refund Mode </option>
           <option value='cash'>Cash</option>
           <option value='wallet'>Wallet</option>
-          <option value='bank_transfer'>Bank Transfer</option>
+          <option value='bank_transfer' >Bank Transfer</option>
 
         </select>
       </div>

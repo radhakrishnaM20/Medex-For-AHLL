@@ -196,7 +196,7 @@ const Familytagging: NextPage = () => {
     // alert("appUserId : "+appUserId);
     //******** now performing the collection of OP Registration Fee *****//
     router.push(
-      "/registration/PatientNewvisit?appuserid=" + router.query.appuserid
+      "/registration/Info?appuserid=" + router.query.appuserid
     );
   };
 
@@ -209,7 +209,7 @@ const Familytagging: NextPage = () => {
 
   const BackToPatientView = async () => {
     Router.push(
-      "/registration/PatientNewvisit?appuserid=" + router.query.appuserid
+      "/registration/Info?appuserid=" + router.query.appuserid
     );
   };
   useEffect(() => {

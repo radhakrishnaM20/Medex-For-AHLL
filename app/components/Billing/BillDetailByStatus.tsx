@@ -452,14 +452,20 @@ function OpenBill() {
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
                             <p
                               className={
-                                contest.status === MedexOrderStatus.OPEN
-                                  ? "flex-shrink-0 px-2 py-0.5 text-green-800 text-lg font-medium bg-green-100 rounded-full"
-                                  : contest.status === MedexOrderStatus.CLOSED
-                                  ? "flex-shrink-0 px-2 py-0.5 text-blue-800 text-lg font-medium bg-blue-100 rounded-full"
-                                  : "flex-shrink-0 px-2 py-0.5 text-red-800 text-lg font-medium bg-red-200 rounded-full"
+                                contest?.status === MedexOrderStatus.OPEN
+                                ? "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
+                                : contest?.status === MedexOrderStatus.PENDING
+                                ? "flex-shrink-0 px-3 py-1 text-red-800 text-md text-base bg-red-200 rounded-full"
+                                : contest?.status === MedexOrderStatus.CLOSED
+                                ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
+                                : contest?.status === MedexOrderStatus.CANCELLED
+                                ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
+                                : contest?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                                ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
+                                : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
                               }
                             >
-                              {contest?.status}
+                             {contest?.status ? contest?.status : `New Visit`}
                             </p>
                           </td>
 

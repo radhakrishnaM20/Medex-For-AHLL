@@ -10,6 +10,8 @@ import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
 import DailogBox from "./DailogBox";
+import Message from "../billsupportDashboard/Message";
+import CancelRemarksDialogBox from "./CancelRemarks";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -33,6 +35,15 @@ function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
 
+
+const initialValues = {
+  clientType: 'customer',
+  refundMode: 'bank_transfer',
+  accountName: "",
+  accountNo: "",
+  ifsc: "",
+};
+
 const BillActionCenter = ({
   ApiData,
   updateHandler,
@@ -42,16 +53,30 @@ const BillActionCenter = ({
   partialPayHandler,
   hidecancel,
   setHideCancel,
+  setApiSchemaData
 }: any) => {
+  const [creditAt, setCreditAt] = useState(initialValues);
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [showPrintInvoice, setPrintInvoice] = useState(true);
+  const [openCancelRemarks, setOpenCancelRemarks] = useState(false);
+  const[reason, setReason]=useState();
+
   const cancelbillHandler = () => {
     MedexOrderStatus.HIDDEN = true;
     setHideCancel(true);
     setPrintInvoice(false);
   };
+
+
+  const ReviewButtonHandler = () => {
+    MedexOrderStatus.HIDDEN = true;
+    setOpenCancelRemarks(true);
+    setPrintInvoice(false);
+  };
+
+
   console.log(ApiData, "ApidDataBillActionCenter");
 
   const [selectedCheckout, setSelectedCheckout] = useState(checkoutOptions[0]);
@@ -61,8 +86,8 @@ const BillActionCenter = ({
 
   paidAmount = ApiData?.payments
     ? ApiData?.payments?.reduce(function (accumulator: any, item: any) {
-        return Number(accumulator) + Number(item?.paymentAmount) / 100;
-      }, 0)
+      return Number(accumulator) + Number(item?.paymentAmount) / 100;
+    }, 0)
     : 0;
 
   let cancelledAmount = ApiData?.lineItems?.reduce(function (
@@ -71,12 +96,12 @@ const BillActionCenter = ({
   ) {
     return item?.isCancelled
       ? Number(accumulator) +
-          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+      Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
       : Number(accumulator) + Number(0);
   },
-  0);
+    0);
 
-  let totalAmount = ApiData?.lineItems?.reduce(function (
+  let totalAmount = ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? ApiData?.totalAmount : ApiData?.lineItems?.reduce(function (
     accumulator: any,
     item: any
   ) {
@@ -85,23 +110,33 @@ const BillActionCenter = ({
       Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
     );
   },
-  0);
+    0);
 
   refund =
     ApiData?.totalAmount -
       (paidAmount ? paidAmount / 100 : 0) -
       cancelledAmount <
-    0
+      0
       ? -(
-          ApiData?.totalAmount -
-          (paidAmount ? paidAmount / 100 : 0) -
-          cancelledAmount
-        )
+        ApiData?.totalAmount -
+        (paidAmount ? paidAmount / 100 : 0) -
+        cancelledAmount
+      )
       : 0;
 
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
   const cancelPackage = (e: any) => {
+    if (reason=== undefined || reason === null || reason === '') {
+      setTitleDatavalue("Please Enter Cancel Remarks");
+      setOpen(true);
+      return;
+    }
+   if(ApiData?.lineItems.filter((items:any)=>items.isCancelled===true).length<=0 && ApiData.orderType!==MedexOrderType.CORPORATE_AGREEMENT){
+    setTitleDatavalue("Please select items before submitting....!");
+    setOpen(true);
+    return;
+   }
     const creditNoteShema = {
       invoiceId: "",
       orderId: ApiData?.orderId,
@@ -136,7 +171,7 @@ const BillActionCenter = ({
         facilityName: ApiData?.facilityInfo?.facilityName,
         facilityType: "",
       },
-      lineItems: ApiData?.lineItems,
+      lineItems: ApiData?.lineItems.filter((items:any)=>items.isCancelled===true),
       rateCardInfo: ApiData?.rateCardInfo,
       creditAmount: refund,
       creditTo: {
@@ -158,7 +193,7 @@ const BillActionCenter = ({
     let cancelInfo = {
       cancelledAt: moment(new Date()).unix(),
       cancelledBy: "",
-      cancelReason: ApiData?.cancelInfo?.cancelReason,
+      cancelReason: reason,
       description: "",
     };
     if (ApiData === undefined || ApiData === null) {
@@ -175,11 +210,16 @@ const BillActionCenter = ({
     };
     console.log(orderSchema, "api data on console");
 
-    AHLLBilling.createOrdersData(ApiData);
-    setTitleDatavalue("Updated Successfully");
-    setOpen(true);
+    AHLLBilling.createOrdersData(ApiData).then((res)=>
+    {
+      if(res?.data?.status==="Success"){
+        setTitleDatavalue("Updated Successfully");
+        setOpen(true);
+        setOpenCancelRemarks(false);
+      }
+    });
   };
-
+  //console.log(ApiData.lineItems.filter((items:any)=>{items.isCancelled===true}).length,"length")
   return (
     <>
       <DailogBox
@@ -255,15 +295,17 @@ const BillActionCenter = ({
               ApiData?.status === MedexOrderStatus.OPEN
                 ? "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
                 : ApiData?.status === MedexOrderStatus.PENDING
-                ? "flex-shrink-0 px-3 py-1 text-red-800 text-md text-base bg-red-200 rounded-full"
-                : ApiData?.status === MedexOrderStatus.CLOSED
-                ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
-                : ApiData?.status === MedexOrderStatus.CANCELLED
-                ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
-                : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
+                  ? "flex-shrink-0 px-3 py-1 text-red-800 text-md text-base bg-red-200 rounded-full"
+                  : ApiData?.status === MedexOrderStatus.CLOSED
+                    ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
+                    : ApiData?.status === MedexOrderStatus.CANCELLED
+                      ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
+                      : ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                        ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
+                        : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
             }
           >
-            {ApiData?.status ? ApiData?.status : `New Visit`}
+            {ApiData?.status ? ApiData?.status === '' ? 'open' : ApiData?.status : `New Visit`}
           </div>
           {ApiData?.orderId ? (
             <a
@@ -275,9 +317,9 @@ const BillActionCenter = ({
           ) : null}
           <div className="flex-auto flex gap-x-4 items-center justify-end">
             {ApiData?.status === MedexOrderStatus.CLOSED ||
-            ApiData?.status === MedexOrderStatus.CANCELLED ||
-            ApiData?.status === MedexOrderStatus.PENDING ||
-            ApiData?.status ===
+              ApiData?.status === MedexOrderStatus.CANCELLED ||
+              ApiData?.status === MedexOrderStatus.PENDING ||
+              ApiData?.status ===
               MedexOrderStatus.CANCELLATION_IN_PROGRESS ? null : (
               <div>
                 <button
@@ -327,9 +369,9 @@ const BillActionCenter = ({
               )}
 
             {ApiData?.status === MedexOrderStatus.CLOSED ||
-            ApiData?.status === MedexOrderStatus.CANCELLED ||
-            ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
-            hidecancel ? null : (
+              ApiData?.status === MedexOrderStatus.CANCELLED ||
+              ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
+              hidecancel ? null : (
               <Listbox value={selectedCheckout} onChange={setSelectedCheckout}>
                 {({ open }) => (
                   <>
@@ -430,7 +472,7 @@ const BillActionCenter = ({
 
             {(ApiData?.status === MedexOrderStatus.CLOSED ||
               ApiData?.status === MedexOrderStatus.PENDING) &&
-            !hidecancel ? (
+              !hidecancel ? (
               <button
                 onClick={cancelbillHandler}
                 type="submit"
@@ -452,7 +494,7 @@ const BillActionCenter = ({
             {
               //&& !toggleReview ?
               ApiData?.status === MedexOrderStatus.CLOSED &&
-              showPrintInvoice ? (
+                showPrintInvoice ? (
                 <button
                   onClick={() => {
                     window.print();
@@ -464,24 +506,33 @@ const BillActionCenter = ({
                 </button>
               ) : null
             }
-
             {hidecancel &&
-            (ApiData?.status === MedexOrderStatus.CLOSED ||
-              ApiData?.status === MedexOrderStatus.PENDING) ? (
+              (ApiData?.status === MedexOrderStatus.CLOSED ||
+                ApiData?.status === MedexOrderStatus.PENDING) ? (
               <button
                 type="submit"
-                onClick={(e) => cancelPackage(e)}
-                disabled={ApiData?.cancelInfo?.cancelReason == 0}
+                onClick={(e) => ReviewButtonHandler()}
                 className={
                   ApiData?.cancelInfo?.cancelReason == 0
                     ? "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
                     : "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 }
               >
-                Review & Submit
+                Review 
               </button>
+              // <button
+              //   type="submit"
+              //   onClick={(e) => cancelPackage(e)}
+              //   disabled={ApiData?.cancelInfo?.cancelReason == 0}
+              //   className={
+              //     ApiData?.cancelInfo?.cancelReason == 0
+              //       ? "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
+              //       : "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              //   }
+              // >
+              //   Review & Submit
+              // </button>
             ) : null}
-
             {ApiData?.status === MedexOrderStatus.CANCELLED ? (
               <button
                 onClick={canceRefund}
@@ -504,6 +555,18 @@ const BillActionCenter = ({
           open={open}
           setOpen={setOpen}
           titleDataValue={titleDataValue}
+        />
+      </div>
+      <div>
+        <CancelRemarksDialogBox
+          openCancelRemarks={openCancelRemarks}
+          setOpenCancelRemarks={setOpenCancelRemarks}
+          ApiData={ApiData}
+          creditAt={creditAt}
+          setCreditAt={setCreditAt}
+          setApiSchemaData={setApiSchemaData}
+          cancelPackage={cancelPackage}
+          reason={reason} setReason={setReason}
         />
       </div>
     </>

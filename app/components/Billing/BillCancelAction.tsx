@@ -185,6 +185,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
                 if (res?.data?.status == "Success") {
                     setTitleDatavalue("Updated Successfully");
                     setOpen(true)
+                    location.reload();
                 }
                 else {
                     setTitleDatavalue("Something went wrong....!");

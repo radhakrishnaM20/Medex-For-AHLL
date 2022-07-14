@@ -24,44 +24,8 @@ const ItemsList = ({
   let isEditable =
     (ApiData?.orderType === MedexOrderType.RETAIL ||
       ApiData?.orderType === MedexOrderType.CUSTOM) &&
-    (ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === "");
+    (ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW);
   console.log(isEditable, "Custom is editable check");
-
-  useEffect(() => {
-    if (tableItemData[0]?.itemId === undefined) {
-      const tempTableItemData = tableItemData?.map((itemDetails: any) => ({
-        itemId: itemDetails?.skuId,
-        itemName: itemDetails?.skuName,
-        itemCode: itemDetails?.skuCode,
-        itemDescription: itemDetails?.skuDescription,
-        itemType: itemDetails?.skuType,
-        inclusions: itemDetails?.inclusions ? itemDetails?.inclusions : [],
-        status: "", // will be added in fulfillments
-        statusLog: [], // will be added in fulfillments
-        unitPrice: itemDetails?.skuPrice
-          ? itemDetails?.skuPrice
-          : itemDetails?.skuPrice,
-        quantity: itemDetails?.quantity ? itemDetails?.quantity : 1,
-        price:
-          itemDetails?.skuPrice *
-          (itemDetails?.quantity ? itemDetails?.quantity : 1),
-        group: {
-          groupId: itemDetails?.skuGroup?.skuGroupId,
-          groupName: itemDetails?.skuGroup?.skuGroupName,
-        },
-        subGroup: {
-          subGroupId: itemDetails?.skuSubGroup?.skuSubGroupId,
-          subGroupName: itemDetails?.skuSubGroup?.skuSubGroupName,
-        },
-        remarks: "string",
-        isCancelled: itemDetails?.lineItems?.isCancelled,
-      }));
-
-      setTableItemData(tempTableItemData);
-      //setItemsForAutoFill(true);
-    }
-    console.log(tableItemData, "use effect calling");
-  }, [ApiData?.rateCardInfo?.rateCardId]);
 
   console.log(tableItemData, "table item data from auto fill");
 
@@ -86,7 +50,7 @@ const ItemsList = ({
     let tableData = [...tableItemData];
     if (itemId === tableData[idx].itemId) {
       tableData[idx].quantity = tableData[idx]?.quantity + 1;
-      tableData[idx].price = tableData[idx].price * tableData[idx].quantity;
+      tableData[idx].price = tableData[idx].unitPrice * tableData[idx].quantity;
     }
     setTableItemData(tableData);
   };
@@ -95,6 +59,7 @@ const ItemsList = ({
     let tableData = [...tableItemData];
     if (tableData[idx].quantity > 1) {
       tableData[idx].quantity = tableData[idx]?.quantity - 1;
+      tableData[idx].price = tableData[idx].unitPrice * tableData[idx].quantity;
     }
     setTableItemData(tableData);
   };
@@ -120,32 +85,29 @@ const ItemsList = ({
     if (ApiData?.lineItems) {
       ApiData.lineItems = tableItemData;
       setApiSchemaData(ApiData);
-      //setPriceOfItemForCustom(0)
+      console.log(tableItemData,"use effect calling");
     }
-  });
+  },[tableItemData]);
 
   console.log(tableItemData, "table item data out func");
 
-  const settingTotalAmount = (e: any, contest: any) => {
+  const settingTotalAmount = (e: any, contest: any,idx:any) => {
     setPriceOfItemForCustom(e.target.value);
 
-    let lineItems = [...tableItemData];
-    lineItems.forEach((items: any) => {
+    
+    tableItemData.forEach((items: any) => {
       if (items.itemId === contest.itemId) {
         items.unitPrice = Number(e.target.value);
         items.price = items.quantity * items.unitPrice;
         console.log(items, "item of changed price");
       }
     });
-    ApiData.lineItems = lineItems;
-    setTableItemData(lineItems);
-    setApiSchemaData(ApiData);
+    
+    setTableItemData([...tableItemData]);
+   
 
-    // ApiData.totalAmount = Number(e.target.value)
-    // ApiData.lineItems[0].unitPrice = Number(e.target.value)
-    // ApiData.price = ApiData.lineItems[0].quantity * ApiData.lineItems[0].unitPrice
-    // setApiSchemaData(ApiData)
-    // console.log(ApiData?.lineItems, "api data in setting total amount");
+   
+    console.log(ApiData?.lineItems, "api data in setting total amount");
   };
   console.log(ApiData, "api data in setting total amount");
 
@@ -195,7 +157,7 @@ const ItemsList = ({
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                       >
-                        Aggrement Name
+                        Package Name
                       </th>
                     ) : null}
 
@@ -254,8 +216,9 @@ const ItemsList = ({
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {tableItemData && tableItemData?.length ? (
+                  {tableItemData  ? (
                     tableItemData.map((contest: any, idx: any) => {
+                      console.log(contest?.packageName,ApiData?.orderType,"packageName");
                       const message = "No items Added";
                       console.log(ApiData?.lineItems?.filter(
                         (items: any) =>
@@ -265,7 +228,8 @@ const ItemsList = ({
                         <tr
                           key={idx}
                           className={
-                            ((ApiData?.status===MedexOrderStatus.OPEN || ApiData?.status==="") && ApiData?.orderType !== MedexOrderType?.CORPORATE_AGREEMENT)?"":
+                            ((ApiData?.status===MedexOrderStatus.OPEN || ApiData?.status===MedexOrderStatus.NEW) 
+                            && ApiData?.orderType !== MedexOrderType?.CORPORATE_AGREEMENT)?"":
                             (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT || 
                               ApiData?.lineItems?.filter(
                               (items: any) =>
@@ -294,9 +258,10 @@ const ItemsList = ({
                                     onClick={(e) => showSlider()}
                                     className="underline text-grey-700 mt-2 mr-2 cursor-pointer"
                                   >
-                                    {ApiData?.agreementInfo?.agreementName}
+                                    {contest?.packageName}
                                   </a>
-                                ) : null}
+                                ) : contest?.packageName}
+
                               </div>
                             </td>
                           ) : null}
@@ -317,15 +282,11 @@ const ItemsList = ({
                             {MedexOrderType.CUSTOM === ApiData?.orderType ? (
                               <input
                                 type="number"
-                                // placeholder="0"
-                                // defaultValue={
-                                //   ApiData?.orderId ? contest?.unitPrice : 0
-                                // }
                                 value={contest?.unitPrice>0?contest?.unitPrice:null}
                                 disabled={!isEditable}
                                 className="w-24 py-1 px-2 rounded-lg"
                                 onChange={(e) => {
-                                  settingTotalAmount(e, contest);
+                                  settingTotalAmount(e, contest,idx);
                                 }}
                               />
                             ) : contest?.item?.itemPrice ? (
@@ -368,7 +329,9 @@ const ItemsList = ({
                               colSpan={3}
                             >
                               {
-                                (ApiData?.status === MedexOrderStatus.OPEN||ApiData?.status === "") &&
+                                ((ApiData?.status===MedexOrderStatus.OPEN || ApiData?.status===MedexOrderStatus.NEW) 
+                                && ApiData?.orderType !== MedexOrderType?.CORPORATE_AGREEMENT)?
+
                                 <button
                                   onClick={(e) =>
                                     deleteItems(
@@ -397,18 +360,23 @@ const ItemsList = ({
                                     </svg>
                                   </a>
                                 </button>
+                                :""
                               }
 
                             </td>
                           )}
-                          {((ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.status === MedexOrderStatus.PENDING ) ||
-                          (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.status === MedexOrderStatus.PENDING ) ||
-                            (ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.status === MedexOrderStatus.CLOSED) ||
-                            (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.status === MedexOrderStatus.CLOSED) ||
+                          {
+                          
+                          // ((ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.status === MedexOrderStatus.PENDING ) ||
+                          // (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.status === MedexOrderStatus.PENDING ) ||
+                          //   (ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.status === MedexOrderStatus.CLOSED) ||
+                          //   (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.status === MedexOrderStatus.CLOSED) ||
                             
-                            ApiData?.status ===
-                            MedexOrderStatus.CANCELLATION_IN_PROGRESS) &&
-                            (ApiData?.orderType === MedexOrderType?.RETAIL || ApiData?.orderType === MedexOrderType?.CUSTOM) ? (
+                          //   ApiData?.status ===
+                          //   MedexOrderStatus.CANCELLATION_IN_PROGRESS)&&
+                          
+                            
+                            (ApiData?.status === MedexOrderStatus.PENDING||ApiData?.status === MedexOrderStatus.CLOSED||ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS) ? (
                             ApiData?.lineItems?.filter(
                               (items: any) =>
                                 items.itemId === contest?.itemId &&

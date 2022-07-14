@@ -329,7 +329,7 @@ export default function Quickregistration() {
 
     //     let prismresponse = await prismresults.GetprismUHID(prismobj);
     //     alert(prismresponse);
-    router.push("/registration/PatientNewvisit?appuserid=" + appUserId);
+    router.push("/registration/Info?appuserid=" + appUserId);
   };
   //*********** Save Registartion Function End ************//
   return (
