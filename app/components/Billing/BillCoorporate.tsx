@@ -160,7 +160,7 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
           console.log(agreements?.skus, "tableAgreements")
           lineItems = {
             itemId: agreements?.skus?.[lopa]?.skuId,
-            itemName: agreements?.skus?.[lopa]?.skuName ,
+            itemName: agreements?.skus?.[lopa]?.skuName,
             itemCode: agreements?.skus?.[lopa]?.skuCode,
             itemDescription: agreements?.skus?.[lopa]?.skuDescription,
             itemType: agreements?.skus?.[lopa]?.skuType,
@@ -174,11 +174,11 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
               (agreements?.skus?.[lopa]?.quantity ? agreements?.skus?.[lopa]?.quantity : 1),
             group: {
               groupId: agreements?.skus?.[lopa]?.skuGroup?.skuGroupId,
-              groupName: agreements?.skus?.[lopa]?.skuGroup?.skuGroupName ?agreements?.skus?.[lopa]?.skuGroup?.skuGroupName: agreements?.skus?.[lopa]?.skuGroup?.skuGroup,
+              groupName: agreements?.skus?.[lopa]?.skuGroup?.skuGroupName ? agreements?.skus?.[lopa]?.skuGroup?.skuGroupName : agreements?.skus?.[lopa]?.skuGroup?.skuGroup,
             },
             subGroup: {
-              subGroupId: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId ?agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId : agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId,
-              subGroupName: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupName ? agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupName: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroup,
+              subGroupId: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId ? agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId : agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupId,
+              subGroupName: agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupName ? agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroupName : agreements?.skus?.[lopa]?.skuSubGroup?.skuSubGroup,
             },
             remarks: "string",
           };
@@ -204,10 +204,10 @@ const BillInfo = ({ apiData, disableAllPostIfCancel,
   const showSlider = (e) => {
     setShow(true)
   }
-  console.log(status, `sta`)
+  console.log(corporateAgreements, `corporate Agreement`)
   console.log(apiData?.agreementInfo?.agreementId, `show in main`)
 
-  return(
+  return (
     <>
 
       <div className="p-4 sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 sm:pt-5">
