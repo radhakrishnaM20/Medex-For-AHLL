@@ -12,6 +12,7 @@ import { MedexOrderStatus } from "../../models/MedexOrder";
 import { CheckCircleIcon, ChevronRightIcon } from '@heroicons/react/solid'
 import Link from 'next/link'
 import { Sku_Type } from "../../models/MedexSku";
+import {MailIcon, PhoneIcon} from "@heroicons/react/outline";
 
 
 const BillInfo = ({ apiData, setTableItemData, tableItemData, setApiSchemaData, setSelectedAgreement, disable
@@ -220,108 +221,148 @@ const BillInfo = ({ apiData, setTableItemData, tableItemData, setApiSchemaData, 
             </div>
 
           </div>
-          <div className="ml-20 grid grid-cols-1 gap-4 pb-4">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-200">
-                <tr>
 
-                  <th
-                    scope="col"
-                    className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                  >
-                    Agreement Name
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                  >
-                    Package/Item Name
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                  >
-                    Sponsorship(%)
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {
-                  corporateAgreements ? corporateAgreements.map((agreement, idx) => {
-                    return (
-                      <tr>
-                        <td className="truncate  uppercase">
-                          {agreement?.agreementName}
-                        </td>
-                        <td>
-                          {agreement?.skus?.map((skuInclusion, idx) => {
-                            return (
-                              <ul>
-                                 {
-                                  (MedexOrderStatus.OPEN===apiData?.status||MedexOrderStatus.NEW===apiData?.status)?
-                                  (<li className="hover:cursor-pointer" tooltip={skuInclusion.skuName} onClick={(e) => isCorporateNamesHandler(agreement, skuInclusion)}><a>{skuInclusion.skuName}</a>
-                                   </li>)
-                                   :(
-                                    <li tooltip={skuInclusion.skuName} ><a>{skuInclusion.skuName}</a>
-                                   </li>
-                                   )
-                                 } 
-                               
-                              </ul>
-                            )
-                          })}
-                        </td>
-                        <td>
-                          {agreement?.sponsorshipPercent}
-                        </td>
-                      </tr>
-                    )
-                  }) : null
-                }
-
-              </tbody>
-            </table>
-
-
-            {/* <ul role="list" className="divide-y divide-gray-200">
-              {corporateAgreements ? corporateAgreements.map((agreement, idx) => (
-                <li onClick={(e) => isCorporateNamesHandler(agreement)}
-                  key={idx}>
-                  <a className="block hover:bg-gray-50">
-                    <div className="flex items-center px-4 py-4 sm:px-6">
-                      <div className="min-w-0 flex-1 flex items-center">
-
-                        <div className="min-w-0 flex-1 px-  4 md:grid md:grid-cols-2 md:gap-4">
-                          <div>
-                            <p className="text-sm font-medium text-indigo-600 truncate">Agreement Name</p>
-                            <p className="mt-2 flex items-center text-sm text-gray-500">
-                              <span className="truncate  uppercase">{agreement?.agreementName}</span>
-                            </p>
-                          </div>
-                          <div className="hidden md:block">
-                            <div>
-                              package Name
-                              {agreement?.skus.map((sku) => (
-                                <p className="mt-2 flex items-center text-sm text-gray-500">
-
-                                  <CheckCircleIcon className="flex-shrink-0 mr-1.5 h-5 w-5 text-green-400 uppercase" aria-hidden="true" />
-                                  {sku?.skuName}
-                                </p>
-                              ))}
-
-                            </div>
-                          </div>
-                        </div>
+          <div className="px-8">
+            <ul role="list" className="divide-y divide-gray-200">
+              {corporateAgreements? corporateAgreements.map((agreement, idx) => (
+                  <li key={idx} className="py-4 flex">
+                    <div className="ml-3 grid grid-cols-6">
+                      <div className="col-span-2">
+                        <p className="text-lg font-medium text-gray-900">{agreement.agreementName}</p>
+                        <p className="text-sm text-gray-500">{agreement.sponsorshipPercent}% Sponsored by Corporate</p>
                       </div>
-                      <div>
-                        <ChevronRightIcon className="h-5 w-5 text-gray-400" aria-hidden="true" />
-                      </div>
+
+                      <ul role="list" className="col-span-4 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                        {agreement?.skus?.map((skuInclusion, idx) => (
+                            <li key={idx}
+                                onClick={(e) => isCorporateNamesHandler(agreement, skuInclusion)}
+                                className="cursor-pointer col-span-1 bg-white rounded-lg shadow divide-y divide-gray-200">
+                              <div className="w-full flex items-center justify-between p-6 space-x-6">
+                                <div className="flex-1 truncate">
+                                  <div className="flex items-center space-x-3">
+                                    <h3 className="text-gray-900 text-sm font-medium truncate">{skuInclusion.skuName}</h3>
+                                    <span className="flex-shrink-0 inline-block px-2 py-0.5 text-green-800 text-xs font-medium bg-green-100 rounded-full">
+                  Package
+                </span>
+                                  </div>
+                                  <p className="mt-1 text-gray-500 text-sm truncate">{skuInclusion.skuDescription}</p>
+                                </div>
+                                {/*<img className="w-10 h-10 bg-gray-300 rounded-full flex-shrink-0" src={person.imageUrl} alt="" />*/}
+                              </div>
+                            </li>
+                        ))}
+                      </ul>
+
                     </div>
-                  </a>
-                </li>
-              )) : null}
-            </ul> */}
+
+                  </li>
+              )): null}
+            </ul>
+
           </div>
+
+          {/*<div className="ml-20 grid grid-cols-1 gap-4 pb-4">*/}
+          {/*  <table className="min-w-full divide-y divide-gray-200">*/}
+          {/*    <thead className="bg-gray-200">*/}
+          {/*      <tr>*/}
+
+          {/*        <th*/}
+          {/*          scope="col"*/}
+          {/*          className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"*/}
+          {/*        >*/}
+          {/*          Agreement Name*/}
+          {/*        </th>*/}
+          {/*        <th*/}
+          {/*          scope="col"*/}
+          {/*          className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"*/}
+          {/*        >*/}
+          {/*          Package/Item Name*/}
+          {/*        </th>*/}
+          {/*        <th*/}
+          {/*          scope="col"*/}
+          {/*          className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"*/}
+          {/*        >*/}
+          {/*          Sponsorship(%)*/}
+          {/*        </th>*/}
+          {/*      </tr>*/}
+          {/*    </thead>*/}
+          {/*    <tbody className="bg-white divide-y divide-gray-200">*/}
+          {/*      {*/}
+          {/*        corporateAgreements ? corporateAgreements.map((agreement, idx) => {*/}
+          {/*          return (*/}
+          {/*            <tr>*/}
+          {/*              <td className="truncate  uppercase">*/}
+          {/*                {agreement?.agreementName}*/}
+          {/*              </td>*/}
+          {/*              <td>*/}
+          {/*                {agreement?.skus?.map((skuInclusion, idx) => {*/}
+          {/*                  return (*/}
+          {/*                    <ul>*/}
+          {/*                       {*/}
+          {/*                        (MedexOrderStatus.OPEN===apiData?.status||MedexOrderStatus.NEW===apiData?.status)?*/}
+          {/*                        (<li className="hover:cursor-pointer" tooltip={skuInclusion.skuName} onClick={(e) => isCorporateNamesHandler(agreement, skuInclusion)}><a>{skuInclusion.skuName}</a>*/}
+          {/*                         </li>)*/}
+          {/*                         :(*/}
+          {/*                          <li tooltip={skuInclusion.skuName} ><a>{skuInclusion.skuName}</a>*/}
+          {/*                         </li>*/}
+          {/*                         )*/}
+          {/*                       } */}
+          {/*                     */}
+          {/*                    </ul>*/}
+          {/*                  )*/}
+          {/*                })}*/}
+          {/*              </td>*/}
+          {/*              <td>*/}
+          {/*                {agreement?.sponsorshipPercent}*/}
+          {/*              </td>*/}
+          {/*            </tr>*/}
+          {/*          )*/}
+          {/*        }) : null*/}
+          {/*      }*/}
+
+          {/*    </tbody>*/}
+          {/*  </table>*/}
+
+          {/*</div>*/}
+
+          {/*<ul role="list" className="divide-y divide-gray-200">*/}
+          {/*    {corporateAgreements ? corporateAgreements.map((agreement, idx) => (*/}
+          {/*      <li onClick={(e) => isCorporateNamesHandler(agreement)}*/}
+          {/*        key={idx}>*/}
+          {/*        <a className="block hover:bg-gray-50">*/}
+          {/*          <div className="flex items-center px-4 py-4 sm:px-6">*/}
+          {/*            <div className="min-w-0 flex-1 flex items-center">*/}
+
+          {/*              <div className="min-w-0 flex-1 px-  4 md:grid md:grid-cols-2 md:gap-4">*/}
+          {/*                <div>*/}
+          {/*                  <p className="text-sm font-medium text-indigo-600 truncate">Agreement Name</p>*/}
+          {/*                  <p className="mt-2 flex items-center text-sm text-gray-500">*/}
+          {/*                    <span className="truncate  uppercase">{agreement?.agreementName}</span>*/}
+          {/*                  </p>*/}
+          {/*                </div>*/}
+          {/*                <div className="hidden md:block">*/}
+          {/*                  <div>*/}
+          {/*                    package Name*/}
+          {/*                    {agreement?.skus.map((sku) => (*/}
+          {/*                      <p className="mt-2 flex items-center text-sm text-gray-500">*/}
+
+          {/*                        <CheckCircleIcon className="flex-shrink-0 mr-1.5 h-5 w-5 text-green-400 uppercase" aria-hidden="true" />*/}
+          {/*                        {sku?.skuName}*/}
+          {/*                      </p>*/}
+          {/*                    ))}*/}
+
+          {/*                  </div>*/}
+          {/*                </div>*/}
+          {/*              </div>*/}
+          {/*            </div>*/}
+          {/*            <div>*/}
+          {/*              <ChevronRightIcon className="h-5 w-5 text-gray-400" aria-hidden="true" />*/}
+          {/*            </div>*/}
+          {/*          </div>*/}
+          {/*        </a>*/}
+          {/*      </li>*/}
+          {/*    )) : null}*/}
+          {/*  </ul>*/}
 
         </div>
 
