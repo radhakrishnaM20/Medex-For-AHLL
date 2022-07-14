@@ -49,7 +49,7 @@ jobs:
           echo "NEXT_PUBLIC_MEDE_ENV=play
           NEXT_PUBLIC_AUTH0_ORIGIN=https://ahll.play.medeintegra.app
           NEXT_PUBLIC_AUTH0_DOMAIN=auth.sandbox.medeintegra.dev
-          NEXT_PUBLIC_AUTH0_CLIENT_ID=fj0H4TsKg2jouxfTAEmaZrEyf4204v9Y
+          NEXT_PUBLIC_AUTH0_CLIENT_ID=5wyD5wixfo25evVW5PEpkJGrL3AFlOsI
           " >> .env.local
           npm run-script publish:ghcr:play
 

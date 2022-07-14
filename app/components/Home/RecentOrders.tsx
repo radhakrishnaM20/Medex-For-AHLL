@@ -3,6 +3,7 @@ import axios from "axios";
 import Link from "next/link";
 import {useEffect, useState} from "react";
 import Router from "next/router";
+import { MedexOrderType } from "../../models/MedexOrder";
 
 
 const RecentOrders = () => {
@@ -39,6 +40,29 @@ const RecentOrders = () => {
         callAPI()
     }, [])
 
+    const routeHandler = (contest) => {
+        //console.log(JSON.stringify(contest));
+        if (MedexOrderType.CORPORATE_AGREEMENT === contest.orderType) {
+          Router.push({
+            pathname: "../billing/corporatebill",
+            query: { orderId: contest?.orderId },
+          });
+        }
+    
+        if (MedexOrderType.RETAIL === contest.orderType) {
+          Router.push({
+            pathname: "/billing/retailBill",
+            query: { orderId: contest?.orderId },
+          });
+        }
+        if (MedexOrderType.CUSTOM === contest.orderType) {
+          Router.push({
+            pathname: "../billing/viewCustomPage",
+            query: { orderId: contest?.orderId },
+          });
+        }
+      };
+
 
     return (
         <section aria-labelledby="recent-hires-title">
@@ -59,13 +83,13 @@ const RecentOrders = () => {
                                                 <p className="text-sm font-medium text-gray-900 truncate">{res?.customerInfo?.fullName}</p>
                                                 <p className="text-sm text-gray-500 capitalize truncate">{res?.orderType} | INR {res?.totalAmount}</p>
                                             </div>
-                                            <a
-                                                onClick={() => {
-                                                    Router.push({
-                                                        pathname: "/billing/viewBills",
-                                                        query: {orderId: res?.orderId},
-                                                    });
-                                                }}
+                                            <a onClick={(e)=>routeHandler(res)}
+                                                // onClick={() => {
+                                                //     Router.push({
+                                                //         pathname: "/billing/openBill",
+                                                //         query: {orderId: res?.orderId},
+                                                //     });
+                                                // }}
                                                 className=
                                                     {res?.status === "open" ? "cursor-pointer flex-shrink-0 px-4 py-2 text-green-800 text-sm font-medium bg-green-100 rounded-full"
                                                         : res?.status === "closed" ? "cursor-pointer flex-shrink-0 px-4 py-2 text-blue-800 text-sm font-medium bg-blue-100 rounded-full"

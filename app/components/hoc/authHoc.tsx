@@ -57,7 +57,7 @@ export default function withAuthHoc(WrappedComponent: any) {
     const localLogout = useCallback(() => {
       clearLocalStorage();
       // Logout from Auth0 and redirect back to application
-      logout({returnTo: `${window.location.origin}/login`});
+      logout({returnTo: `${window.location.origin}`});
     }, []);
 
     if (isLoading) return <MedeXLoadingOverlay />;

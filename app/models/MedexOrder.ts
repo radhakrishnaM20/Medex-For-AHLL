@@ -1,14 +1,17 @@
 export class MedexOrderType {
-    static CUSTOM = 'custom'; // Items and Price defined by the user at the time of billing
-    static RETAIL = 'retail'; // Items and Price Based on Rate Card
-    static CORPORATE_AGREEMENT = 'corporate_agreement'; // Items and Price Based on Agreement with Coorporate
+  static CUSTOM = "custom"; // Items and Price defined by the user at the time of billing
+  static RETAIL = "retail"; // Items and Price Based on Rate Card
+  static CORPORATE_AGREEMENT = "corporate_agreement"; // Items and Price Based on Agreement with Coorporate
 }
 
 export class MedexOrderStatus {
-    static OPEN = 'open';
-    static CLOSED = 'closed';
-    static PARTIALLY_CANCELLED = 'partially_cancelled';
-    static CANCELLED = 'cancelled';
-    static HIDDEN = false;
-    static PENDING = 'pending';
+  static NEW = 'New Visit';
+  static OPEN = 'open';
+  static CLOSED = 'closed';
+  static PARTIALLY_CANCELLED = 'partially_cancelled';
+  static CANCELLED = 'cancelled';
+  static HIDDEN = false;
+  static PENDING = 'pending';
+  static CANCELLATION_IN_PROGRESS = 'cancellation_in_progress';
 }
+
