@@ -50,7 +50,7 @@ const ItemsList = ({
     let tableData = [...tableItemData];
     if (itemId === tableData[idx].itemId) {
       tableData[idx].quantity = tableData[idx]?.quantity + 1;
-      tableData[idx].price = tableData[idx].price * tableData[idx].quantity;
+      tableData[idx].price = tableData[idx].unitPrice * tableData[idx].quantity;
     }
     setTableItemData(tableData);
   };
@@ -59,6 +59,7 @@ const ItemsList = ({
     let tableData = [...tableItemData];
     if (tableData[idx].quantity > 1) {
       tableData[idx].quantity = tableData[idx]?.quantity - 1;
+      tableData[idx].price = tableData[idx].unitPrice * tableData[idx].quantity;
     }
     setTableItemData(tableData);
   };
@@ -93,22 +94,19 @@ const ItemsList = ({
   const settingTotalAmount = (e: any, contest: any,idx:any) => {
     setPriceOfItemForCustom(e.target.value);
 
-    let lineItems = [...tableItemData];
-    lineItems.forEach((items: any) => {
+    
+    tableItemData.forEach((items: any) => {
       if (items.itemId === contest.itemId) {
         items.unitPrice = Number(e.target.value);
         items.price = items.quantity * items.unitPrice;
         console.log(items, "item of changed price");
       }
     });
-    ApiData.lineItems = lineItems;
-    setTableItemData(lineItems);
-    setApiSchemaData(ApiData);
+    
+    setTableItemData([...tableItemData]);
+   
 
-    //ApiData.totalAmount = Number(e.target.value)
-   // ApiData.lineItems[0].unitPrice = Number(e.target.value)
-   // ApiData.price = ApiData.lineItems[0].quantity * ApiData.lineItems[0].unitPrice
-    //setApiSchemaData(ApiData)
+   
     console.log(ApiData?.lineItems, "api data in setting total amount");
   };
   console.log(ApiData, "api data in setting total amount");
