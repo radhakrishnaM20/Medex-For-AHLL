@@ -2,8 +2,8 @@ import { MedexOrderType } from "../../models/MedexOrder";
 import conetnt from "../../services/content.service";
 
 function ViewRateCardItems({ tableItemData, retailRateCard, apiData }: any) {
-  //console.log(retailRateCard,"view items");
-  // let inclusions = JSON.parse(tableItemData[0].inclusions)
+  console.log(retailRateCard,"viewAllItems");
+  
 
   return (
     <div>
@@ -29,6 +29,12 @@ function ViewRateCardItems({ tableItemData, retailRateCard, apiData }: any) {
               >
                 Item Name
               </th>
+              <th
+                scope="col"
+                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                RateCard Name
+              </th>
             </tr>
           </thead>
           <tbody className="bg-white divide-y  divide-gray-200">
@@ -37,16 +43,16 @@ function ViewRateCardItems({ tableItemData, retailRateCard, apiData }: any) {
                   return (
                     <tr key={idx}>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                        {item?.group?.groupName}
+                        {item?.itemInfo?.group?.groupName}
                       </td>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                        {item?.subGroup?.subGroupName}
+                        {item?.itemInfo?.subGroup?.subGroupName}
                       </td>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                        {item?.itemName}
+                        {item?.itemInfo?.itemName}
                       </td>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                        {item?.itemPrice}
+                        {item?.rateCardName}
                       </td>
                     </tr>
                   );

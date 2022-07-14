@@ -33,34 +33,32 @@ const ItemsList = ({
     e.preventDefault();
 
     if (tableItemData.length > 1) {
-      // const delconfirm = confirm("Are you sure want to delete...!");
-      // if (delconfirm) {
         let newTableItemData = tableItemData.filter(
           (value: any) => value.itemId !== itemId
         );
-
         setTableItemData(newTableItemData);
-      // }
+      
     } else {
       alert("you can not delete all items...!");
     }
   };
 
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
-    let tableData = [...tableItemData];
-    if (itemId === tableData[idx].itemId) {
-      tableData[idx].quantity = tableData[idx]?.quantity + 1;
-      tableData[idx].price = tableData[idx].price * tableData[idx].quantity;
+   // let tableData = [...tableItemData];
+    if (itemId === tableItemData[idx].itemId) {
+      tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
+      tableItemData[idx].price = tableItemData[idx].unitPrice * tableItemData[idx].quantity;
     }
-    setTableItemData(tableData);
+    setTableItemData([...tableItemData]);
   };
 
   const quantityDecrementhanler = async (idx: any) => {
-    let tableData = [...tableItemData];
-    if (tableData[idx].quantity > 1) {
-      tableData[idx].quantity = tableData[idx]?.quantity - 1;
+   // let tableData = [...tableItemData];
+    if (tableItemData[idx].quantity > 1) {
+      tableItemData[idx].quantity = tableItemData[idx]?.quantity - 1;
+      tableItemData[idx].price = tableItemData[idx].unitPrice * tableItemData[idx].quantity;
     }
-    setTableItemData(tableData);
+    setTableItemData([...tableItemData]);
   };
 
   const checkBoxHandler = (e: any, context: any, idx: any) => {
@@ -92,23 +90,15 @@ const ItemsList = ({
 
   const settingTotalAmount = (e: any, contest: any,idx:any) => {
     setPriceOfItemForCustom(e.target.value);
-
-    let lineItems = [...tableItemData];
-    lineItems.forEach((items: any) => {
+   tableItemData.forEach((items: any) => {
       if (items.itemId === contest.itemId) {
         items.unitPrice = Number(e.target.value);
         items.price = items.quantity * items.unitPrice;
         console.log(items, "item of changed price");
       }
     });
-    ApiData.lineItems = lineItems;
-    setTableItemData(lineItems);
-    setApiSchemaData(ApiData);
-
-    //ApiData.totalAmount = Number(e.target.value)
-   // ApiData.lineItems[0].unitPrice = Number(e.target.value)
-   // ApiData.price = ApiData.lineItems[0].quantity * ApiData.lineItems[0].unitPrice
-    //setApiSchemaData(ApiData)
+    setTableItemData([...tableItemData]);
+    
     console.log(ApiData?.lineItems, "api data in setting total amount");
   };
   console.log(ApiData, "api data in setting total amount");
