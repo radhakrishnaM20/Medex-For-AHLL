@@ -72,9 +72,9 @@ export default function Slider({
                         <Dialog.Title className="text-lg font-medium text-gray-900">
                           {tableItemData?.[0]?.itemName}
                           {apiData?.orderType === MedexOrderType.RETAIL && (
-                            <div>
-                              sort By:<select name="sortBy" id="sortBy" onChange={(e) => onChangeSortingDataHandler(e)}>
-                                <option value="">-- Select --</option>
+                            <div className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                              sort By:<select name="sortBy" id="sortBy" onChange={(e) => onChangeSortingDataHandler(e)} className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                <option value="">-- Sort By --</option>
                                 <option value="A">A-Z Ascending Order</option>
                                 <option value="Z">Z-A Descending Order</option>
                               </select></div>)

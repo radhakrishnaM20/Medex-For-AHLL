@@ -85,9 +85,6 @@ function Reffered({ ApiData, setApiSchemaData }: any) {
   const doctorResulthandler = (context: any) => {
     console.log(context, "Contextttttttt");
     setSearchedValue(context?.referralName);
-
-    // referralSchema.referrerNameId = context?.referralId;
-    // referralSchema.referrerName = context?.referralName;
     ApiData.referralInfo.referrerNameId = context?.referralId;
     ApiData.referralInfo.referrerName = context?.referralName;
     setFilteredData([]);
