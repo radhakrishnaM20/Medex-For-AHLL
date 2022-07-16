@@ -7,6 +7,7 @@ import skuservice from "../../services/sku.service";
 
 const Skuadd: NextPage = () => {
   const { register, handleSubmit, formState } = useForm();
+
   const [totalPrice, setTotalPrice] = useState(0);
   const { errors } = formState;
   const [status, setStatus] = React.useState(0); // 0: no show, 1: show yes, 2: show no.
@@ -64,20 +65,20 @@ const Skuadd: NextPage = () => {
     ) as HTMLInputElement;
 
     const skutotalprice = document.getElementById("Price") as HTMLInputElement;
-    skutotalprice.defaultValue = "0";
+    // skutotalprice.defaultValue = "0";
     if (selallsku?.checked == true) {
       for (let i = 0; i < inputs.length; i++) {
         inputs[i].checked = true;
         // const skutotalprice = document.getElementById("Price") as HTMLInputElement;
-        skutotalprice.defaultValue =
-          Number(skutotalprice.defaultValue) + Number(Skulist[i].skuPrice) + "";
+        // skutotalprice.defaultValue =
+        //   Number(skutotalprice.defaultValue) + Number(Skulist[i].skuPrice) + "";
         setTotalPrice(totalPrice + Number(Skulist[i].skuPrice));
       }
     } else {
       for (let i = 0; i < inputs.length; i++) {
         inputs[i].checked = false;
       }
-      skutotalprice.defaultValue = "0";
+      //   skutotalprice.defaultValue = "0";
       setTotalPrice(0);
     }
   };
@@ -105,16 +106,16 @@ const Skuadd: NextPage = () => {
     }
     if (selallsku.checked == true) {
       inputs[skuid].checked = true;
-      skutotalprice.defaultValue =
-        Number(skutotalprice.defaultValue) +
-        Number(Skulist[skuid].skuPrice) +
-        "";
+      //   skutotalprice.defaultValue =
+      //     Number(skutotalprice.defaultValue) +
+      //     Number(Skulist[skuid].skuPrice) +
+      //     "";
       setTotalPrice(totalPrice + Number(Skulist[skuid].skuPrice));
     } else {
-      skutotalprice.defaultValue =
-        Number(skutotalprice.defaultValue) -
-        Number(Skulist[skuid].skuPrice) +
-        "";
+      //   skutotalprice.defaultValue =
+      //     Number(skutotalprice.defaultValue) -
+      //     Number(Skulist[skuid].skuPrice) +
+      //     "";
       if (totalPrice > Number(Skulist[skuid].skuPrice)) {
         setTotalPrice(totalPrice - Number(Skulist[skuid].skuPrice));
       }
@@ -122,7 +123,6 @@ const Skuadd: NextPage = () => {
       //     setTotalPrice(totalPrice - Number(Skulist[skuid].skuPrice));
       //   }
     }
-    console.log(skutotalprice.defaultValue, "total value");
   };
 
   const passingPirce = (e: any, skuData: any) => {
