@@ -50,8 +50,8 @@ const Skuadd: NextPage = () => {
       skuPrice: Number(insData.Price),
       isActive: true,
     };
-    // console.log(SKUOBJ, "passing to schema");
-    // alert("Insert SKU Data :: " + JSON.stringify(SKUOBJ));
+
+    alert("Insert SKU Data :: " + JSON.stringify(SKUOBJ));
     const result = await skuservice.createSKU(SKUOBJ);
     alert("Insert String :: " + result.statusText);
     if (result.statusText == "Created") {
@@ -65,20 +65,16 @@ const Skuadd: NextPage = () => {
     ) as HTMLInputElement;
 
     const skutotalprice = document.getElementById("Price") as HTMLInputElement;
-    // skutotalprice.defaultValue = "0";
+
     if (selallsku?.checked == true) {
       for (let i = 0; i < inputs.length; i++) {
         inputs[i].checked = true;
-        // const skutotalprice = document.getElementById("Price") as HTMLInputElement;
-        // skutotalprice.defaultValue =
-        //   Number(skutotalprice.defaultValue) + Number(Skulist[i].skuPrice) + "";
         setTotalPrice(totalPrice + Number(Skulist[i].skuPrice));
       }
     } else {
       for (let i = 0; i < inputs.length; i++) {
         inputs[i].checked = false;
       }
-      //   skutotalprice.defaultValue = "0";
       setTotalPrice(0);
     }
   };
@@ -106,33 +102,35 @@ const Skuadd: NextPage = () => {
     }
     if (selallsku.checked == true) {
       inputs[skuid].checked = true;
-      //   skutotalprice.defaultValue =
-      //     Number(skutotalprice.defaultValue) +
-      //     Number(Skulist[skuid].skuPrice) +
-      //     "";
+      console.log(Skulist[skuid].skuPrice, "sku price of perticuler item");
       setTotalPrice(totalPrice + Number(Skulist[skuid].skuPrice));
     } else {
-      //   skutotalprice.defaultValue =
-      //     Number(skutotalprice.defaultValue) -
-      //     Number(Skulist[skuid].skuPrice) +
-      //     "";
       if (totalPrice > Number(Skulist[skuid].skuPrice)) {
         setTotalPrice(totalPrice - Number(Skulist[skuid].skuPrice));
       }
-      //   else {
-      //     setTotalPrice(totalPrice - Number(Skulist[skuid].skuPrice));
-      //   }
     }
   };
 
-  const passingPirce = (e: any, skuData: any) => {
+  const passingPirce = (e: any, skuData: any, idx: any) => {
+    let inputs: any = document.getElementsByName("testchbox");
+
     let settingPriceForSkuItems = [...Skulist];
     settingPriceForSkuItems.forEach((items: any) => {
       if (items?.skuId === skuData?.skuId) {
         items.skuPrice = Number(e.target.value);
       }
     });
+    let totalAmount = 0;
+
+    for (let i = 0; i < settingPriceForSkuItems.length; i++) {
+      if (inputs[i].checked == true) {
+        totalAmount = totalAmount + Number(settingPriceForSkuItems[i].skuPrice);
+      }
+    }
+
     SetSkulist(settingPriceForSkuItems);
+
+    setTotalPrice(totalAmount);
   };
   console.log(Skulist, "sku list");
   console.log(totalPrice, "total price ");
@@ -439,7 +437,7 @@ const Skuadd: NextPage = () => {
                                           type="text"
                                           value={skudata.skuPrice}
                                           onChange={(e: any) =>
-                                            passingPirce(e, skudata)
+                                            passingPirce(e, skudata, idx)
                                           }
                                         />
                                       </td>
