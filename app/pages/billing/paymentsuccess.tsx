@@ -43,9 +43,6 @@ const PaymentSuccess = () => {
     }
   }, []);
 
-
-
-
   const updateHandler = () => {
     let transactionInfo: any;
    

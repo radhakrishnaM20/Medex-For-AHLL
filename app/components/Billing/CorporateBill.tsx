@@ -297,6 +297,8 @@ const CorporateBill = () => {
 
 
   const updateOpenOrder = () => {
+    apiSchemaData.lineItems=tableItemData;
+    apiSchemaData.agreementInfo=selectedAgreement;
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
