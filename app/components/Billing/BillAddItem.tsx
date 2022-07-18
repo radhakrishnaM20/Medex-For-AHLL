@@ -401,7 +401,8 @@ const BillAddItem = ({
           // items?.skuPrice === 0 || items?.skuPrice
           //   ? items?.skuPrice
           //   : items?.itemInfo?.itemPrice,
-          items?.itemInfo?.itemPrice && apiData?.orderType !== MedexOrderType.CUSTOM
+          items?.itemInfo?.itemPrice &&
+          apiData?.orderType !== MedexOrderType.CUSTOM
             ? items?.itemInfo?.itemPrice
             : items?.skuPrice,
         quantity: items?.skuQuantity ? items?.itemInfo?.itemQuantity : 1,
@@ -542,7 +543,10 @@ console.log(viewAllItems,"viewAllItems");
             <Combobox
               as="div"
               value={selectedItem}
-              onChange={(item: any) => { addFilteredItems(item); setSelectedItem(item) }}
+              onChange={(item: any) => {
+                addFilteredItems(item);
+                setSelectedItem(item);
+              }}
             >
               {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
               <div className="relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer  focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
@@ -584,9 +588,9 @@ console.log(viewAllItems,"viewAllItems");
                           {({ active, selected }) => (
                             <>
                               <li
-                                onClick={() => {
-                                  addFilteredItems(item);
-                                }}
+                              // onClick={() => {
+                              //   addFilteredItems(item);
+                              // }}
                               >
                                 <div className="flex overflow-x-auto ">
                                   <span
