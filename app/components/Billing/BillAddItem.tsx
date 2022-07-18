@@ -342,18 +342,24 @@ const BillAddItem = ({
     let itemStatus: boolean = false;
     tableItemData
       ? tableItemData.map((res: any, idx: any) => {
-        console.log(res?.itemId, items , `add another`)
+          console.log(res?.itemId, items, `add another`);
           compareId = res?.itemId;
 
           //console.log(res?.itemId === items?.itemInfo?.itemId , res?.rateCardId===items?.rateCardId , apiData?.orderType===MedexOrderType.RETAIL,"Retail");
-          if (res?.itemId === items?.itemInfo?.itemId && res?.rateCardId===items?.rateCardId && apiData?.orderType===MedexOrderType.RETAIL) {
+          if (
+            res?.itemId === items?.itemInfo?.itemId &&
+            res?.rateCardId === items?.rateCardId &&
+            apiData?.orderType === MedexOrderType.RETAIL
+          ) {
             itemStatus = true;
             const delconfirm = confirm("Are you sure want to Add Another ...!");
             if (delconfirm) {
               tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
             }
-          }
-         else if (res?.itemId === items?.itemInfo?.itemId && apiData?.orderType!==MedexOrderType.RETAIL) {
+          } else if (
+            res?.itemId === items?.itemInfo?.itemId &&
+            apiData?.orderType !== MedexOrderType.RETAIL
+          ) {
             itemStatus = true;
             const delconfirm = confirm("Are you sure want to Add Another ...!");
             if (delconfirm) {
@@ -400,7 +406,8 @@ const BillAddItem = ({
           // items?.skuPrice === 0 || items?.skuPrice
           //   ? items?.skuPrice
           //   : items?.itemInfo?.itemPrice,
-          items?.itemInfo?.itemPrice && apiData?.orderType !== MedexOrderType.CUSTOM
+          items?.itemInfo?.itemPrice &&
+          apiData?.orderType !== MedexOrderType.CUSTOM
             ? items?.itemInfo?.itemPrice
             : items?.skuPrice,
         quantity: items?.skuQuantity ? items?.itemInfo?.itemQuantity : 1,
@@ -523,7 +530,10 @@ const BillAddItem = ({
             <Combobox
               as="div"
               value={selectedItem}
-              onChange={(item:any) => {addFilteredItems(item); setSelectedItem(item)}}
+              onChange={(item: any) => {
+                addFilteredItems(item);
+                setSelectedItem(item);
+              }}
             >
               {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
               <div className="relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer  focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
@@ -565,9 +575,9 @@ const BillAddItem = ({
                           {({ active, selected }) => (
                             <>
                               <li
-                                onClick={() => {
-                                  addFilteredItems(item);
-                                }}
+                              // onClick={() => {
+                              //   addFilteredItems(item);
+                              // }}
                               >
                                 <div className="flex overflow-x-auto ">
                                   <span
