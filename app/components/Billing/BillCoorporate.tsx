@@ -12,20 +12,33 @@ import { MedexOrderStatus } from "../../models/MedexOrder";
 import { CheckCircleIcon, ChevronRightIcon } from '@heroicons/react/solid'
 import Link from 'next/link'
 import { Sku_Type } from "../../models/MedexSku";
+import { MailIcon, PhoneIcon } from "@heroicons/react/outline";
+import { Combobox } from "@headlessui/react";
+import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 
 
-const BillInfo = ({ apiData, setTableItemData, tableItemData, setApiSchemaData, setSelectedAgreement, disable
+function classNames(...classes: any) {
+  return classes.filter(Boolean).join(" ");
+}
+const BillInfo = ({ apiData, setTableItemData, tableItemData, setApiSchemaData, setSelectedAgreement, selectedAgreement, disable
 }: any) => {
 
   const [show, setShow] = useState(false)
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [billInstructions, setBillInstructions] = useState()
   const [corporateAgreements, setCorporateAgreements] = useState();
+  const [filteredData, setFilteredData] = useState([]);
+  // const [chooseAgreement, setChooseAgreement] = useState({});
+
+  const [agreementPackages, setAgreementPackages] = useState();
+  const [filteredPackageData, setFilteredPackageData] = useState([]);
+  const [choosePackage, setChoosePackage] = useState({ skuId: tableItemData?.itemId, skuName: tableItemData?.itemName });
+
   let employerName = apiData?.employerInfo?.employerName;
-  console.log(apiData, `apiData Coarporate Component`)
+
+  console.log(tableItemData, `apiData Coarporate Component`)
 
   const getItemsOfRateCard = async (employerId: any) => {
-    // setTableItemData([])
     setBillInstructions()
     setCorporateAgreements();
     if (employerId === undefined || employerId === null || employerId === '') { }
@@ -34,19 +47,19 @@ const BillInfo = ({ apiData, setTableItemData, tableItemData, setApiSchemaData, 
       console.log(getItems?.data?.agreement, `getItems`)
       setCorporateAgreements(getItems?.data?.agreement)
       employerName = getItems?.data?.agreement?.[0]?.employerInfo?.employerName;
-      apiData.employerInfo.employerName=employerName;
-      setApiSchemaData(apiData);
-     // alert(employerName);
-     console.log(corporateAgreements?.filter((empName)=>empName.employerInfo.employerId===apiData?.employerInfo?.employerId),"getItems");
+
+      setSelectedAgreement({ agreementId: apiData?.agreementInfo?.agreementId, agreementName: apiData?.agreementInfo?.agreementName, sponsorshipPercent: apiData?.agreementInfo?.sponsorshipPercent });
+      let filterPackages = corporateAgreements?.filter((agreements: any) => agreements?.agreementId === apiData?.agreementInfo?.agreementId)?.[0]?.skus?.filter((skuitems: any) => skuitems.skuType === Sku_Type.PACKAGE);
+
+      setAgreementPackages(filterPackages);
+      setChoosePackage({ skuId: tableItemData?.[0]?.itemId, skuName: tableItemData?.[0]?.itemName });
     }
   }
-//alert(apiData?.employerInfo?.employerId);
-  console.log(apiData, "api data in corporate")
+
+  console.log(selectedAgreement, choosePackage, "corporateAgreements")
 
   useEffect(() => {
-    // alert(apiData?.employerInfo?.employerId);
     getItemsOfRateCard(apiData?.employerInfo?.employerId);
-
   }, [apiData?.employerInfo?.employerId])
 
 
@@ -63,6 +76,47 @@ const BillInfo = ({ apiData, setTableItemData, tableItemData, setApiSchemaData, 
     "logged in user id in billInfo"
   );
 
+  const agreementSearchHandler = (e: any) => {
+    if (e.target.value.length == 0) {
+      setFilteredData([]);
+      return;
+    }
+    const result: any = corporateAgreements?.filter((res: any) =>
+      res?.agreementName.toLowerCase().includes(e.target.value.toLowerCase())
+    );
+    console.log(result, "result");
+    setFilteredData(result);
+  };
+
+  const agreementSelectionhandler = (context: any) => {
+    tableItemData = [];
+    setTableItemData([...tableItemData]);
+    setSelectedAgreement({ agreementId: context?.agreementId, agreementName: context?.agreementName, sponsorshipPercent: context?.sponsorshipPercent });
+    let filterPackages = corporateAgreements?.filter((agreements: any) => agreements?.agreementId === context?.agreementId)?.[0]?.skus?.filter((skuitems: any) => skuitems.skuType === Sku_Type.PACKAGE);
+    setBillInstructions(context?.instructionsForBilling);
+    setAgreementPackages(filterPackages);
+    setChoosePackage({ skuId: '', skuName: '' });
+    setFilteredData([]);
+  };
+
+  const packageSearchHandler = (e: any) => {
+    if (e.target.value.length == 0) {
+      setFilteredPackageData([]);
+      return;
+    }
+    const result: any = agreementPackages?.filter((res: any) =>
+      res?.skuName?.toLowerCase().includes(e.target.value.toLowerCase())
+    );
+    console.log(result, "result");
+    setFilteredPackageData(result);
+  };
+
+  const packageSelectionhandler = (context: any) => {
+    setChoosePackage({ skuId: context?.skuId, skuName: context?.skuName });
+    setFilteredPackageData([]);
+    isCorporateNamesHandler(context);
+    //alert(JSON.stringify(selectedAgreement));
+  };
 
 
   const fileHandler = async (event: any) => {
@@ -89,81 +143,56 @@ const BillInfo = ({ apiData, setTableItemData, tableItemData, setApiSchemaData, 
   };
   console.log(employeeDocuments, `tableitemdata`)
 
-  const isCorporateNamesHandler = (contest: any, skuInclusion: any) => {
-    setSelectedAgreement([contest])
-
-    apiData.rateCardInfo.rateCardId = null;
-    apiData.rateCardInfo.rateCardName = null;
+  const isCorporateNamesHandler = (skuInclusion: any) => {
+    console.log(skuInclusion?.inclusions, "skuInclusion");
     tableItemData = [];
     setTableItemData([...tableItemData]);
-
-    setBillInstructions(contest?.instructionsForBilling)
-    console.log(contest, `employerInfo`)
-    apiData.agreementInfo.agreementId = contest?.agreementId;
-    apiData.agreementInfo.agreementName = contest?.agreementName
-    apiData.agreementInfo.sponsorshipPercent = contest?.sponsorshipPercent;
-    apiData.employerInfo.employerName = contest?.employerInfo?.employerName;
-    console.log(skuInclusion, `itemdetails`)
-
-
-    if (Sku_Type.PACKAGE === skuInclusion?.skuType) {
-      console.log(skuInclusion.inclusions, "inclusions");
-      for (let ins = 0; ins < skuInclusion?.inclusions?.length; ins++) {
-        let objlineItemsSchema = {};
-        objlineItemsSchema.packageId = skuInclusion?.skuId;
-        objlineItemsSchema.packageName = skuInclusion?.skuName;
-        objlineItemsSchema.itemId = skuInclusion?.inclusions?.[ins]?.skuId;
-        objlineItemsSchema.itemName = skuInclusion?.inclusions?.[ins]?.skuName;
-        objlineItemsSchema.itemCode = skuInclusion?.inclusions?.[ins]?.skuCode;
-        objlineItemsSchema.itemDescription = skuInclusion?.inclusions?.[ins]?.skuDescription;
-        objlineItemsSchema.itemType = skuInclusion?.inclusions?.[ins]?.skuType;
-        objlineItemsSchema.inclusions = [];
-        objlineItemsSchema.status = "";
-        objlineItemsSchema.statusLog = [];
-        objlineItemsSchema.unitPrice = Number(skuInclusion?.inclusions?.[ins]?.skuPrice);
-        objlineItemsSchema.quantity = skuInclusion?.inclusions?.[ins]?.quantity ? skuInclusion?.inclusions?.[ins]?.quantity : 1;
-        objlineItemsSchema.price = (Number(skuInclusion?.inclusions?.[ins]?.skuPrice)) * 1;
-
-        objlineItemsSchema.group = {
-          groupId: skuInclusion?.inclusions?.[ins]?.skuGroup?.skuGroupId,
-          groupName: skuInclusion?.inclusions?.[ins]?.skuGroup?.skuGroupName,
-        };
-        objlineItemsSchema.subGroup = {
-          subGroupId: skuInclusion?.inclusions?.[ins]?.skuSubGroup?.skuSubGroupId,
-          subGroupName: skuInclusion?.inclusions?.[ins]?.skuSubGroup?.skuSubGroupName,
-        }
-        console.log(objlineItemsSchema, "inclusions");
-        tableItemData.push(objlineItemsSchema);
+    let objlineItemsSchema = {};
+    objlineItemsSchema.itemId = skuInclusion?.skuId;
+    objlineItemsSchema.itemName = skuInclusion?.skuName;
+    objlineItemsSchema.itemCode = skuInclusion?.skuCode;
+    objlineItemsSchema.itemDescription = skuInclusion?.skuDescription;
+    objlineItemsSchema.itemType = skuInclusion?.skuType;
+    let inclusions:any=[];
+    for (let j = 0; j < skuInclusion?.inclusions?.length; j++) {
+      let objInclusionsSchema = {};
+      objInclusionsSchema.itemId = skuInclusion?.inclusions?.[j]?.skuId;
+      objInclusionsSchema.itemName = skuInclusion?.inclusions?.[j]?.skuName;
+      objInclusionsSchema.itemCode = skuInclusion?.inclusions?.[j]?.skuCode;
+      objInclusionsSchema.itemDescription = skuInclusion?.inclusions?.[j]?.skuDescription;
+      objInclusionsSchema.itemType = skuInclusion?.inclusions?.[j]?.skuType;
+      objInclusionsSchema.status = "";
+      objInclusionsSchema.statusLog = [];
+      objInclusionsSchema.unitPrice = skuInclusion?.inclusions?.[j]?.skuPrice;
+      objInclusionsSchema.quantity = skuInclusion?.inclusions?.[j]?.quantity ? skuInclusion?.inclusions?.[j]?.quantity : 1;
+      objInclusionsSchema.price = (skuInclusion?.inclusions?.[j]?.skuPrice) * 1;
+      objInclusionsSchema.group = {
+        groupId: skuInclusion?.inclusions?.[j]?.skuGroup?.skuGroupId,
+        groupName: skuInclusion?.inclusions?.[j]?.skuGroup?.skuGroupName,
+      };
+      objInclusionsSchema.subGroup = {
+        subGroupId: skuInclusion?.inclusions?.[j]?.skuSubGroup?.skuSubGroupId,
+        subGroupName: skuInclusion?.inclusions?.[j]?.skuSubGroup?.skuSubGroupName,
       }
+      inclusions.push(objInclusionsSchema);
     }
-    else {
-      let objlineItemsSchema = {};
-      objlineItemsSchema.packageId = "";
-      objlineItemsSchema.packageName = "";
-      objlineItemsSchema.itemId = skuInclusion?.skuId,
-        objlineItemsSchema.itemName = skuInclusion?.skuName,
-        objlineItemsSchema.itemCode = skuInclusion?.skuCode,
-        objlineItemsSchema.itemDescription = skuInclusion?.skuDescription,
-        objlineItemsSchema.itemType = skuInclusion?.skuType,
-        objlineItemsSchema.inclusions = [],
-        objlineItemsSchema.status = "",
-        objlineItemsSchema.statusLog = [],
-        objlineItemsSchema.unitPrice = skuInclusion?.unitPrice,
-        objlineItemsSchema.quantity = skuInclusion?.quantity,
-        objlineItemsSchema.price = (skuInclusion?.unitPrice) * 1,
-        objlineItemsSchema.group = {
-          groupId: skuInclusion?.skuGroup?.skuGroupId,
-          groupName: skuInclusion?.skuGroup?.skuGroupName,
-        },
-        objlineItemsSchema.subGroup = {
-          subGroupId: skuInclusion?.skuSubGroup?.skuSubGroupId,
-          subGroupName: skuInclusion?.skuSubGroup?.skuSubGroupName,
-        }
-      tableItemData.push(objlineItemsSchema);
+    objlineItemsSchema.inclusions=inclusions;
+    objlineItemsSchema.status = "";
+    objlineItemsSchema.statusLog = [];
+    objlineItemsSchema.unitPrice = skuInclusion?.skuPrice;
+    objlineItemsSchema.quantity = skuInclusion?.quantity ? skuInclusion?.quantity : 1;
+    objlineItemsSchema.price = (skuInclusion?.skuPrice) * 1;
+    objlineItemsSchema.group = {
+      groupId: skuInclusion?.skuGroup?.skuGroupId,
+      groupName: skuInclusion?.skuGroup?.skuGroupName,
+    };
+    objlineItemsSchema.subGroup = {
+      subGroupId: skuInclusion?.skuSubGroup?.skuSubGroupId,
+      subGroupName: skuInclusion?.skuSubGroup?.skuSubGroupName,
     }
-
+    tableItemData.push(objlineItemsSchema);
     console.log(tableItemData, `lineItems`)
-    setTableItemData([...tableItemData]);
+    setTableItemData(tableItemData);
   };
   const showSlider = (e) => {
     setShow(true)
@@ -173,168 +202,259 @@ const BillInfo = ({ apiData, setTableItemData, tableItemData, setApiSchemaData, 
 
 
 
-
   return (
     <>
-      <div className=" sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 ">
-        
-        <div className="mt-1 sm:mt-0 sm:col-span-7  items-center">
-          <div className="grid grid-cols-4 gap-4 pb-4">
-            <div className="lg:mt-10 pl-4">
-              <div className="text-gray-700 text-left  mb-5  uppercase"><span>Employer Info</span></div>
-            </div>
-            <div className="mt-10">
-              <div className="text-gray-700 text-left mb-5  uppercase"><p className="text-gray-500 mr-1 capitalize">Employer Name:<span >{apiData?.employerInfo?.employerName} </span></p></div>
+      <div className="border-t  px-4 py-5 sm:px-6">
+        <dl className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
+          <div className="sm:col-span-1">
+            <dt className="text-sm font-medium text-gray-500">Employer Name</dt>
+            <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
+              {employerName}
+            </dd>
+          </div>
+          <div className="sm:col-span-1">
+            <dt className="text-sm font-medium text-gray-500">Agreement(s)</dt>
+            <dd className=" mt-1 text-sm text-gray-900">
+              <Combobox disabled={(apiData?.status == MedexOrderStatus.OPEN || apiData?.status == MedexOrderStatus.NEW) ? false : true}
+                as="div"
+                value={selectedAgreement?.agreementName}
+                onChange={(e) => setSelectedAgreement}
+              >
+                <div className="relative mt-1">
+                  <Combobox.Input placeholder="Choose Agreement"
+                    className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                    onChange={(e: any) => agreementSearchHandler(e)}
 
-            </div>
-            {((MedexOrderStatus.OPEN === apiData?.status || MedexOrderStatus.NEW === apiData?.status) || billInstructions) ? <div className="mt-10">
-              <p className="ml-2.5 text-sm font-medium uppercase">bill Instructions : {billInstructions}</p>
-              {/* <a
-                className="underline ml-2.5 text-red-500 mt-2 mr-2 cursor-pointer"
-                onClick={(e) => getItemsOfRateCard(apiData?.employerInfo?.employerId)}>Change package</a> */}
-            </div> : null}
-            <div>
-
-              <div>
-                <div className="flex mt-10 items-end">
-                  <div className="file_select">
-                    <div className="flex w-50  items-center justify-center bg-grey-lighter">
-                      <label
-                        className="w-60 flex flex-col items-center px-3 py-4 bg-white text-blue rounded-lg shadow-lg tracking-wide uppercase border border-blue cursor-pointer ">
-                        <svg
-                          className="w-6 h-6"
-                          fill="currentColor"
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 20 20"
-                        >
-                          <path
-                            d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
-                        </svg>
-                        <span className="mt-2 text-sm">Select a file</span>
-                        <input
-
-                          type="file"
-                          className="hidden"
-                          onChange={(e) => fileHandler(e)}
-
-                        />
-                      </label>
-                    </div>
-                  </div>
+                  />
+                  <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
+                    <SelectorIcon
+                      className="h-5 w-5 text-gray-400"
+                      aria-hidden="true"
+                    />
+                  </Combobox.Button>
+                  {filteredData?.length > 0 ? filteredData?.map((context: any, idx: any) => (
+                    <Combobox.Option
+                      key={idx}
+                      value={context?.agreementId}
+                      onClick={(e: any) => agreementSelectionhandler(context)}
+                      className={({ active }) =>
+                        classNames(
+                          "relative cursor-default select-none py-2 pl-3 pr-9",
+                          active
+                            ? "bg-indigo-600 text-white"
+                            : "text-gray-900"
+                        )
+                      }
+                    >
+                      {({ active, selected }) => (
+                        <>
+                          <span
+                            className={classNames(
+                              "block truncate",
+                              selected && "font-semibold"
+                            )}
+                            onClick={(e) => agreementSelectionhandler(context)}
+                          >
+                            {context?.agreementName}
+                          </span>
+                          {selected && (
+                            <span
+                              className={classNames(
+                                "absolute inset-y-0 right-0 flex items-center pr-4",
+                                active ? "text-white" : "text-indigo-600"
+                              )}
+                            >
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </Combobox.Option>
+                  )) : (corporateAgreements && (selectedAgreement?.agreementName === undefined || selectedAgreement?.agreementName === null)) ? corporateAgreements?.map((context: any, idx: any) => (
+                    <Combobox.Option
+                      key={idx}
+                      value={context?.agreementId}
+                      onClick={(e: any) => agreementSelectionhandler(context)}
+                      className={({ active }) =>
+                        classNames(
+                          "relative cursor-default select-none py-2 pl-3 pr-9",
+                          active
+                            ? "bg-indigo-600 text-white"
+                            : "text-gray-900"
+                        )
+                      }
+                    >
+                      {({ active, selected }) => (
+                        <>
+                          <span
+                            // className={classNames(
+                            //   "block truncate",
+                            //   selected && "font-semibold"
+                            // )}
+                            onClick={(e) => agreementSelectionhandler(context)}
+                          >
+                            {context?.agreementName}
+                          </span>
+                          {selected && (
+                            <span
+                              className={classNames(
+                                "absolute inset-y-0 right-0 flex items-center pr-4",
+                                active ? "text-white" : "text-indigo-600"
+                              )}
+                            >
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </Combobox.Option>
+                  )) : null}
                 </div>
-              </div>
-            </div>
+              </Combobox>
 
+            </dd>
           </div>
-          <div className="ml-20 grid grid-cols-1 gap-4 pb-4">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-200">
-                <tr>
+          <div className="sm:col-span-1">
+            <dt className="text-sm font-medium text-gray-500">Package(s)</dt>
+            <dd className="absolute mt-1 text-sm text-gray-900">
+              <Combobox disabled={(apiData?.status == MedexOrderStatus.OPEN || apiData?.status == MedexOrderStatus.NEW) ? false : true}
+                as="div"
+                value={choosePackage?.skuName}
+                onChange={() => setChoosePackage}
+              >
+                <div className="relative mt-1">
+                  <Combobox.Input placeholder="Choose Package"
+                    className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                    onChange={(e: any) => packageSearchHandler(e)}
 
-                  <th
-                    scope="col"
-                    className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                  >
-                    Agreement Name
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                  >
-                    Package/Item Name
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                  >
-                    Sponsorship(%)
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {
-                  corporateAgreements ? corporateAgreements.map((agreement, idx) => {
-                    return (
-                      <tr>
-                        <td className="truncate  uppercase">
-                          {agreement?.agreementName}
-                        </td>
-                        <td>
-                          {agreement?.skus?.map((skuInclusion, idx) => {
-                            return (
-                              <ul>
-                                 {
-                                  (MedexOrderStatus.OPEN===apiData?.status||MedexOrderStatus.NEW===apiData?.status)?
-                                  (<li className="hover:cursor-pointer" tooltip={skuInclusion.skuName} onClick={(e) => isCorporateNamesHandler(agreement, skuInclusion)}><a>{skuInclusion.skuName}</a>
-                                   </li>)
-                                   :(
-                                    <li tooltip={skuInclusion.skuName} ><a>{skuInclusion.skuName}</a>
-                                   </li>
-                                   )
-                                 } 
-                               
-                              </ul>
-                            )
-                          })}
-                        </td>
-                        <td>
-                          {agreement?.sponsorshipPercent}
-                        </td>
-                      </tr>
-                    )
-                  }) : null
-                }
-
-              </tbody>
-            </table>
-
-
-            {/* <ul role="list" className="divide-y divide-gray-200">
-              {corporateAgreements ? corporateAgreements.map((agreement, idx) => (
-                <li onClick={(e) => isCorporateNamesHandler(agreement)}
-                  key={idx}>
-                  <a className="block hover:bg-gray-50">
-                    <div className="flex items-center px-4 py-4 sm:px-6">
-                      <div className="min-w-0 flex-1 flex items-center">
-
-                        <div className="min-w-0 flex-1 px-  4 md:grid md:grid-cols-2 md:gap-4">
-                          <div>
-                            <p className="text-sm font-medium text-indigo-600 truncate">Agreement Name</p>
-                            <p className="mt-2 flex items-center text-sm text-gray-500">
-                              <span className="truncate  uppercase">{agreement?.agreementName}</span>
-                            </p>
-                          </div>
-                          <div className="hidden md:block">
-                            <div>
-                              package Name
-                              {agreement?.skus.map((sku) => (
-                                <p className="mt-2 flex items-center text-sm text-gray-500">
-
-                                  <CheckCircleIcon className="flex-shrink-0 mr-1.5 h-5 w-5 text-green-400 uppercase" aria-hidden="true" />
-                                  {sku?.skuName}
-                                </p>
-                              ))}
-
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div>
-                        <ChevronRightIcon className="h-5 w-5 text-gray-400" aria-hidden="true" />
-                      </div>
-                    </div>
-                  </a>
-                </li>
-              )) : null}
-            </ul> */}
+                  />
+                  <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
+                    <SelectorIcon
+                      className="h-5 w-5 text-gray-400"
+                      aria-hidden="true"
+                    />
+                  </Combobox.Button>
+                  {filteredPackageData?.length > 0 ? filteredPackageData?.map((context: any, idx: any) => (
+                    <Combobox.Option
+                      key={idx}
+                      value={context?.skuId}
+                      onClick={(e) => packageSelectionhandler(context)}
+                      className={({ active }) =>
+                        classNames(
+                          "relative cursor-default select-none py-2 pl-3 pr-9",
+                          active
+                            ? "bg-indigo-600 text-white"
+                            : "text-gray-900"
+                        )
+                      }
+                    >
+                      {({ active, selected }) => (
+                        <>
+                          <span
+                            className={classNames(
+                              "block truncate",
+                              selected && "font-semibold"
+                            )}
+                            onClick={(e) => packageSelectionhandler(context)}
+                          >
+                            {context?.skuName}
+                          </span>
+                          {selected && (
+                            <span
+                              className={classNames(
+                                "absolute inset-y-0 right-0 flex items-center pr-4",
+                                active ? "text-white" : "text-indigo-600"
+                              )}
+                            >
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </Combobox.Option>
+                  )) : agreementPackages && (choosePackage?.skuId === undefined || choosePackage?.skuId === null || choosePackage?.skuId === '') ? agreementPackages?.map((context: any, idx: any) => (
+                    <Combobox.Option
+                      key={idx}
+                      value={context?.skuId}
+                      onClick={(e) => packageSelectionhandler(context)}
+                      className={({ active }) =>
+                        classNames(
+                          "relative cursor-default select-none py-2 pl-3 pr-9",
+                          active
+                            ? "bg-indigo-600 text-white"
+                            : "text-gray-900"
+                        )
+                      }
+                    >
+                      {({ active, selected }) => (
+                        <>
+                          <span
+                            className={classNames(
+                              "block truncate",
+                              selected && "font-semibold"
+                            )}
+                            onClick={(e) => packageSelectionhandler(context)}
+                          >
+                            {context?.skuName}
+                          </span>
+                          {selected && (
+                            <span
+                              className={classNames(
+                                "absolute inset-y-0 right-0 flex items-center pr-4",
+                                active ? "text-white" : "text-indigo-600"
+                              )}
+                            >
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </Combobox.Option>
+                  ))
+                    : null}
+                </div>
+              </Combobox>
+            </dd>
           </div>
 
-        </div>
+          <div className="sm:col-span-1">
+            <dt className="text-sm font-medium text-gray-500">Sponsorship(%)</dt>
+            <dd className="mt-1 text-sm text-gray-900">
+              {selectedAgreement?.sponsorshipPercent}
+            </dd>
+          </div>
+        </dl>
+        <dl className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
+          <div className="sm:col-span-1">
+            <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
+              <label
+                className="w-60 flex flex-col items-center px-3 py-4 bg-white text-blue rounded-lg shadow-lg tracking-wide uppercase border border-blue cursor-pointer ">
+                <svg
+                  className="w-6 h-6"
+                  fill="currentColor"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                </svg>
+                <span className="mt-2 text-sm">Select a file</span>
+                <input
 
+                  type="file"
+                  className="hidden"
+                  onChange={(e) => fileHandler(e)}
 
+                />
+              </label>
+            </dd>
+          </div>
+          <div className=" sm:col-span-1">
+            <dt className="text-sm font-medium text-gray-500">Instructions</dt>
+            <dd className="mt-1 text-sm text-gray-900">
+              {billInstructions}
+            </dd>
+          </div>
+        </dl>
 
         <Slider
-          show={show} setShow={setShow} tableItemData={apiData?.lineItems} />
+          show={show} setShow={setShow} tableItemData={tableItemData} />
       </div>
     </>
   );

@@ -3,6 +3,7 @@ import { Fragment, useEffect, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { XIcon } from "@heroicons/react/outline";
 import ViewRateCardItems from "./ViewRateCardItems";
+import { MedexOrderType } from "../../models/MedexOrder";
 
 export default function Slider({
   show,
@@ -14,6 +15,24 @@ export default function Slider({
   const close = () => {
     setShow(false);
   };
+  const [sortingData, setSortingData] = useState(retailRateCard);
+  console.log(sortingData, "", "sortBlogPostsByDate")
+  const onChangeSortingDataHandler = async (e: any) => {
+    if (e.target.value === "A") {
+      const sortDataByAscendingOrder = retailRateCard.sort(function (a: any, b: any) {
+        return a.itemInfo.itemName.localeCompare(b.itemInfo.itemName); //using String.prototype.localCompare()
+      });
+      setSortingData([...sortDataByAscendingOrder]);
+
+    }
+    if (e.target.value === "Z" || e.target.value === "") {
+      const sortDataByDescendingOrder = retailRateCard.sort(function (a: any, b: any) {
+        return b.itemInfo.itemName.localeCompare(a.itemInfo.itemName); //using String.prototype.localCompare()
+      });
+      setSortingData([...sortDataByDescendingOrder]);
+
+    }
+  }
 
   console.log(tableItemData, `tableItemData slider`);
 
@@ -52,6 +71,14 @@ export default function Slider({
                       <div className="flex items-start justify-between">
                         <Dialog.Title className="text-lg font-medium text-gray-900">
                           {tableItemData?.[0]?.itemName}
+                          {apiData?.orderType === MedexOrderType.RETAIL && (
+                            <div className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                              sort By:<select name="sortBy" id="sortBy" onChange={(e) => onChangeSortingDataHandler(e)} className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                <option value="">-- Sort By --</option>
+                                <option value="A">A-Z Ascending Order</option>
+                                <option value="Z">Z-A Descending Order</option>
+                              </select></div>)
+                          }
                         </Dialog.Title>
                         <div className="ml-3 flex h-7 items-center">
                           <button
@@ -69,7 +96,7 @@ export default function Slider({
                       {/* Replace with your content */}
                       <ViewRateCardItems
                         tableItemData={tableItemData}
-                        retailRateCard={retailRateCard}
+                        retailRateCard={sortingData?.length === 0 ? retailRateCard : sortingData}
                         apiData={apiData}
                       />
 
