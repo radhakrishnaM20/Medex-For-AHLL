@@ -10,7 +10,8 @@ class CONFIG {
           getWalletByOrderId: 'wallet',
           updatewalletByOrderId: 'wallet',
           createWalletHistory: 'wallethistory',
-          getAllWalletHistory: 'wallethistory/history'
+          getAllWalletHistory: 'wallethistory/history',
+          refundwallet : 'refundwallet/refundwalletnew'
         }
       }
     };

@@ -59,6 +59,12 @@ class AHLLBillingWallet {
             url:`${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.walletApi.getAllWalletHistory}`
         })
     }
+    refundWalletHandler(data:any){
+        return axios({
+            method: HTTP_METHODS.POST,
+            url:`${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.walletApi.refundWallet}`,data
+        })
+    }
 }
 const ahllWalletService = new AHLLBillingWallet();
 export default ahllWalletService;

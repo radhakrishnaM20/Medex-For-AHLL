@@ -94,7 +94,7 @@ const CustomerWalletHistory = () => {
                     <small className="self-end">You can search by transaction type , Name , Email and Mobile Number</small>
                     <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
                         <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
-                            <div className="pb-5 "> <h2 className="text-2xl font-bold">Tansation History</h2></div>
+                            <div className="pb-5 "> <h2 className="text-2xl font-bold">Transaction History</h2></div>
                             <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg mb-2">
                                 <table className="min-w-full divide-y divide-gray-300">
                                     <thead className="bg-gray-50">
