@@ -47,6 +47,7 @@ const initialValues = {
 const BillActionCenter = ({
   ApiData,
   updateHandler,
+  EstimateHandler,
   setShowEstimateModal,
   partialAmountChange,
   canceRefund,
@@ -127,10 +128,10 @@ const BillActionCenter = ({
       const { orderId } = useRouter().query;
 
       const PrintEstimatePdf = () => {
-        updateHandler
+        EstimateHandler
         router.push({
           pathname:'EstimatePdf',
-          query:{'orderId':orderId}
+          query:{'orderId':orderId} 
          })
       }
 

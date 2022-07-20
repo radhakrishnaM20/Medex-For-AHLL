@@ -21,9 +21,7 @@ const EstimatePdf = () => {
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         )
         .then((response: any) => {
-          console.log("response",response)
           setEstimateData({ ...response?.data?.order });
-          console.log("estimateData", estimateData)
         })
         .catch((err) => {
           console.log(err);
@@ -192,6 +190,52 @@ const EstimatePdf = () => {
       </tr>
     ))}
   </table>
+  {estimateData?.payments ? 
+  <table className="min-w-full divide-y divide-gray-300 w-full">
+    <thead className="bg-gray-50">
+      <th
+        scope="col"
+        className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+      >
+        S.NO
+      </th>
+      <th
+        scope="col"
+        className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+      >
+        Bill Paid
+      </th>
+      <th
+        scope="col"
+        className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+      >
+        Payment Mode
+      </th>
+      <th
+        scope="col"
+        className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+      >
+        Payment Status
+      </th>
+    </thead>
+    {estimateData?.payments?.map((item: any, index: number) => (
+   <tr key={index}>
+    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+          {index + 1}
+    </td>
+    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+    {item?.paymentAmount}
+    </td>
+    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+    {item?.paymentMode}
+    </td>
+    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+    {item?.paymentStatus}
+    </td>
+   </tr>
+    ))}
+  </table>
+    : null}
   <div className="border-t border-b">
     <dl className="grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 lg:grid-cols-2 md:divide-y-0 md:divide-x">
       <div className="px-4 py-5 sm:p-6">
@@ -220,7 +264,7 @@ const EstimatePdf = () => {
       </div>
     </dl>
   </div>
-</div>
+  </div>
  )
 
 }
