@@ -185,7 +185,7 @@ const EstimatePdf = () => {
           {item?.quantity}
         </td>
         <td className="whitespace-nowrap px-3 py-4  text-sm pl-8 text-gray-500">
-          {item?.price}
+          {item?.unitPrice * item?.quantity}
         </td>
       </tr>
     ))}
