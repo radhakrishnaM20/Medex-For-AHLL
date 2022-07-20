@@ -101,7 +101,7 @@ const EstimatePdf = () => {
         </div>
         <div className="text-md text-gray-700 pt-2 pb-1">
           <span className="text-lg text-gray-500">Referrer Name: </span>
-          {estimateData?.referralInfo?.referrerName}
+          {estimateData?.referralInfo?.referrerName ? estimateData?.referralInfo?.referrerName : "--"}
         </div>
       </>
     ) : (
@@ -169,7 +169,7 @@ const EstimatePdf = () => {
           {index + 1}
         </td>
         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-          {item?.rateCardName}
+          {item?.rateCardName ? item?.rateCardName : "--"}
         </td>
         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
           {item?.group?.groupName}
