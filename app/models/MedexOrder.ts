@@ -15,3 +15,9 @@ export class MedexOrderStatus {
   static CANCELLATION_IN_PROGRESS = 'cancellation_in_progress';
 }
 
+export class DepositStatus {
+  static INITIATED = 'initiated';
+  static CLEARED = 'cleared';
+  
+}
+

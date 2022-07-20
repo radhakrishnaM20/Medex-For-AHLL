@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { DepositStatus, MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import conetnt from "../../services/content.service";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { Combobox } from "@headlessui/react";
@@ -534,7 +534,7 @@ console.log(viewAllItems,"viewAllItems");
   return (
     <div className="border-t bg-white">
       {apiData?.status === MedexOrderStatus.OPEN ||
-        apiData?.status === "New Visit" ? (
+        apiData?.status === "New Visit"  || DepositStatus.INITIATED==='initiated'? (
         <div className="p-4">
           <h3 className="text-lg leading-6 font-medium text-gray-900">
             Search and Add an Item

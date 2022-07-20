@@ -17,6 +17,7 @@ import {dateNew} from "../../components/Billing/ReUsableFunctions";
 import {MedexOrderType} from "../../models/MedexOrder";
 import Openorders from "../registration/Openorders";
 import { useAppSelector } from "../../redux/hooks";
+import Link from "next/link";
 
 export default function MedexUid({color}: any, e: any) {
     let facilityId = localStorage.getItem("facilityId");
@@ -796,9 +797,27 @@ export default function MedexUid({color}: any, e: any) {
                                                     <Tab>Orders</Tab>
                                                     {/* <Tab>Closed Orders</Tab> */}
                                                     <Tab>Appointments</Tab>
+                                                    <Tab>Deposits</Tab>
                                                 </TabList>
 
+                                                {/* <Link href="/Deposits/createDeposit"> */}
+                                                <button
+                                                onClick={() => {
+                                                    Router.push({
+                                                      pathname: "/Deposits/createDeposit"  
+                                                        
+                                                    });
+                                                  }}
+                                                    type="button"
+                                                    className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                                >
+                                                    <a href="#">
+                                                    Create Deposit  </a>
+                                                </button>
+                                                {/* </Link> */}
+
                                                 <div>
+                                                
                                                     <form className="flex items-center justify-center">
                                                         <div>
                                                             <label className="block text-sm font-medium text-gray-700">
