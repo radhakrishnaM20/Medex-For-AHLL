@@ -413,6 +413,14 @@ export default function MedexUid({color}: any, e: any) {
         //   "../billing/AllComponentViewPage?visitId=" + visitdetails.data.ahllVisitId
         // );
         // alert("AHLL Visit Id : " + flowName);
+        
+          if (flowName === "deposit") {
+            Router.push({
+                pathname: "/Deposits/createDeposit" ,
+                query:{visitId:visitdetails.data.ahllVisitId }
+                  
+              });
+        }
 
         if (flowName === MedexOrderType.RETAIL) {
             Router.push(
@@ -801,19 +809,18 @@ export default function MedexUid({color}: any, e: any) {
                                                 </TabList>
 
                                                 {/* <Link href="/Deposits/createDeposit"> */}
-                                                <button
-                                                onClick={() => {
-                                                    Router.push({
-                                                      pathname: "/Deposits/createDeposit"  
-                                                        
-                                                    });
+                                                <select
+                                                value={"deposit"}
+                                                onClick={(e) => {
+                                                    Placeorder(e)
+                                                    
                                                   }}
-                                                    type="button"
+                                                   
                                                     className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                                                 >
-                                                    <a href="#">
-                                                    Create Deposit  </a>
-                                                </button>
+                                                    <option value="deposit">
+                                                    Create Deposit  </option>
+                                                    </select>
                                                 {/* </Link> */}
 
                                                 <div>

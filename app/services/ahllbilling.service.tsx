@@ -86,7 +86,7 @@ class AHLLBilling {
     getPDetailsByVisit(visitId: any, facilityID: any) {
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getPDetailsByVisitId}?visitId=${visitId}&facilityId=${facilityID}`,
+             url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getPDetailsByVisitId}?visitId=${visitId}&facilityId=${facilityID}`,
         });
     }
 

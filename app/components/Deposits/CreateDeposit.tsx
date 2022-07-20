@@ -3,9 +3,40 @@ import BillCustomerInfo from "../Billing/BillCustomerInfo";
 import ItemsList from "../Billing/ItemsList";
 import Reffered from "../Billing/Reffered";
 import DepositBillTotal from "../Deposits/DepositBillTotal"
+import { useRouter } from "next/router";
+import { useEffect, useState} from "react";
+import ahllbillingService from "../../services/ahllbilling.service";
+import { useAppSelector } from "../../redux/hooks";
 
-export default function Example() {
+
+export default function Deposits() {
+
+  const [depositDetails, setDepositDetails] = useState([]);
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+
+  const router = useRouter()
+  const visitId: any = router?.query?.visitId
   
+
+  const depositCustomerDetails = async (e: any) => {
+    const list = await ahllbillingService.getPDetailsByVisit(visitId,loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+    console.log(list , "depositdetails");
+    setDepositDetails(list?.data?.ahllVisit?.patientDetails);
+    
+  };
+  useEffect(() => {
+    // depositCustomerDetails()
+  },[] )
+ 
+  
+  // if (queryId) {
+  //   vistId = queryId;
+  //   const medexOrder = await AHLLBilling.getPDetailsByVisit(
+  //     queryId,
+  //     loggedInUser?.decodedTokenInfo?.facility?.facilityId
+  //   );
 
   return (
     <>

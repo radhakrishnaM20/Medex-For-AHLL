@@ -1,7 +1,7 @@
 import CreateDeposit from "../../components/Deposits/CreateDeposit";
 
 
-export default function Home() {
+export default function createDeposit() {
   return (
     <div className="">
       

@@ -54,7 +54,7 @@ const BillAddItem = ({
     console.log("subgroup", serviceSubGroup);
   };
 
-  const skuList = async (e: any) => {
+  const skuList = async (e: any) => { 
     const list = await skuservice.skuDataByTextOrCode(e.target.value);
     console.log(list?.data, "data from text");
 
