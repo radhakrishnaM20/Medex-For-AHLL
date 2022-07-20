@@ -82,11 +82,9 @@ const PaymentSuccess = () => {
     AHLLBilling.updateTransactionInfoByOrderId(apiSchema).then((res) => {
       console.log(res, "<=======Response from post");
       if (res?.data?.status == "Success") {
-        setTitleDatavalue("Updated Successfully");
-        setOpen(true);
+        router.push("./openBill");
       } else {
-        setTitleDatavalue("something went wrong");
-        setOpen(true);
+       
       }
     });
   };

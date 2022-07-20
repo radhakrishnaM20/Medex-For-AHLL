@@ -352,6 +352,14 @@ const CorporateBill = () => {
     AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
       if (res?.data?.medexOrderId) {
         apiSchemaData.medexorderId = res?.data?.medexOrderId;
+        let medexOrderSchema={
+          orderId:apiSchemaData?.orderId,
+          medexOrderId:res?.data?.medexOrderId,
+          facilityId:apiSchemaData?.facilityInfo?.facilityId
+        }
+        AHLLBilling.updateMedexOrderByOrderId(medexOrderSchema).then((res)=>{
+          
+        })
         localStorage.setItem("orderId", apiSchemaData?.orderId);
         
         if (res?.data?.medexOrderId) {
