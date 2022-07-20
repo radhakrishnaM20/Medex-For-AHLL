@@ -5,7 +5,7 @@ import { Fragment, useCallback, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
 import { dateNew } from "./ReUsableFunctions";
 import Modal from "./Modal";
-import { useRouter } from "next/router";
+import router, { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
@@ -123,6 +123,16 @@ const BillActionCenter = ({
         cancelledAmount
       )
       : 0;
+
+      const { orderId } = useRouter().query;
+
+      const PrintEstimatePdf = () => {
+        updateHandler
+        router.push({
+          pathname:'EstimatePdf',
+          query:{'orderId':orderId}
+         })
+      }
 
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
@@ -336,7 +346,8 @@ const BillActionCenter = ({
                 </button>
 
                 <button
-                  onClick={() => setShowEstimateModal(true)}
+                  // onClick={() => setShowEstimateModal(true)}
+                  onClick ={PrintEstimatePdf}
                   className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >
                   Print Estimate
