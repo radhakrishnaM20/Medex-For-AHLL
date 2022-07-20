@@ -33,6 +33,7 @@ const BillAddItem = ({
   const [show, setShow] = useState(false);
   const [itemsOfAllRateCards, setItemsOfAllRateCards] = useState([]);
   const [selectedItem, setSelectedItem] = useState();
+  const [viewAllItems, setViewAllItems] = useState([]);
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -40,8 +41,8 @@ const BillAddItem = ({
 
   let isEditable = apiData?.status
     ? apiData?.status === MedexOrderStatus.CLOSED ||
-      apiData?.status === MedexOrderStatus.PENDING ||
-      apiData?.status === MedexOrderStatus.CANCELLED
+    apiData?.status === MedexOrderStatus.PENDING ||
+    apiData?.status === MedexOrderStatus.CANCELLED
     : false;
 
   const serviceGroupHandler = async (e: any) => {
@@ -342,25 +343,25 @@ const BillAddItem = ({
     let itemStatus: boolean = false;
     tableItemData
       ? tableItemData.map((res: any, idx: any) => {
-        console.log(res?.itemId, items , `add another`)
-          compareId = res?.itemId;
+        console.log(res?.itemId, items, `add another`)
+        compareId = res?.itemId;
 
-          //console.log(res?.itemId === items?.itemInfo?.itemId , res?.rateCardId===items?.rateCardId , apiData?.orderType===MedexOrderType.RETAIL,"Retail");
-          if (res?.itemId === items?.itemInfo?.itemId && res?.rateCardId===items?.rateCardId && apiData?.orderType===MedexOrderType.RETAIL) {
-            itemStatus = true;
-            const delconfirm = confirm("Are you sure want to Add Another ...!");
-            if (delconfirm) {
-              tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-            }
+        //console.log(res?.itemId === items?.itemInfo?.itemId , res?.rateCardId===items?.rateCardId , apiData?.orderType===MedexOrderType.RETAIL,"Retail");
+        if (res?.itemId === items?.itemInfo?.itemId && res?.rateCardId === items?.rateCardId && apiData?.orderType === MedexOrderType.RETAIL) {
+          itemStatus = true;
+          const delconfirm = confirm("Are you sure want to Add Another ...!");
+          if (delconfirm) {
+            tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
           }
-         else if (res?.itemId === items?.itemInfo?.itemId && apiData?.orderType!==MedexOrderType.RETAIL) {
-            itemStatus = true;
-            const delconfirm = confirm("Are you sure want to Add Another ...!");
-            if (delconfirm) {
-              tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-            }
+        }
+        else if (res?.itemId === items?.itemInfo?.itemId && apiData?.orderType !== MedexOrderType.RETAIL) {
+          itemStatus = true;
+          const delconfirm = confirm("Are you sure want to Add Another ...!");
+          if (delconfirm) {
+            tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
           }
-        })
+        }
+      })
       : null;
 
     if (!itemStatus) {
@@ -400,7 +401,8 @@ const BillAddItem = ({
           // items?.skuPrice === 0 || items?.skuPrice
           //   ? items?.skuPrice
           //   : items?.itemInfo?.itemPrice,
-          items?.itemInfo?.itemPrice && apiData?.orderType !== MedexOrderType.CUSTOM
+          items?.itemInfo?.itemPrice &&
+          apiData?.orderType !== MedexOrderType.CUSTOM
             ? items?.itemInfo?.itemPrice
             : items?.skuPrice,
         quantity: items?.skuQuantity ? items?.itemInfo?.itemQuantity : 1,
@@ -408,7 +410,7 @@ const BillAddItem = ({
           items?.skuPrice * (items?.quantity ? items?.quantity : 1)
             ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
             : items?.itemInfo?.itemPrice *
-              (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1),
+            (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1),
         group: group,
         subGroup: subGroup,
         targetFacilityInfo: targetFacilityInfo,
@@ -469,7 +471,7 @@ const BillAddItem = ({
       ],
     };
     const searchResult: any = await conetnt.getRateCardByFilter(filter);
-    console.log(searchResult, `searchresult`);
+    console.log(searchResult?.data?.rateCard, `searchresult`);
 
     const itemInfo = searchResult?.data?.rateCard.map(
       (items: any) => items.itemInfo
@@ -479,6 +481,24 @@ const BillAddItem = ({
 
     setFilterData(searchResult?.data?.rateCard);
     setSkuListItems(searchResult?.data?.rateCard);
+
+    for (let r = 0; r < searchResult?.data?.rateCard.length; r++) {
+      let objRateCardSchema: any = {}; let objexist = false;
+      objRateCardSchema.rateCardId = searchResult?.data?.rateCard?.[r]?.rateCardId;
+      objRateCardSchema.rateCardName = searchResult?.data?.rateCard?.[r]?.rateCardName;
+      objRateCardSchema.itemInfo = searchResult?.data?.rateCard?.[r]?.itemInfo;
+
+      viewAllItems.forEach((items: any) => {
+        if (items?.itemInfo?.itemId === searchResult?.data?.rateCard?.[r]?.itemInfo?.itemId) {
+          items.rateCardName = `${items.rateCardName} , ${searchResult?.data?.rateCard?.[r]?.rateCardName}`;
+          objexist = true;
+        }
+      });
+      if (objexist === false)
+        viewAllItems.push(objRateCardSchema);
+    };
+    setViewAllItems([...viewAllItems]);
+console.log(viewAllItems,"viewAllItems");
   };
   console.log(itemsOfAllRateCards, "items of all rate cards");
 
@@ -514,7 +534,7 @@ const BillAddItem = ({
   return (
     <div className="border-t bg-white">
       {apiData?.status === MedexOrderStatus.OPEN ||
-      apiData?.status === "New Visit" ? (
+        apiData?.status === "New Visit" ? (
         <div className="p-4">
           <h3 className="text-lg leading-6 font-medium text-gray-900">
             Search and Add an Item
@@ -523,7 +543,10 @@ const BillAddItem = ({
             <Combobox
               as="div"
               value={selectedItem}
-              onChange={(item:any) => {addFilteredItems(item); setSelectedItem(item)}}
+              onChange={(item: any) => {
+                addFilteredItems(item);
+                setSelectedItem(item);
+              }}
             >
               {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
               <div className="relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer  focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
@@ -565,9 +588,9 @@ const BillAddItem = ({
                           {({ active, selected }) => (
                             <>
                               <li
-                                onClick={() => {
-                                  addFilteredItems(item);
-                                }}
+                              // onClick={() => {
+                              //   addFilteredItems(item);
+                              // }}
                               >
                                 <div className="flex overflow-x-auto ">
                                   <span
@@ -587,7 +610,7 @@ const BillAddItem = ({
                                     {item?.itemInfo?.itemName}
                                   </span>
                                   {apiData?.orderType ===
-                                  MedexOrderType.RETAIL ? (
+                                    MedexOrderType.RETAIL ? (
                                     <span
                                       className={classNames(
                                         "ml-2 truncate text-gray-500",
@@ -637,9 +660,9 @@ const BillAddItem = ({
               {serviceGroups1
                 ? //@ts-ignore
 
-                  serviceGroups1?.map((res: any, idx: any) => {
-                    return <option key={idx}>{res}</option>;
-                  })
+                serviceGroups1?.map((res: any, idx: any) => {
+                  return <option key={idx}>{res}</option>;
+                })
                 : ""}
             </select>
             {serviceGroup ? (
@@ -652,8 +675,8 @@ const BillAddItem = ({
                 </option>
                 {serviceSubGroups1
                   ? serviceSubGroups1.map((res: any, idx: any) => {
-                      return <option key={idx}>{res}</option>;
-                    })
+                    return <option key={idx}>{res}</option>;
+                  })
                   : ""}
               </select>
             ) : (
@@ -679,9 +702,9 @@ const BillAddItem = ({
       <Slider
         show={show}
         setShow={setShow}
-        retailRateCard={itemsOfAllRateCards}
+        retailRateCard={viewAllItems}//{itemsOfAllRateCards}
         apiData={apiData}
-        // rateCardName={selectedRateCard?.rateCardName}
+      // rateCardName={selectedRateCard?.rateCardName}
       />
     </div>
   );

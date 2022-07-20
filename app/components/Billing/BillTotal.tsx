@@ -12,7 +12,7 @@ const BillTotal = ({
   tableItemData,
   apiSchemaData,
   hidecancel,
-   selectedAgreement,
+  selectedAgreement,
   setApiSchemaData,
   ApiData
 }: any) => {
@@ -45,9 +45,7 @@ const BillTotal = ({
 
   console.log(selectedAgreement, "selectedAgreement");
 
-  totalBillAmount = apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
-    selectedAgreement?.[0]?.skus?.[0]?.skuPrice ? selectedAgreement?.[0]?.skus?.[0]?.skuPrice : apiSchemaData?.totalAmount
-  ) : (tableItemData?.reduce(function (
+  totalBillAmount = tableItemData?.reduce(function (
     accumulator: any,
     item: any
   ) {
@@ -56,9 +54,8 @@ const BillTotal = ({
       Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
     );
   },
-    0));
+    0);
 
-    
 
   totalPaidAmount = apiSchemaData?.payments
     ? apiSchemaData?.payments?.reduce(function (accumulator: any, item: any) {
@@ -68,13 +65,13 @@ const BillTotal = ({
 
   sponshipAmount =
     apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT
-      ? apiSchemaData?.agreementInfo?.sponsorshipPercent
-        ? (Number(apiSchemaData?.agreementInfo?.sponsorshipPercent) * totalBillAmount) /
+      ? selectedAgreement?.sponsorshipPercent
+        ? (Number(selectedAgreement?.sponsorshipPercent) * totalBillAmount) /
         100
         : apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0
       : 0;
 
-      
+
   totalDueAmount =
     (apiSchemaData?.totalAmount
       ? apiSchemaData?.totalAmount
@@ -150,7 +147,7 @@ const BillTotal = ({
         : 0
       : totalRefundableAmount;
 
-  
+
   console.log(totalDueAmount, "total due amounts");
   apiSchemaData.totalAmount = totalBillAmount;
   apiSchemaData.totalPaidAmount = totalPaidAmount;

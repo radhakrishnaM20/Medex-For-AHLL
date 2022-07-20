@@ -226,6 +226,8 @@ const CorporateBill = () => {
     apiSchemaData.openInfo.openedAt = openDate;
     apiSchemaData.status=MedexOrderStatus.OPEN;
     apiSchemaData.orderType = MedexOrderType.CORPORATE_AGREEMENT;
+    apiSchemaData.lineItems=tableItemData;
+    apiSchemaData.agreementInfo=selectedAgreement;
     setApiSchemaData(apiSchemaData)
 
     console.log(apiSchemaData, "api schema in create order")
@@ -237,18 +239,15 @@ const CorporateBill = () => {
         if (apiSchemaData?.status == "closed") {
         } else if (apiSchemaData?.status == "cancelled") {
         } else if (apiSchemaData?.status == "cancelled") {
-          // alert("Updated successfully");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill");
         } else if (apiSchemaData?.status == "finalized") {
-          // alert("Updated successfully");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill");
         }
       } else {
-        // alert("something went wrong");
         setTitleDatavalue("Something went wrong");
         setOpen(true);
       }
@@ -298,25 +297,23 @@ const CorporateBill = () => {
 
 
   const updateOpenOrder = () => {
-    //alert("calling update function")
+    apiSchemaData.lineItems=tableItemData;
+    apiSchemaData.agreementInfo=selectedAgreement;
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         if (apiSchemaData?.status == "closed") {
         } else if (apiSchemaData?.status == "cancelled") {
         } else if (apiSchemaData?.status == "cancelled") {
-          // alert("Updated successfully");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill");
         } else if (apiSchemaData?.status == "finalized") {
-          // alert("Updated successfully");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill");
         }
       } else {
-        // alert("something went wrong");
         setTitleDatavalue("Something went wrong");
         setOpen(true);
       }
@@ -329,18 +326,18 @@ const CorporateBill = () => {
         if (apiSchemaData?.status == "closed") {
         } else if (apiSchemaData?.status == "cancelled") {
         } else if (apiSchemaData?.status == "cancelled") {
-          // alert("Updated successfully");
+         
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./cancelledBill");
         } else if (apiSchemaData?.status == "finalized") {
-          // alert("Updated successfully");
+         
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./finalisedBill");
         }
       } else {
-        // alert("something went wrong");
+        
         setTitleDatavalue("something went wrong");
         setOpen(true);
       }
@@ -355,7 +352,7 @@ const CorporateBill = () => {
       if (res?.data?.medexOrderId) {
         apiSchemaData.medexorderId = res?.data?.medexOrderId;
         localStorage.setItem("orderId", apiSchemaData?.orderId);
-        //UpdateOrdersData();
+        
         if (res?.data?.medexOrderId) {
           let razorpayLink = AHLLBilling.connectRazorpaygateway(
             res?.data?.medexOrderId,
@@ -363,7 +360,7 @@ const CorporateBill = () => {
             apiSchemaData?.customerInfo?.email,
             apiSchemaData?.customerInfo?.appUserId
           );
-          // console.log(razorpayLink, "razorpayLink");
+          
           router.push(razorpayLink);
         }
       }
@@ -373,20 +370,16 @@ const CorporateBill = () => {
 
   //=====================================update order ===================
   const updateOrderDetails = () => {
-
     if (apiSchemaData?.status === MedexOrderStatus.NEW) {
       apiSchemaData.status = "open"
     }
     if (apiSchemaData.status === "open") {
       if (router?.query?.visitId) {
         CreateOrdersData();
-        // alert("Created successfully");
         setTitleDatavalue("Created Successfully");
         setOpen(true);
       } else {
-        // UpdateOrdersData();
         updateOpenOrder();
-        // alert("Updated successfully");
         setTitleDatavalue("Updated Successfully");
         setOpen(true);
       }
@@ -394,24 +387,20 @@ const CorporateBill = () => {
     }
     if (apiSchemaData?.status == "cancelled") {
       UpdateOrdersData();
-      // alert("Updated successfully");
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
       router.push("./openBill");
     }
     if (apiSchemaData?.status == "finalized") {
       UpdateOrdersData();
-      // alert("Updated successfully");
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
       router.push("./openBill");
     }
     if (apiSchemaData?.status == "closed") {
       createPaymentOrder();
-      // alert("Updated successfully");
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
-      //router.push("./openBill");
     }
 
   };
@@ -476,17 +465,10 @@ const CorporateBill = () => {
       <div>
 
         <BillCoorporate apiData={apiSchemaData} setTableItemData={setTableItemData} 
-        tableItemData={tableItemData} setSelectedAgreement={setSelectedAgreement} 
+        tableItemData={tableItemData} setSelectedAgreement={setSelectedAgreement} selectedAgreement={selectedAgreement}
         setApiSchemaData={setApiSchemaData}
         />
       </div>
-
-      {/* <div>
-        {
-          (apiSchemaData?.status === MedexOrderStatus.PENDING || apiSchemaData?.status === MedexOrderStatus?.CLOSED) ?
-            <Message apiSchemaData={apiSchemaData} setApiSchemaData={setApiSchemaData}
-              creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
-      </div> */}
       {
         apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT && tableItemData.length>0 ? (
 
@@ -513,8 +495,6 @@ const CorporateBill = () => {
           </div>
         ) : null
       }
-
-
     </>
   );
 }

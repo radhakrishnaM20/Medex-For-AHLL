@@ -44,18 +44,41 @@ const ItemsList = ({
         updatedBy: "service",
       },
     },
+    {
+      taxGroupId: "2",
+      taxGroupName: "Groceries Tax",
+      clientId: "1",
+      taxes: [
+        {
+          taxId: "444",
+          taxName: "CGST-10%",
+          taxPercentage: 10,
+          taxType: "CGST",
+        },
+        {
+          taxId: "222",
+          taxName: "SGST-10%",
+          taxPercentage: 10,
+          taxType: "SGST",
+        },
+      ],
+      metaInfo: {
+        createdAt: 1658212950,
+        createdBy: "service",
+        updatedAt: 1658212950,
+        updatedBy: "service",
+      },
+    },
   ];
 
-  const getTaxInfo = () => {
-    
+  const taxAmount = () => {
+   // if(tax.taxGroupId=== tableItemData[0].)
   }
-
-
 
   // const taxTotal =  tax.reduce(function(accumulator:any , currentValue?.tax?.taxes?.taxPercentage:any) {
   //   return accumulator + currentValue.taxPercentage;
   // }, 0);
-  
+
   // const sku: any = [tableItemData]
   // tableItemData[0].taxInfo = {
   //   taxGroupId: "1"
@@ -77,35 +100,31 @@ const ItemsList = ({
     e.preventDefault();
 
     if (tableItemData.length > 1) {
-      // const delconfirm = confirm("Are you sure want to delete...!");
-      // if (delconfirm) {
       let newTableItemData = tableItemData.filter(
         (value: any) => value.itemId !== itemId
       );
-
       setTableItemData(newTableItemData);
-      // }
     } else {
       alert("you can not delete all items...!");
     }
   };
 
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
-    let tableData = [...tableItemData];
-    if (itemId === tableData[idx].itemId) {
-      tableData[idx].quantity = tableData[idx]?.quantity + 1;
-      tableData[idx].price = tableData[idx].unitPrice * tableData[idx].quantity;
+    if (itemId === tableItemData[idx].itemId) {
+      tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
+      tableItemData[idx].price =
+        tableItemData[idx].unitPrice * tableItemData[idx].quantity;
     }
-    setTableItemData(tableData);
+    setTableItemData([...tableItemData]);
   };
 
   const quantityDecrementhanler = async (idx: any) => {
-    let tableData = [...tableItemData];
-    if (tableData[idx].quantity > 1) {
-      tableData[idx].quantity = tableData[idx]?.quantity - 1;
-      tableData[idx].price = tableData[idx].unitPrice * tableData[idx].quantity;
+    if (tableItemData[idx].quantity > 1) {
+      tableItemData[idx].quantity = tableItemData[idx]?.quantity - 1;
+      tableItemData[idx].price =
+        tableItemData[idx].unitPrice * tableItemData[idx].quantity;
     }
-    setTableItemData(tableData);
+    setTableItemData([...tableItemData]);
   };
 
   const checkBoxHandler = (e: any, context: any, idx: any) => {
@@ -126,18 +145,17 @@ const ItemsList = ({
     }
   };
   useEffect(() => {
-    if (ApiData?.lineItems) {
-      ApiData.lineItems = tableItemData;
-      setApiSchemaData(ApiData);
-      console.log(tableItemData, "use effect calling");
-    }
+    // if (ApiData?.lineItems) {
+    //   ApiData.lineItems = tableItemData;
+    //   setApiSchemaData(ApiData);
+    //   console.log(tableItemData,"use effect calling");
+    // }
   }, [tableItemData]);
 
   console.log(tableItemData, "table item data out func");
 
   const settingTotalAmount = (e: any, contest: any, idx: any) => {
     setPriceOfItemForCustom(e.target.value);
-
     tableItemData.forEach((items: any) => {
       if (items.itemId === contest.itemId) {
         items.unitPrice = Number(e.target.value);
@@ -145,7 +163,6 @@ const ItemsList = ({
         console.log(items, "item of changed price");
       }
     });
-
     setTableItemData([...tableItemData]);
 
     console.log(ApiData?.lineItems, "api data in setting total amount");
@@ -155,20 +172,19 @@ const ItemsList = ({
   const showSlider = () => {
     setShow(true);
   };
-  console.log(
-    ApiData?.lineItems?.filter((items: any) => items.isCancelled === true),
-    "tablelineitemsData"
-  );
 
-  console.log(ApiData, "table item data out func");
+  const settingTaxInfo = (e: any, contest: any, idx: any) => {
+    setTaxInfo(e.target.value);
+    tableItemData.forEach((items: any) => {
+      // if (items.taxGroupId === contest.taxGroupId) {
+      // }
+    });
+    setTableItemData([...tableItemData]);
+  };
+
   return (
     <>
       <div className="flex flex-col border ">
-        {/* <div className="bg-white  border-b border-gray-200 sm:px-6">
-          <h3 className="text-lg leading-6 font-medium text-gray-900">
-            {ApiData?.rateCardInfo?.rateCardName}
-          </h3>
-        </div> */}
         <div>
           <h1></h1>
         </div>
@@ -332,7 +348,7 @@ const ItemsList = ({
                                     onClick={(e) => showSlider()}
                                     className="underline text-grey-700 mt-2 mr-2 cursor-pointer"
                                   >
-                                    {contest?.packageName}
+                                    {contest?.itemName}
                                   </a>
                                 ) : (
                                   contest?.packageName
@@ -406,7 +422,7 @@ const ItemsList = ({
                             0
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {Number(contest?.unitPrice) *
+                            {Number(contest?.unitPrice) *
                               Number(tableItemData[idx]?.quantity)}
                           </td>
                           {isEditable && (
@@ -451,7 +467,7 @@ const ItemsList = ({
                               )}
                             </td>
                           )}
-                         
+
                           {
                             // ((ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.status === MedexOrderStatus.PENDING ) ||
                             // (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.status === MedexOrderStatus.PENDING ) ||
