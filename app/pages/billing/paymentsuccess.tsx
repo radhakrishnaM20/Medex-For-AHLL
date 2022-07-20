@@ -62,6 +62,7 @@ const PaymentSuccess = () => {
         filteredData.Value
       ));
       console.log(paymentMode,"paymentMode");
+      
       transactionInfo = {
         method:paymentMode ,
         amount: Math.round(amount),

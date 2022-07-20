@@ -288,7 +288,8 @@ const CorporateBill = () => {
     objPackageList.push(packageschema);
   });
   const comOrderSchema = {
-    merchantId: "GPuff1BvjdrgN8",
+    clientOrderId:apiSchemaData?.orderId,
+    merchantId:  process.env.NEXT_PUBLIC_MERCHANT_ID,//"GPuff1BvjdrgN8",
     packageList: objPackageList,
     redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
     userReferenceId: apiSchemaData?.customerInfo?.appUserId,
