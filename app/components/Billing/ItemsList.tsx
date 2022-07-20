@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { table } from "console";
+import { log, table } from "console";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import rateCard from "../../pages/billing/rateCard";
 import Slider from "./slider";
@@ -16,6 +16,7 @@ const ItemsList = ({
   const [show, setShow] = useState(false);
   const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();
   const [taxInfo, setTaxInfo] = useState();
+
   console.log(hidecancel, "hidecancel");
 
   const tax = [
@@ -71,9 +72,52 @@ const ItemsList = ({
     },
   ];
 
-  const taxAmount = () => {
-   // if(tax.taxGroupId=== tableItemData[0].)
-  }
+
+  const taxAmount=tax.map((res)=>{
+    return res?.taxes
+
+
+  })
+
+const getPercentage=(price:any)=>{
+  let taxInformation:any=[];
+
+  tableItemData.map((item:any)=>{
+    tax.map((res)=>{
+      if(item?.taxInfo==res?.taxGroupId){
+        return taxInformation=res?.taxes
+      }
+    })
+  })
+
+  
+  let percentageValue:any=0;
+
+ taxInformation.map((res:any)=>{
+    percentageValue=percentageValue+res?.taxPercentage
+    res?.taxPercentage
+  })
+  // setTaxInfo(percentageValue)
+  console.log(percentageValue,"per cen tage")
+  console.log(taxInformation,"tax id getting")
+
+  return price*percentageValue/100
+}
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+
+ 
 
   // const taxTotal =  tax.reduce(function(accumulator:any , currentValue?.tax?.taxes?.taxPercentage:any) {
   //   return accumulator + currentValue.taxPercentage;
@@ -173,14 +217,7 @@ const ItemsList = ({
     setShow(true);
   };
 
-  const settingTaxInfo = (e: any, contest: any, idx: any) => {
-    setTaxInfo(e.target.value);
-    tableItemData.forEach((items: any) => {
-      // if (items.taxGroupId === contest.taxGroupId) {
-      // }
-    });
-    setTableItemData([...tableItemData]);
-  };
+  
 
   return (
     <>
@@ -419,11 +456,11 @@ const ItemsList = ({
                               Number(tableItemData[idx]?.quantity)}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            0
+                            {getPercentage(contest?.price)}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {Number(contest?.unitPrice) *
-                              Number(tableItemData[idx]?.quantity)}
+                              Number(tableItemData[idx]?.quantity)+getPercentage(contest?.price)}
                           </td>
                           {isEditable && (
                             <td

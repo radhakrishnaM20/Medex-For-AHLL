@@ -20,6 +20,8 @@ const BillTotal = ({
 
   console.log(apiSchemaData, "apiSchemaData in bill total");
 
+  
+
   let totalBillAmount = 0;
   let sponshipAmount = 0;
   let totalPaidAmount = 0;

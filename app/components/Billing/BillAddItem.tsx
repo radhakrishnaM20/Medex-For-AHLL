@@ -416,6 +416,7 @@ const BillAddItem = ({
         targetFacilityInfo: targetFacilityInfo,
         remarks: "",
         isCancelled: false,
+        taxInfo: items?.itemInfo?.taxInfo?.taxGroupId,
       };
 
       //   itemId: items?.skuId,
