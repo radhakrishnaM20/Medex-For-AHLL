@@ -137,7 +137,7 @@ const CustomerWalletHistory = () => {
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500 ">{history?.transactionAmount}</td>
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{history?.walletBalanceBefore + history?.transactionAmount}</td>
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{dateNew(history?.createdAt)}</td>
-                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"><p className={`${history?.transactionType === 'credit' ? "bg-green-300 py-2 text-center rounded-full text-sm text-white w-40" : "bg-red-400 py-2 text-center rounded-full text-sm text-white w-40"}`}>{history?.transactionType === 'credit' ? 'Credited' : 'Debited'}</p></td>
+                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"><p className={`${history?.transactionType === 'credit' ||history?.transactionType === 'wallet' ? "bg-green-300 py-2 text-center rounded-full text-sm text-white w-40" : "bg-red-400 py-2 text-center rounded-full text-sm text-white w-40"}`}>{history?.transactionType === 'credit'||history?.transactionType === 'wallet' ? 'Credited' : 'Debited'}</p></td>
                                             </tr>
                                         )) : (<div className="flex justify-content textcenter p-10"><p>No Data Found</p></div>)}
                                     </tbody>
