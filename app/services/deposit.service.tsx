@@ -1,7 +1,7 @@
 import axios from "axios";
 import depositService from "../config/deposit";
 import { HTTP_METHODS } from "../constants";
-class IGetsku {
+class DepositService {
   depositConfig = depositService.depositService();
 
   constructor() {}
@@ -50,5 +50,5 @@ class IGetsku {
   }
 }
 
-const depositservice = new IGetsku();
+const depositservice = new DepositService();
 export default depositservice;

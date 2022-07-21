@@ -16,8 +16,9 @@ export class MedexOrderStatus {
 }
 
 export class DepositStatus {
-  static INITIATED = 'initiated';
-  static CLEARED = 'cleared';
+  static DEPOSITED = 'Deposited';
+  static CONVERTED = 'Converted';
+  static CANCELLED = 'Cancelled';
   
 }
 
