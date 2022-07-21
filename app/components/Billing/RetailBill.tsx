@@ -20,7 +20,7 @@ import BillCustomerInfo from "./BillCustomerInfo";
 import DailogBox from "./DailogBox";
 import { ordersSchema } from "../../schemaFiles/orders";
 import moment from "moment";
-
+import Loader from "./Loader";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -41,14 +41,16 @@ const RetailBill = () => {
     });
 
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
-  
+
   const [partialAmount, setpartialAmount] = useState(0);
   const [tableItemData, setTableItemData] = useState([]);
   const [hidecancel, setHideCancel] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
+  console.log(loading, "loading data ");
 
   const getData = async () => {
     let amountPaid = 0;
@@ -219,7 +221,7 @@ const RetailBill = () => {
         apiSchemaFormat.payments = [];
         apiSchemaFormat.supportedDocuments = [];
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
-        apiSchemaFormat.status = 'New Visit';//MedexOrderStatus.OPEN;
+        apiSchemaFormat.status = "New Visit"; //MedexOrderStatus.OPEN;
 
         setTableItemData([]);
         setApiSchemaData(apiSchemaFormat);
@@ -240,7 +242,7 @@ const RetailBill = () => {
   const CreateOrdersData = () => {
     let openDate = moment(new Date()).unix();
     apiSchemaData.openInfo.openedAt = openDate;
-    apiSchemaData.status=MedexOrderStatus.OPEN;
+    apiSchemaData.status = MedexOrderStatus.OPEN;
     apiSchemaData.orderType = MedexOrderType.RETAIL;
     setApiSchemaData(apiSchemaData);
 
@@ -443,6 +445,7 @@ const RetailBill = () => {
   };
 
   const partialPayHandler = async () => {
+    setLoading(true);
     createPaymentOrder();
   };
   const partialAmountChange = async (e: any) => {
@@ -471,7 +474,7 @@ const RetailBill = () => {
           titleDataValue={titleDataValue}
         />
       </div>
-      <div>
+      <div className="flex">
         <BillActionCenter
           ApiData={apiSchemaData}
           updateHandler={updateHandler}
@@ -482,6 +485,7 @@ const RetailBill = () => {
           setHideCancel={setHideCancel}
           setApiSchemaData={setApiSchemaData}
         />
+        {loading ? <Loader /> : null}
       </div>
       <div>
         <BillCustomerInfo customerDetails={apiSchemaData} />
@@ -501,18 +505,17 @@ const RetailBill = () => {
       </div> */}
 
       <div>
-        {
-          apiSchemaData.status === MedexOrderStatus.OPEN ||
-          apiSchemaData.status === MedexOrderStatus.NEW? (
-            <BillAddItem
-              apiData={apiSchemaData}
-              setApiSchemaData={setApiSchemaData}
-              tableItemData={tableItemData}
-              setTableItemData={setTableItemData}
-            />
-          ):null}
+        {apiSchemaData.status === MedexOrderStatus.OPEN ||
+        apiSchemaData.status === MedexOrderStatus.NEW ? (
+          <BillAddItem
+            apiData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            tableItemData={tableItemData}
+            setTableItemData={setTableItemData}
+          />
+        ) : null}
       </div>
-     
+
       <div>
         <ItemsList
           ApiData={apiSchemaData}
