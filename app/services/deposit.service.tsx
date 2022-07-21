@@ -1,0 +1,54 @@
+import axios from "axios";
+import depositService from "../config/deposit";
+import { HTTP_METHODS } from "../constants";
+class IGetsku {
+  depositConfig = depositService.depositService();
+
+  constructor() {}
+
+  getExchangeToken(auth0IdToken: string) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.depositConfig.url}/${this.depositConfig.path.exchangeToken}`,
+      data: {
+        auth0IdToken,
+      },
+      headers: {
+        Authorization: `None`,
+      },
+    });
+  }
+
+  getAllDeposits() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.allDeposits}`,
+    });
+  }
+
+  getDepositsByDepositId(){
+    return axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.depositsByDepositId}`,
+    });
+
+  }
+  getDepositsByPhoneNumber(){
+    return axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.depositsByPhoneNumber}`,
+    });
+
+  }
+  
+  createDeposit(depositdata: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.createDeposit}`,
+      data: depositdata,
+    });
+  }
+}
+
+const depositservice = new IGetsku();
+export default depositservice;
