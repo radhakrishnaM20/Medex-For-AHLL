@@ -246,6 +246,7 @@ const BillTotal = ({
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
+          
                   {Math.round(totalRefundableAmount)}
                 </div>
               </dd>

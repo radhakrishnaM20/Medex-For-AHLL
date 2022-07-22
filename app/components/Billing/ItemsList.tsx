@@ -4,6 +4,7 @@ import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import rateCard from "../../pages/billing/rateCard";
 import Slider from "./slider";
 import ViewRateCardItems from "./ViewRateCardItems";
+import TaxModal from "./TaxModal";
 
 const ItemsList = ({
   tableItemData,
@@ -16,6 +17,11 @@ const ItemsList = ({
   const [show, setShow] = useState(false);
   const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();
   const [taxInfo, setTaxInfo] = useState();
+  const [open, setopen] = useState(false);
+
+  const openTaxModal = () => {
+    setopen(true);
+  };
 
   console.log(hidecancel, "hidecancel");
 
@@ -72,52 +78,33 @@ const ItemsList = ({
     },
   ];
 
+  const taxAmount = tax.map((res) => {
+    return res?.taxes;
+  });
 
-  const taxAmount=tax.map((res)=>{
-    return res?.taxes
+  const getPercentage = (price: any) => {
+    let taxInformation: any = [];
 
+    tableItemData.map((item: any) => {
+      tax.map((res) => {
+        if (item?.taxInfo == res?.taxGroupId) {
+          return (taxInformation = res?.taxes);
+        }
+      });
+    });
 
-  })
+    let percentageValue: any = 0;
 
-const getPercentage=(price:any)=>{
-  let taxInformation:any=[];
+    taxInformation.map((res: any) => {
+      percentageValue = percentageValue + res?.taxPercentage;
+      res?.taxPercentage;
+    });
+    // setTaxInfo(percentageValue)
+    console.log(percentageValue, "per cen tage");
+    console.log(taxInformation, "tax id getting");
 
-  tableItemData.map((item:any)=>{
-    tax.map((res)=>{
-      if(item?.taxInfo==res?.taxGroupId){
-        return taxInformation=res?.taxes
-      }
-    })
-  })
-
-  
-  let percentageValue:any=0;
-
- taxInformation.map((res:any)=>{
-    percentageValue=percentageValue+res?.taxPercentage
-    res?.taxPercentage
-  })
-  // setTaxInfo(percentageValue)
-  console.log(percentageValue,"per cen tage")
-  console.log(taxInformation,"tax id getting")
-
-  return price*percentageValue/100
-}
-
-  
-
-
-
-  
-
-
-
-
-
-
-
-
- 
+    return (price * percentageValue) / 100;
+  };
 
   // const taxTotal =  tax.reduce(function(accumulator:any , currentValue?.tax?.taxes?.taxPercentage:any) {
   //   return accumulator + currentValue.taxPercentage;
@@ -216,8 +203,6 @@ const getPercentage=(price:any)=>{
   const showSlider = () => {
     setShow(true);
   };
-
-  
 
   return (
     <>
@@ -455,12 +440,29 @@ const getPercentage=(price:any)=>{
                             {Number(contest?.unitPrice) *
                               Number(tableItemData[idx]?.quantity)}
                           </td>
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {getPercentage(contest?.price)}
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 flex">
+                          {getPercentage(contest?.price)}
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-3.5 w-3.5 ml-1"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              onClick={openTaxModal}
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                              />
+                            </svg>
+                           
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {Number(contest?.unitPrice) *
-                              Number(tableItemData[idx]?.quantity)+getPercentage(contest?.price)}
+                              Number(tableItemData[idx]?.quantity) +
+                              getPercentage(contest?.price)}
                           </td>
                           {isEditable && (
                             <td
@@ -569,6 +571,7 @@ const getPercentage=(price:any)=>{
         setShow={setShow}
         tableItemData={tableItemData}
       ></Slider>
+      <TaxModal open={open} setOpen={setopen} />
     </>
   );
 };
