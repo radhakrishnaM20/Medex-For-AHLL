@@ -33,7 +33,7 @@ const BillAddItem = ({
   const [show, setShow] = useState(false);
   const [itemsOfAllRateCards, setItemsOfAllRateCards] = useState([]);
   const [selectedItem, setSelectedItem] = useState();
-  const [viewAllItems, setViewAllItems] = useState([]);
+  const [viewAllItems, setViewAllItems] = useState<any[]>([]);
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
