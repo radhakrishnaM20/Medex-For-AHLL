@@ -23,7 +23,7 @@ jobs:
           cd ./app
           curr_version="$(node -p "require('./package.json').version")"
           expr $curr_version > version.txt
-          echo "::set-output name=version::$(($curr_version))"
+          echo "::set-output name=version::$curr_version"
                 
       - name: Upload File
         uses: actions/upload-artifact@v3
