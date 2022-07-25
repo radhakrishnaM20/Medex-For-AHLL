@@ -55,6 +55,11 @@ jobs:
     steps:
       - name: "Build:checkout"
         uses: actions/checkout@v2
+      
+      - name: Setup GIT
+        run: |
+          git config --global user.email "rahulvinod.u@apollohospitals.com"
+          git config --global user.name "Rahul Vinod"
 
       - name: Access File & Print the version
         id: updated_version
