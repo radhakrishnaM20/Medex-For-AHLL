@@ -22,12 +22,13 @@ jobs:
           cd ./app
           curr_version="$(node -p "require('./package.json').version")"
           expr $curr_version > version.txt
+          github.events.inputs.version=1.1.1
                 
       - name: Upload File
         uses: actions/upload-artifact@v3
         with:
           name: version
-          path: version.txt
+          path: app/version.txt
 
       - name: Download File
         uses: actions/download-artifact@v3
@@ -36,5 +37,7 @@ jobs:
       
       - name: Access File & Print the version
         run: |
-          value=`cat version.txt`
+          value=`cat app/version.txt`
+          rm app/version.txt
           echo The version is $value
+          echo The github input version is $github.events.inputs.version
