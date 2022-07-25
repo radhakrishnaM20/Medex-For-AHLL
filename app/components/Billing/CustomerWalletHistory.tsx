@@ -27,7 +27,7 @@ const CustomerWalletHistory = () => {
                     "customerInfo.phone",
                     "customerInfo.email"
                 ],
-                includeScore: true,
+                includeScore: false,
             }
         );
         const results: any = usingFuse.search(e.target.value).map((items: any) => items?.item);
@@ -37,22 +37,14 @@ const CustomerWalletHistory = () => {
         }
     };
     const transationCheckHandler = (e: any) => {
-        setWalletHistory([]);
-        let creditStatusData: any = []
-        transationTypeFilter?.filter((res: any) => {
-            if (res?.transactionType?.CREDIT === e.target.value) {
-                creditStatusData.push(res)
-            }
-            if (res?.transactionType?.DEBIT === e.target.value) {
-                creditStatusData.push(res)
+        setWalletHistory([])
+        const dataByStatus = transationTypeFilter?.filter((wallets: any) => wallets?.transactionType === e.target.value);
+        setWalletHistory(dataByStatus);
+        if (e.target.value === "allData") {
 
-            } if (e.target.value === "") {
-                creditStatusData = transationTypeFilter
-            }
-        })
-        setWalletHistory(creditStatusData);
+            setWalletHistory(transationTypeFilter)
+        }
     }
-
 
     useEffect(() => {
         getHistory();
@@ -65,8 +57,8 @@ const CustomerWalletHistory = () => {
                     <div className="flex mb-1 justify-end">
                         <div className="mx-5 mt-1">
                             <select className="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                                name="paymentType" id="paymentType" onChange={(e: any) => transationCheckHandler(e)}>
-                                <option value="">Transaction Type</option>
+                                name="paymentType" id="paymentType" onChange={(e) => transationCheckHandler(e)}>
+                                <option value="allData">Transaction Type</option>
                                 <option value="credit">Credit</option>
                                 <option value="debit">Debit</option>
                             </select>
@@ -122,8 +114,8 @@ const CustomerWalletHistory = () => {
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-gray-200 bg-white">
-                                        {walletHistory.length ? walletHistory.map((history: any) => (
-                                            <tr key={history?.walletId}>
+                                        {walletHistory.length ? walletHistory.map((history: any, idx: any) => (
+                                            <tr key={idx}>
                                                 <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
                                                     {history?.customerInfo?.fullName}
                                                 </td>
