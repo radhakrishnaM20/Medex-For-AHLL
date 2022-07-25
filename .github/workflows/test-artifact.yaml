@@ -1,0 +1,31 @@
+name: 'Test Artifact'
+
+jobs:
+  test:
+    name: 'Share variable using artifacts'
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Build:checkout"
+        uses: actions/checkout@v2
+
+      - name: Read app version and Write to File
+        run: |
+          cd ./app
+          curr_version="$(node -p "require('./package.json').version")"
+          $curr_version > version.txt
+                
+      - name: Upload File
+        uses: actions/upload-artifact@v3
+        with:
+          name: version
+          path: version.txt
+
+      - name: Download File
+        uses: actions/download-artifact@v3
+        with:
+          name: version
+      
+      - name: Access File & Print the version
+        run: |
+          value=`cat version.txt`
+          echo The version is $value
