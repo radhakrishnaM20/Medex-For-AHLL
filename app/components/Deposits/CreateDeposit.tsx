@@ -1,5 +1,6 @@
+//@ts-nocheck
 import BillCustomerInfo from "../Billing/BillCustomerInfo";
-import ItemsList from "../Billing/ItemsList";
+import ItemsList from "../Deposits/ItemsList";
 import Reffered from "../Deposits/Reffered";
 import DepositBillTotal from "../Deposits/DepositBillTotal";
 import { useRouter } from "next/router";
@@ -7,14 +8,14 @@ import { useEffect, useState } from "react";
 import ahllbillingService from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import { depositsSchema } from "../../schemaFiles/depositSchema";
-import BillAddItem from "../Deposits/BillAddItem"
+import BillAddItem from "../Deposits/BillAddItem";
 export default function Deposits() {
   const [depositDetails, setDepositDetails] = useState([]);
-  const [apiSchemaData, setApiSchemaData] = useState("");
+  const [apiSchemaData, setApiSchemaData] = useState({});
   const [tableItemData, setTableItemData] = useState([]);
+  const [hidecancel, setHideCancel] = useState(false);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
-
   );
 
   const router = useRouter();
@@ -27,8 +28,6 @@ export default function Deposits() {
         visitId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       );
-      
-
 
       console.log(medexDeposit?.data?.ahllVisit, `medexdeposit`);
       (depositSchemaFormat.depositId = ""),
@@ -71,6 +70,61 @@ export default function Deposits() {
     }
   };
 
+  const CreateOrdersData = () => {
+    let openDate = moment(new Date()).unix()
+    apiSchemaData.openInfo.openedAt = openDate;
+    apiSchemaData.orderType = MedexOrderType.CUSTOM;
+    apiSchemaData.status=MedexOrderStatus.OPEN;
+    setApiSchemaData(apiSchemaData)
+
+    console.log(apiSchemaData, "api schema in create order")
+    AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+      if (res?.data?.status == "Success") {
+        apiSchemaData.orderId = res?.data?.orderId;
+        console.log(apiSchemaData.orderId, "apiSchemaData.orderId");
+        localStorage.setItem("orderId", apiSchemaData.orderId);
+        
+      }else {
+        // alert("something went wrong");
+        setTitleDatavalue("Something went wrong");
+        setOpen(true);
+    }
+  });
+  
+  };
+  const comOrderSchema = {
+    merchantId: "GPuff1BvjdrgN8",
+    //packageList: objPackageList,
+    redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
+    userReferenceId: visitId
+      ? apiSchemaData?.patientId
+      : apiSchemaData?.customerInfo?.appUserId,
+   // extraInfo: partialAmount ? partialAmount * 100 : dueAmount ? dueAmount * 100 : 0,
+  };
+
+
+  const createPaymentOrder = async () => {
+    queryId ? CreateOrdersData() : "";
+    console.log(apiSchemaData, "api schema in create order")
+    AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
+      if (res?.data?.medexOrderId) {
+        apiSchemaData.medexorderId = res?.data?.medexOrderId;
+        localStorage.setItem("orderId", apiSchemaData?.orderId);
+        //UpdateOrdersData();
+        if (res?.data?.medexOrderId) {
+          let razorpayLink = AHLLBilling.connectRazorpaygateway(
+            res?.data?.medexOrderId,
+            apiSchemaData?.customerInfo?.phone,
+            apiSchemaData?.customerInfo?.email,
+            apiSchemaData?.customerInfo?.appUserId
+          );
+          // console.log(razorpayLink, "razorpayLink");
+          router.push(razorpayLink);
+        }
+      }
+    });
+  };
+
   // setTableItemData(medexOrder?.lineItems);
 
   console.log(apiSchemaData, `apiSchemaData`);
@@ -82,22 +136,54 @@ export default function Deposits() {
   return (
     <>
       <BillCustomerInfo customerDetails={apiSchemaData} />
-      <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData}/>
+      <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       <BillAddItem
-          apiData={apiSchemaData} setApiSchemaData={setApiSchemaData}
-          tableItemData={tableItemData}
-          setTableItemData={setTableItemData}
+        apiData={apiSchemaData}
+        setApiSchemaData={setApiSchemaData}
+        tableItemData={tableItemData}
+        setTableItemData={setTableItemData}
+      />
 
-        /> 
-      {/* <ItemsList />
-      <DepositBillTotal /> */}
+      <ItemsList
+        ApiData={apiSchemaData}
+        setApiSchemaData={setApiSchemaData}
+        setTableItemData={setTableItemData}
+        tableItemData={tableItemData}
+        setHideCancel={setHideCancel}
+        hidecancel={hidecancel}
+      />
 
-      <button
-        type="button"
-        className="float-right inline-flex m-4 p-4 items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-      >
-        Checkout
-      </button>
+      <DepositBillTotal 
+      apiSchemaData={apiSchemaData}
+      setApiSchemaData={setApiSchemaData}
+      tableItemData={tableItemData}
+      hidecancel={hidecancel}
+      ApiData={apiSchemaData}/>
+
+      
+      <div className="float-right md:flex md:items-center md:justify-between">
+      <div className=" mt-4 flex md:mt-0 md:ml-4">
+      <input
+    
+          type="number"
+          placeholder="Enter Deposit Amount : "
+          // disabled={!isEditable}
+          className="inline-flex m-4 ml-10 p-3 items-center mx-4 px-6 py-4 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+          // onChange={(e) => {
+          //   settingTotalAmount(e, contest, idx);
+          // }}
+        />
+
+
+        
+        <button
+          type="button"
+          className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+        >
+          Checkout
+        </button>
+      </div>
+    </div>
     </>
   );
 }

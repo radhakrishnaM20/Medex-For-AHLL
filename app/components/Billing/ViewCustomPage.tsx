@@ -235,7 +235,6 @@ const ViewCustomPage = () => {
         localStorage.setItem("orderId", apiSchemaData.orderId);
         if (apiSchemaData?.status == "closed") {
         } else if (apiSchemaData?.status == "cancelled") {
-        } else if (apiSchemaData?.status == "cancelled") {
           // alert("Updated successfully");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);

@@ -75,11 +75,11 @@ const ItemsList = ({
     }
   };
   useEffect(() => {
-    // if (ApiData?.lineItems) {
-    //   ApiData.lineItems = tableItemData;
-    //   setApiSchemaData(ApiData);
-    //   console.log(tableItemData,"use effect calling");
-    // }
+    if (ApiData?.skus) {
+      ApiData.skus = tableItemData;
+      setApiSchemaData(ApiData);
+      console.log(tableItemData,"use effect calling");
+    }
   },[tableItemData]);
 
   console.log(tableItemData, "table item data out func");
@@ -274,7 +274,7 @@ const ItemsList = ({
                             )}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {isEditable && (
+                            
                               <button
                                 type="button"
                                 onClick={() => quantityDecrementhanler(idx)}
@@ -282,9 +282,9 @@ const ItemsList = ({
                               >
                                 -
                               </button>
-                            )}
+                           
                             {tableItemData[idx].quantity}
-                            {isEditable && (
+                            
                               <button
                                 type="button"
                                 onClick={() =>
@@ -294,21 +294,20 @@ const ItemsList = ({
                               >
                                 +
                               </button>
-                            )}
+                           
                           </td>
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {Number(contest?.unitPrice) *
                               Number(tableItemData[idx]?.quantity)}
                           </td>
-                          {isEditable && (
+                          
                             <td
                               className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
                               colSpan={3}
                             >
-                              {
-                                ((ApiData?.status===MedexOrderStatus.OPEN || ApiData?.status===MedexOrderStatus.NEW) 
-                                && ApiData?.orderType !== MedexOrderType?.CORPORATE_AGREEMENT)?
+                             
+                                
 
                                 <button
                                   onClick={(e) =>
@@ -338,14 +337,12 @@ const ItemsList = ({
                                     </svg>
                                   </a>
                                 </button>
-                                :""
-                              }
-
+                              
                             </td>
-                          )}
-                          {
-                            (ApiData?.status === MedexOrderStatus.PENDING||ApiData?.status === MedexOrderStatus.CLOSED||ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS) ? (
-                            ApiData?.lineItems?.filter(
+                         
+                          
+                            
+                          {/* {  ApiData?.lineItems?.filter(
                               (items: any) =>
                                 items.itemId === contest?.itemId &&
                                 items.isCancelled === true
@@ -371,8 +368,8 @@ const ItemsList = ({
                                 />
                               </td>
                             )
-                          ) : ""
-                          }
+                         
+                          } */}
                         </tr>
                       );
                     })

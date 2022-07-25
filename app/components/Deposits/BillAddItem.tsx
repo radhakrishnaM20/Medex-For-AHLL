@@ -466,8 +466,8 @@ const BillAddItem = ({
           objexist = true;
         }
       });
-      if (objexist === false)
-        viewAllItems.push(objRateCardSchema);
+      // if (objexist === false)
+      //   viewAllItems.push(objRateCardSchema);
     };
     setViewAllItems([...viewAllItems]);
 console.log(viewAllItems,"viewAllItems");
@@ -516,7 +516,7 @@ console.log(viewAllItems,"viewAllItems");
               value={selectedItem}
               onChange={(item: any) => {
                 addFilteredItems(item);
-                setSelectedItem(item);
+                // setSelectedItem(item);
               }}
             >
               {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
