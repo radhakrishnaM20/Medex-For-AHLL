@@ -1,4 +1,13 @@
 name: 'Test Artifact'
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: 'Title for the release'
+        required: false
+      description:
+        description: 'Description for the release'
+        required: false
 
 jobs:
   test:
