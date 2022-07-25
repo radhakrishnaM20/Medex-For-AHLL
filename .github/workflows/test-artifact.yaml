@@ -21,7 +21,7 @@ jobs:
         run: |
           cd ./app
           curr_version="$(node -p "require('./package.json').version")"
-          $curr_version > version.txt
+          expr $curr_version > version.txt
                 
       - name: Upload File
         uses: actions/upload-artifact@v3
