@@ -21,6 +21,8 @@ import DailogBox from "./DailogBox";
 import { ordersSchema } from "../../schemaFiles/orders";
 import moment from "moment";
 import Loader from "./Loader";
+import { Alert } from "antd";
+import AlertMesseages from "./AlertMesseages";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -48,6 +50,8 @@ const RetailBill = () => {
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
   console.log(loading, "loading data ");
@@ -429,16 +433,23 @@ const RetailBill = () => {
   const updateHandler = async () => {
     console.log(apiSchemaData, "apiSchemaData in update handler");
     if (apiSchemaData?.status == "cancelled" && cancelReason == "") {
-      alert("Please say the reason for cancel");
+      setAlertMessageStatus(true);
+      setAlertMessage("Please say the reason for cancel");
+
+      // alert("Please say the reason for cancel");
       return;
     }
 
     if (tableItemData !== null && tableItemData?.length === 0) {
-      alert("Please add Service(s) against the order ...!");
+      setAlertMessageStatus(true);
+      setAlertMessage("Please add Services against the order ...!");
+      // alert("Please add Service(s) against the order ...!");
       return;
     }
     if (tableItemData === null) {
-      alert("Please add Service(s) against the order ...!");
+      setAlertMessageStatus(true);
+      setAlertMessage("Please add Services against the order ...!");
+      // alert("Please add Service(s) against the order ...!");
       return;
     }
     updateOrderDetails();
@@ -464,7 +475,7 @@ const RetailBill = () => {
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   console.log(apiSchemaData, "api schema data in bill retail");
-
+  console.log(alertMessageStatus, "alert messgae status");
   return (
     <>
       <div>
@@ -473,6 +484,15 @@ const RetailBill = () => {
           setOpen={setOpen}
           titleDataValue={titleDataValue}
         />
+      </div>
+      <div>
+        {alertMessageStatus ? (
+          <AlertMesseages
+            open={alertMessageStatus}
+            setOpen={setAlertMessageStatus}
+            message={alertMessage}
+          />
+        ) : null}
       </div>
       <div className="flex">
         <BillActionCenter

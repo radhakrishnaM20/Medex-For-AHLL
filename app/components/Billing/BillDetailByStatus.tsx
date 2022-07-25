@@ -253,6 +253,7 @@ function OpenBill() {
       });
     }
   };
+  console.log(currentPostInPage, "all data");
 
   return (
     <>
@@ -318,6 +319,9 @@ function OpenBill() {
               <option value="open">Open</option>
               <option value="closed">Closed</option>
               <option value="cancelled">Cancelled</option>
+              <option value="cancellation_in_progress">
+                Cancel In Progress
+              </option>
             </select>
           </div>
 
