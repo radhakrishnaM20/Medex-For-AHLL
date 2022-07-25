@@ -315,7 +315,8 @@ const RetailBill = () => {
     objPackageList.push(packageschema);
   });
   const comOrderSchema = {
-    merchantId: "GPuff1BvjdrgN8",
+    clientOrderId:apiSchemaData?.orderId,
+    merchantId:process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
     packageList: objPackageList,
     redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
     userReferenceId: queryId
@@ -381,6 +382,14 @@ const RetailBill = () => {
     AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
       if (res?.data?.medexOrderId) {
         apiSchemaData.medexorderId = res?.data?.medexOrderId;
+        let medexOrderSchema={
+          orderId:apiSchemaData?.orderId,
+          medexOrderId:res?.data?.medexOrderId,
+          facilityId:apiSchemaData?.facilityInfo?.facilityId
+        }
+        AHLLBilling.updateMedexOrderByOrderId(medexOrderSchema).then((res)=>{
+          
+        })
         localStorage.setItem("orderId", apiSchemaData?.orderId);
         if (res?.data?.medexOrderId) {
           let razorpayLink = AHLLBilling.connectRazorpaygateway(

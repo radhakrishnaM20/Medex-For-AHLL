@@ -85,9 +85,6 @@ function Reffered({ ApiData, setApiSchemaData }: any) {
   const doctorResulthandler = (context: any) => {
     console.log(context, "Contextttttttt");
     setSearchedValue(context?.referralName);
-
-    // referralSchema.referrerNameId = context?.referralId;
-    // referralSchema.referrerName = context?.referralName;
     ApiData.referralInfo.referrerNameId = context?.referralId;
     ApiData.referralInfo.referrerName = context?.referralName;
     setFilteredData([]);
@@ -151,7 +148,6 @@ function Reffered({ ApiData, setApiSchemaData }: any) {
                   className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                   onChange={(e: any) => doctroSearchHandler(e)}
 
-                  // displayValue={(filterData:any)=> filterData?.itemDetails?.itemDetailsName}
                 />
                 <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
                   <SelectorIcon

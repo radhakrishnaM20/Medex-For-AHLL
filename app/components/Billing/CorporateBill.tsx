@@ -270,7 +270,9 @@ const CorporateBill = () => {
     apiSchemaData.openInfo.openedAt = openDate;
     apiSchemaData.status = MedexOrderStatus.OPEN;
     apiSchemaData.orderType = MedexOrderType.CORPORATE_AGREEMENT;
-    setApiSchemaData(apiSchemaData);
+    apiSchemaData.lineItems=tableItemData;
+    apiSchemaData.agreementInfo=selectedAgreement;
+    setApiSchemaData(apiSchemaData)
 
     console.log(apiSchemaData, "api schema in create order");
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
@@ -281,18 +283,15 @@ const CorporateBill = () => {
         if (apiSchemaData?.status == "closed") {
         } else if (apiSchemaData?.status == "cancelled") {
         } else if (apiSchemaData?.status == "cancelled") {
-          // alert("Updated successfully");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill");
         } else if (apiSchemaData?.status == "finalized") {
-          // alert("Updated successfully");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill");
         }
       } else {
-        // alert("something went wrong");
         setTitleDatavalue("Something went wrong");
         setOpen(true);
       }
@@ -340,7 +339,8 @@ const CorporateBill = () => {
     objPackageList.push(packageschema);
   });
   const comOrderSchema = {
-    merchantId: "GPuff1BvjdrgN8",
+    clientOrderId:apiSchemaData?.orderId,
+    merchantId:  process.env.NEXT_PUBLIC_MERCHANT_ID,//"GPuff1BvjdrgN8",
     packageList: objPackageList,
     redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
     userReferenceId: apiSchemaData?.customerInfo?.appUserId,
@@ -352,25 +352,23 @@ const CorporateBill = () => {
   };
 
   const updateOpenOrder = () => {
-    //alert("calling update function")
+    apiSchemaData.lineItems=tableItemData;
+    apiSchemaData.agreementInfo=selectedAgreement;
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         if (apiSchemaData?.status == "closed") {
         } else if (apiSchemaData?.status == "cancelled") {
         } else if (apiSchemaData?.status == "cancelled") {
-          // alert("Updated successfully");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill");
         } else if (apiSchemaData?.status == "finalized") {
-          // alert("Updated successfully");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill");
         }
       } else {
-        // alert("something went wrong");
         setTitleDatavalue("Something went wrong");
         setOpen(true);
       }
@@ -378,27 +376,25 @@ const CorporateBill = () => {
   };
 
   const UpdateOrdersData = () => {
-    AHLLBilling.updateOrdersData(apiSchemaData, apiSchemaData.orderId).then(
-      (res) => {
-        if (res?.data?.status == "Success") {
-          if (apiSchemaData?.status == "closed") {
-          } else if (apiSchemaData?.status == "cancelled") {
-          } else if (apiSchemaData?.status == "cancelled") {
-            // alert("Updated successfully");
-            setTitleDatavalue("Updated Successfully");
-            setOpen(true);
-            router.push("./cancelledBill");
-          } else if (apiSchemaData?.status == "finalized") {
-            // alert("Updated successfully");
-            setTitleDatavalue("Updated Successfully");
-            setOpen(true);
-            router.push("./finalisedBill");
-          }
-        } else {
-          // alert("something went wrong");
-          setTitleDatavalue("something went wrong");
+    AHLLBilling.updateOrdersData(apiSchemaData, apiSchemaData.orderId).then((res) => {
+      if (res?.data?.status == "Success") {
+        if (apiSchemaData?.status == "closed") {
+        } else if (apiSchemaData?.status == "cancelled") {
+        } else if (apiSchemaData?.status == "cancelled") {
+         
+          setTitleDatavalue("Updated Successfully");
           setOpen(true);
+          router.push("./cancelledBill");
+        } else if (apiSchemaData?.status == "finalized") {
+         
+          setTitleDatavalue("Updated Successfully");
+          setOpen(true);
+          router.push("./finalisedBill");
         }
+      } else {
+        
+        setTitleDatavalue("something went wrong");
+        setOpen(true);
       }
     );
   };
@@ -409,8 +405,16 @@ const CorporateBill = () => {
     AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
       if (res?.data?.medexOrderId) {
         apiSchemaData.medexorderId = res?.data?.medexOrderId;
+        let medexOrderSchema={
+          orderId:apiSchemaData?.orderId,
+          medexOrderId:res?.data?.medexOrderId,
+          facilityId:apiSchemaData?.facilityInfo?.facilityId
+        }
+        AHLLBilling.updateMedexOrderByOrderId(medexOrderSchema).then((res)=>{
+          
+        })
         localStorage.setItem("orderId", apiSchemaData?.orderId);
-        //UpdateOrdersData();
+        
         if (res?.data?.medexOrderId) {
           let razorpayLink = AHLLBilling.connectRazorpaygateway(
             res?.data?.medexOrderId,
@@ -418,7 +422,7 @@ const CorporateBill = () => {
             apiSchemaData?.customerInfo?.email,
             apiSchemaData?.customerInfo?.appUserId
           );
-          // console.log(razorpayLink, "razorpayLink");
+          
           router.push(razorpayLink);
         }
       }
@@ -433,37 +437,30 @@ const CorporateBill = () => {
     if (apiSchemaData.status === "open") {
       if (router?.query?.visitId) {
         CreateOrdersData();
-        // alert("Created successfully");
         setTitleDatavalue("Created Successfully");
         setOpen(true);
       } else {
-        // UpdateOrdersData();
         updateOpenOrder();
-        // alert("Updated successfully");
         setTitleDatavalue("Updated Successfully");
         setOpen(true);
       }
     }
     if (apiSchemaData?.status == "cancelled") {
       UpdateOrdersData();
-      // alert("Updated successfully");
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
       router.push("./openBill");
     }
     if (apiSchemaData?.status == "finalized") {
       UpdateOrdersData();
-      // alert("Updated successfully");
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
       router.push("./openBill");
     }
     if (apiSchemaData?.status == "closed") {
       createPaymentOrder();
-      // alert("Updated successfully");
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
-      //router.push("./openBill");
     }
   };
 
@@ -533,24 +530,15 @@ const CorporateBill = () => {
       </div>
 
       <div>
-        <BillCoorporate
-          apiData={apiSchemaData}
-          setTableItemData={setTableItemData}
-          tableItemData={tableItemData}
-          setSelectedAgreement={setSelectedAgreement}
-          setApiSchemaData={setApiSchemaData}
+
+        <BillCoorporate apiData={apiSchemaData} setTableItemData={setTableItemData} 
+        tableItemData={tableItemData} setSelectedAgreement={setSelectedAgreement} selectedAgreement={selectedAgreement}
+        setApiSchemaData={setApiSchemaData}
         />
       </div>
+      {
+        apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT && tableItemData.length>0 ? (
 
-      {/* <div>
-        {
-          (apiSchemaData?.status === MedexOrderStatus.PENDING || apiSchemaData?.status === MedexOrderStatus?.CLOSED) ?
-            <Message apiSchemaData={apiSchemaData} setApiSchemaData={setApiSchemaData}
-              creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
-      </div> */}
-      {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
-      tableItemData.length > 0 ? (
-        <div>
           <div>
             <ItemsList
               ApiData={apiSchemaData}
@@ -561,17 +549,8 @@ const CorporateBill = () => {
               hidecancel={hidecancel}
             />
           </div>
-          <div>
-            <BillTotal
-              apiSchemaData={apiSchemaData}
-              setApiSchemaData={setApiSchemaData}
-              tableItemData={tableItemData}
-              hidecancel={hidecancel}
-              selectedAgreement={selectedAgreement}
-            />
-          </div>
-        </div>
-      ) : null}
+        ) : null
+      }
     </>
   );
 };
