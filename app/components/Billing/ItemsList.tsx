@@ -100,8 +100,8 @@ const ItemsList = ({
       res?.taxPercentage;
     });
     // setTaxInfo(percentageValue)
-    console.log(percentageValue, "per cen tage");
-    console.log(taxInformation, "tax id getting");
+    // console.log(percentageValue, "per cen tage");
+    // console.log(taxInformation, "tax id getting");
 
     return (price * percentageValue) / 100;
   };
@@ -441,7 +441,7 @@ const ItemsList = ({
                               Number(tableItemData[idx]?.quantity)}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 flex">
-                          {getPercentage(contest?.price)}
+                            {getPercentage(contest?.price)}
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               className="h-3.5 w-3.5 ml-1"
@@ -457,7 +457,6 @@ const ItemsList = ({
                                 d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                               />
                             </svg>
-                           
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {Number(contest?.unitPrice) *
