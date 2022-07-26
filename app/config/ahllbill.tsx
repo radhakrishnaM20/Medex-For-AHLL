@@ -41,6 +41,7 @@ class CONFIG {
           getSpecificOrderByMedexOrderId: "orders/medexorder",
           updateTransactionInfoByOrderId:
             "orders/updateTransactionInfoByOrderId",
+         
         },
       },
     };

@@ -5,6 +5,7 @@ import rateCard from "../../pages/billing/rateCard";
 import Slider from "./slider";
 import ViewRateCardItems from "./ViewRateCardItems";
 import TaxModal from "./TaxModal";
+import taxGroupService from "../../services/tax.service";
 
 const ItemsList = ({
   tableItemData,
@@ -51,38 +52,22 @@ const ItemsList = ({
         updatedBy: "service",
       },
     },
-    {
-      taxGroupId: "2",
-      taxGroupName: "Groceries Tax",
-      clientId: "1",
-      taxes: [
-        {
-          taxId: "444",
-          taxName: "CGST-10%",
-          taxPercentage: 10,
-          taxType: "CGST",
-        },
-        {
-          taxId: "222",
-          taxName: "SGST-10%",
-          taxPercentage: 10,
-          taxType: "SGST",
-        },
-      ],
-      metaInfo: {
-        createdAt: 1658212950,
-        createdBy: "service",
-        updatedAt: 1658212950,
-        updatedBy: "service",
-      },
-    },
+    
   ];
+
+
 
   const taxAmount = tax.map((res) => {
     return res?.taxes;
   });
 
+  async function callTaxDetailsApi(taxGroupId :any){
+    const getTaxData = await taxGroupService.getTaxDetailsByTaxGroupId(taxGroupId);
+    console.log(getTaxData?.data?.taxGroup, `getTaxData`)
+  }
+
   const getPercentage = (price: any) => {
+    // callTaxDetailsApi()
     let taxInformation: any = [];
 
     tableItemData.map((item: any) => {

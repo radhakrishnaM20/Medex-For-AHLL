@@ -67,6 +67,9 @@ const BillAddItem = ({
 
   console.log(serviceGroup, serviceSubGroup, "group names");
 
+
+  
+
   useEffect(() => {
     gettingRateCardList();
   }, []);
@@ -334,7 +337,10 @@ const BillAddItem = ({
       console.log(e, "custom");
     }
   }
+
+
   const addFilteredItems = async (items: any) => {
+    
     items.skuPrice = 0;
     let compareId: any;
     console.log("items1223", items);
@@ -416,7 +422,7 @@ const BillAddItem = ({
         targetFacilityInfo: targetFacilityInfo,
         remarks: "",
         isCancelled: false,
-        taxInfo: items?.itemInfo?.taxInfo?.taxGroupId,
+        taxInfo: items?.itemInfo?.taxGroup?.taxGroupId,
       };
 
       //   itemId: items?.skuId,
@@ -545,8 +551,10 @@ console.log(viewAllItems,"viewAllItems");
               as="div"
               value={selectedItem}
               onChange={(item: any) => {
+                //alert("hi")
                 addFilteredItems(item);
                 setSelectedItem(item);
+                
               }}
             >
               {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
