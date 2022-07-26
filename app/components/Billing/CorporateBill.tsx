@@ -287,13 +287,21 @@ const CorporateBill = () => {
     };
     objPackageList.push(packageschema);
   });
-  const comOrderSchema = {
-    clientOrderId:apiSchemaData?.orderId,
-    merchantId:  process.env.NEXT_PUBLIC_MERCHANT_ID,//"GPuff1BvjdrgN8",
-    packageList: objPackageList,
+  const paymentOrderCreate = {
+    clientId:apiSchemaData?.clientId,
+    facilityInfo:apiSchemaData?.facilityInfo,
+    medexOrderId:apiSchemaData?.orderId,
+    merchantId:process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
+    lineItems: apiSchemaData.lineItems,
     redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-    userReferenceId: apiSchemaData?.customerInfo?.appUserId,
-    extraInfo: partialAmount ? partialAmount * 100 : dueAmount ? dueAmount * 100 : 0,
+    referenceId: queryId
+      ? apiSchemaData?.patientId
+      : apiSchemaData?.customerInfo?.appUserId,
+    extraInfo: partialAmount
+      ? partialAmount * 100
+      : dueAmount
+      ? dueAmount * 100
+      : 0,
   };
 
 
@@ -349,17 +357,19 @@ const CorporateBill = () => {
   const createPaymentOrder = async () => {
     queryId ? CreateOrdersData() : "";
     console.log(apiSchemaData, "api schema in create order")
-    AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
-      if (res?.data?.medexOrderId) {
-        apiSchemaData.medexorderId = res?.data?.medexOrderId;
-        let medexOrderSchema={
-          orderId:apiSchemaData?.orderId,
-          medexOrderId:res?.data?.medexOrderId,
-          facilityId:apiSchemaData?.facilityInfo?.facilityId
-        }
-        AHLLBilling.updateMedexOrderByOrderId(medexOrderSchema).then((res)=>{
+    AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
+      if (res?.data?.checkoutId) {
+
+        // apiSchemaData.medexorderId = res?.data?.medexOrderId;
+        // let medexOrderSchema={
+        //   orderId:apiSchemaData?.orderId,
+        //   medexOrderId:res?.data?.medexOrderId,
+        //   facilityId:apiSchemaData?.facilityInfo?.facilityId
+        // }
+        // AHLLBilling.updateMedexOrderByOrderId(medexOrderSchema).then((res)=>{
           
-        })
+        // })
+
         localStorage.setItem("orderId", apiSchemaData?.orderId);
         
         if (res?.data?.medexOrderId) {

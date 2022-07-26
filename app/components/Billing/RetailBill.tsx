@@ -309,12 +309,14 @@ const RetailBill = () => {
     };
     objPackageList.push(packageschema);
   });
-  const comOrderSchema = {
-    clientOrderId:apiSchemaData?.orderId,
+  const paymentOrderCreate = {
+    clientId:apiSchemaData?.clientId,
+    facilityInfo:apiSchemaData?.facilityInfo,
+    medexOrderId:apiSchemaData?.orderId,
     merchantId:process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
-    packageList: objPackageList,
+    lineItems: apiSchemaData.lineItems,
     redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-    userReferenceId: queryId
+    referenceId: queryId
       ? apiSchemaData?.patientId
       : apiSchemaData?.customerInfo?.appUserId,
     extraInfo: partialAmount
@@ -374,17 +376,18 @@ const RetailBill = () => {
   const createPaymentOrder = async () => {
     queryId ? CreateOrdersData() : "";
     console.log(apiSchemaData, "api schema in create order");
-    AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
-      if (res?.data?.medexOrderId) {
-        apiSchemaData.medexorderId = res?.data?.medexOrderId;
-        let medexOrderSchema={
-          orderId:apiSchemaData?.orderId,
-          medexOrderId:res?.data?.medexOrderId,
-          facilityId:apiSchemaData?.facilityInfo?.facilityId
-        }
-        AHLLBilling.updateMedexOrderByOrderId(medexOrderSchema).then((res)=>{
+    AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
+      if (res?.data?.checkoutId) {
+       
+        // apiSchemaData.medexorderId = res?.data?.checkoutId;
+        // let medexOrderSchema={
+        //   orderId:apiSchemaData?.orderId,
+        //   medexOrderId:res?.data?.medexOrderId,
+        //   facilityId:apiSchemaData?.facilityInfo?.facilityId
+        // }
+        // AHLLBilling.updateMedexOrderByOrderId(medexOrderSchema).then((res)=>{
           
-        })
+        // })
         localStorage.setItem("orderId", apiSchemaData?.orderId);
         if (res?.data?.medexOrderId) {
           let razorpayLink = AHLLBilling.connectRazorpaygateway(

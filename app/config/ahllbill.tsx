@@ -71,7 +71,7 @@ class CONFIG {
       path: {
         exchangeToken: "ahll/token/exchange",
         payments: {
-          comOrderCreate: "com/orders/create",
+          paymentOrderCreate: "orders/create",
           createReferenceId:
             "orders/ahll/UpdateOrderIdWithCOMReferrenceIdByFilter",
           createPaymentsOrder: "orders/create",
