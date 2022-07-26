@@ -53,7 +53,8 @@ const ItemsList = ({
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
     if (itemId === tableItemData[idx].itemId) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
-      tableItemData[idx].price = tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+      tableItemData[idx].price =
+        tableItemData[idx].unitPrice * tableItemData[idx].quantity;
     }
     setTableItemData([...tableItemData]);
   };
@@ -61,7 +62,8 @@ const ItemsList = ({
   const quantityDecrementhanler = async (idx: any) => {
     if (tableItemData[idx].quantity > 1) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity - 1;
-      tableItemData[idx].price = tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+      tableItemData[idx].price =
+        tableItemData[idx].unitPrice * tableItemData[idx].quantity;
     }
     setTableItemData([...tableItemData]);
   };
@@ -89,7 +91,7 @@ const ItemsList = ({
     //   setApiSchemaData(ApiData);
     //   console.log(tableItemData,"use effect calling");
     // }
-  },[tableItemData]);
+  }, [tableItemData]);
 
   console.log(tableItemData, "table item data out func");
 
@@ -104,7 +106,7 @@ const ItemsList = ({
       }
     });
     setTableItemData([...tableItemData]);
-    
+
     console.log(ApiData?.lineItems, "api data in setting total amount");
   };
   console.log(ApiData, "api data in setting total amount");
@@ -112,7 +114,7 @@ const ItemsList = ({
   const showSlider = () => {
     setShow(true);
   };
- 
+
   return (
     <>
       <div className="flex flex-col border ">
@@ -379,8 +381,11 @@ const ItemsList = ({
                               )}
                             </td>
                           )}
-                          {
-                            (ApiData?.status === MedexOrderStatus.PENDING||ApiData?.status === MedexOrderStatus.CLOSED||ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS) ? (
+
+                          {ApiData?.status === MedexOrderStatus.PENDING ||
+                          ApiData?.status === MedexOrderStatus.CLOSED ||
+                          ApiData?.status ===
+                            MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                             ApiData?.lineItems?.filter(
                               (items: any) =>
                                 items.itemId === contest?.itemId &&
@@ -397,9 +402,19 @@ const ItemsList = ({
                                 />
                               </td>
                             ) : (
-                              ""
+                              <td>
+                                <input
+                                  type="checkbox"
+                                  checked={contest?.isCancelled}
+                                  onClick={(e) =>
+                                    checkBoxHandler(e, contest, idx)
+                                  }
+                                />
+                              </td>
                             )
-                          }
+                          ) : (
+                            ""
+                          )}
                         </tr>
                       );
                     })

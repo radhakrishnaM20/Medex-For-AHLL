@@ -14,6 +14,7 @@ import { useAppSelector } from "../../redux/hooks";
 import { dateHandlerfunction } from "./ReUsableFunctions";
 import iamService from "../../services/iam.service";
 import Router from "next/router";
+import AlertMesseages from "./AlertMesseages";
 
 import Reffered from "./Reffered";
 import TransactionHistory from "./TransactionHistory";
@@ -74,6 +75,8 @@ const CorporateBill = () => {
   const [totalAmount, setTotalAmoiunt] = useState(0);
   const [selectedAgreement, setSelectedAgreement] = useState();
   const [loading, setLoading] = useState(false);
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
@@ -270,9 +273,9 @@ const CorporateBill = () => {
     apiSchemaData.openInfo.openedAt = openDate;
     apiSchemaData.status = MedexOrderStatus.OPEN;
     apiSchemaData.orderType = MedexOrderType.CORPORATE_AGREEMENT;
-    apiSchemaData.lineItems=tableItemData;
-    apiSchemaData.agreementInfo=selectedAgreement;
-    setApiSchemaData(apiSchemaData)
+    apiSchemaData.lineItems = tableItemData;
+    apiSchemaData.agreementInfo = selectedAgreement;
+    setApiSchemaData(apiSchemaData);
 
     console.log(apiSchemaData, "api schema in create order");
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
@@ -339,8 +342,8 @@ const CorporateBill = () => {
     objPackageList.push(packageschema);
   });
   const comOrderSchema = {
-    clientOrderId:apiSchemaData?.orderId,
-    merchantId:  process.env.NEXT_PUBLIC_MERCHANT_ID,//"GPuff1BvjdrgN8",
+    clientOrderId: apiSchemaData?.orderId,
+    merchantId: process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
     packageList: objPackageList,
     redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
     userReferenceId: apiSchemaData?.customerInfo?.appUserId,
@@ -352,8 +355,8 @@ const CorporateBill = () => {
   };
 
   const updateOpenOrder = () => {
-    apiSchemaData.lineItems=tableItemData;
-    apiSchemaData.agreementInfo=selectedAgreement;
+    apiSchemaData.lineItems = tableItemData;
+    apiSchemaData.agreementInfo = selectedAgreement;
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
@@ -376,25 +379,24 @@ const CorporateBill = () => {
   };
 
   const UpdateOrdersData = () => {
-    AHLLBilling.updateOrdersData(apiSchemaData, apiSchemaData.orderId).then((res) => {
-      if (res?.data?.status == "Success") {
-        if (apiSchemaData?.status == "closed") {
-        } else if (apiSchemaData?.status == "cancelled") {
-        } else if (apiSchemaData?.status == "cancelled") {
-         
-          setTitleDatavalue("Updated Successfully");
+    AHLLBilling.updateOrdersData(apiSchemaData, apiSchemaData.orderId).then(
+      (res) => {
+        if (res?.data?.status == "Success") {
+          if (apiSchemaData?.status == "closed") {
+          } else if (apiSchemaData?.status == "cancelled") {
+          } else if (apiSchemaData?.status == "cancelled") {
+            setTitleDatavalue("Updated Successfully");
+            setOpen(true);
+            router.push("./cancelledBill");
+          } else if (apiSchemaData?.status == "finalized") {
+            setTitleDatavalue("Updated Successfully");
+            setOpen(true);
+            router.push("./finalisedBill");
+          }
+        } else {
+          setTitleDatavalue("something went wrong");
           setOpen(true);
-          router.push("./cancelledBill");
-        } else if (apiSchemaData?.status == "finalized") {
-         
-          setTitleDatavalue("Updated Successfully");
-          setOpen(true);
-          router.push("./finalisedBill");
         }
-      } else {
-        
-        setTitleDatavalue("something went wrong");
-        setOpen(true);
       }
     );
   };
@@ -405,16 +407,16 @@ const CorporateBill = () => {
     AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
       if (res?.data?.medexOrderId) {
         apiSchemaData.medexorderId = res?.data?.medexOrderId;
-        let medexOrderSchema={
-          orderId:apiSchemaData?.orderId,
-          medexOrderId:res?.data?.medexOrderId,
-          facilityId:apiSchemaData?.facilityInfo?.facilityId
-        }
-        AHLLBilling.updateMedexOrderByOrderId(medexOrderSchema).then((res)=>{
-          
-        })
+        let medexOrderSchema = {
+          orderId: apiSchemaData?.orderId,
+          medexOrderId: res?.data?.medexOrderId,
+          facilityId: apiSchemaData?.facilityInfo?.facilityId,
+        };
+        AHLLBilling.updateMedexOrderByOrderId(medexOrderSchema).then(
+          (res) => {}
+        );
         localStorage.setItem("orderId", apiSchemaData?.orderId);
-        
+
         if (res?.data?.medexOrderId) {
           let razorpayLink = AHLLBilling.connectRazorpaygateway(
             res?.data?.medexOrderId,
@@ -422,7 +424,7 @@ const CorporateBill = () => {
             apiSchemaData?.customerInfo?.email,
             apiSchemaData?.customerInfo?.appUserId
           );
-          
+
           router.push(razorpayLink);
         }
       }
@@ -467,16 +469,22 @@ const CorporateBill = () => {
   const updateHandler = async () => {
     console.log(apiSchemaData, "apiSchemaData in update handler");
     if (apiSchemaData?.status == "cancelled" && cancelReason == "") {
-      alert("Please say the reason for cancel");
+      setAlertMessageStatus(true);
+      setAlertMessage("Please say the reason for cancel");
+
       return;
     }
 
     if (tableItemData !== null && tableItemData?.length === 0) {
-      alert("Please add Service(s) against the order ...!");
+      setAlertMessageStatus(true);
+      setAlertMessage("Please add Service(s) against the order ...!");
+
       return;
     }
     if (tableItemData === null) {
-      alert("Please add Service(s) against the order ...!");
+      setAlertMessageStatus(true);
+      setAlertMessage("Please add Service(s) against the order ...!");
+
       return;
     }
     updateOrderDetails();
@@ -511,6 +519,15 @@ const CorporateBill = () => {
         />
       </div>
       <div>
+        {alertMessageStatus ? (
+          <AlertMesseages
+            open={alertMessageStatus}
+            setOpen={setAlertMessageStatus}
+            message={alertMessage}
+          />
+        ) : null}
+      </div>
+      <div>
         <BillActionCenter
           ApiData={apiSchemaData}
           updateHandler={updateHandler}
@@ -530,27 +547,28 @@ const CorporateBill = () => {
       </div>
 
       <div>
-
-        <BillCoorporate apiData={apiSchemaData} setTableItemData={setTableItemData} 
-        tableItemData={tableItemData} setSelectedAgreement={setSelectedAgreement} selectedAgreement={selectedAgreement}
-        setApiSchemaData={setApiSchemaData}
+        <BillCoorporate
+          apiData={apiSchemaData}
+          setTableItemData={setTableItemData}
+          tableItemData={tableItemData}
+          setSelectedAgreement={setSelectedAgreement}
+          selectedAgreement={selectedAgreement}
+          setApiSchemaData={setApiSchemaData}
         />
       </div>
-      {
-        apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT && tableItemData.length>0 ? (
-
-          <div>
-            <ItemsList
-              ApiData={apiSchemaData}
-              setApiSchemaData={setApiSchemaData}
-              setTableItemData={setTableItemData}
-              tableItemData={tableItemData}
-              setHideCancel={setHideCancel}
-              hidecancel={hidecancel}
-            />
-          </div>
-        ) : null
-      }
+      {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
+      tableItemData.length > 0 ? (
+        <div>
+          <ItemsList
+            ApiData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            setTableItemData={setTableItemData}
+            tableItemData={tableItemData}
+            setHideCancel={setHideCancel}
+            hidecancel={hidecancel}
+          />
+        </div>
+      ) : null}
     </>
   );
 };

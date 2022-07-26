@@ -35,6 +35,7 @@ import DailogBox from "./DailogBox";
 import { ordersSchema } from "../../schemaFiles/orders";
 import { parse } from "node:path/win32";
 import moment from "moment";
+import AlertMesseages from "./AlertMesseages";
 import Loader from "./Loader";
 
 const initialValues = {
@@ -72,6 +73,8 @@ const ViewCustomPage = () => {
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
 
   const [totalAmount, setTotalAmoiunt] = useState(0);
 
@@ -341,8 +344,8 @@ const ViewCustomPage = () => {
     objPackageList.push(packageschema);
   });
   const comOrderSchema = {
-    clientOrderId:apiSchemaData?.orderId,
-    merchantId:process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
+    clientOrderId: apiSchemaData?.orderId,
+    merchantId: process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
     packageList: objPackageList,
     redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
     userReferenceId: queryId
@@ -413,14 +416,14 @@ const ViewCustomPage = () => {
     AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
       if (res?.data?.medexOrderId) {
         apiSchemaData.medexorderId = res?.data?.medexOrderId;
-        let medexOrderSchema={
-          orderId:apiSchemaData?.orderId,
-          medexOrderId:res?.data?.medexOrderId,
-          facilityId:apiSchemaData?.facilityInfo?.facilityId
-        }
-        AHLLBilling.updateMedexOrderByOrderId(medexOrderSchema).then((res)=>{
-          
-        })
+        let medexOrderSchema = {
+          orderId: apiSchemaData?.orderId,
+          medexOrderId: res?.data?.medexOrderId,
+          facilityId: apiSchemaData?.facilityInfo?.facilityId,
+        };
+        AHLLBilling.updateMedexOrderByOrderId(medexOrderSchema).then(
+          (res) => {}
+        );
         localStorage.setItem("orderId", apiSchemaData?.orderId);
         //UpdateOrdersData();
         if (res?.data?.medexOrderId) {
@@ -486,7 +489,9 @@ const ViewCustomPage = () => {
   const updateHandler = async () => {
     console.log(apiSchemaData, "apiSchemaData in update handler");
     if (apiSchemaData?.status == "cancelled" && cancelReason == "") {
-      alert("Please say the reason for cancel");
+      setAlertMessageStatus(true);
+      setAlertMessage("Please say the reason for cancel");
+
       return;
     }
 
@@ -495,11 +500,13 @@ const ViewCustomPage = () => {
     //   return;
     // }
     if (tableItemData !== null && tableItemData?.length === 0) {
-      alert("Please add Service(s) against the order ...!");
+      setAlertMessageStatus(true);
+      setAlertMessage("Please add Services against the order ...!");
       return;
     }
     if (tableItemData === null) {
-      alert("Please add Service(s) against the order ...!");
+      setAlertMessageStatus(true);
+      setAlertMessage("Please add Services against the order ...!");
       return;
     }
     updateOrderDetails();
@@ -532,6 +539,15 @@ const ViewCustomPage = () => {
           setOpen={setOpen}
           titleDataValue={titleDataValue}
         />
+      </div>
+      <div>
+        {alertMessageStatus ? (
+          <AlertMesseages
+            open={alertMessageStatus}
+            setOpen={setAlertMessageStatus}
+            message={alertMessage}
+          />
+        ) : null}
       </div>
       <div className="flex">
         <BillActionCenter
