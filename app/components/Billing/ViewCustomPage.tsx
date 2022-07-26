@@ -225,6 +225,7 @@ const ViewCustomPage = () => {
     apiSchemaData.openInfo.openedAt = openDate;
     apiSchemaData.orderType = MedexOrderType.CUSTOM;
     apiSchemaData.status=MedexOrderStatus.OPEN;
+    apiSchemaData.lineItems=tableItemData;
     setApiSchemaData(apiSchemaData)
 
     console.log(apiSchemaData, "api schema in create order")
