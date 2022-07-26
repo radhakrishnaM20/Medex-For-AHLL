@@ -48,6 +48,13 @@ class DepositService {
       data: depositdata,
     });
   }
+  updateTransactionInfoByDepositId(data: any) {
+    return axios({
+        method: HTTP_METHODS.POST,
+        url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.updateTransactionInfoByDepositId}`,
+        data,
+    });
+}
 }
 
 const depositservice = new DepositService();

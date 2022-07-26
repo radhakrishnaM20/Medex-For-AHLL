@@ -9,11 +9,19 @@ import ahllbillingService from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import { depositsSchema } from "../../schemaFiles/depositSchema";
 import BillAddItem from "../Deposits/BillAddItem";
+import * as moment from 'moment';
+import createDeposit from "../../pages/Deposits/createDeposit";
+import depositservice from "../../services/deposit.service"
+import AHLLBilling from "../../services/ahllbilling.service";
+
+
 export default function Deposits() {
   const [depositDetails, setDepositDetails] = useState([]);
   const [apiSchemaData, setApiSchemaData] = useState({});
   const [tableItemData, setTableItemData] = useState([]);
   const [hidecancel, setHideCancel] = useState(false);
+  const [partialAmount, setpartialAmount] = useState(0);
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -70,19 +78,20 @@ export default function Deposits() {
     }
   };
 
-  const CreateOrdersData = () => {
+  const CreateDepositsData = () => {
     let openDate = moment(new Date()).unix()
-    apiSchemaData.openInfo.openedAt = openDate;
-    apiSchemaData.orderType = MedexOrderType.CUSTOM;
-    apiSchemaData.status=MedexOrderStatus.OPEN;
-    setApiSchemaData(apiSchemaData)
+    // apiSchemaData.openInfo.openedAt = openDate;
+    // apiSchemaData.orderType = MedexOrderType.CUSTOM;
+    // apiSchemaData.status=MedexOrderStatus.OPEN;
+    // setApiSchemaData(apiSchemaData)
+    //alert("hi")
 
     console.log(apiSchemaData, "api schema in create order")
-    AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+    depositservice.createDeposit(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
-        apiSchemaData.orderId = res?.data?.orderId;
-        console.log(apiSchemaData.orderId, "apiSchemaData.orderId");
-        localStorage.setItem("orderId", apiSchemaData.orderId);
+        apiSchemaData.depositId = res?.data?.depositId;
+        console.log(apiSchemaData.depositId, "apiSchemaData.depositId");
+        localStorage.setItem("depositId", apiSchemaData.depositId);
         
       }else {
         // alert("something went wrong");
@@ -92,24 +101,35 @@ export default function Deposits() {
   });
   
   };
+
+  const objPackageList: any = [];
+  tableItemData?.map((items: any) => {
+    const packageschema = {
+      packageId: items?.itemId,
+      packageName: items?.itemName,
+      amountInPaise: items?.price * items?.quantity * 100,
+    };
+    objPackageList.push(packageschema);
+  });
+console.log(objPackageList,`objPackageList`)
   const comOrderSchema = {
     merchantId: "GPuff1BvjdrgN8",
-    //packageList: objPackageList,
-    redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
+    packageList: objPackageList,
+    redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/paymentsuccess`,
     userReferenceId: visitId
       ? apiSchemaData?.patientId
       : apiSchemaData?.customerInfo?.appUserId,
-   // extraInfo: partialAmount ? partialAmount * 100 : dueAmount ? dueAmount * 100 : 0,
+    extraInfo: partialAmount ? partialAmount * 100  : 0,
   };
 
 
   const createPaymentOrder = async () => {
-    queryId ? CreateOrdersData() : "";
+    visitId ? CreateDepositsData() : "";
     console.log(apiSchemaData, "api schema in create order")
     AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
       if (res?.data?.medexOrderId) {
         apiSchemaData.medexorderId = res?.data?.medexOrderId;
-        localStorage.setItem("orderId", apiSchemaData?.orderId);
+        localStorage.setItem("depositId", apiSchemaData?.depositId);
         //UpdateOrdersData();
         if (res?.data?.medexOrderId) {
           let razorpayLink = AHLLBilling.connectRazorpaygateway(
@@ -128,7 +148,10 @@ export default function Deposits() {
   // setTableItemData(medexOrder?.lineItems);
 
   console.log(apiSchemaData, `apiSchemaData`);
+  const partialAmountChange = async (e: any) => {
+    setpartialAmount(e.target.value);
 
+  };
   useEffect(() => {
     getDeposit();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
@@ -169,15 +192,16 @@ export default function Deposits() {
           placeholder="Enter Deposit Amount : "
           // disabled={!isEditable}
           className="inline-flex m-4 ml-10 p-3 items-center mx-4 px-6 py-4 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-          // onChange={(e) => {
-          //   settingTotalAmount(e, contest, idx);
-          // }}
+          onChange={(e) => {
+            partialAmountChange(e);
+          }}
         />
 
 
         
         <button
           type="button"
+          onClick={createPaymentOrder}
           className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
         >
           Checkout
