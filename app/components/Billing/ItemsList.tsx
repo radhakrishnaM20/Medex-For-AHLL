@@ -20,7 +20,7 @@ const ItemsList = ({
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
   const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();
-  const [taxInfo, setTaxInfo] = useState();
+  const [taxGroup, setTaxGroup] = useState([]);
   const [open, setopen] = useState(false);
 
   const openTaxModal = () => {
@@ -64,36 +64,33 @@ const ItemsList = ({
     return res?.taxes;
   });
 
-  async function callTaxDetailsApi(taxGroupId :any){
-    const getTaxData = await taxGroupService.getTaxDetailsByTaxGroupId(taxGroupId);
-    console.log(getTaxData?.data?.taxGroup, `getTaxData`)
+
+ const getTaxPercent = async(taxGroupId :any,price: any,)=>{
+  let taxInformation: any = [];
+  let percentageValue: any = 0;
+  const getTaxData = await taxGroupService.getTaxDetailsByTaxGroupId(taxGroupId);
+    console.log(getTaxData?.data?.taxGroup?.taxes, `getTaxData`)
+   // setTaxGroup(getTaxData?.data?.taxGroup?.taxes)
+   taxInformation = getTaxData?.data?.taxGroup?.taxes
+   taxInformation.map((res: any) => {
+    percentageValue = percentageValue + res?.taxPercentage;
+    res?.taxPercentage;
+  });
+  
+  
+  console.log((price * percentageValue) / 100, `percentageValue`)
+
+  return (price * percentageValue) / 100;
+   //setTaxGroup(taxInformation)
+    
   }
 
-  const getPercentage = (price: any) => {
-    // callTaxDetailsApi()
-    let taxInformation: any = [];
-
-    tableItemData.map((item: any) => {
-      tax.map((res) => {
-        if (item?.taxInfo == res?.taxGroupId) {
-          return (taxInformation = res?.taxes);
-        }
-      });
-    });
-
-    let percentageValue: any = 0;
-
-    taxInformation.map((res: any) => {
-      percentageValue = percentageValue + res?.taxPercentage;
-      res?.taxPercentage;
-    });
-    // setTaxInfo(percentageValue)
-    // console.log(percentageValue, "per cen tage");
-    // console.log(taxInformation, "tax id getting");
-
-    return (price * percentageValue) / 100;
+  const getPercentage = (price: any, taxInfo:any) => {
+    getTaxPercent(taxInfo, price)
+    
   };
 
+  console.log(taxGroup,`taxGroup`)
   // const taxTotal =  tax.reduce(function(accumulator:any , currentValue?.tax?.taxes?.taxPercentage:any) {
   //   return accumulator + currentValue.taxPercentage;
   // }, 0);
@@ -434,7 +431,7 @@ const ItemsList = ({
                               Number(tableItemData[idx]?.quantity)}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 flex">
-                            {getPercentage(contest?.price)}
+                            {getPercentage(contest?.price, contest?.taxInfo)}
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               className="h-3.5 w-3.5 ml-1"
@@ -453,8 +450,9 @@ const ItemsList = ({
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {Number(contest?.unitPrice) *
-                              Number(tableItemData[idx]?.quantity) +
-                              getPercentage(contest?.price)}
+                              Number(tableItemData[idx]?.quantity) 
+                              //getPercentage(contest?.price)}
+                            }
                           </td>
                           {isEditable && (
                             <td
