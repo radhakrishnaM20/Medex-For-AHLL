@@ -236,6 +236,7 @@ const RetailBill = () => {
     apiSchemaData.openInfo.openedAt = openDate;
     apiSchemaData.status = MedexOrderStatus.OPEN;
     apiSchemaData.orderType = MedexOrderType.RETAIL;
+    apiSchemaData.lineItems=tableItemData;
     setApiSchemaData(apiSchemaData);
 
     console.log(apiSchemaData, "api schema in create order");
