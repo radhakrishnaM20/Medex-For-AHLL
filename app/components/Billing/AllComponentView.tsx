@@ -659,6 +659,27 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
     }
     updateOrderDetails();
   };
+
+  const EstimateHandler = async () => {
+    if (getStatus == "cancelled" && cancelReason == "") {
+      alert("Please say the reason for cancel");
+      return;
+    }
+    if (queryId && itemPrice === 0) {
+      alert("bill amount cant be zero");
+      return;
+    }
+    if (tableItemData !== null && tableItemData.length === 0) {
+      alert("Please add Service(s) against the order ...!");
+      return;
+    }
+    if (tableItemData === null) {
+      alert("Please add Service(s) against the order ...!");
+      return;
+    }
+    updateOrderDetails();
+  }
+
   const partialPayHandler = async () => {
     createPaymentOrder();
   };
@@ -778,6 +799,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         setOrderStatus={setGetStatus}
         netAmountToPay={netAmountToPay}
         updateHandler={updateHandler}
+        EstimateHandler= {EstimateHandler}
         partialAmountChange={partialAmountChange}
         partialPayHandler={partialPayHandler}
         canceRefund={canceRefund}
