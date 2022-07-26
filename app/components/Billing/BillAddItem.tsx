@@ -517,15 +517,15 @@ console.log(viewAllItems,"viewAllItems");
   }, [allRateCardForFilter]);
 
   const showSlider = (e: any) => {
-    if (
-      apiData?.rateCardInfo.rateCardId === undefined ||
-      apiData?.rateCardInfo?.rateCardId === null
-    ) {
-      alert("no data found....!");
-    } else {
-      console.log("showSlider", "retailRateCard");
-      setShow(true);
-    }
+    // if (
+    //   apiData?.rateCardInfo.rateCardId === undefined ||
+    //   apiData?.rateCardInfo?.rateCardId === null
+    // ) {
+    //   alert("no data found....!");
+    // } else {
+    console.log("showSlider", "retailRateCard");
+    setShow(true);
+    // }
   };
   const callingRateCardsAndSkuList = (e: any) => {
     console.log("getting called");

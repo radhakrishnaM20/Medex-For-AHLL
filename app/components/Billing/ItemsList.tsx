@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { log, table } from "console";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import AlertMesseages from "./AlertMesseages";
 import rateCard from "../../pages/billing/rateCard";
 import Slider from "./slider";
 import ViewRateCardItems from "./ViewRateCardItems";
@@ -16,6 +17,8 @@ const ItemsList = ({
   hidecancel,
 }: any) => {
   const [show, setShow] = useState(false);
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
   const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();
   const [taxInfo, setTaxInfo] = useState();
   const [open, setopen] = useState(false);
@@ -116,12 +119,17 @@ const ItemsList = ({
     e.preventDefault();
 
     if (tableItemData.length > 1) {
+      // const delconfirm = confirm("Are you sure want to delete...!");
+      // if (delconfirm) {
       let newTableItemData = tableItemData.filter(
         (value: any) => value.itemId !== itemId
       );
+
       setTableItemData(newTableItemData);
+      // }
     } else {
-      alert("you can not delete all items...!");
+      setAlertMessageStatus(true);
+      setAlertMessage("you cannot delete all items...!");
     }
   };
 
@@ -491,49 +499,31 @@ const ItemsList = ({
                             </td>
                           )}
 
-                          {
-                            // ((ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.status === MedexOrderStatus.PENDING ) ||
-                            // (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.status === MedexOrderStatus.PENDING ) ||
-                            //   (ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.status === MedexOrderStatus.CLOSED) ||
-                            //   (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.status === MedexOrderStatus.CLOSED) ||
-
-                            //   ApiData?.status ===
-                            //   MedexOrderStatus.CANCELLATION_IN_PROGRESS)&&
-
-                            ApiData?.status === MedexOrderStatus.PENDING ||
-                            ApiData?.status === MedexOrderStatus.CLOSED ||
-                            ApiData?.status ===
-                              MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
-                              ApiData?.lineItems?.filter(
-                                (items: any) =>
-                                  items.itemId === contest?.itemId &&
-                                  items.isCancelled === true
-                              ) && hidecancel === false ? (
-                                <td>
-                                  <input
-                                    type="checkbox"
-                                    disabled={contest?.isCancelled}
-                                    checked={contest?.isCancelled}
-                                    onClick={(e) =>
-                                      checkBoxHandler(e, contest, idx)
-                                    }
-                                  />
-                                </td>
-                              ) : (
-                                <td>
-                                  <input
-                                    type="checkbox"
-                                    checked={contest?.isCancelled}
-                                    onClick={(e) =>
-                                      checkBoxHandler(e, contest, idx)
-                                    }
-                                  />
-                                </td>
-                              )
+                          {ApiData?.status === MedexOrderStatus.PENDING ||
+                          ApiData?.status === MedexOrderStatus.CLOSED ||
+                          ApiData?.status ===
+                            MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
+                            ApiData?.lineItems?.filter(
+                              (items: any) =>
+                                items.itemId === contest?.itemId &&
+                                items.isCancelled === true
+                            ) && hidecancel === false ? (
+                              <td>
+                                <input
+                                  type="checkbox"
+                                  disabled={contest?.isCancelled}
+                                  checked={contest?.isCancelled}
+                                  onClick={(e) =>
+                                    checkBoxHandler(e, contest, idx)
+                                  }
+                                />
+                              </td>
                             ) : (
                               ""
                             )
-                          }
+                          ) : (
+                            ""
+                          )}
                         </tr>
                       );
                     })
@@ -556,6 +546,13 @@ const ItemsList = ({
         tableItemData={tableItemData}
       ></Slider>
       <TaxModal open={open} setOpen={setopen} />
+      {alertMessageStatus ? (
+        <AlertMesseages
+          open={alertMessageStatus}
+          setOpen={setAlertMessageStatus}
+          message={alertMessage}
+        />
+      ) : null}
     </>
   );
 };
