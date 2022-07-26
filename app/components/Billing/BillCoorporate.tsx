@@ -194,6 +194,12 @@ const BillInfo = ({ apiData, setTableItemData, tableItemData, setApiSchemaData, 
     console.log(tableItemData, `lineItems`)
     setTableItemData(tableItemData);
   };
+  const showSlider = (e) => {
+    setShow(true)
+  }
+  console.log(corporateAgreements, `corporate Agreement`)
+  console.log(apiData?.agreementInfo?.agreementId, `show in main`)
+
 
 
   return (
