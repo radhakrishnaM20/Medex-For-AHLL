@@ -15,6 +15,7 @@ import Fuse from "fuse.js";
 import { dateNew } from "./ReUsableFunctions";
 import { addHours } from "date-fns/esm";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import Loader from "./Loader";
 
 const moment = require("moment");
 
@@ -28,7 +29,7 @@ function OpenBill() {
     // } else if (router?.route == "/billing/closeBill") {
     //   billStatus = "closed";
     // } else if (router?.route == "/billing/finalisedBill") {
-    //   billStatus = "finalized";  
+    //   billStatus = "finalized";
   }
 
   const [loading, setLoading] = useState(false);
@@ -75,6 +76,7 @@ function OpenBill() {
   //==================================converting ist to yyyy-mm-dd===========================
 
   const getData = async (fromDateFilter: any, toDateFilter: any) => {
+    setLoading(true);
     setOrderDataByFilter([]);
     // let today: any = new Date();
     // const yyyy = today.getFullYear();
@@ -105,6 +107,7 @@ function OpenBill() {
     } catch (error: any) {
       console.log(error.message);
     }
+    setLoading(false);
   };
   const paginationOrder = (e: any) => {
     let val = e.target.value;
@@ -250,11 +253,10 @@ function OpenBill() {
       });
     }
   };
+  console.log(currentPostInPage, "all data");
 
   return (
     <>
-      {loading && <p className="mt-4  bold h-8">Loading...</p>}
-
       <div className="flex flex-col min-w-full mt-4">
         <div className="flex items-center justify-center">
           <div className="mb-3">
@@ -262,6 +264,7 @@ function OpenBill() {
               Filter By Date
             </h5>
           </div>
+
           <div className="datepicker relative form-floating mb-3 xl:w-96 flex">
             <input
               type="text"
@@ -271,6 +274,11 @@ function OpenBill() {
               className=" form-control block ml-2 px-3 py-1.5 w-52 text-base font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
               placeholder="Select a date"
             />
+            {loading ? (
+              <div className="mb-8 ml-4">
+                <Loader />
+              </div>
+            ) : null}
             {displayDatePicker ? (
               <svg
                 onClick={() => setDisplayDatePicker(false)}
@@ -311,6 +319,9 @@ function OpenBill() {
               <option value="open">Open</option>
               <option value="closed">Closed</option>
               <option value="cancelled">Cancelled</option>
+              <option value="cancellation_in_progress">
+                Cancel In Progress
+              </option>
             </select>
           </div>
 
@@ -444,28 +455,32 @@ function OpenBill() {
                             {contest?.totalAmount}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                            {contest?.orderType
-                            /* {contest?.orderType === "corporate_agreement"
+                            {
+                              contest?.orderType
+                              /* {contest?.orderType === "corporate_agreement"
                               ? "Corporate"
-                              : "Retail"} */}
+                              : "Retail"} */
+                            }
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
                             <p
                               className={
                                 contest?.status === MedexOrderStatus.OPEN
-                                ? "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
-                                : contest?.status === MedexOrderStatus.PENDING
-                                ? "flex-shrink-0 px-3 py-1 text-red-800 text-md text-base bg-red-200 rounded-full"
-                                : contest?.status === MedexOrderStatus.CLOSED
-                                ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
-                                : contest?.status === MedexOrderStatus.CANCELLED
-                                ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
-                                : contest?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                                ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
-                                : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
+                                  ? "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
+                                  : contest?.status === MedexOrderStatus.PENDING
+                                  ? "flex-shrink-0 px-3 py-1 text-red-800 text-md text-base bg-red-200 rounded-full"
+                                  : contest?.status === MedexOrderStatus.CLOSED
+                                  ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
+                                  : contest?.status ===
+                                    MedexOrderStatus.CANCELLED
+                                  ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
+                                  : contest?.status ===
+                                    MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                                  ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
+                                  : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
                               }
                             >
-                             {contest?.status ? contest?.status : `New Visit`}
+                              {contest?.status ? contest?.status : `New Visit`}
                             </p>
                           </td>
 
