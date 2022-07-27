@@ -77,6 +77,7 @@ const ViewCustomPage = () => {
   const [alertMessage, setAlertMessage] = useState("");
 
   const [totalAmount, setTotalAmoiunt] = useState(0);
+  let estimateRoutingStatus = false;
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
@@ -283,6 +284,12 @@ const ViewCustomPage = () => {
         apiSchemaData.orderId = res?.data?.orderId;
         console.log(apiSchemaData.orderId, "apiSchemaData.orderId");
         localStorage.setItem("orderId", apiSchemaData.orderId);
+        if (estimateRoutingStatus) {
+          router.push({
+            pathname: "EstimatePdf",
+            query: { orderId: res?.data?.orderId },
+          });
+        }
         if (apiSchemaData?.status == "closed") {
         } else if (apiSchemaData?.status == "cancelled") {
           // alert("Updated successfully");
@@ -312,27 +319,42 @@ const ViewCustomPage = () => {
   },
   0);
 
-  let dueAmount =
-    apiSchemaData?.totalAmount -
-      apiSchemaData?.employerToPay -
-      (paidAmount ? paidAmount : 0) / 100 -
-      tableItemData?.reduce(function (accumulator: any, item: any) {
-        return item?.isCancelled
-          ? Number(accumulator) +
-              Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-          : Number(accumulator) + Number(0);
-      }, 0) >
-    0
-      ? apiSchemaData?.totalAmount -
-        apiSchemaData?.employerToPay -
-        (paidAmount ? paidAmount : 0) / 100 -
-        tableItemData.reduce(function (accumulator: any, item: any) {
-          return item?.isCancelled
-            ? Number(accumulator) +
-                Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-            : Number(accumulator) + Number(0);
-        }, 0)
-      : 0;
+  // let dueAmount =
+  //   apiSchemaData?.totalAmount -
+  //     apiSchemaData?.employerToPay -
+  //     (paidAmount ? paidAmount : 0) / 100 -
+  //     tableItemData?.reduce(function (accumulator: any, item: any) {
+  //       return item?.isCancelled
+  //         ? Number(accumulator) +
+  //             Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+  //         : Number(accumulator) + Number(0);
+  //     }, 0) >
+  //   0
+  //     ? apiSchemaData?.totalAmount -
+  //       apiSchemaData?.employerToPay -
+  //       (paidAmount ? paidAmount : 0) / 100 -
+  //       tableItemData.reduce(function (accumulator: any, item: any) {
+  //         return item?.isCancelled
+  //           ? Number(accumulator) +
+  //               Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+  //           : Number(accumulator) + Number(0);
+  //       }, 0)
+  //     : 0;
+
+  let cancelledAmount=tableItemData?.reduce(function (accumulator: any, item: any) {
+    return item?.isCancelled===true
+      ? Number(accumulator) +
+          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+      : Number(accumulator) + Number(0);
+  }, 0)
+
+  const dueAmount =((tableItemData?.reduce(function (accumulator: any, item: any) {
+    return (
+       Number(accumulator) +
+          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
+
+  }, 0))-(paidAmount/100)-cancelledAmount)
+
 
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {
@@ -351,11 +373,7 @@ const ViewCustomPage = () => {
     userReferenceId: queryId
       ? apiSchemaData?.patientId
       : apiSchemaData?.customerInfo?.appUserId,
-    extraInfo: partialAmount
-      ? partialAmount * 100
-      : dueAmount
-      ? dueAmount * 100
-      : 0,
+      extraInfo: partialAmount?partialAmount*100:dueAmount>0?dueAmount*100:0,
   };
 
   const updateOpenOrder = () => {
@@ -375,6 +393,12 @@ const ViewCustomPage = () => {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill");
+        }
+        if (estimateRoutingStatus) {
+          router.push({
+            pathname: "EstimatePdf",
+            query: { orderId: res?.data?.orderId },
+          });
         }
       } else {
         // alert("something went wrong");
@@ -450,15 +474,18 @@ const ViewCustomPage = () => {
     if (apiSchemaData.status === "open") {
       if (router?.query?.visitId) {
         CreateOrdersData();
-        // alert("Created successfully");
-        setTitleDatavalue("Created Successfully");
-        setOpen(true);
+        if (!estimateRoutingStatus) {
+          setTitleDatavalue("Created Successfully");
+          setOpen(true);
+        }
       } else {
         // UpdateOrdersData();
         updateOpenOrder();
         // alert("Updated successfully");
-        setTitleDatavalue("Updated Successfully");
-        setOpen(true);
+        if (!estimateRoutingStatus) {
+          setTitleDatavalue("Updated Successfully");
+          setOpen(true);
+        }
       }
       // setTitleDatavalue("Updated Successfully");
       // setOpen(true);
@@ -489,6 +516,8 @@ const ViewCustomPage = () => {
   };
 
   const updateHandler = async () => {
+    let count = 0;
+    apiSchemaData.lineItems = tableItemData;
     console.log(apiSchemaData, "apiSchemaData in update handler");
     if (apiSchemaData?.status == "cancelled" && cancelReason == "") {
       setAlertMessageStatus(true);
@@ -516,20 +545,58 @@ const ViewCustomPage = () => {
       setAlertMessage("Please add Services against the order ...!");
       return;
     }
-    // tableItemData?.map((items: any) => {
-    //   if(items?.unitPrice === 0 || items?.unitPrice === null){
-    //     setAlertMessageStatus(true);
-    //     setAlertMessage("Please add price against the item ...!");
-    //   }
-   
-    // })
-    updateOrderDetails()
-   
+    tableItemData.forEach((item) => {
+      if (item?.unitPrice === 0) {
+        count++;
+      }
+    });
+    if (count > 0) {
+      setAlertMessageStatus(true);
+      setAlertMessage("Please add price to item");
+      return;
+    }
+    updateOrderDetails();
+  };
+
+  const EstimateHandler = () => {
+    estimateRoutingStatus = true;
+    /*
+    if (apiSchemaData.status == "cancelled" && cancelReason == "") {
+      alert("Please say the reason for cancel");
+      return;
+    }
+
+    if (tableItemData !== null && tableItemData.length === 0) {
+      alert("Please add Service(s) against the order ...!");
+      return;
+    }
+    if (tableItemData === null) {
+      alert("Please add Service(s) against the order ...!");
+      return;
+    }
+    if (apiSchemaData?.status === MedexOrderStatus.NEW) {
+      apiSchemaData.status = "open";
+    }
+
+    if (apiSchemaData.status === "open") {
+      if (router?.query?.visitId) {
+        CreateOrdersData();
+      } else {
+        updateOpenOrder();
+      }
+    }
+    */
+    updateHandler();
   };
 
   const partialPayHandler = async () => {
-    setLoading(true);
-    createPaymentOrder();
+    if (!tableItemData.length) {
+      setAlertMessageStatus(true);
+      setAlertMessage("Please add services against the order ...!");
+    } else {
+      setLoading(true);
+      createPaymentOrder();
+    }
   };
   const partialAmountChange = async (e: any) => {
     setpartialAmount(e.target.value);
@@ -568,6 +635,7 @@ const ViewCustomPage = () => {
         <BillActionCenter
           ApiData={apiSchemaData}
           updateHandler={updateHandler}
+          EstimateHandler={EstimateHandler}
           partialAmountChange={partialAmountChange}
           canceRefund={canceRefund}
           partialPayHandler={partialPayHandler}
