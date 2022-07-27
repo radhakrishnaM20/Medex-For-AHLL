@@ -395,6 +395,12 @@ const ViewCustomPage = () => {
           setOpen(true);
           router.push("./openBill");
         }
+        if (estimateRoutingStatus) {
+          router.push({
+            pathname: "EstimatePdf",
+            query: { orderId: res?.data?.orderId },
+          });
+        }
       } else {
         // alert("something went wrong");
         setTitleDatavalue("Something went wrong");
@@ -567,8 +573,13 @@ const ViewCustomPage = () => {
   };
 
   const partialPayHandler = async () => {
-    setLoading(true);
-    createPaymentOrder();
+    if (!tableItemData.length) {
+      setAlertMessageStatus(true);
+      setAlertMessage("Please add services against the order ...!");
+    } else {
+      setLoading(true);
+      createPaymentOrder();
+    }
   };
   const partialAmountChange = async (e: any) => {
     setpartialAmount(e.target.value);
