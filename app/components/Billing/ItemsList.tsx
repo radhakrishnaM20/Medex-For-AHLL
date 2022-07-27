@@ -66,31 +66,32 @@ const ItemsList = ({
 
 
  const getTaxPercent = async(taxGroupId :any,price: any,)=>{
-  let taxInformation: any = [];
-  let percentageValue: any = 0;
-  const getTaxData = await taxGroupService.getTaxDetailsByTaxGroupId(taxGroupId);
-    console.log(getTaxData?.data?.taxGroup?.taxes, `getTaxData`)
-   // setTaxGroup(getTaxData?.data?.taxGroup?.taxes)
-   taxInformation = getTaxData?.data?.taxGroup?.taxes
-   taxInformation.map((res: any) => {
-    percentageValue = percentageValue + res?.taxPercentage;
-    res?.taxPercentage;
-  });
   
   
-  console.log((price * percentageValue) / 100, `percentageValue`)
-
-  return (price * percentageValue) / 100;
+  
+  
    //setTaxGroup(taxInformation)
     
   }
 
-  const getPercentage = (price: any, taxInfo:any) => {
-    getTaxPercent(taxInfo, price)
-    
+  const getPercentage = async () => {
+    console.log("tableItemData", tableItemData)
+    let taxInformation: any = [];
+    let percentageValue: any = 0;
+    const getTaxData = await taxGroupService.getTaxDetailsByTaxGroupId(tableItemData.taxInfo);
+      console.log(getTaxData?.data?.taxGroup?.taxes, `getTaxData`)
+    // setTaxGroup(getTaxData?.data?.taxGroup?.taxes)
+    taxInformation = getTaxData?.data?.taxGroup?.taxes
+    taxInformation.map((res: any) => {
+      percentageValue = percentageValue + res?.taxPercentage;
+      res?.taxPercentage;
+    });
+    console.log((tableItemData.price * percentageValue) / 100, `percentageValue`)
+
+    tableItemData.tax = (tableItemData.price * percentageValue) / 100;
   };
 
-  console.log(taxGroup,`taxGroup`)
+  
   // const taxTotal =  tax.reduce(function(accumulator:any , currentValue?.tax?.taxes?.taxPercentage:any) {
   //   return accumulator + currentValue.taxPercentage;
   // }, 0);
@@ -171,6 +172,7 @@ const ItemsList = ({
     //   setApiSchemaData(ApiData);
     //   console.log(tableItemData,"use effect calling");
     // }
+    getPercentage();
   }, [tableItemData]);
 
   console.log(tableItemData, "table item data out func");
@@ -299,7 +301,7 @@ const ItemsList = ({
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
                   {tableItemData ? (
-                    tableItemData.map((contest: any, idx: any) => {
+                    tableItemData?.map((contest: any, idx: any) => {
                       console.log(
                         contest?.packageName,
                         ApiData?.orderType,
@@ -431,7 +433,7 @@ const ItemsList = ({
                               Number(tableItemData[idx]?.quantity)}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 flex">
-                            {getPercentage(contest?.price, contest?.taxInfo)}
+                            {contest.tax}
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               className="h-3.5 w-3.5 ml-1"
