@@ -580,7 +580,7 @@ const CorporateBill = () => {
           />
         ) : null}
       </div>
-      <div>
+      <div className="flex">
         <BillActionCenter
           ApiData={apiSchemaData}
           updateHandler={updateHandler}
