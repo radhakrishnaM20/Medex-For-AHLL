@@ -4,6 +4,7 @@ import { Dialog, Transition } from "@headlessui/react";
 import { XIcon } from "@heroicons/react/outline";
 import ViewRateCardItems from "./ViewRateCardItems";
 import { MedexOrderType } from "../../models/MedexOrder";
+import ViewCustomItems from "./viewCustomItems";
 
 export default function Slider({
   show,
@@ -16,23 +17,27 @@ export default function Slider({
     setShow(false);
   };
   const [sortingData, setSortingData] = useState(retailRateCard);
-  console.log(sortingData, "", "sortBlogPostsByDate")
+  console.log(sortingData, "", "sortBlogPostsByDate");
   const onChangeSortingDataHandler = async (e: any) => {
     if (e.target.value === "A") {
-      const sortDataByAscendingOrder = retailRateCard.sort(function (a: any, b: any) {
+      const sortDataByAscendingOrder = retailRateCard.sort(function (
+        a: any,
+        b: any
+      ) {
         return a.itemInfo.itemName.localeCompare(b.itemInfo.itemName); //using String.prototype.localCompare()
       });
       setSortingData([...sortDataByAscendingOrder]);
-
     }
     if (e.target.value === "Z" || e.target.value === "") {
-      const sortDataByDescendingOrder = retailRateCard.sort(function (a: any, b: any) {
+      const sortDataByDescendingOrder = retailRateCard.sort(function (
+        a: any,
+        b: any
+      ) {
         return b.itemInfo.itemName.localeCompare(a.itemInfo.itemName); //using String.prototype.localCompare()
       });
       setSortingData([...sortDataByDescendingOrder]);
-
     }
-  }
+  };
 
   console.log(tableItemData, `tableItemData slider`);
 
@@ -73,12 +78,19 @@ export default function Slider({
                           {tableItemData?.[0]?.itemName}
                           {apiData?.orderType === MedexOrderType.RETAIL && (
                             <div className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                              sort By:<select name="sortBy" id="sortBy" onChange={(e) => onChangeSortingDataHandler(e)} className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                              sort By:
+                              <select
+                                name="sortBy"
+                                id="sortBy"
+                                onChange={(e) => onChangeSortingDataHandler(e)}
+                                className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500"
+                              >
                                 <option value="">-- Sort By --</option>
                                 <option value="A">A-Z Ascending Order</option>
                                 <option value="Z">Z-A Descending Order</option>
-                              </select></div>)
-                          }
+                              </select>
+                            </div>
+                          )}
                         </Dialog.Title>
                         <div className="ml-3 flex h-7 items-center">
                           <button
@@ -94,11 +106,26 @@ export default function Slider({
                     </div>
                     <div className="relative mt-6 flex-1 px-4 sm:px-6">
                       {/* Replace with your content */}
-                      <ViewRateCardItems
+                      {/* <ViewRateCardItems
                         tableItemData={tableItemData}
                         retailRateCard={sortingData?.length === 0 ? retailRateCard : sortingData}
                         apiData={apiData}
-                      />
+                      /> */}
+
+                      {MedexOrderType.CUSTOM === apiData?.orderType ? (
+                        <ViewCustomItems />
+                      ) : null}
+                      {MedexOrderType.RETAIL === apiData?.orderType ? (
+                        <ViewRateCardItems
+                          tableItemData={tableItemData}
+                          retailRateCard={
+                            sortingData?.length === 0
+                              ? retailRateCard
+                              : sortingData
+                          }
+                          apiData={apiData}
+                        />
+                      ) : null}
 
                       {/* /End replace */}
                     </div>
