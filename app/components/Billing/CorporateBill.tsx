@@ -77,6 +77,8 @@ const CorporateBill = () => {
   const [loading, setLoading] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
+  const [mappedItems, setMappedItems] = useState<any>();
+
   let estimateRoutingStatus = false;
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
@@ -646,6 +648,8 @@ const CorporateBill = () => {
               tableItemData={tableItemData}
               setHideCancel={setHideCancel}
               hidecancel={hidecancel}
+              mappedItems={mappedItems}
+          setMappedItems={setMappedItems}
             />
           </div>
           <div>

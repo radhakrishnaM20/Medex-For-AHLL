@@ -16,13 +16,14 @@ const ItemsList = ({
   setApiSchemaData,
   setHideCancel,
   hidecancel,
+  mappedItems,setMappedItems
 }: any) => {
   const [show, setShow] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
   const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();
   const [open, setopen] = useState(false);
-  const [mappedItems, setMappedItems] = useState<any>();
+  // const [mappedItems, setMappedItems] = useState<any>();
   const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
 
   const openTaxModal = () => {
@@ -38,11 +39,11 @@ const ItemsList = ({
         const taxGroups = (await taxGroupService.getTaxGroups())?.data?.taxGroups;
         console.log("taxGroups: ", taxGroups)
         // setTaxGroups(res?.data?.taxGroups);
-        let totalAmount = 0;
+        // let totalAmount = 0;
         const mappedItems = tableItemData.map((data: any) => {
           const {taxAmount, taxGroup} = getTaxAmount(data, taxGroups);
           const netValue = taxAmount + (data.price * data.quantity);
-          totalAmount += netValue;
+          // totalAmount += netValue;
           console.log({taxAmount, netValue});
           return {
             ...data,
@@ -52,10 +53,14 @@ const ItemsList = ({
           }
         })
         setMappedItems(mappedItems);
+
         console.log("after mapping", tableItemData)
       }
+
     })();
   }, [tableItemData]);
+
+  console.log(mappedItems,"mapped items")
 
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
@@ -63,7 +68,7 @@ const ItemsList = ({
     const taxGroup = taxGroups.find((group: any) => group.taxGroupId === contest.taxInfo)
 
     let totalTaxPer = 0;
-    taxGroup.taxes.forEach((tax: any) => totalTaxPer = totalTaxPer + tax.taxPercentage)
+    taxGroup?.taxes?.forEach((tax: any) => totalTaxPer = totalTaxPer + tax.taxPercentage)
     
     return {taxAmount: (contest?.price * contest?.quantity) * (totalTaxPer / 100), taxGroup};
   };
@@ -386,7 +391,7 @@ const ItemsList = ({
                                 -
                               </button>
                             )}
-                            {tableItemData[idx].quantity}
+                            {tableItemData[idx]?.quantity}
                             {isEditable && (
                               <button
                                 type="button"

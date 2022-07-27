@@ -104,7 +104,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [corporateStatusFlag, setcorporateStatusFlag] = useState<boolean>();
   const [lineItemsSchema, setLineItemsSchema] = useState([])
   const [checkStatus, setCheckStatus] = useState(false)
-  const [totalAmount, setTotalAmount] = useState<any>("Hello")
 
   const [selectedEmployerDetails, setSelectedEmployerDetails] = useState({
     employeId: null,
@@ -918,7 +917,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         sponsorToPayInVisit={Number(sponsorToPayInVisit)}
         transactionHistoryPayment={Number(transactionHistoryPayment)}
         toggleReview={toggleReview}
-        setTotalAmount={setTotalAmount}
       />
 
       <Modal

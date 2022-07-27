@@ -56,7 +56,7 @@ const BillInfo = ({ apiData, setTableItemData, tableItemData, setApiSchemaData, 
     }
   }
 
-  console.log(selectedAgreement, choosePackage, "corporateAgreements")
+  console.log(selectedAgreement, choosePackage,corporateAgreements, "corporateAgreements")
 
   useEffect(() => {
     getItemsOfRateCard(apiData?.employerInfo?.employerId);

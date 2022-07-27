@@ -44,6 +44,10 @@ const RetailBill = () => {
   const [loading, setLoading] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
+  const [totalAmount, setTotalAmount] = useState()
+  const [mappedItems, setMappedItems] = useState<any>();
+
+
   let estimateRoutingStatus = false;
 
   const getData = async () => {
@@ -595,6 +599,8 @@ const RetailBill = () => {
           tableItemData={tableItemData}
           setHideCancel={setHideCancel}
           hidecancel={hidecancel}
+          mappedItems={mappedItems}
+          setMappedItems={setMappedItems}
         />
       </div>
       <div>
@@ -603,6 +609,9 @@ const RetailBill = () => {
           setApiSchemaData={setApiSchemaData}
           tableItemData={tableItemData}
           hidecancel={hidecancel}
+          setTotalAmount={setTotalAmount}
+          mappedItems={mappedItems}
+
         />
       </div>
     </>

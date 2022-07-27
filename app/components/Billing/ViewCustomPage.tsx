@@ -75,6 +75,8 @@ const ViewCustomPage = () => {
   const [loading, setLoading] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
+  const [mappedItems, setMappedItems] = useState<any>();
+
 
   const [totalAmount, setTotalAmoiunt] = useState(0);
   let estimateRoutingStatus = false;
@@ -672,6 +674,8 @@ const ViewCustomPage = () => {
           tableItemData={tableItemData}
           setHideCancel={setHideCancel}
           hidecancel={hidecancel}
+          mappedItems={mappedItems}
+          setMappedItems={setMappedItems}
         />
       </div>
       <div>

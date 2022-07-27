@@ -14,6 +14,7 @@ const BillTotal = ({
   hidecancel,
   selectedAgreement,
   setApiSchemaData,
+  mappedItems,
   ApiData,
   setTotalAmount
 }: any) => {
@@ -50,7 +51,7 @@ const BillTotal = ({
   console.log(selectedAgreement, "selectedAgreement");
 
 
-  totalBillAmount = tableItemData?.reduce(function (
+  totalBillAmount = mappedItems?.reduce(function (
     accumulator: any,
     item: any
   ) {
@@ -60,7 +61,7 @@ const BillTotal = ({
 
     return (
       Number(accumulator) +
-      Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+      Number(item?.netValue)
     );
 
   },
