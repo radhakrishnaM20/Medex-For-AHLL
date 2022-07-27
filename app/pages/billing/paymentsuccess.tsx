@@ -11,9 +11,9 @@ const PaymentSuccess = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  const [open,setOpen]=useState(false);
-  const [titleDataValue,setTitleDatavalue]=useState("");
-  const [paymentDetails, setpaymentDetails] = useState({});
+  const [open, setOpen] = useState(false);
+  const [titleDataValue, setTitleDatavalue] = useState("");
+  const [medexPaymentDetails, setpaymentDetails] = useState({});
   const [userInfo, setUserInfo] = useState({});
   const [transactionData, settransactionData] = useState([]);
   const patientDetails = localStorage.getItem("pdetails");
@@ -26,67 +26,78 @@ const PaymentSuccess = () => {
     console.log(`payment details :${JSON.stringify(GettingAxios?.data)}`);
     setpaymentDetails(GettingAxios?.data);
     settransactionData(GettingAxios?.data?.paymentDetails?.TransactionData);
-    getAppUserId(GettingAxios?.data.userReferenceId);
+    getAppUserId(GettingAxios?.data.userReferenceId,GettingAxios?.data);
+   
   };
 
-  const getAppUserId = async (patientId: any) => {
+  const getAppUserId = async (patientId: any,medexOrderData:any) => {
     const getUserData = await AppUserId.getAppUserInfo(patientId);
     setUserInfo(getUserData?.data?.user);
     console.log(getUserData?.data?.user, "getUserData from appUserId");
+    updateHandler(medexOrderData,getUserData?.data?.user);
   };
 
   useEffect(() => {
     if (router?.query?.medexOrderId) {
       getPaymentDetailsByMedexOrder(router?.query?.medexOrderId);
+
     } else {
       alert("Medex Order Id Not Found.Please Try Again....!");
     }
-  }, []);
+  }, [router?.query?.medexOrderId]);
 
-  const updateHandler = () => {
+  const updateHandler = (responseData: any,userData:any) => {
     let transactionInfo: any;
-   
-    
-    if (paymentDetails?.paymentGateway === "Pine Labs") {
+
+
+    if (responseData?.paymentGateway === "Pine Labs") {
       var transactionDate = transactionData.filter(data => data.Tag === "Transaction Date").map(filteredData => (
         filteredData.Value
       ))[0];
-  
+
       var transactionTime = new Date(transactionData.filter(data => data.Tag === "Transaction Time").map(filteredData => (
         filteredData.Value
       ))).toLocaleDateString("en-US");
-      let paymentMode=transactionData.filter(data => data.Tag === "PaymentMode").map(filteredData => (
+      let paymentMode = transactionData.filter(data => data.Tag === "PaymentMode").map(filteredData => (
         filteredData.Value
       ))[0];
-      let amount=transactionData.filter(data => data.Tag === "FinalAmount").map(filteredData => (
+      let amount = transactionData.filter(data => data.Tag === "FinalAmount").map(filteredData => (
         filteredData.Value
       ));
-      console.log(paymentMode,"paymentMode");
+      console.log(paymentMode, "paymentMode");
+
       transactionInfo = {
-        method:paymentMode ,
+        referenceNo: null,
+        method: paymentMode,
         amount: Math.round(amount),
-        status: paymentDetails?.paymentDetails?.ResponseMessage,
+        status: responseData?.paymentDetails?.ResponseMessage,
         created_at: transactionDate,
-        gateWay:paymentDetails?.paymentGateway
+        gateWay: responseData?.paymentGateway
       }
     }
-   
+    else {
+      //alert(responseData?.paymentDetails);
+      transactionInfo = {
+        referenceNo: null,
+        method: responseData?.paymentDetails?.method,
+        amount: responseData?.paymentDetails?.amount,
+        status: responseData?.paymentDetails?.status,
+        created_at: responseData?.paymentDetails?.created_at,
+        gateWay: "Razor pay"
+      }
+      console.log(transactionInfo, "razor pay");
+    }
+
     const apiSchema = {
       orderId: localStorage.getItem("orderId"),
-      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      facilityId:userData?.facilities?.[0]?.facilityId, //loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       medexOrderId: router?.query?.medexOrderId,
-      transactionInfo: paymentDetails?.paymentGateway === "Pine Labs"?transactionInfo: paymentDetails?.paymentDetails,
+      transactionInfo: transactionInfo,
     };
-
+    console.log(apiSchema, loggedInUser, "apischema");
     AHLLBilling.updateTransactionInfoByOrderId(apiSchema).then((res) => {
       console.log(res, "<=======Response from post");
-      if (res?.data?.status == "Success") {
-        setTitleDatavalue("Updated Successfully");
-        setOpen(true);
-      } else {
-        setTitleDatavalue("something went wrong");
-        setOpen(true);
-      }
+         router.push("openBill");
     });
   };
 
@@ -148,7 +159,7 @@ const PaymentSuccess = () => {
             </h3>
             <p className="mt-1 max-w-2xl text-sm text-gray-500"></p>
           </div>
-          {paymentDetails?.paymentGateway === "Pine Labs" ?
+          {medexPaymentDetails?.paymentGateway === "Pine Labs" ?
             (
               <div className="border-t border-gray-200">
                 <dl>
@@ -198,7 +209,7 @@ const PaymentSuccess = () => {
                     </dd>
                     <dt className="text-sm font-medium text-gray-500">Status</dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                      {paymentDetails?.paymentDetails?.ResponseMessage}
+                      {medexPaymentDetails?.paymentDetails?.ResponseMessage}
                     </dd>
                   </div>
                   <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
@@ -247,14 +258,14 @@ const PaymentSuccess = () => {
                       Transaction Id
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                      {paymentDetails?.orderId}
+                      {medexPaymentDetails?.orderId}
                     </dd>
                     <dt className="text-sm font-medium text-gray-500">
                       Order Amount
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                      {paymentDetails?.orderAmount
-                        ? paymentDetails?.orderAmount / 100
+                      {medexPaymentDetails?.orderAmount
+                        ? medexPaymentDetails?.orderAmount / 100
                         : 0}
                     </dd>
                   </div>
@@ -263,51 +274,51 @@ const PaymentSuccess = () => {
                       Discount Amount
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                      {paymentDetails?.discountAmount}
+                      {medexPaymentDetails?.discountAmount}
                     </dd>
                     <dt className="text-sm font-medium text-gray-500">
                       Paid Amount
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                      {paymentDetails?.paymentDetails
-                        ? paymentDetails?.paymentDetails?.amount / 100
+                      {medexPaymentDetails?.paymentDetails
+                        ? medexPaymentDetails?.paymentDetails?.amount / 100
                         : 0}
                     </dd>
                   </div>
                   <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
                     <dt className="text-sm font-medium text-gray-500">currency</dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                      {paymentDetails?.paymentDetails?.currency}
+                      {medexPaymentDetails?.paymentDetails?.currency}
                     </dd>
                     <dt className="text-sm font-medium text-gray-500">Status</dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                      {paymentDetails?.paymentDetails?.status}
+                      {medexPaymentDetails?.paymentDetails?.status}
                     </dd>
                   </div>
                   <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
                     <dt className="text-sm font-medium text-gray-500">Mode</dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                      {paymentDetails?.paymentDetails?.method}
+                      {medexPaymentDetails?.paymentDetails?.method}
                     </dd>
                     <dt className="text-sm font-medium text-gray-500">Bank</dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                      {paymentDetails?.paymentDetails?.bank}
+                      {medexPaymentDetails?.paymentDetails?.bank}
                     </dd>
                   </div>
                   <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
                     <dt className="text-sm font-medium text-gray-500">Wallet</dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                      {paymentDetails?.paymentDetails?.wallet}
+                      {medexPaymentDetails?.paymentDetails?.wallet}
                     </dd>
                     <dt className="text-sm font-medium text-gray-500">Email</dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                      {paymentDetails?.paymentDetails?.email}
+                      {medexPaymentDetails?.paymentDetails?.email}
                     </dd>
                   </div>
                   <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
                     <dt className="text-sm font-medium text-gray-500">Contact</dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                      {paymentDetails?.paymentDetails?.contact}
+                      {medexPaymentDetails?.paymentDetails?.contact}
                     </dd>
                   </div>
                 </dl>
@@ -317,7 +328,7 @@ const PaymentSuccess = () => {
 
         </div>
         <div className="flex justify-end">
-          <button
+          <button disabled={true}
             onClick={updateHandler}
             type="submit"
             className="inline-flex justify-center py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
@@ -327,7 +338,7 @@ const PaymentSuccess = () => {
         </div>
       </div>
       <div>
-      <DailogBox open={open}setOpen={setOpen}titleDataValue={titleDataValue}/>
+        <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
       </div>
 
     </>

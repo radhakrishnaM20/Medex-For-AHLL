@@ -33,7 +33,7 @@ const BillAddItem = ({
   const [show, setShow] = useState(false);
   const [itemsOfAllRateCards, setItemsOfAllRateCards] = useState([]);
   const [selectedItem, setSelectedItem] = useState();
-  const [viewAllItems, setViewAllItems] = useState([]);
+  const [viewAllItems, setViewAllItems] = useState<any[]>([]);
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -510,15 +510,15 @@ console.log(viewAllItems,"viewAllItems");
   }, [allRateCardForFilter]);
 
   const showSlider = (e: any) => {
-    if (
-      apiData?.rateCardInfo.rateCardId === undefined ||
-      apiData?.rateCardInfo?.rateCardId === null
-    ) {
-      alert("no data found....!");
-    } else {
-      console.log("showSlider", "retailRateCard");
-      setShow(true);
-    }
+    // if (
+    //   apiData?.rateCardInfo.rateCardId === undefined ||
+    //   apiData?.rateCardInfo?.rateCardId === null
+    // ) {
+    //   alert("no data found....!");
+    // } else {
+    console.log("showSlider", "retailRateCard");
+    setShow(true);
+    // }
   };
   const callingRateCardsAndSkuList = (e: any) => {
     console.log("getting called");

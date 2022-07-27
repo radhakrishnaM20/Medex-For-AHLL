@@ -234,12 +234,20 @@ const BillActionCenter = ({
         dateSethandler();
     }, [ApiData?.openInfo?.openedAt, ApiData?.closedInfo?.closedAt, ApiData?.cancelInfo?.cancelledAt, lineItemsSchema, reason])
 
+    const { orderId } = useRouter().query;
+
+    const PrintEstimatePdf = () => {
+      router.push({
+        pathname:'EstimatePdf',
+        query:{orderId}
+       })
+    }
 
     if (toggleReview && ApiData?.orderType == MedexOrderType.CORPORATE_AGREEMENT) {
         lineSchema = lineItemsSchema?.filter((item: any) => {
             item.isCancelled = true
         })
-
+        
     }
     let refund: any;
     let paidAmount: any;
@@ -482,7 +490,8 @@ console.log(dueAmount,"dueAmount");
 
                         {orderStatus === MedexOrderStatus.CLOSED || orderStatus === MedexOrderStatus.CANCELLED|| orderStatus === MedexOrderStatus.PENDING ? null : (
                             <button
-                                onClick={() => setShowEstimateModal(true)}
+                                // onClick={() => setShowEstimateModal(true)}
+                                onClick ={PrintEstimatePdf}
                                 className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             >Print Estimate</button>
                         )}

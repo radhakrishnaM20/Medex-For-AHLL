@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { table } from "console";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import AlertMesseages from "./AlertMesseages";
 import rateCard from "../../pages/billing/rateCard";
 
 import Slider from "./slider";
@@ -12,9 +13,11 @@ const ItemsList = ({
   ApiData,
   setApiSchemaData,
   setHideCancel,
-  hidecancel
+  hidecancel,
 }: any) => {
   const [show, setShow] = useState(false);
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
   const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();
   console.log(hidecancel, "hidecancel");
 
@@ -24,7 +27,8 @@ const ItemsList = ({
   let isEditable =
     (ApiData?.orderType === MedexOrderType.RETAIL ||
       ApiData?.orderType === MedexOrderType.CUSTOM) &&
-    (ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW);
+    (ApiData?.status === MedexOrderStatus.OPEN ||
+      ApiData?.status === MedexOrderStatus.NEW);
   console.log(isEditable, "Custom is editable check");
 
   console.log(tableItemData, "table item data from auto fill");
@@ -42,7 +46,8 @@ const ItemsList = ({
       setTableItemData(newTableItemData);
       // }
     } else {
-      alert("you can not delete all items...!");
+      setAlertMessageStatus(true);
+      setAlertMessage("you cannot delete all items...!");
     }
   };
 
@@ -82,18 +87,17 @@ const ItemsList = ({
     }
   };
   useEffect(() => {
-    if (ApiData?.lineItems) {
-      ApiData.lineItems = tableItemData;
-      setApiSchemaData(ApiData);
-      console.log(tableItemData, "use effect calling");
-    }
+    // if (ApiData?.lineItems) {
+    //   ApiData.lineItems = tableItemData;
+    //   setApiSchemaData(ApiData);
+    //   console.log(tableItemData,"use effect calling");
+    // }
   }, [tableItemData]);
 
   console.log(tableItemData, "table item data out func");
 
   const settingTotalAmount = (e: any, contest: any, idx: any) => {
     setPriceOfItemForCustom(e.target.value);
-
 
     tableItemData.forEach((items: any) => {
       if (items.itemId === contest.itemId) {
@@ -111,12 +115,6 @@ const ItemsList = ({
   const showSlider = () => {
     setShow(true);
   };
-  console.log(ApiData?.lineItems?.filter(
-    (items: any) =>
-      items.isCancelled === true
-  ), "tablelineitemsData")
-
-  console.log(ApiData, "table item data out func");
   return (
     <>
       <div className="flex flex-col border ">
@@ -149,7 +147,8 @@ const ItemsList = ({
                       </th>
                     ) : null}
 
-                    {ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
+                    {ApiData?.orderType ===
+                    MedexOrderType.CORPORATE_AGREEMENT ? (
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
@@ -215,26 +214,46 @@ const ItemsList = ({
                 <tbody className="bg-white divide-y divide-gray-200">
                   {tableItemData ? (
                     tableItemData.map((contest: any, idx: any) => {
-                      console.log(contest?.packageName, ApiData?.orderType, "packageName");
+                      console.log(
+                        contest?.packageName,
+                        ApiData?.orderType,
+                        "packageName"
+                      );
                       const message = "No items Added";
-                      console.log(ApiData?.lineItems?.filter(
-                        (items: any) =>
-                        (items.itemId === contest?.itemId &&
-                          items.isCancelled === true)) ? true : false, ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT, "bgcolor");
+                      console.log(
+                        ApiData?.lineItems?.filter(
+                          (items: any) =>
+                            items.itemId === contest?.itemId &&
+                            items.isCancelled === true
+                        )
+                          ? true
+                          : false,
+                        ApiData?.orderType ===
+                          MedexOrderType?.CORPORATE_AGREEMENT,
+                        "bgcolor"
+                      );
                       return (
                         <tr
                           key={idx}
                           className={
-                            ((ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW)
-                              && ApiData?.orderType !== MedexOrderType?.CORPORATE_AGREEMENT) ? "" :
-                              (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ||
-                                ApiData?.lineItems?.filter(
-                                  (items: any) =>
-                                  (items.itemId === contest?.itemId &&
-                                    items.isCancelled === true)) ? true : false
-                              )
-                                ? "bg-gray-100"
-                                : ""
+                            (ApiData?.status === MedexOrderStatus.OPEN ||
+                              ApiData?.status === MedexOrderStatus.NEW) &&
+                            ApiData?.orderType !==
+                              MedexOrderType?.CORPORATE_AGREEMENT
+                              ? ""
+                              : (
+                                  ApiData?.orderType ===
+                                    MedexOrderType?.CORPORATE_AGREEMENT ||
+                                  ApiData?.lineItems?.filter(
+                                    (items: any) =>
+                                      items.itemId === contest?.itemId &&
+                                      items.isCancelled === true
+                                  )
+                                    ? true
+                                    : false
+                                )
+                              ? "bg-gray-100"
+                              : ""
                           }
                         >
                           <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -247,7 +266,7 @@ const ItemsList = ({
                           ) : null}
 
                           {MedexOrderType.CORPORATE_AGREEMENT ===
-                            ApiData?.orderType ? (
+                          ApiData?.orderType ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               <div>
                                 {contest.inclusions.length > 0 ? (
@@ -279,7 +298,11 @@ const ItemsList = ({
                             {MedexOrderType.CUSTOM === ApiData?.orderType ? (
                               <input
                                 type="number"
-                                value={contest?.unitPrice > 0 ? contest?.unitPrice : null}
+                                value={
+                                  contest?.unitPrice > 0
+                                    ? contest?.unitPrice
+                                    : null
+                                }
                                 disabled={!isEditable}
                                 className="w-24 py-1 px-2 rounded-lg"
                                 onChange={(e) => {
@@ -325,83 +348,77 @@ const ItemsList = ({
                               className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
                               colSpan={3}
                             >
-                              {
-                                ((ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW)
-                                  && ApiData?.orderType !== MedexOrderType?.CORPORATE_AGREEMENT) ?
-
-                                  <button
-                                    onClick={(e) =>
-                                      deleteItems(
-                                        contest?.item?.itemId
-                                          ? contest?.item?.itemId
-                                          : contest?.itemId,
-                                        e
-                                      )
-                                    }
-                                    style={{
-                                      pointerEvents: "initial",
-                                    }}
-                                  >
-                                    <a href="#">
-                                      <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        className="h-6 w-6"
-                                        viewBox="0 0 20 20"
-                                        fill="#E83A14"
-                                      >
-                                        <path
-                                          fillRule="evenodd"
-                                          d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                          clipRule="evenodd"
-                                        />
-                                      </svg>
-                                    </a>
-                                  </button>
-                                  : ""
-                              }
-
+                              {(ApiData?.status === MedexOrderStatus.OPEN ||
+                                ApiData?.status === MedexOrderStatus.NEW) &&
+                              ApiData?.orderType !==
+                                MedexOrderType?.CORPORATE_AGREEMENT ? (
+                                <button
+                                  onClick={(e) =>
+                                    deleteItems(
+                                      contest?.item?.itemId
+                                        ? contest?.item?.itemId
+                                        : contest?.itemId,
+                                      e
+                                    )
+                                  }
+                                  style={{
+                                    pointerEvents: "initial",
+                                  }}
+                                >
+                                  <a href="#">
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      className="h-6 w-6"
+                                      viewBox="0 0 20 20"
+                                      fill="#E83A14"
+                                    >
+                                      <path
+                                        fillRule="evenodd"
+                                        d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                        clipRule="evenodd"
+                                      />
+                                    </svg>
+                                  </a>
+                                </button>
+                              ) : (
+                                ""
+                              )}
                             </td>
                           )}
-                          {
 
-                            // ((ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.status === MedexOrderStatus.PENDING ) ||
-                            // (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.status === MedexOrderStatus.PENDING ) ||
-                            //   (ApiData?.orderType === MedexOrderType?.RETAIL && ApiData?.status === MedexOrderStatus.CLOSED) ||
-                            //   (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && ApiData?.status === MedexOrderStatus.CLOSED) ||
-
-                            //   ApiData?.status ===
-                            //   MedexOrderStatus.CANCELLATION_IN_PROGRESS)&&
-
-
-                            (ApiData?.status === MedexOrderStatus.PENDING || ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS) ? (
-                              ApiData?.lineItems?.filter(
-                                (items: any) =>
-                                  items.itemId === contest?.itemId &&
-                                  items.isCancelled === true
-                              ) && hidecancel === false ? (
-                                <td>
-                                  <input
-                                    type="checkbox"
-                                    disabled={contest?.isCancelled}
-                                    checked={contest?.isCancelled}
-                                    onClick={(e) =>
-                                      checkBoxHandler(e, contest, idx)
-                                    }
-                                  />
-                                </td>
-                              ) : (
-                                <td>
-                                  <input
-                                    type="checkbox"
-                                    checked={contest?.isCancelled}
-                                    onClick={(e) =>
-                                      checkBoxHandler(e, contest, idx)
-                                    }
-                                  />
-                                </td>
-                              )
-                            ) : ""
-                          }
+                          {ApiData?.status === MedexOrderStatus.PENDING ||
+                          ApiData?.status === MedexOrderStatus.CLOSED ||
+                          ApiData?.status ===
+                            MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
+                            ApiData?.lineItems?.filter(
+                              (items: any) =>
+                                items.itemId === contest?.itemId &&
+                                items.isCancelled === true
+                            ) && hidecancel === false ? (
+                              <td>
+                                <input
+                                  type="checkbox"
+                                  disabled={contest?.isCancelled}
+                                  checked={contest?.isCancelled}
+                                  onClick={(e) =>
+                                    checkBoxHandler(e, contest, idx)
+                                  }
+                                />
+                              </td>
+                            ) : (
+                              <td>
+                                <input
+                                  type="checkbox"
+                                  checked={contest?.isCancelled}
+                                  onClick={(e) =>
+                                    checkBoxHandler(e, contest, idx)
+                                  }
+                                />
+                              </td>
+                            )
+                          ) : (
+                            ""
+                          )}
                         </tr>
                       );
                     })
@@ -423,6 +440,13 @@ const ItemsList = ({
         setShow={setShow}
         tableItemData={tableItemData}
       ></Slider>
+      {alertMessageStatus ? (
+        <AlertMesseages
+          open={alertMessageStatus}
+          setOpen={setAlertMessageStatus}
+          message={alertMessage}
+        />
+      ) : null}
     </>
   );
 };
