@@ -77,6 +77,7 @@ const ViewCustomPage = () => {
   const [alertMessage, setAlertMessage] = useState("");
 
   const [totalAmount, setTotalAmoiunt] = useState(0);
+  let estimateRoutingStatus = false;
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
@@ -283,6 +284,12 @@ const ViewCustomPage = () => {
         apiSchemaData.orderId = res?.data?.orderId;
         console.log(apiSchemaData.orderId, "apiSchemaData.orderId");
         localStorage.setItem("orderId", apiSchemaData.orderId);
+        if (estimateRoutingStatus) {
+          router.push({
+            pathname: "EstimatePdf",
+            query: { orderId: res?.data?.orderId },
+          });
+        }
         if (apiSchemaData?.status == "closed") {
         } else if (apiSchemaData?.status == "cancelled") {
         } else if (apiSchemaData?.status == "cancelled") {
@@ -449,15 +456,18 @@ const ViewCustomPage = () => {
     if (apiSchemaData.status === "open") {
       if (router?.query?.visitId) {
         CreateOrdersData();
-        // alert("Created successfully");
-        setTitleDatavalue("Created Successfully");
-        setOpen(true);
+        if (!estimateRoutingStatus) {
+          setTitleDatavalue("Created Successfully");
+          setOpen(true);
+        }
       } else {
         // UpdateOrdersData();
         updateOpenOrder();
         // alert("Updated successfully");
-        setTitleDatavalue("Updated Successfully");
-        setOpen(true);
+        if (!estimateRoutingStatus) {
+          setTitleDatavalue("Updated Successfully");
+          setOpen(true);
+        }
       }
       // setTitleDatavalue("Updated Successfully");
       // setOpen(true);
@@ -514,6 +524,37 @@ const ViewCustomPage = () => {
     updateOrderDetails();
   };
 
+  const EstimateHandler = () => {
+    estimateRoutingStatus = true;
+    /*
+    if (apiSchemaData.status == "cancelled" && cancelReason == "") {
+      alert("Please say the reason for cancel");
+      return;
+    }
+
+    if (tableItemData !== null && tableItemData.length === 0) {
+      alert("Please add Service(s) against the order ...!");
+      return;
+    }
+    if (tableItemData === null) {
+      alert("Please add Service(s) against the order ...!");
+      return;
+    }
+    if (apiSchemaData?.status === MedexOrderStatus.NEW) {
+      apiSchemaData.status = "open";
+    }
+
+    if (apiSchemaData.status === "open") {
+      if (router?.query?.visitId) {
+        CreateOrdersData();
+      } else {
+        updateOpenOrder();
+      }
+    }
+    */
+    updateHandler();
+  };
+
   const partialPayHandler = async () => {
     setLoading(true);
     createPaymentOrder();
@@ -555,6 +596,7 @@ const ViewCustomPage = () => {
         <BillActionCenter
           ApiData={apiSchemaData}
           updateHandler={updateHandler}
+          EstimateHandler={EstimateHandler}
           partialAmountChange={partialAmountChange}
           canceRefund={canceRefund}
           partialPayHandler={partialPayHandler}

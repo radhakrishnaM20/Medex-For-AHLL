@@ -345,14 +345,15 @@ const RetailBill = () => {
         apiSchemaData.orderId = res?.data?.orderId;
         if (apiSchemaData?.status == "closed") {
         } else if (apiSchemaData?.status == "cancelled") {
-        } else if (apiSchemaData?.status == "cancelled") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill");
-        } else if (apiSchemaData?.status == "finalized") {
-          setTitleDatavalue("Updated Successfully");
-          setOpen(true);
-          router.push("./openBill");
+        }
+        if (estimateRoutingStatus) {
+          router.push({
+            pathname: "EstimatePdf",
+            query: { orderId: res?.data?.orderId },
+          });
         }
       } else {
         setTitleDatavalue("Something went wrong");
@@ -422,12 +423,16 @@ const RetailBill = () => {
     if (apiSchemaData.status === "open") {
       if (router?.query?.visitId) {
         CreateOrdersData();
-        setTitleDatavalue("Created Successfully");
-        setOpen(true);
+        if (!estimateRoutingStatus) {
+          setTitleDatavalue("Created Successfully");
+          setOpen(true);
+        }
       } else {
         updateOpenOrder();
-        setTitleDatavalue("Updated Successfully");
-        setOpen(true);
+        if (!estimateRoutingStatus) {
+          setTitleDatavalue("Updated Successfully");
+          setOpen(true);
+        }
       }
     }
     if (apiSchemaData?.status == "cancelled") {
@@ -467,6 +472,7 @@ const RetailBill = () => {
   };
   const EstimateHandler = () => {
     estimateRoutingStatus = true;
+    /*
     if (apiSchemaData.status == "cancelled" && cancelReason == "") {
       alert("Please say the reason for cancel");
       return;
@@ -491,6 +497,8 @@ const RetailBill = () => {
         updateOpenOrder();
       }
     }
+    */
+    updateHandler();
   };
 
   const partialPayHandler = async () => {
