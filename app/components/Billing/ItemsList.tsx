@@ -36,14 +36,10 @@ const ItemsList = ({
     e.preventDefault();
 
     if (tableItemData.length > 1) {
-      // const delconfirm = confirm("Are you sure want to delete...!");
-      // if (delconfirm) {
       let newTableItemData = tableItemData.filter(
         (value: any) => value.itemId !== itemId
       );
-
       setTableItemData(newTableItemData);
-      // }
     } else {
       setAlertMessageStatus(true);
       setAlertMessage("you cannot delete all items...!");
@@ -103,7 +99,7 @@ const ItemsList = ({
 
     tableItemData.forEach((items: any) => {
       if (items.itemId === contest.itemId) {
-        items.unitPrice = Number(e.target.value);
+        items.unitPrice = Number(e.target.value) ? Number(e.target.value) : 0;
         items.price = items.quantity * items.unitPrice;
         console.log(items, "item of changed price");
       }
@@ -296,13 +292,9 @@ const ItemsList = ({
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {MedexOrderType.CUSTOM === ApiData?.orderType ? (
                               <input
-                                type="number"
+                                type="text"
                                 defaultValue={0}
-                                value={
-                                  contest?.unitPrice > 0
-                                    ? contest?.unitPrice
-                                    : null
-                                }
+                                value={contest?.unitPrice}
                                 disabled={!isEditable}
                                 className="w-24 py-1 px-2 rounded-lg"
                                 onChange={(e) => {
