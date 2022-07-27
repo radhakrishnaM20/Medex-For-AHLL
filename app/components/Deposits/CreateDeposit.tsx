@@ -28,9 +28,22 @@ export default function Deposits() {
 
   const router = useRouter();
   const visitId: any = router?.query?.visitId;
+  const depositId: any = router?.query?.depositId;
   const depositSchemaFormat = depositsSchema;
+  
   const facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+  // const DepositsByDepositId = async (depositId) => {
+  //   console.log(depositId, `depositId`)
+  //   const getDepositsByDepositId: any = await depositservice.getDepositsByDepositId(depositId);
+  //   //setCreateDeposit(getDepositsByDepositId?.data?.depositData);
+  //   console.log(getDepositsByDepositId, "getting deposit data by ID");
+  // };
+  
+  // useEffect(() => {
+  //   DepositsByDepositId(depositId);
+  // }, [depositId]);
   const getDeposit = async () => {
+    
     if (visitId) {
       const medexDeposit = await ahllbillingService.getPDetailsByVisit(
         visitId,
@@ -75,6 +88,53 @@ export default function Deposits() {
 
       console.log(depositSchemaFormat, "depositschema format");
       setApiSchemaData(depositSchemaFormat);
+    }
+
+
+
+    if(depositId){
+      const medexDeposit: any = await depositservice.getDepositsByDepositId(depositId).then((res)=>{
+        console.log(res?.data?.depositData, `medexDeposit`)
+        depositSchemaFormat.depositId = "",
+        depositSchemaFormat.clientId = "",
+        depositSchemaFormat.customerInfo.medexUid =
+          res?.data?.depositData?.customerInfo?.medexUid,
+        depositSchemaFormat.customerInfo.appUserId =
+          res?.data?.depositData?.customerInfo?.appUserId,
+        depositSchemaFormat.customerInfo.appUserDisplayId =
+          res?.data?.depositData?.customerInfo?.appUserDisplayId,
+        depositSchemaFormat.customerInfo.fullName =
+          res?.data?.depositData?.customerInfo?.fullName,
+        depositSchemaFormat.customerInfo.age =
+          res?.data?.depositData?.customerInfo?.age,
+        depositSchemaFormat.customerInfo.gender =
+          res?.data?.depositData?.customerInfo?.gender,
+        depositSchemaFormat.customerInfo.email =
+          res?.data?.depositData?.customerInfo?.email,
+        depositSchemaFormat.customerInfo.phone =
+          res?.data?.depositData?.customerInfo?.mobileNo,
+        depositSchemaFormat.customerInfo.address =
+          res?.data?.depositData?.customerInfo?.address,
+        depositSchemaFormat.depositStatus = res?.data?.depositData?.depositStatus,
+        depositSchemaFormat.referralInfo.referrerTypeId = res?.data?.depositData?.referralInfo?.referrerTypeId,
+        depositSchemaFormat.referralInfo.referrerType = res?.data?.depositData?.referralInfo?.referrerType,
+        depositSchemaFormat.referralInfo.referrerId = res?.data?.depositData?.referralInfo?.referrerId,
+        depositSchemaFormat.referralInfo.referrerName = res?.data?.depositData?.referralInfo?.referrerName,
+        depositSchemaFormat.skus = [],
+        depositSchemaFormat.amount = res?.data?.depositData?.amount,
+        depositSchemaFormat.payments = [],
+        depositSchemaFormat.convertedInfo.convertedAt = res?.data?.depositData?.metaData?.convertedAt,
+        depositSchemaFormat.convertedInfo.convertedBy = res?.data?.depositData?.metaData?.convertedBy,
+        depositSchemaFormat.convertedInfo.description = "",
+        depositSchemaFormat.cancelInfo.cancelledAt = res?.data?.depositData?.cancelInfo.cancelledAt,
+        depositSchemaFormat.cancelInfo.cancelledBy = res?.data?.depositData?.cancelInfo.cancelledBy,
+        depositSchemaFormat.cancelInfo.description = "";
+
+      console.log(depositSchemaFormat, "depositschema format");
+      setApiSchemaData(depositSchemaFormat);
+      });
+
+      
     }
   };
 

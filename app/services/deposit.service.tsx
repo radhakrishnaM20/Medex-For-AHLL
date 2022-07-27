@@ -26,10 +26,10 @@ class DepositService {
     });
   }
 
-  getDepositsByDepositId(){
+  getDepositsByDepositId(depositId:any){
     return axios({
         method: HTTP_METHODS.GET,
-        url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.depositsByDepositId}`,
+        url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.depositsByDepositId}/${depositId}`,
     });
 
   }
