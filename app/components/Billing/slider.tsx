@@ -76,14 +76,15 @@ export default function Slider({
                       <div className="flex items-start justify-between">
                         <Dialog.Title className="text-lg font-medium text-gray-900">
                           {tableItemData?.[0]?.itemName}
-                          {apiData?.orderType === MedexOrderType.RETAIL && (
-                            <div className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                              sort By:
+                          {apiData?.orderType !==
+                            MedexOrderType.CORPORATE_AGREEMENT && (
+                            <div className="px-6 py-4  text-left whitespace-nowrap text-sm text-gray-500">
+                              Sort By
                               <select
                                 name="sortBy"
                                 id="sortBy"
                                 onChange={(e) => onChangeSortingDataHandler(e)}
-                                className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500"
+                                className="sm:col-span-1 ml-2 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                               >
                                 <option value="">-- Sort By --</option>
                                 <option value="A">A-Z Ascending Order</option>
