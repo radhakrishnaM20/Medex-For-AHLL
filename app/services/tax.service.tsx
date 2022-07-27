@@ -19,11 +19,12 @@ class CreditNoteService {
       },
     });
   }
- async getTaxDetailsByTaxGroupId(taxGroupId: any) {
-    return await axios({
-        method: HTTP_METHODS.GET,
-        url: `${this.taxGroupService.url}/${this.taxGroupService.path.ahllEmployer.getTaxDetailsByTaxGroupId}/${taxGroupId}`,
-    });
+
+ async getTaxGroups() {
+  return await axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.taxGroupService.url}/${this.taxGroupService.path.ahllEmployer.listGroups}`,
+  });
 }
 
   

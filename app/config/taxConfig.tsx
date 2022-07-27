@@ -21,7 +21,7 @@ class CONFIG {
         path: {
           exchangeToken: "ahll/token/exchange",
           ahllEmployer: {
-            getTaxDetailsByTaxGroupId: "taxGroups",
+            listGroups: "taxGroups/list",
      
           },
         },

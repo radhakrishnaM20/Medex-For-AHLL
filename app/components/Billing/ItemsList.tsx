@@ -7,6 +7,7 @@ import Slider from "./slider";
 import ViewRateCardItems from "./ViewRateCardItems";
 import TaxModal from "./TaxModal";
 import taxGroupService from "../../services/tax.service";
+import { content } from "html2canvas/dist/types/css/property-descriptors/content";
 
 const ItemsList = ({
   tableItemData,
@@ -20,8 +21,9 @@ const ItemsList = ({
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
   const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();
-  const [taxGroup, setTaxGroup] = useState([]);
   const [open, setopen] = useState(false);
+  const [mappedItems, setMappedItems] = useState<any>();
+  const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
 
   const openTaxModal = () => {
     setopen(true);
@@ -59,36 +61,45 @@ const ItemsList = ({
   ];
 
 
+  useEffect(() => {
+    (async () => {
+      console.log("tableItemData", tableItemData);
+      if(tableItemData.length > 0) {
+        const taxGroups = (await taxGroupService.getTaxGroups())?.data?.taxGroups;
+        console.log("taxGroups: ", taxGroups)
+        // setTaxGroups(res?.data?.taxGroups);
+        let totalAmount = 0;
+        const mappedItems = tableItemData.map((data: any) => {
+          const {taxAmount, taxGroup} = getTaxAmount(data, taxGroups);
+          const netValue = taxAmount + (data.price * data.quantity);
+          totalAmount += netValue;
+          console.log({taxAmount, netValue});
+          return {
+            ...data,
+            taxAmount,
+            netValue,
+            taxGroup
+          }
+        })
+        setMappedItems(mappedItems);
+        console.log("after mapping", tableItemData)
+      }
+    })();
+  }, [tableItemData]);
 
   const taxAmount = tax.map((res) => {
     return res?.taxes;
   });
 
 
- const getTaxPercent = async(taxGroupId :any,price: any,)=>{
-  
-  
-  
-  
-   //setTaxGroup(taxInformation)
+  const getTaxAmount = (contest: any, taxGroups: any) => {
     
-  }
+    const taxGroup = taxGroups.find((group: any) => group.taxGroupId === contest.taxInfo)
 
-  const getPercentage = async () => {
-    // console.log("tableItemData", tableItemData)
-    // let taxInformation: any = [];
-    // let percentageValue: any = 0;
-    // const getTaxData = await taxGroupService.getTaxDetailsByTaxGroupId(tableItemData.taxInfo);
-    //   console.log(getTaxData?.data?.taxGroup?.taxes, `getTaxData`)
-    // // setTaxGroup(getTaxData?.data?.taxGroup?.taxes)
-    // taxInformation = getTaxData?.data?.taxGroup?.taxes
-    // taxInformation.map((res: any) => {
-    //   percentageValue = percentageValue + res?.taxPercentage;
-    //   res?.taxPercentage;
-    // });
-    // console.log((tableItemData.price * percentageValue) / 100, `percentageValue`)
-
-    // tableItemData.tax = (tableItemData.price * percentageValue) / 100;
+    let totalTaxPer = 0;
+    taxGroup.taxes.forEach((tax: any) => totalTaxPer = totalTaxPer + tax.taxPercentage)
+    
+    return {taxAmount: (contest?.price * contest?.quantity) * (totalTaxPer / 100), taxGroup};
   };
 
   
@@ -166,14 +177,8 @@ const ItemsList = ({
       });
     }
   };
-  useEffect(() => {
-    // if (ApiData?.lineItems) {
-    //   ApiData.lineItems = tableItemData;
-    //   setApiSchemaData(ApiData);
-    //   console.log(tableItemData,"use effect calling");
-    // }
-    getPercentage();
-  }, [tableItemData]);
+
+  
 
   console.log(tableItemData, "table item data out func");
 
@@ -300,13 +305,9 @@ const ItemsList = ({
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {tableItemData ? (
-                    tableItemData?.map((contest: any, idx: any) => {
-                      console.log(
-                        contest?.packageName,
-                        ApiData?.orderType,
-                        "packageName"
-                      );
+                  {mappedItems ? (
+                    mappedItems?.map((contest: any, idx: any) => {
+                      console.log("in mapping", contest);
                       const message = "No items Added";
                       console.log(
                         ApiData?.lineItems?.filter(
@@ -433,7 +434,7 @@ const ItemsList = ({
                               Number(tableItemData[idx]?.quantity)}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 flex">
-                            {contest.tax}
+                            {contest.taxAmount ?? "--" }
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               className="h-3.5 w-3.5 ml-1"
@@ -441,7 +442,10 @@ const ItemsList = ({
                               viewBox="0 0 24 24"
                               stroke="currentColor"
                               stroke-width="2"
-                              onClick={openTaxModal}
+                              onClick={() => {
+                                openTaxModal();
+                                setSelectedTaxGroup(contest?.taxGroup);
+                              }}
                             >
                               <path
                                 stroke-linecap="round"
@@ -451,9 +455,8 @@ const ItemsList = ({
                             </svg>
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {Number(contest?.unitPrice) *
-                              Number(tableItemData[idx]?.quantity) 
-                              //getPercentage(contest?.price)}
+                            {
+                              contest?.netValue ? contest.netValue : "---"
                             }
                           </td>
                           {isEditable && (
@@ -545,7 +548,7 @@ const ItemsList = ({
         setShow={setShow}
         tableItemData={tableItemData}
       ></Slider>
-      <TaxModal open={open} setOpen={setopen} />
+      <TaxModal open={open} setOpen={setopen} taxGroup={selectedTaxGroup} />
       {alertMessageStatus ? (
         <AlertMesseages
           open={alertMessageStatus}

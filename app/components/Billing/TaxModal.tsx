@@ -4,7 +4,8 @@ import { ExclamationIcon } from "@heroicons/react/outline";
 import { Fragment } from "react";
 import { useRouter } from "next/router";
 
-const DailogBox = ({ open, setOpen }: any) => {
+const DailogBox = ({ open, setOpen, taxGroup }: any) => {
+  console.log("dilogm-taxGroup", taxGroup);
   const router = useRouter();
   const disableModule = () => {
     setOpen(false);
@@ -65,22 +66,17 @@ const DailogBox = ({ open, setOpen }: any) => {
                         </tr>
                       </thead>
                       <tbody className="bg-white divide-y divide-gray-200">
-                        <tr>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            CGST
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            5%
-                          </td>
-                        </tr>
-                        <tr>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            SGST
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            5%
-                          </td>
-                        </tr>
+                        {taxGroup &&
+                          taxGroup.taxes.map((tax: any) => (
+                            <tr>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                {tax.taxType}
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                {tax.taxPercentage}%
+                              </td>
+                            </tr>
+                          ))}
                       </tbody>
                     </table>
                   </div>
