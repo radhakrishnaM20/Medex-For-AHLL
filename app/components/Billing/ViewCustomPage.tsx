@@ -488,6 +488,7 @@ const ViewCustomPage = () => {
   };
 
   const updateHandler = async () => {
+    apiSchemaData.lineItems = tableItemData;
     console.log(apiSchemaData, "apiSchemaData in update handler");
     if (apiSchemaData?.status == "cancelled" && cancelReason == "") {
       setAlertMessageStatus(true);
