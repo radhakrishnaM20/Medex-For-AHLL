@@ -339,12 +339,27 @@ const CorporateBill = () => {
       : Number(accumulator) + Number(0);
   }, 0)
 
+  let sponshipAmount =
+  apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT
+    ? selectedAgreement?.sponsorshipPercent
+      ? (Number(selectedAgreement?.sponsorshipPercent) * (tableItemData?.reduce(function (accumulator: any, item: any) {
+        return (
+           Number(accumulator) +
+              Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
+    
+      }, 0))) /
+      100
+      : apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0
+    : 0;
+
   const dueAmount =((tableItemData?.reduce(function (accumulator: any, item: any) {
     return (
        Number(accumulator) +
           Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
 
-  }, 0))-(paidAmount/100)-cancelledAmount)
+  }, 0))- Number(sponshipAmount) -(paidAmount?paidAmount/100:0)-(cancelledAmount?cancelledAmount:0))
+
+  console.log(sponshipAmount,dueAmount,Number(paidAmount),"sponshipAmount");
 
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {
