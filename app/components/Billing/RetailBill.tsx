@@ -231,7 +231,7 @@ const RetailBill = () => {
   console.log(apiSchemaData, "api schema data first");
 
   //====================================Create order ===============================
-  const CreateOrdersData = () => {
+  const CreateOrdersData = async () => {
     let openDate = moment(new Date()).unix();
     apiSchemaData.openInfo.openedAt = openDate;
     apiSchemaData.status = MedexOrderStatus.OPEN;
@@ -243,7 +243,7 @@ const RetailBill = () => {
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
-        localStorage.setItem("orderId", apiSchemaData.orderId);
+        localStorage.setItem("orderId", res?.data?.orderId);
         if (estimateRoutingStatus) {
           router.push({
             pathname: "EstimatePdf",
@@ -277,41 +277,54 @@ const RetailBill = () => {
   },
   0);
 
-  let dueAmount =
-    (apiSchemaData?.totalAmount
-      ? apiSchemaData?.totalAmount
-      : tableItemData?.reduce(function (accumulator: any, item: any) {
-          return (
-            Number(accumulator) +
-            Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-          );
-        }, 0)) -
-      (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
-      (paidAmount ? paidAmount : 0) -
-      tableItemData?.reduce(function (accumulator: any, item: any) {
-        return item?.isCancelled === true
-          ? Number(accumulator) +
-              Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-          : Number(accumulator) + Number(0);
-      }, 0) >=
-    0
-      ? (apiSchemaData?.totalAmount
-          ? apiSchemaData?.totalAmount
-          : tableItemData?.reduce(function (accumulator: any, item: any) {
-              return (
-                Number(accumulator) +
-                Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-              );
-            }, 0)) -
-        (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
-        (paidAmount ? paidAmount : 0) -
-        tableItemData?.reduce(function (accumulator: any, item: any) {
-          return item?.isCancelled === true
-            ? Number(accumulator) +
-                Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-            : Number(accumulator) + Number(0);
-        }, 0)
-      : 0;
+  // let dueAmount =
+  //   (apiSchemaData?.totalAmount
+  //     ? apiSchemaData?.totalAmount
+  //     : tableItemData?.reduce(function (accumulator: any, item: any) {
+  //         return (
+  //           Number(accumulator) +
+  //           Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+  //         );
+  //       }, 0)) -
+  //     (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
+  //     (paidAmount ? paidAmount : 0) -
+  //     tableItemData?.reduce(function (accumulator: any, item: any) {
+  //       return item?.isCancelled === true
+  //         ? Number(accumulator) +
+  //             Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+  //         : Number(accumulator) + Number(0);
+  //     }, 0) >=
+  //   0
+  //     ? (apiSchemaData?.totalAmount
+  //         ? apiSchemaData?.totalAmount
+  //         : tableItemData?.reduce(function (accumulator: any, item: any) {
+  //             return (
+  //               Number(accumulator) +
+  //               Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+  //             );
+  //           }, 0)) -
+  //       (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
+  //       (paidAmount ? paidAmount : 0) -
+  //       tableItemData?.reduce(function (accumulator: any, item: any) {
+  //         return item?.isCancelled === true
+  //           ? Number(accumulator) +
+  //               Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+  //           : Number(accumulator) + Number(0);
+  //       }, 0)
+  //     : 0;
+  let cancelledAmount=tableItemData?.reduce(function (accumulator: any, item: any) {
+    return item?.isCancelled===true
+      ? Number(accumulator) +
+          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+      : Number(accumulator) + Number(0);
+  }, 0)
+
+  const dueAmount =((tableItemData?.reduce(function (accumulator: any, item: any) {
+    return (
+       Number(accumulator) +
+          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
+
+  }, 0))-(paidAmount/100)-cancelledAmount)
 
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {
@@ -332,11 +345,8 @@ const RetailBill = () => {
     userReferenceId: queryId
       ? apiSchemaData?.patientId
       : apiSchemaData?.customerInfo?.appUserId,
-    extraInfo: partialAmount
-      ? partialAmount * 100
-      : dueAmount
-      ? dueAmount * 100
-      : 0,
+    extraInfo: partialAmount?partialAmount*100:dueAmount>0?dueAmount*100:0,
+
   };
   console.log(comOrderSchema, "comOrderSchema");
   const updateOpenOrder = () => {

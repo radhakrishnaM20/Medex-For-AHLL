@@ -315,29 +315,58 @@ const CorporateBill = () => {
   ) {
     return Number(accumulator) + Number(item?.paymentAmount);
   },
-  0);
+    0);
 
-  let dueAmount =
-    apiSchemaData?.totalAmount -
-      apiSchemaData?.employerToPay -
-      (paidAmount ? paidAmount : 0) / 100 -
-      tableItemData?.reduce(function (accumulator: any, item: any) {
-        return item?.isCancelled
-          ? Number(accumulator) +
-              Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-          : Number(accumulator) + Number(0);
-      }, 0) >
-    0
-      ? apiSchemaData?.totalAmount -
-        apiSchemaData?.employerToPay -
-        (paidAmount ? paidAmount : 0) / 100 -
-        tableItemData.reduce(function (accumulator: any, item: any) {
-          return item?.isCancelled
-            ? Number(accumulator) +
-                Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-            : Number(accumulator) + Number(0);
-        }, 0)
-      : 0;
+  // let dueAmount =
+  //   apiSchemaData?.totalAmount -
+  //     apiSchemaData?.employerToPay -
+  //     (paidAmount ? paidAmount : 0) / 100 -
+  //     tableItemData?.reduce(function (accumulator: any, item: any) {
+  //       return item?.isCancelled
+  //         ? Number(accumulator) +
+  //         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+  //         : Number(accumulator) + Number(0);
+  //     }, 0) >
+  //     0
+  //     ? apiSchemaData?.totalAmount -
+  //     apiSchemaData?.employerToPay -
+  //     (paidAmount ? paidAmount : 0) / 100 -
+  //     tableItemData.reduce(function (accumulator: any, item: any) {
+  //       return item?.isCancelled
+  //         ? Number(accumulator) +
+  //         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+  //         : Number(accumulator) + Number(0);
+  //     }, 0)
+  //     : 0;
+
+  let cancelledAmount=tableItemData?.reduce(function (accumulator: any, item: any) {
+    return item?.isCancelled===true
+      ? Number(accumulator) +
+          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+      : Number(accumulator) + Number(0);
+  }, 0)
+
+  let sponshipAmount =
+  apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT
+    ? selectedAgreement?.sponsorshipPercent
+      ? (Number(selectedAgreement?.sponsorshipPercent) * (tableItemData?.reduce(function (accumulator: any, item: any) {
+        return (
+           Number(accumulator) +
+              Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
+    
+      }, 0))) /
+      100
+      : apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0
+    : 0;
+
+  const dueAmount =((tableItemData?.reduce(function (accumulator: any, item: any) {
+    return (
+       Number(accumulator) +
+          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
+
+  }, 0))- Number(sponshipAmount) -(paidAmount?paidAmount/100:0)-(cancelledAmount?cancelledAmount:0))
+
+  console.log(sponshipAmount,dueAmount,Number(paidAmount),"sponshipAmount");
 
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {
@@ -354,11 +383,7 @@ const CorporateBill = () => {
     packageList: objPackageList,
     redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
     userReferenceId: apiSchemaData?.customerInfo?.appUserId,
-    extraInfo: partialAmount
-      ? partialAmount * 100
-      : dueAmount
-      ? dueAmount * 100
-      : 0,
+    extraInfo: partialAmount?partialAmount*100:dueAmount>0?dueAmount*100:0,
   };
 
   const updateOpenOrder = () => {
@@ -426,7 +451,7 @@ const CorporateBill = () => {
           facilityId: apiSchemaData?.facilityInfo?.facilityId,
         };
         AHLLBilling.updateMedexOrderByOrderId(medexOrderSchema).then(
-          (res) => {}
+          (res) => { }
         );
         localStorage.setItem("orderId", apiSchemaData?.orderId);
 
@@ -611,16 +636,27 @@ const CorporateBill = () => {
         />
       </div>
       {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
-      tableItemData.length > 0 ? (
+        tableItemData.length > 0 ? (
         <div>
-          <ItemsList
-            ApiData={apiSchemaData}
-            setApiSchemaData={setApiSchemaData}
-            setTableItemData={setTableItemData}
-            tableItemData={tableItemData}
-            setHideCancel={setHideCancel}
-            hidecancel={hidecancel}
-          />
+          <div>
+            <ItemsList
+              ApiData={apiSchemaData}
+              setApiSchemaData={setApiSchemaData}
+              setTableItemData={setTableItemData}
+              tableItemData={tableItemData}
+              setHideCancel={setHideCancel}
+              hidecancel={hidecancel}
+            />
+          </div>
+          <div>
+            <BillTotal
+              apiSchemaData={apiSchemaData}
+              setApiSchemaData={setApiSchemaData}
+              tableItemData={tableItemData}
+              hidecancel={hidecancel}
+              selectedAgreement={selectedAgreement}
+            />
+          </div>
         </div>
       ) : null}
     </>
