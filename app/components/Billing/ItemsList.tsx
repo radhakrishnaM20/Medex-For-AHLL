@@ -75,20 +75,20 @@ const ItemsList = ({
   }
 
   const getPercentage = async () => {
-    console.log("tableItemData", tableItemData)
-    let taxInformation: any = [];
-    let percentageValue: any = 0;
-    const getTaxData = await taxGroupService.getTaxDetailsByTaxGroupId(tableItemData.taxInfo);
-      console.log(getTaxData?.data?.taxGroup?.taxes, `getTaxData`)
-    // setTaxGroup(getTaxData?.data?.taxGroup?.taxes)
-    taxInformation = getTaxData?.data?.taxGroup?.taxes
-    taxInformation.map((res: any) => {
-      percentageValue = percentageValue + res?.taxPercentage;
-      res?.taxPercentage;
-    });
-    console.log((tableItemData.price * percentageValue) / 100, `percentageValue`)
+    // console.log("tableItemData", tableItemData)
+    // let taxInformation: any = [];
+    // let percentageValue: any = 0;
+    // const getTaxData = await taxGroupService.getTaxDetailsByTaxGroupId(tableItemData.taxInfo);
+    //   console.log(getTaxData?.data?.taxGroup?.taxes, `getTaxData`)
+    // // setTaxGroup(getTaxData?.data?.taxGroup?.taxes)
+    // taxInformation = getTaxData?.data?.taxGroup?.taxes
+    // taxInformation.map((res: any) => {
+    //   percentageValue = percentageValue + res?.taxPercentage;
+    //   res?.taxPercentage;
+    // });
+    // console.log((tableItemData.price * percentageValue) / 100, `percentageValue`)
 
-    tableItemData.tax = (tableItemData.price * percentageValue) / 100;
+    // tableItemData.tax = (tableItemData.price * percentageValue) / 100;
   };
 
   
