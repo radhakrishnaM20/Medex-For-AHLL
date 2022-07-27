@@ -277,41 +277,54 @@ const RetailBill = () => {
   },
   0);
 
-  let dueAmount =
-    (apiSchemaData?.totalAmount
-      ? apiSchemaData?.totalAmount
-      : tableItemData?.reduce(function (accumulator: any, item: any) {
-          return (
-            Number(accumulator) +
-            Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-          );
-        }, 0)) -
-      (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
-      (paidAmount ? paidAmount : 0) -
-      tableItemData?.reduce(function (accumulator: any, item: any) {
-        return item?.isCancelled === true
-          ? Number(accumulator) +
-              Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-          : Number(accumulator) + Number(0);
-      }, 0) >=
-    0
-      ? (apiSchemaData?.totalAmount
-          ? apiSchemaData?.totalAmount
-          : tableItemData?.reduce(function (accumulator: any, item: any) {
-              return (
-                Number(accumulator) +
-                Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-              );
-            }, 0)) -
-        (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
-        (paidAmount ? paidAmount : 0) -
-        tableItemData?.reduce(function (accumulator: any, item: any) {
-          return item?.isCancelled === true
-            ? Number(accumulator) +
-                Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-            : Number(accumulator) + Number(0);
-        }, 0)
-      : 0;
+  // let dueAmount =
+  //   (apiSchemaData?.totalAmount
+  //     ? apiSchemaData?.totalAmount
+  //     : tableItemData?.reduce(function (accumulator: any, item: any) {
+  //         return (
+  //           Number(accumulator) +
+  //           Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+  //         );
+  //       }, 0)) -
+  //     (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
+  //     (paidAmount ? paidAmount : 0) -
+  //     tableItemData?.reduce(function (accumulator: any, item: any) {
+  //       return item?.isCancelled === true
+  //         ? Number(accumulator) +
+  //             Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+  //         : Number(accumulator) + Number(0);
+  //     }, 0) >=
+  //   0
+  //     ? (apiSchemaData?.totalAmount
+  //         ? apiSchemaData?.totalAmount
+  //         : tableItemData?.reduce(function (accumulator: any, item: any) {
+  //             return (
+  //               Number(accumulator) +
+  //               Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+  //             );
+  //           }, 0)) -
+  //       (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
+  //       (paidAmount ? paidAmount : 0) -
+  //       tableItemData?.reduce(function (accumulator: any, item: any) {
+  //         return item?.isCancelled === true
+  //           ? Number(accumulator) +
+  //               Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+  //           : Number(accumulator) + Number(0);
+  //       }, 0)
+  //     : 0;
+  let cancelledAmount=tableItemData?.reduce(function (accumulator: any, item: any) {
+    return item?.isCancelled===true
+      ? Number(accumulator) +
+          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+      : Number(accumulator) + Number(0);
+  }, 0)
+
+  const dueAmount =((tableItemData?.reduce(function (accumulator: any, item: any) {
+    return (
+       Number(accumulator) +
+          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
+
+  }, 0))-(paidAmount/100)-cancelledAmount)
 
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {
@@ -332,11 +345,8 @@ const RetailBill = () => {
     userReferenceId: queryId
       ? apiSchemaData?.patientId
       : apiSchemaData?.customerInfo?.appUserId,
-    extraInfo: partialAmount
-      ? partialAmount * 100
-      : dueAmount
-      ? dueAmount * 100
-      : 0,
+    extraInfo: partialAmount?partialAmount*100:dueAmount>0?dueAmount*100:0,
+
   };
   console.log(comOrderSchema, "comOrderSchema");
   const updateOpenOrder = () => {
