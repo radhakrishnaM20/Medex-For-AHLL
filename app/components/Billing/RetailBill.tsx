@@ -231,7 +231,7 @@ const RetailBill = () => {
   console.log(apiSchemaData, "api schema data first");
 
   //====================================Create order ===============================
-  const CreateOrdersData = () => {
+  const CreateOrdersData = async () => {
     let openDate = moment(new Date()).unix();
     apiSchemaData.openInfo.openedAt = openDate;
     apiSchemaData.status = MedexOrderStatus.OPEN;
@@ -243,7 +243,7 @@ const RetailBill = () => {
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
-        localStorage.setItem("orderId", apiSchemaData.orderId);
+        localStorage.setItem("orderId", res?.data?.orderId);
         if (estimateRoutingStatus) {
           router.push({
             pathname: "EstimatePdf",

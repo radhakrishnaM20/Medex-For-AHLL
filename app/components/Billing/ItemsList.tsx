@@ -150,6 +150,10 @@ const ItemsList = ({
 
   const settingTotalAmount = (e: any, contest: any, idx: any) => {
     setPriceOfItemForCustom(e.target.value);
+    if (e.target.value < 0) {
+      e.target.value = 0;
+    }
+
     tableItemData.forEach((items: any) => {
       if (items.itemId === contest.itemId) {
         items.unitPrice = Number(e.target.value);
@@ -354,6 +358,7 @@ const ItemsList = ({
                             {MedexOrderType.CUSTOM === ApiData?.orderType ? (
                               <input
                                 type="number"
+                                defaultValue={0}
                                 value={
                                   contest?.unitPrice > 0
                                     ? contest?.unitPrice
