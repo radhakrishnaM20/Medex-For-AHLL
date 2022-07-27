@@ -504,6 +504,7 @@ const ViewCustomPage = () => {
   };
 
   const updateHandler = async () => {
+    let count = 0;
     apiSchemaData.lineItems = tableItemData;
     console.log(apiSchemaData, "apiSchemaData in update handler");
     if (apiSchemaData?.status == "cancelled" && cancelReason == "") {
@@ -525,6 +526,16 @@ const ViewCustomPage = () => {
     if (tableItemData === null) {
       setAlertMessageStatus(true);
       setAlertMessage("Please add Services against the order ...!");
+      return;
+    }
+    tableItemData.forEach((item) => {
+      if (item?.unitPrice === 0) {
+        count++;
+      }
+    });
+    if (count > 0) {
+      setAlertMessageStatus(true);
+      setAlertMessage("Please add price to item");
       return;
     }
     updateOrderDetails();
