@@ -308,7 +308,7 @@ const CorporateBill = () => {
   ) {
     return Number(accumulator) + Number(item?.paymentAmount);
   },
-  0);
+    0);
 
   let dueAmount =
     apiSchemaData?.totalAmount -
@@ -317,19 +317,19 @@ const CorporateBill = () => {
       tableItemData?.reduce(function (accumulator: any, item: any) {
         return item?.isCancelled
           ? Number(accumulator) +
-              Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
           : Number(accumulator) + Number(0);
       }, 0) >
-    0
+      0
       ? apiSchemaData?.totalAmount -
-        apiSchemaData?.employerToPay -
-        (paidAmount ? paidAmount : 0) / 100 -
-        tableItemData.reduce(function (accumulator: any, item: any) {
-          return item?.isCancelled
-            ? Number(accumulator) +
-                Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-            : Number(accumulator) + Number(0);
-        }, 0)
+      apiSchemaData?.employerToPay -
+      (paidAmount ? paidAmount : 0) / 100 -
+      tableItemData.reduce(function (accumulator: any, item: any) {
+        return item?.isCancelled
+          ? Number(accumulator) +
+          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+          : Number(accumulator) + Number(0);
+      }, 0)
       : 0;
 
   const objPackageList: any = [];
@@ -350,8 +350,8 @@ const CorporateBill = () => {
     extraInfo: partialAmount
       ? partialAmount * 100
       : dueAmount
-      ? dueAmount * 100
-      : 0,
+        ? dueAmount * 100
+        : 0,
   };
 
   const updateOpenOrder = () => {
@@ -413,7 +413,7 @@ const CorporateBill = () => {
           facilityId: apiSchemaData?.facilityInfo?.facilityId,
         };
         AHLLBilling.updateMedexOrderByOrderId(medexOrderSchema).then(
-          (res) => {}
+          (res) => { }
         );
         localStorage.setItem("orderId", apiSchemaData?.orderId);
 
@@ -557,16 +557,27 @@ const CorporateBill = () => {
         />
       </div>
       {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
-      tableItemData.length > 0 ? (
+        tableItemData.length > 0 ? (
         <div>
-          <ItemsList
-            ApiData={apiSchemaData}
-            setApiSchemaData={setApiSchemaData}
-            setTableItemData={setTableItemData}
-            tableItemData={tableItemData}
-            setHideCancel={setHideCancel}
-            hidecancel={hidecancel}
-          />
+          <div>
+            <ItemsList
+              ApiData={apiSchemaData}
+              setApiSchemaData={setApiSchemaData}
+              setTableItemData={setTableItemData}
+              tableItemData={tableItemData}
+              setHideCancel={setHideCancel}
+              hidecancel={hidecancel}
+            />
+          </div>
+          <div>
+            <BillTotal
+              apiSchemaData={apiSchemaData}
+              setApiSchemaData={setApiSchemaData}
+              tableItemData={tableItemData}
+              hidecancel={hidecancel}
+              selectedAgreement={selectedAgreement}
+            />
+          </div>
         </div>
       ) : null}
     </>
