@@ -444,7 +444,9 @@ const ViewCustomPage = () => {
   const updateOrderDetails = () => {
     if (apiSchemaData?.status === MedexOrderStatus.NEW) {
       apiSchemaData.status = "open";
+      
     }
+    
     if (apiSchemaData.status === "open") {
       if (router?.query?.visitId) {
         CreateOrdersData();
@@ -495,6 +497,11 @@ const ViewCustomPage = () => {
       return;
     }
 
+
+
+   
+
+
     // if (queryId && apiSchemaData?.totalAmount === 0) {
     //   alert("bill amount cant be zero");
     //   return;
@@ -509,7 +516,15 @@ const ViewCustomPage = () => {
       setAlertMessage("Please add Services against the order ...!");
       return;
     }
-    updateOrderDetails();
+    // tableItemData?.map((items: any) => {
+    //   if(items?.unitPrice === 0 || items?.unitPrice === null){
+    //     setAlertMessageStatus(true);
+    //     setAlertMessage("Please add price against the item ...!");
+    //   }
+   
+    // })
+    updateOrderDetails()
+   
   };
 
   const partialPayHandler = async () => {
