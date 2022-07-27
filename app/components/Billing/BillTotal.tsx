@@ -14,7 +14,8 @@ const BillTotal = ({
   hidecancel,
   selectedAgreement,
   setApiSchemaData,
-  ApiData
+  ApiData,
+  setTotalAmount
 }: any) => {
   const [showModel, setShowModel] = useState(false);
 
@@ -43,20 +44,29 @@ const BillTotal = ({
       );
     },
       0);
+
   };
 
   console.log(selectedAgreement, "selectedAgreement");
+
 
   totalBillAmount = tableItemData?.reduce(function (
     accumulator: any,
     item: any
   ) {
+        // setTotalAmount(totalBillAmount) 
+
+    console.log("totalBillAmount2",totalBillAmount)
+
     return (
       Number(accumulator) +
       Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
     );
+
   },
     0);
+
+
 
 
   totalPaidAmount = apiSchemaData?.payments
@@ -159,7 +169,7 @@ const BillTotal = ({
       : totalBillAmount;
   apiSchemaData.employerToPay = sponshipAmount;
   setApiSchemaData(apiSchemaData);
-
+console.log("bill total Component")
 
   return (
     <>

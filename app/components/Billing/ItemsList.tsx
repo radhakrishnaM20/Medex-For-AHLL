@@ -31,36 +31,6 @@ const ItemsList = ({
 
   console.log(hidecancel, "hidecancel");
 
-  const tax = [
-    {
-      taxGroupId: "1",
-      taxGroupName: "Groceries Tax",
-      clientId: "1",
-      taxes: [
-        {
-          taxId: "123",
-          taxName: "CGST-5%",
-          taxPercentage: 5,
-          taxType: "CGST",
-        },
-        {
-          taxId: "223",
-          taxName: "SGST-5%",
-          taxPercentage: 5,
-          taxType: "SGST",
-        },
-      ],
-      metaInfo: {
-        createdAt: 1658212950,
-        createdBy: "service",
-        updatedAt: 1658212950,
-        updatedBy: "service",
-      },
-    },
-    
-  ];
-
-
   useEffect(() => {
     (async () => {
       console.log("tableItemData", tableItemData);
@@ -86,10 +56,6 @@ const ItemsList = ({
       }
     })();
   }, [tableItemData]);
-
-  const taxAmount = tax.map((res) => {
-    return res?.taxes;
-  });
 
 
   const getTaxAmount = (contest: any, taxGroups: any) => {

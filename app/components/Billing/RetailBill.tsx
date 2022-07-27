@@ -466,7 +466,7 @@ const RetailBill = () => {
       query: { orderId },
     });
   };
-
+  
   useEffect(() => {
     getData();
     setApiSchemaData(apiSchemaFormat);

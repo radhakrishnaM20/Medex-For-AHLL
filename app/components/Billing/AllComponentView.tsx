@@ -104,6 +104,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   const [corporateStatusFlag, setcorporateStatusFlag] = useState<boolean>();
   const [lineItemsSchema, setLineItemsSchema] = useState([])
   const [checkStatus, setCheckStatus] = useState(false)
+  const [totalAmount, setTotalAmount] = useState<any>("Hello")
 
   const [selectedEmployerDetails, setSelectedEmployerDetails] = useState({
     employeId: null,
@@ -135,7 +136,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   let vistId: any;
   let objOrderId: any = router.query.orderId;
 
-  // console.log(apiData, " api data in allview");
+  console.log(loggedInUser, " loggedIn User");
 
   //**************** getting Oder By Id and Visit Id function Starts ******************/
   // console.log(refferdDoctor, refferdName, "reffered doctor name");
@@ -786,6 +787,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
   console.log(getStatus, "status of order");
 
+
   return (
     <div className="bg-white overflow-x-hidden">
       <div>
@@ -916,6 +918,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
         sponsorToPayInVisit={Number(sponsorToPayInVisit)}
         transactionHistoryPayment={Number(transactionHistoryPayment)}
         toggleReview={toggleReview}
+        setTotalAmount={setTotalAmount}
       />
 
       <Modal
