@@ -317,11 +317,12 @@ function OpenBill() {
               {" "}
               <option value="none">Select All</option>
               <option value="open">Open</option>
-              <option value="closed">Closed</option>
-              <option value="cancelled">Cancelled</option>
+              <option value="pending">Pending</option>
               <option value="cancellation_in_progress">
                 Cancel In Progress
               </option>
+              <option value="cancelled">Cancelled</option>
+              <option value="closed">Closed</option>
             </select>
           </div>
 
