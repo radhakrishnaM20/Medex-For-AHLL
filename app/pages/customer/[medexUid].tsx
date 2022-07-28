@@ -78,6 +78,7 @@ export default function MedexUid({ color }: any, e: any) {
   const [isFilePicked1, setIsSelected1] = useState<any>("false");
   const [corporateInfo, SetCorporateInfo] = useState([]);
   const [Corpempupload, setCorpempupload] = useState<any>("");
+  const [mobileNumber, setMobileNumber] = useState<any>("");
 
   //******Get Corporate Data API**********//
   const getCorporateInfo = async () => {
@@ -98,6 +99,7 @@ export default function MedexUid({ color }: any, e: any) {
     // const userInfo = await userinfo.getAppUserInfo(router.query.appuserid);
     const patientData = JSON.parse(JSON.stringify(userInfo));
     console.log("patient dataaaaaaaa", patientData);
+    setMobileNumber(userInfo?.data?.user?.appUserInfo?.mobileNumber)
     if (patientData?.data?.user?.appUserInfo?.employerInfo) {
       SetOtype("corporate_agreement");
     } else {
@@ -161,6 +163,8 @@ export default function MedexUid({ color }: any, e: any) {
     SetPrisamuhid(patientData?.data?.user?.prismUHID);
   };
   console.log("puhid:" + Prisamuhid);
+  console.log("mobilenumber:" + mobileNumber);
+
   //**** calculating DOB Based on Age***//
   const CalculateDOB = async (patientage: any, agetype: any) => {
     //alert("ok"+agetype);
@@ -907,7 +911,7 @@ export default function MedexUid({ color }: any, e: any) {
                       </TabPanel> */}
                       {/* <TabPanel><DepositPanel /></TabPanel> */}
                       <TabPanel><DepositPanel /></TabPanel>
-                      <TabPanel><DepositPanel /></TabPanel>
+                      <TabPanel><DepositPanel mobileNumber={mobileNumber} /></TabPanel>
 
                     </Tabs>
                   </div>

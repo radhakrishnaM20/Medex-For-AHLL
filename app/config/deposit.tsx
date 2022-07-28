@@ -24,7 +24,7 @@ class CONFIG {
             createDeposit: "deposits/createDeposit",
             allDeposits: "deposits/allDeposits",
             depositsByDepositId: "deposits/depositId",
-            depositsByPhoneNumber: "deposits/phoneNumber",
+            depositsByPhoneNumber: "deposits/getDepositByPhoneNumber",
             updateTransactionInfoByDepositId:
             "deposits/updateTransactionInfoByDepositId",
           },

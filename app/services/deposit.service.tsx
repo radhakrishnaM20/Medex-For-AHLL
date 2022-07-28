@@ -33,10 +33,10 @@ class DepositService {
     });
 
   }
-  getDepositsByPhoneNumber(){
+  getDepositsByPhoneNumber(phoneNumber:any){
     return axios({
         method: HTTP_METHODS.GET,
-        url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.depositsByPhoneNumber}`,
+        url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.depositsByPhoneNumber}/${phoneNumber}`,
     });
 
   }
