@@ -18,6 +18,7 @@ import { MedexOrderType } from "../../models/MedexOrder";
 import Openorders from "../registration/Openorders";
 import { useAppSelector } from "../../redux/hooks";
 import Link from "next/link";
+import DepositPanel from "../../components/Deposits/DepositPanel";
 
 export default function MedexUid({ color }: any, e: any) {
   let facilityId = localStorage.getItem("facilityId");
@@ -904,7 +905,10 @@ export default function MedexUid({ color }: any, e: any) {
                       {/* <TabPanel>
                         <ClosedOrders />
                       </TabPanel> */}
-                      <TabPanel>{/*<PatientAppointments/>*/}</TabPanel>
+                      {/* <TabPanel><DepositPanel /></TabPanel> */}
+                      <TabPanel><DepositPanel /></TabPanel>
+                      <TabPanel><DepositPanel /></TabPanel>
+
                     </Tabs>
                   </div>
                 </div>
