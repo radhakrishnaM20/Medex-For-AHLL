@@ -91,6 +91,7 @@ const ViewCustomPage = () => {
         ).then((res) => res.data?.order);
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
+        paymentOrderCreate.medexOrderId=objOrderId;
         console.log(medexOrder, "apiSchemaFormat1");
         (apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId),
           (apiSchemaFormat.orderId = medexOrder?.orderId);
@@ -373,10 +374,9 @@ const ViewCustomPage = () => {
     merchantId:process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
     lineItems: apiSchemaData.lineItems,
     redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-    referenceId: queryId
-      ? apiSchemaData?.patientId
-      : apiSchemaData?.customerInfo?.appUserId,
+    referenceId: apiSchemaData?.customerInfo?.appUserId,
       extraInfo: partialAmount?partialAmount*100:dueAmount>0?dueAmount*100:0,
+      finalAmount:partialAmount?partialAmount*100:dueAmount>0?dueAmount*100:0
   };
 
   const updateOpenOrder = () => {
@@ -440,6 +440,7 @@ const ViewCustomPage = () => {
   const createPaymentOrder = async () => {
     queryId ? CreateOrdersData() : "";
     console.log(apiSchemaData, "api schema in create order")
+    paymentOrderCreate.medexOrderId=localStorage.getItem("orderId");
     AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
       if (res?.data?.checkoutId) {
 
