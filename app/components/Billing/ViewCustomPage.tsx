@@ -364,7 +364,7 @@ const ViewCustomPage = () => {
     const packageschema = {
       packageId: items?.itemId,
       packageName: items?.itemName,
-      amountInPaise: items?.price * items?.quantity * 100,
+      amountInPaise: items?.unitPrice * items?.quantity * 100,
     };
     objPackageList.push(packageschema);
   });
