@@ -90,10 +90,10 @@ class AHLLBilling {
         });
     }
 
-    getSpecificOrderByMedexOrderId(medexorderId: string) {
+    checkoutByOrderId(orderId: string) {
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.payments.getSpecificOrderByMedexOrderId}?medexOrderId=${medexorderId}`,
+            url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.payments.checkoutByOrderId}?medexOrderId=${orderId}`,
         });
     }
 
@@ -106,14 +106,14 @@ class AHLLBilling {
     }
 
     connectRazorpaygateway(
-        medexOrderId: string,
+        checkoutId: string,
         mobileNo: string,
         emailId: string,
         medexUID: string
     ) {
         return `${
             this.razorpayGatewayConfig.url
-        }/?medexOrderId=${medexOrderId}&authToken=${localStorage.getItem(
+        }/?checkoutId=${checkoutId}&authToken=${localStorage.getItem(
             "exchangeToken"
         )}&theme=dark-theme&phone=${mobileNo}&email=${emailId}&paymentvialink=true&userReferenceId=medexUID|${medexUID}`;
     }

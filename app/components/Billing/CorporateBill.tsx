@@ -263,19 +263,53 @@ const CorporateBill = () => {
     );
   }, 0)
 
-  let dueAmount = apiSchemaData?.totalAmount - apiSchemaData?.employerToPay - ((paidAmount ? paidAmount : 0) / 100) - (tableItemData?.reduce(function (accumulator: any, item: any) {
-    return (
-      item?.isCancelled ? (Number(accumulator) +
-        Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
-          Number(0))
-    )
-  }, 0)) > 0 ? (apiSchemaData?.totalAmount - apiSchemaData?.employerToPay - ((paidAmount ? paidAmount : 0) / 100) - (tableItemData.reduce(function (accumulator: any, item: any) {
-    return (
-      item?.isCancelled ? (Number(accumulator) +
-        Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
-          Number(0))
-    )
-  }, 0))) : 0;
+  let dueAmount = (apiSchemaData?.totalAmount
+    ? apiSchemaData?.totalAmount
+    : tableItemData?.reduce(function (accumulator: any, item: any) {
+      return (
+        Number(accumulator) +
+        Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+      );
+    }, 0)) -
+    (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
+    (totalPaidAmount ? totalPaidAmount : 0) -
+    tableItemData?.reduce(function (accumulator: any, item: any) {
+      return item?.isCancelled
+        ? Number(accumulator) +
+        Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+        : Number(accumulator) + Number(0);
+    }, 0) >=
+    0
+    ? (apiSchemaData?.totalAmount
+      ? apiSchemaData?.totalAmount
+      : tableItemData?.reduce(function (accumulator: any, item: any) {
+        return (
+          Number(accumulator) +
+          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+        );
+      }, 0)) -
+    (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
+    (totalPaidAmount ? totalPaidAmount : 0) -
+    tableItemData?.reduce(function (accumulator: any, item: any) {
+      return item?.isCancelled
+        ? Number(accumulator) +
+        Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+        : Number(accumulator) + Number(0);
+    }, 0)
+    : 0;
+  // apiSchemaData?.totalAmount - apiSchemaData?.employerToPay - ((paidAmount ? paidAmount : 0) / 100) - (tableItemData?.reduce(function (accumulator: any, item: any) {
+  //   return (
+  //     item?.isCancelled ? (Number(accumulator) +
+  //       Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
+  //         Number(0))
+  //   )
+  // }, 0)) > 0 ? (apiSchemaData?.totalAmount - apiSchemaData?.employerToPay - ((paidAmount ? paidAmount : 0) / 100) - (tableItemData.reduce(function (accumulator: any, item: any) {
+  //   return (
+  //     item?.isCancelled ? (Number(accumulator) +
+  //       Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
+  //         Number(0))
+  //   )
+  // }, 0))) : 0;
 
 
   const objPackageList: any = [];
@@ -372,9 +406,9 @@ const CorporateBill = () => {
 
         localStorage.setItem("orderId", apiSchemaData?.orderId);
         
-        if (res?.data?.medexOrderId) {
+        if (res?.data?.checkoutId) {
           let razorpayLink = AHLLBilling.connectRazorpaygateway(
-            res?.data?.medexOrderId,
+            res?.data?.checkoutId,
             apiSchemaData?.customerInfo?.phone,
             apiSchemaData?.customerInfo?.email,
             apiSchemaData?.customerInfo?.appUserId

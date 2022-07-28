@@ -374,9 +374,9 @@ const ViewCustomPage = () => {
         // })
         localStorage.setItem("orderId", apiSchemaData?.orderId);
         //UpdateOrdersData();
-        if (res?.data?.medexOrderId) {
+        if (res?.data?.checkoutId) {
           let razorpayLink = AHLLBilling.connectRazorpaygateway(
-            res?.data?.medexOrderId,
+            res?.data?.checkoutId,
             apiSchemaData?.customerInfo?.phone,
             apiSchemaData?.customerInfo?.email,
             apiSchemaData?.customerInfo?.appUserId
