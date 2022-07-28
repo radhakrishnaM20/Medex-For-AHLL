@@ -1,36 +1,31 @@
 //@ts-nocheck
 
 import { useState } from "react";
-
 import ItemsList from "./ItemsList";
 import BillTotal from "./BillTotal";
-import { useEffect, useCallback } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
-import { dateHandlerfunction } from "./ReUsableFunctions";
 import Router from "next/router";
 import Reffered from "./Reffered";
-import BillRetail from "./BillRetail";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import BillAddItem from "./BillAddItem";
 import BillActionCenter from "./BillActionCenter";
-import Message from "./Message";
 import BillCustomerInfo from "./BillCustomerInfo";
 import DailogBox from "./DailogBox";
 import { ordersSchema } from "../../schemaFiles/orders";
 import moment from "moment";
-
+import Loader from "./Loader";
+import AlertMesseages from "./AlertMesseages";
 
 const RetailBill = () => {
   const router = useRouter();
   const queryId: any = router.query?.visitId;
-  let vistId: any;
   let objOrderId: any = router.query.orderId;
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(router.query.visitId, "loggedInUser");
 
   const apiSchemaFormat = ordersSchema;
   (apiSchemaFormat.clientId = loggedInUser?.appId),
@@ -41,14 +36,15 @@ const RetailBill = () => {
     });
 
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
-  
   const [partialAmount, setpartialAmount] = useState(0);
   const [tableItemData, setTableItemData] = useState([]);
   const [hidecancel, setHideCancel] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
-
-  console.log(apiSchemaFormat, "Main Api Data With All Data ");
+  const [loading, setLoading] = useState(false);
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
+  let estimateRoutingStatus = false;
 
   const getData = async () => {
     let amountPaid = 0;
@@ -148,9 +144,7 @@ const RetailBill = () => {
           "apiSchemaFormat order in order id func"
         );
       }
-      console.log(amountPaid, "amount paid variable");
       if (queryId) {
-        vistId = queryId;
         const medexOrder = await AHLLBilling.getPDetailsByVisit(
           queryId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -220,7 +214,7 @@ const RetailBill = () => {
         apiSchemaFormat.payments = [];
         apiSchemaFormat.supportedDocuments = [];
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
-        apiSchemaFormat.status = 'New Visit';//MedexOrderStatus.OPEN;
+        apiSchemaFormat.status = "New Visit"; //MedexOrderStatus.OPEN;
 
         setTableItemData([]);
         setApiSchemaData(apiSchemaFormat);
@@ -238,20 +232,25 @@ const RetailBill = () => {
   console.log(apiSchemaData, "api schema data first");
 
   //====================================Create order ===============================
-  const CreateOrdersData = () => {
+  const CreateOrdersData = async () => {
     let openDate = moment(new Date()).unix();
     apiSchemaData.openInfo.openedAt = openDate;
-    apiSchemaData.status=MedexOrderStatus.OPEN;
+    apiSchemaData.status = MedexOrderStatus.OPEN;
     apiSchemaData.orderType = MedexOrderType.RETAIL;
-    apiSchemaData.lineItems=tableItemData;
+    apiSchemaData.lineItems = tableItemData;
     setApiSchemaData(apiSchemaData);
 
     console.log(apiSchemaData, "api schema in create order");
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
-        console.log(apiSchemaData.orderId, "apiSchemaData.orderId");
-        localStorage.setItem("orderId", apiSchemaData.orderId);
+        localStorage.setItem("orderId", res?.data?.orderId);
+        if (estimateRoutingStatus) {
+          router.push({
+            pathname: "EstimatePdf",
+            query: { orderId: res?.data?.orderId },
+          });
+        }
         if (apiSchemaData?.status == "closed") {
         } else if (apiSchemaData?.status == "cancelled") {
         } else if (apiSchemaData?.status == "cancelled") {
@@ -282,6 +281,41 @@ const RetailBill = () => {
   },
   0);
 
+  // let dueAmount =
+  //   (apiSchemaData?.totalAmount
+  //     ? apiSchemaData?.totalAmount
+  //     : tableItemData?.reduce(function (accumulator: any, item: any) {
+  //         return (
+  //           Number(accumulator) +
+  //           Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+  //         );
+  //       }, 0)) -
+  //     (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
+  //     (paidAmount ? paidAmount : 0) -
+  //     tableItemData?.reduce(function (accumulator: any, item: any) {
+  //       return item?.isCancelled === true
+  //         ? Number(accumulator) +
+  //             Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+  //         : Number(accumulator) + Number(0);
+  //     }, 0) >=
+  //   0
+  //     ? (apiSchemaData?.totalAmount
+  //         ? apiSchemaData?.totalAmount
+  //         : tableItemData?.reduce(function (accumulator: any, item: any) {
+  //             return (
+  //               Number(accumulator) +
+  //               Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+  //             );
+  //           }, 0)) -
+  //       (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
+  //       (paidAmount ? paidAmount : 0) -
+  //       tableItemData?.reduce(function (accumulator: any, item: any) {
+  //         return item?.isCancelled === true
+  //           ? Number(accumulator) +
+  //               Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+  //           : Number(accumulator) + Number(0);
+  //       }, 0)
+  //     : 0;
   let cancelledAmount=tableItemData?.reduce(function (accumulator: any, item: any) {
     return item?.isCancelled===true
       ? Number(accumulator) +
@@ -293,17 +327,8 @@ const RetailBill = () => {
     return (
        Number(accumulator) +
           Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
-      
+
   }, 0))-(paidAmount/100)-cancelledAmount)
-    // apiSchemaData?.totalAmount -
-    //   apiSchemaData?.employerToPay -
-    //   (paidAmount ? paidAmount : 0) / 100 -cancelledAmount
-    //    >
-    // 0
-    //   ? (apiSchemaData?.totalAmount -
-    //     apiSchemaData?.employerToPay -
-    //     (paidAmount ? paidAmount : 0) / 100 -cancelledAmount)
-    //   : 0;
 
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {
@@ -337,20 +362,20 @@ const RetailBill = () => {
   
 
   const updateOpenOrder = () => {
-    //alert("calling update function");
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         if (apiSchemaData?.status == "closed") {
         } else if (apiSchemaData?.status == "cancelled") {
-        } else if (apiSchemaData?.status == "cancelled") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill");
-        } else if (apiSchemaData?.status == "finalized") {
-          setTitleDatavalue("Updated Successfully");
-          setOpen(true);
-          router.push("./openBill");
+        }
+        if (estimateRoutingStatus) {
+          router.push({
+            pathname: "EstimatePdf",
+            query: { orderId: res?.data?.orderId },
+          });
         }
       } else {
         setTitleDatavalue("Something went wrong");
@@ -420,15 +445,20 @@ const RetailBill = () => {
     if (apiSchemaData?.status === MedexOrderStatus.NEW) {
       apiSchemaData.status = "open";
     }
+
     if (apiSchemaData.status === "open") {
       if (router?.query?.visitId) {
         CreateOrdersData();
-        setTitleDatavalue("Created Successfully");
-        setOpen(true);
+        if (!estimateRoutingStatus) {
+          setTitleDatavalue("Created Successfully");
+          setOpen(true);
+        }
       } else {
         updateOpenOrder();
-        setTitleDatavalue("Updated Successfully");
-        setOpen(true);
+        if (!estimateRoutingStatus) {
+          setTitleDatavalue("Updated Successfully");
+          setOpen(true);
+        }
       }
     }
     if (apiSchemaData?.status == "cancelled") {
@@ -437,12 +467,7 @@ const RetailBill = () => {
       setOpen(true);
       router.push("./openBill");
     }
-    if (apiSchemaData?.status == "finalized") {
-      UpdateOrdersData();
-      setTitleDatavalue("Updated Successfully");
-      setOpen(true);
-      router.push("./openBill");
-    }
+
     if (apiSchemaData?.status == "closed") {
       createPaymentOrder();
       setTitleDatavalue("Updated Successfully");
@@ -452,12 +477,34 @@ const RetailBill = () => {
 
   const updateHandler = async () => {
     console.log(apiSchemaData, "apiSchemaData in update handler");
+    apiSchemaData.lineItems = tableItemData;
     if (apiSchemaData?.status == "cancelled" && cancelReason == "") {
-      alert("Please say the reason for cancel");
+      setAlertMessageStatus(true);
+      setAlertMessage("Please say the reason for cancel");
       return;
     }
 
     if (tableItemData !== null && tableItemData?.length === 0) {
+      setAlertMessageStatus(true);
+      setAlertMessage("Please add Services against the order ...!");
+      return;
+    }
+    if (tableItemData === null) {
+      setAlertMessageStatus(true);
+      setAlertMessage("Please add Services against the order ...!");
+      return;
+    }
+    updateOrderDetails();
+  };
+  const EstimateHandler = () => {
+    estimateRoutingStatus = true;
+    /*
+    if (apiSchemaData.status == "cancelled" && cancelReason == "") {
+      alert("Please say the reason for cancel");
+      return;
+    }
+
+    if (tableItemData !== null && tableItemData.length === 0) {
       alert("Please add Service(s) against the order ...!");
       return;
     }
@@ -465,11 +512,29 @@ const RetailBill = () => {
       alert("Please add Service(s) against the order ...!");
       return;
     }
-    updateOrderDetails();
+    if (apiSchemaData?.status === MedexOrderStatus.NEW) {
+      apiSchemaData.status = "open";
+    }
+
+    if (apiSchemaData.status === "open") {
+      if (router?.query?.visitId) {
+        CreateOrdersData();
+      } else {
+        updateOpenOrder();
+      }
+    }
+    */
+    updateHandler();
   };
 
   const partialPayHandler = async () => {
-    createPaymentOrder();
+    if (!tableItemData.length) {
+      setAlertMessageStatus(true);
+      setAlertMessage("Please add services against the order ...!");
+    } else {
+      setLoading(true);
+      createPaymentOrder();
+    }
   };
   const partialAmountChange = async (e: any) => {
     setpartialAmount(e.target.value);
@@ -487,7 +552,7 @@ const RetailBill = () => {
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   console.log(apiSchemaData, "api schema data in bill retail");
-
+  console.log(alertMessageStatus, "alert messgae status");
   return (
     <>
       <div>
@@ -498,8 +563,18 @@ const RetailBill = () => {
         />
       </div>
       <div>
+        {alertMessageStatus ? (
+          <AlertMesseages
+            open={alertMessageStatus}
+            setOpen={setAlertMessageStatus}
+            message={alertMessage}
+          />
+        ) : null}
+      </div>
+      <div className="flex">
         <BillActionCenter
           ApiData={apiSchemaData}
+          EstimateHandler={EstimateHandler}
           updateHandler={updateHandler}
           partialAmountChange={partialAmountChange}
           canceRefund={canceRefund}
@@ -509,6 +584,7 @@ const RetailBill = () => {
           setApiSchemaData={setApiSchemaData}
           tableItemData={tableItemData}
         />
+        {loading ? <Loader /> : null}
       </div>
       <div>
         <BillCustomerInfo customerDetails={apiSchemaData} />
@@ -516,30 +592,18 @@ const RetailBill = () => {
       <div>
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
-      {/* <div>
-        {apiSchemaData?.orderType === MedexOrderType.RETAIL ? (
-          <BillRetail
+      <div>
+        {apiSchemaData.status === MedexOrderStatus.OPEN ||
+        apiSchemaData.status === MedexOrderStatus.NEW ? (
+          <BillAddItem
             apiData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
-            setTableItemData={setTableItemData}
             tableItemData={tableItemData}
+            setTableItemData={setTableItemData}
           />
         ) : null}
-      </div> */}
-
-      <div>
-        {
-          apiSchemaData.status === MedexOrderStatus.OPEN ||
-          apiSchemaData.status === MedexOrderStatus.NEW? (
-            <BillAddItem
-              apiData={apiSchemaData}
-              setApiSchemaData={setApiSchemaData}
-              tableItemData={tableItemData}
-              setTableItemData={setTableItemData}
-            />
-          ):null}
       </div>
-     
+
       <div>
         <ItemsList
           ApiData={apiSchemaData}
