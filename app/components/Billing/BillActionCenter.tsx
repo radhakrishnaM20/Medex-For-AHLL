@@ -231,6 +231,7 @@ const BillActionCenter = ({
       }
     });
   };
+
   //console.log(ApiData.lineItems.filter((items:any)=>{items.isCancelled===true}).length,"length")
   return (
     <>
@@ -258,9 +259,13 @@ const BillActionCenter = ({
                   <dt className="text-sm font-medium text-gray-500">
                     OpenedAt
                   </dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2 ">
                     {" "}
                     {dateNew(ApiData?.openInfo?.openedAt)}
+                    <br />
+                    {moment(new Date(ApiData?.openInfo?.openedAt * 1000))
+                      .utc(true)
+                      .format("hh:mm:ss A")}
                   </dd>
                 </div>
               ) : (
@@ -273,6 +278,10 @@ const BillActionCenter = ({
                   </dt>
                   <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
                     {dateNew(ApiData?.cancelInfo?.cancelledAt)}
+                    <br />
+                    {moment(new Date(ApiData?.cancelInfo?.cancelledAt * 1000))
+                      .utc(true)
+                      .format("hh:mm:ss A")}
                   </dd>
                 </div>
               ) : (
@@ -285,6 +294,10 @@ const BillActionCenter = ({
                   </dt>
                   <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
                     {dateNew(ApiData?.closedInfo?.closedAt)}
+                    <br />
+                    {moment(new Date(ApiData?.closedInfo?.closedAt * 1000))
+                      .utc(true)
+                      .format("hh:mm:ss A")}
                   </dd>
                 </div>
               ) : (

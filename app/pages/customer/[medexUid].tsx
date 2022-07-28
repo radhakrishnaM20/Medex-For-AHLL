@@ -1,3 +1,4 @@
+//@ts-nocheck
 import { Dialog, Transition } from "@headlessui/react";
 import Router, { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
@@ -443,6 +444,19 @@ export default function MedexUid({ color }: any, e: any) {
         AppUserId
     );
   };
+
+  const checkoutOptions = [
+    {
+      title: "Retail",
+      description: "Pay due amount at in single transaction.",
+      current: true,
+    },
+    {
+      title: "Corporate",
+      description: "Split payment for due amount into multiple transactions.",
+      current: false,
+    },
+  ];
   console.log(Otype, `Otype`);
   const myDate = new Date(Dob * 1000);
   const pedate = moment(myDate).utc(true).format("YYYY-MM-DD");
@@ -826,6 +840,7 @@ export default function MedexUid({ color }: any, e: any) {
 
                                 <option value="custom">Custom</option>
                               </select>
+
                               <div className="invalid-feedback text-red-500 text-sm">
                                 {errors.ordertype?.message}
                               </div>

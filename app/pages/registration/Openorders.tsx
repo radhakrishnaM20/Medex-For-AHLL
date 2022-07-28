@@ -149,7 +149,7 @@ const Openorders: NextPage = ({ patientData }: any) => {
                               )
                             )
                               .utc(true)
-                              .format("hh:mm:ss")}
+                              .format("hh:mm:ss A")}
                           </td>
                           {/* <td className="px-6 py-4 text-sm font-medium text-gray-900">
                             {
