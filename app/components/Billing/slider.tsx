@@ -127,6 +127,17 @@ export default function Slider({
                           apiData={apiData}
                         />
                       ) : null}
+                      {MedexOrderType.CORPORATE_AGREEMENT === apiData?.orderType ? (
+                        <ViewRateCardItems
+                          tableItemData={tableItemData}
+                          retailRateCard={
+                            sortingData?.length === 0
+                              ? retailRateCard
+                              : sortingData
+                          }
+                          apiData={apiData}
+                        />
+                      ) : null}
 
                       {/* /End replace */}
                     </div>

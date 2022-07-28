@@ -6,14 +6,14 @@ import Router, { useRouter } from "next/router";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import OrdersList from "../../components/Billing/OrdersList";
-const Openorders: NextPage = () => {
+const Openorders: NextPage = ({ patientData }: any) => {
   const [Orderslist, setOrderslist] = useState<any>([]);
   const router = useRouter();
 
   //code for getordersbypatient id
   const Ordersbyid = async () => {
     let data = {
-      patientId: router.query.appuserid,
+      patientId: patientData?.data?.user?.appUserId,
       facilityId: localStorage.getItem("facilityId"),
     };
     const ordersResult = await OPOrdersInfo.Getordersbyid(data);
@@ -23,12 +23,12 @@ const Openorders: NextPage = () => {
       )
     );
 
-    console.log(ordersResult?.data?.ahllOrder,"result of api");
+    console.log(ordersResult?.data?.ahllOrder, "result of api");
   };
   // console.log(OrdersList,"api data in open order")
   useEffect(() => {
     Ordersbyid();
-  }, [router]);
+  }, [patientData]);
   const showVisitDetails = async (visitId: any) => {
     Router.push("../billing/AllComponentViewPage?orderId=" + visitId);
   };
@@ -149,7 +149,7 @@ const Openorders: NextPage = () => {
                               )
                             )
                               .utc(true)
-                              .format("hh:mm:ss")}
+                              .format("hh:mm:ss A")}
                           </td>
                           {/* <td className="px-6 py-4 text-sm font-medium text-gray-900">
                             {
@@ -167,12 +167,9 @@ const Openorders: NextPage = () => {
                             {OpenOrdersData?.totalAmount}
                           </td>
                           <td className="px-6 py-4 text-sm font-medium text-gray-900 text-center">
-                            {
-                              OpenOrdersData.orderType
-                            }
+                            {OpenOrdersData.orderType}
                           </td>
 
-                          
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
                             <p
                               className={

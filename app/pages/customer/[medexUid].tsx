@@ -1,3 +1,4 @@
+//@ts-nocheck
 import { Dialog, Transition } from "@headlessui/react";
 import Router, { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
@@ -79,6 +80,7 @@ export default function MedexUid({ color }: any, e: any) {
   const [corporateInfo, SetCorporateInfo] = useState([]);
   const [Corpempupload, setCorpempupload] = useState<any>("");
   const [mobileNumber, setMobileNumber] = useState<any>("");
+  const [getPatientData, setGetPatientData] = useState([]);
 
   //******Get Corporate Data API**********//
   const getCorporateInfo = async () => {
@@ -100,6 +102,8 @@ export default function MedexUid({ color }: any, e: any) {
     const patientData = JSON.parse(JSON.stringify(userInfo));
     console.log("patient dataaaaaaaa", patientData);
     setMobileNumber(userInfo?.data?.user?.appUserInfo?.mobileNumber)
+    setGetPatientData(patientData);
+    console.log("patient dataaaaaaaa", patientData);
     if (patientData?.data?.user?.appUserInfo?.employerInfo) {
       SetOtype("corporate_agreement");
     } else {
@@ -163,8 +167,6 @@ export default function MedexUid({ color }: any, e: any) {
     SetPrisamuhid(patientData?.data?.user?.prismUHID);
   };
   console.log("puhid:" + Prisamuhid);
-  console.log("mobilenumber:" + mobileNumber);
-
   //**** calculating DOB Based on Age***//
   const CalculateDOB = async (patientage: any, agetype: any) => {
     //alert("ok"+agetype);
@@ -461,6 +463,19 @@ export default function MedexUid({ color }: any, e: any) {
         AppUserId
     );
   };
+
+  const checkoutOptions = [
+    {
+      title: "Retail",
+      description: "Pay due amount at in single transaction.",
+      current: true,
+    },
+    {
+      title: "Corporate",
+      description: "Split payment for due amount into multiple transactions.",
+      current: false,
+    },
+  ];
   console.log(Otype, `Otype`);
   const myDate = new Date(Dob * 1000);
   const pedate = moment(myDate).utc(true).format("YYYY-MM-DD");
@@ -816,7 +831,7 @@ export default function MedexUid({ color }: any, e: any) {
                           {/* <Tab>Closed Orders</Tab> */}
                           <Tab>Appointments</Tab>
                           <Tab>Deposits</Tab>
-                        </TabList>
+                        
 
                         {/* <Link href="/Deposits/createDeposit"> */}
                         <select
@@ -842,6 +857,8 @@ export default function MedexUid({ color }: any, e: any) {
                         {/* </Link> */}
 
 
+
+                        </TabList>
 
                         <div>
                           <form className="flex items-center justify-center">
@@ -904,7 +921,7 @@ export default function MedexUid({ color }: any, e: any) {
                       </div>
 
                       <TabPanel>
-                        <Openorders />
+                        <Openorders patientData={getPatientData} />
                       </TabPanel>
                       {/* <TabPanel>
                         <ClosedOrders />
