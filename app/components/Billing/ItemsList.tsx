@@ -431,6 +431,7 @@ const ItemsList = ({
         show={show}
         setShow={setShow}
         tableItemData={tableItemData}
+        apiData={ApiData}
       ></Slider>
       {alertMessageStatus ? (
         <AlertMesseages
