@@ -1,20 +1,27 @@
+//@ts-nocheck
 import React, { useEffect, useState } from "react";
 import depositservice from "../../services/deposit.service";
+import { useRouter } from "next/router";
 
-function DepositPanel (mobileNumber:any) {
-  console.log(mobileNumber.mobileNumber,`mobileNumber`)
-const [depositPanel, setDepositPanel] = useState();
+function DepositPanel(mobileNumber: any) {
+  console.log(mobileNumber.mobileNumber, `mobileNumber`);
+  const [depositPanel, setDepositPanel] = useState([]);
   const DepositsByPhoneNumber = async () => {
-    const getDepositsByPhoneNumber: any = await depositservice.getDepositsByPhoneNumber(mobileNumber.mobileNumber);
-    setDepositPanel(getDepositsByPhoneNumber?.data?.depositData);
-    console.log(getDepositsByPhoneNumber, "getting deposit data by phone number");
+    const getDepositsByPhoneNumber: any =
+      await depositservice.getDepositsByPhoneNumber(mobileNumber.mobileNumber);
+    setDepositPanel([getDepositsByPhoneNumber?.data?.depositData]);
+    console.log(
+      getDepositsByPhoneNumber?.data?.depositData,
+      "getting deposit data by phone number"
+    );
   };
+  console.log(depositPanel, `depositPanel`);
 
-  
+  const router = useRouter();
+
   useEffect(() => {
     DepositsByPhoneNumber();
   }, []);
-
 
   return (
     <>
@@ -28,59 +35,110 @@ const [depositPanel, setDepositPanel] = useState();
                     <tr>
                       <th
                         scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Sno
                       </th>
                       <th
                         scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
-                        Order ID
+                        Deposit ID
                       </th>
                       <th
                         scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                        className="px-2 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
                       >
-                        Date / Time
+                        Customer Name
                       </th>
 
                       <th
                         scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
-                        Amount (in Rs.)
+                        Mobile Number
+                      </th>
+
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Amount
                       </th>
                       <th
                         scope="col"
                         className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
-                        Order Type
+                        Order Status
                       </th>
                       <th
                         scope="col"
                         className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
-                        Status
+                        Add Deposit
                       </th>
                       <th
                         scope="col"
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
-                        Actions
+                        Create Deposit
                       </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200 bg-white">
-                    <tr>
-                      <td className="px-6 py-4  text-center whitespace-nowrap text-sm text-gray-500"></td>
-                      <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500"></td>
-                      <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500"></td>
-                      <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500"></td>
-                      <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500"></td>
-                      <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500"></td>
-                      <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500"></td>
-                    </tr>
+                    {depositPanel
+                      ? depositPanel.map((contest: any, idx: any) => (
+                          <tr key={idx}>
+                            <td className="px-6 py-4  text-center whitespace-nowrap text-sm text-gray-500">
+                              {idx + 1}
+                            </td>
+                            <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
+                              {contest?.depositId}
+                            </td>
+                            <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
+                              {contest?.customerInfo?.fullName}
+                            </td>
+                            <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
+                              {contest?.customerInfo?.phone}
+                            </td>
+                            <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                              {contest?.amount}
+                            </td>
+                            <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
+                              {contest?.depositStatus}
+                            </td>
+                            <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
+                            <button
+                                className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-teal-400 hover:teal-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                type="button"
+                                onClick={() =>
+                                  router.push({
+                                    pathname: "/Deposits/createDeposit",
+                                    query: { depositId: contest?.depositId },
+                                  })
+                                }
+                              >
+                                Add Deposit
+                              </button>
+                            </td>
+                            <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
+                            <button
+                                className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-violet-500 hover:bg-violet-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                type="button"
+                                onClick={() =>
+                                  router.push({
+                                    pathname: "/Deposits/depositToOrder",
+                                    query: { depositId: contest?.depositId },
+                                  })
+                                }
+                              >
+                                Create Order
+                              </button>
+                            </td>
+                            
+                          </tr>
+                        ))
+                      : ""}
                   </tbody>
                 </table>
               </div>
@@ -90,6 +148,6 @@ const [depositPanel, setDepositPanel] = useState();
       </div>
     </>
   );
-};
+}
 
 export default DepositPanel;

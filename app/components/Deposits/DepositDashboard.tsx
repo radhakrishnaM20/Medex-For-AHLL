@@ -134,8 +134,8 @@ function DepositDashboard() {
                                 type="button"
                                 onClick={() =>
                                   router.push({
-                                    pathname: "",
-                                    query: {},
+                                    pathname: "/Deposits/depositToOrder",
+                                    query: { depositId: contest?.depositId },
                                   })
                                 }
                               >

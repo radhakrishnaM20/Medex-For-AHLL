@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import Modal from "../Billing/Modal";
+import TransactionHistory from "../Billing/TransactionHistory";
 export default function BillTotal(
   {tableItemData,
   apiSchemaData,
@@ -155,7 +157,7 @@ export default function BillTotal(
               </div>
             </dd>
           </div>
-
+<div>
           <div className="px-4 py-5 sm:p-6">
             <dt className="text-base font-normal text-gray-900">
               Deposit Amount
@@ -166,8 +168,18 @@ export default function BillTotal(
                   INR
                 </span>
                 {totalPaidAmount}
+                {totalPaidAmount > 0 ? (
+                <div
+                  onClick={openModel}
+                  className="underline cursor-pointer inline-flex items-baseline px-2.5 py-0.5 rounded-full text-sm font-medium md:mt-2 lg:mt-0"
+                >
+                  View Transactions
+                </div>
+              ) : null}
+
               </div>
             </dd>
+          </div>
           </div>
 
           <div className="px-4 py-5 sm:p-6">
@@ -197,6 +209,14 @@ export default function BillTotal(
             </div> */}
         </dl>
       </div>
+
+      <Modal
+        title="AddItem"
+        onClose={() => setShowModel(false)}
+        show={showModel}
+      >
+        <TransactionHistory apiSchemaData={apiSchemaData} />
+      </Modal>
     </>
   );
 }

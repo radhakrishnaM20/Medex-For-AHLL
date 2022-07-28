@@ -1,3 +1,4 @@
+
 //@ts-nocheck
 import BillCustomerInfo from "../Billing/BillCustomerInfo";
 import ItemsList from "../Deposits/ItemsList";
@@ -15,7 +16,7 @@ import depositservice from "../../services/deposit.service"
 import AHLLBilling from "../../services/ahllbilling.service";
 
 
-export default function Deposits() {
+export default function CreateDeposit() {
   const [depositDetails, setDepositDetails] = useState([]);
   const [apiSchemaData, setApiSchemaData] = useState({});
   const [tableItemData, setTableItemData] = useState([]);
@@ -122,7 +123,7 @@ export default function Deposits() {
         depositSchemaFormat.referralInfo.referrerName = res?.data?.depositData?.referralInfo?.referrerName,
         depositSchemaFormat.skus = [],
         depositSchemaFormat.amount = res?.data?.depositData?.amount,
-        depositSchemaFormat.payments = [],
+        depositSchemaFormat.payments = res?.data?.depositData?.payments,
         depositSchemaFormat.convertedInfo.convertedAt = res?.data?.depositData?.metaData?.convertedAt,
         depositSchemaFormat.convertedInfo.convertedBy = res?.data?.depositData?.metaData?.convertedBy,
         depositSchemaFormat.convertedInfo.description = "",
@@ -259,7 +260,7 @@ console.log(objPackageList,`objPackageList`)
         />
 
 
-        
+          
         <button
           type="button"
           onClick={createPaymentOrder}
@@ -272,3 +273,4 @@ console.log(objPackageList,`objPackageList`)
     </>
   );
 }
+

@@ -834,6 +834,22 @@ export default function MedexUid({ color }: any, e: any) {
                         
 
                         {/* <Link href="/Deposits/createDeposit"> */}
+                        
+
+                        {/* <select
+                          value={"DepositDashboard"}
+                          onClick={(e) => {
+                            Placeorder(e);
+                          }}
+                          className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                        >
+                          <option value="DepositDashboard">Deposit Dashboard </option>
+                        </select> */}
+                        {/* </Link> */}
+
+
+
+                        </TabList>
                         <select
                           value={"deposit"}
                           onClick={(e) => {
@@ -844,21 +860,6 @@ export default function MedexUid({ color }: any, e: any) {
                           <option value="deposit">Create Deposit </option>
                         </select>
 
-
-                        <select
-                          value={"DepositDashboard"}
-                          onClick={(e) => {
-                            Placeorder(e);
-                          }}
-                          className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                        >
-                          <option value="DepositDashboard">Deposit Dashboard </option>
-                        </select>
-                        {/* </Link> */}
-
-
-
-                        </TabList>
 
                         <div>
                           <form className="flex items-center justify-center">
