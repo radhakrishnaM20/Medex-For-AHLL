@@ -622,6 +622,7 @@ const CorporateBill = () => {
           partialPayHandler={partialPayHandler}
           hidecancel={hidecancel}
           setHideCancel={setHideCancel}
+          tableItemData={tableItemData}
         />
         {loading ? <Loader /> : null}
       </div>

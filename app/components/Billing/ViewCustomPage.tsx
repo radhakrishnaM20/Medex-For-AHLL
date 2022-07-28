@@ -639,6 +639,7 @@ const ViewCustomPage = () => {
           partialPayHandler={partialPayHandler}
           hidecancel={hidecancel}
           setHideCancel={setHideCancel}
+          tableItemData={tableItemData}
         />
         {loading ? <Loader loading={loading} /> : null}
       </div>
