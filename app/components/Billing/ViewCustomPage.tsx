@@ -685,6 +685,8 @@ const ViewCustomPage = () => {
           tableItemData={tableItemData}
           hidecancel={hidecancel}
           ApiData={apiSchemaData}
+          mappedItems={mappedItems}
+
         />
       </div>
     </>

@@ -89,6 +89,8 @@ const BillInfo = ({ apiData, setTableItemData, tableItemData, setApiSchemaData, 
   };
 
   const agreementSelectionhandler = (context: any) => {
+   
+    
     tableItemData = [];
     setTableItemData([...tableItemData]);
     setSelectedAgreement({ agreementId: context?.agreementId, agreementName: context?.agreementName, sponsorshipPercent: context?.sponsorshipPercent });
@@ -112,6 +114,9 @@ const BillInfo = ({ apiData, setTableItemData, tableItemData, setApiSchemaData, 
   };
 
   const packageSelectionhandler = (context: any) => {
+    console.log(
+      context, `packageSelectionhandler`
+    )
     setChoosePackage({ skuId: context?.skuId, skuName: context?.skuName });
     setFilteredPackageData([]);
     isCorporateNamesHandler(context);
@@ -174,7 +179,9 @@ const BillInfo = ({ apiData, setTableItemData, tableItemData, setApiSchemaData, 
         subGroupId: skuInclusion?.inclusions?.[j]?.skuSubGroup?.skuSubGroupId,
         subGroupName: skuInclusion?.inclusions?.[j]?.skuSubGroup?.skuSubGroupName,
       }
+      objInclusionsSchema.taxInfo = skuInclusion?.inclusions?.[j].taxGroup?.taxGroupId;
       inclusions.push(objInclusionsSchema);
+
     }
     objlineItemsSchema.inclusions=inclusions;
     objlineItemsSchema.status = "";

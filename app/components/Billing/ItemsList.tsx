@@ -9,6 +9,8 @@ import TaxModal from "./TaxModal";
 import taxGroupService from "../../services/tax.service";
 import { content } from "html2canvas/dist/types/css/property-descriptors/content";
 
+let corpTaxAmountSum = 0;
+
 const ItemsList = ({
   tableItemData,
   setTableItemData,
@@ -16,7 +18,8 @@ const ItemsList = ({
   setApiSchemaData,
   setHideCancel,
   hidecancel,
-  mappedItems,setMappedItems
+  mappedItems,
+  setMappedItems,
 }: any) => {
   const [show, setShow] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
@@ -25,6 +28,7 @@ const ItemsList = ({
   const [open, setopen] = useState(false);
   // const [mappedItems, setMappedItems] = useState<any>();
   const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
+  const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
 
   const openTaxModal = () => {
     setopen(true);
@@ -34,66 +38,81 @@ const ItemsList = ({
 
   useEffect(() => {
     (async () => {
-      console.log("tableItemData", tableItemData);
-      if(tableItemData.length > 0) {
+      // console.log({tableItemData}, "tableitemm")
+      if (tableItemData.length > 0) {
         const taxGroups = (await taxGroupService.getTaxGroups())?.data?.taxGroups;
-        console.log("taxGroups: ", taxGroups)
-        // setTaxGroups(res?.data?.taxGroups);
-        // let totalAmount = 0;
-        const mappedItems = tableItemData.map((data: any) => {
-          const {taxAmount, taxGroup} = getTaxAmount(data, taxGroups);
-          const netValue = taxAmount + (data.price * data.quantity);
-          // totalAmount += netValue;
-          console.log({taxAmount, netValue});
-          return {
-            ...data,
-            taxAmount,
-            netValue,
-            taxGroup
+        // console.log("taxGroups: ", taxGroups);
+        tableItemData.map((data: any) => {
+          if(data.itemType == 'package') {
+            let totalPackageTaxAmount = 0, totalPackageNetAmount = 0;
+            data.inclusions.map((inc: any) => {
+              const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
+              // console.log({ taxAmount, taxGroup })
+              totalPackageTaxAmount += taxAmount;
+              totalPackageNetAmount += (taxAmount + inc.price * inc.quantity);
+              data.taxGroup = taxGroup;
+            })
+
+            data.taxAmount = totalPackageTaxAmount;
+            data.netValue = totalPackageNetAmount;
           }
-        })
-        setMappedItems(mappedItems);
-
-        console.log("after mapping", tableItemData)
+          else {
+            const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
+            const netValue = taxAmount + data.price * data.quantity;
+            // console.log({ taxAmount, netValue }, `taxamount`);
+            data.taxAmount = taxAmount;
+            data.netValue = netValue;
+            data.taxGroup = taxGroup;
+          }
+        });
+        setMappedItems(tableItemData);
+        console.log("after mapping", tableItemData);
       }
-
     })();
   }, [tableItemData]);
 
-  console.log(mappedItems,"mapped items")
-
+  console.log(mappedItems, "mapped items");
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
-    
-    const taxGroup = taxGroups.find((group: any) => group.taxGroupId === contest.taxInfo)
+    const taxGroup = taxGroups.find(
+      (group: any) => group.taxGroupId === contest.taxInfo
+    );
 
     let totalTaxPer = 0;
-    taxGroup?.taxes?.forEach((tax: any) => totalTaxPer = totalTaxPer + tax.taxPercentage)
-    
-    return {taxAmount: (contest?.price * contest?.quantity) * (totalTaxPer / 100), taxGroup};
+    taxGroup?.taxes?.forEach(
+      (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
+    );
+    console.log({taxGroup})
+    return {
+      taxAmount: contest?.price * contest?.quantity * (totalTaxPer / 100),
+      taxGroup,
+    };
   };
 
-  
-  // const taxTotal =  tax.reduce(function(accumulator:any , currentValue?.tax?.taxes?.taxPercentage:any) {
-  //   return accumulator + currentValue.taxPercentage;
-  // }, 0);
+  // const getCorporateTaxAmount = (contest: any, taxGroups: any) => {
+  //   const taxGroup = taxGroups.find(
+  //     (group: any) => group.taxGroupId === contest.taxInfo
+  //   );
 
-  // const sku: any = [tableItemData]
-  // tableItemData[0].taxInfo = {
-  //   taxGroupId: "1"
-  // }
+  //   let totalTaxPer = 0;
+  //   taxGroup?.taxes?.forEach(
+  //     (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
+  //   );
 
-  //const [itemsForAutoFill, setItemsForAutoFill] = useState(false);
-  console.log(tableItemData, "tableItemData while adding in items");
+  //   setCorporateTaxAmount(corporateTaxAmount+ contest?.price * contest?.quantity * (totalTaxPer / 100) )
+  //   corpTaxAmountSum = corpTaxAmountSum + contest?.price * contest?.quantity * (totalTaxPer / 100) 
+  //   return {
+  //     taxAmount: contest?.price * contest?.quantity * (totalTaxPer / 100),
+  //     taxGroup,
+  //   };
+
+  // };
 
   let isEditable =
     (ApiData?.orderType === MedexOrderType.RETAIL ||
       ApiData?.orderType === MedexOrderType.CUSTOM) &&
     (ApiData?.status === MedexOrderStatus.OPEN ||
       ApiData?.status === MedexOrderStatus.NEW);
-  console.log(isEditable, "Custom is editable check");
-
-  console.log(tableItemData, "table item data from auto fill");
 
   const deleteItems = async (itemId: any, e: any) => {
     e.preventDefault();
@@ -148,8 +167,6 @@ const ItemsList = ({
       });
     }
   };
-
-  
 
   console.log(tableItemData, "table item data out func");
 
@@ -333,7 +350,7 @@ const ItemsList = ({
                           ApiData?.orderType ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               <div>
-                                {contest.inclusions.length > 0 ? (
+                                {contest.inclusions ? (
                                   <a
                                     onClick={(e) => showSlider()}
                                     className="underline text-grey-700 mt-2 mr-2 cursor-pointer"
@@ -410,7 +427,7 @@ const ItemsList = ({
                               Number(tableItemData[idx]?.quantity)}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 flex">
-                            {contest.taxAmount ?? "--" }
+                            {contest.taxAmount ? contest.taxAmount.toFixed(2) : "--"}
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               className="h-3.5 w-3.5 ml-1"
@@ -431,9 +448,7 @@ const ItemsList = ({
                             </svg>
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {
-                              contest?.netValue ? contest.netValue : "---"
-                            }
+                            {contest?.netValue ? contest.netValue.toFixed(2) : "---"}
                           </td>
                           {isEditable && (
                             <td
