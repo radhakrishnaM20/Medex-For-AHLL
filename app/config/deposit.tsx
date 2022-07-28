@@ -16,7 +16,7 @@ class CONFIG {
     depositService() {
       const configObj = {
         // url:"https://orders.play.medeintegra.dev",
-        //url:"https://2956-103-102-87-133.in.ngrok.io",
+       // url:"https://2956-103-102-87-133.in.ngrok.io",
         url: "https://orders.play.medeintegra.dev",
         path: {
           exchangeToken: "ahll/token/exchange",

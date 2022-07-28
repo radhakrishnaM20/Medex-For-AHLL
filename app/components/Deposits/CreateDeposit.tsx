@@ -130,7 +130,8 @@ export default function Deposits() {
         depositSchemaFormat.cancelInfo.cancelledBy = res?.data?.depositData?.cancelInfo.cancelledBy,
         depositSchemaFormat.cancelInfo.description = "";
 
-      console.log(depositSchemaFormat, "depositschema format");
+      console.log(res?.data?.depositData, "depositschema format");
+      setTableItemData(res?.data?.depositData?.skus)
       setApiSchemaData(depositSchemaFormat);
       });
 
