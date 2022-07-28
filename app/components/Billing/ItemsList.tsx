@@ -41,13 +41,13 @@ const ItemsList = ({
       // console.log({tableItemData}, "tableitemm")
       if (tableItemData.length > 0) {
         const taxGroups = (await taxGroupService.getTaxGroups())?.data?.taxGroups;
-        // console.log("taxGroups: ", taxGroups);
+        console.log("taxGroups: ", taxGroups);
         tableItemData.map((data: any) => {
           if(data.itemType == 'package') {
             let totalPackageTaxAmount = 0, totalPackageNetAmount = 0;
             data.inclusions.map((inc: any) => {
               const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
-              // console.log({ taxAmount, taxGroup })
+              console.log({ taxAmount, taxGroup })
               totalPackageTaxAmount += taxAmount;
               totalPackageNetAmount += (taxAmount + inc.price * inc.quantity);
               data.taxGroup = taxGroup;
@@ -59,7 +59,7 @@ const ItemsList = ({
           else {
             const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
             const netValue = taxAmount + data.price * data.quantity;
-            // console.log({ taxAmount, netValue }, `taxamount`);
+            console.log({ taxAmount, netValue }, `taxamount`);
             data.taxAmount = taxAmount;
             data.netValue = netValue;
             data.taxGroup = taxGroup;
@@ -129,7 +129,7 @@ const ItemsList = ({
   };
 
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
-    if (itemId === tableItemData[idx].itemId) {
+    if (itemId === tableItemData[idx]?.itemId) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
       tableItemData[idx].price =
         tableItemData[idx].unitPrice * tableItemData[idx].quantity;

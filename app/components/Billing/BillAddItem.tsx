@@ -338,6 +338,7 @@ const BillAddItem = ({
   }
 
   const addFilteredItems = async (items: any) => {
+
     items.skuPrice = 0;
     let compareId: any;
     console.log("items1223", items);
@@ -425,7 +426,7 @@ const BillAddItem = ({
         targetFacilityInfo: targetFacilityInfo,
         remarks: "",
         isCancelled: false,
-        taxInfo: items?.itemInfo?.taxGroup?.taxGroupId,
+        taxInfo: items?.itemInfo?.taxGroup?.taxGroupId ? items?.itemInfo?.taxGroup?.taxGroupId : items?.taxGroup?.taxGroupId,
       };
 
       //   itemId: items?.skuId,
