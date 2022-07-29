@@ -359,7 +359,7 @@ const CorporateBill = () => {
             tableItemData?.reduce(function (accumulator: any, item: any) {
               return (
                 Number(accumulator) +
-                Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+                Number(item?.netValue)
               );
             }, 0)) /
           100
@@ -372,7 +372,7 @@ const CorporateBill = () => {
     tableItemData?.reduce(function (accumulator: any, item: any) {
       return (
         Number(accumulator) +
-        Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+        Number (item?.netValue) 
       );
     }, 0) -
     Number(sponshipAmount) -
@@ -386,7 +386,7 @@ const CorporateBill = () => {
     const packageschema = {
       packageId: items?.itemId,
       packageName: items?.itemName,
-      amountInPaise: items?.price * items?.quantity * 100,
+      amountInPaise: items?.netValue * 100,
     };
     objPackageList.push(packageschema);
   });

@@ -355,7 +355,7 @@ const ViewCustomPage = () => {
   const dueAmount =((tableItemData?.reduce(function (accumulator: any, item: any) {
     return (
        Number(accumulator) +
-          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
+          Number(item?.netValue))
 
   }, 0))-(paidAmount/100)-cancelledAmount)
 
@@ -365,7 +365,7 @@ const ViewCustomPage = () => {
     const packageschema = {
       packageId: items?.itemId,
       packageName: items?.itemName,
-      amountInPaise: items?.unitPrice * items?.quantity * 100,
+      amountInPaise: items?.netValue * 100,
     };
     objPackageList.push(packageschema);
   });

@@ -26,7 +26,6 @@ const ItemsList = ({
   const [alertMessage, setAlertMessage] = useState("");
   const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();
   const [open, setopen] = useState(false);
-  // const [mappedItems, setMappedItems] = useState<any>();
   const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
 
@@ -38,13 +37,15 @@ const ItemsList = ({
 
   useEffect(() => {
     (async () => {
-      // console.log({tableItemData}, "tableitemm")
+      console.log("Table item data1",tableItemData)
       if (tableItemData.length > 0) {
+        console.log("called length", tableItemData.length)
         const taxGroups = (await taxGroupService.getTaxGroups())?.data
           ?.taxGroups;
         console.log("taxGroups: ", taxGroups);
         tableItemData.map((data: any) => {
           if (data.itemType == "package") {
+            
             let totalPackageTaxAmount = 0,
               totalPackageNetAmount = 0;
             data.inclusions.map((inc: any) => {
@@ -89,25 +90,6 @@ const ItemsList = ({
       taxGroup,
     };
   };
-
-  // const getCorporateTaxAmount = (contest: any, taxGroups: any) => {
-  //   const taxGroup = taxGroups.find(
-  //     (group: any) => group.taxGroupId === contest.taxInfo
-  //   );
-
-  //   let totalTaxPer = 0;
-  //   taxGroup?.taxes?.forEach(
-  //     (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
-  //   );
-
-  //   setCorporateTaxAmount(corporateTaxAmount+ contest?.price * contest?.quantity * (totalTaxPer / 100) )
-  //   corpTaxAmountSum = corpTaxAmountSum + contest?.price * contest?.quantity * (totalTaxPer / 100)
-  //   return {
-  //     taxAmount: contest?.price * contest?.quantity * (totalTaxPer / 100),
-  //     taxGroup,
-  //   };
-
-  // };
 
   let isEditable =
     (ApiData?.orderType === MedexOrderType.RETAIL ||
@@ -257,12 +239,7 @@ const ItemsList = ({
                     >
                       QUANTITY
                     </th>
-                    {/* <th
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      Tax
-                    </th> */}
+                    
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"

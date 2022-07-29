@@ -338,7 +338,6 @@ const BillAddItem = ({
   }
 
   const addFilteredItems = async (items: any) => {
-
     items.skuPrice = 0;
     let compareId: any;
     console.log("items1223", items);
@@ -347,124 +346,117 @@ const BillAddItem = ({
     let itemStatus: boolean = false;
     tableItemData
       ? tableItemData.map((res: any, idx: any) => {
-          console.log(res?.itemId, items, `add another`);
-          compareId = res?.itemId;
-
-          //console.log(res?.itemId === items?.itemInfo?.itemId , res?.rateCardId===items?.rateCardId , apiData?.orderType===MedexOrderType.RETAIL,"Retail");
-          if (
-            res?.itemId === items?.itemInfo?.itemId &&
-            res?.rateCardId === items?.rateCardId &&
-            apiData?.orderType === MedexOrderType.RETAIL
-          ) {
-            itemStatus = true;
-            const delconfirm = confirm("Are you sure want to Add Another ...!");
-            if (delconfirm) {
-              tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-            }
-          } else if (
-            res?.itemId === items?.itemInfo?.itemId &&
-            apiData?.orderType !== MedexOrderType.RETAIL
-          ) {
-            itemStatus = true;
-            const delconfirm = confirm("Are you sure want to Add Another ...!");
-            if (delconfirm) {
-              tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-            }
-          }
-        })
-      : null;
-
-    if (!itemStatus) {
-      const group: any = {
-        groupId: items?.skuGroup?.skuGroupId
-          ? items?.skuGroup?.skuGroupId
-          : items?.itemInfo?.group?.groupId,
-        groupName: items?.skuGroup?.skuGroupName
-          ? items?.skuGroup?.skuGroupName
-          : items?.itemInfo?.group?.groupName,
-      };
-
-      const subGroup = {
-        subGroupId: items?.skuSubGroup?.skuSubGroupId
-          ? items?.skuSubGroup?.skuSubGroupId
-          : items?.itemInfo?.subGroup?.subGroupId,
-        subGroupName: items?.skuSubGroup?.skuSubGroupName
-          ? items?.skuSubGroup?.skuSubGroupName
-          : items?.itemInfo?.subGroup?.subGroupName,
-      };
-      const targetFacilityInfo = {
-        facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-      };
-      let lineItem = {
-        rateCardId: items?.rateCardId,
-        rateCardName: items?.rateCardName,
-        itemId: items?.skuId ? items?.skuId : items?.itemInfo?.itemId,
-        itemName: items?.skuName ? items?.skuName : items?.itemInfo?.itemName,
-        itemCode: items?.skuCode ? items?.skuCode : items?.itemInfo?.itemCode,
-        itemDescription: items?.skuDescription
-          ? items?.skuDescription
-          : items?.itemInfo?.itemDescription,
-        itemType: items?.skuType ? items?.skuType : items?.itemInfo?.itemType,
-        inclusions: items?.inclusions ? items?.inclusions : [],
-        unitPrice:
-          // items?.skuPrice === 0 || items?.skuPrice
-          //   ? items?.skuPrice
-          //   : items?.itemInfo?.itemPrice,
-          items?.itemInfo?.itemPrice &&
-          apiData?.orderType !== MedexOrderType.CUSTOM
-            ? items?.itemInfo?.itemPrice
-            : items?.skuPrice,
-        quantity: items?.skuQuantity ? items?.itemInfo?.itemQuantity : 1,
-        price:
-          items?.skuPrice * (items?.quantity ? items?.quantity : 1)
-            ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
-            : items?.itemInfo?.itemPrice *
-              (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1),
-        group: group,
-        subGroup: subGroup,
-        targetFacilityInfo: targetFacilityInfo,
-        remarks: "",
-        isCancelled: false,
-        taxInfo: items?.itemInfo?.taxGroup?.taxGroupId ? items?.itemInfo?.taxGroup?.taxGroupId : items?.taxGroup?.taxGroupId,
-      };
-
-      //   itemId: items?.skuId,
-      //   itemName: items?.skuName,
-      //   itemCode: items?.skuCode,
-      //   itemDescription: items?.skuDescription,
-      //   itemType: items?.skuType,
-      //   inclusions: items?.inclusions ? items?.inclusions : [],
-      //   status: "", // will be added in fulfillments
-      //   statusLog: [], // will be added in fulfillments
-      //   unitPrice: items?.skuPrice,
-      //   quantity: items?.skuQuantity
-      //     ? items?.skuQuantity
-      //     : 1,
-      //   price:
-      //     items?.skuPrice *
-      //     (items?.quantity ? items?.quantity : 1),
-      //   group: {
-      //     groupId: items?.skuGroup?.skuGroupId,
-      //     groupName: items?.skuGroup?.skuGroupName,
-      //   },
-      //   subGroup: {
-      //     subGroupId: items?.skuSubGroup?.skuSubGroupId,
-      //     subGroupName: items?.skuSubGroup?.skuSubGroupName,
-      //   },
-      //   remarks: "string",
-      // };
-
-      apiData.rateCardInfo.rateCardName = items?.rateCardName;
-      apiData.rateCardInfo.rateCardId = items?.rateCardId;
-      setApiSchemaData(apiData);
-
-      console.log(lineItem, "line items data in custom");
-      tableItemData.push(lineItem);
+        // console.log(res?.itemId, items, ‘add another’)
+        compareId = res?.itemId;
+    //console.log(res?.itemId === items?.itemInfo?.itemId , res?.rateCardId===items?.rateCardId , apiData?.orderType===MedexOrderType.RETAIL,"Retail");
+    if (res?.itemId === items?.itemInfo?.itemId && res?.rateCardId === items?.rateCardId && apiData?.orderType === MedexOrderType.RETAIL) {
+      itemStatus = true;
+      const delconfirm = confirm("Are you sure want to Add Another ...!");
+      if (delconfirm) {
+        tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
+      }
     }
-    setTableItemData([...tableItemData]);
-    console.log(tableItemData, "tableItemData while adding");
-    return tableItemData;
+    else if (res?.itemId === items?.itemInfo?.itemId && apiData?.orderType !== MedexOrderType.RETAIL) {
+      itemStatus = true;
+      const delconfirm = confirm("Are you sure want to Add Another ...!");
+      if (delconfirm) {
+        tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
+      }
+    }
+  })
+  : null;
+
+if (!itemStatus) {
+  const group: any = {
+    groupId: items?.skuGroup?.skuGroupId
+      ? items?.skuGroup?.skuGroupId
+      : items?.itemInfo?.group?.groupId,
+    groupName: items?.skuGroup?.skuGroupName
+      ? items?.skuGroup?.skuGroupName
+      : items?.itemInfo?.group?.groupName,
+  };
+
+  const subGroup = {
+    subGroupId: items?.skuSubGroup?.skuSubGroupId
+      ? items?.skuSubGroup?.skuSubGroupId
+      : items?.itemInfo?.subGroup?.subGroupId,
+    subGroupName: items?.skuSubGroup?.skuSubGroupName
+      ? items?.skuSubGroup?.skuSubGroupName
+      : items?.itemInfo?.subGroup?.subGroupName,
+  };
+  const targetFacilityInfo = {
+    facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+  };
+  let lineItem = {
+    rateCardId: items?.rateCardId,
+    rateCardName: items?.rateCardName,
+    itemId: items?.skuId ? items?.skuId : items?.itemInfo?.itemId,
+    itemName: items?.skuName ? items?.skuName : items?.itemInfo?.itemName,
+    itemCode: items?.skuCode ? items?.skuCode : items?.itemInfo?.itemCode,
+    itemDescription: items?.skuDescription
+      ? items?.skuDescription
+      : items?.itemInfo?.itemDescription,
+    itemType: items?.skuType ? items?.skuType : items?.itemInfo?.itemType,
+    inclusions: items?.inclusions ? items?.inclusions : [],
+    unitPrice:
+      // items?.skuPrice === 0 || items?.skuPrice
+      //   ? items?.skuPrice
+      //   : items?.itemInfo?.itemPrice,
+      items?.itemInfo?.itemPrice &&
+      apiData?.orderType !== MedexOrderType.CUSTOM
+        ? items?.itemInfo?.itemPrice
+        : items?.skuPrice,
+    quantity: items?.skuQuantity ? items?.itemInfo?.itemQuantity : 1,
+    price:
+      items?.skuPrice * (items?.quantity ? items?.quantity : 1)
+        ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
+        : items?.itemInfo?.itemPrice *
+        (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1),
+    taxInfo: items?.itemInfo?.taxGroup?.taxGroupId ?items?.itemInfo?.taxGroup?.taxGroupId :items?.taxGroup?.taxGroupId,
+    group: group,
+    subGroup: subGroup,
+    targetFacilityInfo: targetFacilityInfo,
+    remarks: "",
+    isCancelled: false,
+  };
+
+  //   itemId: items?.skuId,
+  //   itemName: items?.skuName,
+  //   itemCode: items?.skuCode,
+  //   itemDescription: items?.skuDescription,
+  //   itemType: items?.skuType,
+  //   inclusions: items?.inclusions ? items?.inclusions : [],
+  //   status: "", // will be added in fulfillments
+  //   statusLog: [], // will be added in fulfillments
+  //   unitPrice: items?.skuPrice,
+  //   quantity: items?.skuQuantity
+  //     ? items?.skuQuantity
+  //     : 1,
+  //   price:
+  //     items?.skuPrice *
+  //     (items?.quantity ? items?.quantity : 1),
+  //   group: {
+  //     groupId: items?.skuGroup?.skuGroupId,
+  //     groupName: items?.skuGroup?.skuGroupName,
+  //   },
+  //   subGroup: {
+  //     subGroupId: items?.skuSubGroup?.skuSubGroupId,
+  //     subGroupName: items?.skuSubGroup?.skuSubGroupName,
+  //   },
+  //   remarks: "string",
+  // };
+
+  apiData.rateCardInfo.rateCardName = items?.rateCardName;
+  apiData.rateCardInfo.rateCardId = items?.rateCardId;
+  setApiSchemaData(apiData);
+
+  console.log(lineItem, "line items data in custom");
+  tableItemData.push(lineItem);
+}
+setTableItemData([...tableItemData]);
+console.log(tableItemData, "tableItemData while adding");
+return tableItemData;
   };
 
   const filterService = async (e: any) => {

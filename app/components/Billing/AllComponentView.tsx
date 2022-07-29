@@ -178,7 +178,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           lineItemsArray.push(lineItemsSchema);
         }
         setLineItemsSchema(lineItemsArray);
-
         let apiDataItemList = medexOrder?.lineItems;
         let settinSponsorToPay = medexOrder?.agreementInfo
           ?.sponsorshipPercent
