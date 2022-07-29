@@ -40,23 +40,24 @@ const ItemsList = ({
     (async () => {
       // console.log({tableItemData}, "tableitemm")
       if (tableItemData.length > 0) {
-        const taxGroups = (await taxGroupService.getTaxGroups())?.data?.taxGroups;
+        const taxGroups = (await taxGroupService.getTaxGroups())?.data
+          ?.taxGroups;
         console.log("taxGroups: ", taxGroups);
         tableItemData.map((data: any) => {
-          if(data.itemType == 'package') {
-            let totalPackageTaxAmount = 0, totalPackageNetAmount = 0;
+          if (data.itemType == "package") {
+            let totalPackageTaxAmount = 0,
+              totalPackageNetAmount = 0;
             data.inclusions.map((inc: any) => {
               const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
-              console.log({ taxAmount, taxGroup })
+              console.log({ taxAmount, taxGroup });
               totalPackageTaxAmount += taxAmount;
-              totalPackageNetAmount += (taxAmount + inc.price * inc.quantity);
+              totalPackageNetAmount += taxAmount + inc.price * inc.quantity;
               data.taxGroup = taxGroup;
-            })
+            });
 
             data.taxAmount = totalPackageTaxAmount;
             data.netValue = totalPackageNetAmount;
-          }
-          else {
+          } else {
             const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
             const netValue = taxAmount + data.price * data.quantity;
             console.log({ taxAmount, netValue }, `taxamount`);
@@ -82,7 +83,7 @@ const ItemsList = ({
     taxGroup?.taxes?.forEach(
       (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
     );
-    console.log({taxGroup})
+    console.log({ taxGroup });
     return {
       taxAmount: contest?.price * contest?.quantity * (totalTaxPer / 100),
       taxGroup,
@@ -100,7 +101,7 @@ const ItemsList = ({
   //   );
 
   //   setCorporateTaxAmount(corporateTaxAmount+ contest?.price * contest?.quantity * (totalTaxPer / 100) )
-  //   corpTaxAmountSum = corpTaxAmountSum + contest?.price * contest?.quantity * (totalTaxPer / 100) 
+  //   corpTaxAmountSum = corpTaxAmountSum + contest?.price * contest?.quantity * (totalTaxPer / 100)
   //   return {
   //     taxAmount: contest?.price * contest?.quantity * (totalTaxPer / 100),
   //     taxGroup,
@@ -419,7 +420,9 @@ const ItemsList = ({
                               Number(tableItemData[idx]?.quantity)}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 flex">
-                            {contest.taxAmount ? contest.taxAmount.toFixed(2) : "--"}
+                            {contest.taxAmount
+                              ? contest.taxAmount.toFixed(2)
+                              : "--"}
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               className="h-3.5 w-3.5 ml-1"
@@ -440,7 +443,9 @@ const ItemsList = ({
                             </svg>
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.netValue ? contest.netValue.toFixed(2) : "---"}
+                            {contest?.netValue
+                              ? contest.netValue.toFixed(2)
+                              : "---"}
                           </td>
                           {isEditable && (
                             <td
