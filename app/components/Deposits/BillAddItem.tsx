@@ -13,6 +13,11 @@ function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
 }
 
+
+
+
+
+
 const BillAddItem = ({
   apiData,
   setApiSchemaData,
@@ -33,16 +38,19 @@ const BillAddItem = ({
       apiData?.status === MedexOrderStatus.CANCELLED
     : false;
 
-  const SkuList = async (e: any) => {
+  const SkuList =  async(e: any) => {
+   // console.log(e.target.value, `inputsearch`)
     //skuList(e);
     const list = await skuservice.skuDataByTextOrCode(e.target.value);
-    console.log(list?.data, "data from text");
-   // setFilterData(list?.data?.skus)
+    console.log(list, e.target.value,"data from text");
+    //setFilterData(list?.data?.skus)
     setSkuFilterList(list?.data?.skus);
   };
 
   const addFilteredItems = async (items: any) => {
-    items.skuPrice = 0;
+    console.log(items, `items123`)
+    //items.skuPrice = 0;
+   
     let compareId: any;
     let indx = 0;
     let itemStatus: boolean = false;

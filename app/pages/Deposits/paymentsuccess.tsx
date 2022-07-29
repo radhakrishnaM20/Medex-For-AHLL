@@ -73,7 +73,7 @@ const PaymentSuccess = () => {
     }
     
     const apiSchema = {
-      depositId: `deposit|${depositId}`,
+      depositId: localStorage.getItem("depositId"),
       medexOrderId: router?.query?.medexOrderId,
       transactionInfo: paymentDetails?.paymentGateway === "Pine Labs"?transactionInfo: paymentDetails?.paymentDetails,
     };
@@ -103,7 +103,7 @@ const PaymentSuccess = () => {
           <div className="border-t border-gray-200">
             <dl>
               <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
-                <dt className="text-sm font-medium text-gray-500">Order Id</dt>
+                <dt className="text-sm font-medium text-gray-500">Deposit Id</dt>
                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
                   {localStorage.getItem("depositId")}
                 </dd>
@@ -250,7 +250,7 @@ const PaymentSuccess = () => {
                       {paymentDetails?.orderId}
                     </dd>
                     <dt className="text-sm font-medium text-gray-500">
-                      Order Amount
+                      Deposit Amount
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
                       {paymentDetails?.orderAmount

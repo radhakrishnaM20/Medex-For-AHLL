@@ -9,7 +9,7 @@ function DepositPanel(mobileNumber: any) {
   const DepositsByPhoneNumber = async () => {
     const getDepositsByPhoneNumber: any =
       await depositservice.getDepositsByPhoneNumber(mobileNumber.mobileNumber);
-    setDepositPanel([getDepositsByPhoneNumber?.data?.depositData]);
+    setDepositPanel(getDepositsByPhoneNumber?.data?.depositData);
     console.log(
       getDepositsByPhoneNumber?.data?.depositData,
       "getting deposit data by phone number"

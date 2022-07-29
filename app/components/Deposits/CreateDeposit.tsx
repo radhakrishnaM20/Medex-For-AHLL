@@ -46,6 +46,8 @@ export default function CreateDeposit() {
   const getDeposit = async () => {
     
     if (visitId) {
+      
+      
       const medexDeposit = await ahllbillingService.getPDetailsByVisit(
         visitId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -94,9 +96,11 @@ export default function CreateDeposit() {
 
 
     if(depositId){
+      
       const medexDeposit: any = await depositservice.getDepositsByDepositId(depositId).then((res)=>{
-        console.log(res?.data?.depositData, `medexDeposit`)
-        depositSchemaFormat.depositId = "",
+        localStorage.setItem("depositId", depositId);
+        console.log(res?.data?.depositData?.depositId, `medexDeposit`)
+        depositSchemaFormat.depositId = depositId,
         depositSchemaFormat.clientId = "",
         depositSchemaFormat.customerInfo.medexUid =
           res?.data?.depositData?.customerInfo?.medexUid,
@@ -140,6 +144,7 @@ export default function CreateDeposit() {
     }
   };
 
+
   const CreateDepositsData = () => {
     let openDate = moment(new Date()).unix()
     // apiSchemaData.openInfo.openedAt = openDate;
@@ -152,8 +157,8 @@ export default function CreateDeposit() {
     depositservice.createDeposit(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.depositId = res?.data?.depositId;
-        console.log(apiSchemaData.depositId, "apiSchemaData.depositId");
-        localStorage.setItem("depositId", apiSchemaData.depositId);
+        console.log(res, "apiSchemaData.depositId");
+        localStorage.setItem("depositId", res?.data?.depositId);
         
       }else {
         // alert("something went wrong");
@@ -184,7 +189,7 @@ console.log(objPackageList,`objPackageList`)
     extraInfo: partialAmount ? partialAmount * 100  : 0,
   };
 
-
+//console.log(apiSchemaData?.depositId,`apiSchemaData?.depositId`)
   const createPaymentOrder = async () => {
     visitId ? CreateDepositsData() : "";
     console.log(apiSchemaData, "api schema in create order")
@@ -217,7 +222,7 @@ console.log(objPackageList,`objPackageList`)
   useEffect(() => {
     getDeposit();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
-
+console.log(depositId, `depositIddepositId`)
   return (
     <>
       <BillCustomerInfo customerDetails={apiSchemaData} />
