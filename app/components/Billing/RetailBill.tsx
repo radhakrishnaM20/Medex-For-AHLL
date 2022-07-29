@@ -246,7 +246,7 @@ const RetailBill = () => {
         localStorage.setItem("orderId", res?.data?.orderId);
         if (estimateRoutingStatus) {
           router.push({
-            pathname: "EstimatePdf",
+            pathname: "/print/estimatePdf",
             query: { orderId: res?.data?.orderId },
           });
         }
@@ -371,7 +371,7 @@ const RetailBill = () => {
         }
         if (estimateRoutingStatus) {
           router.push({
-            pathname: "EstimatePdf",
+            pathname: "/print/estimatePdf",
             query: { orderId: res?.data?.orderId },
           });
         }
