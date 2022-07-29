@@ -288,7 +288,7 @@ const CorporateBill = () => {
         localStorage.setItem("orderId", apiSchemaData.orderId);
         if (estimateRoutingStatus) {
           router.push({
-            pathname: "EstimatePdf",
+            pathname: "/print/estimatePdf",
             query: { orderId: res?.data?.orderId },
           });
         }
@@ -422,7 +422,7 @@ const CorporateBill = () => {
         }
         if (estimateRoutingStatus) {
           router.push({
-            pathname: "EstimatePdf",
+            pathname: "/print/estimatePdf",
             query: { orderId: res?.data?.orderId },
           });
         }

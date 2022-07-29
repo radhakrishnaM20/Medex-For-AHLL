@@ -1,18 +1,14 @@
 import React from "react";
 import jsPDF from "jspdf";
-import {CashReceipt} from "../InvoiceTemplates/CashReceiptPdf";
-
+import { CashReceipt } from "../InvoiceTemplates/CashReceiptPdf";
+import router, { useRouter } from "next/router";
 
 function TransactionHistory({ apiSchemaData }: any) {
   console.log(apiSchemaData, "transaction info in transaction history");
 
+  const { orderId } = useRouter().query;
 
-
-  const invoiceGenerator = (contest:any) => {
-
-    
-
-
+  const invoiceGenerator = (contest: any) => {
     // console.log(tableItemData, `itemData`)
 
     const bs64 = btoa(CashReceipt(apiSchemaData, contest));
@@ -22,14 +18,12 @@ function TransactionHistory({ apiSchemaData }: any) {
     let doc = new jsPDF("p", "pt", "a4");
     var img = new Image();
     doc.setProperties({
-      title: 'Estimation Bill',
+      title: "Estimation Bill",
 
-
-      creator: 'AhLL'
+      creator: "AhLL",
     });
     //  var imgData = '../invoiceTemplates/apollo-hospitals-logo.png'
     doc.html(content, {
-
       x: 28,
       y: 18,
       html2canvas: {
@@ -41,10 +35,11 @@ function TransactionHistory({ apiSchemaData }: any) {
         //doc.addImage(img, 'PNG', 1, 2);
 
         //doc.output("dataurlnewwindow");
-        doc.save("cashreceipt")
+        doc.save("cashreceipt");
       },
     });
   };
+
   return (
     <div>
       <div className="billTotal-main mt-3 ">
@@ -105,13 +100,20 @@ function TransactionHistory({ apiSchemaData }: any) {
                           {contest?.paymentStatus}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    
-
-                        <button
-          className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-
-          onClick={(e)=>{invoiceGenerator(contest)}}>download
-        </button>
+                          <button
+                            className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                            // onClick={(e) => {
+                            //   // invoiceGenerator(contest);
+                            // }}
+                            onClick={() => {
+                              router.push({
+                                pathname: "/print/cashPdf",
+                                query: {orderId, paymentId: contest?.paymentId },
+                              });
+                            }}
+                          >
+                            download
+                          </button>
                         </td>
                       </tr>
                     ))
@@ -133,7 +135,7 @@ function TransactionHistory({ apiSchemaData }: any) {
             </div> */}
       </div>
     </div>
-    
+
     //   </div>
   );
 }
