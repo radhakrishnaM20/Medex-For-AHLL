@@ -42,13 +42,13 @@ const RecentOrders = () => {
   const componentDidMount = async () => {
     setTimeout(async () => {
       callAPI();
-    }, 100);
+    }, 200);
   };
   console.log("order data", ordersData);
 
   useEffect(() => {
     componentDidMount();
-  }, [startTimeStamp, currentTimeStamp]);
+  }, []);
 
   const routeHandler = (contest) => {
     //console.log(JSON.stringify(contest));
