@@ -13,6 +13,7 @@ import * as moment from "moment";
 import createDeposit from "../../pages/Deposits/createDeposit";
 import depositservice from "../../services/deposit.service";
 import AHLLBilling from "../../services/ahllbilling.service";
+import { ordersSchema } from "../../schemaFiles/orders";
 
 export default function Deposits() {
   const [depositDetails, setDepositDetails] = useState([]);
@@ -25,68 +26,23 @@ export default function Deposits() {
     (state: any) => state.loggedInUserInfo
   );
 
+//   const apiSchemaFormat = ordersSchema;
+ 
+    
+//     (apiSchemaFormat.facilityInfo = {
+//       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+//       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+//     });
+
   const router = useRouter();
   const visitId: any = router?.query?.visitId;
   const depositId: any = router?.query?.depositId;
   const depositSchemaFormat = depositsSchema;
 
   const facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
-  // const DepositsByDepositId = async (depositId) => {
-  //   console.log(depositId, `depositId`)
-  //   const getDepositsByDepositId: any = await depositservice.getDepositsByDepositId(depositId);
-  //   //setCreateDeposit(getDepositsByDepositId?.data?.depositData);
-  //   console.log(getDepositsByDepositId, "getting deposit data by ID");
-  // };
-
-  // useEffect(() => {
-  //   DepositsByDepositId(depositId);
-  // }, [depositId]);
+  
   const getDeposit = async () => {
-    if (visitId) {
-      const medexDeposit = await ahllbillingService.getPDetailsByVisit(
-        visitId,
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId
-      );
-
-      console.log(medexDeposit?.data?.ahllVisit, `medexdeposit`);
-      (depositSchemaFormat.depositId = ""),
-        (depositSchemaFormat.clientId = ""),
-        (depositSchemaFormat.customerInfo.medexUid =
-          medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.medexUid),
-        (depositSchemaFormat.customerInfo.appUserId =
-          medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.appUserId),
-        (depositSchemaFormat.customerInfo.appUserDisplayId =
-          medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.appUserDisplayId),
-        (depositSchemaFormat.customerInfo.fullName =
-          medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.patientName),
-        (depositSchemaFormat.customerInfo.age =
-          medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.age),
-        (depositSchemaFormat.customerInfo.gender =
-          medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.gender),
-        (depositSchemaFormat.customerInfo.email =
-          medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.email),
-        (depositSchemaFormat.customerInfo.phone =
-          medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.mobileNo),
-        (depositSchemaFormat.customerInfo.address =
-          medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.address),
-        (depositSchemaFormat.depositStatus = ""),
-        (depositSchemaFormat.referralInfo.referrerTypeId = ""),
-        (depositSchemaFormat.referralInfo.referrerType = ""),
-        (depositSchemaFormat.referralInfo.referrerId = ""),
-        (depositSchemaFormat.referralInfo.referrerName = ""),
-        (depositSchemaFormat.skus = []),
-        (depositSchemaFormat.amount = ""),
-        (depositSchemaFormat.payments = []),
-        (depositSchemaFormat.convertedInfo.convertedAt = ""),
-        (depositSchemaFormat.convertedInfo.convertedBy = ""),
-        (depositSchemaFormat.convertedInfo.description = ""),
-        (depositSchemaFormat.cancelInfo.cancelledAt = ""),
-        (depositSchemaFormat.cancelInfo.cancelledBy = ""),
-        (depositSchemaFormat.cancelInfo.description = "");
-
-      console.log(depositSchemaFormat, "depositschema format");
-      setApiSchemaData(depositSchemaFormat);
-    }
+ 
 
     if (depositId) {
       const medexDeposit: any = await depositservice
@@ -144,13 +100,67 @@ export default function Deposits() {
     }
   };
 
+  console.log(apiSchemaData,"hello")
+
+  const ordersSchema = {
+    orderDisplayId: "",
+    clientId: apiSchemaData?.clientId,
+    status: "",
+    orderId: "",
+    customerInfo: {
+      medexUid: apiSchemaData?.customerInfo?.medexUid,
+      appUserId: apiSchemaData?.customerInfo?.appUserId,
+      appUserDisplayId: apiSchemaData?.customerInfo?.appUserDisplayId,
+      fullName: apiSchemaData?.customerInfo?.fullName,
+      age: apiSchemaData?.customerInfo?.age,
+      gender: apiSchemaData?.customerInfo?.gender,
+      email: apiSchemaData?.customerInfo?.email,
+      phone: apiSchemaData?.customerInfo?.phone,
+      address: apiSchemaData?.customerInfo?.address,
+    },
+    facilityInfo: {
+      facilityId: "",
+      facilityName: "",
+    },
+    referralInfo: {
+      referrerId: apiSchemaData?.referralInfo?.referrerId,
+      referrerType: apiSchemaData?.referralInfo?.referrerType,
+      referrerName: apiSchemaData?.referralInfo?.referrerName,
+      referrerNameId: apiSchemaData?.referralInfo?.referrerNameId,
+    },
+
+   
+    rateCardInfo: {
+      rateCardId: '',
+      rateCardName: '',
+    },
+    
+    lineItems: [],
+
+    totalAmount: 0,
+
+    
+    closedInfo: {
+      closedAt: apiSchemaData?.closedInfo?.closedAt,
+      closedBy:  apiSchemaData?.closedInfo?.closedBy,
+      description:  apiSchemaData?.closedInfo?.description,
+    },
+    cancelInfo: {
+      cancelledAt: apiSchemaData?.cancelInfo?.cancelledAt,
+      cancelledBy:  apiSchemaData?.closedInfo?.cancelledBy,
+      cancelReason: apiSchemaData?.closedInfo?.cancelReason,
+      description: apiSchemaData?.closedInfo?.description,
+    },
+    payments: [],
+    supportedDocuments: [],
+    orderType: '',
+    medexorderId:""
+  }
+  console.log(ordersSchema , "order schema data")
+
   const CreateDepositsData = () => {
     let openDate = moment(new Date()).unix();
-    // apiSchemaData.openInfo.openedAt = openDate;
-    // apiSchemaData.orderType = MedexOrderType.CUSTOM;
-    // apiSchemaData.status=MedexOrderStatus.OPEN;
-    // setApiSchemaData(apiSchemaData)
-    //alert("hi")
+    
 
     console.log(apiSchemaData, "api schema in create order");
     depositservice.createDeposit(apiSchemaData).then((res) => {
@@ -166,54 +176,55 @@ export default function Deposits() {
     });
   };
 
-  const objPackageList: any = [];
-  tableItemData?.map((items: any) => {
-    const packageschema = {
-      packageId: items?.itemId,
-      packageName: items?.itemName,
-      amountInPaise: items?.unitPrice * items?.quantity * 100,
-    };
-    objPackageList.push(packageschema);
-  });
-  console.log(objPackageList, `objPackageList`);
-  const comOrderSchema = {
-    merchantId: "GPuff1BvjdrgN8",
-    packageList: objPackageList,
-    redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/paymentsuccess`,
-    userReferenceId: visitId
-      ? apiSchemaData?.patientId
-      : apiSchemaData?.customerInfo?.appUserId,
-    extraInfo: partialAmount ? partialAmount * 100 : 0,
-  };
+  const createOrder = () => {
 
-  const createPaymentOrder = async () => {
-    visitId ? CreateDepositsData() : "";
-    console.log(apiSchemaData, "api schema in create order");
-    AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
-      if (res?.data?.medexOrderId) {
-        apiSchemaData.medexorderId = res?.data?.medexOrderId;
-        localStorage.setItem("depositId", apiSchemaData?.depositId);
-        //UpdateOrdersData();
-        if (res?.data?.medexOrderId) {
-          let razorpayLink = AHLLBilling.connectRazorpaygateway(
-            res?.data?.medexOrderId,
-            apiSchemaData?.customerInfo?.phone,
-            apiSchemaData?.customerInfo?.email,
-            apiSchemaData?.customerInfo?.appUserId
-          );
-          // console.log(razorpayLink, "razorpayLink");
-          router.push(razorpayLink);
-        }
-      }
-    });
-  };
+  }
+
+//   const objPackageList: any = [];
+//   tableItemData?.map((items: any) => {
+//     const packageschema = {
+//       packageId: items?.itemId,
+//       packageName: items?.itemName,
+//       amountInPaise: items?.unitPrice * items?.quantity * 100,
+//     };
+//     objPackageList.push(packageschema);
+//   });
+//   console.log(objPackageList, `objPackageList`);
+//   const comOrderSchema = {
+//     merchantId: "GPuff1BvjdrgN8",
+//     packageList: objPackageList,
+//     redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/paymentsuccess`,
+//     userReferenceId: visitId
+//       ? apiSchemaData?.patientId
+//       : apiSchemaData?.customerInfo?.appUserId,
+//     extraInfo: partialAmount ? partialAmount * 100 : 0,
+//   };
+
+//   const createPaymentOrder = async () => {
+//     visitId ? CreateDepositsData() : "";
+//     console.log(apiSchemaData, "api schema in create order");
+//     AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
+//       if (res?.data?.medexOrderId) {
+//         apiSchemaData.medexorderId = res?.data?.medexOrderId;
+//         localStorage.setItem("depositId", apiSchemaData?.depositId);
+//         //UpdateOrdersData();
+//         if (res?.data?.medexOrderId) {
+//           let razorpayLink = AHLLBilling.connectRazorpaygateway(
+//             res?.data?.medexOrderId,
+//             apiSchemaData?.customerInfo?.phone,
+//             apiSchemaData?.customerInfo?.email,
+//             apiSchemaData?.customerInfo?.appUserId
+//           );
+//           // console.log(razorpayLink, "razorpayLink");
+//           router.push(razorpayLink);
+//         }
+//       }
+//     });
+//   };
 
   // setTableItemData(medexOrder?.lineItems);
 
-  console.log(apiSchemaData, `apiSchemaData`);
-  const partialAmountChange = async (e: any) => {
-    setpartialAmount(e.target.value);
-  };
+
   useEffect(() => {
     getDeposit();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
@@ -250,8 +261,10 @@ export default function Deposits() {
         <div className=" mt-4 flex md:mt-0 md:ml-4">
           <button
             type="button"
+            // onClick={createOrder}
             className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
           >
+            
             Create Order
           </button>
         </div>
