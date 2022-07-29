@@ -44,6 +44,10 @@ const RetailBill = () => {
   const [loading, setLoading] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
+  const [totalAmount, setTotalAmount] = useState()
+  const [mappedItems, setMappedItems] = useState<any>();
+
+
   let estimateRoutingStatus = false;
 
   const getData = async () => {
@@ -323,22 +327,19 @@ const RetailBill = () => {
   },
   0);
 
-  const dueAmount =
-    tableItemData?.reduce(function (accumulator: any, item: any) {
-      return (
-        Number(accumulator) +
-        Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-      );
-    }, 0) -
-    paidAmount / 100 -
-    cancelledAmount;
+  const dueAmount =((tableItemData?.reduce(function (accumulator: any, item: any) {
+    return (
+       Number(accumulator) +
+          Number(item?.netValue))
+
+  }, 0))-(paidAmount/100)-cancelledAmount)
 
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {
     const packageschema = {
       packageId: items?.itemId,
       packageName: items?.itemName,
-      amountInPaise: items?.unitPrice * items?.quantity * 100,
+      amountInPaise: items?.netValue * 100,
     };
     objPackageList.push(packageschema);
   });
@@ -546,7 +547,7 @@ const RetailBill = () => {
       query: { orderId },
     });
   };
-
+  
   useEffect(() => {
     getData();
     setApiSchemaData(apiSchemaFormat);
@@ -612,6 +613,8 @@ const RetailBill = () => {
           tableItemData={tableItemData}
           setHideCancel={setHideCancel}
           hidecancel={hidecancel}
+          mappedItems={mappedItems}
+          setMappedItems={setMappedItems}
         />
       </div>
       <div>
@@ -620,6 +623,9 @@ const RetailBill = () => {
           setApiSchemaData={setApiSchemaData}
           tableItemData={tableItemData}
           hidecancel={hidecancel}
+          setTotalAmount={setTotalAmount}
+          mappedItems={mappedItems}
+
         />
       </div>
     </>

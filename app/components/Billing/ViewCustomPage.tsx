@@ -75,6 +75,8 @@ const ViewCustomPage = () => {
   const [loading, setLoading] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
+  const [mappedItems, setMappedItems] = useState<any>();
+
 
   const [totalAmount, setTotalAmoiunt] = useState(0);
   let estimateRoutingStatus = false;
@@ -145,6 +147,7 @@ const ViewCustomPage = () => {
         apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
         apiSchemaFormat.customerToPay = medexOrder?.customerToPay;
         apiSchemaFormat.amountPaid = amountPaid;
+        
 
         apiSchemaFormat.openInfo.openedAt = medexOrder?.openInfo?.openedAt;
         apiSchemaFormat.openInfo.openedBy = medexOrder?.openInfo?.openedBy;
@@ -352,7 +355,7 @@ const ViewCustomPage = () => {
   const dueAmount =((tableItemData?.reduce(function (accumulator: any, item: any) {
     return (
        Number(accumulator) +
-          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
+          Number(item?.netValue))
 
   }, 0))-(paidAmount/100)-cancelledAmount)
 
@@ -362,7 +365,7 @@ const ViewCustomPage = () => {
     const packageschema = {
       packageId: items?.itemId,
       packageName: items?.itemName,
-      amountInPaise: items?.unitPrice * items?.quantity * 100,
+      amountInPaise: items?.netValue * 100,
     };
     objPackageList.push(packageschema);
   });
@@ -672,6 +675,8 @@ const ViewCustomPage = () => {
           tableItemData={tableItemData}
           setHideCancel={setHideCancel}
           hidecancel={hidecancel}
+          mappedItems={mappedItems}
+          setMappedItems={setMappedItems}
         />
       </div>
       <div>
@@ -681,6 +686,8 @@ const ViewCustomPage = () => {
           tableItemData={tableItemData}
           hidecancel={hidecancel}
           ApiData={apiSchemaData}
+          mappedItems={mappedItems}
+
         />
       </div>
     </>
