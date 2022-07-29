@@ -62,6 +62,8 @@ export default function MedexUid({ color }: any, e: any) {
   const [LocationData, setLocationData] = useState([]);
   const [PincodeData, setPincodeData] = useState([]);
   const [Prisamuhid, SetPrisamuhid] = useState("");
+  const [getFlowType, setGetFlowType] = useState("");
+  const [selectedCheckout, setSelectedCheckout] = useState({});
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -82,6 +84,7 @@ export default function MedexUid({ color }: any, e: any) {
   const [getPatientData, setGetPatientData] = useState([]);
 
   //******Get Corporate Data API**********//
+
   const getCorporateInfo = async () => {
     const corpInfo = await iamService.getCorporates();
     const result = JSON.parse(JSON.stringify(corpInfo));
@@ -103,9 +106,20 @@ export default function MedexUid({ color }: any, e: any) {
     console.log("patient dataaaaaaaa", patientData);
     if (patientData?.data?.user?.appUserInfo?.employerInfo) {
       SetOtype("corporate_agreement");
+      setSelectedCheckout({
+        title: "Corporate",
+        disabled: true,
+        value: null,
+      });
     } else {
       SetOtype("retail");
+      setSelectedCheckout({
+        title: "Retail",
+        disabled: true,
+        value: null,
+      });
     }
+
     SetAppUserId(patientData?.data?.user?.appUserId);
     SetAppUserDisplayId(patientData?.data?.user?.appUserDisplayId);
     SetMedexUid(patientData?.data?.user?.medexUID);
@@ -477,11 +491,26 @@ export default function MedexUid({ color }: any, e: any) {
     ];
   }
 
-  const [selectedCheckout, setSelectedCheckout] = useState(() => ({
-    title: "Select",
-    disabled: true,
-    value: null,
-  }));
+  console.log(
+    MedexOrderType.CORPORATE_AGREEMENT,
+    Otype,
+    "corporate details of cutomer"
+  );
+  console.log(Otype === MedexOrderType.CORPORATE_AGREEMENT, "status");
+
+  //   Otype == MedexOrderType.CORPORATE_AGREEMENT
+  //   ? {
+  //       title: "Corporate",
+  //       disabled: true,
+  //       value: null,
+  //     }
+  //   : {
+  //       title: "Retail",
+  //       disabled: true,
+  //       value: null,
+  //     }
+
+  console.log(selectedCheckout, "selected checkout");
 
   const handleSelectChange = (e: any) => {
     console.log(e, "handle submit");
@@ -761,7 +790,10 @@ export default function MedexUid({ color }: any, e: any) {
                       </div>
 
                       <TabPanel>
-                        <Openorders patientData={getPatientData} />
+                        <Openorders
+                          patientData={getPatientData}
+                          getFlowType={setGetFlowType}
+                        />
                       </TabPanel>
                       {/* <TabPanel>
                         <ClosedOrders />
