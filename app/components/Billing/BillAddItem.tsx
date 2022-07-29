@@ -597,9 +597,7 @@ return tableItemData;
                           {({ active, selected }) => (
                             <>
                               <li
-                                onClick={() => {
-                                  addFilteredItems(item);
-                                }}
+                     
                               >
                                 <div className="flex overflow-x-auto ">
                                   <span
