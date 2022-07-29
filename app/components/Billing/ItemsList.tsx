@@ -51,8 +51,8 @@ const ItemsList = ({
             data.inclusions.map((inc: any) => {
               const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
               console.log({ taxAmount, taxGroup });
-              totalPackageTaxAmount += taxAmount;
-              totalPackageNetAmount += taxAmount + inc.price * inc.quantity;
+              totalPackageTaxAmount += taxAmount ;
+              totalPackageNetAmount += taxAmount + inc.price ;
               data.taxGroup = taxGroup;
             });
 
@@ -60,7 +60,7 @@ const ItemsList = ({
             data.netValue = totalPackageNetAmount;
           } else {
             const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
-            const netValue = taxAmount + data.price * data.quantity;
+            const netValue = taxAmount + data.price;
             console.log({ taxAmount, netValue }, `taxamount`);
             data.taxAmount = taxAmount;
             data.netValue = netValue;
@@ -86,7 +86,7 @@ const ItemsList = ({
     );
     console.log({ taxGroup });
     return {
-      taxAmount: contest?.price * contest?.quantity * (totalTaxPer / 100),
+      taxAmount: contest?.price * (totalTaxPer / 100),
       taxGroup,
     };
   };
@@ -116,7 +116,8 @@ const ItemsList = ({
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
       tableItemData[idx].price =
         tableItemData[idx].unitPrice * tableItemData[idx].quantity;
-    }
+      }
+      // setMappedItems([...mappedItems])
     setTableItemData([...tableItemData]);
   };
 
@@ -171,6 +172,7 @@ const ItemsList = ({
   const showSlider = () => {
     setShow(true);
   };
+  console.log(mappedItems,"mapped items in item list")
 
   return (
     <>
