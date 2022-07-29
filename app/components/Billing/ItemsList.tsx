@@ -37,22 +37,21 @@ const ItemsList = ({
 
   useEffect(() => {
     (async () => {
-      console.log("Table item data1",tableItemData)
+      console.log("Table item data1", tableItemData);
       if (tableItemData.length > 0) {
-        console.log("called length", tableItemData.length)
+        console.log("called length", tableItemData.length);
         const taxGroups = (await taxGroupService.getTaxGroups())?.data
           ?.taxGroups;
         console.log("taxGroups: ", taxGroups);
         tableItemData.map((data: any) => {
           if (data.itemType == "package") {
-            
             let totalPackageTaxAmount = 0,
               totalPackageNetAmount = 0;
             data.inclusions.map((inc: any) => {
               const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
               console.log({ taxAmount, taxGroup });
-              totalPackageTaxAmount += taxAmount ;
-              totalPackageNetAmount += taxAmount + inc.price ;
+              totalPackageTaxAmount += taxAmount;
+              totalPackageNetAmount += taxAmount + inc.price;
               data.taxGroup = taxGroup;
             });
 
@@ -116,8 +115,8 @@ const ItemsList = ({
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
       tableItemData[idx].price =
         tableItemData[idx].unitPrice * tableItemData[idx].quantity;
-      }
-      // setMappedItems([...mappedItems])
+    }
+    // setMappedItems([...mappedItems])
     setTableItemData([...tableItemData]);
   };
 
@@ -172,7 +171,7 @@ const ItemsList = ({
   const showSlider = () => {
     setShow(true);
   };
-  console.log(mappedItems,"mapped items in item list")
+  console.log(mappedItems, "mapped items in item list");
 
   return (
     <>
@@ -241,7 +240,7 @@ const ItemsList = ({
                     >
                       QUANTITY
                     </th>
-                    
+
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
@@ -398,7 +397,7 @@ const ItemsList = ({
                             {Number(contest?.unitPrice) *
                               Number(tableItemData[idx]?.quantity)}
                           </td>
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 flex">
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 mt-1 flex">
                             {contest.taxAmount
                               ? contest.taxAmount.toFixed(2)
                               : "--"}
