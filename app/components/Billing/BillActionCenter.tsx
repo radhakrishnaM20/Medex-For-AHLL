@@ -126,7 +126,7 @@ const BillActionCenter = ({
   const PrintEstimatePdf = () => {
     EstimateHandler();
     // router.push({
-    //   pathname: "EstimatePdf",
+    //   pathname: "/print/estimatePdf",
     //   query: { orderId: orderId },
     // });
   };
