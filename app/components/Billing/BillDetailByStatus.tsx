@@ -211,6 +211,7 @@ function OpenBill() {
     setPhoneNumber("");
     getData(fromDateFilter, toDateFilter);
     setAllDataFromStatus([]);
+    setCurrentPage(1);
   };
   const routeHandler = (contest) => {
     if (MedexOrderType.CORPORATE_AGREEMENT === contest.orderType) {
@@ -233,7 +234,7 @@ function OpenBill() {
       });
     }
   };
-  console.log(currentPostInPage, "all data");
+  console.log(currentPage, "all data");
 
   return (
     <>
