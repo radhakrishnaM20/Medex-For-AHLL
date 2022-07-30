@@ -702,7 +702,14 @@ export default function MedexUid({ color }: any, e: any) {
                                         leaveFrom="opacity-100"
                                         leaveTo="opacity-0"
                                       >
-                                        <Listbox.Options className="origin-top-right absolute z-10 right-0 mt-2 w-36 rounded-md shadow-lg overflow-hidden bg-white divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none">
+                                        <Listbox.Options
+                                          className={
+                                            Otype !==
+                                            MedexOrderType.CORPORATE_AGREEMENT
+                                              ? "origin-top-right absolute z-10 right-0 mt-2 w-36 rounded-md shadow-lg overflow-hidden bg-white divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none"
+                                              : "origin-top-right absolute z-10 right-0 mt-2 w-44 rounded-md shadow-lg overflow-hidden bg-white divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none"
+                                          }
+                                        >
                                           {checkoutOptions.map((option) => (
                                             <Listbox.Option
                                               key={option.title}
