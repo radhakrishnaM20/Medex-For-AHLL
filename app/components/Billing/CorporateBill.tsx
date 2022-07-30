@@ -348,7 +348,7 @@ const CorporateBill = () => {
   ) {
     return item?.isCancelled === true
       ? Number(accumulator) +
-          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+          Number(item?.netValue)
       : Number(accumulator) + Number(0);
   },
   0);
@@ -382,15 +382,6 @@ const CorporateBill = () => {
 
   console.log(sponshipAmount, dueAmount, Number(paidAmount), "sponshipAmount");
 
-  const objPackageList: any = [];
-  tableItemData?.map((items: any) => {
-    const packageschema = {
-      packageId: items?.itemId,
-      packageName: items?.itemName,
-      amountInPaise: items?.netValue * 100,
-    };
-    objPackageList.push(packageschema);
-  });
   const paymentOrderCreate = {
     clientId:apiSchemaData?.clientId,
     facilityInfo:apiSchemaData?.facilityInfo,

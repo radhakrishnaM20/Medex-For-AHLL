@@ -18,16 +18,16 @@ const PaymentSuccess = () => {
   const [transactionData, settransactionData] = useState([]);
   const patientDetails = localStorage.getItem("pdetails");
   console.log(`patientDetails :${patientDetails}`);
-let gatewayName="";
+  let gatewayName = "";
   const getPaymentDetailsByMedexOrder = async (medexOrderId: any) => {
     const GettingAxios = await AHLLBilling.checkoutByOrderId(
       medexOrderId
     );
     console.log(`paymentdetails :${JSON.stringify(GettingAxios?.data)}`);
     setpaymentDetails(GettingAxios?.data);
-    GettingAxios?.data?.checkout.map((checkouts:any)=>{
-      if(checkouts.paymentGateway==="Pine Labs"){
-        gatewayName=checkouts.paymentGateway;
+    GettingAxios?.data?.checkout.map((checkouts: any) => {
+      if (checkouts.paymentGateway === "Pine Labs") {
+        gatewayName = checkouts.paymentGateway;
         settransactionData(checkouts?.paymentDetails?.TransactionData);
       }
     })
@@ -71,43 +71,49 @@ let gatewayName="";
       ));
       console.log(paymentMode, "paymentMode");
       responseData?.checkout?.map((payments: any, idx: any) => {
-      transactionInfo = {
-        paymentId: payments?.checkoutId,
-        paymentMode: paymentMode,
-        paymentAmount: Math.round(amount),
-        paymentStatus: payments?.paymentDetails?.ResponseMessage,
-        paymentDate: transactionDate,
-        gateWay:payments?.paymentGateway
-      }
-    });
+        if (payments?.paymentDetails !== null || payments?.paymentDetails !== undefined) {
+          transactionInfo = {
+            paymentId: payments?.checkoutId,
+            paymentMode: paymentMode,
+            paymentAmount: Math.round(amount),
+            paymentStatus: payments?.paymentDetails?.ResponseMessage,
+            paymentDate: transactionDate,
+            gateWay: payments?.paymentGateway
+          }
+        }
+      });
       payDetails.push(transactionInfo);
     }
     else if (responseData?.checkout?.paymentGateway === "Razor Pay") {
       //alert(responseData?.paymentDetails);
       responseData?.checkout?.map((payments: any, idx: any) => {
-        transactionInfo = {
-          paymentId: payments?.checkoutId,
-          paymentMode: payments?.paymentDetails?.method,
-          paymentAmount: payments?.paymentDetails?.amount,
-          paymentStatus: payments?.paymentDetails?.status,
-          created_at: payments?.paymentDetails?.created_at,
-          gateWay:payments?.paymentGateway
+        if (payments?.paymentDetails?.method !== null || payments?.paymentDetails?.method !== undefined) {
+          transactionInfo = {
+            paymentId: payments?.checkoutId,
+            paymentMode: payments?.paymentDetails?.method,
+            paymentAmount: payments?.paymentDetails?.amount,
+            paymentStatus: payments?.paymentDetails?.status,
+            created_at: payments?.paymentDetails?.created_at,
+            gateWay: payments?.paymentGateway
+          }
+          payDetails.push(transactionInfo);
+          console.log(transactionInfo, "razor pay");
         }
-        payDetails.push(transactionInfo);
-        console.log(transactionInfo, "razor pay");
-      }); 
+      });
     }
     else {
       responseData?.checkout?.map((payments: any, idx: any) => {
-        transactionInfo = {
-          paymentId: payments?.checkoutId,
-          paymentMode: payments?.paymentDetails?.method,
-          paymentAmount: payments?.paymentDetails?.amount,
-          paymentStatus: payments?.paymentDetails?.status,
-          created_at: payments?.paymentDetails?.created_at,
-          gateWay:payments?.paymentGateway
+        if (payments?.paymentDetails?.method !== undefined || payments?.paymentDetails?.method !== null) {
+          transactionInfo = {
+            paymentId: payments?.checkoutId,
+            paymentMode: payments?.paymentDetails?.method,
+            paymentAmount: payments?.paymentDetails?.amount,
+            paymentStatus: payments?.paymentDetails?.status,
+            created_at: payments?.paymentDetails?.created_at,
+            gateWay: payments?.paymentGateway
+          }
+          payDetails.push(transactionInfo);
         }
-        payDetails.push(transactionInfo);
       })
     }
 
@@ -120,7 +126,7 @@ let gatewayName="";
     console.log(apiSchema, loggedInUser, "apischema");
     AHLLBilling.updateTransactionInfoByOrderId(apiSchema).then((res) => {
       console.log(res, "<=======Response from post");
-        router.push("openBill");
+      router.push("openBill");
     });
   };
 
@@ -183,7 +189,7 @@ let gatewayName="";
             <p className="mt-1 max-w-2xl text-sm text-gray-500"></p>
           </div>
           {gatewayName === "Pine Labs" ?
-            ( 
+            (
               <div className="border-t border-gray-200">
                 <dl>
                   <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
