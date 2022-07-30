@@ -316,13 +316,13 @@ const ViewCustomPage = () => {
   };
 
   //=====================================update order by orderId===============================
-  let paidAmount = apiSchemaData?.payments?.reduce(function (
+  let paidAmount = apiSchemaData?.payments?apiSchemaData?.payments?.reduce(function (
     accumulator: any,
     item: any
   ) {
     return Number(accumulator) + Number(item?.paymentAmount);
   },
-  0);
+  0):0;
 
   // let dueAmount =
   //   apiSchemaData?.totalAmount -
