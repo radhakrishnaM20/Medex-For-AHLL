@@ -1,6 +1,7 @@
 import axios from "axios";
 import depositService from "../config/deposit";
 import { HTTP_METHODS } from "../constants";
+import depositToOrder from "../pages/Deposits/depositToOrder";
 class DepositService {
   depositConfig = depositService.depositService();
 
@@ -54,6 +55,17 @@ class DepositService {
         url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.updateTransactionInfoByDepositId}`,
         data,
     });
+    
+
+}
+  depositToOrder(data : any){
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.depositToOrder}`,
+      data,
+
+    });
+
 }
 }
 

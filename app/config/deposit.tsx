@@ -29,6 +29,7 @@ class CONFIG {
             depositsByPhoneNumber: "deposits/getDepositByPhoneNumber",
             updateTransactionInfoByDepositId:
             "deposits/updateTransactionInfoByDepositId",
+            depositToOrder: "deposits/depositToOrder",
           },
         },
       };
