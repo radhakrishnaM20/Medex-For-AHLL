@@ -337,7 +337,7 @@ const RetailBill = () => {
        Number(accumulator) +
           Number(item?.netValue))
 
-  }, 0))-(paidAmount?(Number(paidAmount)/100):0)-cancelledAmount?cancelledAmount:0)
+  }, 0))-((Number(paidAmount)/100))-cancelledAmount)
 
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {
@@ -361,7 +361,7 @@ const RetailBill = () => {
     finalAmount:partialAmount?partialAmount*100:dueAmount>0?dueAmount*100:0
   };
 
-  //console.log(dueAmount,"dueAmount");
+  console.log(dueAmount,"dueAmount");
 
   
 
