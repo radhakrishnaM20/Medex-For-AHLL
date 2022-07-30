@@ -112,7 +112,7 @@ class CONFIG {
         configObj.url = "http://localhost:4200";
         break;
       case "play":
-        configObj.url = "http://localhost:4200";
+        configObj.url = "https://checkout.play.medeintegra.app";
         break;
       case "test":
         configObj.url = "https://checkout.play.medeintegra.app";
