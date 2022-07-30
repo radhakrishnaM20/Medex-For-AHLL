@@ -4,7 +4,6 @@ import conetnt from "../../services/content.service";
 function ViewRateCardItems({ tableItemData, retailRateCard, apiData }: any) {
   console.log(retailRateCard, "viewAllItems");
 
-
   return (
     <div>
       <div className="w-52">
@@ -29,55 +28,63 @@ function ViewRateCardItems({ tableItemData, retailRateCard, apiData }: any) {
               >
                 Item Name
               </th>
-              {
-                apiData?.orderType === MedexOrderType.RETAIL ? (<th
+              <th
+                scope="col"
+                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Item Price
+              </th>
+              {apiData?.orderType === MedexOrderType.RETAIL ? (
+                <th
                   scope="col"
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                 >
                   RateCard Name
-                </th>) : null
-              }
-
+                </th>
+              ) : null}
             </tr>
           </thead>
           <tbody className="bg-white divide-y  divide-gray-200">
             {apiData?.orderType === MedexOrderType.RETAIL
               ? retailRateCard?.map((item: any, idx: any) => {
-                return (
-                  <tr key={idx}>
-                    <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                      {item?.itemInfo?.group?.groupName}
-                    </td>
-                    <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                      {item?.itemInfo?.subGroup?.subGroupName}
-                    </td>
-                    <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                      {item?.itemInfo?.itemName}
-                    </td>
-                    <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                      {item?.rateCardName}
-                    </td>
-                  </tr>
-                );
-              })
+                  return (
+                    <tr key={idx}>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {item?.itemInfo?.group?.groupName}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {item?.itemInfo?.subGroup?.subGroupName}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {item?.itemInfo?.itemName}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {item?.itemInfo?.itemPrice}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {item?.rateCardName}
+                      </td>
+                    </tr>
+                  );
+                })
               : null}
             {tableItemData
               ? tableItemData[0].inclusions.map((skus: any, idx: any) => {
-                //let inclusions = JSON.parse(skus);
-                return (
-                  <tr key={idx}>
-                    <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                      {skus?.group?.groupName}
-                    </td>
-                    <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                      {skus?.subGroup?.subGroupName}
-                    </td>
-                    <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                      {skus?.itemName}
-                    </td>
-                  </tr>
-                );
-              })
+                  //let inclusions = JSON.parse(skus);
+                  return (
+                    <tr key={idx}>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {skus?.group?.groupName}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {skus?.subGroup?.subGroupName}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {skus?.itemName}
+                      </td>
+                    </tr>
+                  );
+                })
               : null}
             {/* //need to change a validatioin for rateCardId or
             itemsOfSelectedRateCard */}
