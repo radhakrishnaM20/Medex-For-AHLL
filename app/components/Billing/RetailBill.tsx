@@ -278,13 +278,13 @@ const RetailBill = () => {
   
 
   //=====================================update order by orderId===============================
-  let paidAmount = apiSchemaData?.payments?.reduce(function (
+  let paidAmount = apiSchemaData?.payments?apiSchemaData?.payments?.reduce(function (
     accumulator: any,
     item: any
   ) {
     return Number(accumulator) + Number(item?.paymentAmount);
   },
-  0);
+  0):0;
 
   // let dueAmount =
   //   (apiSchemaData?.totalAmount
@@ -337,7 +337,7 @@ const RetailBill = () => {
        Number(accumulator) +
           Number(item?.netValue))
 
-  }, 0))-(paidAmount/100)-cancelledAmount)
+  }, 0))-(paidAmount?(Number(paidAmount)/100):0)-cancelledAmount?cancelledAmount:0)
 
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {
@@ -361,12 +361,7 @@ const RetailBill = () => {
     finalAmount:partialAmount?partialAmount*100:dueAmount>0?dueAmount*100:0
   };
 
-  console.log(((tableItemData?.reduce(function (accumulator: any, item: any) {
-    return (
-       Number(accumulator) +
-          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
-      
-  }, 0))-(paidAmount/100)),"dueAmount");
+  //console.log(dueAmount,"dueAmount");
 
   
 
