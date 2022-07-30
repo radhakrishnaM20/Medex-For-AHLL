@@ -17,6 +17,8 @@ const PaymentSuccess = () => {
   const [userInfo, setUserInfo] = useState({});
   const [transactionData, settransactionData] = useState([]);
   const patientDetails = localStorage.getItem("pdetails");
+
+  let pineLabsData:any=[];
   console.log(`patientDetails :${patientDetails}`);
   let gatewayName = "";
   const getPaymentDetailsByMedexOrder = async (medexOrderId: any) => {
@@ -29,6 +31,8 @@ const PaymentSuccess = () => {
       if (checkouts.paymentGateway === "Pine Labs") {
         gatewayName = checkouts.paymentGateway;
         settransactionData(checkouts?.paymentDetails?.TransactionData);
+        pineLabsData=checkouts?.paymentDetails?.TransactionData;
+        //console.log(checkouts?.paymentDetails,pineLabsData,"paymentDetails");
       }
     })
     getAppUserId(GettingAxios?.data.checkout?.[0]?.referenceId, GettingAxios?.data);
@@ -48,28 +52,30 @@ const PaymentSuccess = () => {
     } else {
       alert("Medex Order Id Not Found.Please Try Again....!");
     }
-  }, [router?.query?.medexOrderId]);
+  }, [router?.query?.medexOrderId,1000]);
 
   const updateHandler = (responseData: any, userData: any) => {
     let transactionInfo: any;
     let payDetails = [];
 
     if (gatewayName === "Pine Labs") {
-
-      var transactionDate = transactionData.filter(data => data.Tag === "Transaction Date").map(filteredData => (
+      var transactionDate = pineLabsData.filter(data => data.Tag === "Transaction Date").map(filteredData => (
         filteredData.Value
       ))[0];
 
-      var transactionTime = new Date(transactionData.filter(data => data.Tag === "Transaction Time").map(filteredData => (
+      var transactionTime = new Date(pineLabsData.filter(data => data.Tag === "Transaction Time").map(filteredData => (
         filteredData.Value
       ))).toLocaleDateString("en-US");
-      let paymentMode = transactionData.filter(data => data.Tag === "PaymentMode").map(filteredData => (
+
+      let paymentMode = pineLabsData.filter(data => data.Tag === "PaymentMode").map(filteredData => (
         filteredData.Value
       ))[0];
-      let amount = transactionData.filter(data => data.Tag === "FinalAmount").map(filteredData => (
+
+      let amount = pineLabsData.filter(data => data.Tag === "FinalAmount").map(filteredData => (
         filteredData.Value
       ));
-      console.log(paymentMode, "paymentMode");
+
+      //console.log(paymentMode, "paymentMode");
       responseData?.checkout?.map((payments: any, idx: any) => {
         if (payments?.paymentDetails !== null || payments?.paymentDetails !== undefined) {
           transactionInfo = {
