@@ -51,10 +51,10 @@ class CONFIG {
         configObj.url = "http://localhost:3002";
         break;
       case "play":
-         configObj.url = "https://ordrs.play.medeintegra.dev";
+         configObj.url = "https://orders.play.medeintegra.dev";
         break;
       case "test":
-        configObj.url = "https://ordrs.play.medeintegra.dev";
+        configObj.url = "https://orders.play.medeintegra.dev";
         break;
       case "demo":
         configObj.url = "https://orders.play.medeintegra.dev";
