@@ -14,11 +14,15 @@ const BillTotal = ({
   hidecancel,
   selectedAgreement,
   setApiSchemaData,
-  ApiData
+  mappedItems,
+  ApiData,
+  setTotalAmount
 }: any) => {
   const [showModel, setShowModel] = useState(false);
 
   console.log(apiSchemaData, "apiSchemaData in bill total");
+
+  
 
   let totalBillAmount = 0;
   let sponshipAmount = 0;
@@ -41,20 +45,29 @@ const BillTotal = ({
       );
     },
       0);
+
   };
 
   console.log(selectedAgreement, "selectedAgreement");
 
-  totalBillAmount = tableItemData?.reduce(function (
+
+  totalBillAmount = mappedItems?.reduce(function (
     accumulator: any,
     item: any
   ) {
+        // setTotalAmount(totalBillAmount) 
+
+    console.log("totalBillAmount2",totalBillAmount)
+
     return (
       Number(accumulator) +
-      Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+      Number(item?.netValue)
     );
+
   },
     0);
+
+
 
 
   totalPaidAmount = apiSchemaData?.payments
@@ -157,7 +170,7 @@ const BillTotal = ({
       : totalBillAmount;
   apiSchemaData.employerToPay = sponshipAmount;
   setApiSchemaData(apiSchemaData);
-
+console.log("bill total Component")
 
   return (
     <>
@@ -244,6 +257,7 @@ const BillTotal = ({
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
+          
                   {Math.round(totalRefundableAmount)}
                 </div>
               </dd>

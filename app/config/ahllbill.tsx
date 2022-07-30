@@ -41,6 +41,7 @@ class CONFIG {
           getSpecificOrderByMedexOrderId: "orders/medexorder",
           updateTransactionInfoByOrderId:
             "orders/updateTransactionInfoByOrderId",
+         
         },
       },
     };
@@ -50,17 +51,17 @@ class CONFIG {
         configObj.url = "http://localhost:3002";
         break;
       case "play":
-         configObj.url = "https://orders.play.medeintegra.dev";
+         configObj.url = "http://localhost:3002";
         //configObj.url = "http://localhost:3002";
         break;
       case "test":
-        configObj.url = "https://payments.play.medeintegra.dev";
+        configObj.url = "https://ordrs.play.medeintegra.dev";
         break;
       case "demo":
-        configObj.url = "https://payments.play.medeintegra.dev";
+        configObj.url = "https://orders.play.medeintegra.dev";
         break;
       case "prod":
-        configObj.url = "https://payments.play.medeintegra.dev";
+        configObj.url = "https://orders.play.medeintegra.dev";
         break;
     }
     return configObj;
@@ -71,12 +72,12 @@ class CONFIG {
       path: {
         exchangeToken: "ahll/token/exchange",
         payments: {
-          comOrderCreate: "com/orders/create",
+          paymentOrderCreate: "orders/create",
           createReferenceId:
             "orders/ahll/UpdateOrderIdWithCOMReferrenceIdByFilter",
           createPaymentsOrder: "orders/create",
           updateMedexOrderByOrderId: "orders/updateMedexOrderByOrderId",
-          getSpecificOrderByMedexOrderId: "orders/medexorder",
+          checkoutByOrderId: "orders/checkoutByOrderId",
           updateTransactionInfoByOrderId:
             "orders/updateTransactionInfoByOrderId",
         },
@@ -85,19 +86,19 @@ class CONFIG {
 
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
       case "local":
-        configObj.url = "https://payments.play.medeintegra.dev";
+        configObj.url = "http://localhost:3001";
         break;
       case "play":
-        configObj.url = "https://payments.play.medeintegra.dev";
+        configObj.url = "http://localhost:3001";
         break;
       case "test":
-        configObj.url = "https://payments.play.medeintegra.dev";
+        configObj.url = "https://checkout.play.medeintegra.dev";
         break;
       case "demo":
-        configObj.url = "https://payments.play.medeintegra.dev";
+        configObj.url = "https://checkout.play.medeintegra.dev";
         break;
       case "prod":
-        configObj.url = "https://payments.play.medeintegra.dev";
+        configObj.url = "https://checkout.play.medeintegra.dev";
         break;
     }
     return configObj;
@@ -109,19 +110,19 @@ class CONFIG {
 
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
       case "local":
-        configObj.url = "https://payments.play.medeintegra.app";
+        configObj.url = "http://localhost:4200";
         break;
       case "play":
-        configObj.url = "https://payments.play.medeintegra.app";
+        configObj.url = "https://checkout.play.medeintegra.app";
         break;
       case "test":
-        configObj.url = "https://payments.play.medeintegra.app";
+        configObj.url = "https://checkout.play.medeintegra.app";
         break;
       case "demo":
-        configObj.url = "https://payments.play.medeintegra.app";
+        configObj.url = "https://checkout.play.medeintegra.app";
         break;
       case "prod":
-        configObj.url = "https://payments.play.medeintegra.app";
+        configObj.url = "https://checkout.play.medeintegra.app";
         break;
     }
     return configObj;
