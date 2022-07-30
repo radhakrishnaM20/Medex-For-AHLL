@@ -275,7 +275,7 @@ const RetailBill = () => {
   ) {
     return Number(accumulator) + Number(item?.paymentAmount);
   },
-  0);
+    0);
 
   // let dueAmount =
   //   (apiSchemaData?.totalAmount
@@ -312,19 +312,19 @@ const RetailBill = () => {
   //           : Number(accumulator) + Number(0);
   //       }, 0)
   //     : 0;
-  let cancelledAmount=tableItemData?.reduce(function (accumulator: any, item: any) {
-    return item?.isCancelled===true
+  let cancelledAmount = tableItemData?.reduce(function (accumulator: any, item: any) {
+    return item?.isCancelled === true
       ? Number(accumulator) +
-          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+      Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
       : Number(accumulator) + Number(0);
   }, 0)
 
-  const dueAmount =((tableItemData?.reduce(function (accumulator: any, item: any) {
+  const dueAmount = ((tableItemData?.reduce(function (accumulator: any, item: any) {
     return (
-       Number(accumulator) +
-          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
+      Number(accumulator) +
+      Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
 
-  }, 0))-(paidAmount/100)-cancelledAmount)
+  }, 0)) - (paidAmount / 100) - cancelledAmount)
 
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {
@@ -345,7 +345,7 @@ const RetailBill = () => {
     userReferenceId: queryId
       ? apiSchemaData?.patientId
       : apiSchemaData?.customerInfo?.appUserId,
-    extraInfo: partialAmount?partialAmount*100:dueAmount>0?dueAmount*100:0,
+    extraInfo: partialAmount ? partialAmount * 100 : dueAmount > 0 ? dueAmount * 100 : 0,
 
   };
   console.log(comOrderSchema, "comOrderSchema");
@@ -408,7 +408,7 @@ const RetailBill = () => {
           facilityId: apiSchemaData?.facilityInfo?.facilityId,
         };
         AHLLBilling.updateMedexOrderByOrderId(medexOrderSchema).then(
-          (res) => {}
+          (res) => { }
         );
         localStorage.setItem("orderId", apiSchemaData?.orderId);
         if (res?.data?.medexOrderId) {
@@ -577,7 +577,7 @@ const RetailBill = () => {
       </div>
       <div>
         {apiSchemaData.status === MedexOrderStatus.OPEN ||
-        apiSchemaData.status === MedexOrderStatus.NEW ? (
+          apiSchemaData.status === MedexOrderStatus.NEW ? (
           <BillAddItem
             apiData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}

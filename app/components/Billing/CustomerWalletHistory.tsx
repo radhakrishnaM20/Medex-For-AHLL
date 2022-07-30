@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import ahllWalletService from "../../services/walletService.service";
 import { SearchIcon } from '@heroicons/react/solid'
+import { useRouter } from "next/router";
 import Fuse from "fuse.js";
 import { dateNew } from "./ReUsableFunctions";
 const CustomerWalletHistory = () => {
@@ -10,12 +11,16 @@ const CustomerWalletHistory = () => {
     const [filterData, setFilterData] = useState([]);
     const [transationTypeFilter, setTransationTypeFilter] = useState([]);
 
+    const router = useRouter();
+    const customerNumber = router.query.customerNumber;
+
 
     const getHistory = async () => {
-        const walletHistoryData = await ahllWalletService.getWalletHistory();
-        setWalletHistory(walletHistoryData?.data?.historyData);
-        setTransationTypeFilter(walletHistoryData?.data?.historyData)
-        setFilterData(walletHistoryData?.data?.historyData);
+
+        const walletHistoryData = await ahllWalletService.getWalletHistoryByNumber(customerNumber);
+        setWalletHistory(walletHistoryData?.data?.userHistory);
+        setTransationTypeFilter(walletHistoryData?.data?.userHistory)
+        setFilterData(walletHistoryData?.data?.userHistory);
     }
 
     const filterHandler = (e: any) => {
@@ -45,7 +50,6 @@ const CustomerWalletHistory = () => {
             setWalletHistory(transationTypeFilter)
         }
     }
-
     useEffect(() => {
         getHistory();
     }, []);

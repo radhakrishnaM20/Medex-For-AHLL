@@ -11,7 +11,9 @@ class CONFIG {
           updatewalletByOrderId: 'wallet',
           createWalletHistory: 'wallet-history',
           getAllWalletHistory: 'wallet-history/history',
-          refundwallet : 'refundwallet/refundwalletnew'
+          refundwallet: 'refundwallet/refundwalletnew',
+          getWalletByPhone: 'wallet/getWalletByPhoneNumber',
+          getWalletHistoryByNumber: 'wallet/getWalletHistoryByNumber'
         }
       }
     };

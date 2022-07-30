@@ -3,7 +3,7 @@ import style from "./Billing.module.css";
 // import AppUserId from "../../services/getAppUserId.service";
 import { useRouter } from "next/router";
 import { useAppSelector } from "../../redux/hooks";
-import {PaperClipIcon} from "@heroicons/react/outline";
+import { PaperClipIcon } from "@heroicons/react/outline";
 
 const CustomerInfo = ({ patientDetails }: any) => {
   const loggedInUser: any = useAppSelector(
