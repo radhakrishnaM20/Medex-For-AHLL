@@ -238,7 +238,7 @@ const BillActionCenter = ({
 
     const PrintEstimatePdf = () => {
       router.push({
-        pathname:'EstimatePdf',
+        pathname:"/print/estimatePdf",
         query:{orderId}
        })
     }

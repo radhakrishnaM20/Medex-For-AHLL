@@ -1,5 +1,7 @@
 //@ts-nocheck
-import { Dialog, Transition } from "@headlessui/react";
+import { Dialog, Transition, Listbox } from "@headlessui/react";
+import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
+
 import Router, { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
 import userinfo from "../../services/getAppUserId.service";
@@ -379,7 +381,8 @@ export default function MedexUid({ color }: any, e: any) {
   }, [router]);
 
   const Placeorder = async (e: any) => {
-    let flowName = e.target.value;
+    let flowName = e.value;
+    // let flowName = e.target.value;
     console.log(flowName, "values of flow");
     let employerInfo: any = null;
     if (flowName === "corporate_agreement") {
@@ -460,19 +463,55 @@ export default function MedexUid({ color }: any, e: any) {
       AppUserId
     );
   };
+  function classNames(...classes: any) {
+    return classes.filter(Boolean).join(" ");
+  }
+  let checkoutOptions = [];
+  console.log(Otype, "order type in medex ui");
+  if (Otype === MedexOrderType.CORPORATE_AGREEMENT) {
+    checkoutOptions = [
+      { title: "Corporate", value: MedexOrderType.CORPORATE_AGREEMENT },
+      {
+        title: "Retail",
+        value: MedexOrderType.RETAIL,
+      },
+      {
+        title: "Custom",
+        value: MedexOrderType.CUSTOM,
+      },
+    ];
+  } else {
+    checkoutOptions = [
+      {
+        title: "Retail",
+        value: MedexOrderType.RETAIL,
+      },
+      {
+        title: "Custom",
+        value: MedexOrderType.CUSTOM,
+      },
+    ];
+  }
 
-  const checkoutOptions = [
-    {
-      title: "Retail",
-      description: "Pay due amount at in single transaction.",
-      current: true,
-    },
-    {
-      title: "Corporate",
-      description: "Split payment for due amount into multiple transactions.",
-      current: false,
-    },
-  ];
+  const [selectedCheckout, setSelectedCheckout] = useState(() => ({
+    title: "Select",
+    disabled: true,
+    value: null,
+  }));
+
+  const handleSelectChange = (e: any) => {
+    console.log(e, "handle submit");
+    setSelectedCheckout(e);
+    Placeorder(e);
+  };
+
+  console.log(selectedCheckout, "selected checkout");
+  const routeByOrderType = () => {
+    if (selectedCheckout.title === "Retail") {
+      router.push("/");
+    }
+  };
+
   console.log(Otype, `Otype`);
   const myDate = new Date(Dob * 1000);
   const pedate = moment(myDate).utc(true).format("YYYY-MM-DD");
@@ -480,235 +519,6 @@ export default function MedexUid({ color }: any, e: any) {
     <>
       <div className="bg-fa h-full">
         <div className="mx-auto py-6 sm:px-6 lg:px-8 h-full">
-          {/* <h1 className="text-lg font-medium text-gray-900 mb-3">
-            Patient Information
-          </h1>
-
-          <div className="grid grid-cols-12 gap-6 mt-4 mb-4">
-            <div className="col-span-12 sm:col-span-12 lg:col-span-9">
-              <div className="grid grid-cols-12 gap-1">
-                <div className="col-span-12 sm:col-span-4 lg:col-span-4">
-                  <div className="bg-white shadow rounded-r-none rounded-l-md">
-                    <div
-                      className="p-2 text-center"
-                      style={{ minHeight: "250px" }}
-                    >
-                      <img
-                        className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 m-auto"
-                        src={DpPhoto}
-                        alt=""
-                        onError={(e: any) => {
-                          e.target.onerror = null;
-                          e.target.src = "../images/df.png";
-                        }}
-                      />
-                      <h3 className="text-lg font-semibold mb-1">
-                        {PTitle + "." + FName + " " + MName + " " + LName}
-                      </h3>
-                      <p className="mb-2 font-semibold">{Emailid}</p>
-                      <div>
-                        <button
-                          type="button"
-                          onClick={() => setOpen(true)}
-                          className="text-white bg-cyan-500 hover:bg-cyan-800 focus:ring-4 focus:ring-cyan-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-cyan-600 dark:hover:bg-cyan-700 dark:focus:ring-cyan-800"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-4 w-4"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth={2}
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                            />
-                          </svg>
-                        </button>
-                        {routerNew.query?.showPackage === "hide" ? (
-                          <div />
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => csetOpen(true)}
-                            className="text-white bg-yellow-500 hover:bg-yellow-800 focus:ring-4 focus:ring-yellow-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-yellow-600 dark:hover:bg-yellow-700 dark:focus:ring-yellow-800"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-4 w-4"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                              strokeWidth={2}
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                              />
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                              />
-                            </svg>
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  className="col-span-12 sm:col-span-8 lg:col-span-8"
-                  style={{
-                    width: `${
-                      routerNew.query?.showPackage === "hide" ? "55vw" : "100%"
-                    }`,
-                  }}
-                >
-                  <div className="bg-white shadow rounded-l-none rounded-r-md">
-                    <div className="py-2 px-5" style={{ minHeight: "250px" }}>
-                      <div className="grid grid-cols-12 gap-1">
-                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b pb-2 mr-4">
-                          <p className="text-base font-medium text-slate-400">
-                            Gender
-                          </p>
-                          <p className="text-md font-semibold"> {Gender}</p>
-                        </div>
-                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b pb-2 mr-4">
-                          <p className="text-base font-medium text-slate-400">
-                            Date of Birth
-                          </p>
-                          <p className="text-md font-semibold">
-                            {" "}
-                            {moment(pedate).format("DD-MM-YYYY")}
-                          </p>
-                        </div>
-                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b pb-2">
-                          <p className="text-base font-medium text-slate-400">
-                            Mobile No
-                          </p>
-                          <p className="text-md font-semibold"> {Mnumber}</p>
-                        </div>
-                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b py-4 mr-4">
-                          <p className="text-base font-medium text-slate-400">
-                            Address
-                          </p>
-                          <p className="text-md font-semibold"> {Address}</p>
-                        </div>
-                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b py-4 mr-4">
-                          <p className="text-base font-medium text-slate-400">
-                            City
-                          </p>
-                          <p className="text-md font-semibold"> {City}</p>
-                        </div>
-                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b py-4">
-                          <p className="text-base font-medium text-slate-400">
-                            Pincode
-                          </p>
-                          <p className="text-md font-semibold"> {Pincode}</p>
-                        </div>
-                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
-                          <p className="text-base font-medium text-slate-400">
-                            Bloodgroup
-                          </p>
-                          <p className="text-md font-semibold"> {Bloodgroup}</p>
-                        </div>
-                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
-                          <p className="text-base font-medium text-slate-400">
-                            Marital Status
-                          </p>
-                          <p className="text-md font-semibold"> {Mstatus}</p>
-                        </div>
-
-                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 py-4">
-                          <p className="text-base font-medium text-slate-400">
-                            Corporate Name
-                          </p>
-                          <p className="text-md font-semibold">{Corpempname}</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {routerNew.query?.showPackage === "hide" ? null : (
-              <div className="col-span-12 sm:col-span-3 lg:col-span-3">
-                <div className="bg-white shadow rounded-md">
-                  <div className="p-2 mx-2" style={{ minHeight: "250px" }}>
-                    <div className="flex justify-between items-center mb-2">
-                      <p className="font-medium">Package Details</p>
-                      <button
-                        onClick={(e) => Familytagging()}
-                        type="button"
-                        className="inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                      >
-                        Family Tagging
-                      </button>
-                    </div>
-
-                    <div className="bg-gray-200 rounded-md mt-3 p-2">
-                      <div className="flex justify-between items-center mb-2">
-                        <p className="text-sm font-medium text-gray-900">
-                          Package / Rate Card
-                        </p>
-                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                          Test
-                        </span>
-                      </div>
-
-                      <div className="flex justify-between items-center mb-2">
-                        <p className="text-sm font-medium text-gray-900">
-                          Valid Till
-                        </p>
-                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                          10-10-2022
-                        </span>
-                      </div>
-
-                      <div className="flex justify-between items-center mb-2">
-                        <p className="text-sm font-medium text-gray-900">
-                          Service Last Availed On
-                        </p>
-                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                          Test
-                        </span>
-                      </div>
-
-                      <div className="flex justify-between items-center">
-                        <p className="text-sm font-medium text-gray-900">
-                          Reward Points
-                        </p>
-                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                          999
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="grid grid-cols-12 gap-6 mt-4 mb-4">
-            <div className="col-span-12 sm:col-span-12 lg:col-span-9">
-              <div
-                className="bg-white shadow rounded-md"
-                style={{
-                  width: `${
-                    routerNew.query?.showPackage === "hide" ? "74.5vw" : "100%"
-                  }`,
-                }}
-              >
-              
-            </div>)}
-          </div> */}
-
           <div className="bg-white shadow overflow-hidden sm:rounded-lg">
             <div className="px-2 py-4 sm:px-6 grid grid-cols-7 gap-4">
               <h3 className="text-lg font-medium text-gray-900 col-start-1">
@@ -840,30 +650,106 @@ export default function MedexUid({ color }: any, e: any) {
                         <div>
                           <form className="flex items-center justify-center">
                             <div>
-                              <label className="block text-sm font-medium text-gray-700">
+                              <label className="block text-sm font-medium text-gray-700 ">
                                 OrderType{" "}
                                 <span className="text-red-600">*</span>
                               </label>
-                              <select
-                                id="ordertype"
-                                defaultValue={Otype}
-                                // value={Otype}
-                                // onChange={(e) => SetOtype(e.target.value)}
-                                onChange={(e) => Placeorder(e)}
-                                className="mt-1 block w-28 py- px-3  border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                              <Listbox
+                                value={selectedCheckout}
+                                onChange={handleSelectChange}
                               >
-                                {Otype !== MedexOrderType.RETAIL ? (
-                                  <option value="corporate_agreement">
-                                    Corporate
-                                  </option>
-                                ) : null}
-                                <option value="" hidden>
-                                  Select
-                                </option>
-                                <option value="retail">Retail</option>
+                                {({ open }) => (
+                                  <>
+                                    <div className="relative ">
+                                      <div className="inline-flex shadow-sm rounded-md divide-x divide-indigo-600">
+                                        <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-indigo-600">
+                                          <div className="relative inline-flex items-center bg-indigo-600 py-2 pl-3 pr-4 border border-transparent  rounded-l-md shadow-sm text-white">
+                                            <CheckIcon
+                                              className="h-5 w-5"
+                                              aria-hidden="true"
+                                            />
+                                            <p className="ml-2.5 text-sm font-medium">
+                                              {selectedCheckout.title}
+                                            </p>
+                                          </div>
+                                          <Listbox.Button className="relative inline-flex items-center bg-indigo-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-white hover:bg-indigo-600 focus:outline-none focus:z-10 focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-indigo-500">
+                                            <ChevronDownIcon
+                                              className="h-5 w-5 text-white"
+                                              aria-hidden="true"
+                                            />
+                                          </Listbox.Button>
+                                        </div>
+                                      </div>
 
-                                <option value="custom">Custom</option>
-                              </select>
+                                      <Transition
+                                        show={open}
+                                        as={Fragment}
+                                        leave="transition ease-in duration-100"
+                                        leaveFrom="opacity-100"
+                                        leaveTo="opacity-0"
+                                      >
+                                        <Listbox.Options className="origin-top-right absolute z-10 right-0 mt-2 w-36 rounded-md shadow-lg overflow-hidden bg-white divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none">
+                                          {checkoutOptions.map((option) => (
+                                            <Listbox.Option
+                                              key={option.title}
+                                              //   defaultValue={"Select"}
+                                              className={({ active }) =>
+                                                classNames(
+                                                  active
+                                                    ? "text-white bg-indigo-500"
+                                                    : "text-gray-900",
+                                                  "cursor-default select-none relative p-4 text-sm"
+                                                )
+                                              }
+                                              value={option}
+                                            >
+                                              {({ selected, active }) => (
+                                                <div className="flex flex-col">
+                                                  <div className="flex justify-between">
+                                                    <p
+                                                      className={
+                                                        selected
+                                                          ? "font-semibold"
+                                                          : "font-normal"
+                                                      }
+                                                    >
+                                                      {option.title}
+                                                    </p>
+                                                    {selected ? (
+                                                      <span
+                                                        className={
+                                                          active
+                                                            ? "text-white"
+                                                            : "text-indigo-500"
+                                                        }
+                                                      >
+                                                        <CheckIcon
+                                                          className="h-5 w-5"
+                                                          aria-hidden="true"
+                                                        />
+                                                      </span>
+                                                    ) : null}
+                                                  </div>
+                                                  <p
+                                                    className={classNames(
+                                                      active
+                                                        ? "text-indigo-200"
+                                                        : "text-gray-500",
+                                                      "mt-2"
+                                                    )}
+                                                  >
+                                                    {option.description}
+                                                  </p>
+                                                </div>
+                                              )}
+                                            </Listbox.Option>
+                                          ))}
+                                        </Listbox.Options>
+                                      </Transition>
+                                    </div>
+                                  </>
+                                )}
+                              </Listbox>
 
                               <div className="invalid-feedback text-red-500 text-sm">
                                 {errors.ordertype?.message}
