@@ -15,7 +15,8 @@ const DepositItemsList = ({
   const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();
   console.log(hidecancel, "hidecancel");
 
-  console.log(ApiData, "tableItemData while adding in items");
+  console.log(  tableItemData,
+     "tableItemData while adding in items");
 
   let isEditable =
     (ApiData?.orderType === MedexOrderType.RETAIL ||
@@ -65,6 +66,8 @@ const DepositItemsList = ({
   }, [tableItemData]);
 
   console.log(tableItemData, "table item data out func");
+ 
+  console.log('setTableItemData',tableItemData)
 
   const settingTotalAmount = (e: any, contest: any, idx: any) => {
     setPriceOfItemForCustom(e.target.value);
@@ -77,9 +80,9 @@ const DepositItemsList = ({
     });
     setTableItemData([...tableItemData]);
 
-    console.log(ApiData?.lineItems, "api data in setting total amount");
+   // console.log(ApiData?.lineItems, "api data in setting total amount");
   };
-  console.log(ApiData, "api data in setting total amount");
+  console.log(tableItemData, "api data in setting total amount");
 
   const showSlider = () => {
     setShow(true);
@@ -214,23 +217,7 @@ const DepositItemsList = ({
                             </td>
                           ) : null}
 
-                          {MedexOrderType.CORPORATE_AGREEMENT ===
-                          ApiData?.orderType ? (
-                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              <div>
-                                {contest.inclusions.length > 0 ? (
-                                  <a
-                                    onClick={(e) => showSlider()}
-                                    className="underline text-grey-700 mt-2 mr-2 cursor-pointer"
-                                  >
-                                    {contest?.itemName}
-                                  </a>
-                                ) : (
-                                  contest?.itemName
-                                )}
-                              </div>
-                            </td>
-                          ) : null}
+                          
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.group?.groupName}
@@ -266,13 +253,13 @@ const DepositItemsList = ({
                             )}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {/* {tableItemData[idx].quantity} */}
-                            1
+                            {contest?.quantity}
+                            
                           </td>
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {Number(contest?.unitPrice) *
-                              Number(tableItemData[idx]?.quantity)}
+                              Number(contest?.quantity)}
                           </td>
 
                         </tr>

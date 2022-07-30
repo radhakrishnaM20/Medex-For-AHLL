@@ -131,8 +131,8 @@ export default function BillTotal(
   
   
     console.log(totalDueAmount, "total due amounts");
-    apiSchemaData.amount = totalBillAmount;
-    //apiSchemaData.totalPaidAmount = totalPaidAmount;
+    apiSchemaData.amountPaid = totalBillAmount;
+    apiSchemaData.totalPaidAmount = totalBillAmount;
     
     setApiSchemaData(apiSchemaData);
   return (
