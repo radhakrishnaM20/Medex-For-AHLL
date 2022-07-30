@@ -93,6 +93,7 @@ const ViewCustomPage = () => {
         ).then((res) => res.data?.order);
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
+        paymentOrderCreate.medexOrderId=objOrderId;
         console.log(medexOrder, "apiSchemaFormat1");
         (apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId),
           (apiSchemaFormat.orderId = medexOrder?.orderId);
@@ -348,7 +349,7 @@ const ViewCustomPage = () => {
   let cancelledAmount=tableItemData?.reduce(function (accumulator: any, item: any) {
     return item?.isCancelled===true
       ? Number(accumulator) +
-          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+          Number(item?.netValue)
       : Number(accumulator) + Number(0);
   }, 0)
 
@@ -359,25 +360,16 @@ const ViewCustomPage = () => {
 
   }, 0))-(paidAmount/100)-cancelledAmount)
 
-
-  const objPackageList: any = [];
-  tableItemData?.map((items: any) => {
-    const packageschema = {
-      packageId: items?.itemId,
-      packageName: items?.itemName,
-      amountInPaise: items?.netValue * 100,
-    };
-    objPackageList.push(packageschema);
-  });
-  const comOrderSchema = {
-    clientOrderId: apiSchemaData?.orderId,
-    merchantId: process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
-    packageList: objPackageList,
+  const paymentOrderCreate = {
+    clientId:apiSchemaData?.clientId,
+    facilityInfo:apiSchemaData?.facilityInfo,
+    medexOrderId:apiSchemaData?.orderId,
+    merchantId:process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
+    lineItems: apiSchemaData.lineItems,
     redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-    userReferenceId: queryId
-      ? apiSchemaData?.patientId
-      : apiSchemaData?.customerInfo?.appUserId,
+    referenceId: apiSchemaData?.customerInfo?.appUserId,
       extraInfo: partialAmount?partialAmount*100:dueAmount>0?dueAmount*100:0,
+      finalAmount:partialAmount?partialAmount*100:dueAmount>0?dueAmount*100:0
   };
 
   const updateOpenOrder = () => {
@@ -440,23 +432,25 @@ const ViewCustomPage = () => {
 
   const createPaymentOrder = async () => {
     queryId ? CreateOrdersData() : "";
-    console.log(apiSchemaData, "api schema in create order");
-    AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
-      if (res?.data?.medexOrderId) {
-        apiSchemaData.medexorderId = res?.data?.medexOrderId;
-        let medexOrderSchema = {
-          orderId: apiSchemaData?.orderId,
-          medexOrderId: res?.data?.medexOrderId,
-          facilityId: apiSchemaData?.facilityInfo?.facilityId,
-        };
-        AHLLBilling.updateMedexOrderByOrderId(medexOrderSchema).then(
-          (res) => {}
-        );
+    console.log(apiSchemaData, "api schema in create order")
+    paymentOrderCreate.medexOrderId=localStorage.getItem("orderId");
+    AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
+      if (res?.data?.checkoutId) {
+
+        // apiSchemaData.medexorderId = res?.data?.medexOrderId;
+        // let medexOrderSchema={
+        //   orderId:apiSchemaData?.orderId,
+        //   medexOrderId:res?.data?.medexOrderId,
+        //   facilityId:apiSchemaData?.facilityInfo?.facilityId
+        // }
+        // AHLLBilling.updateMedexOrderByOrderId(medexOrderSchema).then((res)=>{
+          
+        // })
         localStorage.setItem("orderId", apiSchemaData?.orderId);
         //UpdateOrdersData();
-        if (res?.data?.medexOrderId) {
+        if (res?.data?.checkoutId) {
           let razorpayLink = AHLLBilling.connectRazorpaygateway(
-            res?.data?.medexOrderId,
+            res?.data?.checkoutId,
             apiSchemaData?.customerInfo?.phone,
             apiSchemaData?.customerInfo?.email,
             apiSchemaData?.customerInfo?.appUserId
@@ -638,6 +632,7 @@ const ViewCustomPage = () => {
           partialPayHandler={partialPayHandler}
           hidecancel={hidecancel}
           setHideCancel={setHideCancel}
+          tableItemData={tableItemData}
         />
         {loading ? <Loader loading={loading} /> : null}
       </div>

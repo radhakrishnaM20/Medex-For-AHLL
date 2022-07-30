@@ -254,9 +254,9 @@ class CONFIG {
             url: "https://iam.play.medeintegra.dev",
             path: {
                 exchangeToken: "ahll/token/exchange",
-                getMedexUser: "users/get/",
+                getMedexUser: "users/get",
                 getuserid: {
-                    getappuserid: "users/get/appuser/",
+                    getappuserid: "users/get/appuser",
                 },
             },
         };

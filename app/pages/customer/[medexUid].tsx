@@ -149,7 +149,7 @@ export default function MedexUid({ color }: any, e: any) {
     );
     SetReligion(patientData?.data?.user?.appUserInfo?.personalInfo?.religion);
     SetLanguage(patientData?.data?.user?.appUserInfo?.communication);
-    SetEmailid(patientData?.data?.user?.appUserInfo?.communication?.emailId);
+    SetEmailid(patientData?.data?.user?.appUserInfo?.communication?.emailId?patientData?.data?.user?.appUserInfo?.communication?.emailId:patientData?.data?.user?.appUserInfo?.email);
     SetCorpempname(
       patientData?.data?.user?.appUserInfo?.employerInfo?.employerName
     );

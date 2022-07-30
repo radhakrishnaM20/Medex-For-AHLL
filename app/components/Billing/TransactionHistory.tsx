@@ -39,6 +39,7 @@ function TransactionHistory({ apiSchemaData }: any) {
       },
     });
   };
+  const exchangeToken = localStorage.getItem("exchangeToken");
 
   return (
     <div>
@@ -108,7 +109,7 @@ function TransactionHistory({ apiSchemaData }: any) {
                             onClick={() => {
                               router.push({
                                 pathname: "/print/cashPdf",
-                                query: {orderId, paymentId: contest?.paymentId },
+                                query: {orderId, paymentId: contest?.paymentId, authToken: exchangeToken},
                               });
                             }}
                           >

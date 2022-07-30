@@ -60,6 +60,7 @@ const RetailBill = () => {
         ).then((res) => res.data?.order);
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
+        paymentOrderCreate.medexOrderId=objOrderId;
         console.log(medexOrder, "apiSchemaFormat1");
         (apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId),
           (apiSchemaFormat.orderId = medexOrder?.orderId);
@@ -247,6 +248,7 @@ const RetailBill = () => {
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
+        paymentOrderCreate.medexOrderId=res?.data?.orderId;
         localStorage.setItem("orderId", res?.data?.orderId);
         if (estimateRoutingStatus) {
           router.push({
@@ -272,14 +274,17 @@ const RetailBill = () => {
     });
   };
 
+
+  
+
   //=====================================update order by orderId===============================
-  let paidAmount = apiSchemaData?.payments?.reduce(function (
+  let paidAmount = apiSchemaData?.payments?apiSchemaData?.payments?.reduce(function (
     accumulator: any,
     item: any
   ) {
     return Number(accumulator) + Number(item?.paymentAmount);
   },
-  0);
+  0):0;
 
   // let dueAmount =
   //   (apiSchemaData?.totalAmount
@@ -322,7 +327,7 @@ const RetailBill = () => {
   ) {
     return item?.isCancelled === true
       ? Number(accumulator) +
-          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+          Number(item?.netValue)
       : Number(accumulator) + Number(0);
   },
   0);
@@ -332,7 +337,7 @@ const RetailBill = () => {
        Number(accumulator) +
           Number(item?.netValue))
 
-  }, 0))-(paidAmount/100)-cancelledAmount)
+  }, 0))-((Number(paidAmount)/100))-cancelledAmount)
 
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {
@@ -343,23 +348,23 @@ const RetailBill = () => {
     };
     objPackageList.push(packageschema);
   });
-  console.log(dueAmount, partialAmount, "dueAmount");
 
-  const comOrderSchema = {
-    clientOrderId: apiSchemaData?.orderId,
-    merchantId: process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
-    packageList: objPackageList,
+  const paymentOrderCreate = {
+    clientId:apiSchemaData?.clientId,
+    facilityInfo:apiSchemaData?.facilityInfo,
+    medexOrderId:apiSchemaData?.orderId?apiSchemaData?.orderId:'',
+    merchantId:process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
+    lineItems: tableItemData,
     redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-    userReferenceId: queryId
-      ? apiSchemaData?.patientId
-      : apiSchemaData?.customerInfo?.appUserId,
-    extraInfo: partialAmount
-      ? partialAmount * 100
-      : dueAmount > 0
-      ? dueAmount * 100
-      : 0,
+    referenceId: apiSchemaData?.customerInfo?.appUserId,
+    extraInfo: partialAmount?partialAmount*100:dueAmount>0?dueAmount*100:0,
+    finalAmount:partialAmount?partialAmount*100:dueAmount>0?dueAmount*100:0
   };
-  console.log(comOrderSchema, "comOrderSchema");
+
+  console.log(dueAmount,"dueAmount");
+
+  
+
   const updateOpenOrder = () => {
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
@@ -409,22 +414,26 @@ const RetailBill = () => {
 
   const createPaymentOrder = async () => {
     queryId ? CreateOrdersData() : "";
-    console.log(apiSchemaData, "api schema in create order");
-    AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
-      if (res?.data?.medexOrderId) {
-        apiSchemaData.medexorderId = res?.data?.medexOrderId;
-        let medexOrderSchema = {
-          orderId: apiSchemaData?.orderId,
-          medexOrderId: res?.data?.medexOrderId,
-          facilityId: apiSchemaData?.facilityInfo?.facilityId,
-        };
-        AHLLBilling.updateMedexOrderByOrderId(medexOrderSchema).then(
-          (res) => {}
-        );
+    paymentOrderCreate.medexOrderId=localStorage.getItem("orderId");
+    console.log(apiSchemaData,paymentOrderCreate.medexOrderId, "api schema in create order");
+    console.log(paymentOrderCreate,"paymentOrderCreate");
+    AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
+      if (res?.data?.checkoutId) {
+       
+        // apiSchemaData.medexorderId = res?.data?.checkoutId;
+        // let medexOrderSchema={
+        //   orderId:apiSchemaData?.orderId,
+        //   medexOrderId:res?.data?.medexOrderId,
+        //   facilityId:apiSchemaData?.facilityInfo?.facilityId
+        // }
+        // AHLLBilling.updateMedexOrderByOrderId(medexOrderSchema).then((res)=>{
+          
+        // })
+        
         localStorage.setItem("orderId", apiSchemaData?.orderId);
-        if (res?.data?.medexOrderId) {
+        if (res?.data?.checkoutId) {
           let razorpayLink = AHLLBilling.connectRazorpaygateway(
-            res?.data?.medexOrderId,
+            res?.data?.checkoutId,
             apiSchemaData?.customerInfo?.phone,
             apiSchemaData?.customerInfo?.email,
             apiSchemaData?.customerInfo?.appUserId
@@ -584,6 +593,7 @@ const RetailBill = () => {
           hidecancel={hidecancel}
           setHideCancel={setHideCancel}
           setApiSchemaData={setApiSchemaData}
+          tableItemData={tableItemData}
         />
         {loading ? <Loader /> : null}
       </div>
