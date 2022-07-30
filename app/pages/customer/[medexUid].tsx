@@ -63,7 +63,8 @@ export default function MedexUid({ color }: any, e: any) {
   const [LocationData, setLocationData] = useState([]);
   const [PincodeData, setPincodeData] = useState([]);
   const [Prisamuhid, SetPrisamuhid] = useState("");
-
+  const [getFlowType, setGetFlowType] = useState("");
+  const [selectedCheckout, setSelectedCheckout] = useState({});
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -85,6 +86,7 @@ export default function MedexUid({ color }: any, e: any) {
   const [getPatientData, setGetPatientData] = useState([]);
 
   //******Get Corporate Data API**********//
+
   const getCorporateInfo = async () => {
     const corpInfo = await iamService.getCorporates();
     const result = JSON.parse(JSON.stringify(corpInfo));
@@ -106,9 +108,20 @@ export default function MedexUid({ color }: any, e: any) {
     console.log("patient dataaaaaaaa", patientData);
     if (patientData?.data?.user?.appUserInfo?.employerInfo) {
       SetOtype("corporate_agreement");
+      setSelectedCheckout({
+        title: "Corporate",
+        disabled: true,
+        value: null,
+      });
     } else {
       SetOtype("retail");
+      setSelectedCheckout({
+        title: "Retail",
+        disabled: true,
+        value: null,
+      });
     }
+
     SetAppUserId(patientData?.data?.user?.appUserId);
     SetAppUserDisplayId(patientData?.data?.user?.appUserDisplayId);
     SetMedexUid(patientData?.data?.user?.medexUID);
@@ -493,16 +506,35 @@ export default function MedexUid({ color }: any, e: any) {
     ];
   }
 
-  const [selectedCheckout, setSelectedCheckout] = useState(() => ({
-    title: "Select",
-    disabled: true,
-    value: null,
-  }));
+  console.log(
+    MedexOrderType.CORPORATE_AGREEMENT,
+    Otype,
+    "corporate details of cutomer"
+  );
+  console.log(Otype === MedexOrderType.CORPORATE_AGREEMENT, "status");
+
+  //   Otype == MedexOrderType.CORPORATE_AGREEMENT
+  //   ? {
+  //       title: "Corporate",
+  //       disabled: true,
+  //       value: null,
+  //     }
+  //   : {
+  //       title: "Retail",
+  //       disabled: true,
+  //       value: null,
+  //     }
+
+  console.log(selectedCheckout, "selected checkout");
 
   const handleSelectChange = (e: any) => {
-    console.log(e, "handle submit");
-    setSelectedCheckout(e);
-    Placeorder(e);
+    if (e.value) {
+      setSelectedCheckout(e);
+      Placeorder(e);
+    } else {
+      e = { value: Otype };
+      Placeorder(e);
+    }
   };
 
   console.log(selectedCheckout, "selected checkout");
@@ -663,7 +695,12 @@ export default function MedexUid({ color }: any, e: any) {
                                     <div className="relative ">
                                       <div className="inline-flex shadow-sm rounded-md divide-x divide-indigo-600">
                                         <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-indigo-600">
-                                          <div className="relative inline-flex items-center bg-indigo-600 py-2 pl-3 pr-4 border border-transparent  rounded-l-md shadow-sm text-white">
+                                          <div
+                                            onClick={() =>
+                                              handleSelectChange(e)
+                                            }
+                                            className="relative inline-flex items-center bg-indigo-600 py-2 pl-3 pr-4 border border-transparent  rounded-l-md shadow-sm text-white"
+                                          >
                                             <CheckIcon
                                               className="h-5 w-5"
                                               aria-hidden="true"
@@ -785,7 +822,10 @@ export default function MedexUid({ color }: any, e: any) {
                       </div>
 
                       <TabPanel>
-                        <Openorders patientData={getPatientData} />
+                        <Openorders
+                          patientData={getPatientData}
+                          getFlowType={setGetFlowType}
+                        />
                       </TabPanel>
                       {/* <TabPanel>
                         <ClosedOrders />

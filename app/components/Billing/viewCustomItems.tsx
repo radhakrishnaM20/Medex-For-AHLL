@@ -3,9 +3,11 @@ import { useEffect, useState } from "react";
 import { MedexOrderType } from "../../models/MedexOrder";
 import { Sku_Type } from "../../models/MedexSku";
 import skuservice from "../../services/sku.service";
+import Loader from "./Loader";
 
 function ViewCustomItems({}: any) {
   const [filteredSku, setFilteredSku] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [sortSku, setSortSku] = useState([]);
   const skuList = async () => {
     const skuData = await skuservice.getSkudata();
@@ -17,6 +19,7 @@ function ViewCustomItems({}: any) {
     });
     setFilteredSku([...filteredSku]);
     setSortSku([...filteredSku]);
+    setLoading(false);
   };
   console.log(filteredSku, `filtered Items`);
   useEffect(() => {
@@ -40,60 +43,66 @@ function ViewCustomItems({}: any) {
 
   return (
     <div>
-      <div className="w-52">
-        <table className="w-full divide-y  divide-gray-200">
-          <thead className="bg-gray-50">
-            <tr>
-              <th
-                scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider flex"
-              >
-                Item Code
-              </th>
-              <th
-                scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-              >
-                Item Name
-              </th>
-              <th
-                scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-              >
-                Group
-              </th>
-              <th
-                scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-              >
-                sub Group
-              </th>
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y  divide-gray-200">
-            {filteredSku
-              ? filteredSku.map((res: any, idx: any) => {
-                  return (
-                    <tr key={idx}>
-                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                        {res?.skuCode}
-                      </td>
-                      <td className="px-6 py-4 w-12 text-left text-sm text-gray-500">
-                        {res?.skuName}
-                      </td>
-                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                        {res?.skuGroup?.skuGroupName}
-                      </td>
-                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                        {res?.skuSubGroup?.skuSubGroupName}
-                      </td>
-                    </tr>
-                  );
-                })
-              : null}
-          </tbody>
-        </table>
-      </div>
+      {loading ? (
+        <div>
+          <Loader open={loading} setOpen={setLoading} />
+        </div>
+      ) : (
+        <div className="w-52">
+          <table className="w-full divide-y  divide-gray-200">
+            <thead className="bg-gray-50">
+              <tr>
+                <th
+                  scope="col"
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider flex"
+                >
+                  Item Code
+                </th>
+                <th
+                  scope="col"
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                >
+                  Item Name
+                </th>
+                <th
+                  scope="col"
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                >
+                  Group
+                </th>
+                <th
+                  scope="col"
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                >
+                  sub Group
+                </th>
+              </tr>
+            </thead>
+            <tbody className="bg-white divide-y  divide-gray-200">
+              {filteredSku
+                ? filteredSku.map((res: any, idx: any) => {
+                    return (
+                      <tr key={idx}>
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                          {res?.skuCode}
+                        </td>
+                        <td className="px-6 py-4 w-12 text-left text-sm text-gray-500">
+                          {res?.skuName}
+                        </td>
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                          {res?.skuGroup?.skuGroupName}
+                        </td>
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                          {res?.skuSubGroup?.skuSubGroupName}
+                        </td>
+                      </tr>
+                    );
+                  })
+                : null}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

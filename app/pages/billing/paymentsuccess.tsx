@@ -18,23 +18,27 @@ const PaymentSuccess = () => {
   const [transactionData, settransactionData] = useState([]);
   const patientDetails = localStorage.getItem("pdetails");
   console.log(`patientDetails :${patientDetails}`);
-
+let gatewayName="";
   const getPaymentDetailsByMedexOrder = async (medexOrderId: any) => {
-    const GettingAxios = await AHLLBilling.getSpecificOrderByMedexOrderId(
+    const GettingAxios = await AHLLBilling.checkoutByOrderId(
       medexOrderId
     );
-    console.log(`payment details :${JSON.stringify(GettingAxios?.data)}`);
+    console.log(`paymentdetails :${JSON.stringify(GettingAxios?.data)}`);
     setpaymentDetails(GettingAxios?.data);
-    settransactionData(GettingAxios?.data?.paymentDetails?.TransactionData);
-    getAppUserId(GettingAxios?.data.userReferenceId,GettingAxios?.data);
-   
+    GettingAxios?.data?.checkout.map((checkouts:any)=>{
+      if(checkouts.paymentGateway==="Pine Labs"){
+        gatewayName=checkouts.paymentGateway;
+        settransactionData(checkouts?.paymentDetails?.TransactionData);
+      }
+    })
+    getAppUserId(GettingAxios?.data.checkout?.[0]?.referenceId, GettingAxios?.data);
   };
 
-  const getAppUserId = async (patientId: any,medexOrderData:any) => {
+  const getAppUserId = async (patientId: any, medexOrderData: any) => {
     const getUserData = await AppUserId.getAppUserInfo(patientId);
     setUserInfo(getUserData?.data?.user);
     console.log(getUserData?.data?.user, "getUserData from appUserId");
-    updateHandler(medexOrderData,getUserData?.data?.user);
+    updateHandler(medexOrderData, getUserData?.data?.user);
   };
 
   useEffect(() => {
@@ -46,11 +50,12 @@ const PaymentSuccess = () => {
     }
   }, [router?.query?.medexOrderId]);
 
-  const updateHandler = (responseData: any,userData:any) => {
+  const updateHandler = (responseData: any, userData: any) => {
     let transactionInfo: any;
+    let payDetails = [];
 
+    if (gatewayName === "Pine Labs") {
 
-    if (responseData?.paymentGateway === "Pine Labs") {
       var transactionDate = transactionData.filter(data => data.Tag === "Transaction Date").map(filteredData => (
         filteredData.Value
       ))[0];
@@ -65,39 +70,57 @@ const PaymentSuccess = () => {
         filteredData.Value
       ));
       console.log(paymentMode, "paymentMode");
-
+      responseData?.checkout?.map((payments: any, idx: any) => {
       transactionInfo = {
-        referenceNo: null,
-        method: paymentMode,
-        amount: Math.round(amount),
-        status: responseData?.paymentDetails?.ResponseMessage,
-        created_at: transactionDate,
-        gateWay: responseData?.paymentGateway
+        paymentId: payments?.checkoutId,
+        paymentMode: paymentMode,
+        paymentAmount: Math.round(amount),
+        paymentStatus: payments?.paymentDetails?.ResponseMessage,
+        paymentDate: transactionDate,
+        gateWay:payments?.paymentGateway
       }
+    });
+      payDetails.push(transactionInfo);
+    }
+    else if (responseData?.checkout?.paymentGateway === "Razor Pay") {
+      //alert(responseData?.paymentDetails);
+      responseData?.checkout?.map((payments: any, idx: any) => {
+        transactionInfo = {
+          paymentId: payments?.checkoutId,
+          paymentMode: payments?.paymentDetails?.method,
+          paymentAmount: payments?.paymentDetails?.amount,
+          paymentStatus: payments?.paymentDetails?.status,
+          created_at: payments?.paymentDetails?.created_at,
+          gateWay:payments?.paymentGateway
+        }
+        payDetails.push(transactionInfo);
+        console.log(transactionInfo, "razor pay");
+      }); 
     }
     else {
-      //alert(responseData?.paymentDetails);
-      transactionInfo = {
-        referenceNo: null,
-        method: responseData?.paymentDetails?.method,
-        amount: responseData?.paymentDetails?.amount,
-        status: responseData?.paymentDetails?.status,
-        created_at: responseData?.paymentDetails?.created_at,
-        gateWay: "Razor pay"
-      }
-      console.log(transactionInfo, "razor pay");
+      responseData?.checkout?.map((payments: any, idx: any) => {
+        transactionInfo = {
+          paymentId: payments?.checkoutId,
+          paymentMode: payments?.paymentDetails?.method,
+          paymentAmount: payments?.paymentDetails?.amount,
+          paymentStatus: payments?.paymentDetails?.status,
+          created_at: payments?.paymentDetails?.created_at,
+          gateWay:payments?.paymentGateway
+        }
+        payDetails.push(transactionInfo);
+      })
     }
 
     const apiSchema = {
-      orderId: localStorage.getItem("orderId"),
-      facilityId:userData?.facilities?.[0]?.facilityId, //loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      medexOrderId: router?.query?.medexOrderId,
-      transactionInfo: transactionInfo,
+      orderId: router?.query?.medexOrderId,
+      facilityId: userData?.facilities?.[0]?.facilityId, //loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      transactionInfo: payDetails,
     };
+    //medexOrderId: router?.query?.medexOrderId,
     console.log(apiSchema, loggedInUser, "apischema");
     AHLLBilling.updateTransactionInfoByOrderId(apiSchema).then((res) => {
       console.log(res, "<=======Response from post");
-         router.push("openBill");
+        router.push("openBill");
     });
   };
 
@@ -159,8 +182,8 @@ const PaymentSuccess = () => {
             </h3>
             <p className="mt-1 max-w-2xl text-sm text-gray-500"></p>
           </div>
-          {medexPaymentDetails?.paymentGateway === "Pine Labs" ?
-            (
+          {gatewayName === "Pine Labs" ?
+            ( 
               <div className="border-t border-gray-200">
                 <dl>
                   <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
@@ -169,7 +192,7 @@ const PaymentSuccess = () => {
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
                       {
-                        transactionData.filter(data => data.Tag === "TID").map(filteredData => (
+                        transactionData?.filter(data => data.Tag === "TID").map(filteredData => (
                           filteredData.Value
                         ))
                       }
@@ -178,7 +201,7 @@ const PaymentSuccess = () => {
                       Order Amount
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                      {transactionData.filter(data => data.Tag === "Amount").map(filteredData => (
+                      {transactionData?.filter(data => data.Tag === "Amount").map(filteredData => (
                         filteredData.Value
                       ))
                       }
@@ -196,7 +219,7 @@ const PaymentSuccess = () => {
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
                       {
-                        transactionData.filter(data => data.Tag === "FinalAmount").map(filteredData => (
+                        transactionData?.filter(data => data.Tag === "FinalAmount").map(filteredData => (
                           filteredData.Value / 100
                         ))
                       }
@@ -216,14 +239,14 @@ const PaymentSuccess = () => {
                     <dt className="text-sm font-medium text-gray-500">Mode</dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
                       {
-                        transactionData.filter(data => data.Tag === "PaymentMode").map(filteredData => (
+                        transactionData?.filter(data => data.Tag === "PaymentMode").map(filteredData => (
                           filteredData.Value
                         ))}
                     </dd>
                     <dt className="text-sm font-medium text-gray-500">Bank</dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
                       {
-                        transactionData.filter(data => data.Tag === "Acquirer Name").map(filteredData => (
+                        transactionData?.filter(data => data.Tag === "Acquirer Name").map(filteredData => (
                           filteredData.Value
                         ))
                       }
