@@ -14,34 +14,39 @@ const PaymentSuccess = () => {
   );
   const [open, setOpen] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
-  const [medexPaymentDetails, setpaymentDetails] = useState({});
+  const [medexPaymentDetails, setPaymentDetails] = useState({});
   const [userInfo, setUserInfo] = useState({});
   const [transactionData, settransactionData] = useState([]);
   const patientDetails = localStorage.getItem("pdetails");
-
+ const depositId = router?.query?.medexOrderId
   let pineLabsData: any = [];
   console.log(`patientDetails :${patientDetails}`);
   let gatewayName = "";
-  const getPaymentDetailsByMedexOrder = async (medexOrderId: any) => {
+  const getPaymentDetailsByMedexOrder = async (depositId: any) => {
     const GettingAxios = await AHLLBilling.checkoutByOrderId(
-      medexOrderId
+      depositId
     );
-    //console.log(`paymentdetails :${JSON.stringify(GettingAxios?.data)}`);
-    setpaymentDetails(GettingAxios?.data);
+    console.log(`paymentdetails :${JSON.stringify(GettingAxios?.data)}`);
+    setPaymentDetails(GettingAxios?.data);
     GettingAxios?.data?.checkout.map((checkouts: any) => {
+      
       if (checkouts.paymentGateway === "Pine Labs") {
         gatewayName = checkouts.paymentGateway;
         settransactionData(checkouts?.paymentDetails?.TransactionData);
         pineLabsData = checkouts?.paymentDetails?.TransactionData;
-        //console.log(checkouts?.paymentDetails,pineLabsData,"paymentDetails");
+        console.log(checkouts,"paymentDetails");
+      }
+      else{
+        settransactionData(checkouts?.paymentDetails);
+
       }
     })
     getAppUserId(GettingAxios?.data.checkout?.[0]?.referenceId, GettingAxios?.data);
   };
-
+console.log(medexPaymentDetails?.checkout,`router?.query?.depositId`)
   const getAppUserId = async (patientId: any, medexOrderData: any) => {
     const getUserData = await AppUserId.getAppUserInfo(patientId);
-    setUserInfo(getUserData?.data?.user);
+    setUserInfo(getUserData?.data?.user); 
     console.log(getUserData?.data?.user, "getUserData from appUserId");
     updateHandler(medexOrderData, getUserData?.data?.user);
   };
@@ -51,8 +56,9 @@ const PaymentSuccess = () => {
       getPaymentDetailsByMedexOrder(router?.query?.medexOrderId);
 
     } else {
-      alert("Medex Order Id Not Found.Please Try Again....!");
+      alert("deposit Id Not Found.Please Try Again....!");
     }
+    
   }, [router?.query?.medexOrderId]);
 
   const updateHandler = (responseData: any, userData: any) => {
@@ -128,72 +134,16 @@ const PaymentSuccess = () => {
       }
     });
 
-
-    
-    // if (gatewayName === "Pine Labs") {
-    //   var transactionDate = pineLabsData.filter(data => data.Tag === "Transaction Date").map(filteredData => (
-    //     filteredData.Value
-    //   ))[0];
-
-    //   var transactionTime = new Date(pineLabsData.filter(data => data.Tag === "Transaction Time").map(filteredData => (
-    //     filteredData.Value
-    //   ))).toLocaleDateString("en-US");
-
-    //   let paymentMode = pineLabsData.filter(data => data.Tag === "PaymentMode").map(filteredData => (
-    //     filteredData.Value
-    //   ))[0];
-
-    //   let amount = pineLabsData.filter(data => data.Tag === "FinalAmount").map(filteredData => (
-    //     filteredData.Value
-    //   ));
-
-    //   console.log(responseData, "paymentMode");
-
-
-    // }
-    // else if (responseData?.checkout?.paymentGateway === "Razor Pay") {
-    //   //alert(responseData?.paymentDetails);
-    //   responseData?.checkout?.map((payments: any, idx: any) => {
-    //     if (payments?.paymentDetails?.method !== null || payments?.paymentDetails?.method !== undefined) {
-    //       transactionInfo = {
-    //         paymentId: payments?.checkoutId,
-    //         paymentMode: payments?.paymentDetails?.method,
-    //         paymentAmount: payments?.paymentDetails?.amount,
-    //         paymentStatus: payments?.paymentDetails?.status,
-    //         created_at: payments?.paymentDetails?.created_at,
-    //         gateWay: payments?.paymentGateway
-    //       }
-    //       payDetails.push(transactionInfo);
-    //       console.log(transactionInfo, "razor pay");
-    //     }
-    //   });
-    // }
-    // else {
-    //   responseData?.checkout?.map((payments: any, idx: any) => {
-    //     if (payments?.paymentDetails?.method !== undefined || payments?.paymentDetails?.method !== null) {
-    //       transactionInfo = {
-    //         paymentId: payments?.checkoutId,
-    //         paymentMode: payments?.paymentDetails?.method,
-    //         paymentAmount: payments?.paymentDetails?.amount,
-    //         paymentStatus: payments?.paymentDetails?.status,
-    //         created_at: payments?.paymentDetails?.created_at,
-    //         gateWay: payments?.paymentGateway
-    //       }
-    //       payDetails.push(transactionInfo);
-    //     }
-    //   })
-    // }
-
     const apiSchema = {
-      depositId: router?.query?.medexOrderId,
+      depositId: depositId,
       facilityId: userData?.facilities?.[0]?.facilityId, //loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       transactionInfo: payDetails,
     };
-    //medexOrderId: router?.query?.medexOrderId,
+    //depositId: router?.query?.depositId,
     console.log(apiSchema, loggedInUser, "apischema");
     depositservice.updateTransactionInfoByDepositId(apiSchema).then((res) => {
       console.log(res, "<=======Response from post");
-     // router.push("/Deposits/depositDashboard")
+      router.push("/Deposits/depositDashboard")
     });
 
   };
@@ -211,9 +161,9 @@ const PaymentSuccess = () => {
           <div className="border-t border-gray-200">
             <dl>
               <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
-                <dt className="text-sm font-medium text-gray-500">Order Id</dt>
+                <dt className="text-sm font-medium text-gray-500">Deposit Id</dt>
                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                  {localStorage.getItem("orderId")}
+                  {depositId}
                 </dd>
                 <dt className="text-sm font-medium text-gray-500">
                   Patient Name
@@ -355,7 +305,7 @@ const PaymentSuccess = () => {
                       Transaction Id
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                      {medexPaymentDetails?.orderId}
+                      {medexPaymentDetails?.[0]?.checkoutId}
                     </dd>
                     <dt className="text-sm font-medium text-gray-500">
                       Order Amount

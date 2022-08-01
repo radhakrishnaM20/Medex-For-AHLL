@@ -10,12 +10,19 @@ import * as moment from "moment";
 import depositservice from "../../services/deposit.service";
 import AHLLBilling from "../../services/ahllbilling.service";
 import { ordersSchema } from "../../schemaFiles/orders";
+import DailogBox from "../Billing/DailogBox";
+import AlertMesseages from "../Billing/AlertMesseages";
+
 
 export default function Deposits() {
   const [apiSchemaData, setApiSchemaData] = useState({});
   const [tableItemData, setTableItemData] = useState([]);
   const [hidecancel, setHideCancel] = useState(false);
+  const [titleDataValue, setTitleDatavalue] = useState("");
+  const [apiData, setApiData] = useState()
 
+  const [open, setOpen] = useState(false);
+  
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -31,6 +38,7 @@ export default function Deposits() {
       const medexDeposit: any = await depositservice
         .getDepositsByDepositId(depositId)
         .then((res) => {
+          setApiData(res?.data?.depositData)
           console.log(res?.data?.depositData, `medexDeposit`);
           depositSchemaFormat.orderId = null,
           depositSchemaFormat.orderType = "retail",
@@ -137,15 +145,27 @@ export default function Deposits() {
     createOrder:apiSchemaData,
     
   }
-  depositservice.depositToOrder(convertToOrder).then((res) => {
-    if (res?.data?.status == "Success") {
+  console.log(apiData,`apiSchemaData`)
+  if(apiData?.convertedInfo.length >= apiData.skus?.[0]?.quantity){
+    setTitleDatavalue("Available deposit quantity exceeded");
+    setOpen(true);
+  }else{
+    depositservice.depositToOrder(convertToOrder).then((res) => {
+
       console.log(res,`ressssssssss`)
-    }
-    else {
-      setTitleDatavalue("Something went wrong");
-      setOpen(true);
-    }
-})
+      if (res?.data?.status == "Success") {
+        setTitleDatavalue("Updated Successfully");
+        setOpen(true);
+        router.push("../billing/openBill");
+        console.log(res,`ressssssssss`)
+      }
+      else {
+        setTitleDatavalue("Something went wrong");
+        setOpen(true);
+      }
+  })
+  }
+  
 
   }
 
@@ -156,6 +176,13 @@ export default function Deposits() {
 
   return (
     <>
+    <div>
+        <DailogBox
+          open={open}
+          setOpen={setOpen}
+          titleDataValue={titleDataValue}
+        />
+        </div>
       <BillCustomerInfo customerDetails={apiSchemaData} />
       <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
 

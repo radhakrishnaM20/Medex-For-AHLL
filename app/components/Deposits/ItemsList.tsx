@@ -77,6 +77,8 @@ const ItemsList = ({
   useEffect(() => {
     if (ApiData?.skus) {
       ApiData.skus = tableItemData;
+     
+      
       setApiSchemaData(ApiData);
       console.log(tableItemData,"use effect calling");
     }
