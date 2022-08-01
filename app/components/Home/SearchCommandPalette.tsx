@@ -33,22 +33,21 @@ export const SearchCommandPalette = ({
     setSearchMno(event.target.value);
     setSearchedValue(event.target.value);
     if (event.target.value.length >= 10) {
-      const searchResult = await iamService.searchUserByPhoneNumber(
+      const users = await iamService.searchUserByPhoneNumber(
         event.target.value
       );
-      console.log(searchResult?.data?.users, "data from aoi call");
 
-      setUsersData(searchResult?.data?.users);
-      if (searchResult?.data?.users.length === 1) {
+      setUsersData(users);
+      if (users.length === 1) {
         setDataFound("Yes");
       }
-      if (searchResult?.data?.users.length === 0) {
+      if (users.length === 0) {
         setDataFound("No");
       }
 
       SetDpPhoto(
-        searchResult?.data?.user?.appUserInfo?.dp ||
-          searchResult?.data?.user?.appUserInfo?.capturePicture ||
+        users?.data?.user?.appUserInfo?.dp ||
+          users?.data?.user?.appUserInfo?.capturePicture ||
           "../images/df.png"
       );
     }
@@ -174,10 +173,10 @@ export const SearchCommandPalette = ({
                                         className="h-6 w-6 flex-none rounded-full"
                                       />
                                       <span className="ml-3 flex-auto truncate">
-                                        {person?.appUserInfo?.fullName ||
-                                          person?.appUserInfo?.firstName +
+                                        {person?.fullName ||
+                                          person?.firstName +
                                             " " +
-                                            person?.appUserInfo?.lastName}
+                                            person?.lastName}
                                       </span>
                                       {active && (
                                         <ChevronRightIcon
@@ -275,10 +274,10 @@ export const SearchCommandPalette = ({
                                 className="mx-auto h-16 w-16 rounded-full"
                               />
                               <h2 className="mt-3 font-semibold text-gray-900">
-                                {activeOption?.appUserInfo?.fullName ||
-                                  activeOption?.appUserInfo?.firstName +
+                                {activeOption?.fullName ||
+                                  activeOption?.firstName +
                                     " " +
-                                    activeOption?.appUserInfo?.lastName}
+                                    activeOption?.lastName}
                               </h2>
                               <p className="text-sm leading-6 text-gray-500">
                                 {activeOption.role}

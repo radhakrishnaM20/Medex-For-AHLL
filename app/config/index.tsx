@@ -37,7 +37,8 @@ class CONFIG {
                     addUser: "users/add",
                     updateUser: "users/update",
                     //searchUserByPhoneNumber: "users/search",(using below one for search mobileno(20220421))
-                    searchUserByPhoneNumber: "users/search/phone",
+                    // searchUserByPhoneNumber: "users/search/phone",
+                    searchUserByPhoneNumber: "prism/users/search",
                 },
                 facilities: {
                     addOrUpdateFacility: "facilities/add",
