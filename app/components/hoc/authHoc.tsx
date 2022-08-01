@@ -11,6 +11,7 @@ import {
 import configService from "../../config";
 import MedeXLoadingOverlay from "../medex_loading_overlay";
 import LoginPage from "../../pages/login";
+import { useRouter } from "next/router";
 
 export default function withAuthHoc(WrappedComponent: any) {
   console.log("Auth hoc rendered");
@@ -26,6 +27,7 @@ export default function withAuthHoc(WrappedComponent: any) {
       logout,
     } = useAuth0();
     const dispatch = useAppDispatch();
+    const router = useRouter();
 
     const localLogin = useCallback(
       async ({ facilityId = undefined, role = undefined }) => {
@@ -61,7 +63,18 @@ export default function withAuthHoc(WrappedComponent: any) {
     }, []);
 
     if (isLoading) return <MedeXLoadingOverlay />;
-
+    
+    // skip authentication to print page routes
+    const printPageRoutePath = '/print';
+    if(printPageRoutePath === router.pathname?.substring(0,printPageRoutePath.length)) {
+      return <WrappedComponent
+          localLogin={localLogin}
+          localLogout={localLogout}
+          clearLocalStorage={clearLocalStorage}
+          {...props}
+        />
+    }
+    
     if (!isAuthenticated) {
       return <LoginPage />;
     }
