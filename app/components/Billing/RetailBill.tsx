@@ -247,7 +247,7 @@ const RetailBill = () => {
         if (estimateRoutingStatus) {
           router.push({
             pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId },
+            query: { orderId: res?.data?.orderId, authToken: exchangeToken},
           });
         }
         if (apiSchemaData?.status == "closed") {
@@ -358,7 +358,11 @@ const RetailBill = () => {
       ? dueAmount * 100
       : 0,
   };
-  console.log(comOrderSchema, "comOrderSchema");
+
+  console.log(dueAmount, "dueAmount");
+
+  const exchangeToken = localStorage.getItem("exchangeToken");
+
   const updateOpenOrder = () => {
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
@@ -372,7 +376,7 @@ const RetailBill = () => {
         if (estimateRoutingStatus) {
           router.push({
             pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId },
+            query: { orderId: res?.data?.orderId, authToken: exchangeToken},
           });
         }
       } else {
