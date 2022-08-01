@@ -123,34 +123,28 @@ export default function Deposits() {
 
   const createOrder = () => {
    // console.log(apiSchemaData)
+   let convertToOrder = {
+    depositId: depositId,
+
+    convertedInfo: {
+      convertedAt: "",
+      convertedBy: "",
+      orderId: "res?.data?.orderId",
+      convertedOrder: tableItemData,
+
+    },
+    createOrder:apiSchemaData,
     
-    AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
-      if (res?.data?.status == "Success") {
-       
-        let convertToOrder = {
-          depositId: depositId,
-
-          convertedInfo: {
-            convertedAt: "",
-            convertedBy: "",
-            convertedOrderId: res?.data?.orderId,
-            convertedOrder: tableItemData,
-
-          }
-          
-        }
-      
-        depositservice.depositToOrder(convertToOrder).then((res) => {
-          if (res?.data?.status == "Success") {
-            console.log(res)
-          }
-          else {
-            setTitleDatavalue("Something went wrong");
-            setOpen(true);
-          }
-        })
-      }
-    })
+  }
+  depositservice.depositToOrder(convertToOrder).then((res) => {
+    if (res?.data?.status == "Success") {
+      console.log(res,`ressssssssss`)
+    }
+    else {
+      setTitleDatavalue("Something went wrong");
+      setOpen(true);
+    }
+})
 
   }
 

@@ -23,6 +23,8 @@ function DepositPanel(mobileNumber: any) {
     DepositsByPhoneNumber();
   }, []);
 
+
+
   return (
     <>
       <div className="overflow-hidden">
@@ -69,7 +71,19 @@ function DepositPanel(mobileNumber: any) {
                         scope="col"
                         className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
-                        Order Status
+                        Deposited Amount
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Quantity
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Services Used
                       </th>
                       <th
                         scope="col"
@@ -104,13 +118,20 @@ function DepositPanel(mobileNumber: any) {
                             <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                               {contest?.amount}
                             </td>
+                            <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                              {contest?.availableDeposit/100}
+                            </td>
                             <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
-                              {contest?.depositStatus}
+                              {contest?.skus?.[0]?.quantity}
+                            </td>
+                            <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
+                              {contest?.convertedInfo?.length}
                             </td>
                             <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
                             <button
                                 className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-teal-400 hover:teal-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                                 type="button"
+                                disabled={contest?.skus?.[0]?.quantity === contest?.convertedInfo?.length}
                                 onClick={() =>
                                   router.push({
                                     pathname: "/Deposits/createDeposit",
@@ -125,6 +146,7 @@ function DepositPanel(mobileNumber: any) {
                             <button
                                 className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-violet-500 hover:bg-violet-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                                 type="button"
+                                disabled={contest?.skus?.[0]?.quantity === contest?.convertedInfo?.length}
                                 onClick={() =>
                                   router.push({
                                     pathname: "/Deposits/depositToOrder",
