@@ -388,6 +388,33 @@ class CONFIG {
         // }
         return configObj;
     }
+    
+    GetPrismUHID() {
+        const configObj = {
+            url: "https://iam.play.medeintegra.dev",
+            path: {
+                exchangeToken: "ahll/token/exchange",
+                PrishmUHID: {
+                    getPrismUHID: "users/prism/user" 
+                },
+            },
+        };
+        switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+            case "play":
+                configObj.url = "https://orders.play.medeintegra.dev";
+                break;
+            case "test":
+                configObj.url = "https://orders.test.medeintegra.dev";
+                break;
+            case "demo":
+                configObj.url = "https://orders.demo.medeintegra.dev";
+                break;
+            case "prod":
+                configObj.url = "https://orders.prod.medeintegra.dev";
+                break;
+        }
+        return configObj;
+    }
 }
 
 const configService = new CONFIG();

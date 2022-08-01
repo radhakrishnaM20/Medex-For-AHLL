@@ -3,6 +3,7 @@ import configService from "../config";
 import { HTTP_METHODS } from "../constants";
 class IAM {
   iamConfig = configService.iam();
+  searchConfig = configService.GetPrismUHID()
   constructor() {}
 
   getExchangeToken(auth0IdToken: string, facilityId?: any, role?: string) {
@@ -108,12 +109,21 @@ class IAM {
       data: corporatedata,
     });
   }
+
   getEmployers() {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getEmployers}`,
     });
   }
+
+  GetPrismID(){
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.searchConfig.path.PrishmUHID}`,
+    });
+  }
+
 }
 const iamService = new IAM();
 export default iamService;

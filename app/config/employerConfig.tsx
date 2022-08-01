@@ -34,6 +34,8 @@ class CONFIG {
     return configObj;
   }
 }
+
+  
 const configService = new CONFIG();
 export default configService;
 

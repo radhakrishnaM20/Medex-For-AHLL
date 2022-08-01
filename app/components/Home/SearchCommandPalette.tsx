@@ -8,6 +8,7 @@ import { SearchIcon } from "@heroicons/react/solid";
 import { ChevronRightIcon } from "@heroicons/react/solid";
 import iamService from "../../services/iam.service";
 import { dateNew } from "../Billing/ReUsableFunctions";
+import { Users } from "heroicons-react";
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
@@ -26,6 +27,7 @@ export const SearchCommandPalette = ({
   const [SearchMno, setSearchMno] = useState("");
   const [dataFound, setDataFound] = useState("");
   const [searchedValue, setSearchedValue] = useState("");
+  const [prismUhid, setPrismUhid] = useState("");
 
   const searchingHandler = async (event) => {
     //console.log(event.target.value,'serached value')
@@ -36,7 +38,6 @@ export const SearchCommandPalette = ({
       const users = await iamService.searchUserByPhoneNumber(
         event.target.value
       );
-
       setUsersData(users);
       if (users.length === 1) {
         setDataFound("Yes");
@@ -56,12 +57,12 @@ export const SearchCommandPalette = ({
     }
   };
 
-  // console.log(router, "routerr")
-  const setPatientJSONData = async (medxid: any, userid: any) => {
-    // if(router.pathname==="/registration/Info"){
-    //   location.reload();
-    // }
+  
 
+
+  
+
+  const setPatientJSONData = async (medxid: any, userid: any) => {
     setOpen(false);
     Router.push(`/customer/${medxid}`);
   };
