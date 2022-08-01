@@ -1,6 +1,6 @@
 //@ts-nocheck
 import { Dialog, Transition, Listbox } from "@headlessui/react";
-import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
+import {CheckIcon, ChevronDownIcon, PaperClipIcon} from "@heroicons/react/outline";
 
 import Router, { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
@@ -104,15 +104,15 @@ export default function MedexUid({ color }: any, e: any) {
     const patientData = JSON.parse(JSON.stringify(userInfo));
     setGetPatientData(patientData);
     console.log("patient dataaaaaaaa", patientData);
-    if (patientData?.data?.user?.appUserInfo?.employerInfo) {
-      SetOtype("corporate_agreement");
+    if (patientData?.data?.user?.employerInfo) {
+      SetOtype(MedexOrderType.CORPORATE_AGREEMENT);
       setSelectedCheckout({
         title: "Corporate",
         disabled: true,
         value: null,
       });
     } else {
-      SetOtype("retail");
+      SetOtype(MedexOrderType.RETAIL);
       setSelectedCheckout({
         title: "Retail",
         disabled: true,
@@ -566,19 +566,15 @@ export default function MedexUid({ color }: any, e: any) {
               </div>
             </div>
             <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
-              <dl className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-3">
+              <dl className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-4">
                 <div className="sm:col-span-1">
                   <dt className="text-sm font-medium text-gray-500">
                     Full name
                   </dt>
                   <dd className="mt-1 text-sm text-gray-900">
-                    {FName + " " + LName}
+                    {FName + " " + LName} ({Gender})
                     {/* {PTitle + "." + FName + " " + MName + " " + LName} */}
                   </dd>
-                </div>
-                <div className="sm:col-span-1">
-                  <dt className="text-sm font-medium text-gray-500">Gender</dt>
-                  <dd className="mt-1 text-sm text-gray-900">{Gender}</dd>
                 </div>
                 <div className="sm:col-span-1">
                   <dt className="text-sm font-medium text-gray-500">
@@ -591,50 +587,67 @@ export default function MedexUid({ color }: any, e: any) {
                 </div>
                 <div className="sm:col-span-1">
                   <dt className="text-sm font-medium text-gray-500">
-                    Email address
+                    Contact Info
                   </dt>
-                  <dd className="mt-1 text-sm text-gray-900">{Emailid}</dd>
-                </div>
-
-                <div className="sm:col-span-1">
-                  <dt className="text-sm font-medium text-gray-500">
-                    Mobile Number
-                  </dt>
-                  <dd className="mt-1 text-sm text-gray-900">{Mnumber}</dd>
+                  <dd className="mt-1 text-sm text-gray-900">{Mnumber} | {Emailid}</dd>
                 </div>
                 <div className="sm:col-span-1">
                   <dt className="text-sm font-medium text-gray-500">Address</dt>
                   <dd className="mt-1 text-sm text-gray-900">{Address}</dd>
                 </div>
+              </dl>
+            </div>
+          </div>
+
+
+          <div className="mt-4 bg-white shadow overflow-hidden sm:rounded-lg">
+            <div className="px-4 py-5 sm:px-6">
+              <h3 className="text-lg leading-6 font-medium text-gray-900">Sponsor Information</h3>
+              <p className="mt-1 max-w-2xl text-sm text-gray-500">Customer is associated to a partner for sponsored by his Employer.</p>
+            </div>
+            <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
+              <dl className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2">
                 <div className="sm:col-span-1">
-                  <dt className="text-sm font-medium text-gray-500">City</dt>
-                  <dd className="mt-1 text-sm text-gray-900">{City}</dd>
+                  <dt className="text-sm font-medium text-gray-500">Employer Name</dt>
+                  <dd className="mt-1 text-sm text-gray-900">Margot Foster</dd>
                 </div>
                 <div className="sm:col-span-1">
-                  <dt className="text-sm font-medium text-gray-500">Pincode</dt>
-                  <dd className="mt-1 text-sm text-gray-900">{Pincode}</dd>
+                  <dt className="text-sm font-medium text-gray-500">Employee ID</dt>
+                  <dd className="mt-1 text-sm text-gray-900">Backend Developer</dd>
                 </div>
-                <div className="sm:col-span-1">
-                  <dt className="text-sm font-medium text-gray-500">
-                    Marital Status
-                  </dt>
-                  <dd className="mt-1 text-sm text-gray-900">{Mstatus}</dd>
-                </div>
-                <div className="sm:col-span-1">
-                  <dt className="text-sm font-medium text-gray-500">
-                    Blood Group
-                  </dt>
-                  <dd className="mt-1 text-sm text-gray-900">{Bloodgroup}</dd>
-                </div>
-                <div className="sm:col-span-1">
-                  <dt className="text-sm font-medium text-gray-500">
-                    Corporate Name
-                  </dt>
-                  <dd className="mt-1 text-sm text-gray-900">{Corpempname}</dd>
+                <div className="sm:col-span-2">
+                  <dt className="text-sm font-medium text-gray-500">Supporting Documents</dt>
+                  <dd className="mt-1 text-sm text-gray-900">
+                    <ul role="list" className="border border-gray-200 rounded-md divide-y divide-gray-200">
+                      <li className="pl-3 pr-4 py-3 flex items-center justify-between text-sm">
+                        <div className="w-0 flex-1 flex items-center">
+                          <PaperClipIcon className="flex-shrink-0 h-5 w-5 text-gray-400" aria-hidden="true" />
+                          <span className="ml-2 flex-1 w-0 truncate">resume_back_end_developer.pdf</span>
+                        </div>
+                        <div className="ml-4 flex-shrink-0">
+                          <a href="#" className="font-medium text-indigo-600 hover:text-indigo-500">
+                            Download
+                          </a>
+                        </div>
+                      </li>
+                      <li className="pl-3 pr-4 py-3 flex items-center justify-between text-sm">
+                        <div className="w-0 flex-1 flex items-center">
+                          <PaperClipIcon className="flex-shrink-0 h-5 w-5 text-gray-400" aria-hidden="true" />
+                          <span className="ml-2 flex-1 w-0 truncate">coverletter_back_end_developer.pdf</span>
+                        </div>
+                        <div className="ml-4 flex-shrink-0">
+                          <a href="#" className="font-medium text-indigo-600 hover:text-indigo-500">
+                            Download
+                          </a>
+                        </div>
+                      </li>
+                    </ul>
+                  </dd>
                 </div>
               </dl>
             </div>
           </div>
+
 
           <div className="bg-white shadow overflow-hidden sm:rounded-lg grid grid-cols-8 gap-6 mt-4 mb-4">
             <div className="col-span-8 sm:col-span-8 lg:col-span-8">
@@ -657,11 +670,11 @@ export default function MedexUid({ color }: any, e: any) {
                         </TabList>
 
                         <div>
+
                           <form className="flex items-center justify-center">
                             <div>
                               <label className="block text-sm font-medium text-gray-700 ">
-                                OrderType{" "}
-                                <span className="text-red-600">*</span>
+                                OrderType
                               </label>
                               <Listbox
                                 value={selectedCheckout}
@@ -704,8 +717,7 @@ export default function MedexUid({ color }: any, e: any) {
                                       >
                                         <Listbox.Options
                                           className={
-                                            Otype !==
-                                            MedexOrderType.CORPORATE_AGREEMENT
+                                            Otype !== MedexOrderType.CORPORATE_AGREEMENT
                                               ? "origin-top-right absolute z-10 right-0 mt-2 w-36 rounded-md shadow-lg overflow-hidden bg-white divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none"
                                               : "origin-top-right absolute z-10 right-0 mt-2 w-44 rounded-md shadow-lg overflow-hidden bg-white divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none"
                                           }
