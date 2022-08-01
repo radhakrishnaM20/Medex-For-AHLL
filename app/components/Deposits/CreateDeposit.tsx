@@ -22,6 +22,7 @@ export default function CreateDeposit() {
   const [tableItemData, setTableItemData] = useState([]);
   const [hidecancel, setHideCancel] = useState(false);
   const [partialAmount, setpartialAmount] = useState(0);
+  const [depositId1,setDepositId1] = useState()
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -121,7 +122,7 @@ export default function CreateDeposit() {
         depositSchemaFormat.customerInfo.email =
           res?.data?.depositData?.customerInfo?.email,
         depositSchemaFormat.customerInfo.phone =
-          res?.data?.depositData?.customerInfo?.mobileNo,
+          res?.data?.depositData?.customerInfo?.mobileNo? res?.data?.depositData?.customerInfo?.mobileNo :res?.data?.depositData?.customerInfo?.phone,
         depositSchemaFormat.customerInfo.address =
           res?.data?.depositData?.customerInfo?.address,
         depositSchemaFormat.depositStatus = res?.data?.depositData?.depositStatus,
@@ -166,6 +167,7 @@ export default function CreateDeposit() {
     depositservice.createDeposit(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.depositId = res?.data?.depositId;
+        setDepositId1(res?.data?.depositId)
         console.log(res, "apiSchemaData.depositId");
         localStorage.setItem("depositId", res?.data?.depositId);
         
@@ -183,33 +185,36 @@ export default function CreateDeposit() {
     const packageschema = {
       packageId: items?.itemId,
       packageName: items?.itemName,
-      amountInPaise: items?.price * items?.quantity * 100,
+      amountInPaise: items?.unitPrice * items?.quantity * 100,
     };
     objPackageList.push(packageschema);
   });
 console.log(objPackageList,`objPackageList`)
   const comOrderSchema = {
-    merchantId: "GPuff1BvjdrgN8",
-    packageList: objPackageList,
+    clientId:loggedInUser?.appId,
+    facilityInfo:apiSchemaData?.facilityInfo,
+    medexOrderId:apiSchemaData?.depositId ? apiSchemaData?.depositId :depositId1,
+    merchantId:process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
+    lineItems:tableItemData,
     redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/paymentsuccess`,
-    userReferenceId: visitId
-      ? apiSchemaData?.patientId
-      : apiSchemaData?.customerInfo?.appUserId,
-    extraInfo: partialAmount ? partialAmount * 100  : 0,
+    referenceId: apiSchemaData?.customerInfo?.appUserId,
+      extraInfo: partialAmount?partialAmount*100:0,
+      finalAmount:partialAmount?partialAmount*100:0
   };
+  
 
-//console.log(apiSchemaData?.depositId,`apiSchemaData?.depositId`)
+console.log(apiSchemaData?.depositId,`apiSchemaData?.depositId`)
   const createPaymentOrder = async () => {
     visitId ? CreateDepositsData() : "";
-    console.log(apiSchemaData, "api schema in create order")
+    console.log(comOrderSchema, "api schema in create order")
     AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
-      if (res?.data?.medexOrderId) {
-        apiSchemaData.medexorderId = res?.data?.medexOrderId;
-        localStorage.setItem("depositId", apiSchemaData?.depositId);
+      if (res?.data?.checkoutId) {
+      //  apiSchemaData.medexorderId = res?.data?.medexOrderId;
+       localStorage.setItem("depositId", apiSchemaData?.depositId);
         //UpdateOrdersData();
-        if (res?.data?.medexOrderId) {
+        if (res?.data?.checkoutId) {
           let razorpayLink = AHLLBilling.connectRazorpaygateway(
-            res?.data?.medexOrderId,
+            res?.data?.checkoutId,
             apiSchemaData?.customerInfo?.phone,
             apiSchemaData?.customerInfo?.email,
             apiSchemaData?.customerInfo?.appUserId

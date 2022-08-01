@@ -63,7 +63,7 @@ export default function Deposits() {
               res?.data?.depositData?.referralInfo?.referrerId),
             (depositSchemaFormat.referralInfo.referrerName =
               res?.data?.depositData?.referralInfo?.referrerName),
-            (depositSchemaFormat.lineItems = tableItemData),
+           
             (depositSchemaFormat.payments = ""),
 
             (depositSchemaFormat.cancelInfo.cancelledAt =
@@ -109,7 +109,8 @@ export default function Deposits() {
 
             }
             depositSku.push(lineItems)
-          })
+          }),
+          (depositSchemaFormat.lineItems = depositSku),
           setTableItemData(depositSku);
           setApiSchemaData(depositSchemaFormat);
 
