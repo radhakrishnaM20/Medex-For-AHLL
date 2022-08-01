@@ -21,21 +21,23 @@ export const depositsSchema ={
         referrerId: "",
         referrerName: "",
       },
+
     skus: [],
+    availableDeposit:"",
     amount: "",     // amount
     payments: [],
 
-    convertedInfo: {
-        convertedAt: "",
-        convertedBy: "",
-        description: "",
-    },
+    convertedInfo: [],
     cancelInfo: {
         cancelledAt: "",
         cancelledBy: "",
         cancelReason: "",
         description: "",
     },
+    facilityInfo: {
+      facilityId: "",
+      facilityName: "",
+    }
 };
 
 

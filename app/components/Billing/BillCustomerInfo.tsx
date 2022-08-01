@@ -1,4 +1,5 @@
 const BillCustomerInfo = ({customerDetails}: any) => {
+    console.log(customerDetails,`customerDetails`)
     
     console.log(customerDetails, "customerDetails in Bill Customer Page")
     return (

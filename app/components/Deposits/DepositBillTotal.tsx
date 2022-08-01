@@ -58,43 +58,44 @@ export default function BillTotal(
         }, 0)
       : 0;
   
+        
    
   
-    totalDueAmount =
-      (apiSchemaData?.totalAmount
-        ? apiSchemaData?.totalAmount
-        : tableItemData?.reduce(function (accumulator: any, item: any) {
-            return (
-              Number(accumulator) +
-              Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-            );
-          }, 0)) -
-        (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
-        (totalPaidAmount ? totalPaidAmount : 0) -
-        tableItemData?.reduce(function (accumulator: any, item: any) {
-          return item?.isCancelled
-            ? Number(accumulator) +
-                Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-            : Number(accumulator) + Number(0);
-        }, 0) >=
-      0
-        ? (apiSchemaData?.totalAmount
-            ? apiSchemaData?.totalAmount
-            : tableItemData?.reduce(function (accumulator: any, item: any) {
-                return (
-                  Number(accumulator) +
-                  Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-                );
-              }, 0)) -
-          (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
-          (totalPaidAmount ? totalPaidAmount : 0) -
-          tableItemData?.reduce(function (accumulator: any, item: any) {
-            return item?.isCancelled
-              ? Number(accumulator) +
-                  Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-              : Number(accumulator) + Number(0);
-          }, 0)
-        : 0;
+    // totalDueAmount =
+    //   (apiSchemaData?.totalAmount
+    //     ? apiSchemaData?.totalAmount
+    //     : tableItemData?.reduce(function (accumulator: any, item: any) {
+    //         return (
+    //           Number(accumulator) +
+    //           Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+    //         );
+    //       }, 0)) -
+    //     (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
+    //     (totalPaidAmount ? totalPaidAmount : 0) -
+    //     tableItemData?.reduce(function (accumulator: any, item: any) {
+    //       return item?.isCancelled
+    //         ? Number(accumulator) +
+    //             Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+    //         : Number(accumulator) + Number(0);
+    //     }, 0) >=
+    //   0
+    //     ? (apiSchemaData?.totalAmount
+    //         ? apiSchemaData?.totalAmount
+    //         : tableItemData?.reduce(function (accumulator: any, item: any) {
+    //             return (
+    //               Number(accumulator) +
+    //               Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+    //             );
+    //           }, 0)) -
+    //       (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
+    //       (totalPaidAmount ? totalPaidAmount : 0) -
+    //       tableItemData?.reduce(function (accumulator: any, item: any) {
+    //         return item?.isCancelled
+    //           ? Number(accumulator) +
+    //               Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+    //           : Number(accumulator) + Number(0);
+    //       }, 0)
+    //     : 0;
   
     totalRefundableAmount =
       apiSchemaData?.totalAmount -
@@ -130,10 +131,20 @@ export default function BillTotal(
   
   
   
-    console.log(totalDueAmount, "total due amounts");
+    console.log(totalBillAmount-(apiSchemaData?.availableDeposit)/100
+    , "total due amounts");
     apiSchemaData.amountPaid = totalBillAmount;
     apiSchemaData.totalPaidAmount = totalBillAmount;
+    apiSchemaData.amount = totalBillAmount;
+    apiSchemaData.totalAmount = totalBillAmount
+    if(apiSchemaData?.availableDeposit>totalBillAmount){
+     // alert("jj")
+      totalDueAmount=0
     
+    }else{
+      totalDueAmount = totalBillAmount-(apiSchemaData?.availableDeposit)/100
+    }
+   
     setApiSchemaData(apiSchemaData);
   return (
     <>
@@ -160,22 +171,22 @@ export default function BillTotal(
 <div>
           <div className="px-4 py-5 sm:p-6">
             <dt className="text-base font-normal text-gray-900">
-              Deposit Amount
+             Available Deposit Amount
             </dt>
             <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
               <div className="flex items-baseline text-2xl font-semibold">
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {totalPaidAmount}
-                {totalPaidAmount > 0 ? (
+                {Number(apiSchemaData?.availableDeposit)/100}
+                {/* {totalPaidAmount > 0 ? (
                 <div
                   onClick={openModel}
                   className="underline cursor-pointer inline-flex items-baseline px-2.5 py-0.5 rounded-full text-sm font-medium md:mt-2 lg:mt-0"
                 >
                   View Transactions
                 </div>
-              ) : null}
+              ) : null} */}
 
               </div>
             </dd>

@@ -82,12 +82,16 @@ export default function CreateDeposit() {
         (depositSchemaFormat.skus = []),
         (depositSchemaFormat.amount = ""),
         (depositSchemaFormat.payments = []),
-        (depositSchemaFormat.convertedInfo.convertedAt = ""),
-        (depositSchemaFormat.convertedInfo.convertedBy = ""),
-        (depositSchemaFormat.convertedInfo.description = ""),
+        depositSchemaFormat.availableDeposit = 0 ,
+
+        
         (depositSchemaFormat.cancelInfo.cancelledAt = ""),
         (depositSchemaFormat.cancelInfo.cancelledBy = ""),
         (depositSchemaFormat.cancelInfo.description = "");
+        (depositSchemaFormat.facilityInfo = {
+          facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+          facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+        });
 
       console.log(depositSchemaFormat, "depositschema format");
       setApiSchemaData(depositSchemaFormat);
@@ -134,6 +138,11 @@ export default function CreateDeposit() {
         depositSchemaFormat.cancelInfo.cancelledAt = res?.data?.depositData?.cancelInfo.cancelledAt,
         depositSchemaFormat.cancelInfo.cancelledBy = res?.data?.depositData?.cancelInfo.cancelledBy,
         depositSchemaFormat.cancelInfo.description = "";
+        (depositSchemaFormat.facilityInfo = {
+          facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+          facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+        });
+        depositSchemaFormat.availableDeposit = res?.data?.depositData?.availableDeposit
 
       console.log(res?.data?.depositData, "depositschema format");
       setTableItemData(res?.data?.depositData?.skus)
