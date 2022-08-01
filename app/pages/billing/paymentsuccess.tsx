@@ -17,24 +17,32 @@ const PaymentSuccess = () => {
   const [userInfo, setUserInfo] = useState({});
   const [transactionData, settransactionData] = useState([]);
   const patientDetails = localStorage.getItem("pdetails");
-  console.log(`patientDetails :${patientDetails}`);
 
+  let pineLabsData: any = [];
+  console.log(`patientDetails :${patientDetails}`);
+  let gatewayName = "";
   const getPaymentDetailsByMedexOrder = async (medexOrderId: any) => {
-    const GettingAxios = await AHLLBilling.getSpecificOrderByMedexOrderId(
+    const GettingAxios = await AHLLBilling.checkoutByOrderId(
       medexOrderId
     );
-    console.log(`payment details :${JSON.stringify(GettingAxios?.data)}`);
+    //console.log(`paymentdetails :${JSON.stringify(GettingAxios?.data)}`);
     setpaymentDetails(GettingAxios?.data);
-    settransactionData(GettingAxios?.data?.paymentDetails?.TransactionData);
-    getAppUserId(GettingAxios?.data.userReferenceId,GettingAxios?.data);
-   
+    GettingAxios?.data?.checkout.map((checkouts: any) => {
+      if (checkouts.paymentGateway === "Pine Labs") {
+        gatewayName = checkouts.paymentGateway;
+        settransactionData(checkouts?.paymentDetails?.TransactionData);
+        pineLabsData = checkouts?.paymentDetails?.TransactionData;
+        //console.log(checkouts?.paymentDetails,pineLabsData,"paymentDetails");
+      }
+    })
+    getAppUserId(GettingAxios?.data.checkout?.[0]?.referenceId, GettingAxios?.data);
   };
 
-  const getAppUserId = async (patientId: any,medexOrderData:any) => {
+  const getAppUserId = async (patientId: any, medexOrderData: any) => {
     const getUserData = await AppUserId.getAppUserInfo(patientId);
     setUserInfo(getUserData?.data?.user);
     console.log(getUserData?.data?.user, "getUserData from appUserId");
-    updateHandler(medexOrderData,getUserData?.data?.user);
+    updateHandler(medexOrderData, getUserData?.data?.user);
   };
 
   useEffect(() => {
@@ -46,58 +54,145 @@ const PaymentSuccess = () => {
     }
   }, [router?.query?.medexOrderId]);
 
-  const updateHandler = (responseData: any,userData:any) => {
-    let transactionInfo: any;
+  const updateHandler = (responseData: any, userData: any) => {
 
+    let payDetails = [];
 
-    if (responseData?.paymentGateway === "Pine Labs") {
-      var transactionDate = transactionData.filter(data => data.Tag === "Transaction Date").map(filteredData => (
-        filteredData.Value
-      ))[0];
+    //console.log(responseData?.checkout, "payments");
 
-      var transactionTime = new Date(transactionData.filter(data => data.Tag === "Transaction Time").map(filteredData => (
-        filteredData.Value
-      ))).toLocaleDateString("en-US");
-      let paymentMode = transactionData.filter(data => data.Tag === "PaymentMode").map(filteredData => (
-        filteredData.Value
-      ))[0];
-      let amount = transactionData.filter(data => data.Tag === "FinalAmount").map(filteredData => (
-        filteredData.Value
-      ));
-      console.log(paymentMode, "paymentMode");
+    responseData?.checkout?.map((payments: any, idx: any) => {
+      let transactionInfo: any;
+      if (payments.paymentGateway === "Pine Labs") {
 
-      transactionInfo = {
-        referenceNo: null,
-        method: paymentMode,
-        amount: Math.round(amount),
-        status: responseData?.paymentDetails?.ResponseMessage,
-        created_at: transactionDate,
-        gateWay: responseData?.paymentGateway
+        var transactionDate = payments?.paymentDetails?.TransactionData?.filter(data => data.Tag === "Transaction Date").map(filteredData => (
+          filteredData.Value
+        ))[0];
+
+        var transactionTime = new Date(payments?.paymentDetails?.TransactionData?.filter(data => data.Tag === "Transaction Time").map(filteredData => (
+          filteredData.Value
+        ))).toLocaleDateString("en-US");
+
+        let paymentMode = payments?.paymentDetails?.TransactionData?.filter(data => data.Tag === "PaymentMode").map(filteredData => (
+          filteredData.Value
+        ))[0];
+
+        let amount = payments?.paymentDetails?.TransactionData?.filter(data => data.Tag === "FinalAmount").map(filteredData => (
+          filteredData.Value
+        ));
+       
+        if (payments?.paymentDetails?.ResponseMessage !== null || payments?.paymentDetails?.ResponseMessage !== undefined) {
+         
+          transactionInfo = {
+            paymentId: payments?.checkoutId,
+            paymentMode: paymentMode,
+            paymentAmount: Math.round(amount),
+            paymentStatus: payments?.paymentDetails?.ResponseMessage,
+            paymentDate: transactionDate,
+            gateWay: payments?.paymentGateway
+          }
+          payDetails.push(transactionInfo);
+          console.log(transactionInfo, "payments");
+        }
       }
-    }
-    else {
-      //alert(responseData?.paymentDetails);
-      transactionInfo = {
-        referenceNo: null,
-        method: responseData?.paymentDetails?.method,
-        amount: responseData?.paymentDetails?.amount,
-        status: responseData?.paymentDetails?.status,
-        created_at: responseData?.paymentDetails?.created_at,
-        gateWay: "Razor pay"
+      if (payments.paymentGateway === "Razor Pay") {
+        if (payments?.paymentDetails?.method !== null || payments?.paymentDetails?.method !== undefined) {
+          transactionInfo = {
+            paymentId: payments?.checkoutId,
+            paymentMode: payments?.paymentDetails?.method,
+            paymentAmount: payments?.paymentDetails?.amount,
+            paymentStatus: payments?.paymentDetails?.status,
+            created_at: payments?.paymentDetails?.created_at,
+            gateWay: payments?.paymentGateway
+          }
+          payDetails.push(transactionInfo);
+          console.log(transactionInfo, "razor pay");
+        }
       }
-      console.log(transactionInfo, "razor pay");
-    }
+      else {
+        if (payments?.paymentDetails?.method === undefined || payments?.paymentDetails?.method === null) {
+        }
+        else
+        {
+          transactionInfo = {
+            paymentId: payments?.checkoutId,
+            paymentMode: payments?.paymentDetails?.method,
+            paymentAmount: payments?.paymentDetails?.amount,
+            paymentStatus: payments?.paymentDetails?.status,
+            created_at: payments?.paymentDetails?.created_at,
+            gateWay: payments?.paymentGateway
+          }
+          payDetails.push(transactionInfo);
+          console.log(transactionInfo, "payments1");
+        }
+      }
+    });
+
+
+
+    // if (gatewayName === "Pine Labs") {
+    //   var transactionDate = pineLabsData.filter(data => data.Tag === "Transaction Date").map(filteredData => (
+    //     filteredData.Value
+    //   ))[0];
+
+    //   var transactionTime = new Date(pineLabsData.filter(data => data.Tag === "Transaction Time").map(filteredData => (
+    //     filteredData.Value
+    //   ))).toLocaleDateString("en-US");
+
+    //   let paymentMode = pineLabsData.filter(data => data.Tag === "PaymentMode").map(filteredData => (
+    //     filteredData.Value
+    //   ))[0];
+
+    //   let amount = pineLabsData.filter(data => data.Tag === "FinalAmount").map(filteredData => (
+    //     filteredData.Value
+    //   ));
+
+    //   console.log(responseData, "paymentMode");
+
+
+    // }
+    // else if (responseData?.checkout?.paymentGateway === "Razor Pay") {
+    //   //alert(responseData?.paymentDetails);
+    //   responseData?.checkout?.map((payments: any, idx: any) => {
+    //     if (payments?.paymentDetails?.method !== null || payments?.paymentDetails?.method !== undefined) {
+    //       transactionInfo = {
+    //         paymentId: payments?.checkoutId,
+    //         paymentMode: payments?.paymentDetails?.method,
+    //         paymentAmount: payments?.paymentDetails?.amount,
+    //         paymentStatus: payments?.paymentDetails?.status,
+    //         created_at: payments?.paymentDetails?.created_at,
+    //         gateWay: payments?.paymentGateway
+    //       }
+    //       payDetails.push(transactionInfo);
+    //       console.log(transactionInfo, "razor pay");
+    //     }
+    //   });
+    // }
+    // else {
+    //   responseData?.checkout?.map((payments: any, idx: any) => {
+    //     if (payments?.paymentDetails?.method !== undefined || payments?.paymentDetails?.method !== null) {
+    //       transactionInfo = {
+    //         paymentId: payments?.checkoutId,
+    //         paymentMode: payments?.paymentDetails?.method,
+    //         paymentAmount: payments?.paymentDetails?.amount,
+    //         paymentStatus: payments?.paymentDetails?.status,
+    //         created_at: payments?.paymentDetails?.created_at,
+    //         gateWay: payments?.paymentGateway
+    //       }
+    //       payDetails.push(transactionInfo);
+    //     }
+    //   })
+    // }
 
     const apiSchema = {
-      orderId: localStorage.getItem("orderId"),
-      facilityId:userData?.facilities?.[0]?.facilityId, //loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      medexOrderId: router?.query?.medexOrderId,
-      transactionInfo: transactionInfo,
+      orderId: router?.query?.medexOrderId,
+      facilityId: userData?.facilities?.[0]?.facilityId, //loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      transactionInfo: payDetails,
     };
+    //medexOrderId: router?.query?.medexOrderId,
     console.log(apiSchema, loggedInUser, "apischema");
     AHLLBilling.updateTransactionInfoByOrderId(apiSchema).then((res) => {
       console.log(res, "<=======Response from post");
-         router.push("openBill");
+       router.push("openBill");
     });
   };
 
@@ -159,7 +254,7 @@ const PaymentSuccess = () => {
             </h3>
             <p className="mt-1 max-w-2xl text-sm text-gray-500"></p>
           </div>
-          {medexPaymentDetails?.paymentGateway === "Pine Labs" ?
+          {gatewayName === "Pine Labs" ?
             (
               <div className="border-t border-gray-200">
                 <dl>
@@ -169,7 +264,7 @@ const PaymentSuccess = () => {
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
                       {
-                        transactionData.filter(data => data.Tag === "TID").map(filteredData => (
+                        transactionData?.filter(data => data.Tag === "TID").map(filteredData => (
                           filteredData.Value
                         ))
                       }
@@ -178,7 +273,7 @@ const PaymentSuccess = () => {
                       Order Amount
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                      {transactionData.filter(data => data.Tag === "Amount").map(filteredData => (
+                      {transactionData?.filter(data => data.Tag === "Amount").map(filteredData => (
                         filteredData.Value
                       ))
                       }
@@ -196,7 +291,7 @@ const PaymentSuccess = () => {
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
                       {
-                        transactionData.filter(data => data.Tag === "FinalAmount").map(filteredData => (
+                        transactionData?.filter(data => data.Tag === "FinalAmount").map(filteredData => (
                           filteredData.Value / 100
                         ))
                       }
@@ -216,14 +311,14 @@ const PaymentSuccess = () => {
                     <dt className="text-sm font-medium text-gray-500">Mode</dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
                       {
-                        transactionData.filter(data => data.Tag === "PaymentMode").map(filteredData => (
+                        transactionData?.filter(data => data.Tag === "PaymentMode").map(filteredData => (
                           filteredData.Value
                         ))}
                     </dd>
                     <dt className="text-sm font-medium text-gray-500">Bank</dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
                       {
-                        transactionData.filter(data => data.Tag === "Acquirer Name").map(filteredData => (
+                        transactionData?.filter(data => data.Tag === "Acquirer Name").map(filteredData => (
                           filteredData.Value
                         ))
                       }

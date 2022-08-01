@@ -1,16 +1,17 @@
 import { useRouter } from "next/router";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import ahllbillingService from "../../services/ahllbilling.service";
 
-const EstimatePdf = () => {
+
+const Invoicepdf = () => {
+  const { orderId } = useRouter().query;
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
 
-  const { orderId } = useRouter().query;
-
-  const [estimateData, setEstimateData] = useState<any>("");
+  const [invoiceData, setInvoiceData] = useState<any>();
 
   useEffect(() => {
     ahllbillingService
@@ -19,7 +20,8 @@ const EstimatePdf = () => {
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       )
       .then((response: any) => {
-        setEstimateData({ ...response?.data?.order });
+        setInvoiceData({ ...response?.data?.order });
+
       })
       .catch((err) => {
         console.log(err);
@@ -37,7 +39,7 @@ const EstimatePdf = () => {
         </div>
         <div className="col pr-6">
           <button className="bg-transparent hover:bg-blue-500 text-blue-700 mt-4 font-semibold hover:text-white py-1 px-3 border border-blue-500 hover:border-transparent rounded">
-            Download
+            Download Invoice
           </button>
         </div>
       </div>
@@ -48,68 +50,70 @@ const EstimatePdf = () => {
         <div className="ml-3 pt-2 pb-3 grid grid-cols-3 gap-2 w-full">
           <div className="text-sm text-gray-700 pt-2 pb-1">
             <span className="text-lg text-gray-500">Customer Id: </span>
-            {estimateData?.customerInfo?.medexUid}
+            {invoiceData?.customerInfo?.medexUid}
           </div>
-          {estimateData?.customerInfo?.fullName ? (
+          {invoiceData?.customerInfo?.fullName ? (
             <div className="text-md text-gray-700 pt-2 pb-1">
               <span className="text-lg text-gray-500">Name:</span>
-              {estimateData?.customerInfo?.fullName}
+              {invoiceData?.customerInfo?.fullName}
             </div>
           ) : null}
-          {estimateData?.customerInfo?.email ? (
+          {invoiceData?.customerInfo?.email ? (
             <div className="text-md text-gray-700 pt-2 pb-1">
               <span className="text-lg text-gray-500">Email: </span>
-              {estimateData?.customerInfo?.email}
+              {invoiceData?.customerInfo?.email}
             </div>
           ) : null}
-          {estimateData?.customerInfo?.age ? (
+          {invoiceData?.customerInfo?.age ? (
             <div className="text-md text-gray-700 pt-2 pb-1">
               <span className="text-lg text-gray-500">Age: </span>
-              {estimateData?.customerInfo?.age}
+              {invoiceData?.customerInfo?.age}
             </div>
           ) : null}
-          {estimateData?.customerInfo?.gender ? (
+          {invoiceData?.customerInfo?.gender ? (
             <div className="text-md text-gray-700 pt-2 pb-1">
               <span className="text-lg text-gray-500">Gender: </span>
-              {estimateData?.customerInfo?.gender}
+              {invoiceData?.customerInfo?.gender}
             </div>
           ) : null}
-          {estimateData?.customerInfo?.phone ? (
+          {invoiceData?.customerInfo?.phone ? (
             <div className="text-md text-gray-700 pt-2 pb-1">
               <span className="text-lg text-gray-500">Phone: </span>
-              {estimateData?.customerInfo?.phone}
+              {invoiceData?.customerInfo?.phone}
             </div>
           ) : null}
-          {estimateData?.customerInfo?.address ? (
+          {invoiceData?.customerInfo?.address ? (
             <div className="text-md text-gray-700 pt-2 pb-1">
               <span className="text-lg text-gray-500">Address: </span>
-              {estimateData?.customerInfo?.address}
+              {invoiceData?.customerInfo?.address}
             </div>
           ) : null}
         </div>
       </div>
       <div className="ml-3 pt-3 pb-3 grid grid-cols-2 gap-4 w-full">
-        {estimateData?.referralInfo?.referrerType == "Doctor" ? (
+        {invoiceData?.referralInfo?.referrerType == "Doctor" ? (
           <>
             <div className="text-md text-gray-700 pt-2 pb-1">
               <span className="text-lg text-gray-500">Referred By: </span>
-              {estimateData?.referralInfo?.referrerType}
+              {invoiceData?.referralInfo?.referrerType}
             </div>
             <div className="text-md text-gray-700 pt-2 pb-1">
               <span className="text-lg text-gray-500">Referrer Name: </span>
-              {estimateData?.referralInfo?.referrerName
-                ? estimateData?.referralInfo?.referrerName
-                : "--"}
+              {invoiceData?.referralInfo?.referrerName}
             </div>
           </>
         ) : (
           <div className="text-md text-gray-700 pt-2 pb-1">
             <span className="text-lg text-gray-500">Referred By: </span>
-            {estimateData?.referralInfo?.referrerType
-              ? estimateData?.referralInfo?.referrerType
-              : "--"}
+            {invoiceData?.referralInfo?.referrerType}
           </div>
         )}
+      </div>
+      <div className="ml-3 pt-3 grid pb-3 grid-cols-2 gap-4 w-full">
+        <div className="text-md text-gray-700 pt-2 pb-1">
+          <span className="text-lg text-gray-500">Retail Rate Card: </span>{" "}
+          {invoiceData?.rateCardInfo?.rateCardName}
+        </div>
       </div>
       <table className="min-w-full divide-y divide-gray-300 w-full">
         <thead className="bg-gray-50">
@@ -118,12 +122,6 @@ const EstimatePdf = () => {
             className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
           >
             S.NO
-          </th>
-          <th
-            scope="col"
-            className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
-          >
-            Rate Card
           </th>
           <th
             scope="col"
@@ -163,13 +161,10 @@ const EstimatePdf = () => {
             Price
           </th>
         </thead>
-        {estimateData?.lineItems?.map((item: any, index: number) => (
+        {invoiceData?.lineItems?.map((item: any, index: number) => (
           <tr key={index}>
             <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
               {index + 1}
-            </td>
-            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-              {item?.rateCardName ? item?.rateCardName : "--"}
             </td>
             <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
               {item?.group?.groupName}
@@ -187,57 +182,11 @@ const EstimatePdf = () => {
               {item?.quantity}
             </td>
             <td className="whitespace-nowrap px-3 py-4  text-sm pl-8 text-gray-500">
-              {item?.unitPrice * item?.quantity}
+              {item?.price}
             </td>
           </tr>
         ))}
       </table>
-      {estimateData?.payments ? (
-        <table className="min-w-full divide-y divide-gray-300 w-full">
-          <thead className="bg-gray-50">
-            <th
-              scope="col"
-              className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
-            >
-              S.NO
-            </th>
-            <th
-              scope="col"
-              className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
-            >
-              Bill Paid
-            </th>
-            <th
-              scope="col"
-              className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
-            >
-              Payment Mode
-            </th>
-            <th
-              scope="col"
-              className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
-            >
-              Payment Status
-            </th>
-          </thead>
-          {estimateData?.payments?.map((item: any, index: number) => (
-            <tr key={index}>
-              <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                {index + 1}
-              </td>
-              <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                {item?.paymentAmount}
-              </td>
-              <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                {item?.paymentMode}
-              </td>
-              <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                {item?.paymentStatus}
-              </td>
-            </tr>
-          ))}
-        </table>
-      ) : null}
       <div className="border-t border-b">
         <dl className="grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 lg:grid-cols-2 md:divide-y-0 md:divide-x">
           <div className="px-4 py-5 sm:p-6">
@@ -249,20 +198,18 @@ const EstimatePdf = () => {
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {estimateData?.totalAmount}
+                {invoiceData?.totalAmount}
               </div>
             </dd>
           </div>
           <div className="px-4 py-5 sm:p-6">
-            <dt className="text-base font-normal text-gray-900">
-              Amount To Pay
-            </dt>
+            <dt className="text-base font-normal text-gray-900">Amount Paid</dt>
             <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
               <div className="flex items-baseline text-2xl font-semibold">
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {estimateData?.customerToPay}
+                {invoiceData?.customerToPay}
               </div>
             </dd>
           </div>
@@ -272,4 +219,4 @@ const EstimatePdf = () => {
   );
 };
 
-export default EstimatePdf;
+export default Invoicepdf;

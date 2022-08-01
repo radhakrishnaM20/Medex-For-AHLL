@@ -135,7 +135,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   let vistId: any;
   let objOrderId: any = router.query.orderId;
 
-  // console.log(apiData, " api data in allview");
+  console.log(loggedInUser, " loggedIn User");
 
   //**************** getting Oder By Id and Visit Id function Starts ******************/
   // console.log(refferdDoctor, refferdName, "reffered doctor name");
@@ -178,7 +178,6 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
           lineItemsArray.push(lineItemsSchema);
         }
         setLineItemsSchema(lineItemsArray);
-
         let apiDataItemList = medexOrder?.lineItems;
         let settinSponsorToPay = medexOrder?.agreementInfo
           ?.sponsorshipPercent
@@ -785,6 +784,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
 
 
   console.log(getStatus, "status of order");
+
 
   return (
     <div className="bg-white overflow-x-hidden">

@@ -53,7 +53,7 @@ const BillActionCenter = ({
   partialPayHandler,
   hidecancel,
   setHideCancel,
-  setApiSchemaData,
+  setApiSchemaData,tableItemData
 }: any) => {
   const [creditAt, setCreditAt] = useState(initialValues);
   const [showModal, setShowModal] = useState(false);
@@ -99,15 +99,26 @@ const BillActionCenter = ({
   },
   0);
 
-  let totalAmount =
-    ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT
-      ? ApiData?.totalAmount
-      : ApiData?.lineItems?.reduce(function (accumulator: any, item: any) {
-          return (
-            Number(accumulator) +
-            Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-          );
-        }, 0);
+  let totalAmount =tableItemData?.reduce(function (
+    accumulator: any,
+    item: any
+  ) {
+    return (
+      Number(accumulator) +
+      Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+    );
+  },
+    0);
+  //  ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? ApiData?.totalAmount : tableItemData?.reduce(function (
+  //   accumulator: any,
+  //   item: any
+  // ) {
+  //   return (
+  //     Number(accumulator) +
+  //     Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+  //   );
+  // },
+  //   0);
 
   refund =
     ApiData?.totalAmount -
@@ -126,7 +137,7 @@ const BillActionCenter = ({
   const PrintEstimatePdf = () => {
     EstimateHandler();
     // router.push({
-    //   pathname: "EstimatePdf",
+    //   pathname: "/print/estimatePdf",
     //   query: { orderId: orderId },
     // });
   };
@@ -533,7 +544,11 @@ const BillActionCenter = ({
               showPrintInvoice ? (
                 <button
                   onClick={() => {
-                    window.print();
+                    // window.print();
+                    router.push({
+                      pathname:"/print/invoicePdf",
+                      query:{ orderId: orderId }
+                     })
                   }}
                   type="submit"
                   className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"

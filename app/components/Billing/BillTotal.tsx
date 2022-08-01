@@ -14,11 +14,15 @@ const BillTotal = ({
   hidecancel,
   selectedAgreement,
   setApiSchemaData,
+  mappedItems,
   ApiData,
+  setTotalAmount
 }: any) => {
   const [showModel, setShowModel] = useState(false);
 
   console.log(apiSchemaData, "apiSchemaData in bill total");
+
+  
 
   let totalBillAmount = 0;
   let sponshipAmount = 0;
@@ -40,21 +44,30 @@ const BillTotal = ({
         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
       );
     },
-    0);
+      0);
+
   };
 
   console.log(selectedAgreement, "selectedAgreement");
 
-  totalBillAmount = tableItemData?.reduce(function (
+
+  totalBillAmount = mappedItems?.reduce(function (
     accumulator: any,
     item: any
   ) {
+        // setTotalAmount(totalBillAmount) 
+
+    console.log("totalBillAmount2",totalBillAmount)
+
     return (
       Number(accumulator) +
-      Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+      Number(item?.netValue)
     );
+
   },
   0);
+
+
 
   totalPaidAmount = apiSchemaData?.payments
     ? apiSchemaData?.payments?.reduce(function (accumulator: any, item: any) {
@@ -114,30 +127,28 @@ const BillTotal = ({
       tableItemData?.reduce(function (accumulator: any, item: any) {
         return item?.isCancelled
           ? Number(accumulator) +
-              Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+          Number(item?.netValue)
           : Number(accumulator) + Number(0);
       }, 0) <
     0
       ? -(
-          (apiSchemaData?.totalAmount
-            ? apiSchemaData?.totalAmount
-            : tableItemData?.reduce(function (accumulator: any, item: any) {
-                return (
-                  Number(accumulator) +
-                  Number(item?.unitPrice) *
-                    (item?.quantity ? item?.quantity : 1)
-                );
-              }, 0)) -
-          (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
-          (totalPaidAmount ? totalPaidAmount : 0) -
-          tableItemData?.reduce(function (accumulator: any, item: any) {
-            return item?.isCancelled
-              ? Number(accumulator) +
-                  Number(item?.unitPrice) *
-                    (item?.quantity ? item?.quantity : 1)
-              : Number(accumulator) + Number(0);
-          }, 0)
-        )
+        (apiSchemaData?.totalAmount
+          ? apiSchemaData?.totalAmount
+          : tableItemData?.reduce(function (accumulator: any, item: any) {
+            return (
+              Number(accumulator) +
+              Number(item?.netValue)
+            );
+          }, 0)) -
+        (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
+        (totalPaidAmount ? totalPaidAmount : 0) -
+        tableItemData?.reduce(function (accumulator: any, item: any) {
+          return item?.isCancelled
+            ? Number(accumulator) +
+            Number(item?.netValue)
+            : Number(accumulator) + Number(0);
+        }, 0)
+      )
       : 0;
 
   totalRefundableAmount =
@@ -239,6 +250,7 @@ const BillTotal = ({
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
+          
                   {Math.round(totalRefundableAmount)}
                 </div>
               </dd>

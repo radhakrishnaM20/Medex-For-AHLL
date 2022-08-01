@@ -75,6 +75,8 @@ const ViewCustomPage = () => {
   const [loading, setLoading] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
+  const [mappedItems, setMappedItems] = useState<any>();
+
 
   const [totalAmount, setTotalAmoiunt] = useState(0);
   let estimateRoutingStatus = false;
@@ -91,6 +93,7 @@ const ViewCustomPage = () => {
         ).then((res) => res.data?.order);
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
+        paymentOrderCreate.medexOrderId=objOrderId;
         console.log(medexOrder, "apiSchemaFormat1");
         (apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId),
           (apiSchemaFormat.orderId = medexOrder?.orderId);
@@ -145,6 +148,7 @@ const ViewCustomPage = () => {
         apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
         apiSchemaFormat.customerToPay = medexOrder?.customerToPay;
         apiSchemaFormat.amountPaid = amountPaid;
+        
 
         apiSchemaFormat.openInfo.openedAt = medexOrder?.openInfo?.openedAt;
         apiSchemaFormat.openInfo.openedBy = medexOrder?.openInfo?.openedBy;
@@ -286,7 +290,7 @@ const ViewCustomPage = () => {
         localStorage.setItem("orderId", apiSchemaData.orderId);
         if (estimateRoutingStatus) {
           router.push({
-            pathname: "EstimatePdf",
+            pathname: "/print/estimatePdf",
             query: { orderId: res?.data?.orderId },
           });
         }
@@ -311,13 +315,13 @@ const ViewCustomPage = () => {
   };
 
   //=====================================update order by orderId===============================
-  let paidAmount = apiSchemaData?.payments?.reduce(function (
+  let paidAmount = apiSchemaData?.payments?apiSchemaData?.payments?.reduce(function (
     accumulator: any,
     item: any
   ) {
     return Number(accumulator) + Number(item?.paymentAmount);
   },
-  0);
+  0):0;
 
   // let dueAmount =
   //   apiSchemaData?.totalAmount -
@@ -344,36 +348,27 @@ const ViewCustomPage = () => {
   let cancelledAmount=tableItemData?.reduce(function (accumulator: any, item: any) {
     return item?.isCancelled===true
       ? Number(accumulator) +
-          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+          Number(item?.netValue)
       : Number(accumulator) + Number(0);
   }, 0)
 
   const dueAmount =((tableItemData?.reduce(function (accumulator: any, item: any) {
     return (
        Number(accumulator) +
-          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
+          Number(item?.netValue))
 
   }, 0))-(paidAmount/100)-cancelledAmount)
 
-
-  const objPackageList: any = [];
-  tableItemData?.map((items: any) => {
-    const packageschema = {
-      packageId: items?.itemId,
-      packageName: items?.itemName,
-      amountInPaise: items?.unitPrice * items?.quantity * 100,
-    };
-    objPackageList.push(packageschema);
-  });
-  const comOrderSchema = {
-    clientOrderId: apiSchemaData?.orderId,
-    merchantId: process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
-    packageList: objPackageList,
+  const paymentOrderCreate = {
+    clientId:apiSchemaData?.clientId,
+    facilityInfo:apiSchemaData?.facilityInfo,
+    medexOrderId:apiSchemaData?.orderId,
+    merchantId:process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
+    lineItems: apiSchemaData.lineItems,
     redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-    userReferenceId: queryId
-      ? apiSchemaData?.patientId
-      : apiSchemaData?.customerInfo?.appUserId,
+    referenceId: apiSchemaData?.customerInfo?.appUserId,
       extraInfo: partialAmount?partialAmount*100:dueAmount>0?dueAmount*100:0,
+      finalAmount:partialAmount?partialAmount*100:dueAmount>0?dueAmount*100:0
   };
 
   const updateOpenOrder = () => {
@@ -396,7 +391,7 @@ const ViewCustomPage = () => {
         }
         if (estimateRoutingStatus) {
           router.push({
-            pathname: "EstimatePdf",
+            pathname: "/print/estimatePdf",
             query: { orderId: res?.data?.orderId },
           });
         }
@@ -435,33 +430,42 @@ const ViewCustomPage = () => {
   };
 
   const createPaymentOrder = async () => {
-    queryId ? CreateOrdersData() : "";
-    console.log(apiSchemaData, "api schema in create order");
-    AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
-      if (res?.data?.medexOrderId) {
-        apiSchemaData.medexorderId = res?.data?.medexOrderId;
-        let medexOrderSchema = {
-          orderId: apiSchemaData?.orderId,
-          medexOrderId: res?.data?.medexOrderId,
-          facilityId: apiSchemaData?.facilityInfo?.facilityId,
-        };
-        AHLLBilling.updateMedexOrderByOrderId(medexOrderSchema).then(
-          (res) => {}
-        );
-        localStorage.setItem("orderId", apiSchemaData?.orderId);
-        //UpdateOrdersData();
-        if (res?.data?.medexOrderId) {
+    let openDate = moment(new Date()).unix();
+    if (queryId) {
+      apiSchemaData.openInfo.openedAt = openDate;
+      apiSchemaData.status = MedexOrderStatus.OPEN;
+      apiSchemaData.orderType = MedexOrderType.CUSTOM;
+      apiSchemaData.lineItems = tableItemData;
+      setApiSchemaData(apiSchemaData);
+      AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+        paymentOrderCreate.medexOrderId = res?.data?.orderId;
+        let paymetOrder = paymentOrderCreate;
+        paymetOrder.medexOrderId = res?.data?.orderId;
+        AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
+          if (res?.data?.checkoutId) {
+            let razorpayLink = AHLLBilling.connectRazorpaygateway(
+              res?.data?.checkoutId,
+              apiSchemaData?.customerInfo?.phone,
+              apiSchemaData?.customerInfo?.email,
+              apiSchemaData?.customerInfo?.appUserId
+            );
+            router.push(razorpayLink);
+          }
+        });
+      });
+    } else {
+      AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
+        if (res?.data?.checkoutId) {
           let razorpayLink = AHLLBilling.connectRazorpaygateway(
-            res?.data?.medexOrderId,
+            res?.data?.checkoutId,
             apiSchemaData?.customerInfo?.phone,
             apiSchemaData?.customerInfo?.email,
             apiSchemaData?.customerInfo?.appUserId
           );
-          // console.log(razorpayLink, "razorpayLink");
           router.push(razorpayLink);
         }
-      }
-    });
+      });
+    }
   };
 
   //=====================================update order ===================
@@ -641,6 +645,7 @@ const ViewCustomPage = () => {
           partialPayHandler={partialPayHandler}
           hidecancel={hidecancel}
           setHideCancel={setHideCancel}
+          tableItemData={tableItemData}
         />
         {loading ? <Loader loading={loading} /> : null}
       </div>
@@ -678,6 +683,8 @@ const ViewCustomPage = () => {
           tableItemData={tableItemData}
           setHideCancel={setHideCancel}
           hidecancel={hidecancel}
+          mappedItems={mappedItems}
+          setMappedItems={setMappedItems}
         />
       </div>
       <div>
@@ -687,6 +694,8 @@ const ViewCustomPage = () => {
           tableItemData={tableItemData}
           hidecancel={hidecancel}
           ApiData={apiSchemaData}
+          mappedItems={mappedItems}
+
         />
       </div>
     </>
