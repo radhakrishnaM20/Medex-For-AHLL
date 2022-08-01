@@ -565,7 +565,7 @@ const BillInfo = ({
         </dl>
         <dl className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4"></dl>
 
-        <Slider show={show} setShow={setShow} tableItemData={tableItemData} />
+        <Slider show={show} setShow={setShow} title={tableItemData?.[0]?.itemName} inclusions={tableItemData[0].inclusions} />
       </div>
     </>
   );

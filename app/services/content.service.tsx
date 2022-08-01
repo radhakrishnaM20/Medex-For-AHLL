@@ -2,7 +2,7 @@ import axios from "axios";
 import configService from "../config/content";
 import { HTTP_METHODS } from "../constants";
 
-class Conetnt {
+class Content {
   itemMasterConfig = configService.itemmaster();
   itemServiceConfig = configService.itemservice();
   rateCardConfig = configService.ratecard();
@@ -160,5 +160,5 @@ class Conetnt {
   ///===============Item Service and Rate Card Service Calls END ==============///
 }
 
-const conetnt = new Conetnt();
-export default conetnt;
+const content = new Content();
+export default content;

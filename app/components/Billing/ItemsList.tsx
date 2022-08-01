@@ -2,12 +2,10 @@ import { useState, useEffect, useCallback } from "react";
 import { log, table } from "console";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import AlertMesseages from "./AlertMesseages";
-import rateCard from "../../pages/billing/rateCard";
 import Slider from "./slider";
-import ViewRateCardItems from "./ViewRateCardItems";
 import TaxModal from "./TaxModal";
 import taxGroupService from "../../services/tax.service";
-import { content } from "html2canvas/dist/types/css/property-descriptors/content";
+import {useAppSelector} from "../../redux/hooks";
 
 let corpTaxAmountSum = 0;
 
@@ -32,6 +30,10 @@ const ItemsList = ({
   const openTaxModal = () => {
     setopen(true);
   };
+
+  const loggedInUser: any = useAppSelector(
+      (state: any) => state.loggedInUserInfo
+  );
 
   console.log(hidecancel, "hidecancel");
 

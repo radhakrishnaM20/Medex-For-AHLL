@@ -1,8 +1,4 @@
 import react, { Fragment, useState } from "react";
-import { useEffect } from "react";
-import classNames from "classnames";
-import { ArrowSmDownIcon, ArrowSmUpIcon } from "@heroicons/react/outline";
-import ViewRateCardItems from "./ViewRateCardItems";
 import Modal from "./Modal";
 import React from "react";
 import TransactionHistory from "./TransactionHistory";
