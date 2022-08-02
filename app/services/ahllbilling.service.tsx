@@ -75,6 +75,14 @@ class AHLLBilling {
     });
   }
 
+  sendWindowurl(url:string) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `https://blob.play.medeintegra.dev/reports/linkToPdf`,
+      data:{ url }
+    });
+  }
+
   getOrderByStatus(orderStatus: string, facilityId: string) {
     return axios({
       method: HTTP_METHODS.GET,
