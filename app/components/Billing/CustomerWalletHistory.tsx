@@ -14,15 +14,17 @@ const CustomerWalletHistory = () => {
     const router = useRouter();
     const customerNumber = router.query.customerNumber;
 
-
+    console.log(customerNumber, "CustomerNumber")
     const getHistory = async () => {
 
+        const test = await ahllWalletService.getWalletHistoryByNumber(customerNumber);
+        console.log(test, "walletHistory");
         const walletHistoryData = await ahllWalletService.getWalletHistoryByNumber(customerNumber);
-        setWalletHistory(walletHistoryData?.data?.userHistory);
-        setTransationTypeFilter(walletHistoryData?.data?.userHistory)
-        setFilterData(walletHistoryData?.data?.userHistory);
+        setWalletHistory(walletHistoryData?.data?.getHistory);
+        setTransationTypeFilter(walletHistoryData?.data?.getHistory)
+        setFilterData(walletHistoryData?.data?.getHistory);
     }
-
+    console.log(walletHistory, "Wallet History")
     const filterHandler = (e: any) => {
         const usingFuse = new Fuse(
             walletHistory,
@@ -125,9 +127,9 @@ const CustomerWalletHistory = () => {
                                                 </td>
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{history?.customerInfo?.email}</td>
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{history?.customerInfo?.phone}</td>
-                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{history?.walletBalanceBefore}</td>
-                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500 ">{history?.transactionAmount}</td>
-                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{history?.transactionType === 'credit' || history?.transactionType === 'wallet' ? history?.walletBalanceBefore + history?.transactionAmount : history?.walletBalanceBefore - history?.transactionAmount}</td>
+                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{history?.walletBalanceBefore / 100}</td>
+                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500 ">{history?.transactionAmount / 100}</td>
+                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{history?.transactionType === 'credit' || history?.transactionType === 'wallet' ? history?.walletBalanceBefore / 100 + history?.transactionAmount / 100 : history?.walletBalanceBefore / 100 - history?.transactionAmount / 100}</td>
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{dateNew(history?.createdAt)}</td>
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"><p className={`${history?.transactionType === 'credit' || history?.transactionType === 'wallet' ? "bg-green-300 py-2 text-center rounded-full text-sm text-white w-40" : "bg-red-400 py-2 text-center rounded-full text-sm text-white w-40"}`}>{history?.transactionType === 'credit' || history?.transactionType === 'wallet' ? 'Credited' : 'Debited'}</p></td>
                                             </tr>

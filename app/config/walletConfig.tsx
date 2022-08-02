@@ -8,6 +8,7 @@ class CONFIG {
           createWallet: 'wallet/create',
           getAllWallets: 'wallet/allwallets',
           getWalletByOrderId: 'wallet',
+          getWalletByWalletId: 'wallet',
           updatewalletByOrderId: 'wallet',
           createWalletHistory: 'wallet-history',
           getAllWalletHistory: 'wallet-history/history',

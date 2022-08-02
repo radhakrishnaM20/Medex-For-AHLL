@@ -57,6 +57,12 @@ class AHLLBillingWallet {
             url: `${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.walletApi.getWalletHistoryByNumber}/${mobileNumber}`
         })
     }
+    getWalletByWalletId(walletId: any) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.walletApi.getWalletByWalletId}/${walletId}`
+        })
+    }
 
     //===============Wallet History Services Starts ===========//
 

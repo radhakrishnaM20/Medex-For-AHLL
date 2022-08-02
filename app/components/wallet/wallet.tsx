@@ -9,7 +9,6 @@ import AHLLBilling from "../../services/ahllbilling.service";
 
 
 
-
 const Wallet = ({ getPatientData }: any) => {
 
     //===============State Declaration Starts ==================//
@@ -24,36 +23,12 @@ const Wallet = ({ getPatientData }: any) => {
 
     //===============State Declaration Ends ==================//
 
+    const router = useRouter();
+
+
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
     );
-    //===============Wallet Add Money Handler Fucntion Starts ==================//
-    const walletRechargehandler = async () => {
-
-        if (Number(getPatientData?.data?.user?.appUserInfo?.mobileNumber) === Number(walletData?.data?.singleWalletData?.customerInfo?.phone)) {
-            if (walletTransferAmount === undefined || walletTransferAmount === " " || walletTransferAmount === null) {
-                alert("Transfer Amount Can't be Empty..!")
-            } else {
-                try {
-                    const walletobj = {
-                        "walletId": walletData?.data?.singleWalletData?.walletId,
-                        "transactionType": "credit",
-                        "transactionAmount": Number(walletTransferAmount)
-                    }
-                    await ahllWalletService.createWallet(walletobj);
-                    setSuccessMessage("Payment Success!")
-                    setFalg(false);
-                    setFalgForAmount(false);
-                    setOpen(true);
-                } catch (error) {
-                    console.log(`Error${error}`)
-                }
-            }
-        }
-    }
-    //===============Wallet Add Money Handler Fucntion Ends ==================//
-
-
 
     //===============getting Wallet data and patient Data  Handler Fucntion Starts {Running in UseEffect} ==================//
 
@@ -114,11 +89,17 @@ const Wallet = ({ getPatientData }: any) => {
     //===============RazoPay Payment integration  Hanlder   Starts ==================//
 
 
-    const WalletDetails = {
-        walletId: walletData?.data?.singleWalletData?.walletId,
-        walletType: "recharge",
+    const WalletDetails = [{
+        itemId: walletData?.data?.singleWalletData?.walletId,
+        itemCode: walletData?.data?.singleWalletData?.walletId,
+        mobile: getPatientData?.data?.user?.appUserInfo?.mobileNumber,
+        email: getPatientData?.data?.user?.appUserInfo?.email,
+        itemName: "recharge",
         amountInPaise: walletTransferAmount * 100,
-    };
+        price: walletTransferAmount,
+        unitPrice: walletTransferAmount,
+        quantity: 1
+    }];
 
     const paymentOrderCreate: any = {
         clientId: getPatientData?.data?.user?.appId,
@@ -126,39 +107,58 @@ const Wallet = ({ getPatientData }: any) => {
         medexOrderId: walletData?.data?.singleWalletData?.walletId,
         merchantId: process.env.NEXT_PUBLIC_MERCHANT_ID, //"Fgo0iDPgJGABaR",
         lineItems: WalletDetails,
-        redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
+        redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/walletpaymentsuccess`,
         referenceId: getPatientData?.data?.user?.appUserId,
         extraInfo: walletTransferAmount * 100,
         finalAmount: walletTransferAmount * 100
     };
-    console.log(process.env.NEXT_PUBLIC_MERCHANT_ID, "paymentOrderCreate");
-
-
 
 
 
     const createPaymentOrder = async () => {
-
-        paymentOrderCreate.medexOrderId = localStorage.getItem("orderId");
+        console.log(paymentOrderCreate, "paymentOrderCreate");
         AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
             if (res?.data?.checkoutId) {
-
-                localStorage.setItem("orderId", apiSchemaData?.orderId);
                 if (res?.data?.checkoutId) {
                     let razorpayLink = AHLLBilling.connectRazorpaygateway(
                         res?.data?.checkoutId,
-                        apiSchemaData?.customerInfo?.phone,
-                        apiSchemaData?.customerInfo?.email,
-                        apiSchemaData?.customerInfo?.appUserId
+                        getPatientData?.data?.user?.appUserInfo?.mobileNumber,
+                        getPatientData?.data?.user?.appUserInfo?.email,
+                        getPatientData?.data?.user?.appUserId
                     );
                     router.push(razorpayLink);
                 }
             }
         });
     };
+    //===============Wallet Add Money Handler Fucntion Starts ==================//
+    const walletRechargehandler = async () => {
+        createPaymentOrder();
 
+        // if (Number(getPatientData?.data?.user?.appUserInfo?.mobileNumber) === Number(walletData?.data?.singleWalletData?.customerInfo?.phone)) {
+        //     if (walletTransferAmount === undefined || walletTransferAmount === " " || walletTransferAmount === null) {
+        //         alert("Transfer Amount Can't be Empty..!")
+        //     } else {
+        //         try {
+        //             const walletobj = {
+        //                 "walletId": walletData?.data?.singleWalletData?.walletId,
+        //                 "transactionType": "credit",
+        //                 "transactionAmount": Number(walletTransferAmount)
+        //             }
+        //             await ahllWalletService.createWallet(walletobj);
+        //             setSuccessMessage("Payment Success!")
+        //             setFalg(false);
+        //             setFalgForAmount(false);
+        //             setOpen(true);
+        //         } catch (error) {
+        //             console.log(`Error${error}`)
+        //         }
+        //     }
+        // }
+    }
+    //===============Wallet Add Money Handler Fucntion Ends ==================//
     //===============RazoPay Payment integration  Hanlder   Ends ==================//
-
+    console.log(getPatientData, "patiet")
     useEffect(() => {
         walletHandler(getPatientData);
     }, [getPatientData, open]);
@@ -177,7 +177,7 @@ const Wallet = ({ getPatientData }: any) => {
                                 <div className="flex ">
                                     <div className="flex mx-3">
                                         <p className="mr-2 self-center">Wallet Balance : </p>
-                                        <p className="self-center font-bold">{walletData?.data?.singleWalletData?.totalBalance}</p>
+                                        <p className="self-center font-bold">{walletData?.data?.singleWalletData?.totalBalance / 100}</p>
                                     </div>
                                     <div >
                                         <button onClick={() => setFalg(true)} className="text-white bg-cyan-500 hover:bg-cyan-800 focus:ring-4 focus:ring-cyan-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center  dark:bg-cyan-600 dark:hover:bg-cyan-700 dark:focus:ring-cyan-800"

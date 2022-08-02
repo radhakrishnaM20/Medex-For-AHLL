@@ -1,6 +1,6 @@
 import axios from "axios";
 import configService from "../config/ahllbill";
-import {HTTP_METHODS} from "../constants";
+import { HTTP_METHODS } from "../constants";
 
 class AHLLBilling {
     ahllbillingConfig = configService.ahllbilling();
@@ -75,7 +75,7 @@ class AHLLBilling {
             url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrderByStatus}/${orderStatus}?facilityId=${facilityId}`,
         });
     }
-    getOrderList(facilityId:string,startDate:number,endDate:number) {
+    getOrderList(facilityId: string, startDate: number, endDate: number) {
         return axios({
             method: HTTP_METHODS.GET,
             //ttps://orders.play.medeintegra.dev/orders/list?facilityId=medex_facility|b1963db5-d48a-4206-9b0c-3b584198edc2&startEpoch=1655424000&endEpoch=1655510400
@@ -111,11 +111,10 @@ class AHLLBilling {
         emailId: string,
         medexUID: string
     ) {
-        return `${
-            this.razorpayGatewayConfig.url
-        }/?checkoutId=${checkoutId}&authToken=${localStorage.getItem(
-            "exchangeToken"
-        )}&theme=dark-theme&phone=${mobileNo}&email=${emailId}&paymentvialink=true&userReferenceId=medexUID|${medexUID}`;
+        return `${this.razorpayGatewayConfig.url
+            }/?checkoutId=${checkoutId}&authToken=${localStorage.getItem(
+                "exchangeToken"
+            )}&theme=dark-theme&phone=${mobileNo}&email=${emailId}&paymentvialink=true&userReferenceId=medexUID|${medexUID}`;
     }
 
     updateMedexOrderByOrderId(data: any) {
@@ -134,7 +133,7 @@ class AHLLBilling {
         });
     }
 
-    
+
 }
 
 const ahllbillingService = new AHLLBilling();
