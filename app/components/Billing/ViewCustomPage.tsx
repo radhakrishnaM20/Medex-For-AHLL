@@ -56,6 +56,8 @@ const ViewCustomPage = () => {
   );
   console.log(loggedInUser, "loggedInUser");
 
+  const exchangeToken = localStorage.getItem("exchangeToken"); 
+
   const apiSchemaFormat = ordersSchema;
   (apiSchemaFormat.clientId = loggedInUser?.appId),
     (apiSchemaFormat.orderId = objOrderId ? objOrderId : null),
@@ -282,6 +284,7 @@ const ViewCustomPage = () => {
     apiSchemaData.lineItems = tableItemData;
     setApiSchemaData(apiSchemaData);
 
+   
     console.log(apiSchemaData, "api schema in create order");
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
@@ -291,7 +294,7 @@ const ViewCustomPage = () => {
         if (estimateRoutingStatus) {
           router.push({
             pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId },
+            query: { orderId: res?.data?.orderId, authToken: exchangeToken},
           });
         }
         if (apiSchemaData?.status == "closed") {
@@ -393,7 +396,7 @@ const ViewCustomPage = () => {
         if (estimateRoutingStatus) {
           router.push({
             pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId },
+            query: { orderId: res?.data?.orderId, authToken: exchangeToken},
           });
         }
       } else {

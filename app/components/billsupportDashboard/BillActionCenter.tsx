@@ -32,8 +32,6 @@ const checkoutOptions = [
 function classNames(...classes: any) {
     return classes.filter(Boolean).join(' ')
 }
-
-
 const BillActionCenter = ({
     orderStatus,
     netAmountToPay,
@@ -229,17 +227,19 @@ const BillActionCenter = ({
 
     }
     // console.log(ApiData?.status, "Statussss")
-
+   
+    const exchangeToken = localStorage.getItem("exchangeToken");
+      
     useEffect(() => {
         dateSethandler();
     }, [ApiData?.openInfo?.openedAt, ApiData?.closedInfo?.closedAt, ApiData?.cancelInfo?.cancelledAt, lineItemsSchema, reason])
 
     const { orderId } = useRouter().query;
-
+   
     const PrintEstimatePdf = () => {
       router.push({
         pathname:"/print/estimatePdf",
-        query:{orderId}
+        query:{orderId, authToken: exchangeToken }
        })
     }
 
