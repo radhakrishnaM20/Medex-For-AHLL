@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
 import ahllbillingService from "../../services/ahllbilling.service";
+import { saveAs } from 'file-saver' ;
 
 const CashPdf = () => {
   const loggedInUser: any = useAppSelector(
@@ -24,12 +25,22 @@ const CashPdf = () => {
           (paymentlist: any) => paymentlist?.paymentId === paymentId
         );
         setPayment({ ...response?.data?.order, paymentlist });
+        sendWindowUrl()
       })
       .catch((err) => {
         console.log(err);
       });
   }, []);
 
+  const sendWindowUrl = ()=>{
+    let windowUrl = 'https://ahll.play.medeintegra.app' + window.location.pathname + window.location.search
+    ahllbillingService.sendWindowurl(windowUrl).then(
+      (response:any)=>{
+        console.log(response);
+        saveAs(response.data)
+      }
+    ).catch(err=>console.log(err.message))
+  }
   return (
     <>
       <div className="divide-y-2 pb-10 m-6">
@@ -44,9 +55,6 @@ const CashPdf = () => {
             Payment Reciept{" "}
           </div>
           <div className="col pr-6">
-            <button className="bg-transparent hover:bg-blue-500 text-blue-700 mt-4 font-semibold hover:text-white py-1 px-3 border border-blue-500 hover:border-transparent rounded">
-              Download
-            </button>
           </div>
         </div>
         <div className="flex flex-start font-semibold text-xl pt-6 mb-6 text-gray-600 ml-3">

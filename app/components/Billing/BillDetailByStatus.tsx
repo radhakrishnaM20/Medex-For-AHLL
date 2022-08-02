@@ -24,12 +24,6 @@ function OpenBill() {
   let billStatus: any;
   if (router?.route == "/billing/openBill") {
     billStatus = "open";
-    // } else if (router?.route == "/billing/cancelledBill") {
-    //   billStatus = "cancelled";
-    // } else if (router?.route == "/billing/closeBill") {
-    //   billStatus = "closed";
-    // } else if (router?.route == "/billing/finalisedBill") {
-    //   billStatus = "finalized";
   }
 
   const [loading, setLoading] = useState(false);
@@ -78,14 +72,6 @@ function OpenBill() {
   const getData = async (fromDateFilter: any, toDateFilter: any) => {
     setLoading(true);
     setOrderDataByFilter([]);
-    // let today: any = new Date();
-    // const yyyy = today.getFullYear();
-    // let mm = today.getMonth() + 1; // Months start at 0!
-    // let dd = today.getDate();
-    // if (dd < 10) dd = "0" + dd;
-    // if (mm < 10) mm = "0" + mm;
-    // let fromDate = dd - 5 + "/" + mm + "/" + yyyy;
-    // today = dd + "/" + mm + "/" + yyyy;
     console.log(fromDateFilter, toDateFilter, "getting date in date ");
     let fromUnix = moment(fromDateFilter, "DD/MM/YYYY").unix();
     let passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
@@ -131,10 +117,6 @@ function OpenBill() {
     return dateg;
   };
 
-  // useEffect(() => {
-  //   if (loggedInUser?.decodedTokenInfo?.facility?.facilityId) getData();
-  // }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
-
   useEffect(() => {
     if (fromDateFilter && toDateFilter) {
       getData(fromDateFilter, toDateFilter);
@@ -161,8 +143,6 @@ function OpenBill() {
         : setDisableNext(false),
       pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
   };
-
-  //The Orginal Code ==>
 
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;
@@ -231,6 +211,7 @@ function OpenBill() {
     setPhoneNumber("");
     getData(fromDateFilter, toDateFilter);
     setAllDataFromStatus([]);
+    setCurrentPage(1);
   };
   const routeHandler = (contest) => {
     if (MedexOrderType.CORPORATE_AGREEMENT === contest.orderType) {
@@ -253,7 +234,7 @@ function OpenBill() {
       });
     }
   };
-  console.log(currentPostInPage, "all data");
+  console.log(currentPage, "all data");
 
   return (
     <>
@@ -456,12 +437,7 @@ function OpenBill() {
                             {contest?.totalAmount}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                            {
-                              contest?.orderType
-                              /* {contest?.orderType === "corporate_agreement"
-                              ? "Corporate"
-                              : "Retail"} */
-                            }
+                            {contest?.orderType}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
                             <p
@@ -650,22 +626,6 @@ function OpenBill() {
                             </td>
                           )}
 
-                          {/* <td
-                            className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
-                            onClick={() => {
-                              Router.push({
-                                pathname: "/billing/viewBills",
-                                query: { orderId: contest?.orderId },
-                              });
-                            }}
-                          >
-                            <a
-                              href="#"
-                              className="text-indigo-600 hover:text-indigo-900"
-                            >
-                              View
-                            </a>
-                          </td> */}
                           {billStatus == "closed" ? (
                             <td
                               className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"

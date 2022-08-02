@@ -290,7 +290,7 @@ const CorporateBill = () => {
         if (estimateRoutingStatus) {
           router.push({
             pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId },
+            query: { orderId: res?.data?.orderId, authToken: exchangeToken},
           });
         }
         if (apiSchemaData?.status == "closed") {
@@ -348,7 +348,7 @@ const CorporateBill = () => {
   ) {
     return item?.isCancelled === true
       ? Number(accumulator) +
-          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+          Number(item?.netValue)
       : Number(accumulator) + Number(0);
   },
   0);
@@ -382,15 +382,6 @@ const CorporateBill = () => {
 
   console.log(sponshipAmount, dueAmount, Number(paidAmount), "sponshipAmount");
 
-  const objPackageList: any = [];
-  tableItemData?.map((items: any) => {
-    const packageschema = {
-      packageId: items?.itemId,
-      packageName: items?.itemName,
-      amountInPaise: items?.netValue * 100,
-    };
-    objPackageList.push(packageschema);
-  });
   const paymentOrderCreate = {
     clientId:apiSchemaData?.clientId,
     facilityInfo:apiSchemaData?.facilityInfo,
@@ -423,7 +414,7 @@ const CorporateBill = () => {
         if (estimateRoutingStatus) {
           router.push({
             pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId },
+            query: { orderId: res?.data?.orderId, authToken: exchangeToken},
           });
         }
       } else {
@@ -457,24 +448,31 @@ const CorporateBill = () => {
   };
 
   const createPaymentOrder = async () => {
-    queryId ? CreateOrdersData() : "";
-    console.log(apiSchemaData, "api schema in create order")
-    paymentOrderCreate.medexOrderId=localStorage.getItem("orderId");
-    AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
-      if (res?.data?.checkoutId) {
-
-        // apiSchemaData.medexorderId = res?.data?.medexOrderId;
-        // let medexOrderSchema={
-        //   orderId:apiSchemaData?.orderId,
-        //   medexOrderId:res?.data?.medexOrderId,
-        //   facilityId:apiSchemaData?.facilityInfo?.facilityId
-        // }
-        // AHLLBilling.updateMedexOrderByOrderId(medexOrderSchema).then((res)=>{
-          
-        // })
-
-        localStorage.setItem("orderId", apiSchemaData?.orderId);
-        
+    let openDate = moment(new Date()).unix();
+    if (queryId) {
+      apiSchemaData.openInfo.openedAt = openDate;
+      apiSchemaData.status = MedexOrderStatus.OPEN;
+      apiSchemaData.orderType = MedexOrderType.CORPORATE_AGREEMENT;
+      apiSchemaData.lineItems = tableItemData;
+      setApiSchemaData(apiSchemaData);
+      AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+        paymentOrderCreate.medexOrderId = res?.data?.orderId;
+        let paymetOrder = paymentOrderCreate;
+        paymetOrder.medexOrderId = res?.data?.orderId;
+        AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
+          if (res?.data?.checkoutId) {
+            let razorpayLink = AHLLBilling.connectRazorpaygateway(
+              res?.data?.checkoutId,
+              apiSchemaData?.customerInfo?.phone,
+              apiSchemaData?.customerInfo?.email,
+              apiSchemaData?.customerInfo?.appUserId
+            );
+            router.push(razorpayLink);
+          }
+        });
+      });
+    } else {
+      AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
         if (res?.data?.checkoutId) {
           let razorpayLink = AHLLBilling.connectRazorpaygateway(
             res?.data?.checkoutId,
@@ -482,11 +480,10 @@ const CorporateBill = () => {
             apiSchemaData?.customerInfo?.email,
             apiSchemaData?.customerInfo?.appUserId
           );
-
           router.push(razorpayLink);
         }
-      }
-    });
+      });
+    }
   };
 
   //=====================================update order ===================

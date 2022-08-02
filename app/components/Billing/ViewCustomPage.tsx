@@ -56,6 +56,8 @@ const ViewCustomPage = () => {
   );
   console.log(loggedInUser, "loggedInUser");
 
+  const exchangeToken = localStorage.getItem("exchangeToken"); 
+
   const apiSchemaFormat = ordersSchema;
   (apiSchemaFormat.clientId = loggedInUser?.appId),
     (apiSchemaFormat.orderId = objOrderId ? objOrderId : null),
@@ -282,6 +284,7 @@ const ViewCustomPage = () => {
     apiSchemaData.lineItems = tableItemData;
     setApiSchemaData(apiSchemaData);
 
+   
     console.log(apiSchemaData, "api schema in create order");
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
@@ -291,7 +294,7 @@ const ViewCustomPage = () => {
         if (estimateRoutingStatus) {
           router.push({
             pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId },
+            query: { orderId: res?.data?.orderId, authToken: exchangeToken},
           });
         }
         if (apiSchemaData?.status == "closed") {
@@ -316,13 +319,13 @@ const ViewCustomPage = () => {
   };
 
   //=====================================update order by orderId===============================
-  let paidAmount = apiSchemaData?.payments?.reduce(function (
+  let paidAmount = apiSchemaData?.payments?apiSchemaData?.payments?.reduce(function (
     accumulator: any,
     item: any
   ) {
     return Number(accumulator) + Number(item?.paymentAmount);
   },
-  0);
+  0):0;
 
   // let dueAmount =
   //   apiSchemaData?.totalAmount -
@@ -349,7 +352,7 @@ const ViewCustomPage = () => {
   let cancelledAmount=tableItemData?.reduce(function (accumulator: any, item: any) {
     return item?.isCancelled===true
       ? Number(accumulator) +
-          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+          Number(item?.netValue)
       : Number(accumulator) + Number(0);
   }, 0)
 
@@ -360,16 +363,6 @@ const ViewCustomPage = () => {
 
   }, 0))-(paidAmount/100)-cancelledAmount)
 
-
-  const objPackageList: any = [];
-  tableItemData?.map((items: any) => {
-    const packageschema = {
-      packageId: items?.itemId,
-      packageName: items?.itemName,
-      amountInPaise: items?.netValue * 100,
-    };
-    objPackageList.push(packageschema);
-  });
   const paymentOrderCreate = {
     clientId:apiSchemaData?.clientId,
     facilityInfo:apiSchemaData?.facilityInfo,
@@ -403,7 +396,7 @@ const ViewCustomPage = () => {
         if (estimateRoutingStatus) {
           router.push({
             pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId },
+            query: { orderId: res?.data?.orderId, authToken: exchangeToken},
           });
         }
       } else {
@@ -441,23 +434,31 @@ const ViewCustomPage = () => {
   };
 
   const createPaymentOrder = async () => {
-    queryId ? CreateOrdersData() : "";
-    console.log(apiSchemaData, "api schema in create order")
-    paymentOrderCreate.medexOrderId=localStorage.getItem("orderId");
-    AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
-      if (res?.data?.checkoutId) {
-
-        // apiSchemaData.medexorderId = res?.data?.medexOrderId;
-        // let medexOrderSchema={
-        //   orderId:apiSchemaData?.orderId,
-        //   medexOrderId:res?.data?.medexOrderId,
-        //   facilityId:apiSchemaData?.facilityInfo?.facilityId
-        // }
-        // AHLLBilling.updateMedexOrderByOrderId(medexOrderSchema).then((res)=>{
-          
-        // })
-        localStorage.setItem("orderId", apiSchemaData?.orderId);
-        //UpdateOrdersData();
+    let openDate = moment(new Date()).unix();
+    if (queryId) {
+      apiSchemaData.openInfo.openedAt = openDate;
+      apiSchemaData.status = MedexOrderStatus.OPEN;
+      apiSchemaData.orderType = MedexOrderType.CUSTOM;
+      apiSchemaData.lineItems = tableItemData;
+      setApiSchemaData(apiSchemaData);
+      AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+        paymentOrderCreate.medexOrderId = res?.data?.orderId;
+        let paymetOrder = paymentOrderCreate;
+        paymetOrder.medexOrderId = res?.data?.orderId;
+        AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
+          if (res?.data?.checkoutId) {
+            let razorpayLink = AHLLBilling.connectRazorpaygateway(
+              res?.data?.checkoutId,
+              apiSchemaData?.customerInfo?.phone,
+              apiSchemaData?.customerInfo?.email,
+              apiSchemaData?.customerInfo?.appUserId
+            );
+            router.push(razorpayLink);
+          }
+        });
+      });
+    } else {
+      AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
         if (res?.data?.checkoutId) {
           let razorpayLink = AHLLBilling.connectRazorpaygateway(
             res?.data?.checkoutId,
@@ -465,11 +466,10 @@ const ViewCustomPage = () => {
             apiSchemaData?.customerInfo?.email,
             apiSchemaData?.customerInfo?.appUserId
           );
-          // console.log(razorpayLink, "razorpayLink");
           router.push(razorpayLink);
         }
-      }
-    });
+      });
+    }
   };
 
   //=====================================update order ===================

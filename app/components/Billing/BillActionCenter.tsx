@@ -12,6 +12,7 @@ import moment from "moment";
 import DailogBox from "./DailogBox";
 import Message from "../billsupportDashboard/Message";
 import CancelRemarksDialogBox from "./CancelRemarks";
+import ahllbillingService from "../../services/ahllbilling.service";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -75,6 +76,10 @@ const BillActionCenter = ({
     setPrintInvoice(false);
   };
 
+  console.log(tableItemData.length, "ApidDataBillActionCenter");
+  
+  const exchangeToken = localStorage.getItem("exchangeToken");
+  
   console.log(ApiData, "ApidDataBillActionCenter");
 
   const [selectedCheckout, setSelectedCheckout] = useState(checkoutOptions[0]);
@@ -242,6 +247,12 @@ const BillActionCenter = ({
       }
     });
   };
+  const sendWindowUrl = () => {
+    router.push({
+      pathname:"/print/invoicePdf",
+      query:{ orderId: orderId, authToken: exchangeToken }
+     })
+  }
 
   //console.log(ApiData.lineItems.filter((items:any)=>{items.isCancelled===true}).length,"length")
   return (
@@ -361,12 +372,14 @@ const BillActionCenter = ({
               View Log
             </a>
           ) : null}
-          <div className="flex-auto flex gap-x-4 items-center justify-end">
+          {tableItemData.length>0 ? (
+            <div className="flex-auto flex gap-x-4 items-center justify-end">
             {ApiData?.status === MedexOrderStatus.CLOSED ||
             ApiData?.status === MedexOrderStatus.CANCELLED ||
             ApiData?.status === MedexOrderStatus.PENDING ||
             ApiData?.status ===
               MedexOrderStatus.CANCELLATION_IN_PROGRESS ? null : (
+            //  {tableItemData : ""}  
               <div>
                 <button
                   onClick={updateHandler}
@@ -543,13 +556,7 @@ const BillActionCenter = ({
               ApiData?.status === MedexOrderStatus.CLOSED &&
               showPrintInvoice ? (
                 <button
-                  onClick={() => {
-                    // window.print();
-                    router.push({
-                      pathname:"/print/invoicePdf",
-                      query:{ orderId: orderId }
-                     })
-                  }}
+                onClick={sendWindowUrl}
                   type="submit"
                   className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >
@@ -599,6 +606,8 @@ const BillActionCenter = ({
               </button>
             ) : null}
           </div>
+          ) :null}
+         
         </div>
       </div>
       <div>
