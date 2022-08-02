@@ -75,6 +75,10 @@ const BillActionCenter = ({
     setPrintInvoice(false);
   };
 
+  console.log(tableItemData.length, "ApidDataBillActionCenter");
+  
+  const exchangeToken = localStorage.getItem("exchangeToken");
+  
   console.log(ApiData, "ApidDataBillActionCenter");
 
   const [selectedCheckout, setSelectedCheckout] = useState(checkoutOptions[0]);
@@ -361,12 +365,14 @@ const BillActionCenter = ({
               View Log
             </a>
           ) : null}
-          <div className="flex-auto flex gap-x-4 items-center justify-end">
+          {tableItemData.length>0 ? (
+            <div className="flex-auto flex gap-x-4 items-center justify-end">
             {ApiData?.status === MedexOrderStatus.CLOSED ||
             ApiData?.status === MedexOrderStatus.CANCELLED ||
             ApiData?.status === MedexOrderStatus.PENDING ||
             ApiData?.status ===
               MedexOrderStatus.CANCELLATION_IN_PROGRESS ? null : (
+            //  {tableItemData : ""}  
               <div>
                 <button
                   onClick={updateHandler}
@@ -547,7 +553,7 @@ const BillActionCenter = ({
                     // window.print();
                     router.push({
                       pathname:"/print/invoicePdf",
-                      query:{ orderId: orderId }
+                      query:{ orderId: orderId, authToken: exchangeToken }
                      })
                   }}
                   type="submit"
@@ -599,6 +605,8 @@ const BillActionCenter = ({
               </button>
             ) : null}
           </div>
+          ) :null}
+         
         </div>
       </div>
       <div>

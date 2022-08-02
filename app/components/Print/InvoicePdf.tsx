@@ -5,7 +5,7 @@ import ahllbillingService from "../../services/ahllbilling.service";
 
 
 const Invoicepdf = () => {
-  const { orderId } = useRouter().query;
+  const { orderId, authToken }:any = useRouter().query;
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -17,16 +17,25 @@ const Invoicepdf = () => {
     ahllbillingService
       .getOrderByOrderId(
         orderId,
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        authToken
       )
       .then((response: any) => {
         setInvoiceData({ ...response?.data?.order });
-
       })
       .catch((err) => {
         console.log(err);
       });
   }, []);
+
+  const sendWindowUrl = ()=>{
+    ahllbillingService.sendWindowurl(window.location.href).then(
+      response=>{
+        console.log(response);
+      }
+    ).catch(err=>console.log(err.message))
+  }
+
 
   return (
     <div className="divide-y-2 pb-10 m-6">
@@ -38,7 +47,7 @@ const Invoicepdf = () => {
           ></img>
         </div>
         <div className="col pr-6">
-          <button className="bg-transparent hover:bg-blue-500 text-blue-700 mt-4 font-semibold hover:text-white py-1 px-3 border border-blue-500 hover:border-transparent rounded">
+          <button className="bg-transparent hover:bg-blue-500 text-blue-700 mt-4 font-semibold hover:text-white py-1 px-3 border border-blue-500 hover:border-transparent rounded" onClick={sendWindowUrl}>
             Download Invoice
           </button>
         </div>

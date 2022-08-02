@@ -256,7 +256,7 @@ const RetailBill = () => {
         if (estimateRoutingStatus) {
           router.push({
             pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId },
+            query: { orderId: res?.data?.orderId, authToken: exchangeToken},
           });
         }
         if (apiSchemaData?.status == "closed") {
@@ -367,6 +367,7 @@ const RetailBill = () => {
 
   console.log(dueAmount, "dueAmount");
 
+  const exchangeToken = localStorage.getItem("exchangeToken");
 
 
   const updateOpenOrder = () => {
@@ -382,7 +383,7 @@ const RetailBill = () => {
         if (estimateRoutingStatus) {
           router.push({
             pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId },
+            query: { orderId: res?.data?.orderId, authToken: exchangeToken},
           });
         }
       } else {

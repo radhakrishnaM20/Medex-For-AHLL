@@ -2,7 +2,7 @@ import axios from "axios";
 import taxGroupService from "../config/taxConfig";
 import { HTTP_METHODS } from "../constants";
 
-class CreditNoteService {
+class TaxGroupsService {
     taxGroupService = taxGroupService.taxGroupService();
 
   constructor() {}
@@ -29,5 +29,5 @@ class CreditNoteService {
 
   
 }
-const creditNoteService = new CreditNoteService();
-export default creditNoteService;
+const taxGroupsService = new TaxGroupsService();
+export default taxGroupsService;
