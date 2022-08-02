@@ -1,6 +1,10 @@
 //@ts-nocheck
 import { Dialog, Transition, Listbox } from "@headlessui/react";
-import {CheckIcon, ChevronDownIcon, PaperClipIcon} from "@heroicons/react/outline";
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  PaperClipIcon,
+} from "@heroicons/react/outline";
 
 import Router, { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
@@ -149,19 +153,17 @@ export default function MedexUid({ color }: any, e: any) {
     );
     SetReligion(patientData?.data?.user?.appUserInfo?.personalInfo?.religion);
     SetLanguage(patientData?.data?.user?.appUserInfo?.communication);
-    SetEmailid(patientData?.data?.user?.appUserInfo?.communication?.emailId?patientData?.data?.user?.appUserInfo?.communication?.emailId:patientData?.data?.user?.appUserInfo?.email);
-    SetCorpempname(
-      patientData?.data?.user?.employerInfo?.employerName
+    SetEmailid(
+      patientData?.data?.user?.appUserInfo?.communication?.emailId
+        ? patientData?.data?.user?.appUserInfo?.communication?.emailId
+        : patientData?.data?.user?.appUserInfo?.email
     );
-    SetCorpempid(
-      patientData?.data?.user?.employerInfo?.employeeId
-    );
+    SetCorpempname(patientData?.data?.user?.employerInfo?.employerName);
+    SetCorpempid(patientData?.data?.user?.employerInfo?.employeeId);
     SetCorpemptype(
       patientData?.data?.user?.appUserInfo?.employerInfo?.employerType
     );
-    setCorpempupload(
-      patientData?.data?.user?.employerInfo?.documents
-    );
+    setCorpempupload(patientData?.data?.user?.employerInfo?.documents);
     SetDpPhoto(
       patientData?.data?.user?.appUserInfo?.dp ||
         patientData?.data?.user?.appUserInfo?.capturePicture
@@ -537,18 +539,21 @@ export default function MedexUid({ color }: any, e: any) {
       <div className="bg-fa h-full">
         <div className="mx-auto py-6 sm:px-6 lg:px-8 h-full">
           <div className="bg-white shadow overflow-hidden sm:rounded-lg">
-            <div className="px-2 py-4 sm:px-6 grid grid-cols-7 gap-4">
+            <div className="px-2 py-4 sm:px-6 grid grid-cols-5 gap-4">
               <h3 className="text-lg font-medium text-gray-900 col-start-1">
                 Patient Information
               </h3>
+              <p className="flex">UHID: {Prisamuhid}</p>
               {/* edit patient details */}
               <div className="col-start-7 flex justify-items-end ml-20">
                 <button
                   type="button"
-                  onClick={() => router.push({
-                    pathname: 'https://users.play.medeintegra.app/auth',
-                    query: AppUserId,
-                  })}
+                  onClick={() =>
+                    router.push({
+                      pathname: "https://users.play.medeintegra.app/auth",
+                      query: AppUserId,
+                    })
+                  }
                   className="text-white bg-cyan-500 hover:bg-cyan-800 focus:ring-4 focus:ring-cyan-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-cyan-600 dark:hover:bg-cyan-700 dark:focus:ring-cyan-800"
                 >
                   <svg
@@ -592,7 +597,9 @@ export default function MedexUid({ color }: any, e: any) {
                   <dt className="text-sm font-medium text-gray-500">
                     Contact Info
                   </dt>
-                  <dd className="mt-1 text-sm text-gray-900">{Mnumber} | {Emailid}</dd>
+                  <dd className="mt-1 text-sm text-gray-900">
+                    {Mnumber} | {Emailid}
+                  </dd>
                 </div>
                 <div className="sm:col-span-1">
                   <dt className="text-sm font-medium text-gray-500">Address</dt>
@@ -602,50 +609,77 @@ export default function MedexUid({ color }: any, e: any) {
             </div>
           </div>
 
-
-          <div className="mt-4 bg-white shadow overflow-hidden sm:rounded-lg">
-            <div className="px-4 py-5 sm:px-6">
-              <h3 className="text-lg leading-6 font-medium text-gray-900">Sponsor Information</h3>
-              <p className="mt-1 max-w-2xl text-sm text-gray-500">Customer is associated to a partner for sponsored by his Employer.</p>
-            </div>
-            <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
-              <dl className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2">
-                <div className="sm:col-span-1">
-                  <dt className="text-sm font-medium text-gray-500">Employer Name</dt>
-                  <dd className="mt-1 text-sm text-gray-900">{Corpempname}</dd>
+          {Otype === MedexOrderType.CORPORATE_AGREEMENT ? (
+            <div>
+              <div className="mt-4 bg-white shadow overflow-hidden sm:rounded-lg">
+                <div className="px-4 py-5 sm:px-6">
+                  <h3 className="text-lg leading-6 font-medium text-gray-900">
+                    Sponsor Information
+                  </h3>
+                  <p className="mt-1 max-w-2xl text-sm text-gray-500">
+                    Customer is associated to a partner for sponsored by his
+                    Employer.
+                  </p>
                 </div>
-                <div className="sm:col-span-1">
-                  <dt className="text-sm font-medium text-gray-500">Employee ID</dt>
-                  <dd className="mt-1 text-sm text-gray-900"> {Corpempid}</dd>
-                </div>
-                <div className="sm:col-span-2">
-                  <dt className="text-sm font-medium text-gray-500">Supporting Documents</dt>
-                  <dd className="mt-1 text-sm text-gray-900">
-                  {Corpempupload.map((doc) => (
-                  <ul role="list" className="border border-gray-200 rounded-md divide-y divide-gray-200">
-                  <li className="pl-3 pr-4 py-3 flex items-center justify-between text-sm">
-                    <div className="w-0 flex-1 flex items-center">
-                      <PaperClipIcon className="flex-shrink-0 h-5 w-5 text-gray-400" aria-hidden="true" />
-                      <span className="ml-2 flex-1 w-0 truncate">{doc.name}</span>
+                <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
+                  <dl className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2">
+                    <div className="sm:col-span-1">
+                      <dt className="text-sm font-medium text-gray-500">
+                        Employer Name
+                      </dt>
+                      <dd className="mt-1 text-sm text-gray-900">
+                        {Corpempname}
+                      </dd>
                     </div>
-                    <div className="ml-4 flex-shrink-0">
-                      <a 
-                      href={doc.url} 
-                      target="_blank"
-                      className="font-medium text-indigo-600 hover:text-indigo-500">
-                        Open
-                      </a>
+                    <div className="sm:col-span-1">
+                      <dt className="text-sm font-medium text-gray-500">
+                        Employee ID
+                      </dt>
+                      <dd className="mt-1 text-sm text-gray-900">
+                        {" "}
+                        {Corpempid}
+                      </dd>
                     </div>
-                  </li>
-                </ul>
-                )
-                  )} 
-                  </dd>
+                    <div className="sm:col-span-2">
+                      <dt className="text-sm font-medium text-gray-500">
+                        Supporting Documents
+                      </dt>
+                      <dd className="mt-1 text-sm text-gray-900">
+                        {Corpempupload.map((doc) => (
+                          <ul
+                            role="list"
+                            className="border border-gray-200 rounded-md divide-y divide-gray-200"
+                          >
+                            <li className="pl-3 pr-4 py-3 flex items-center justify-between text-sm">
+                              <div className="w-0 flex-1 flex items-center">
+                                <PaperClipIcon
+                                  className="flex-shrink-0 h-5 w-5 text-gray-400"
+                                  aria-hidden="true"
+                                />
+                                <span className="ml-2 flex-1 w-0 truncate">
+                                  {doc.name}
+                                </span>
+                              </div>
+                              <div className="ml-4 flex-shrink-0">
+                                <a
+                                  href={doc.url}
+                                  target="_blank"
+                                  className="font-medium text-indigo-600 hover:text-indigo-500"
+                                >
+                                  Open
+                                </a>
+                              </div>
+                            </li>
+                          </ul>
+                        ))}
+                      </dd>
+                    </div>
+                  </dl>
                 </div>
-              </dl>
+              </div>
+            
             </div>
-          </div>
-
+          ) : null}
 
           <div className="bg-white shadow overflow-hidden sm:rounded-lg grid grid-cols-8 gap-6 mt-4 mb-4">
             <div className="col-span-8 sm:col-span-8 lg:col-span-8">
@@ -668,7 +702,6 @@ export default function MedexUid({ color }: any, e: any) {
                         </TabList>
 
                         <div>
-
                           <form className="flex items-center justify-center">
                             <div>
                               <label className="block text-sm font-medium text-gray-700 ">
@@ -715,7 +748,8 @@ export default function MedexUid({ color }: any, e: any) {
                                       >
                                         <Listbox.Options
                                           className={
-                                            Otype !== MedexOrderType.CORPORATE_AGREEMENT
+                                            Otype !==
+                                            MedexOrderType.CORPORATE_AGREEMENT
                                               ? "origin-top-right absolute z-10 right-0 mt-2 w-36 rounded-md shadow-lg overflow-hidden bg-white divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none"
                                               : "origin-top-right absolute z-10 right-0 mt-2 w-44 rounded-md shadow-lg overflow-hidden bg-white divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none"
                                           }
