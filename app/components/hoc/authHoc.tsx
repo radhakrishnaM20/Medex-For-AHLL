@@ -71,6 +71,7 @@ export default function withAuthHoc(WrappedComponent: any) {
           localLogin={localLogin}
           localLogout={localLogout}
           clearLocalStorage={clearLocalStorage}
+          removeAppshellHtml={true}
           {...props}
         />
     }

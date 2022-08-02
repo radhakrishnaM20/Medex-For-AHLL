@@ -38,10 +38,12 @@ class IAM {
   }
 
   searchUserByPhoneNumber(phoneNumber: string) {
+
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.iamConfig.url}/${this.iamConfig.path.users.searchUserByPhoneNumber}?mobileNumber=${phoneNumber}`,
-    }).then((res) => {
+    })
+    .then((res) => {
       console.log(res?.data?.uhidList);
       return res?.data?.uhidList;
     });
@@ -108,12 +110,24 @@ class IAM {
       data: corporatedata,
     });
   }
+
   getEmployers() {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getEmployers}`,
     });
   }
+
+  getUserByUHID(prismUHID: string){
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.users.getUserByUhid}`,
+      params: {prismUHID}
+    }).then((res: any) => {
+      return res?.data?.user
+    });
+  }
+
 }
 const iamService = new IAM();
 export default iamService;
