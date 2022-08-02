@@ -13,16 +13,15 @@ import { ordersSchema } from "../../schemaFiles/orders";
 import DailogBox from "../Billing/DailogBox";
 import AlertMesseages from "../Billing/AlertMesseages";
 
-
 export default function Deposits() {
   const [apiSchemaData, setApiSchemaData] = useState({});
   const [tableItemData, setTableItemData] = useState([]);
   const [hidecancel, setHideCancel] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
-  const [apiData, setApiData] = useState()
+  const [apiData, setApiData] = useState();
 
   const [open, setOpen] = useState(false);
-  
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -32,143 +31,142 @@ export default function Deposits() {
   const depositSchemaFormat = ordersSchema;
 
   const getDeposit = async () => {
-    let depositSku: any = []
+    let depositSku: any = [];
 
-   
-      const medexDeposit: any = await depositservice
-        .getDepositsByDepositId(depositId)
-        .then((res) => {
-          setApiData(res?.data?.depositData)
-          console.log(res?.data?.depositData, `medexDeposit`);
-          depositSchemaFormat.orderId = null,
-          depositSchemaFormat.orderType = "retail",
-          depositSchemaFormat.status = "closed",
-            (depositSchemaFormat.clientId = loggedInUser?.appId),
-            (depositSchemaFormat.customerInfo.medexUid =
-              res?.data?.depositData?.customerInfo?.medexUid),
-            (depositSchemaFormat.customerInfo.appUserId =
-              res?.data?.depositData?.customerInfo?.appUserId),
-            (depositSchemaFormat.customerInfo.appUserDisplayId =
-              res?.data?.depositData?.customerInfo?.appUserDisplayId),
-            (depositSchemaFormat.customerInfo.fullName =
-              res?.data?.depositData?.customerInfo?.fullName),
-            (depositSchemaFormat.customerInfo.age =
-              res?.data?.depositData?.customerInfo?.age),
-            (depositSchemaFormat.customerInfo.gender =
-              res?.data?.depositData?.customerInfo?.gender),
-            (depositSchemaFormat.customerInfo.email =
-              res?.data?.depositData?.customerInfo?.email),
-            (depositSchemaFormat.customerInfo.phone =
-              res?.data?.depositData?.customerInfo?.phone),
-            (depositSchemaFormat.customerInfo.address =
-              res?.data?.depositData?.customerInfo?.address),
+    const medexDeposit: any = await depositservice
+      .getDepositsByDepositId(depositId)
+      .then((res) => {
+        setApiData(res?.data?.depositData);
+        console.log(res?.data?.depositData, `medexDeposit`);
+        (depositSchemaFormat.orderId = null),
+          (depositSchemaFormat.orderType = "retail"),
+          (depositSchemaFormat.status = "closed"),
+          (depositSchemaFormat.clientId = loggedInUser?.appId),
+          (depositSchemaFormat.customerInfo.medexUid =
+            res?.data?.depositData?.customerInfo?.medexUid),
+          (depositSchemaFormat.customerInfo.appUserId =
+            res?.data?.depositData?.customerInfo?.appUserId),
+          (depositSchemaFormat.customerInfo.appUserDisplayId =
+            res?.data?.depositData?.customerInfo?.appUserDisplayId),
+          (depositSchemaFormat.customerInfo.fullName =
+            res?.data?.depositData?.customerInfo?.fullName),
+          (depositSchemaFormat.customerInfo.age =
+            res?.data?.depositData?.customerInfo?.age),
+          (depositSchemaFormat.customerInfo.gender =
+            res?.data?.depositData?.customerInfo?.gender),
+          (depositSchemaFormat.customerInfo.email =
+            res?.data?.depositData?.customerInfo?.email),
+          (depositSchemaFormat.customerInfo.phone =
+            res?.data?.depositData?.customerInfo?.phone),
+          (depositSchemaFormat.customerInfo.address =
+            res?.data?.depositData?.customerInfo?.address),
+          (depositSchemaFormat.referralInfo.referrerTypeId =
+            res?.data?.depositData?.referralInfo?.referrerTypeId),
+          (depositSchemaFormat.referralInfo.referrerType =
+            res?.data?.depositData?.referralInfo?.referrerType),
+          (depositSchemaFormat.referralInfo.referrerId =
+            res?.data?.depositData?.referralInfo?.referrerId),
+          (depositSchemaFormat.referralInfo.referrerName =
+            res?.data?.depositData?.referralInfo?.referrerName),
+          (depositSchemaFormat.payments = ""),
+          (depositSchemaFormat.cancelInfo.cancelledAt =
+            res?.data?.depositData?.cancelInfo.cancelledAt),
+          (depositSchemaFormat.cancelInfo.cancelledBy =
+            res?.data?.depositData?.cancelInfo.cancelledBy),
+          (depositSchemaFormat.cancelInfo.description = ""),
 
-            (depositSchemaFormat.referralInfo.referrerTypeId =
-              res?.data?.depositData?.referralInfo?.referrerTypeId),
-            (depositSchemaFormat.referralInfo.referrerType =
-              res?.data?.depositData?.referralInfo?.referrerType),
-            (depositSchemaFormat.referralInfo.referrerId =
-              res?.data?.depositData?.referralInfo?.referrerId),
-            (depositSchemaFormat.referralInfo.referrerName =
-              res?.data?.depositData?.referralInfo?.referrerName),
-           
-            (depositSchemaFormat.payments = ""),
 
-            (depositSchemaFormat.cancelInfo.cancelledAt =
-              res?.data?.depositData?.cancelInfo.cancelledAt),
-            (depositSchemaFormat.cancelInfo.cancelledBy =
-              res?.data?.depositData?.cancelInfo.cancelledBy),
-            (depositSchemaFormat.cancelInfo.description = ""),
+          (depositSchemaFormat.openInfo.openedAt =
+            res?.data?.depositData?.openInfo?.openedAt);
+        depositSchemaFormat.openInfo.openedBy =
+          res?.data?.depositData?.openInfo?.openedBy;
+        depositSchemaFormat.openInfo.description =
+          res?.data?.depositData?.openInfo?.description;
 
-            depositSchemaFormat.employerToPay = 0;
-          depositSchemaFormat.customerToPay = 0;
-          depositSchemaFormat.amountPaid = 0;
-          (depositSchemaFormat.facilityInfo = {
-            facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-            facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-          });
-          depositSchemaFormat.availableDeposit = res?.data?.depositData?.availableDeposit
+        depositSchemaFormat.closedInfo.closedAt =
+          res?.data?.depositData?.closedInfo?.closedAt;
+        depositSchemaFormat.closedInfo.closedBy =
+          res?.data?.depositData?.closedInfo?.closedBy;
+        depositSchemaFormat.closedInfo.description =
+          res?.data?.depositData?.closedInfo?.description;
+          
 
-          console.log(res?.data?.depositData, "depositschema format");
+        depositSchemaFormat.employerToPay = 0;
+        depositSchemaFormat.customerToPay = 0;
+        depositSchemaFormat.amountPaid = 0;
+        depositSchemaFormat.facilityInfo = {
+          facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+          facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+        };
+        depositSchemaFormat.availableDeposit =
+          res?.data?.depositData?.availableDeposit;
 
-          res?.data?.depositData?.skus.map((contest: any) => {
-            let lineItems = {
-              itemId: contest?.itemId,
-              quantity: 1,
-              rateCardId: contest?.rateCardId,
-              rateCardName: contest?.rateCardName,
+        console.log(res?.data?.depositData, "depositschema format");
 
-              itemId: contest?.itemId,
-              itemName: contest?.itemName,
-              itemCode: contest?.itemCode,
-              itemType: contest?.itemType,
-              itemDescription: contest?.itemDescription,
-              inclusions: [],
-              unitPrice: contest?.unitPrice,
+        res?.data?.depositData?.skus.map((contest: any) => {
+          let lineItems = {
+            itemId: contest?.itemId,
+            quantity: 1,
+            rateCardId: contest?.rateCardId,
+            rateCardName: contest?.rateCardName,
 
-              price: contest?.unitPrice,
-              group: contest?.group,
-              subGroup: contest?.subGroup,
-              // targetFacilityInfo: targetFacilityInfo,
-              remarks: "",
-              isCancelled: false,
-              status: "", // will be added in fulfillments
-              statusLog: []
+            itemId: contest?.itemId,
+            itemName: contest?.itemName,
+            itemCode: contest?.itemCode,
+            itemType: contest?.itemType,
+            itemDescription: contest?.itemDescription,
+            inclusions: [],
+            unitPrice: contest?.unitPrice,
 
-            }
-            depositSku.push(lineItems)
-          }),
+            price: contest?.unitPrice,
+            group: contest?.group,
+            subGroup: contest?.subGroup,
+            // targetFacilityInfo: targetFacilityInfo,
+            remarks: "",
+            isCancelled: false,
+            status: "", // will be added in fulfillments
+            statusLog: [],
+          };
+          depositSku.push(lineItems);
+        }),
           (depositSchemaFormat.lineItems = depositSku),
           setTableItemData(depositSku);
-          setApiSchemaData(depositSchemaFormat);
-
-        });
-    
+        setApiSchemaData(depositSchemaFormat);
+      });
   };
 
- 
-
- 
-
   const createOrder = () => {
-   // console.log(apiSchemaData)
-   let convertToOrder = {
-    depositId: depositId,
+    // console.log(apiSchemaData)
+    let convertToOrder = {
+      depositId: depositId,
 
-    convertedInfo: {
-      convertedAt: "",
-      convertedBy: "",
-      orderId: "res?.data?.orderId",
-      convertedOrder: tableItemData,
-
-    },
-    createOrder:apiSchemaData,
-    
-  }
-  console.log(apiData,`apiSchemaData`)
-  if(apiData?.convertedInfo.length >= apiData.skus?.[0]?.quantity){
-    setTitleDatavalue("Available deposit quantity exceeded");
-    setOpen(true);
-  }else{
-    depositservice.depositToOrder(convertToOrder).then((res) => {
-
-      console.log(res,`ressssssssss`)
-      if (res?.data?.status == "Success") {
-        setTitleDatavalue("Updated Successfully");
-        setOpen(true);
-        router.push("../billing/openBill");
-        console.log(res,`ressssssssss`)
-      }
-      else {
-        setTitleDatavalue("Something went wrong");
-        setOpen(true);
-      }
-  })
-  }
-  
-
-  }
-
+      convertedInfo: {
+        convertedAt: "",
+        convertedBy: "",
+        orderId: "res?.data?.orderId",
+        convertedOrder: tableItemData,
+      },
+      createOrder: apiSchemaData,
+    };
+    console.log(apiData, `apiSchemaData`);
+    if (apiData?.convertedInfo.length >= apiData.skus?.[0]?.quantity) {
+      setTitleDatavalue("Available deposit quantity exceeded");
+      setOpen(true);
+    } else {
+      depositservice.depositToOrder(convertToOrder).then((res) => {
+        console.log(res, `ressssssssss`);
+        if (res?.data?.status == "Success") {
+          setTitleDatavalue("Updated Successfully");
+          setOpen(true);
+          router.push("../billing/openBill");
+          console.log(res, `ressssssssss`);
+        } else {
+          setTitleDatavalue("Something went wrong");
+          setOpen(true);
+        }
+      });
+    }
+  };
 
   useEffect(() => {
     getDeposit();
@@ -176,16 +174,15 @@ export default function Deposits() {
 
   return (
     <>
-    <div>
+      <div>
         <DailogBox
           open={open}
           setOpen={setOpen}
           titleDataValue={titleDataValue}
         />
-        </div>
+      </div>
       <BillCustomerInfo customerDetails={apiSchemaData} />
       <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
-
 
       <DepositItemsList
         tableItemData={tableItemData}
@@ -212,7 +209,6 @@ export default function Deposits() {
             onClick={createOrder}
             className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
           >
-
             Create Order
           </button>
         </div>

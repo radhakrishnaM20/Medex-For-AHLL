@@ -193,56 +193,48 @@ export default function CreateDeposit() {
       finalAmount:partialAmount?partialAmount*100:0
   };
   
-
   const createPaymentOrder = async () => {
     if(partialAmount>0){
-      if(visitId){
-        CreateDepositsData();
-        console.log(comOrderSchema,`comOrderSchema`)
-        await AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
-     
-      
-          if (res?.data?.checkoutId) {
-            let razorpayLink = AHLLBilling.connectRazorpaygateway(
-              res?.data?.checkoutId,
-              apiSchemaData?.customerInfo?.phone,
-              apiSchemaData?.customerInfo?.email,
-              apiSchemaData?.customerInfo?.appUserId
-            );
-           
-            router.push(razorpayLink);
-          }
-        
-     });
-      }else{
-        await AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
-     
-      
-          if (res?.data?.checkoutId) {
-            let razorpayLink = AHLLBilling.connectRazorpaygateway(
-              res?.data?.checkoutId,
-              apiSchemaData?.customerInfo?.phone,
-              apiSchemaData?.customerInfo?.email,
-              apiSchemaData?.customerInfo?.appUserId
-            );
-            // console.log(razorpayLink, "razorpayLink");
-            router.push(razorpayLink);
-          }
-        
-      });
-      }  
-    }
+    visitId ? CreateDepositsData() : "";
+    console.log(comOrderSchema, "api schema in create order")
+    
+    await AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {    
+        if (res?.data?.checkoutId) {
+          let razorpayLink = AHLLBilling.connectRazorpaygateway(
+            res?.data?.checkoutId,
+            apiSchemaData?.customerInfo?.phone,
+            apiSchemaData?.customerInfo?.email,
+            apiSchemaData?.customerInfo?.appUserId
+          );
+          // console.log(razorpayLink, "razorpayLink");
+          router.push(razorpayLink);
+        }   
+    });}   
     else{
       setAlertMessage("please enter deposit amount ");
           setOpen(true);
     }
   };
-  const updateHandler = () => {
-    console.log(depositSchemaFormat,`apiSchemaDataapiSchemaData`)
-  }
 
-  // setTableItemData(medexOrder?.lineItems);
+  // const updateHandler = async() => {
+  //   depositservice.createDeposit(apiSchemaData).then((res) => {
+  //     if (res?.data?.status == "Success") {
+  //       apiSchemaData.depositId = res?.data?.depositId;
+  //       setDepositId1(res?.data?.depositId)
+  //       console.log(res, "apiSchemaData.depositId");
+  //       localStorage.setItem("depositId", res?.data?.depositId);
 
+  //       setAlertMessage("Update Successful");
+  //       setOpen(true);
+        
+  //       router.push("../Deposits/depositDashboard");
+  //     }else {
+  //       setTitleDatavalue("Something went wrong");
+  //       setOpen(true);
+  //   }
+  // });  
+  // }
+  
  
 
   const partialAmountChange = async (e: any) => {
@@ -284,6 +276,7 @@ console.log(depositId, `depositIddepositId`)
         tableItemData={tableItemData}
         setHideCancel={setHideCancel}
         hidecancel={hidecancel}
+        depositId={depositId}
       />
 
       <DepositBillTotal 
@@ -296,13 +289,14 @@ console.log(depositId, `depositIddepositId`)
       
       <div className="float-right md:flex md:items-center md:justify-between">
       <div className=" mt-4 flex md:mt-0 md:ml-4">
-      <button
+      {/* <button
           type="button"
-          onClick={updateHandler}
+          // onClick={updateHandler}
+          
           className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
         >
           update
-          </button>
+          </button> */}
       <input
     
           type="number"
