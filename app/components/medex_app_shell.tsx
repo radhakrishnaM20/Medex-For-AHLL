@@ -48,6 +48,7 @@ function MedeXAppShell({
   localLogin,
   localLogout,
   clearLocalStorage,
+  removeAppshellHtml
 }: any) {
   const router = useRouter();
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
@@ -157,7 +158,7 @@ function MedeXAppShell({
   //   });
   // };
 
-  return (
+  return !removeAppshellHtml ? (
     <div className="min-h-full">
       <SearchCommandPalette
         show={show}
@@ -317,7 +318,7 @@ function MedeXAppShell({
         </div>
       </footer> */}
     </div>
-  );
+  ) : <main className="flex-1">{children}</main> ;
 }
 
 export default withAuthHoc(MedeXAppShell);
