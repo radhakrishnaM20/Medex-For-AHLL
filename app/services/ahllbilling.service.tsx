@@ -29,13 +29,13 @@ class AHLLBilling {
     });
   }
 
-    paymentOrderCreate(data: any) {
-        return axios({
-            method: HTTP_METHODS.POST,
-            url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.payments.paymentOrderCreate}`,
-            data,
-        });
-    }
+  paymentOrderCreate(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.payments.paymentOrderCreate}`,
+      data,
+    });
+  }
 
   createReferenceId(data: any) {
     return axios({
@@ -62,24 +62,25 @@ class AHLLBilling {
   }
 
   getOrderByOrderId(orderID: any, facilityId: string, authToken?: string) {
-    let headers:any = {
-        "Content-Type": "application/json",
-    }
-    if(authToken){
-        headers.Authorization = `Bearer ${authToken}`
+    let headers: any = {
+      "Content-Type": "application/json",
+    };
+    if (authToken) {
+      headers.Authorization = `Bearer ${authToken}`;
     }
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrderByorderId}/${orderID}?facilityId=${facilityId}`,
-      headers
+      headers,
     });
   }
 
-  sendWindowurl(url:string) {
+  sendWindowurl(url: string) {
     return axios({
       method: HTTP_METHODS.POST,
       url: `https://blob.play.medeintegra.dev/reports/linkToPdf`,
-      data:{ url }
+      data: { url },
+      responseType:'blob'
     });
   }
 
@@ -104,12 +105,12 @@ class AHLLBilling {
     });
   }
 
-    checkoutByOrderId(orderId: string) {
-        return axios({
-            method: HTTP_METHODS.GET,
-            url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.payments.checkoutByOrderId}?medexOrderId=${orderId}`,
-        });
-    }
+  checkoutByOrderId(orderId: string) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.payments.checkoutByOrderId}?medexOrderId=${orderId}`,
+    });
+  }
 
   createPaymentsOrder(data: any) {
     return axios({
@@ -119,18 +120,18 @@ class AHLLBilling {
     });
   }
 
-    connectRazorpaygateway(
-        checkoutId: string,
-        mobileNo: string,
-        emailId: string,
-        medexUID: string
-    ) {
-        return `${
-            this.razorpayGatewayConfig.url
-        }/?checkoutId=${checkoutId}&authToken=${localStorage.getItem(
-            "exchangeToken"
-        )}&theme=dark-theme&phone=${mobileNo}&email=${emailId}&paymentvialink=true&userReferenceId=medexUID|${medexUID}`;
-    }
+  connectRazorpaygateway(
+    checkoutId: string,
+    mobileNo: string,
+    emailId: string,
+    medexUID: string
+  ) {
+    return `${
+      this.razorpayGatewayConfig.url
+    }/?checkoutId=${checkoutId}&authToken=${localStorage.getItem(
+      "exchangeToken"
+    )}&theme=dark-theme&phone=${mobileNo}&email=${emailId}&paymentvialink=true&userReferenceId=medexUID|${medexUID}`;
+  }
 
   updateMedexOrderByOrderId(data: any) {
     return axios({
@@ -140,15 +141,13 @@ class AHLLBilling {
     });
   }
 
-    updateTransactionInfoByOrderId(data: any) {
-        return axios({
-            method: HTTP_METHODS.POST,
-            url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateTransactionInfoByOrderId}`,
-            data,
-        });
-    }
-
-    
+  updateTransactionInfoByOrderId(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateTransactionInfoByOrderId}`,
+      data,
+    });
+  }
 }
 
 const ahllbillingService = new AHLLBilling();
