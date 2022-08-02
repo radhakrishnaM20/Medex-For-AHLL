@@ -626,7 +626,10 @@ export default function MedexUid({ color }: any, e: any) {
                       <span className="ml-2 flex-1 w-0 truncate">{doc.name}</span>
                     </div>
                     <div className="ml-4 flex-shrink-0">
-                      <a href={doc.url} className="font-medium text-indigo-600 hover:text-indigo-500">
+                      <a 
+                      href={doc.url} 
+                      target="_blank"
+                      className="font-medium text-indigo-600 hover:text-indigo-500">
                         Open
                       </a>
                     </div>
