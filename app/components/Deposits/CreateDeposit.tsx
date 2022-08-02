@@ -107,7 +107,7 @@ export default function CreateDeposit() {
       
       const medexDeposit: any = await depositservice.getDepositsByDepositId(depositId).then((res)=>{
         localStorage.setItem("depositId", depositId);
-        setDepositId1(depositId)
+     //   setDepositId1(depositId)
         console.log(res?.data?.depositData?.depositId, `medexDeposit`)
         depositSchemaFormat.depositId = depositId,
         depositSchemaFormat.clientId = "",
@@ -166,7 +166,7 @@ export default function CreateDeposit() {
     depositservice.createDeposit(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.depositId = res?.data?.depositId;
-        setDepositId1(res?.data?.depositId)
+        //setDepositId1(res?.data?.depositId
         console.log(res, "apiSchemaData.depositId");
         localStorage.setItem("depositId", res?.data?.depositId);
         
@@ -184,7 +184,7 @@ export default function CreateDeposit() {
   const comOrderSchema = {
     clientId:loggedInUser?.appId,
     facilityInfo:apiSchemaData?.facilityInfo,
-    medexOrderId:depositId1 ? depositId1 : apiSchemaData?.depositId,
+    medexOrderId:apiSchemaData?.depositId,
     merchantId:process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
     lineItems:tableItemData,
     redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/paymentsuccess`,
@@ -196,25 +196,42 @@ export default function CreateDeposit() {
 
   const createPaymentOrder = async () => {
     if(partialAmount>0){
-    visitId ? CreateDepositsData() : "";
-    console.log(comOrderSchema, "api schema in create order")
-    
-    await AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
+      if(visitId){
+        CreateDepositsData();
+        console.log(comOrderSchema,`comOrderSchema`)
+        await AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
      
       
-        if (res?.data?.checkoutId) {
-          let razorpayLink = AHLLBilling.connectRazorpaygateway(
-            res?.data?.checkoutId,
-            apiSchemaData?.customerInfo?.phone,
-            apiSchemaData?.customerInfo?.email,
-            apiSchemaData?.customerInfo?.appUserId
-          );
-          // console.log(razorpayLink, "razorpayLink");
-          router.push(razorpayLink);
-        }
+          if (res?.data?.checkoutId) {
+            let razorpayLink = AHLLBilling.connectRazorpaygateway(
+              res?.data?.checkoutId,
+              apiSchemaData?.customerInfo?.phone,
+              apiSchemaData?.customerInfo?.email,
+              apiSchemaData?.customerInfo?.appUserId
+            );
+           
+            router.push(razorpayLink);
+          }
+        
+     });
+      }else{
+        await AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
+     
       
-    });}
-    
+          if (res?.data?.checkoutId) {
+            let razorpayLink = AHLLBilling.connectRazorpaygateway(
+              res?.data?.checkoutId,
+              apiSchemaData?.customerInfo?.phone,
+              apiSchemaData?.customerInfo?.email,
+              apiSchemaData?.customerInfo?.appUserId
+            );
+            // console.log(razorpayLink, "razorpayLink");
+            router.push(razorpayLink);
+          }
+        
+      });
+      }  
+    }
     else{
       setAlertMessage("please enter deposit amount ");
           setOpen(true);
@@ -230,12 +247,9 @@ export default function CreateDeposit() {
 
   const partialAmountChange = async (e: any) => {
     
-    if(e.target.value>apiSchemaData?.amount || apiSchemaData?.amount<(apiSchemaData?.availableDeposit) +e.target.value){
-      setAlertMessage("please enter amount below deposit amount");
-          setOpen(true);
-    }else{
+  
       setpartialAmount(e.target.value);
-    }
+    
    
 
   };
