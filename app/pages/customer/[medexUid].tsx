@@ -539,10 +539,11 @@ export default function MedexUid({ color }: any, e: any) {
       <div className="bg-fa h-full">
         <div className="mx-auto py-6 sm:px-6 lg:px-8 h-full">
           <div className="bg-white shadow overflow-hidden sm:rounded-lg">
-            <div className="px-2 py-4 sm:px-6 grid grid-cols-7 gap-4">
+            <div className="px-2 py-4 sm:px-6 grid grid-cols-5 gap-4">
               <h3 className="text-lg font-medium text-gray-900 col-start-1">
                 Patient Information
               </h3>
+              <p className="flex">UHID: {Prisamuhid}</p>
               {/* edit patient details */}
               <div className="col-start-7 flex justify-items-end ml-20">
                 <button
