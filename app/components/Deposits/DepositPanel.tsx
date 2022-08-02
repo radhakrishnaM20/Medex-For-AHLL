@@ -119,7 +119,7 @@ function DepositPanel(mobileNumber: any) {
                               {contest?.amount}
                             </td>
                             <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                              {contest?.availableDeposit/100}
+                              {contest?.availableDeposit}
                             </td>
                             <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
                               {contest?.skus?.[0]?.quantity}
@@ -146,7 +146,7 @@ function DepositPanel(mobileNumber: any) {
                             <button
                                 className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-violet-500 hover:bg-violet-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                                 type="button"
-                                disabled={contest?.skus?.[0]?.quantity === contest?.convertedInfo?.length}
+                                disabled={contest?.skus?.[0]?.quantity <= contest?.convertedInfo?.length}
                                 onClick={() =>
                                   router.push({
                                     pathname: "/Deposits/depositToOrder",

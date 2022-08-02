@@ -155,6 +155,10 @@ export default function Deposits() {
     } else {
       depositservice.depositToOrder(convertToOrder).then((res) => {
         console.log(res, `ressssssssss`);
+        if(res?.data?.data?.status == "Unsuccessfull"){
+          setTitleDatavalue(res?.data?.data?.message);
+             setOpen(true);
+        }
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
@@ -163,7 +167,7 @@ export default function Deposits() {
         } else {
           setTitleDatavalue("Something went wrong");
           setOpen(true);
-        }
+         }
       });
     }
   };

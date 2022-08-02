@@ -136,13 +136,13 @@ console.log(medexPaymentDetails?.checkout,`router?.query?.depositId`)
 
     const apiSchema = {
       depositId: depositId,
-      facilityId: userData?.facilities?.[0]?.facilityId, //loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      facilityId:responseData?.checkout?.[0]?.facilityInfo?.facilityId, //userData?.facilities?.[0]?.facilityId, //loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       transactionInfo: payDetails,
     };
     //depositId: router?.query?.depositId,
     console.log(apiSchema, loggedInUser, "apischema");
     depositservice.updateTransactionInfoByDepositId(apiSchema).then((res) => {
-      console.log(res, "<=======Response from post");
+      //console.log(res, "<=======Response from post");
       router.push("/Deposits/depositDashboard")
     });
 

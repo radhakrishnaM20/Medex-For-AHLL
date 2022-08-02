@@ -142,7 +142,7 @@ export default function BillTotal(
       totalDueAmount=0
     
     }else{
-      totalDueAmount = totalBillAmount-(apiSchemaData?.availableDeposit)/100
+      totalDueAmount = totalBillAmount-(apiSchemaData?.availableDeposit)
     }
    
     setApiSchemaData(apiSchemaData);
@@ -178,7 +178,7 @@ export default function BillTotal(
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {Number(apiSchemaData?.availableDeposit)/100}
+                {Number(apiSchemaData?.availableDeposit)}
                 {/* {totalPaidAmount > 0 ? (
                 <div
                   onClick={openModel}
@@ -200,7 +200,7 @@ export default function BillTotal(
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {totalBillAmount-(apiSchemaData?.availableDeposit)/100 }
+                {totalDueAmount }
               </div>
             </dd>
           </div>

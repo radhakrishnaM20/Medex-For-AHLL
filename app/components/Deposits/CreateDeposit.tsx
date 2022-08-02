@@ -195,21 +195,50 @@ export default function CreateDeposit() {
   
   const createPaymentOrder = async () => {
     if(partialAmount>0){
-    visitId ? CreateDepositsData() : "";
+      if(visitId){
+
+        depositservice.createDeposit(apiSchemaData).then((res) => {
+          if (res?.data?.status == "Success") {
+            apiSchemaData.depositId = res?.data?.depositId;
+          
+            
+            let paymentOrder= comOrderSchema
+            paymentOrder.medexOrderId = res?.data?.depositId
+         
+    
+
+        AHLLBilling.createPaymentsOrder(paymentOrder).then((res) => {    
+          if (res?.data?.checkoutId) {
+            let razorpayLink = AHLLBilling.connectRazorpaygateway(
+              res?.data?.checkoutId,
+              apiSchemaData?.customerInfo?.phone,
+              apiSchemaData?.customerInfo?.email,
+              apiSchemaData?.customerInfo?.appUserId
+            );
+            // console.log(razorpayLink, "razorpayLink");
+            router.push(razorpayLink);
+          }   
+      });  }});
+
+      }else{
+        await AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {    
+          if (res?.data?.checkoutId) {
+            let razorpayLink = AHLLBilling.connectRazorpaygateway(
+              res?.data?.checkoutId,
+              apiSchemaData?.customerInfo?.phone,
+              apiSchemaData?.customerInfo?.email,
+              apiSchemaData?.customerInfo?.appUserId
+            );
+            // console.log(razorpayLink, "razorpayLink");
+            router.push(razorpayLink);
+          }   
+      });
+      }
+      
+    
     console.log(comOrderSchema, "api schema in create order")
     
-    await AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {    
-        if (res?.data?.checkoutId) {
-          let razorpayLink = AHLLBilling.connectRazorpaygateway(
-            res?.data?.checkoutId,
-            apiSchemaData?.customerInfo?.phone,
-            apiSchemaData?.customerInfo?.email,
-            apiSchemaData?.customerInfo?.appUserId
-          );
-          // console.log(razorpayLink, "razorpayLink");
-          router.push(razorpayLink);
-        }   
-    });}   
+   }   
     else{
       setAlertMessage("please enter deposit amount ");
           setOpen(true);
