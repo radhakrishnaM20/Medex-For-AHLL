@@ -210,11 +210,10 @@ const Invoicepdf = () => {
               {item?.quantity}
             </td>
             <td className="whitespace-nowrap px-3 py-4  text-sm pl-8 text-gray-500">
-              {item?.price}
-              {Number(item?.unitPrice) * Number(invoiceData[index]?.quantity)}
+              {item?.unitPrice * item?.quantity}
             </td>
             <td className="whitespace-nowrap px-3 py-4  text-sm pl-8 text-gray-500">
-              {item?.taxAmount.toFixed(2)}
+              {item?.taxAmount}
             </td>
             <td className="whitespace-nowrap px-3 py-4  text-sm pl-8 text-gray-500">
               {item?.netValue.toFixed(2)}
