@@ -80,7 +80,7 @@ export default function MedexUid({ color }: any, e: any) {
   const [CorpempFile, setcorpempFile] = useState<any>("");
   const [isFilePicked1, setIsSelected1] = useState<any>("false");
   const [corporateInfo, SetCorporateInfo] = useState([]);
-  const [Corpempupload, setCorpempupload] = useState<any>("");
+  const [Corpempupload, setCorpempupload] = useState<any>([]);
   const [getPatientData, setGetPatientData] = useState([]);
 
   //******Get Corporate Data API**********//
@@ -151,16 +151,16 @@ export default function MedexUid({ color }: any, e: any) {
     SetLanguage(patientData?.data?.user?.appUserInfo?.communication);
     SetEmailid(patientData?.data?.user?.appUserInfo?.communication?.emailId?patientData?.data?.user?.appUserInfo?.communication?.emailId:patientData?.data?.user?.appUserInfo?.email);
     SetCorpempname(
-      patientData?.data?.user?.appUserInfo?.employerInfo?.employerName
+      patientData?.data?.user?.employerInfo?.employerName
     );
     SetCorpempid(
-      patientData?.data?.user?.appUserInfo?.employerInfo?.employerId
+      patientData?.data?.user?.employerInfo?.employeeId
     );
     SetCorpemptype(
       patientData?.data?.user?.appUserInfo?.employerInfo?.employerType
     );
     setCorpempupload(
-      patientData?.data?.user?.appUserInfo?.employerInfo?.documents
+      patientData?.data?.user?.employerInfo?.documents
     );
     SetDpPhoto(
       patientData?.data?.user?.appUserInfo?.dp ||
@@ -332,7 +332,7 @@ export default function MedexUid({ color }: any, e: any) {
           country: Country,
         },
         employerInfo: {
-          employerId: Corpempid,
+          employeeId: Corpempid,
           employerName: Corpempname,
           employerType: Corpemptype,
           documents: Corpempupload,
@@ -385,7 +385,7 @@ export default function MedexUid({ color }: any, e: any) {
     let employerInfo: any = null;
     if (flowName === "corporate_agreement") {
       employerInfo = {
-        employerId: Corpempid,
+        employeeId: Corpempid,
         employerName: Corpempname,
         //employerType: Corpemptype,
         employerAddress: "",
@@ -613,35 +613,27 @@ export default function MedexUid({ color }: any, e: any) {
                 </div>
                 <div className="sm:col-span-1">
                   <dt className="text-sm font-medium text-gray-500">Employee ID</dt>
-                  <dd className="mt-1 text-sm text-gray-900">Backend Developer</dd>
+                  <dd className="mt-1 text-sm text-gray-900"> {Corpempid}</dd>
                 </div>
                 <div className="sm:col-span-2">
                   <dt className="text-sm font-medium text-gray-500">Supporting Documents</dt>
                   <dd className="mt-1 text-sm text-gray-900">
-                    <ul role="list" className="border border-gray-200 rounded-md divide-y divide-gray-200">
-                      <li className="pl-3 pr-4 py-3 flex items-center justify-between text-sm">
-                        <div className="w-0 flex-1 flex items-center">
-                          <PaperClipIcon className="flex-shrink-0 h-5 w-5 text-gray-400" aria-hidden="true" />
-                          <span className="ml-2 flex-1 w-0 truncate">resume_back_end_developer.pdf</span>
-                        </div>
-                        <div className="ml-4 flex-shrink-0">
-                          <a href="#" className="font-medium text-indigo-600 hover:text-indigo-500">
-                            Download
-                          </a>
-                        </div>
-                      </li>
-                      <li className="pl-3 pr-4 py-3 flex items-center justify-between text-sm">
-                        <div className="w-0 flex-1 flex items-center">
-                          <PaperClipIcon className="flex-shrink-0 h-5 w-5 text-gray-400" aria-hidden="true" />
-                          <span className="ml-2 flex-1 w-0 truncate">coverletter_back_end_developer.pdf</span>
-                        </div>
-                        <div className="ml-4 flex-shrink-0">
-                          <a href="#" className="font-medium text-indigo-600 hover:text-indigo-500">
-                            Download
-                          </a>
-                        </div>
-                      </li>
-                    </ul>
+                  {Corpempupload.map((doc) => (
+                  <ul role="list" className="border border-gray-200 rounded-md divide-y divide-gray-200">
+                  <li className="pl-3 pr-4 py-3 flex items-center justify-between text-sm">
+                    <div className="w-0 flex-1 flex items-center">
+                      <PaperClipIcon className="flex-shrink-0 h-5 w-5 text-gray-400" aria-hidden="true" />
+                      <span className="ml-2 flex-1 w-0 truncate">{doc.name}</span>
+                    </div>
+                    <div className="ml-4 flex-shrink-0">
+                      <a href={doc.url} className="font-medium text-indigo-600 hover:text-indigo-500">
+                        Open
+                      </a>
+                    </div>
+                  </li>
+                </ul>
+                )
+                  )} 
                   </dd>
                 </div>
               </dl>
