@@ -306,7 +306,7 @@ function MedeXAppShell({
         <main className="flex-1">{children}</main>
       </Popover>
 
-      <footer>
+      {/* <footer>
         <div className="border-t w-full mx-auto px-4 sm:px-6 lg:px-8">
           <div className="border-t border-gray-200 py-8 text-sm text-gray-500 text-center sm:text-left">
             <span className="block sm:inline">Developed by, </span>
@@ -315,7 +315,7 @@ function MedeXAppShell({
             </span>{" "}
           </div>
         </div>
-      </footer>
+      </footer> */}
     </div>
   );
 }

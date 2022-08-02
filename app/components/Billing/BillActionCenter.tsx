@@ -74,6 +74,8 @@ const BillActionCenter = ({
     setOpenCancelRemarks(true);
     setPrintInvoice(false);
   };
+
+  console.log(tableItemData.length, "ApidDataBillActionCenter");
   
   const exchangeToken = localStorage.getItem("exchangeToken");
   
@@ -363,12 +365,14 @@ const BillActionCenter = ({
               View Log
             </a>
           ) : null}
-          <div className="flex-auto flex gap-x-4 items-center justify-end">
+          {tableItemData.length>0 ? (
+            <div className="flex-auto flex gap-x-4 items-center justify-end">
             {ApiData?.status === MedexOrderStatus.CLOSED ||
             ApiData?.status === MedexOrderStatus.CANCELLED ||
             ApiData?.status === MedexOrderStatus.PENDING ||
             ApiData?.status ===
               MedexOrderStatus.CANCELLATION_IN_PROGRESS ? null : (
+            //  {tableItemData : ""}  
               <div>
                 <button
                   onClick={updateHandler}
@@ -601,6 +605,8 @@ const BillActionCenter = ({
               </button>
             ) : null}
           </div>
+          ) :null}
+         
         </div>
       </div>
       <div>
