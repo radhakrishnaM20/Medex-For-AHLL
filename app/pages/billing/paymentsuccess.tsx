@@ -79,9 +79,9 @@ const PaymentSuccess = () => {
         let amount = payments?.paymentDetails?.TransactionData?.filter(data => data.Tag === "FinalAmount").map(filteredData => (
           filteredData.Value
         ));
-       
+
         if (payments?.paymentDetails?.ResponseMessage !== null || payments?.paymentDetails?.ResponseMessage !== undefined) {
-         
+
           transactionInfo = {
             paymentId: payments?.checkoutId,
             paymentMode: paymentMode,
@@ -111,8 +111,7 @@ const PaymentSuccess = () => {
       else {
         if (payments?.paymentDetails?.method === undefined || payments?.paymentDetails?.method === null) {
         }
-        else
-        {
+        else {
           transactionInfo = {
             paymentId: payments?.checkoutId,
             paymentMode: payments?.paymentDetails?.method,
@@ -185,14 +184,14 @@ const PaymentSuccess = () => {
 
     const apiSchema = {
       orderId: router?.query?.medexOrderId,
-      facilityId: userData?.facilities?.[0]?.facilityId, //loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      facilityId: responseData?.checkout?.[0]?.facilityInfo?.facilityId,//userData?.facilities?.[0]?.facilityId, //loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       transactionInfo: payDetails,
     };
     //medexOrderId: router?.query?.medexOrderId,
     console.log(apiSchema, loggedInUser, "apischema");
     AHLLBilling.updateTransactionInfoByOrderId(apiSchema).then((res) => {
       console.log(res, "<=======Response from post");
-       router.push("openBill");
+      router.push("openBill");
     });
   };
 
