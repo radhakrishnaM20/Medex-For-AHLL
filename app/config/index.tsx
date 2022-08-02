@@ -39,6 +39,7 @@ class CONFIG {
                     //searchUserByPhoneNumber: "users/search",(using below one for search mobileno(20220421))
                     // searchUserByPhoneNumber: "users/search/phone",
                     searchUserByPhoneNumber: "prism/users/search",
+                    getUserByUhid: "users/prism/user/get"
                 },
                 facilities: {
                     addOrUpdateFacility: "facilities/add",
@@ -388,32 +389,18 @@ class CONFIG {
         // }
         return configObj;
     }
-    
-    GetPrismUHID() {
-        const configObj = {
-            url: "https://iam.play.medeintegra.dev",
-            path: {
-                exchangeToken: "ahll/token/exchange",
-                PrishmUHID: {
-                    getPrismUHID: "users/prism/user" 
-                },
-            },
-        };
+
+    getUsersAppUrl() {
         switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
             case "play":
-                configObj.url = "https://orders.play.medeintegra.dev";
-                break;
+              return "https://users.play.medeintegra.app";
             case "test":
-                configObj.url = "https://orders.test.medeintegra.dev";
-                break;
+              return "https://users.test.medeintegra.app";
             case "demo":
-                configObj.url = "https://orders.demo.medeintegra.dev";
-                break;
+              return "https://users.demo.medeintegra.app";
             case "prod":
-                configObj.url = "https://orders.prod.medeintegra.dev";
-                break;
-        }
-        return configObj;
+              return "https://users.medeintegra.app";
+          }
     }
 }
 
