@@ -74,7 +74,9 @@ const BillActionCenter = ({
     setOpenCancelRemarks(true);
     setPrintInvoice(false);
   };
-
+  
+  const exchangeToken = localStorage.getItem("exchangeToken");
+  
   console.log(ApiData, "ApidDataBillActionCenter");
 
   const [selectedCheckout, setSelectedCheckout] = useState(checkoutOptions[0]);
@@ -547,7 +549,7 @@ const BillActionCenter = ({
                     // window.print();
                     router.push({
                       pathname:"/print/invoicePdf",
-                      query:{ orderId: orderId }
+                      query:{ orderId: orderId, authToken: exchangeToken }
                      })
                   }}
                   type="submit"

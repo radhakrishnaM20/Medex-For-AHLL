@@ -5,7 +5,7 @@ import ahllbillingService from "../../services/ahllbilling.service";
 
 
 const Invoicepdf = () => {
-  const { orderId } = useRouter().query;
+  const { orderId, authToken }:any = useRouter().query;
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -17,11 +17,11 @@ const Invoicepdf = () => {
     ahllbillingService
       .getOrderByOrderId(
         orderId,
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        authToken
       )
       .then((response: any) => {
         setInvoiceData({ ...response?.data?.order });
-
       })
       .catch((err) => {
         console.log(err);

@@ -8,7 +8,7 @@ const EstimatePdf = () => {
     (state: any) => state.loggedInUserInfo
   );
 
-  const { orderId } = useRouter().query;
+  const { orderId, authToken}:any = useRouter().query;
 
   const [estimateData, setEstimateData] = useState<any>("");
 
@@ -16,7 +16,8 @@ const EstimatePdf = () => {
     ahllbillingService
       .getOrderByOrderId(
         orderId,
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        authToken
       )
       .then((response: any) => {
         setEstimateData({ ...response?.data?.order });
