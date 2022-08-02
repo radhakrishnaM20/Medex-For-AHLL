@@ -38,6 +38,8 @@ export const SearchCommandPalette = ({
       const users = await iamService.searchUserByPhoneNumber(
         event.target.value
       );
+      console.log('users data', users)
+      // const prismUhid = await iamService.GetPrismID(event.target.value);
       setUsersData(users);
       if (users.length === 1) {
         setDataFound("Yes");
@@ -64,7 +66,8 @@ export const SearchCommandPalette = ({
 
   const setPatientJSONData = async (medxid: any, userid: any) => {
     setOpen(false);
-    Router.push(`/customer/${medxid}`);
+    console.log(medxid,`medxid`)
+   // Router.push(`/customer/${medxid}`);
   };
   const close = () => {
     setShow(false);
@@ -76,7 +79,8 @@ export const SearchCommandPalette = ({
   };
 
   const epochToDateConverter = (date) => {
-    return dateNew(date);
+    // return dateNew(date);
+    return date
   };
   const keyPressHandler = (e) => {
     e.preventDefault();
@@ -293,14 +297,14 @@ export const SearchCommandPalette = ({
                                   {/* {activeOption.appUserInfo?.age} */}
                                   {/* {new Date(activeOption.appUserInfo?.dobInEpoch).toLocaleString().split(',')[0]} */}
                                   {epochToDateConverter(
-                                    activeOption.appUserInfo?.dobInEpoch
+                                    activeOption?.dob
                                   )}
                                 </dd>
                                 <dt className="col-end-1 font-semibold text-gray-900">
                                   Phone
                                 </dt>
                                 <dd>
-                                  {activeOption.appUserInfo?.mobileNumber}
+                                  {activeOption?.mobileNumber}
                                 </dd>
 
                                 <dt className="col-end-1 font-semibold text-gray-900">
@@ -311,7 +315,7 @@ export const SearchCommandPalette = ({
                                     href={`mailto:${activeOption.appUserInfo?.email}`}
                                     className="text-indigo-600 underline"
                                   >
-                                    {activeOption.appUserInfo?.email}
+                                    {activeOption?.email}
                                   </a>
                                 </dd>
                               </dl>
@@ -320,7 +324,7 @@ export const SearchCommandPalette = ({
                                 className="mt-6 w-full rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                                 onClick={(e) => {
                                   setPatientJSONData(
-                                    activeOption?.medexUID,
+                                    activeOption?.uhid,
                                     activeOption?.appUserId
                                   );
                                   setShow(false);

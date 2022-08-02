@@ -39,10 +39,12 @@ class IAM {
   }
 
   searchUserByPhoneNumber(phoneNumber: string) {
+
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.iamConfig.url}/${this.iamConfig.path.users.searchUserByPhoneNumber}?mobileNumber=${phoneNumber}`,
-    }).then((res) => {
+    })
+    .then((res) => {
       console.log(res?.data?.uhidList);
       return res?.data?.uhidList;
     });
