@@ -8,7 +8,7 @@ const EstimatePdf = () => {
     (state: any) => state.loggedInUserInfo
   );
 
-  const { orderId } = useRouter().query;
+  const { orderId, authToken}:any = useRouter().query;
 
   const [estimateData, setEstimateData] = useState<any>("");
 
@@ -16,7 +16,8 @@ const EstimatePdf = () => {
     ahllbillingService
       .getOrderByOrderId(
         orderId,
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        authToken
       )
       .then((response: any) => {
         setEstimateData({ ...response?.data?.order });
@@ -25,8 +26,14 @@ const EstimatePdf = () => {
         console.log(err);
       });
   }, []);
-  console.log(estimateData, "estimate data");
-
+ 
+  const sendWindowUrl = ()=>{
+    ahllbillingService.sendWindowurl(window.location.href).then(
+      response=>{
+        console.log(response); 
+      }
+    ).catch(err=>console.log(err.message))
+  }
   return (
     <div className="divide-y-2 pb-10 m-6">
       <div className="row flex justify-between mb-4">
@@ -37,7 +44,9 @@ const EstimatePdf = () => {
           ></img>
         </div>
         <div className="col pr-6">
-          <button className="bg-transparent hover:bg-blue-500 text-blue-700 mt-4 font-semibold hover:text-white py-1 px-3 border border-blue-500 hover:border-transparent rounded">
+          <button 
+          onClick={sendWindowUrl}
+          className="bg-transparent hover:bg-blue-500 text-blue-700 mt-4 font-semibold hover:text-white py-1 px-3 border border-blue-500 hover:border-transparent rounded">
             Download
           </button>
         </div>

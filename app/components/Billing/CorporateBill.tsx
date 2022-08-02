@@ -290,7 +290,7 @@ const CorporateBill = () => {
         if (estimateRoutingStatus) {
           router.push({
             pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId },
+            query: { orderId: res?.data?.orderId, authToken: exchangeToken},
           });
         }
         if (apiSchemaData?.status == "closed") {
@@ -414,7 +414,7 @@ const CorporateBill = () => {
         if (estimateRoutingStatus) {
           router.push({
             pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId },
+            query: { orderId: res?.data?.orderId, authToken: exchangeToken},
           });
         }
       } else {

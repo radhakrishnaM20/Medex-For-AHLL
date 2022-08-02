@@ -545,7 +545,10 @@ export default function MedexUid({ color }: any, e: any) {
               <div className="col-start-7 flex justify-items-end ml-20">
                 <button
                   type="button"
-                  onClick={() => setOpen(true)}
+                  onClick={() => router.push({
+                    pathname: 'https://users.play.medeintegra.app/auth',
+                    query: AppUserId,
+                  })}
                   className="text-white bg-cyan-500 hover:bg-cyan-800 focus:ring-4 focus:ring-cyan-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-cyan-600 dark:hover:bg-cyan-700 dark:focus:ring-cyan-800"
                 >
                   <svg
