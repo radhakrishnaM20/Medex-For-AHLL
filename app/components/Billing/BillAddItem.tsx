@@ -7,6 +7,7 @@ import configService from "../../config/index";
 import skuservice from "../../services/sku.service";
 import Slider from "./slider";
 import { useAppSelector } from "../../redux/hooks";
+import AlertMesseages from "./AlertMesseages";
 
 import { content } from "html2canvas/dist/types/css/property-descriptors/content";
 
@@ -24,6 +25,8 @@ const BillAddItem = ({
   const [serviceGroup, setServiceGroup] = useState(null);
   const [serviceGroups1, setServiceGroups1] = useState([]);
   const [serviceSubGroups1, setServiceSubGroups1] = useState([]);
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
 
   const [skuListItems, setSkuListItems] = useState([]);
 
@@ -41,8 +44,8 @@ const BillAddItem = ({
 
   let isEditable = apiData?.status
     ? apiData?.status === MedexOrderStatus.CLOSED ||
-    apiData?.status === MedexOrderStatus.PENDING ||
-    apiData?.status === MedexOrderStatus.CANCELLED
+      apiData?.status === MedexOrderStatus.PENDING ||
+      apiData?.status === MedexOrderStatus.CANCELLED
     : false;
 
   const serviceGroupHandler = async (e: any) => {
@@ -55,9 +58,10 @@ const BillAddItem = ({
   };
 
   const skuList = async (e: any) => {
+    setFilterData([]);
     const list = await skuservice.skuDataByTextOrCode(e.target.value);
     console.log(list?.data, "data from text");
-
+    setFilterData(list?.data?.skus);
     setSkuListItems(list?.data?.skus);
   };
   console.log(skuListItems, `skuListItems`);
@@ -330,10 +334,12 @@ const BillAddItem = ({
       console.log(e, "retail");
     }
     if (apiData?.orderType === MedexOrderType.CUSTOM) {
+      //setFilterData([])
       skuList(e);
       console.log(e, "custom");
     }
   }
+
   const addFilteredItems = async (items: any) => {
     items.skuPrice = 0;
     let compareId: any;
@@ -343,25 +349,34 @@ const BillAddItem = ({
     let itemStatus: boolean = false;
     tableItemData
       ? tableItemData.map((res: any, idx: any) => {
-        console.log(res?.itemId, items, `add another`)
-        compareId = res?.itemId;
-
-        //console.log(res?.itemId === items?.itemInfo?.itemId , res?.rateCardId===items?.rateCardId , apiData?.orderType===MedexOrderType.RETAIL,"Retail");
-        if (res?.itemId === items?.itemInfo?.itemId && res?.rateCardId === items?.rateCardId && apiData?.orderType === MedexOrderType.RETAIL) {
-          itemStatus = true;
-          const delconfirm = confirm("Are you sure want to Add Another ...!");
-          if (delconfirm) {
+          compareId = res?.itemId;
+          if (
+            res?.itemId === items?.itemInfo?.itemId &&
+            res?.rateCardId === items?.rateCardId &&
+            apiData?.orderType === MedexOrderType.RETAIL
+          ) {
+            itemStatus = true;
+            setAlertMessageStatus(true);
+            setAlertMessage("Are you sure want to Add Another Item");
+            tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
+          } else if (
+            res?.itemId === items?.itemInfo?.itemId &&
+            apiData?.orderType !== MedexOrderType.RETAIL
+          ) {
+            itemStatus = true;
+            setAlertMessageStatus(true);
+            setAlertMessage("Are you sure want to Add Another Item");
+            tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
+          } else if (
+            res?.itemId === items?.skuId &&
+            apiData?.orderType === MedexOrderType.CUSTOM
+          ) {
+            itemStatus = true;
+            setAlertMessageStatus(true);
+            setAlertMessage("Are you sure want to Add Another Item");
             tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
           }
-        }
-        else if (res?.itemId === items?.itemInfo?.itemId && apiData?.orderType !== MedexOrderType.RETAIL) {
-          itemStatus = true;
-          const delconfirm = confirm("Are you sure want to Add Another ...!");
-          if (delconfirm) {
-            tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-          }
-        }
-      })
+        })
       : null;
 
     if (!itemStatus) {
@@ -410,7 +425,10 @@ const BillAddItem = ({
           items?.skuPrice * (items?.quantity ? items?.quantity : 1)
             ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
             : items?.itemInfo?.itemPrice *
-            (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1),
+              (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1),
+        taxInfo: items?.itemInfo?.taxGroup?.taxGroupId
+          ? items?.itemInfo?.taxGroup?.taxGroupId
+          : items?.taxGroup?.taxGroupId,
         group: group,
         subGroup: subGroup,
         targetFacilityInfo: targetFacilityInfo,
@@ -483,22 +501,27 @@ const BillAddItem = ({
     setSkuListItems(searchResult?.data?.rateCard);
 
     for (let r = 0; r < searchResult?.data?.rateCard.length; r++) {
-      let objRateCardSchema: any = {}; let objexist = false;
-      objRateCardSchema.rateCardId = searchResult?.data?.rateCard?.[r]?.rateCardId;
-      objRateCardSchema.rateCardName = searchResult?.data?.rateCard?.[r]?.rateCardName;
+      let objRateCardSchema: any = {};
+      let objexist = false;
+      objRateCardSchema.rateCardId =
+        searchResult?.data?.rateCard?.[r]?.rateCardId;
+      objRateCardSchema.rateCardName =
+        searchResult?.data?.rateCard?.[r]?.rateCardName;
       objRateCardSchema.itemInfo = searchResult?.data?.rateCard?.[r]?.itemInfo;
 
       viewAllItems.forEach((items: any) => {
-        if (items?.itemInfo?.itemId === searchResult?.data?.rateCard?.[r]?.itemInfo?.itemId) {
+        if (
+          items?.itemInfo?.itemId ===
+          searchResult?.data?.rateCard?.[r]?.itemInfo?.itemId
+        ) {
           items.rateCardName = `${items.rateCardName} , ${searchResult?.data?.rateCard?.[r]?.rateCardName}`;
           objexist = true;
         }
       });
-      if (objexist === false)
-        viewAllItems.push(objRateCardSchema);
-    };
+      if (objexist === false) viewAllItems.push(objRateCardSchema);
+    }
     setViewAllItems([...viewAllItems]);
-console.log(viewAllItems,"viewAllItems");
+    console.log(viewAllItems, "viewAllItems");
   };
   console.log(itemsOfAllRateCards, "items of all rate cards");
 
@@ -534,7 +557,7 @@ console.log(viewAllItems,"viewAllItems");
   return (
     <div className="border-t bg-white">
       {apiData?.status === MedexOrderStatus.OPEN ||
-        apiData?.status === "New Visit" ? (
+      apiData?.status === "New Visit" ? (
         <div className="p-4">
           <h3 className="text-lg leading-6 font-medium text-gray-900">
             Search and Add an Item
@@ -544,8 +567,9 @@ console.log(viewAllItems,"viewAllItems");
               as="div"
               value={selectedItem}
               onChange={(item: any) => {
+                //alert("hi")
                 addFilteredItems(item);
-                setSelectedItem(item);
+                //setSelectedItem(item);
               }}
             >
               {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
@@ -570,7 +594,7 @@ console.log(viewAllItems,"viewAllItems");
                   /> */}
                 </Combobox.Button>
                 <ul>
-                  {filterData.length > 0 && (
+                  {filterData && (
                     <Combobox.Options className="w-96 absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
                       {filterData.map((item: any, idx) => (
                         <Combobox.Option
@@ -587,11 +611,7 @@ console.log(viewAllItems,"viewAllItems");
                         >
                           {({ active, selected }) => (
                             <>
-                              <li
-                              // onClick={() => {
-                              //   addFilteredItems(item);
-                              // }}
-                              >
+                              <li>
                                 <div className="flex overflow-x-auto ">
                                   <span
                                     className={classNames(
@@ -610,7 +630,7 @@ console.log(viewAllItems,"viewAllItems");
                                     {item?.itemInfo?.itemName}
                                   </span>
                                   {apiData?.orderType ===
-                                    MedexOrderType.RETAIL ? (
+                                  MedexOrderType.RETAIL ? (
                                     <span
                                       className={classNames(
                                         "ml-2 truncate text-gray-500",
@@ -660,9 +680,9 @@ console.log(viewAllItems,"viewAllItems");
               {serviceGroups1
                 ? //@ts-ignore
 
-                serviceGroups1?.map((res: any, idx: any) => {
-                  return <option key={idx}>{res}</option>;
-                })
+                  serviceGroups1?.map((res: any, idx: any) => {
+                    return <option key={idx}>{res}</option>;
+                  })
                 : ""}
             </select>
             {serviceGroup ? (
@@ -675,8 +695,8 @@ console.log(viewAllItems,"viewAllItems");
                 </option>
                 {serviceSubGroups1
                   ? serviceSubGroups1.map((res: any, idx: any) => {
-                    return <option key={idx}>{res}</option>;
-                  })
+                      return <option key={idx}>{res}</option>;
+                    })
                   : ""}
               </select>
             ) : (
@@ -698,13 +718,22 @@ console.log(viewAllItems,"viewAllItems");
           </div>
         </div>
       ) : null}
+      <div>
+        {alertMessageStatus ? (
+          <AlertMesseages
+            open={alertMessageStatus}
+            setOpen={setAlertMessageStatus}
+            message={alertMessage}
+          />
+        ) : null}
+      </div>
 
       <Slider
         show={show}
         setShow={setShow}
-        retailRateCard={viewAllItems}//{itemsOfAllRateCards}
+        retailRateCard={viewAllItems} //{itemsOfAllRateCards}
         apiData={apiData}
-      // rateCardName={selectedRateCard?.rateCardName}
+        // rateCardName={selectedRateCard?.rateCardName}
       />
     </div>
   );

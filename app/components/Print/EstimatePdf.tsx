@@ -26,6 +26,7 @@ const EstimatePdf = () => {
         console.log(err);
       });
   }, []);
+  console.log(estimateData, "estimate data");
 
   return (
     <div className="divide-y-2 pb-10 m-6">
@@ -163,6 +164,18 @@ const EstimatePdf = () => {
             {" "}
             Price
           </th>
+          <th
+            scope="col"
+            className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+          >
+            Tax
+          </th>
+          <th
+            scope="col"
+            className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+          >
+            Net Amount
+          </th>
         </thead>
         {estimateData?.lineItems?.map((item: any, index: number) => (
           <tr key={index}>
@@ -189,6 +202,12 @@ const EstimatePdf = () => {
             </td>
             <td className="whitespace-nowrap px-3 py-4  text-sm pl-8 text-gray-500">
               {item?.unitPrice * item?.quantity}
+            </td>
+            <td className="whitespace-nowrap px-3 py-4  text-sm pl-8 text-gray-500">
+              {item?.taxAmount}
+            </td>
+            <td className="whitespace-nowrap px-3 py-4  text-sm pl-8 text-gray-500">
+              {item?.netValue}
             </td>
           </tr>
         ))}

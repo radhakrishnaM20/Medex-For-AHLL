@@ -29,13 +29,13 @@ class AHLLBilling {
     });
   }
 
-  comOrderCreate(data: any) {
-    return axios({
-      method: HTTP_METHODS.POST,
-      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.comOrderCreate}`,
-      data,
-    });
-  }
+    paymentOrderCreate(data: any) {
+        return axios({
+            method: HTTP_METHODS.POST,
+            url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.payments.paymentOrderCreate}`,
+            data,
+        });
+    }
 
   createReferenceId(data: any) {
     return axios({
@@ -96,12 +96,12 @@ class AHLLBilling {
     });
   }
 
-  getSpecificOrderByMedexOrderId(medexorderId: string) {
-    return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.payments.getSpecificOrderByMedexOrderId}?medexOrderId=${medexorderId}`,
-    });
-  }
+    checkoutByOrderId(orderId: string) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.payments.checkoutByOrderId}?medexOrderId=${orderId}`,
+        });
+    }
 
   createPaymentsOrder(data: any) {
     return axios({
@@ -111,18 +111,18 @@ class AHLLBilling {
     });
   }
 
-  connectRazorpaygateway(
-    medexOrderId: string,
-    mobileNo: string,
-    emailId: string,
-    medexUID: string
-  ) {
-    return `${
-      this.razorpayGatewayConfig.url
-    }/?medexOrderId=${medexOrderId}&authToken=${localStorage.getItem(
-      "exchangeToken"
-    )}&theme=dark-theme&phone=${mobileNo}&email=${emailId}&paymentvialink=true&userReferenceId=medexUID|${medexUID}`;
-  }
+    connectRazorpaygateway(
+        checkoutId: string,
+        mobileNo: string,
+        emailId: string,
+        medexUID: string
+    ) {
+        return `${
+            this.razorpayGatewayConfig.url
+        }/?checkoutId=${checkoutId}&authToken=${localStorage.getItem(
+            "exchangeToken"
+        )}&theme=dark-theme&phone=${mobileNo}&email=${emailId}&paymentvialink=true&userReferenceId=medexUID|${medexUID}`;
+    }
 
   updateMedexOrderByOrderId(data: any) {
     return axios({
@@ -132,13 +132,15 @@ class AHLLBilling {
     });
   }
 
-  updateTransactionInfoByOrderId(data: any) {
-    return axios({
-      method: HTTP_METHODS.POST,
-      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateTransactionInfoByOrderId}`,
-      data,
-    });
-  }
+    updateTransactionInfoByOrderId(data: any) {
+        return axios({
+            method: HTTP_METHODS.POST,
+            url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateTransactionInfoByOrderId}`,
+            data,
+        });
+    }
+
+    
 }
 
 const ahllbillingService = new AHLLBilling();
