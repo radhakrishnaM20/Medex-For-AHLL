@@ -30,7 +30,6 @@ const CreditNotePdf = () => {
     let windowUrl = 'https://ahll.play.medeintegra.app' + window.location.pathname + window.location.search
     ahllbillingService.sendWindowurl(windowUrl).then(
       (response:any)=>{
-        console.log(response);
         saveAs(response.data)
       }
     ).catch(err=>console.log(err.message))
