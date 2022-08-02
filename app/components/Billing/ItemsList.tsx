@@ -1,11 +1,15 @@
 import { useState, useEffect, useCallback } from "react";
-import { table } from "console";
+import { log, table } from "console";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import AlertMesseages from "./AlertMesseages";
 import rateCard from "../../pages/billing/rateCard";
-
 import Slider from "./slider";
 import ViewRateCardItems from "./ViewRateCardItems";
+import TaxModal from "./TaxModal";
+import taxGroupService from "../../services/tax.service";
+import { content } from "html2canvas/dist/types/css/property-descriptors/content";
+
+let corpTaxAmountSum = 0;
 
 const ItemsList = ({
   tableItemData,
@@ -14,23 +18,83 @@ const ItemsList = ({
   setApiSchemaData,
   setHideCancel,
   hidecancel,
+  mappedItems,
+  setMappedItems,
 }: any) => {
   const [show, setShow] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
   const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();
+  const [open, setopen] = useState(false);
+  const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
+  const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
+
+  const openTaxModal = () => {
+    setopen(true);
+  };
+
   console.log(hidecancel, "hidecancel");
 
-  console.log(ApiData, "tableItemData while adding in items");
+  useEffect(() => {
+    (async () => {
+      console.log("Table item data1", tableItemData);
+      if (tableItemData.length > 0) {
+        console.log("called length", tableItemData.length);
+        const taxGroups = (await taxGroupService.getTaxGroups())?.data
+          ?.taxGroups;
+        console.log("taxGroups: ", taxGroups);
+        tableItemData.map((data: any) => {
+          if (data.itemType == "package") {
+            let totalPackageTaxAmount = 0,
+              totalPackageNetAmount = 0;
+            data.inclusions.map((inc: any) => {
+              const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
+              console.log({ taxAmount, taxGroup });
+              totalPackageTaxAmount += taxAmount;
+              totalPackageNetAmount += taxAmount + inc.price;
+              data.taxGroup = taxGroup;
+            });
+
+            data.taxAmount = totalPackageTaxAmount;
+            data.netValue = totalPackageNetAmount;
+          } else {
+            const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
+            const netValue = taxAmount + data.price;
+            console.log({ taxAmount, netValue }, `taxamount`);
+            data.taxAmount = taxAmount;
+            data.netValue = netValue;
+            data.taxGroup = taxGroup;
+          }
+        });
+        setMappedItems(tableItemData);
+        console.log("after mapping", tableItemData);
+      }
+    })();
+  }, [tableItemData]);
+
+  console.log(mappedItems, "mapped items");
+
+  const getTaxAmount = (contest: any, taxGroups: any) => {
+    const taxGroup = taxGroups.find(
+      (group: any) => group.taxGroupId === contest.taxInfo
+    );
+
+    let totalTaxPer = 0;
+    taxGroup?.taxes?.forEach(
+      (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
+    );
+    console.log({ taxGroup });
+    return {
+      taxAmount: contest?.price * (totalTaxPer / 100),
+      taxGroup,
+    };
+  };
 
   let isEditable =
     (ApiData?.orderType === MedexOrderType.RETAIL ||
       ApiData?.orderType === MedexOrderType.CUSTOM) &&
     (ApiData?.status === MedexOrderStatus.OPEN ||
       ApiData?.status === MedexOrderStatus.NEW);
-  console.log(isEditable, "Custom is editable check");
-
-  console.log(tableItemData, "table item data from auto fill");
 
   const deleteItems = async (itemId: any, e: any) => {
     e.preventDefault();
@@ -47,11 +111,12 @@ const ItemsList = ({
   };
 
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
-    if (itemId === tableItemData[idx].itemId) {
+    if (itemId === tableItemData[idx]?.itemId) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
       tableItemData[idx].price =
         tableItemData[idx].unitPrice * tableItemData[idx].quantity;
     }
+    // setMappedItems([...mappedItems])
     setTableItemData([...tableItemData]);
   };
 
@@ -81,13 +146,6 @@ const ItemsList = ({
       });
     }
   };
-  useEffect(() => {
-    // if (ApiData?.lineItems) {
-    //   ApiData.lineItems = tableItemData;
-    //   setApiSchemaData(ApiData);
-    //   console.log(tableItemData,"use effect calling");
-    // }
-  }, [tableItemData]);
 
   console.log(tableItemData, "table item data out func");
 
@@ -113,6 +171,7 @@ const ItemsList = ({
   const showSlider = () => {
     setShow(true);
   };
+  console.log(mappedItems, "mapped items in item list");
 
   return (
     <>
@@ -181,17 +240,24 @@ const ItemsList = ({
                     >
                       QUANTITY
                     </th>
-                    {/* <th
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      Tax
-                    </th> */}
+
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      PRICE
+                      GROSS VALUE
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                    >
+                      TAX AMOUNT
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                    >
+                      NET VALUE
                     </th>
                     {isEditable && (
                       <th
@@ -206,13 +272,9 @@ const ItemsList = ({
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {tableItemData ? (
-                    tableItemData.map((contest: any, idx: any) => {
-                      console.log(
-                        contest?.packageName,
-                        ApiData?.orderType,
-                        "packageName"
-                      );
+                  {mappedItems ? (
+                    mappedItems?.map((contest: any, idx: any) => {
+                      console.log("in mapping", contest);
                       const message = "No items Added";
                       console.log(
                         ApiData?.lineItems?.filter(
@@ -263,7 +325,7 @@ const ItemsList = ({
                           ApiData?.orderType ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               <div>
-                                {contest.inclusions.length > 0 ? (
+                                {contest.inclusions ? (
                                   <a
                                     onClick={(e) => showSlider()}
                                     className="underline text-grey-700 mt-2 mr-2 cursor-pointer"
@@ -317,7 +379,7 @@ const ItemsList = ({
                                 -
                               </button>
                             )}
-                            {tableItemData[idx].quantity}
+                            {tableItemData[idx]?.quantity}
                             {isEditable && (
                               <button
                                 type="button"
@@ -334,6 +396,34 @@ const ItemsList = ({
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {Number(contest?.unitPrice) *
                               Number(tableItemData[idx]?.quantity)}
+                          </td>
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 mt-1 flex">
+                            {contest.taxAmount
+                              ? contest.taxAmount.toFixed(2)
+                              : "--"}
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-3.5 w-3.5 ml-1"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              onClick={() => {
+                                openTaxModal();
+                                setSelectedTaxGroup(contest?.taxGroup);
+                              }}
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                              />
+                            </svg>
+                          </td>
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.netValue
+                              ? contest.netValue.toFixed(2)
+                              : "---"}
                           </td>
                           {isEditable && (
                             <td
@@ -399,14 +489,15 @@ const ItemsList = ({
                               </td>
                             ) : (
                               <td>
-                                <input
-                                  type="checkbox"
-                                  checked={contest?.isCancelled}
-                                  onClick={(e) =>
-                                    checkBoxHandler(e, contest, idx)
-                                  }
-                                />
-                              </td>
+                              <input
+                                type="checkbox"
+                               // disabled={contest?.isCancelled}
+                                checked={contest?.isCancelled}
+                                onClick={(e) =>
+                                  checkBoxHandler(e, contest, idx)
+                                }
+                              />
+                            </td>
                             )
                           ) : (
                             ""
@@ -433,6 +524,7 @@ const ItemsList = ({
         tableItemData={tableItemData}
         apiData={ApiData}
       ></Slider>
+      <TaxModal open={open} setOpen={setopen} taxGroup={selectedTaxGroup} />
       {alertMessageStatus ? (
         <AlertMesseages
           open={alertMessageStatus}

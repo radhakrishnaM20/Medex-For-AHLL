@@ -112,6 +112,8 @@ const BillInfo = ({
   };
 
   const agreementSelectionhandler = (context: any) => {
+   
+    
     tableItemData = [];
     setTableItemData([...tableItemData]);
     setSelectedAgreement({
@@ -145,6 +147,9 @@ const BillInfo = ({
   };
 
   const packageSelectionhandler = (context: any) => {
+    console.log(
+      context, `packageSelectionhandler`
+    )
     setChoosePackage({ skuId: context?.skuId, skuName: context?.skuName });
     setFilteredPackageData([]);
     isCorporateNamesHandler(context);
@@ -207,10 +212,11 @@ const BillInfo = ({
       };
       objInclusionsSchema.subGroup = {
         subGroupId: skuInclusion?.inclusions?.[j]?.skuSubGroup?.skuSubGroupId,
-        subGroupName:
-          skuInclusion?.inclusions?.[j]?.skuSubGroup?.skuSubGroupName,
-      };
+        subGroupName: skuInclusion?.inclusions?.[j]?.skuSubGroup?.skuSubGroupName,
+      }
+      objInclusionsSchema.taxInfo = skuInclusion?.inclusions?.[j].taxGroup?.taxGroupId;
       inclusions.push(objInclusionsSchema);
+
     }
     objlineItemsSchema.inclusions = inclusions;
     objlineItemsSchema.status = "";

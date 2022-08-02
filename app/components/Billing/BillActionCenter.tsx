@@ -53,7 +53,7 @@ const BillActionCenter = ({
   partialPayHandler,
   hidecancel,
   setHideCancel,
-  setApiSchemaData,
+  setApiSchemaData,tableItemData
 }: any) => {
   const [creditAt, setCreditAt] = useState(initialValues);
   const [showModal, setShowModal] = useState(false);
@@ -101,15 +101,26 @@ const BillActionCenter = ({
   },
   0);
 
-  let totalAmount =
-    ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT
-      ? ApiData?.totalAmount
-      : ApiData?.lineItems?.reduce(function (accumulator: any, item: any) {
-          return (
-            Number(accumulator) +
-            Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-          );
-        }, 0);
+  let totalAmount =tableItemData?.reduce(function (
+    accumulator: any,
+    item: any
+  ) {
+    return (
+      Number(accumulator) +
+      Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+    );
+  },
+    0);
+  //  ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? ApiData?.totalAmount : tableItemData?.reduce(function (
+  //   accumulator: any,
+  //   item: any
+  // ) {
+  //   return (
+  //     Number(accumulator) +
+  //     Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+  //   );
+  // },
+  //   0);
 
   refund =
     ApiData?.totalAmount -
