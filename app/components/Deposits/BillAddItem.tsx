@@ -8,7 +8,7 @@ import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { Combobox } from "@headlessui/react";
 import skuservice from "../../services/sku.service";
 import { useAppSelector } from "../../redux/hooks";
-
+import Slider from "./slider";
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
 }
@@ -24,10 +24,9 @@ const BillAddItem = ({
   tableItemData,
   setTableItemData,
 }: any) => {
-  const [filterData, setFilterData] = useState([]);
   const [selectedItem, setSelectedItem] = useState();
   const [skuFilterList, setSkuFilterList] = useState([]);
-
+  const [show, setShow] = useState(false);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -141,6 +140,17 @@ const BillAddItem = ({
   };
 
   console.log(tableItemData, "filter data");
+  const showSlider = (e: any) => {
+    // if (
+    //   apiData?.rateCardInfo.rateCardId === undefined ||
+    //   apiData?.rateCardInfo?.rateCardId === null
+    // ) {
+    //   alert("no data found....!");
+    // } else {
+    console.log("showSlider", "retailRateCard");
+    setShow(true);
+    // }
+  };
 
   return (
     <div className="border-t bg-white">
@@ -243,9 +253,32 @@ const BillAddItem = ({
               </ul>
             </div>
           </Combobox>
+          {apiData?.depositId ? 
+          <div className="px-4 ">
+          <button
+            onClick={(e) => showSlider(e)}
+           // disabled={apiData?.status == MedexOrderStatus?.CLOSED}
+            className={
+      
+               "underline text-blue-800 mt-2 mr-2 cursor-pointer"
+            }
+          >
+            View Transactions
+          </button>
+        </div>: null}
+          
         </div>
+        
       </div>
+      <Slider
+        show={show}
+        setShow={setShow}
+        //{itemsOfAllRateCards}
+        depositId={apiData?.depositId}
+        // rateCardName={selectedRateCard?.rateCardName}
+      />
     </div>
+    
   );
 };
 export default BillAddItem;

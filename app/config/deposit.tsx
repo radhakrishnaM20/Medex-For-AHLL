@@ -30,6 +30,7 @@ class CONFIG {
             updateTransactionInfoByDepositId:
             "deposits/updateTransactionInfoByDepositId",
             depositToOrder: "deposits/depositToOrder",
+            depositHistoryByDepositId:"deposits/depositHistoryByDepositId"
           },
         },
       };

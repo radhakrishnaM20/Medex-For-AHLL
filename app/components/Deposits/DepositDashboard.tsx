@@ -34,60 +34,75 @@ function DepositDashboard() {
           </button> */}
           </div>
         </div>
-        <div className="mt-8 flex flex-col">
-          <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
-            <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+        <div className="overflow-hidden">
+        <div className="px-2 py-5 sm:px-3">
+          <div className="-my-2 overflow-x-auto" style={{ maxHeight: "400px" }}>
+            <div className="inline-block min-w-full py-2 align-middle md:px-1">
               <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
-                <table className="min-w-full divide-y divide-gray-300">
-                  <thead className="bg-gray-50">
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-white">
                     <tr>
                       <th
                         scope="col"
-                        className="py-3 pl-4 pr-3  text-center  text-xs font-medium uppercase tracking-wide text-gray-500 sm:pl-6"
+                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
-                        S.No
+                        Sno
                       </th>
                       <th
                         scope="col"
-                        className="px-3 py-3  text-center  text-xs font-medium uppercase tracking-wide text-gray-500"
+                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Deposit ID
                       </th>
                       <th
                         scope="col"
-                        className="px-3 py-3  text-center  text-xs font-medium uppercase tracking-wide text-gray-500"
+                        className="px-2 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
                       >
                         Customer Name
                       </th>
+
                       <th
                         scope="col"
-                        className="px-3 py-3  text-center text-xs font-medium uppercase tracking-wide text-gray-500"
+                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
-                        Mobile No
+                        Mobile Number
                       </th>
+
                       <th
                         scope="col"
-                        className="px-3 py-3  text-center  text-xs font-medium uppercase tracking-wide text-gray-500"
+                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Amount
                       </th>
                       <th
                         scope="col"
-                        className="px-3 py-3  text-center  text-xs font-medium uppercase tracking-wide text-gray-500"
+                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
-                        Order Status
+                        Deposited Amount
                       </th>
                       <th
                         scope="col"
-                        className="px-3 py-3  text-center  text-xs font-medium uppercase tracking-wide text-gray-500"
+                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Quantity
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Services Used
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Add Deposit
                       </th>
                       <th
                         scope="col"
-                        className="px-3 py-3  text-center  text-xs font-medium uppercase tracking-wide text-gray-500"
+                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
-                        Create Order
+                        Create Deposit
                       </th>
                     </tr>
                   </thead>
@@ -110,13 +125,20 @@ function DepositDashboard() {
                             <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                               {contest?.amount}
                             </td>
-                            <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
-                              {contest?.depositStatus}
+                            <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                              {contest?.availableDeposit}
                             </td>
                             <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
-                              <button
+                              {contest?.skus?.[0]?.quantity}
+                            </td>
+                            <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
+                              {contest?.convertedInfo?.length}
+                            </td>
+                            <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
+                            <button
                                 className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-teal-400 hover:teal-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                                 type="button"
+                                disabled={contest?.skus?.[0]?.quantity === contest?.convertedInfo?.length}
                                 onClick={() =>
                                   router.push({
                                     pathname: "/Deposits/createDeposit",
@@ -127,11 +149,11 @@ function DepositDashboard() {
                                 Add Deposit
                               </button>
                             </td>
-
                             <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
-                              <button
+                            <button
                                 className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-violet-500 hover:bg-violet-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                                 type="button"
+                                disabled={contest?.skus?.[0]?.quantity <= contest?.convertedInfo?.length}
                                 onClick={() =>
                                   router.push({
                                     pathname: "/Deposits/depositToOrder",
@@ -142,28 +164,7 @@ function DepositDashboard() {
                                 Create Order
                               </button>
                             </td>
-
-                            {/* <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
-                              <a href="#" className="text-indigo-600 hover:text-indigo-900">
-                              Create Order<span className="sr-only">, </span>
-                              </a>
-
-                              <a
-                                href="#"
-                                className="text-indigo-600 hover:text-indigo-900"
-                              >
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  className="h-6 w-6"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke="currentColor"
-                                >
-                                  <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                                Create Order
-                              </a>
-                            </td> */}
+                            
                           </tr>
                         ))
                       : ""}
@@ -173,6 +174,7 @@ function DepositDashboard() {
             </div>
           </div>
         </div>
+      </div>
       </div>
     </>
   );

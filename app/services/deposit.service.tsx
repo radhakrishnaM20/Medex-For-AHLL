@@ -67,6 +67,13 @@ class DepositService {
     });
 
 }
+depositHistoryByDepositId(depositid:any){
+  return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.depositHistoryByDepositId}/${depositid}`,
+  });
+
+}
 }
 
 const depositservice = new DepositService();
