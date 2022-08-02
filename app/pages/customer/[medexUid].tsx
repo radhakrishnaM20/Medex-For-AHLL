@@ -771,6 +771,13 @@ export default function MedexUid({ color }: any, e: any) {
                     }`,
                 }}
               >
+                {/* =====================   Wallet Section Start ==================== */}
+                <div>
+                  <Wallet getPatientData={getPatientData} />
+                </div>
+
+                {/* =====================   Wallet Section Ends ==================== */}
+
                 <div className="p-2 text-left" style={{ minHeight: "350px" }}>
                   <div>
                     <Tabs>
