@@ -2,6 +2,7 @@ import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import ahllbillingService from "../../services/ahllbilling.service";
+import { saveAs } from 'file-saver' ;
 
 const EstimatePdf = () => {
   const loggedInUser: any = useAppSelector(
@@ -21,6 +22,7 @@ const EstimatePdf = () => {
       )
       .then((response: any) => {
         setEstimateData({ ...response?.data?.order });
+        sendWindowUrl()
       })
       .catch((err) => {
         console.log(err);
@@ -28,12 +30,15 @@ const EstimatePdf = () => {
   }, []);
  
   const sendWindowUrl = ()=>{
-    ahllbillingService.sendWindowurl(window.location.href).then(
-      response=>{
-        console.log(response); 
+    let windowUrl = 'https://ahll.play.medeintegra.app' + window.location.pathname + window.location.search
+    ahllbillingService.sendWindowurl(windowUrl).then(
+      (response:any)=>{
+        console.log(response);
+        saveAs(response.data)
       }
     ).catch(err=>console.log(err.message))
   }
+
   return (
     <div className="divide-y-2 pb-10 m-6">
       <div className="row flex justify-between mb-4">
@@ -44,11 +49,6 @@ const EstimatePdf = () => {
           ></img>
         </div>
         <div className="col pr-6">
-          <button 
-          onClick={sendWindowUrl}
-          className="bg-transparent hover:bg-blue-500 text-blue-700 mt-4 font-semibold hover:text-white py-1 px-3 border border-blue-500 hover:border-transparent rounded">
-            Download
-          </button>
         </div>
       </div>
       <div>

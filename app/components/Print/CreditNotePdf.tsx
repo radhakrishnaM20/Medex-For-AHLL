@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import ahllbillingService from "../../services/ahllbilling.service";
 import creditNoteService from "../../services/creditNote.service";
+import { saveAs } from 'file-saver' ;
 
 const CreditNotePdf = () => {
   const [creditNote, setCreditNote] = useState<any>();
@@ -21,17 +22,19 @@ const CreditNotePdf = () => {
       )
       .then((response) => {
         setCreditNote({ ...response?.data?.CreditNote });
-        console.log("creditNote", creditNote);
+        sendWindowUrl()
       });
   }, [loggedInUser]);
 
   const sendWindowUrl = ()=>{
-    ahllbillingService.sendWindowurl(window.location.href).then(
-      response=>{
-        console.log(response);  
+    let windowUrl = 'https://ahll.play.medeintegra.app' + window.location.pathname + window.location.search
+    ahllbillingService.sendWindowurl(windowUrl).then(
+      (response:any)=>{
+        console.log(response);
+        saveAs(response.data)
       }
     ).catch(err=>console.log(err.message))
-  }
+  }  
 
   return (
     <div>
@@ -41,11 +44,6 @@ const CreditNotePdf = () => {
             <img src="https://www.apolloclinic.com/assets/images/logo.png" />
           </div>
           <div className="flex col pr-6">
-            <button 
-            onClick={sendWindowUrl}
-            className="bg-transparent hover:bg-blue-500 text-blue-700 mt-4 font-semibold hover:text-white py-1 px-3 border border-blue-500 hover:border-transparent rounded">
-              Download creditNote
-            </button>
           </div>
         </div>
         <div className="ml-3 pt-3 grid pb-3 grid-cols-2 gap-4 w-full">
