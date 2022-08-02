@@ -44,7 +44,7 @@ export const SearchCommandPalette = ({
       console.log("users data", users);
       // const prismUhid = await iamService.GetPrismID(event.target.value);
       setUsersData(users);
-      if (users.length === 1) {
+      if (users.length >= 1) {
         setDataFound("Yes");
       }
       if (users.length === 0) {
