@@ -37,7 +37,7 @@ export const SearchCommandPalette = ({
     setQuery(event.target.value);
     setSearchMno(event.target.value);
     setSearchedValue(event.target.value);
-    if (event.target.value.length >= 10) {
+    if (event.target.value.length === 10) {
       const users = await iamService.searchUserByPhoneNumber(
         event.target.value
       );
@@ -57,7 +57,7 @@ export const SearchCommandPalette = ({
           "../images/df.png"
       );
     }
-    if (event.target.value.length === 0) {
+    if (event.target.value.length < 10 ||event.target.value.length >10) {
       setUsersData([]);
     }
   };
