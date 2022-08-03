@@ -159,17 +159,10 @@ export default function Deposits() {
           setTitleDatavalue(res?.data?.data?.message);
              setOpen(true);
         }
-        if (res?.data?.status == "Success") {
-          setTitleDatavalue("Updated Successfully");
-          setOpen(true);
-          router.push("../billing/openBill");
-          console.log(res, `ressssssssss`);
-        } else {
-          setTitleDatavalue("Something went wrong");
-          setOpen(true);
-         }
-      });
-    }
+        else{
+          router.push("../billing/openBill")
+        }
+      })}
   };
 
   useEffect(() => {
