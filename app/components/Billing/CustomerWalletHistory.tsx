@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import ahllWalletService from "../../services/walletService.service";
 import { SearchIcon } from '@heroicons/react/solid'
+import { useRouter } from "next/router";
 import Fuse from "fuse.js";
 import { dateNew } from "./ReUsableFunctions";
 const CustomerWalletHistory = () => {
@@ -10,14 +11,20 @@ const CustomerWalletHistory = () => {
     const [filterData, setFilterData] = useState([]);
     const [transationTypeFilter, setTransationTypeFilter] = useState([]);
 
+    const router = useRouter();
+    const customerNumber = router.query.customerNumber;
 
+    console.log(customerNumber, "CustomerNumber")
     const getHistory = async () => {
-        const walletHistoryData = await ahllWalletService.getWalletHistory();
-        setWalletHistory(walletHistoryData?.data?.historyData);
-        setTransationTypeFilter(walletHistoryData?.data?.historyData)
-        setFilterData(walletHistoryData?.data?.historyData);
-    }
 
+        const test = await ahllWalletService.getWalletHistoryByNumber(customerNumber);
+        console.log(test, "walletHistory");
+        const walletHistoryData = await ahllWalletService.getWalletHistoryByNumber(customerNumber);
+        setWalletHistory(walletHistoryData?.data?.getHistory);
+        setTransationTypeFilter(walletHistoryData?.data?.getHistory)
+        setFilterData(walletHistoryData?.data?.getHistory);
+    }
+    console.log(walletHistory, "Wallet History")
     const filterHandler = (e: any) => {
         const usingFuse = new Fuse(
             walletHistory,
@@ -27,7 +34,7 @@ const CustomerWalletHistory = () => {
                     "customerInfo.phone",
                     "customerInfo.email"
                 ],
-                includeScore: true,
+                includeScore: false,
             }
         );
         const results: any = usingFuse.search(e.target.value).map((items: any) => items?.item);
@@ -37,27 +44,14 @@ const CustomerWalletHistory = () => {
         }
     };
     const transationCheckHandler = (e: any) => {
-        setWalletHistory([]);
-        let creditStatusData: any = []
-        transationTypeFilter?.filter((res: any) => {
-            if (res?.transactionType?.CREDIT === e.target.value) {
-                creditStatusData.push(res)
-            }
-            if (res?.transactionType?.DEBIT === e.target.value) {
-                creditStatusData.push(res)
+        setWalletHistory([])
+        const dataByStatus = transationTypeFilter?.filter((wallets: any) => wallets?.transactionType === e.target.value);
+        setWalletHistory(dataByStatus);
+        if (e.target.value === "allData") {
 
-            } if (e.target.value === "") {
-                creditStatusData = transationTypeFilter
-            }
-        })
-        setWalletHistory(creditStatusData);
+            setWalletHistory(transationTypeFilter)
+        }
     }
-    // function test(e:any) {
-    //     console.log(e.key , "target")
-    // }
-    // document.addEventListener('click', test)
-        
-
     useEffect(() => {
         getHistory();
     }, []);
@@ -69,8 +63,8 @@ const CustomerWalletHistory = () => {
                     <div className="flex mb-1 justify-end">
                         <div className="mx-5 mt-1">
                             <select className="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                                name="paymentType" id="paymentType" onChange={(e: any) => transationCheckHandler(e)}>
-                                <option value="">Transaction Type</option>
+                                name="paymentType" id="paymentType" onChange={(e) => transationCheckHandler(e)}>
+                                <option value="allData">Transaction Type</option>
                                 <option value="credit">Credit</option>
                                 <option value="debit">Debit</option>
                             </select>
@@ -126,18 +120,18 @@ const CustomerWalletHistory = () => {
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-gray-200 bg-white">
-                                        {walletHistory.length ? walletHistory.map((history: any) => (
-                                            <tr key={history?.walletId}>
+                                        {walletHistory.length ? walletHistory.map((history: any, idx: any) => (
+                                            <tr key={idx}>
                                                 <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
                                                     {history?.customerInfo?.fullName}
                                                 </td>
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{history?.customerInfo?.email}</td>
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{history?.customerInfo?.phone}</td>
-                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{history?.walletBalanceBefore}</td>
-                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500 ">{history?.transactionAmount}</td>
-                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{history?.walletBalanceBefore + history?.transactionAmount}</td>
+                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{history?.walletBalanceBefore / 100}</td>
+                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500 ">{history?.transactionAmount / 100}</td>
+                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{history?.transactionType === 'credit' || history?.transactionType === 'wallet' ? history?.walletBalanceBefore / 100 + history?.transactionAmount / 100 : history?.walletBalanceBefore / 100 - history?.transactionAmount / 100}</td>
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{dateNew(history?.createdAt)}</td>
-                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"><p className={`${history?.transactionType === 'credit' ||history?.transactionType === 'wallet' ? "bg-green-300 py-2 text-center rounded-full text-sm text-white w-40" : "bg-red-400 py-2 text-center rounded-full text-sm text-white w-40"}`}>{history?.transactionType === 'credit'||history?.transactionType === 'wallet' ? 'Credited' : 'Debited'}</p></td>
+                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"><p className={`${history?.transactionType === 'credit' || history?.transactionType === 'wallet' ? "bg-green-300 py-2 text-center rounded-full text-sm text-white w-40" : "bg-red-400 py-2 text-center rounded-full text-sm text-white w-40"}`}>{history?.transactionType === 'credit' || history?.transactionType === 'wallet' ? 'Credited' : 'Debited'}</p></td>
                                             </tr>
                                         )) : (<div className="flex justify-content textcenter p-10"><p>No Data Found</p></div>)}
                                     </tbody>

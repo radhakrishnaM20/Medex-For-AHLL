@@ -1,5 +1,11 @@
 //@ts-nocheck
-import { Dialog, Transition } from "@headlessui/react";
+import { Dialog, Transition, Listbox } from "@headlessui/react";
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  PaperClipIcon,
+} from "@heroicons/react/outline";
+
 import Router, { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
 import userinfo from "../../services/getAppUserId.service";
@@ -18,8 +24,6 @@ import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import { MedexOrderType } from "../../models/MedexOrder";
 import Openorders from "../registration/Openorders";
 import { useAppSelector } from "../../redux/hooks";
-import Link from "next/link";
-import DepositPanel from "../../components/Deposits/DepositPanel";
 
 export default function MedexUid({ color }: any, e: any) {
   let facilityId = localStorage.getItem("facilityId");
@@ -62,6 +66,8 @@ export default function MedexUid({ color }: any, e: any) {
   const [LocationData, setLocationData] = useState([]);
   const [PincodeData, setPincodeData] = useState([]);
   const [Prisamuhid, SetPrisamuhid] = useState("");
+  const [getFlowType, setGetFlowType] = useState("");
+  const [selectedCheckout, setSelectedCheckout] = useState({});
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -78,11 +84,11 @@ export default function MedexUid({ color }: any, e: any) {
   const [CorpempFile, setcorpempFile] = useState<any>("");
   const [isFilePicked1, setIsSelected1] = useState<any>("false");
   const [corporateInfo, SetCorporateInfo] = useState([]);
-  const [Corpempupload, setCorpempupload] = useState<any>("");
-  const [mobileNumber, setMobileNumber] = useState<any>("");
+  const [Corpempupload, setCorpempupload] = useState<any>([]);
   const [getPatientData, setGetPatientData] = useState([]);
 
   //******Get Corporate Data API**********//
+
   const getCorporateInfo = async () => {
     const corpInfo = await iamService.getCorporates();
     const result = JSON.parse(JSON.stringify(corpInfo));
@@ -100,15 +106,24 @@ export default function MedexUid({ color }: any, e: any) {
     const userInfo = await userinfo.getMedexUser(medexUid);
     // const userInfo = await userinfo.getAppUserInfo(router.query.appuserid);
     const patientData = JSON.parse(JSON.stringify(userInfo));
-    console.log("patient dataaaaaaaa", patientData);
-    setMobileNumber(userInfo?.data?.user?.appUserInfo?.mobileNumber)
     setGetPatientData(patientData);
     console.log("patient dataaaaaaaa", patientData);
-    if (patientData?.data?.user?.appUserInfo?.employerInfo) {
-      SetOtype("corporate_agreement");
+    if (patientData?.data?.user?.employerInfo) {
+      SetOtype(MedexOrderType.CORPORATE_AGREEMENT);
+      setSelectedCheckout({
+        title: "Corporate",
+        disabled: true,
+        value: null,
+      });
     } else {
-      SetOtype("retail");
+      SetOtype(MedexOrderType.RETAIL);
+      setSelectedCheckout({
+        title: "Retail",
+        disabled: true,
+        value: null,
+      });
     }
+
     SetAppUserId(patientData?.data?.user?.appUserId);
     SetAppUserDisplayId(patientData?.data?.user?.appUserDisplayId);
     SetMedexUid(patientData?.data?.user?.medexUID);
@@ -138,19 +153,17 @@ export default function MedexUid({ color }: any, e: any) {
     );
     SetReligion(patientData?.data?.user?.appUserInfo?.personalInfo?.religion);
     SetLanguage(patientData?.data?.user?.appUserInfo?.communication);
-    SetEmailid(patientData?.data?.user?.appUserInfo?.communication?.emailId);
-    SetCorpempname(
-      patientData?.data?.user?.appUserInfo?.employerInfo?.employerName
+    SetEmailid(
+      patientData?.data?.user?.appUserInfo?.communication?.emailId
+        ? patientData?.data?.user?.appUserInfo?.communication?.emailId
+        : patientData?.data?.user?.appUserInfo?.email
     );
-    SetCorpempid(
-      patientData?.data?.user?.appUserInfo?.employerInfo?.employerId
-    );
+    SetCorpempname(patientData?.data?.user?.employerInfo?.employerName);
+    SetCorpempid(patientData?.data?.user?.employerInfo?.employeeId);
     SetCorpemptype(
       patientData?.data?.user?.appUserInfo?.employerInfo?.employerType
     );
-    setCorpempupload(
-      patientData?.data?.user?.appUserInfo?.employerInfo?.documents
-    );
+    setCorpempupload(patientData?.data?.user?.employerInfo?.documents);
     SetDpPhoto(
       patientData?.data?.user?.appUserInfo?.dp ||
         patientData?.data?.user?.appUserInfo?.capturePicture
@@ -321,7 +334,7 @@ export default function MedexUid({ color }: any, e: any) {
           country: Country,
         },
         employerInfo: {
-          employerId: Corpempid,
+          employeeId: Corpempid,
           employerName: Corpempname,
           employerType: Corpemptype,
           documents: Corpempupload,
@@ -368,12 +381,13 @@ export default function MedexUid({ color }: any, e: any) {
   }, [router]);
 
   const Placeorder = async (e: any) => {
-    let flowName = e.target.value;
+    let flowName = e.value;
+    // let flowName = e.target.value;
     console.log(flowName, "values of flow");
     let employerInfo: any = null;
     if (flowName === "corporate_agreement") {
       employerInfo = {
-        employerId: Corpempid,
+        employeeId: Corpempid,
         employerName: Corpempname,
         //employerType: Corpemptype,
         employerAddress: "",
@@ -421,21 +435,6 @@ export default function MedexUid({ color }: any, e: any) {
     // );
     // alert("AHLL Visit Id : " + flowName);
 
-    if (flowName === "deposit") {
-      Router.push({
-        pathname: "/Deposits/createDeposit",
-        query: { visitId: visitdetails.data.ahllVisitId },
-       
-      });
-    }
-
-    if (flowName === "DepositDashboard") {
-        Router.push({
-          pathname: "/Deposits/depositDashboard",
-          query: { visitId: visitdetails.data.ahllVisitId },
-        });
-      }
-
     if (flowName === MedexOrderType.RETAIL) {
       Router.push(
         "../billing/retailBill?visitId=" + visitdetails.data.ahllVisitId
@@ -464,19 +463,74 @@ export default function MedexUid({ color }: any, e: any) {
         AppUserId
     );
   };
+  function classNames(...classes: any) {
+    return classes.filter(Boolean).join(" ");
+  }
+  let checkoutOptions = [];
+  console.log(Otype, "order type in medex ui");
+  if (Otype === MedexOrderType.CORPORATE_AGREEMENT) {
+    checkoutOptions = [
+      { title: "Corporate", value: MedexOrderType.CORPORATE_AGREEMENT },
+      {
+        title: "Retail",
+        value: MedexOrderType.RETAIL,
+      },
+      {
+        title: "Custom",
+        value: MedexOrderType.CUSTOM,
+      },
+    ];
+  } else {
+    checkoutOptions = [
+      {
+        title: "Retail",
+        value: MedexOrderType.RETAIL,
+      },
+      {
+        title: "Custom",
+        value: MedexOrderType.CUSTOM,
+      },
+    ];
+  }
 
-  const checkoutOptions = [
-    {
-      title: "Retail",
-      description: "Pay due amount at in single transaction.",
-      current: true,
-    },
-    {
-      title: "Corporate",
-      description: "Split payment for due amount into multiple transactions.",
-      current: false,
-    },
-  ];
+  console.log(
+    MedexOrderType.CORPORATE_AGREEMENT,
+    Otype,
+    "corporate details of cutomer"
+  );
+  console.log(Otype === MedexOrderType.CORPORATE_AGREEMENT, "status");
+
+  //   Otype == MedexOrderType.CORPORATE_AGREEMENT
+  //   ? {
+  //       title: "Corporate",
+  //       disabled: true,
+  //       value: null,
+  //     }
+  //   : {
+  //       title: "Retail",
+  //       disabled: true,
+  //       value: null,
+  //     }
+
+  console.log(selectedCheckout, "selected checkout");
+
+  const handleSelectChange = (e: any) => {
+    if (e.value) {
+      setSelectedCheckout(e);
+      Placeorder(e);
+    } else {
+      e = { value: Otype };
+      Placeorder(e);
+    }
+  };
+
+  console.log(selectedCheckout, "selected checkout");
+  const routeByOrderType = () => {
+    if (selectedCheckout.title === "Retail") {
+      router.push("/");
+    }
+  };
+
   console.log(Otype, `Otype`);
   const myDate = new Date(Dob * 1000);
   const pedate = moment(myDate).utc(true).format("YYYY-MM-DD");
@@ -484,245 +538,22 @@ export default function MedexUid({ color }: any, e: any) {
     <>
       <div className="bg-fa h-full">
         <div className="mx-auto py-6 sm:px-6 lg:px-8 h-full">
-          {/* <h1 className="text-lg font-medium text-gray-900 mb-3">
-            Patient Information
-          </h1>
-
-          <div className="grid grid-cols-12 gap-6 mt-4 mb-4">
-            <div className="col-span-12 sm:col-span-12 lg:col-span-9">
-              <div className="grid grid-cols-12 gap-1">
-                <div className="col-span-12 sm:col-span-4 lg:col-span-4">
-                  <div className="bg-white shadow rounded-r-none rounded-l-md">
-                    <div
-                      className="p-2 text-center"
-                      style={{ minHeight: "250px" }}
-                    >
-                      <img
-                        className="w-20 h-20 bg-gray-300 rounded-full flex-shrink-0 m-auto"
-                        src={DpPhoto}
-                        alt=""
-                        onError={(e: any) => {
-                          e.target.onerror = null;
-                          e.target.src = "../images/df.png";
-                        }}
-                      />
-                      <h3 className="text-lg font-semibold mb-1">
-                        {PTitle + "." + FName + " " + MName + " " + LName}
-                      </h3>
-                      <p className="mb-2 font-semibold">{Emailid}</p>
-                      <div>
-                        <button
-                          type="button"
-                          onClick={() => setOpen(true)}
-                          className="text-white bg-cyan-500 hover:bg-cyan-800 focus:ring-4 focus:ring-cyan-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-cyan-600 dark:hover:bg-cyan-700 dark:focus:ring-cyan-800"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-4 w-4"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth={2}
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                            />
-                          </svg>
-                        </button>
-                        {routerNew.query?.showPackage === "hide" ? (
-                          <div />
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => csetOpen(true)}
-                            className="text-white bg-yellow-500 hover:bg-yellow-800 focus:ring-4 focus:ring-yellow-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-yellow-600 dark:hover:bg-yellow-700 dark:focus:ring-yellow-800"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-4 w-4"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                              strokeWidth={2}
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                              />
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                              />
-                            </svg>
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  className="col-span-12 sm:col-span-8 lg:col-span-8"
-                  style={{
-                    width: `${
-                      routerNew.query?.showPackage === "hide" ? "55vw" : "100%"
-                    }`,
-                  }}
-                >
-                  <div className="bg-white shadow rounded-l-none rounded-r-md">
-                    <div className="py-2 px-5" style={{ minHeight: "250px" }}>
-                      <div className="grid grid-cols-12 gap-1">
-                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b pb-2 mr-4">
-                          <p className="text-base font-medium text-slate-400">
-                            Gender
-                          </p>
-                          <p className="text-md font-semibold"> {Gender}</p>
-                        </div>
-                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b pb-2 mr-4">
-                          <p className="text-base font-medium text-slate-400">
-                            Date of Birth
-                          </p>
-                          <p className="text-md font-semibold">
-                            {" "}
-                            {moment(pedate).format("DD-MM-YYYY")}
-                          </p>
-                        </div>
-                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b pb-2">
-                          <p className="text-base font-medium text-slate-400">
-                            Mobile No
-                          </p>
-                          <p className="text-md font-semibold"> {Mnumber}</p>
-                        </div>
-                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b py-4 mr-4">
-                          <p className="text-base font-medium text-slate-400">
-                            Address
-                          </p>
-                          <p className="text-md font-semibold"> {Address}</p>
-                        </div>
-                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b py-4 mr-4">
-                          <p className="text-base font-medium text-slate-400">
-                            City
-                          </p>
-                          <p className="text-md font-semibold"> {City}</p>
-                        </div>
-                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 border-b py-4">
-                          <p className="text-base font-medium text-slate-400">
-                            Pincode
-                          </p>
-                          <p className="text-md font-semibold"> {Pincode}</p>
-                        </div>
-                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
-                          <p className="text-base font-medium text-slate-400">
-                            Bloodgroup
-                          </p>
-                          <p className="text-md font-semibold"> {Bloodgroup}</p>
-                        </div>
-                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 pt-4">
-                          <p className="text-base font-medium text-slate-400">
-                            Marital Status
-                          </p>
-                          <p className="text-md font-semibold"> {Mstatus}</p>
-                        </div>
-
-                        <div className="col-span-12 sm:col-span-4 lg:col-span-4 py-4">
-                          <p className="text-base font-medium text-slate-400">
-                            Corporate Name
-                          </p>
-                          <p className="text-md font-semibold">{Corpempname}</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {routerNew.query?.showPackage === "hide" ? null : (
-              <div className="col-span-12 sm:col-span-3 lg:col-span-3">
-                <div className="bg-white shadow rounded-md">
-                  <div className="p-2 mx-2" style={{ minHeight: "250px" }}>
-                    <div className="flex justify-between items-center mb-2">
-                      <p className="font-medium">Package Details</p>
-                      <button
-                        onClick={(e) => Familytagging()}
-                        type="button"
-                        className="inline-flex items-center px-2 py-1 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                      >
-                        Family Tagging
-                      </button>
-                    </div>
-
-                    <div className="bg-gray-200 rounded-md mt-3 p-2">
-                      <div className="flex justify-between items-center mb-2">
-                        <p className="text-sm font-medium text-gray-900">
-                          Package / Rate Card
-                        </p>
-                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                          Test
-                        </span>
-                      </div>
-
-                      <div className="flex justify-between items-center mb-2">
-                        <p className="text-sm font-medium text-gray-900">
-                          Valid Till
-                        </p>
-                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                          10-10-2022
-                        </span>
-                      </div>
-
-                      <div className="flex justify-between items-center mb-2">
-                        <p className="text-sm font-medium text-gray-900">
-                          Service Last Availed On
-                        </p>
-                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                          Test
-                        </span>
-                      </div>
-
-                      <div className="flex justify-between items-center">
-                        <p className="text-sm font-medium text-gray-900">
-                          Reward Points
-                        </p>
-                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                          999
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="grid grid-cols-12 gap-6 mt-4 mb-4">
-            <div className="col-span-12 sm:col-span-12 lg:col-span-9">
-              <div
-                className="bg-white shadow rounded-md"
-                style={{
-                  width: `${
-                    routerNew.query?.showPackage === "hide" ? "74.5vw" : "100%"
-                  }`,
-                }}
-              >
-              
-            </div>)}
-          </div> */}
-
           <div className="bg-white shadow overflow-hidden sm:rounded-lg">
-            <div className="px-2 py-4 sm:px-6 grid grid-cols-7 gap-4">
+            <div className="px-2 py-4 sm:px-6 grid grid-cols-5 gap-4">
               <h3 className="text-lg font-medium text-gray-900 col-start-1">
                 Patient Information
               </h3>
+              <p className="flex">UHID: {Prisamuhid}</p>
               {/* edit patient details */}
               <div className="col-start-7 flex justify-items-end ml-20">
                 <button
                   type="button"
-                  onClick={() => setOpen(true)}
+                  onClick={() =>
+                    router.push({
+                      pathname: "https://users.play.medeintegra.app/auth",
+                      query: AppUserId,
+                    })
+                  }
                   className="text-white bg-cyan-500 hover:bg-cyan-800 focus:ring-4 focus:ring-cyan-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-cyan-600 dark:hover:bg-cyan-700 dark:focus:ring-cyan-800"
                 >
                   <svg
@@ -743,19 +574,15 @@ export default function MedexUid({ color }: any, e: any) {
               </div>
             </div>
             <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
-              <dl className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-3">
+              <dl className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-4">
                 <div className="sm:col-span-1">
                   <dt className="text-sm font-medium text-gray-500">
                     Full name
                   </dt>
                   <dd className="mt-1 text-sm text-gray-900">
-                    {FName + " " + LName}
+                    {FName + " " + LName} ({Gender})
                     {/* {PTitle + "." + FName + " " + MName + " " + LName} */}
                   </dd>
-                </div>
-                <div className="sm:col-span-1">
-                  <dt className="text-sm font-medium text-gray-500">Gender</dt>
-                  <dd className="mt-1 text-sm text-gray-900">{Gender}</dd>
                 </div>
                 <div className="sm:col-span-1">
                   <dt className="text-sm font-medium text-gray-500">
@@ -768,50 +595,91 @@ export default function MedexUid({ color }: any, e: any) {
                 </div>
                 <div className="sm:col-span-1">
                   <dt className="text-sm font-medium text-gray-500">
-                    Email address
+                    Contact Info
                   </dt>
-                  <dd className="mt-1 text-sm text-gray-900">{Emailid}</dd>
-                </div>
-
-                <div className="sm:col-span-1">
-                  <dt className="text-sm font-medium text-gray-500">
-                    Mobile Number
-                  </dt>
-                  <dd className="mt-1 text-sm text-gray-900">{Mnumber}</dd>
+                  <dd className="mt-1 text-sm text-gray-900">
+                    {Mnumber} | {Emailid}
+                  </dd>
                 </div>
                 <div className="sm:col-span-1">
                   <dt className="text-sm font-medium text-gray-500">Address</dt>
                   <dd className="mt-1 text-sm text-gray-900">{Address}</dd>
                 </div>
-                <div className="sm:col-span-1">
-                  <dt className="text-sm font-medium text-gray-500">City</dt>
-                  <dd className="mt-1 text-sm text-gray-900">{City}</dd>
-                </div>
-                <div className="sm:col-span-1">
-                  <dt className="text-sm font-medium text-gray-500">Pincode</dt>
-                  <dd className="mt-1 text-sm text-gray-900">{Pincode}</dd>
-                </div>
-                <div className="sm:col-span-1">
-                  <dt className="text-sm font-medium text-gray-500">
-                    Marital Status
-                  </dt>
-                  <dd className="mt-1 text-sm text-gray-900">{Mstatus}</dd>
-                </div>
-                <div className="sm:col-span-1">
-                  <dt className="text-sm font-medium text-gray-500">
-                    Blood Group
-                  </dt>
-                  <dd className="mt-1 text-sm text-gray-900">{Bloodgroup}</dd>
-                </div>
-                <div className="sm:col-span-1">
-                  <dt className="text-sm font-medium text-gray-500">
-                    Corporate Name
-                  </dt>
-                  <dd className="mt-1 text-sm text-gray-900">{Corpempname}</dd>
-                </div>
               </dl>
             </div>
           </div>
+
+          {Otype === MedexOrderType.CORPORATE_AGREEMENT ? (
+            <div>
+              <div className="mt-4 bg-white shadow overflow-hidden sm:rounded-lg">
+                <div className="px-4 py-5 sm:px-6">
+                  <h3 className="text-lg leading-6 font-medium text-gray-900">
+                    Sponsor Information
+                  </h3>
+                  <p className="mt-1 max-w-2xl text-sm text-gray-500">
+                    Customer is associated to a partner for sponsored by his
+                    Employer.
+                  </p>
+                </div>
+                <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
+                  <dl className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2">
+                    <div className="sm:col-span-1">
+                      <dt className="text-sm font-medium text-gray-500">
+                        Employer Name
+                      </dt>
+                      <dd className="mt-1 text-sm text-gray-900">
+                        {Corpempname}
+                      </dd>
+                    </div>
+                    <div className="sm:col-span-1">
+                      <dt className="text-sm font-medium text-gray-500">
+                        Employee ID
+                      </dt>
+                      <dd className="mt-1 text-sm text-gray-900">
+                        {" "}
+                        {Corpempid}
+                      </dd>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <dt className="text-sm font-medium text-gray-500">
+                        Supporting Documents
+                      </dt>
+                      <dd className="mt-1 text-sm text-gray-900">
+                        {Corpempupload.map((doc) => (
+                          <ul
+                            role="list"
+                            className="border border-gray-200 rounded-md divide-y divide-gray-200"
+                          >
+                            <li className="pl-3 pr-4 py-3 flex items-center justify-between text-sm">
+                              <div className="w-0 flex-1 flex items-center">
+                                <PaperClipIcon
+                                  className="flex-shrink-0 h-5 w-5 text-gray-400"
+                                  aria-hidden="true"
+                                />
+                                <span className="ml-2 flex-1 w-0 truncate">
+                                  {doc.name}
+                                </span>
+                              </div>
+                              <div className="ml-4 flex-shrink-0">
+                                <a
+                                  href={doc.url}
+                                  target="_blank"
+                                  className="font-medium text-indigo-600 hover:text-indigo-500"
+                                >
+                                  Open
+                                </a>
+                              </div>
+                            </li>
+                          </ul>
+                        ))}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+            
+            </div>
+          ) : null}
 
           <div className="bg-white shadow overflow-hidden sm:rounded-lg grid grid-cols-8 gap-6 mt-4 mb-4">
             <div className="col-span-8 sm:col-span-8 lg:col-span-8">
@@ -831,65 +699,123 @@ export default function MedexUid({ color }: any, e: any) {
                           <Tab>Orders</Tab>
                           {/* <Tab>Closed Orders</Tab> */}
                           <Tab>Appointments</Tab>
-                          <Tab>Deposits</Tab>
-                        
-
-                        {/* <Link href="/Deposits/createDeposit"> */}
-                        
-
-                        {/* <select
-                          value={"DepositDashboard"}
-                          onClick={(e) => {
-                            Placeorder(e);
-                          }}
-                          className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                        >
-                          <option value="DepositDashboard">Deposit Dashboard </option>
-                        </select> */}
-                        {/* </Link> */}
-
-
-
                         </TabList>
-                        <button
-                      //  defaultValue={'Create Deposit'}
-                          value={"deposit"}
-                          onClick={(e) => {
-                            Placeorder(e);
-                          }}
-                          className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                        >
-                          Create Deposit
-                          </button>
-
 
                         <div>
                           <form className="flex items-center justify-center">
                             <div>
-                              <label className="block text-sm font-medium text-gray-700">
-                                OrderType{" "}
-                                <span className="text-red-600">*</span>
+                              <label className="block text-sm font-medium text-gray-700 ">
+                                OrderType
                               </label>
-                              <select
-                                id="ordertype"
-                                defaultValue={Otype}
-                                // value={Otype}
-                                // onChange={(e) => SetOtype(e.target.value)}
-                                onChange={(e) => Placeorder(e)}
-                                className="mt-1 block w-28 py- px-3  border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                              <Listbox
+                                value={selectedCheckout}
+                                onChange={handleSelectChange}
                               >
-                                {Otype !== MedexOrderType.RETAIL ? (
-                                  <option value="corporate_agreement">
-                                    Corporate
-                                  </option>
-                                ) : null}
-                                <option value="" hidden>
-                                  Select
-                                </option>
-                                <option value="retail">Retail</option>
+                                {({ open }) => (
+                                  <>
+                                    <div className="relative ">
+                                      <div className="inline-flex shadow-sm rounded-md divide-x divide-indigo-600">
+                                        <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-indigo-600">
+                                          <div
+                                            onClick={() =>
+                                              handleSelectChange(e)
+                                            }
+                                            className="relative inline-flex items-center bg-indigo-600 py-2 pl-3 pr-4 border border-transparent  rounded-l-md shadow-sm text-white"
+                                          >
+                                            <CheckIcon
+                                              className="h-5 w-5"
+                                              aria-hidden="true"
+                                            />
+                                            <p className="ml-2.5 text-sm font-medium">
+                                              {selectedCheckout.title}
+                                            </p>
+                                          </div>
+                                          <Listbox.Button className="relative inline-flex items-center bg-indigo-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-white hover:bg-indigo-600 focus:outline-none focus:z-10 focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-indigo-500">
+                                            <ChevronDownIcon
+                                              className="h-5 w-5 text-white"
+                                              aria-hidden="true"
+                                            />
+                                          </Listbox.Button>
+                                        </div>
+                                      </div>
 
-                                <option value="custom">Custom</option>
-                              </select>
+                                      <Transition
+                                        show={open}
+                                        as={Fragment}
+                                        leave="transition ease-in duration-100"
+                                        leaveFrom="opacity-100"
+                                        leaveTo="opacity-0"
+                                      >
+                                        <Listbox.Options
+                                          className={
+                                            Otype !==
+                                            MedexOrderType.CORPORATE_AGREEMENT
+                                              ? "origin-top-right absolute z-10 right-0 mt-2 w-36 rounded-md shadow-lg overflow-hidden bg-white divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none"
+                                              : "origin-top-right absolute z-10 right-0 mt-2 w-44 rounded-md shadow-lg overflow-hidden bg-white divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none"
+                                          }
+                                        >
+                                          {checkoutOptions.map((option) => (
+                                            <Listbox.Option
+                                              key={option.title}
+                                              //   defaultValue={"Select"}
+                                              className={({ active }) =>
+                                                classNames(
+                                                  active
+                                                    ? "text-white bg-indigo-500"
+                                                    : "text-gray-900",
+                                                  "cursor-default select-none relative p-4 text-sm"
+                                                )
+                                              }
+                                              value={option}
+                                            >
+                                              {({ selected, active }) => (
+                                                <div className="flex flex-col">
+                                                  <div className="flex justify-between">
+                                                    <p
+                                                      className={
+                                                        selected
+                                                          ? "font-semibold"
+                                                          : "font-normal"
+                                                      }
+                                                    >
+                                                      {option.title}
+                                                    </p>
+                                                    {selected ? (
+                                                      <span
+                                                        className={
+                                                          active
+                                                            ? "text-white"
+                                                            : "text-indigo-500"
+                                                        }
+                                                      >
+                                                        <CheckIcon
+                                                          className="h-5 w-5"
+                                                          aria-hidden="true"
+                                                        />
+                                                      </span>
+                                                    ) : null}
+                                                  </div>
+                                                  <p
+                                                    className={classNames(
+                                                      active
+                                                        ? "text-indigo-200"
+                                                        : "text-gray-500",
+                                                      "mt-2"
+                                                    )}
+                                                  >
+                                                    {option.description}
+                                                  </p>
+                                                </div>
+                                              )}
+                                            </Listbox.Option>
+                                          ))}
+                                        </Listbox.Options>
+                                      </Transition>
+                                    </div>
+                                  </>
+                                )}
+                              </Listbox>
+
                               <div className="invalid-feedback text-red-500 text-sm">
                                 {errors.ordertype?.message}
                               </div>
@@ -924,15 +850,15 @@ export default function MedexUid({ color }: any, e: any) {
                       </div>
 
                       <TabPanel>
-                        <Openorders patientData={getPatientData} />
+                        <Openorders
+                          patientData={getPatientData}
+                          getFlowType={setGetFlowType}
+                        />
                       </TabPanel>
                       {/* <TabPanel>
                         <ClosedOrders />
                       </TabPanel> */}
-                      {/* <TabPanel><DepositPanel /></TabPanel> */}
-                      <TabPanel><DepositPanel /></TabPanel>
-                      <TabPanel><DepositPanel mobileNumber={mobileNumber} /></TabPanel>
-
+                      <TabPanel>{/*<PatientAppointments/>*/}</TabPanel>
                     </Tabs>
                   </div>
                 </div>
@@ -940,74 +866,7 @@ export default function MedexUid({ color }: any, e: any) {
             </div>
             <div className="col-span-12 sm:col-span-12 lg:col-span-3">
               <div className="bg-white shadow rounded-md">
-                {routerNew.query?.showPackage === "hide" ? (
-                  <div />
-                ) : (
-                  <div
-                    className="py-2 px-4 text-left"
-                    style={{ minHeight: "350px" }}
-                  >
-                    <p className="mb-3 font-medium">Visits</p>
-                    <div className="mb-3 relative rounded-lg border border-gray-300 bg-white px-2 py-2 shadow-sm  hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
-                      <div className="flex justify-between items-center mb-2">
-                        <p className="text-sm font-medium text-gray-900">
-                          Visit Id
-                        </p>
-                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                          V123456
-                        </span>
-                      </div>
-                      <div className="flex justify-between items-center mb-2">
-                        <p className="text-sm font-medium text-gray-900">
-                          Date
-                        </p>
-                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                          01-01-2022
-                        </span>
-                      </div>
-                      <div className="flex justify-between items-center mb-2">
-                        <p className="text-sm font-medium text-gray-900">
-                          Reason
-                        </p>
-                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                          Reason
-                        </span>
-                      </div>
-
-                      <div className="text-right">
-                        <a className="text-xs text-indigo-800">View All</a>
-                      </div>
-                    </div>
-
-                    <div className="mb-3 relative rounded-lg border border-gray-300 bg-white px-2 py-2 shadow-sm  hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
-                      <div className="flex justify-between items-center mb-2">
-                        <p className="text-sm font-medium text-gray-900">
-                          Visit Id
-                        </p>
-                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                          V123456
-                        </span>
-                      </div>
-
-                      <div className="flex justify-between items-center mb-2">
-                        <p className="text-sm font-medium text-gray-900">
-                          Date
-                        </p>
-                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                          01-01-2022
-                        </span>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <p className="text-sm font-medium text-gray-900">
-                          Reason
-                        </p>
-                        <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                          Reason
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                )}
+                {routerNew.query?.showPackage === "hide" ? <div /> : null}
               </div>
             </div>
           </div>

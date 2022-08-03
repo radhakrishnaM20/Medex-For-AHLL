@@ -3,11 +3,9 @@
 import React, { useEffect, useState } from "react";
 import creditNoteService from "../../services/creditNote.service";
 import { useAppSelector } from "../../redux/hooks";
-import Router from "next/router";
+import router, { useRouter } from "next/router";
 
 function CreditNoteList() {
-
-  
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -23,56 +21,67 @@ function CreditNoteList() {
     creditNoteList();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
-  const exportToCsv = e => {
-    e.preventDefault()
+  const exportToCsv = (e) => {
+    e.preventDefault();
 
     // Headers for each column
-    let headers = ['S.No,CreditNoteId, PatientName, MobileNo, CreditStatus']
+    let headers = ["S.No,CreditNoteId, PatientName, MobileNo, CreditStatus"];
     let idx = 1;
     // Convert users data to a csv
     let creditNote = creditNoteData.reduce((acc, user) => {
-        // const {  user.employerInfo.employerName , AgrementName, rateCardInfo.rateCardName, sponsorshipPercent, EffectiveFrom, EffectiveTo, isActive } = user
-        acc.push([idx, user.creditNoteId, user.customerInfo?.fullName, user.customerInfo?.phone, user.status,].join(','))
-        idx = idx + 1;
-        return acc
-    }, [])
+      // const {  user.employerInfo.employerName , AgrementName, rateCardInfo.rateCardName, sponsorshipPercent, EffectiveFrom, EffectiveTo, isActive } = user
+      acc.push(
+        [
+          idx,
+          user.creditNoteId,
+          user.customerInfo?.fullName,
+          user.customerInfo?.phone,
+          user.status,
+        ].join(",")
+      );
+      idx = idx + 1;
+      return acc;
+    }, []);
 
     downloadFile({
-        data: [...headers, ...creditNote].join('\n'),
-        fileName: 'CreditNoteList.csv',
-        fileType: 'text/csv',
-    })
-}
-const downloadFile = ({ data, fileName, fileType }) => {
-  const blob = new Blob([data], { type: fileType })
-  const a = document.createElement('a')
-  a.download = fileName
-  a.href = window.URL.createObjectURL(blob)
-  const clickEvt = new MouseEvent('click', {
+      data: [...headers, ...creditNote].join("\n"),
+      fileName: "CreditNoteList.csv",
+      fileType: "text/csv",
+    });
+  };
+  const downloadFile = ({ data, fileName, fileType }) => {
+    const blob = new Blob([data], { type: fileType });
+    const a = document.createElement("a");
+    a.download = fileName;
+    a.href = window.URL.createObjectURL(blob);
+    const clickEvt = new MouseEvent("click", {
       view: window,
       bubbles: true,
       cancelable: true,
-  })
-  a.dispatchEvent(clickEvt)
-  a.remove()
-}
+    });
+    a.dispatchEvent(clickEvt);
+    a.remove();
+  };
+  
+  const exchangeToken = localStorage.getItem("exchangeToken");
 
   return (
     <div>
-       <div className="sm:flex sm:items-center justify-between">
-                <div className="sm:flex-auto ml-2">
-                    <h1 className="text-xl font-semibold text-gray-900">Credit Note List </h1>
-                </div>
-                <div>
-        <button
-        onClick={exportToCsv}
-        className="flex items-center mr-2  rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 my-5 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto"
-
-        >
-          Add to CSV
-        </button >
+      <div className="sm:flex sm:items-center justify-between">
+        <div className="sm:flex-auto ml-2">
+          <h1 className="text-xl font-semibold text-gray-900">
+            Credit Note List{" "}
+          </h1>
+        </div>
+        <div>
+          <button
+            onClick={exportToCsv}
+            className="flex items-center mr-2  rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 my-5 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto"
+          >
+            Add to CSV
+          </button>
+        </div>
       </div>
-            </div>
       <div className="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
         <table className="min-w-full divide-y divide-gray-200 ">
           <thead className="bg-gray-50">
@@ -153,11 +162,16 @@ const downloadFile = ({ data, fileName, fileType }) => {
                         Edit
                       </a>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap  text-sm font-medium">
-                      <a
-                        href="#"
-                        className="text-indigo-600 hover:text-indigo-900"
-                      >
+                    <td
+                      className="px-6 py-4 whitespace-nowrap  text-sm font-medium"
+                      onClick={() => {
+                        router.push({
+                          pathname: "/print/creditNotePdf",
+                          query: { creditNoteId: contest?.creditNoteId, authToken: exchangeToken },
+                        });
+                      }}
+                    >
+                      <a className="text-indigo-600 hover:text-indigo-900">
                         View
                       </a>
                     </td>

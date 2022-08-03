@@ -1,10 +1,10 @@
-import axios  from "axios";
+import axios from "axios";
 import configService from "../config/walletConfig";
 import { HTTP_METHODS } from "../constants";
 
 class AHLLBillingWallet {
     ahllWalletConfig;
-    constructor(){
+    constructor() {
         this.ahllWalletConfig = configService.wallet();
     }
     getExchangeToken(auth0IdToken: string) {
@@ -20,49 +20,68 @@ class AHLLBillingWallet {
         });
     }
 
-    createWallet(data:any){
+    createWallet(data: any) {
         return axios({
             method: HTTP_METHODS.POST,
-            url:`${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.walletApi.createWallet}`,data
+            url: `${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.walletApi.createWallet}`, data
         })
     }
-    getWalletByOrderId(orderId:any){
+    getWalletByOrderId(orderId: any) {
         return axios({
-            method:HTTP_METHODS.GET,
-            url:`${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.walletApi.getWalletByOrderId}/orderId=${orderId}`
+            method: HTTP_METHODS.GET,
+            url: `${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.walletApi.getWalletByOrderId}/orderId=${orderId}`
         })
     }
-    getAllWalltes(){
+    getAllWalltes() {
         return axios({
-            method:HTTP_METHODS.GET,
-            url:`${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.walletApi.getAllWallets}`
+            method: HTTP_METHODS.GET,
+            url: `${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.walletApi.getAllWallets}`
         })
     }
-    updateWalletByOrderId(orderId:any){
+    updateWallet(orderId: any) {
         return axios({
-            method:HTTP_METHODS.PATCH,
-            url:`${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.walletApi.updatewalletByOrderId}/orderId=${orderId}`
+            method: HTTP_METHODS.PATCH,
+            url: `${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.walletApi.updatewalletByOrderId}/orderId=${orderId}`
+        })
+    }
+    getWalletByNumber(mobileNumber: any) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.walletApi.getWalletByPhone}/${mobileNumber}`
+        })
+    }
+
+    getWalletHistoryByNumber(mobileNumber: any) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.walletApi.getWalletHistoryByNumber}/${mobileNumber}`
+        })
+    }
+    getWalletByWalletId(walletId: any) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.walletApi.getWalletByWalletId}/${walletId}`
         })
     }
 
     //===============Wallet History Services Starts ===========//
 
-    createWalletHistory(data:any){
-        return axios({
-            method:HTTP_METHODS.POST,
-            url:`${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.walletApi.createWalletHistory}`,data
-        })
-    }
-    getWalletHistory(){
-        return axios({
-            method: HTTP_METHODS.GET,
-            url:`${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.walletApi.getAllWalletHistory}`
-        })
-    }
-    refundWalletHandler(data:any){
+    createWalletHistory(data: any) {
         return axios({
             method: HTTP_METHODS.POST,
-            url:`${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.walletApi.refundWallet}`,data
+            url: `${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.walletApi.createWalletHistory}`, data
+        })
+    }
+    getWalletHistory() {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.walletApi.getAllWalletHistory}`
+        })
+    }
+    refundWalletHandler(data: any) {
+        return axios({
+            method: HTTP_METHODS.POST,
+            url: `${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.walletApi.refundWallet}`, data
         })
     }
 }
