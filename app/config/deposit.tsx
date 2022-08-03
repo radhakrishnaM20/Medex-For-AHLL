@@ -1,0 +1,43 @@
+class CONFIG {
+    constructor() {}
+    getAudience() {
+      switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+        case "play":
+          return "https://play.medeintegra.dev";
+        case "test":
+          return "https://test.medeintegra.dev";
+        case "demo":
+          return "https://demo.medeintegra.dev";
+        case "prod":
+          return "https://medeintegra.dev";
+      }
+    }
+  
+    depositService() {
+      const configObj = {
+        // url:"https://orders.play.medeintegra.dev",
+        //url:"https://d20b-183-82-123-63.in.ngrok.io",
+        //url: "https://orders.play.medeintegra.dev",
+        url: "http://localhost:3002",
+       
+        path: {
+          exchangeToken: "ahll/token/exchange",
+          ahllEmployer: {
+            createDeposit: "deposits/createDeposit",
+            allDeposits: "deposits/allDeposits",
+            depositsByDepositId: "deposits/depositId",
+            depositsByPhoneNumber: "deposits/getDepositByPhoneNumber",
+            updateTransactionInfoByDepositId:
+            "deposits/updateTransactionInfoByDepositId",
+            depositToOrder: "deposits/depositToOrder",
+            depositHistoryByDepositId:"deposits/depositHistoryByDepositId"
+          },
+        },
+      };
+      this.getAudience();
+      return configObj;
+    }
+  }
+  const depositService = new CONFIG();
+  export default depositService;
+  
