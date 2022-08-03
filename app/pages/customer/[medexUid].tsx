@@ -399,7 +399,7 @@ console.log(`mobileNumberMnumber`,Mnumber)
 
   const Placeorder = async (e: any) => {
     
-    let flowName = e.target.value;
+    let flowName = e.value;
     // let flowName = e.target.value;
     console.log(flowName, "values of flow");
     let employerInfo: any = null;
@@ -739,7 +739,11 @@ console.log(`mobileNumberMnumber`,Mnumber)
                       //  defaultValue={'Create Deposit'}
                           value={"deposit"}
                           onClick={(e) => {
-                            Placeorder(e);
+                            Router.push({
+                              pathname: "/Deposits/createDeposit",
+                              query: { visitId: visitdetails.data.ahllVisitId },
+                      
+                            });
                           }}
                           className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                         >
