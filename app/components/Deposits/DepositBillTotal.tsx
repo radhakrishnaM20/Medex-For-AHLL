@@ -200,7 +200,7 @@ export default function BillTotal(
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {totalDueAmount }
+                {totalDueAmount}
               </div>
             </dd>
           </div>
