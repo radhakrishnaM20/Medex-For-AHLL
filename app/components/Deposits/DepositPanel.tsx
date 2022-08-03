@@ -3,12 +3,13 @@ import React, { useEffect, useState } from "react";
 import depositservice from "../../services/deposit.service";
 import { useRouter } from "next/router";
 
-function DepositPanel(mobileNumber: any) {
-  console.log(mobileNumber.mobileNumber, `mobileNumber`);
+function DepositPanel(Mnumber: any) {
+  console.log(Mnumber.Mnumber, `mobileNumberMnumber123`);
   const [depositPanel, setDepositPanel] = useState([]);
   const DepositsByPhoneNumber = async () => {
+    
     const getDepositsByPhoneNumber: any =
-      await depositservice.getDepositsByPhoneNumber(mobileNumber.mobileNumber);
+      await depositservice.getDepositsByPhoneNumber(Mnumber.Mnumber);
     setDepositPanel(getDepositsByPhoneNumber?.data?.depositData);
     console.log(
       getDepositsByPhoneNumber?.data?.depositData,

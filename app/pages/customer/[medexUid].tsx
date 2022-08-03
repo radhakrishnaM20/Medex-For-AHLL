@@ -24,6 +24,8 @@ import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import { MedexOrderType } from "../../models/MedexOrder";
 import Openorders from "../registration/Openorders";
 import { useAppSelector } from "../../redux/hooks";
+import Wallet from "../../components/wallet/wallet";
+import DepositPanel from "../../components/Deposits/DepositPanel";
 
 export default function MedexUid({ color }: any, e: any) {
   let facilityId = localStorage.getItem("facilityId");
@@ -76,6 +78,7 @@ export default function MedexUid({ color }: any, e: any) {
   const routerNew = useRouter();
   routerNew.query?.showPackage;
 
+
   // corporate
 
   const [Corpempname, SetCorpempname] = useState<any>("");
@@ -86,7 +89,7 @@ export default function MedexUid({ color }: any, e: any) {
   const [corporateInfo, SetCorporateInfo] = useState([]);
   const [Corpempupload, setCorpempupload] = useState<any>([]);
   const [getPatientData, setGetPatientData] = useState([]);
-
+  const [mobileNumber, setMobileNumber] = useState<any>("");
   //******Get Corporate Data API**********//
 
   const getCorporateInfo = async () => {
@@ -134,6 +137,7 @@ export default function MedexUid({ color }: any, e: any) {
     SetDob(patientData?.data?.user?.appUserInfo?.dobInEpoch);
     SetGender(patientData?.data?.user?.appUserInfo?.gender);
     SetMnumber(patientData?.data?.user?.appUserInfo?.mobileNumber);
+    console.log(Mnumber,`patientData?.data?.user?.appUserInfo?.mobileNumber`)
     SetAltnumber(patientData?.data?.user?.appUserInfo?.alternativeMobileNumber);
     SetKinname(
       patientData?.data?.user?.appUserInfo?.personalInfo?.relativeName
@@ -166,7 +170,7 @@ export default function MedexUid({ color }: any, e: any) {
     setCorpempupload(patientData?.data?.user?.employerInfo?.documents);
     SetDpPhoto(
       patientData?.data?.user?.appUserInfo?.dp ||
-        patientData?.data?.user?.appUserInfo?.capturePicture
+      patientData?.data?.user?.appUserInfo?.capturePicture
     );
     const patage = patientData?.data?.user?.appUserInfo?.age
       .toString()
@@ -204,6 +208,13 @@ export default function MedexUid({ color }: any, e: any) {
     SetDob(finaldob);
     // alert("New Dob : " + Dob);
   };
+
+
+
+
+
+console.log(Mnumber,`Mnumber`)
+
 
   //***Calculating Patient Age****//
   const editPatientdob = async (dob: any) => {
@@ -375,13 +386,20 @@ export default function MedexUid({ color }: any, e: any) {
     setOpen(false);
   };
   //********* Update Patient Information Function End *******//
+
+console.log(`mobileNumberMnumber`,Mnumber)
+
+
+
   useEffect(() => {
     displayuserDetails();
     getCorporateInfo();
+
   }, [router]);
 
   const Placeorder = async (e: any) => {
-    let flowName = e.value;
+    
+    let flowName = e.target.value;
     // let flowName = e.target.value;
     console.log(flowName, "values of flow");
     let employerInfo: any = null;
@@ -434,6 +452,14 @@ export default function MedexUid({ color }: any, e: any) {
     //   "../billing/AllComponentViewPage?visitId=" + visitdetails.data.ahllVisitId
     // );
     // alert("AHLL Visit Id : " + flowName);
+    if (flowName === "deposit") {
+     
+      Router.push({
+        pathname: "/Deposits/createDeposit",
+        query: { visitId: visitdetails.data.ahllVisitId },
+
+      });
+    }
 
     if (flowName === MedexOrderType.RETAIL) {
       Router.push(
@@ -458,9 +484,9 @@ export default function MedexUid({ color }: any, e: any) {
   const Familytagging = async () => {
     Router.push(
       "/registration/Familytagging?mobileno=" +
-        Mnumber +
-        "&appuserid=" +
-        AppUserId
+      Mnumber +
+      "&appuserid=" +
+      AppUserId
     );
   };
   function classNames(...classes: any) {
@@ -545,6 +571,8 @@ export default function MedexUid({ color }: any, e: any) {
               </h3>
               <p className="flex">UHID: {Prisamuhid}</p>
               {/* edit patient details */}
+
+
               <div className="col-start-7 flex justify-items-end ml-20">
                 <button
                   type="button"
@@ -686,11 +714,17 @@ export default function MedexUid({ color }: any, e: any) {
               <div
                 className="bg-white shadow rounded-md"
                 style={{
-                  width: `${
-                    routerNew.query?.showPackage === "hide" ? "95.5vw" : "100%"
-                  }`,
+                  width: `${routerNew.query?.showPackage === "hide" ? "95.5vw" : "100%"
+                    }`,
                 }}
               >
+                {/* =====================   Wallet Section Start ==================== */}
+                <div>
+                  <Wallet getPatientData={getPatientData} />
+                </div>
+
+                {/* =====================   Wallet Section Ends ==================== */}
+
                 <div className="p-2 text-left" style={{ minHeight: "350px" }}>
                   <div>
                     <Tabs>
@@ -699,7 +733,18 @@ export default function MedexUid({ color }: any, e: any) {
                           <Tab>Orders</Tab>
                           {/* <Tab>Closed Orders</Tab> */}
                           <Tab>Appointments</Tab>
+                          <Tab>Deposits</Tab>
                         </TabList>
+                        <button
+                      //  defaultValue={'Create Deposit'}
+                          value={"deposit"}
+                          onClick={(e) => {
+                            Placeorder(e);
+                          }}
+                          className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                        >
+                          Create Deposit
+                          </button>
 
                         <div>
                           <form className="flex items-center justify-center">
@@ -749,7 +794,7 @@ export default function MedexUid({ color }: any, e: any) {
                                         <Listbox.Options
                                           className={
                                             Otype !==
-                                            MedexOrderType.CORPORATE_AGREEMENT
+                                              MedexOrderType.CORPORATE_AGREEMENT
                                               ? "origin-top-right absolute z-10 right-0 mt-2 w-36 rounded-md shadow-lg overflow-hidden bg-white divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none"
                                               : "origin-top-right absolute z-10 right-0 mt-2 w-44 rounded-md shadow-lg overflow-hidden bg-white divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none"
                                           }
@@ -859,6 +904,8 @@ export default function MedexUid({ color }: any, e: any) {
                         <ClosedOrders />
                       </TabPanel> */}
                       <TabPanel>{/*<PatientAppointments/>*/}</TabPanel>
+                      {/* <TabPanel><DepositPanel /></TabPanel> */}
+                      <TabPanel><DepositPanel Mnumber={Mnumber} /></TabPanel>
                     </Tabs>
                   </div>
                 </div>
@@ -871,7 +918,7 @@ export default function MedexUid({ color }: any, e: any) {
             </div>
           </div>
         </div>
-      </div>
+      </div >
 
       <Transition.Root show={open} as={Fragment}>
         <Dialog
@@ -954,9 +1001,8 @@ export default function MedexUid({ color }: any, e: any) {
                               required: "Select Title",
                             })}
                             onChange={(e) => SetPTitle(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.title ? "in-valid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.title ? "in-valid" : ""
+                              }`}
                           >
                             <option value="">Select</option>
                             {regdata?.patregMasterData?.Titles.map(
@@ -990,9 +1036,8 @@ export default function MedexUid({ color }: any, e: any) {
                               e.key === "Enter" && e.preventDefault();
                             }}
                             onChange={(e) => SetFname(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.firstname ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.firstname ? "is-invalid" : ""
+                              }`}
                           />
                           <div className="invalid-feedback text-red-500 text-sm">
                             {errors.firstname?.message}
@@ -1035,9 +1080,8 @@ export default function MedexUid({ color }: any, e: any) {
                             onKeyPress={(e) => {
                               e.key === "Enter" && e.preventDefault();
                             }}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.lname ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.lname ? "is-invalid" : ""
+                              }`}
                           />
                           <div className="invalid-feedback text-red-500 text-sm">
                             {errors.lname?.message}
@@ -1065,9 +1109,8 @@ export default function MedexUid({ color }: any, e: any) {
                             onKeyPress={(e) => {
                               e.key === "Enter" && e.preventDefault();
                             }}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.dob ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.dob ? "is-invalid" : ""
+                              }`}
                           />
                           <div className="invalid-feedback text-red-500 text-sm">
                             {errors.dob?.message}
@@ -1135,9 +1178,8 @@ export default function MedexUid({ color }: any, e: any) {
                               required: "Select Gender",
                             })}
                             onChange={(e) => SetGender(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.gender ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.gender ? "is-invalid" : ""
+                              }`}
                           >
                             <option value="">Select</option>
                             {regdata?.patregMasterData?.Gender.map(
@@ -1177,9 +1219,8 @@ export default function MedexUid({ color }: any, e: any) {
                             }}
                             maxLength={10}
                             onChange={(e) => SetMnumber(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.mobilenumber ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.mobilenumber ? "is-invalid" : ""
+                              }`}
                           />
                           <div className="invalid-feedback text-red-500 text-sm">
                             {errors.mobilenumber?.message}
@@ -1306,9 +1347,8 @@ export default function MedexUid({ color }: any, e: any) {
                               required: "Enter Address",
                             })}
                             onChange={(e) => SetAddress(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.location ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.location ? "is-invalid" : ""
+                              }`}
                           ></textarea>
                           <div className="invalid-feedback text-red-500 text-sm">
                             {errors.location?.message}
@@ -1353,14 +1393,14 @@ export default function MedexUid({ color }: any, e: any) {
                                         onClick={(e) =>
                                           showLocationDetails(
                                             item?.localityName +
-                                              "|" +
-                                              item?.subDistrict +
-                                              "|" +
-                                              item?.district +
-                                              "|" +
-                                              item?.state +
-                                              "|" +
-                                              item?.pincode
+                                            "|" +
+                                            item?.subDistrict +
+                                            "|" +
+                                            item?.district +
+                                            "|" +
+                                            item?.state +
+                                            "|" +
+                                            item?.pincode
                                           )
                                         }
                                       >
@@ -1422,14 +1462,14 @@ export default function MedexUid({ color }: any, e: any) {
                                         onClick={(e) =>
                                           showPincodeDetails(
                                             pitem?.localityName +
-                                              "|" +
-                                              pitem?.subDistrict +
-                                              "|" +
-                                              pitem?.district +
-                                              "|" +
-                                              pitem?.state +
-                                              "|" +
-                                              pitem?.pincode
+                                            "|" +
+                                            pitem?.subDistrict +
+                                            "|" +
+                                            pitem?.district +
+                                            "|" +
+                                            pitem?.state +
+                                            "|" +
+                                            pitem?.pincode
                                           )
                                         }
                                       >
@@ -1701,9 +1741,8 @@ export default function MedexUid({ color }: any, e: any) {
                               e.key === "Enter" && e.preventDefault();
                             }}
                             onChange={(e) => SetEmailid(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.emailaddress ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.emailaddress ? "is-invalid" : ""
+                              }`}
                           />
                           <div className="invalid-feedback text-red-500 text-sm">
                             {errors.emailaddress?.message}
@@ -1731,9 +1770,8 @@ export default function MedexUid({ color }: any, e: any) {
                               required: "Enter Employee Name",
                             })}
                             onChange={(e) => SetCorpempname(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.Corpempname ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.Corpempname ? "is-invalid" : ""
+                              }`}
                           >
                             <option value="">Select</option>
                             {corporateInfo?.map((corpdata: any, idx: any) => (
@@ -1764,9 +1802,8 @@ export default function MedexUid({ color }: any, e: any) {
                               required: "Select Employer Type",
                             })}
                             onChange={(e) => SetCorpemptype(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.Corpemptype ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.Corpemptype ? "is-invalid" : ""
+                              }`}
                           >
                             <option value="">Select</option>
                             <option value="Corporate">Corporate</option>
@@ -1795,9 +1832,8 @@ export default function MedexUid({ color }: any, e: any) {
                               required: "Enter Employee Id",
                             })}
                             onChange={(e) => SetCorpempid(e.target.value)}
-                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${
-                              errors.Corpempid ? "is-invalid" : ""
-                            }`}
+                            className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm${errors.Corpempid ? "is-invalid" : ""
+                              }`}
                           />
 
                           <div className="invalid-feedback text-red-500 text-sm">
