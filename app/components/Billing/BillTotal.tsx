@@ -58,10 +58,9 @@ const BillTotal = ({
         // setTotalAmount(totalBillAmount) 
 
     console.log("totalBillAmount2",totalBillAmount)
-
     return (
       Number(accumulator) +
-      Number(item?.netValue)
+      Number(item?.netValue ? item?.netValue : 0)
     );
 
   },

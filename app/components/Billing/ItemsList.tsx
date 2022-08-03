@@ -54,7 +54,7 @@ const ItemsList = ({
               totalPackageNetAmount += taxAmount + inc.price;
               data.taxGroup = taxGroup;
             });
-
+            
             data.taxAmount = totalPackageTaxAmount;
             data.netValue = totalPackageNetAmount;
           } else {
