@@ -62,19 +62,19 @@ class AHLLBilling {
     });
   }
 
-  // getOrderByOrderId(orderID: any, facilityId: string, authToken?: string) {
-  //   let headers: any = {
-  //     "Content-Type": "application/json",
-  //   };
-  //   if (authToken) {
-  //     headers.Authorization = `Bearer ${authToken}`;
-  //   }
-  //   return axios({
-  //     method: HTTP_METHODS.GET,
-  //     url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrderByorderId}/${orderID}?facilityId=${facilityId}`,
-  //     headers,
-  //   });
-  // }
+  getOrderByOrderIdwithToken(orderID: any, facilityId: string, authToken?: string) {
+    let headers: any = {
+      "Content-Type": "application/json",
+    };
+    if (authToken) {
+      headers.Authorization = `Bearer ${authToken}`;
+    }
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getOrderByorderId}/${orderID}?facilityId=${facilityId}`,
+      headers,
+    });
+  }
 
   sendWindowurl(url: string) {
     return axios({

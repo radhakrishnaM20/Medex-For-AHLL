@@ -15,7 +15,7 @@ const Invoicepdf = () => {
 
   useEffect(() => {
     ahllbillingService
-      .getOrderByOrderId(
+      .getOrderByOrderIdwithToken(
         orderId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         authToken
