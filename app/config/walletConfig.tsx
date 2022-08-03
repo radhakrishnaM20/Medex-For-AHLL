@@ -8,10 +8,13 @@ class CONFIG {
           createWallet: 'wallet/create',
           getAllWallets: 'wallet/allwallets',
           getWalletByOrderId: 'wallet',
+          getWalletByWalletId: 'wallet',
           updatewalletByOrderId: 'wallet',
           createWalletHistory: 'wallet-history',
           getAllWalletHistory: 'wallet-history/history',
-          refundwallet : 'refundwallet/refundwalletnew'
+          refundwallet: 'refundwallet/refundwalletnew',
+          getWalletByPhone: 'wallet/getWalletByPhoneNumber',
+          getWalletHistoryByNumber: 'wallet/getWalletHistoryByNumber'
         }
       }
     };
@@ -20,8 +23,8 @@ class CONFIG {
         configObj.url = "http://localhost:3002";
         break;
       case "play":
-        // configObj.url = "https://orders.play.medeintegra.dev";
-        configObj.url = "http://localhost:3002";
+        configObj.url = "https://orders.play.medeintegra.dev";
+        // configObj.url = "http://localhost:3002";
         break;
       case "test":
         configObj.url = "https://payments.play.medeintegra.dev";
