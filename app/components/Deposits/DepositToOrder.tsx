@@ -70,9 +70,9 @@ export default function Deposits() {
             res?.data?.depositData?.referralInfo?.referrerName),
           (depositSchemaFormat.payments = ""),
           (depositSchemaFormat.cancelInfo.cancelledAt =
-            res?.data?.depositData?.cancelInfo.cancelledAt),
+            res?.data?.depositData?.cancelInfo?.cancelledAt),
           (depositSchemaFormat.cancelInfo.cancelledBy =
-            res?.data?.depositData?.cancelInfo.cancelledBy),
+            res?.data?.depositData?.cancelInfo?.cancelledBy),
           (depositSchemaFormat.cancelInfo.description = ""),
 
 
@@ -89,7 +89,7 @@ export default function Deposits() {
           res?.data?.depositData?.closedInfo?.closedBy;
         depositSchemaFormat.closedInfo.description =
           res?.data?.depositData?.closedInfo?.description;
-          
+          depositSchemaFormat.amount = res?.data?.depositData?.amount;
 
         depositSchemaFormat.employerToPay = 0;
         depositSchemaFormat.customerToPay = 0;
@@ -149,21 +149,17 @@ export default function Deposits() {
       createOrder: apiSchemaData,
     };
     console.log(apiData, `apiSchemaData`);
-    if (apiData?.convertedInfo.length >= apiData.skus?.[0]?.quantity) {
-      setTitleDatavalue("Available deposit quantity exceeded");
-      setOpen(true);
-    } else {
-      depositservice.depositToOrder(convertToOrder).then((res) => {
-        console.log(res, `ressssssssss`);
-        if(res?.data?.data?.status == "Unsuccessfull"){
-          setTitleDatavalue(res?.data?.data?.message);
-             setOpen(true);
-        }
-        else{
-          router.push("../billing/openBill")
-        }
-      })}
-  };
+    depositservice.depositToOrder(convertToOrder).then((res) => {
+      console.log(res, `ressssssssss`);
+      if(res?.data?.data?.status == "Unsuccessfull"){
+        setTitleDatavalue(res?.data?.data?.message);
+           setOpen(true);
+      }
+      else{
+        router.push("../billing/openBill")
+      }
+    })}
+   
 
   useEffect(() => {
     getDeposit();

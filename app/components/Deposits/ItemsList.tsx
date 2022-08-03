@@ -142,7 +142,12 @@ const ItemsList = ({
                         Package Name
                       </th>
                     ) : null}
-
+                   <th
+                      scope="col"
+                      className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                    >
+                      SKU Code
+                    </th>
                     <th
                       scope="col"
                       className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
@@ -267,7 +272,9 @@ const ItemsList = ({
                               </div>
                             </td>
                           ) : null}
-
+                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                            {contest?.itemCode}
+                          </td>
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {contest?.group?.groupName}
                           </td>

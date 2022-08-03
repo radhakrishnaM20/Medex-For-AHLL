@@ -131,19 +131,20 @@ export default function BillTotal(
   
   
   
-    console.log(totalBillAmount-(apiSchemaData?.availableDeposit)/100
+    console.log(apiSchemaData
     , "total due amounts");
     apiSchemaData.amountPaid = totalBillAmount;
     apiSchemaData.totalPaidAmount = totalBillAmount;
-    apiSchemaData.amount = totalBillAmount;
+    apiSchemaData.serviceAmount = totalBillAmount;
     apiSchemaData.totalAmount = totalBillAmount
-    if(apiSchemaData?.availableDeposit>totalBillAmount){
+    if(apiSchemaData?.amount>totalBillAmount){
      // alert("jj")
       totalDueAmount=0
     
     }else{
-      totalDueAmount = totalBillAmount-(apiSchemaData?.availableDeposit)
+      totalDueAmount = totalBillAmount-(apiSchemaData?.amount)
     }
+    console
    
     setApiSchemaData(apiSchemaData);
   return (
@@ -164,7 +165,7 @@ export default function BillTotal(
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {totalBillAmount ? totalBillAmount : apiSchemaData?.totalAmount}
+                {totalBillAmount ? totalBillAmount : apiSchemaData?.serviceAmount}
               </div>
             </dd>
           </div>
@@ -178,7 +179,7 @@ export default function BillTotal(
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {Number(apiSchemaData?.availableDeposit)}
+                {Number(apiSchemaData?.amount)}
                 {/* {totalPaidAmount > 0 ? (
                 <div
                   onClick={openModel}

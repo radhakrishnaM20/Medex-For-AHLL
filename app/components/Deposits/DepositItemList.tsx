@@ -106,14 +106,14 @@ const DepositItemsList = ({
                     >
                       SL. NO
                     </th>
-                    {ApiData?.orderType === MedexOrderType.RETAIL ? (
+                   
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                       >
-                        Rate Card
+                        SKU Code
                       </th>
-                    ) : null}
+                    
 
                     {ApiData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? (
@@ -211,11 +211,11 @@ const DepositItemsList = ({
                           <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
                           </td>
-                          {ApiData?.orderType === MedexOrderType.RETAIL ? (
+                          
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.rateCardName}
+                            {contest?.itemCode}
                             </td>
-                          ) : null}
+                          
 
                           
 

@@ -123,16 +123,16 @@ function DepositDashboard() {
                               {contest?.customerInfo?.phone}
                             </td>
                             <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                              {contest?.amount}
+                              {contest?.serviceAmount}
                             </td>
                             <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                              {contest?.availableDeposit}
+                              {contest?.amount}
                             </td>
                             <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
                               {contest?.skus?.[0]?.quantity}
                             </td>
                             <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
-                              {contest?.convertedInfo?.length}
+                              {contest?.convertedInfo?.length ? contest?.convertedInfo?.length : "0"}
                             </td>
                             <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
                             <button

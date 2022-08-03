@@ -13,7 +13,6 @@ export const depositsSchema ={
         phone: '',
         address: '',
       },
-    depositStatus: "",
    
     referralInfo: {
         referrerTypeId:"",
@@ -23,8 +22,8 @@ export const depositsSchema ={
       },
 
     skus: [],
-    availableDeposit:"",
-    amount: "",     // amount
+    serviceAmount:0,
+    amount: 0,     // amount
     payments: [],
 
     convertedInfo: [],

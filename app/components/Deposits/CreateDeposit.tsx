@@ -78,15 +78,14 @@ export default function CreateDeposit() {
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.mobileNo),
         (depositSchemaFormat.customerInfo.address =
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.address),
-        (depositSchemaFormat.depositStatus = ""),
         (depositSchemaFormat.referralInfo.referrerTypeId = ""),
         (depositSchemaFormat.referralInfo.referrerType = ""),
         (depositSchemaFormat.referralInfo.referrerId = ""),
         (depositSchemaFormat.referralInfo.referrerName = ""),
         (depositSchemaFormat.skus = []),
-        (depositSchemaFormat.amount = ""),
-        (depositSchemaFormat.payments = []),
-        depositSchemaFormat.availableDeposit = 0 ,
+        // (depositSchemaFormat.serviceAmount = ""),
+        // (depositSchemaFormat.payments = []),
+        // depositSchemaFormat.amount = 0 ,
 
         
         (depositSchemaFormat.cancelInfo.cancelledAt = ""),
@@ -129,25 +128,24 @@ export default function CreateDeposit() {
           res?.data?.depositData?.customerInfo?.mobileNo? res?.data?.depositData?.customerInfo?.mobileNo :res?.data?.depositData?.customerInfo?.phone,
         depositSchemaFormat.customerInfo.address =
           res?.data?.depositData?.customerInfo?.address,
-        depositSchemaFormat.depositStatus = res?.data?.depositData?.depositStatus,
         depositSchemaFormat.referralInfo.referrerTypeId = res?.data?.depositData?.referralInfo?.referrerTypeId,
         depositSchemaFormat.referralInfo.referrerType = res?.data?.depositData?.referralInfo?.referrerType,
         depositSchemaFormat.referralInfo.referrerId = res?.data?.depositData?.referralInfo?.referrerId,
         depositSchemaFormat.referralInfo.referrerName = res?.data?.depositData?.referralInfo?.referrerName,
         depositSchemaFormat.skus = [],
-        depositSchemaFormat.amount = res?.data?.depositData?.amount,
+        depositSchemaFormat.serviceAmount = res?.data?.depositData?.serviceAmount,
         depositSchemaFormat.payments = res?.data?.depositData?.payments,
         depositSchemaFormat.convertedInfo.convertedAt = res?.data?.depositData?.metaData?.convertedAt,
         depositSchemaFormat.convertedInfo.convertedBy = res?.data?.depositData?.metaData?.convertedBy,
         depositSchemaFormat.convertedInfo.description = "",
-        depositSchemaFormat.cancelInfo.cancelledAt = res?.data?.depositData?.cancelInfo.cancelledAt,
-        depositSchemaFormat.cancelInfo.cancelledBy = res?.data?.depositData?.cancelInfo.cancelledBy,
+        depositSchemaFormat.cancelInfo.cancelledAt = res?.data?.depositData?.cancelInfo?.cancelledAt,
+        depositSchemaFormat.cancelInfo.cancelledBy = res?.data?.depositData?.cancelInfo?.cancelledBy,
         depositSchemaFormat.cancelInfo.description = "";
         (depositSchemaFormat.facilityInfo = {
           facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
         });
-        depositSchemaFormat.availableDeposit = res?.data?.depositData?.availableDeposit
+        depositSchemaFormat.amount = res?.data?.depositData?.amount
 
       console.log(res?.data?.depositData, "depositschema format");
       setTableItemData(res?.data?.depositData?.skus)
@@ -197,72 +195,70 @@ export default function CreateDeposit() {
     if(partialAmount>0){
       if(visitId){
 
-        depositservice.createDeposit(apiSchemaData).then((res) => {
-          if (res?.data?.status == "Success") {
-            apiSchemaData.depositId = res?.data?.depositId;
-          
-            
-            let paymentOrder= comOrderSchema
-            paymentOrder.medexOrderId = res?.data?.depositId
-         
-    
-
-        AHLLBilling.createPaymentsOrder(paymentOrder).then((res) => {    
-          if (res?.data?.checkoutId) {
-            let razorpayLink = AHLLBilling.connectRazorpaygateway(
-              res?.data?.checkoutId,
-              apiSchemaData?.customerInfo?.phone,
-              apiSchemaData?.customerInfo?.email,
-              apiSchemaData?.customerInfo?.appUserId
-            );
-            // console.log(razorpayLink, "razorpayLink");
-            router.push(razorpayLink);
-          }   
-      });  }});
-
-      }else{
-        await AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {    
-          if (res?.data?.checkoutId) {
-            let razorpayLink = AHLLBilling.connectRazorpaygateway(
-              res?.data?.checkoutId,
-              apiSchemaData?.customerInfo?.phone,
-              apiSchemaData?.customerInfo?.email,
-              apiSchemaData?.customerInfo?.appUserId
-            );
-            // console.log(razorpayLink, "razorpayLink");
-            router.push(razorpayLink);
-          }   
-      });
-      }
+    depositservice.createDeposit(apiSchemaData).then((res) => {
+      if (res?.data?.status == "Success") {
+        apiSchemaData.depositId = res?.data?.depositId;
       
-    
-    console.log(comOrderSchema, "api schema in create order")
-    
-   }   
+        
+        let paymentOrder= comOrderSchema
+        paymentOrder.medexOrderId = res?.data?.depositId
+     
+
+
+    AHLLBilling.createPaymentsOrder(paymentOrder).then((res) => {    
+      if (res?.data?.checkoutId) {
+        let razorpayLink = AHLLBilling.connectRazorpaygateway(
+          res?.data?.checkoutId,
+          apiSchemaData?.customerInfo?.phone,
+          apiSchemaData?.customerInfo?.email,
+          apiSchemaData?.customerInfo?.appUserId
+        );
+        // console.log(razorpayLink, "razorpayLink");
+        router.push(razorpayLink);
+      }   
+  });  }});
+
+  }else{
+    await AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {    
+      if (res?.data?.checkoutId) {
+        let razorpayLink = AHLLBilling.connectRazorpaygateway(
+          res?.data?.checkoutId,
+          apiSchemaData?.customerInfo?.phone,
+          apiSchemaData?.customerInfo?.email,
+          apiSchemaData?.customerInfo?.appUserId
+        );
+        // console.log(razorpayLink, "razorpayLink");
+        router.push(razorpayLink);
+      }   
+  });
+  }
+  
+
+console.log(comOrderSchema, "api schema in create order")
+   }
     else{
       setAlertMessage("please enter deposit amount ");
           setOpen(true);
     }
   };
+  const updateHandler = async() => {
+    depositservice.createDeposit(apiSchemaData).then((res) => {
+      if (res?.data?.status == "Success") {
+        apiSchemaData.depositId = res?.data?.depositId;
+        setDepositId1(res?.data?.depositId)
+        console.log(res, "apiSchemaData.depositId");
+        localStorage.setItem("depositId", res?.data?.depositId);
 
-  // const updateHandler = async() => {
-  //   depositservice.createDeposit(apiSchemaData).then((res) => {
-  //     if (res?.data?.status == "Success") {
-  //       apiSchemaData.depositId = res?.data?.depositId;
-  //       setDepositId1(res?.data?.depositId)
-  //       console.log(res, "apiSchemaData.depositId");
-  //       localStorage.setItem("depositId", res?.data?.depositId);
-
-  //       setAlertMessage("Update Successful");
-  //       setOpen(true);
+        setAlertMessage("Update Successful");
+        setOpen(true);
         
-  //       router.push("../Deposits/depositDashboard");
-  //     }else {
-  //       setTitleDatavalue("Something went wrong");
-  //       setOpen(true);
-  //   }
-  // });  
-  // }
+        router.push("../Deposits/depositDashboard");
+      }else {
+        setTitleDatavalue("Something went wrong");
+        setOpen(true);
+    }
+  });  
+  }
   
  
 
