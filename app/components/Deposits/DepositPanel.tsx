@@ -86,12 +86,12 @@ function DepositPanel(Mnumber: any) {
                       >
                         Services Used
                       </th>
-                      <th
+                      {/* <th
                         scope="col"
                         className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Add Deposit
-                      </th>
+                      </th> */}
                       <th
                         scope="col"
                         className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -128,7 +128,7 @@ function DepositPanel(Mnumber: any) {
                             <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
                               {contest?.convertedInfo?.length ? contest?.convertedInfo?.length : "0"}
                             </td>
-                            <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
+                            {/* <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
                             <button
                                 className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-teal-400 hover:teal-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                                 type="button"
@@ -142,7 +142,7 @@ function DepositPanel(Mnumber: any) {
                               >
                                 Add Deposit
                               </button>
-                            </td>
+                            </td> */}
                             <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
                             <button
                                 className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-violet-500 hover:bg-violet-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
