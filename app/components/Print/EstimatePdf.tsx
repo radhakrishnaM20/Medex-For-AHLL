@@ -15,7 +15,7 @@ const EstimatePdf = () => {
 
   useEffect(() => {
     ahllbillingService
-      .getOrderByOrderId(
+      .getOrderByOrderIdwithToken(
         orderId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         authToken
