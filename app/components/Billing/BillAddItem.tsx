@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { DepositStatus, MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import conetnt from "../../services/content.service";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { Combobox } from "@headlessui/react";
@@ -560,7 +560,7 @@ const BillAddItem = ({
       apiData?.status === "New Visit" ? (
         <div className="p-4">
           <h3 className="text-lg leading-6 font-medium text-gray-900">
-            Search and Add an Item
+           Add Item By Name Or Short Code
           </h3>
           <div className="w-full items-center flex justify-between sm:grid-cols-3 py-5 ">
             <Combobox
@@ -577,7 +577,7 @@ const BillAddItem = ({
                 {isEditable ? null : (
                   <Combobox.Input
                     disabled={isEditable}
-                    placeholder="Search Item......"
+                    placeholder="Search Item..."
                     className="w-96 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                     onChange={(e) => {
                       callingRateCardsAndSkuList(e);
@@ -595,7 +595,7 @@ const BillAddItem = ({
                 </Combobox.Button>
                 <ul>
                   {filterData && (
-                    <Combobox.Options className="w-96 absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                    <Combobox.Options className="w-96 absolute z-10 mt-1 max-h-60  overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
                       {filterData.map((item: any, idx) => (
                         <Combobox.Option
                           key={item?.itemId}
@@ -620,6 +620,7 @@ const BillAddItem = ({
                                     )}
                                   >
                                     {item?.skuName}
+                                    {/* {item?.itemCode} */}
                                   </span>
                                   <span
                                     className={classNames(

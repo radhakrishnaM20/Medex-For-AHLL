@@ -50,7 +50,16 @@ const BillTotal = ({
   totalBillAmount = mappedItems?.reduce(function (accumulator: any, item: any) {
     // setTotalAmount(totalBillAmount)
 
-    console.log("totalBillAmount2", totalBillAmount);
+    totalBillAmount = mappedItems?.reduce(function (
+      accumulator: any,
+      item: any
+    ) {
+      // setTotalAmount(totalBillAmount)
+
+      console.log("totalBillAmount2", totalBillAmount);
+      return Number(accumulator) + Number(item?.netValue ? item?.netValue : 0);
+    },
+    0);
 
     return Number(accumulator) + Number(item?.netValue);
   }, 0);
@@ -148,7 +157,6 @@ const BillTotal = ({
       : totalBillAmount;
   apiSchemaData.employerToPay = sponshipAmount;
   setApiSchemaData(apiSchemaData);
-  console.log("bill total Component");
 
   return (
     <>
@@ -181,7 +189,7 @@ const BillTotal = ({
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
-                  {sponshipAmount}
+                  {Math.round(sponshipAmount)}
                 </div>
               </dd>
             </div>

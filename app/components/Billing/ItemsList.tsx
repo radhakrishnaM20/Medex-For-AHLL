@@ -38,7 +38,6 @@ const ItemsList = ({
 
   useEffect(() => {
     (async () => {
-      console.log("Table item data1", tableItemData);
       if (tableItemData.length > 0) {
         console.log("called length", tableItemData.length);
         const taxGroups = (await taxGroupService.getTaxGroups())?.data
@@ -203,7 +202,7 @@ const ItemsList = ({
           tableItemData[idx].discount;
       }
     }
-    setTableItemData([...tableItemData]);
+    setTableItemData(tableData);
   };
 
   const checkBoxHandler = (e: any, context: any, idx: any) => {
@@ -239,8 +238,8 @@ const ItemsList = ({
         console.log(items, "item of changed price");
       }
     });
-    setTableItemData([...tableItemData]);
 
+    setTableItemData([...tableItemData]);
     console.log(ApiData?.lineItems, "api data in setting total amount");
   };
   console.log(ApiData, "api data in setting total amount");
@@ -248,11 +247,14 @@ const ItemsList = ({
   const showSlider = () => {
     setShow(true);
   };
-  console.log(mappedItems, "mapped items in item list");
-
   return (
     <>
       <div className="flex flex-col border ">
+        {/* <div className="bg-white  border-b border-gray-200 sm:px-6">
+          <h3 className="text-lg leading-6 font-medium text-gray-900">
+            {ApiData?.rateCardInfo?.rateCardName}
+          </h3>
+        </div> */}
         <div>
           <h1></h1>
         </div>
@@ -420,7 +422,7 @@ const ItemsList = ({
                                     {contest?.itemName}
                                   </a>
                                 ) : (
-                                  contest?.packageName
+                                  contest?.itemName
                                 )}
                               </div>
                             </td>
@@ -526,9 +528,7 @@ const ItemsList = ({
                           </td>
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 mt-1 flex">
-                            {contest.taxAmount
-                              ? contest.taxAmount.toFixed(2)
-                              : "--"}
+                            {contest.taxAmount ? contest.taxAmount : "--"}
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               className="h-3.5 w-3.5 ml-1"
@@ -549,9 +549,7 @@ const ItemsList = ({
                             </svg>
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.netValue
-                              ? contest.netValue.toFixed(2)
-                              : "---"}
+                            {contest?.netValue ? contest.netValue : "---"}
                           </td>
                           {isEditable && (
                             <td

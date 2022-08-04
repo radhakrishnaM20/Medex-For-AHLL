@@ -37,7 +37,9 @@ class CONFIG {
                     addUser: "users/add",
                     updateUser: "users/update",
                     //searchUserByPhoneNumber: "users/search",(using below one for search mobileno(20220421))
-                    searchUserByPhoneNumber: "users/search/phone",
+                    // searchUserByPhoneNumber: "users/search/phone",
+                    searchUserByPhoneNumber: "prism/users/search",
+                    getUserByUhid: "users/prism/user/get"
                 },
                 facilities: {
                     addOrUpdateFacility: "facilities/add",
@@ -386,6 +388,19 @@ class CONFIG {
         //     break;
         // }
         return configObj;
+    }
+
+    getUsersRegisterAppUrl() {
+        switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
+            case "play":
+              return "https://users.play.medeintegra.app/user/new";
+            case "test":
+              return "https://users.test.medeintegra.app/user/new";
+            case "demo":
+              return "https://users.demo.medeintegra.app/user/new";
+            case "prod":
+              return "https://users.medeintegra.app/user/new";
+          }
     }
 }
 

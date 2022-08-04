@@ -2,30 +2,42 @@ import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import ahllbillingService from "../../services/ahllbilling.service";
+import { saveAs } from 'file-saver' ;
 
 const EstimatePdf = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
 
-  const { orderId } = useRouter().query;
+  const { orderId, authToken}:any = useRouter().query;
 
   const [estimateData, setEstimateData] = useState<any>("");
 
   useEffect(() => {
     ahllbillingService
-      .getOrderByOrderId(
+      .getOrderByOrderIdwithToken(
         orderId,
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        authToken
       )
       .then((response: any) => {
         setEstimateData({ ...response?.data?.order });
+        sendWindowUrl()
       })
       .catch((err) => {
         console.log(err);
       });
   }, []);
-  console.log(estimateData, "estimate data");
+ 
+  const sendWindowUrl = ()=>{
+    let windowUrl = 'https://ahll.play.medeintegra.app' + window.location.pathname + window.location.search
+    ahllbillingService.sendWindowurl(windowUrl).then(
+      (response:any)=>{
+        console.log(response);
+        saveAs(response.data)
+      }
+    ).catch(err=>console.log(err.message))
+  }
 
   return (
     <div className="divide-y-2 pb-10 m-6">
@@ -37,9 +49,6 @@ const EstimatePdf = () => {
           ></img>
         </div>
         <div className="col pr-6">
-          <button className="bg-transparent hover:bg-blue-500 text-blue-700 mt-4 font-semibold hover:text-white py-1 px-3 border border-blue-500 hover:border-transparent rounded">
-            Download
-          </button>
         </div>
       </div>
       <div>
@@ -114,6 +123,7 @@ const EstimatePdf = () => {
       </div>
       <table className="min-w-full divide-y divide-gray-300 w-full">
         <thead className="bg-gray-50">
+          <tr>
           <th
             scope="col"
             className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
@@ -175,6 +185,7 @@ const EstimatePdf = () => {
           >
             Net Amount
           </th>
+          </tr>
         </thead>
         {estimateData?.lineItems?.map((item: any, index: number) => (
           <tr key={index}>
