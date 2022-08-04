@@ -21,16 +21,21 @@ import { useAppSelector } from "../../redux/hooks";
 import Wallet from "../../components/wallet/wallet";
 import DepositPanel from "../../components/Deposits/DepositPanel";
 
+
 export default function MedexUid({ color }: any, e: any) {
-  let facilityId = localStorage.getItem("facilityId");
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+  let facilityId =loggedInUser?.decodedTokenInfo?.facility?.facilityId; //localStorage.getItem("facilityId");
+  console.log(facilityId,"facility id in medex page")
   const { register, handleSubmit, formState, setValue } = useForm();
   const { errors } = formState;
   const [Otype, SetOtype] = useState("");
 
   const [selectedCheckout, setSelectedCheckout] = useState({});
-  const loggedInUser: any = useAppSelector(
-    (state: any) => state.loggedInUserInfo
-  );
+  // const loggedInUser: any = useAppSelector(
+  //   (state: any) => state.loggedInUserInfo
+  // );
   //router check
   // const routerNew = useRouter();
   // routerNew.query?.showPackage;
