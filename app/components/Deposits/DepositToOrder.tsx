@@ -12,6 +12,7 @@ import AHLLBilling from "../../services/ahllbilling.service";
 import { ordersSchema } from "../../schemaFiles/orders";
 import DailogBox from "../Billing/DailogBox";
 import AlertMesseages from "../Billing/AlertMesseages";
+import ItemsList from "../Billing/ItemsList";
 
 export default function Deposits() {
   const [apiSchemaData, setApiSchemaData] = useState({});
@@ -19,6 +20,7 @@ export default function Deposits() {
   const [hidecancel, setHideCancel] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [apiData, setApiData] = useState();
+  const [mappedItems, setMappedItems] = useState<any>();
 
   const [open, setOpen] = useState(false);
 
@@ -118,7 +120,7 @@ export default function Deposits() {
             inclusions: [],
             unitPrice: contest?.unitPrice,
 
-            price: contest?.unitPrice,
+            price: Number(contest?.unitPrice),
             group: contest?.group,
             subGroup: contest?.subGroup,
             // targetFacilityInfo: targetFacilityInfo,
@@ -126,8 +128,10 @@ export default function Deposits() {
             isCancelled: false,
             status: "", // will be added in fulfillments
             statusLog: [],
+            taxInfo: contest?.taxInfo
           };
           depositSku.push(lineItems);
+
         }),
           (depositSchemaFormat.lineItems = depositSku),
           setTableItemData(depositSku);
@@ -178,13 +182,14 @@ export default function Deposits() {
       <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
 
       <DepositItemsList
-        tableItemData={tableItemData}
         ApiData={apiSchemaData}
         setApiSchemaData={setApiSchemaData}
         setTableItemData={setTableItemData}
         tableItemData={tableItemData}
         setHideCancel={setHideCancel}
         hidecancel={hidecancel}
+        mappedItems={mappedItems}
+        setMappedItems={setMappedItems}
       />
 
       <DepositBillTotal
@@ -193,6 +198,7 @@ export default function Deposits() {
         tableItemData={tableItemData}
         hidecancel={hidecancel}
         ApiData={apiSchemaData}
+        mappedItems={mappedItems}
       />
 
       <div className="float-right md:flex md:items-center md:justify-between">
