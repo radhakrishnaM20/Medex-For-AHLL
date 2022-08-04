@@ -560,7 +560,7 @@ const BillAddItem = ({
       apiData?.status === "New Visit" ? (
         <div className="p-4">
           <h3 className="text-lg leading-6 font-medium text-gray-900">
-            Search and Add an Item
+           Add Item By Name Or Short Code
           </h3>
           <div className="w-full items-center flex justify-between sm:grid-cols-3 py-5 ">
             <Combobox
@@ -577,7 +577,7 @@ const BillAddItem = ({
                 {isEditable ? null : (
                   <Combobox.Input
                     disabled={isEditable}
-                    placeholder="Search Item......"
+                    placeholder="Search Item..."
                     className="w-96 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                     onChange={(e) => {
                       callingRateCardsAndSkuList(e);
@@ -620,6 +620,7 @@ const BillAddItem = ({
                                     )}
                                   >
                                     {item?.skuName}
+                                    {/* {item?.itemCode} */}
                                   </span>
                                   <span
                                     className={classNames(
