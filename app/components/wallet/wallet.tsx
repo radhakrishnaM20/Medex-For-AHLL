@@ -158,7 +158,8 @@ const Wallet = ({ getPatientData }: any) => {
     }
     //===============Wallet Add Money Handler Fucntion Ends ==================//
     //===============RazoPay Payment integration  Hanlder   Ends ==================//
-    console.log(getPatientData, "patiet")
+    // console.log(getPatientData, "patiet")
+    console.log(walletData, "patiet");
     useEffect(() => {
         walletHandler(getPatientData);
     }, [getPatientData, open]);
