@@ -6,6 +6,7 @@ import { Dialog, Transition } from '@headlessui/react'
 import { CheckIcon } from '@heroicons/react/outline'
 import { useAppSelector } from "../../redux/hooks";
 import AHLLBilling from "../../services/ahllbilling.service";
+import Loader from "../Billing/Loader";
 
 
 
@@ -20,6 +21,7 @@ const Wallet = ({ getPatientData }: any) => {
     const routerNew = useRouter();
     const [open, setOpen] = useState(false)
     const [successMessage, setSuccessMessage] = useState("");
+    const [loading, setLoading] = useState(false)
 
     //===============State Declaration Ends ==================//
 
@@ -116,6 +118,7 @@ const Wallet = ({ getPatientData }: any) => {
 
 
     const createPaymentOrder = async () => {
+        setLoading(true)
         console.log(paymentOrderCreate, "paymentOrderCreate");
         AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
             if (res?.data?.checkoutId) {
@@ -130,31 +133,11 @@ const Wallet = ({ getPatientData }: any) => {
                 }
             }
         });
+        setLoading(false)
     };
     //===============Wallet Add Money Handler Fucntion Starts ==================//
     const walletRechargehandler = async () => {
         createPaymentOrder();
-
-        // if (Number(getPatientData?.data?.user?.appUserInfo?.mobileNumber) === Number(walletData?.data?.singleWalletData?.customerInfo?.phone)) {
-        //     if (walletTransferAmount === undefined || walletTransferAmount === " " || walletTransferAmount === null) {
-        //         alert("Transfer Amount Can't be Empty..!")
-        //     } else {
-        //         try {
-        //             const walletobj = {
-        //                 "walletId": walletData?.data?.singleWalletData?.walletId,
-        //                 "transactionType": "credit",
-        //                 "transactionAmount": Number(walletTransferAmount)
-        //             }
-        //             await ahllWalletService.createWallet(walletobj);
-        //             setSuccessMessage("Payment Success!")
-        //             setFalg(false);
-        //             setFalgForAmount(false);
-        //             setOpen(true);
-        //         } catch (error) {
-        //             console.log(`Error${error}`)
-        //         }
-        //     }
-        // }
     }
     //===============Wallet Add Money Handler Fucntion Ends ==================//
     //===============RazoPay Payment integration  Hanlder   Ends ==================//
@@ -237,8 +220,14 @@ const Wallet = ({ getPatientData }: any) => {
                                     </div>
                                 </section>
 
+
                             </div> : ""
                         }
+                        {/* {console.log()} */}
+                        {/* <div>
+
+                            <Loader />
+                        </div> */}
                         {/****************** Amount Input JSX Ends  ***************/}
 
                     </div> :
