@@ -34,8 +34,10 @@ const Wallet = ({ getPatientData }: any) => {
     console.log(getPatientData, "patientData in Wallet")
     const walletHandler = async (getPatientData: any) => {
         const patientNumber = getPatientData?.appUserInfo?.mobileNumber;
-        const wallet: any = await ahllWalletService.getWalletByNumber(patientNumber);
-        setWalletData(wallet);
+        if(patientNumber){
+            const wallet: any = await ahllWalletService.getWalletByNumber(patientNumber);
+            setWalletData(wallet);
+        }
     }
     //===============getting Wallet data and patient Data  Handler Fucntion Ends ==================//
 
