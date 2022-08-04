@@ -36,8 +36,10 @@ const Wallet = ({ getPatientData }: any) => {
 
     const walletHandler = async (getPatientData: any) => {
         const patientNumber = getPatientData?.data?.user?.appUserInfo?.mobileNumber;
-        const wallet: any = await ahllWalletService.getWalletByNumber(patientNumber);
-        setWalletData(wallet);
+        if (patientNumber) {
+            const wallet: any = await ahllWalletService.getWalletByNumber(patientNumber);
+            setWalletData(wallet);
+        }
     }
     //===============getting Wallet data and patient Data  Handler Fucntion Ends ==================//
 
@@ -74,7 +76,6 @@ const Wallet = ({ getPatientData }: any) => {
                     "transactionType": "credit",
                     "transactionAmount": 0
                 }
-
                 await ahllWalletService.createWallet(createWalletObj);
                 setSuccessMessage("Wallet Created Succesfully")
                 setOpen(true);

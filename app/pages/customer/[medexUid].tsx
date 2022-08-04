@@ -26,6 +26,7 @@ import Openorders from "../registration/Openorders";
 import { useAppSelector } from "../../redux/hooks";
 import Wallet from "../../components/wallet/wallet";
 import DepositPanel from "../../components/Deposits/DepositPanel";
+import CustomerWalletHistory from "../../components/Billing/CustomerWalletHistory";
 
 export default function MedexUid({ color }: any, e: any) {
   let facilityId = localStorage.getItem("facilityId");
@@ -104,6 +105,9 @@ export default function MedexUid({ color }: any, e: any) {
   };
   const router = useRouter();
   console.log(router, "router");
+
+  const patientNumber = getPatientData?.data?.user?.appUserInfo?.mobileNumber;
+
   const displayuserDetails = async () => {
     const { medexUid } = router.query;
     const userInfo = await userinfo.getMedexUser(medexUid);
@@ -137,7 +141,7 @@ export default function MedexUid({ color }: any, e: any) {
     SetDob(patientData?.data?.user?.appUserInfo?.dobInEpoch);
     SetGender(patientData?.data?.user?.appUserInfo?.gender);
     SetMnumber(patientData?.data?.user?.appUserInfo?.mobileNumber);
-    console.log(Mnumber,`patientData?.data?.user?.appUserInfo?.mobileNumber`)
+    console.log(Mnumber, `patientData?.data?.user?.appUserInfo?.mobileNumber`)
     SetAltnumber(patientData?.data?.user?.appUserInfo?.alternativeMobileNumber);
     SetKinname(
       patientData?.data?.user?.appUserInfo?.personalInfo?.relativeName
@@ -213,7 +217,7 @@ export default function MedexUid({ color }: any, e: any) {
 
 
 
-console.log(Mnumber,`Mnumber`)
+  console.log(Mnumber, `Mnumber`)
 
 
   //***Calculating Patient Age****//
@@ -387,7 +391,7 @@ console.log(Mnumber,`Mnumber`)
   };
   //********* Update Patient Information Function End *******//
 
-console.log(`mobileNumberMnumber`,Mnumber)
+  console.log(`mobileNumberMnumber`, Mnumber)
 
 
 
@@ -398,7 +402,7 @@ console.log(`mobileNumberMnumber`,Mnumber)
   }, [router]);
 
   const Placeorder = async (e: any) => {
-    
+
     let flowName = e.value;
     // let flowName = e.target.value;
     console.log(flowName, "values of flow");
@@ -453,7 +457,7 @@ console.log(`mobileNumberMnumber`,Mnumber)
     // );
     // alert("AHLL Visit Id : " + flowName);
     if (flowName === "deposit") {
-     
+
       Router.push({
         pathname: "/Deposits/createDeposit",
         query: { visitId: visitdetails.data.ahllVisitId },
@@ -705,7 +709,7 @@ console.log(`mobileNumberMnumber`,Mnumber)
                   </dl>
                 </div>
               </div>
-            
+
             </div>
           ) : null}
 
@@ -734,9 +738,10 @@ console.log(`mobileNumberMnumber`,Mnumber)
                           {/* <Tab>Closed Orders</Tab> */}
                           <Tab>Appointments</Tab>
                           <Tab>Deposits</Tab>
+                          <Tab>Wallet History</Tab>
                         </TabList>
                         <button
-                      //  defaultValue={'Create Deposit'}
+                          //  defaultValue={'Create Deposit'}
                           value={"deposit"}
                           onClick={(e) => {
                             Placeorder(e.target);
@@ -744,7 +749,7 @@ console.log(`mobileNumberMnumber`,Mnumber)
                           className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                         >
                           Create Deposit
-                          </button>
+                        </button>
 
                         <div>
                           <form className="flex items-center justify-center">
@@ -906,6 +911,15 @@ console.log(`mobileNumberMnumber`,Mnumber)
                       <TabPanel>{/*<PatientAppointments/>*/}</TabPanel>
                       {/* <TabPanel><DepositPanel /></TabPanel> */}
                       <TabPanel><DepositPanel Mnumber={Mnumber} /></TabPanel>
+
+                      {/****************** Customer Wallet History Component Starts *******************/}
+                      <TabPanel className="pt-2 ">
+                        <div>
+                          <CustomerWalletHistory patientNumber={patientNumber} />
+                        </div>
+                      </TabPanel>
+                      {/****************** Customer Wallet History Component Ends *******************/}
+
                     </Tabs>
                   </div>
                 </div>
