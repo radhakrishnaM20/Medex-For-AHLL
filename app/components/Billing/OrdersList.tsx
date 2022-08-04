@@ -21,6 +21,7 @@ const OrdersList = () => {
     getData();
   }, [setGettingData]);
 
+  
   return (
     <>
       <div className="flex flex-col min-w-full mt-4">

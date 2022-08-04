@@ -696,7 +696,7 @@ const AllComponentView = ({ disablePost, orderId, reOpenStatus }: any) => {
   };
   // console.log(netAmountToPayInVisit, "net amount to pay in visit");
 
-  //**************** Map fuction to render on estimate Invoice Screen******************/
+  //**************** fuction to render on estimate Invoice Screen******************/
   // console.log(tableItemData, "itemData")
   console.log(apiData, "net amount to pay in visit");
 
