@@ -4,7 +4,7 @@ import { HTTP_METHODS } from "../constants";
 
 class CreditNoteService {
   employerConfig = configService.creditNoteService();
-
+  
   constructor() {}
 
   getExchangeToken(auth0IdToken: string) {

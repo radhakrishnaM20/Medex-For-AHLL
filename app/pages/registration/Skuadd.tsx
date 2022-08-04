@@ -265,8 +265,8 @@ const Skuadd: NextPage = () => {
                             id="Price"
                             type="text"
                             placeholder="Price"
-                            value={totalPrice}
-                            // defaultValue={""}
+                            //value={totalPrice}
+                             defaultValue={totalPrice}
                             maxLength={15}
                             {...register("Price", {
                               required: "Please Enter Price",

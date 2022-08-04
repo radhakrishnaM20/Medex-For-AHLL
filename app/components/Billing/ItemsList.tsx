@@ -121,12 +121,12 @@ const ItemsList = ({
   };
 
   const quantityDecrementhanler = async (idx: any) => {
-    if (tableItemData[idx].quantity > 1) {
-      tableItemData[idx].quantity = tableItemData[idx]?.quantity - 1;
-      tableItemData[idx].price =
-        tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+    let tableData = [...tableItemData];
+    if (tableData[idx].quantity > 1) {
+      tableData[idx].quantity = tableData[idx]?.quantity - 1;
+      tableData[idx].price = tableData[idx].unitPrice * tableData[idx].quantity;
     }
-    setTableItemData([...tableItemData]);
+    setTableItemData(tableData);
   };
 
   const checkBoxHandler = (e: any, context: any, idx: any) => {
@@ -162,8 +162,8 @@ const ItemsList = ({
         console.log(items, "item of changed price");
       }
     });
-    setTableItemData([...tableItemData]);
 
+    setTableItemData([...tableItemData]);
     console.log(ApiData?.lineItems, "api data in setting total amount");
   };
   console.log(ApiData, "api data in setting total amount");
@@ -171,11 +171,14 @@ const ItemsList = ({
   const showSlider = () => {
     setShow(true);
   };
-  console.log(mappedItems, "mapped items in item list");
-
   return (
     <>
       <div className="flex flex-col border ">
+        {/* <div className="bg-white  border-b border-gray-200 sm:px-6">
+          <h3 className="text-lg leading-6 font-medium text-gray-900">
+            {ApiData?.rateCardInfo?.rateCardName}
+          </h3>
+        </div> */}
         <div>
           <h1></h1>
         </div>
@@ -330,11 +333,10 @@ const ItemsList = ({
                                     onClick={(e) => showSlider()}
                                     className="underline text-grey-700 mt-2 mr-2 cursor-pointer"
                                   >
-                                    {contest?.itemName}
+                                    {contest?.packageName}
                                   </a>
-                                ) : (
-                                  contest?.packageName
-                                )}
+                                ) : contest?.packageName}
+
                               </div>
                             </td>
                           ) : null}
