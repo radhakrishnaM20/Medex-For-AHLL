@@ -153,20 +153,17 @@ export default function Deposits() {
       createOrder: apiSchemaData,
     };
   //  console.log(apiSchemaData.customerToPay, `apiSchemaData`);
-    if(apiSchemaData.customerToPay != 0){
-      alert("check")
-    }
-    // if(tableItemData){}
-    // depositservice.depositToOrder(convertToOrder).then((res) => {
-    //   console.log(res, `ressssssssss`);
-    //   if(res?.data?.data?.status == "Unsuccessfull"){
-    //     setTitleDatavalue(res?.data?.data?.message);
-    //        setOpen(true);
-    //   }
-    //   else{
-    //     router.push("../billing/openBill")
-    //   }
-    // })
+    
+    depositservice.depositToOrder(convertToOrder).then((res) => {
+      console.log(res, `ressssssssss`);
+      if(res?.data?.data?.status == "Unsuccessfull"){
+        setTitleDatavalue(res?.data?.data?.message);
+           setOpen(true);
+      }
+      else{
+        router.push("../billing/openBill")
+      }
+    })
   }
   
   const proceedToCheckOut = async() =>{
@@ -236,7 +233,7 @@ console.log(apiSchemaData?.customerToPay, `customerToPay`)
 
       <div className="float-right md:flex md:items-center md:justify-between">
         <div className=" mt-4 flex md:mt-0 md:ml-4">
-          {apiSchemaData?.customerToPay > 0 ? <button
+          {apiSchemaData?.customerToPay >= 0 ? <button
             type="button"
             onClick={createOrder}
             className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"

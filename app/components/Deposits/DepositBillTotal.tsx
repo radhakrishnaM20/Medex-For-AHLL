@@ -73,6 +73,7 @@ export default function BillTotal(
     apiSchemaData.totalPaidAmount = totalBillAmount;
     apiSchemaData.serviceAmount = totalBillAmount;
     apiSchemaData.totalAmount = totalBillAmount
+    
     if(apiSchemaData?.amount>totalBillAmount){
      // alert("jj")
       totalDueAmount=0
@@ -81,7 +82,7 @@ export default function BillTotal(
       totalDueAmount = totalBillAmount-(apiSchemaData?.amount)
     }
     console.log(apiSchemaData,`totalBillAmounttotalBillAmount`)
-   
+    apiSchemaData.customerToPay=totalDueAmount
     setApiSchemaData(apiSchemaData);
   return (
     <>
