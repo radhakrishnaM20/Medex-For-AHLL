@@ -190,7 +190,7 @@ export default function MedexUid({ color }: any, e: any) {
                   type="button"
                   onClick={() =>
                     router.push({
-                      pathname: "https://users.play.medeintegra.app/auth",
+                      pathname: "https://users.play.medeintegra.app/edit",
                       query: getPatientData?.appUserId,
                     })
                   }
