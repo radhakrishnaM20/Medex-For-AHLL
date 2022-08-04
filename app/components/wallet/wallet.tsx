@@ -173,9 +173,9 @@ const Wallet = ({ getPatientData }: any) => {
 
                         {/****************** Wallet  Amount Disply  JSX Starts  ***************/}
 
-                        <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-80 mr-3" >
+                        <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-80 mr-3 ml-2" >
                             <div className="grid grid-cols-1 ">
-                                <div className="flex ">
+                                <div className="flex  ">
                                     <div className="flex mx-3">
                                         <p className="mr-2 self-center">Wallet Balance : </p>
                                         <p className="self-center font-bold">{walletData?.data?.singleWalletData?.totalBalance / 100}</p>
