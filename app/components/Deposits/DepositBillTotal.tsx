@@ -7,7 +7,9 @@ export default function BillTotal(
   hidecancel,
   selectedAgreement,
   setApiSchemaData,
-  ApiData}:any
+  ApiData,
+    mappedItems
+}:any
 ) {
 
    
@@ -21,6 +23,7 @@ export default function BillTotal(
     let totalPaidAmount = 0;
     let totalDueAmount = 0;
     let totalRefundableAmount = 0;
+    
   
     const openModel = () => {
       setShowModel(true);
@@ -45,12 +48,18 @@ export default function BillTotal(
       accumulator: any,
       item: any
     ) {
+          // setTotalAmount(totalBillAmount) 
+  
+      console.log("totalBillAmount2",totalBillAmount)
+  
       return (
         Number(accumulator) +
-        Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+        Number(item?.netValue ? item?.netValue : item?.price)
       );
+  
     },
     0);
+    console.log()
   
     totalPaidAmount = apiSchemaData?.payments
       ? apiSchemaData?.payments?.reduce(function (accumulator: any, item: any) {
@@ -59,80 +68,7 @@ export default function BillTotal(
       : 0;
   
         
-   
-  
-    // totalDueAmount =
-    //   (apiSchemaData?.totalAmount
-    //     ? apiSchemaData?.totalAmount
-    //     : tableItemData?.reduce(function (accumulator: any, item: any) {
-    //         return (
-    //           Number(accumulator) +
-    //           Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-    //         );
-    //       }, 0)) -
-    //     (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
-    //     (totalPaidAmount ? totalPaidAmount : 0) -
-    //     tableItemData?.reduce(function (accumulator: any, item: any) {
-    //       return item?.isCancelled
-    //         ? Number(accumulator) +
-    //             Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-    //         : Number(accumulator) + Number(0);
-    //     }, 0) >=
-    //   0
-    //     ? (apiSchemaData?.totalAmount
-    //         ? apiSchemaData?.totalAmount
-    //         : tableItemData?.reduce(function (accumulator: any, item: any) {
-    //             return (
-    //               Number(accumulator) +
-    //               Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-    //             );
-    //           }, 0)) -
-    //       (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
-    //       (totalPaidAmount ? totalPaidAmount : 0) -
-    //       tableItemData?.reduce(function (accumulator: any, item: any) {
-    //         return item?.isCancelled
-    //           ? Number(accumulator) +
-    //               Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-    //           : Number(accumulator) + Number(0);
-    //       }, 0)
-    //     : 0;
-  
-    totalRefundableAmount =
-      apiSchemaData?.totalAmount -
-        (totalPaidAmount ? totalPaidAmount : 0) -
-        tableItemData?.reduce(function (accumulator: any, item: any) {
-          return item?.isCancelled
-            ? Number(accumulator) +
-                Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-            : Number(accumulator) + Number(0);
-        }, 0) <
-      0
-        ? -(
-            (apiSchemaData?.totalAmount
-              ? apiSchemaData?.totalAmount
-              : tableItemData?.reduce(function (accumulator: any, item: any) {
-                  return (
-                    Number(accumulator) +
-                    Number(item?.unitPrice) *
-                      (item?.quantity ? item?.quantity : 1)
-                  );
-                }, 0)) -
-            (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
-            (totalPaidAmount ? totalPaidAmount : 0) -
-            tableItemData?.reduce(function (accumulator: any, item: any) {
-              return item?.isCancelled
-                ? Number(accumulator) +
-                    Number(item?.unitPrice) *
-                      (item?.quantity ? item?.quantity : 1)
-                : Number(accumulator) + Number(0);
-            }, 0)
-          )
-        : 0;
-  
-  
-  
-    console.log(apiSchemaData
-    , "total due amounts");
+
     apiSchemaData.amountPaid = totalBillAmount;
     apiSchemaData.totalPaidAmount = totalBillAmount;
     apiSchemaData.serviceAmount = totalBillAmount;
@@ -144,7 +80,7 @@ export default function BillTotal(
     }else{
       totalDueAmount = totalBillAmount-(apiSchemaData?.amount)
     }
-    console
+    console.log(apiSchemaData,`totalBillAmounttotalBillAmount`)
    
     setApiSchemaData(apiSchemaData);
   return (

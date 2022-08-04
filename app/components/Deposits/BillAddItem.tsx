@@ -133,6 +133,7 @@ const [alertMessage, setAlertMessage] = useState("");
           targetFacilityInfo: targetFacilityInfo,
           remarks: "",
           isCancelled: false,
+          taxInfo: items?.taxGroup?.taxGroupId,
         };
   
         setApiSchemaData(apiData);
