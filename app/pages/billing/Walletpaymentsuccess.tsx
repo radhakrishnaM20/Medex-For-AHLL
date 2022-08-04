@@ -6,11 +6,10 @@ import moment from "moment";
 
 const WalletPaymentSuccess = () => {
 
-    const [gateWayResponse, setGateWayResponse] = useState();
-    const [gateWayDataArray, setgateWayDataArrray] = useState<any>([]);
-    const [walletHistory, setWalletHistory] = useState<any>([]);
-    const [walletHistoryFilter, setWalletHistoryFilter] = useState<any>([]);
-    let testArray: any = [];
+
+
+
+    let paymentsArray: any = [];
     const router = useRouter();
     const medexOrderIdQuery = router?.query?.medexOrderId;
 
@@ -18,75 +17,54 @@ const WalletPaymentSuccess = () => {
         const GettingAxios = await AHLLBilling.checkoutByOrderId(
             medexOrderId
         );
-        setGateWayResponse(GettingAxios?.data?.checkout);
-        gateWayDataArray.push(GettingAxios?.data?.checkout);
-        setgateWayDataArrray(gateWayDataArray);
+
+        console.log(GettingAxios?.data?.checkout, "Response Data1");
+        walletUpdateHandler(GettingAxios?.data?.checkout)
     }
 
 
 
-    const getWalletHistory = async () => {
-        const SingleWallet = await ahllWalletService.getWalletByWalletId(router?.query?.medexOrderId);
-        const walletHistory = await ahllWalletService.getWalletHistoryByNumber(SingleWallet?.data?.order?.customerInfo?.phone);
-        setWalletHistory(walletHistory);
-    }
-
-
-
-    const walletUpdateHandler = async () => {
+    const walletUpdateHandler = async (gatewayResponse: any) => {
         try {
 
-            let wallet: any;
-            walletHistory?.data?.getHistory.map((res: any) => {
-                testArray.push(res?.paymentInfo?.paymentId)
-                for (let lop: any = 0; lop < testArray.length; lop++) {
-                    wallet = testArray[lop]
+            paymentsArray = [];
+            gatewayResponse.map((payment: any) => {
+                console.log(payment, "ressss wallet")
+                const paymentSchema = {
+                    "paymentId": payment?.checkoutId,
+                    "paymentMode": payment?.paymentDetails?.method,
+                    "paymentAmount": payment?.paymentDetails?.amount,
+                    "paymentStatus": payment?.paymentDetails?.status,
+                    "created_at": moment(new Date()).unix(),
+                    "gateWay": payment?.paymentGateway
                 }
+                paymentsArray.push(paymentSchema);
             })
-            gateWayDataArray.map((res: any) => {
-                console.log(res, "Response Data ")
-                res.map(async (response: any) => {
 
-                    if (response?.checkoutId !== wallet || wallet === undefined) {
-                        console.log(wallet, "ressss wallet")
-                        const walletObj = {
-                            "walletId": router?.query?.medexOrderId,
-                            "transactionType": 'credit',
-                            "transactionAmount": response?.paymentDetails?.amount,
-                            "paymentInfo": {
-                                "paymentId": response?.checkoutId,
-                                "paymentMode": response?.paymentDetails?.method,
-                                "paymentAmount": response?.paymentDetails?.amount,
-                                "paymentStatus": "captured",
-                                "created_at": moment(new Date()).unix(),
-                                "gateWay": response?.paymentGateway
-                            }
-                        }
-                        const testResponse = await ahllWalletService.createWallet(walletObj);
-                        console.log(testResponse, "test Uodated Wallet Response")
-                    }
-                });
-            })
+            const walletObj = {
+                "walletId": router?.query?.medexOrderId,
+                "transactionType": 'credit',
+                "paymentInfo": paymentsArray
+            }
+            console.log(walletObj, "Response Data2");
+            ahllWalletService.createWallet(walletObj);
+
+            const SingleWallet: any = await ahllWalletService.getWalletByWalletId(router?.query?.medexOrderId);
+            router.push(`/customer/${SingleWallet?.data?.order?.customerInfo?.medexUid}`);
+
         } catch (error) {
             console.log(error);
         }
     }
 
     useEffect(() => {
-        if (router?.query?.status === 'success') {
-            getPaymentDetailsByMedexOrder(medexOrderIdQuery);
-            console.log("Function Called");
-        }
-        getWalletHistory()
-    }, [medexOrderIdQuery, walletHistoryFilter, gateWayDataArray])
+        getPaymentDetailsByMedexOrder(medexOrderIdQuery);
+    }, [medexOrderIdQuery])
 
 
     return (
         <>
-
             <h1>Payment Success!</h1>
-            <button onClick={walletUpdateHandler} className="inline-flex justify-center py-2  px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-            >Proceed</button>
         </>
     )
 }
