@@ -1,4 +1,6 @@
 const BillCustomerInfo = ({customerDetails}: any) => {
+    console.log(customerDetails,`customerDetails`)
+    
     console.log(customerDetails, "customerDetails in Bill Customer Page")
     return (
         <div className="border-t border-gray-200 px-4 py-5 sm:px-6">

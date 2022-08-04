@@ -299,7 +299,6 @@ const ViewCustomPage = () => {
         }
         if (apiSchemaData?.status == "closed") {
         } else if (apiSchemaData?.status == "cancelled") {
-        } else if (apiSchemaData?.status == "cancelled") {
           // alert("Updated successfully");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
@@ -476,7 +475,9 @@ const ViewCustomPage = () => {
   const updateOrderDetails = () => {
     if (apiSchemaData?.status === MedexOrderStatus.NEW) {
       apiSchemaData.status = "open";
+      
     }
+    
     if (apiSchemaData.status === "open") {
       if (router?.query?.visitId) {
         CreateOrdersData();
@@ -531,6 +532,11 @@ const ViewCustomPage = () => {
 
       return;
     }
+
+
+
+   
+
 
     // if (queryId && apiSchemaData?.totalAmount === 0) {
     //   alert("bill amount cant be zero");

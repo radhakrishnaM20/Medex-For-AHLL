@@ -15,7 +15,7 @@ const EstimatePdf = () => {
 
   useEffect(() => {
     ahllbillingService
-      .getOrderByOrderId(
+      .getOrderByOrderIdwithToken(
         orderId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         authToken
@@ -123,6 +123,7 @@ const EstimatePdf = () => {
       </div>
       <table className="min-w-full divide-y divide-gray-300 w-full">
         <thead className="bg-gray-50">
+          <tr>
           <th
             scope="col"
             className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
@@ -184,6 +185,7 @@ const EstimatePdf = () => {
           >
             Net Amount
           </th>
+          </tr>
         </thead>
         {estimateData?.lineItems?.map((item: any, index: number) => (
           <tr key={index}>

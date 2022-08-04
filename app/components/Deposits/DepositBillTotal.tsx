@@ -1,0 +1,170 @@
+import { useEffect, useState } from "react";
+import Modal from "../Billing/Modal";
+import TransactionHistory from "../Billing/TransactionHistory";
+export default function BillTotal(
+  {tableItemData,
+  apiSchemaData,
+  hidecancel,
+  selectedAgreement,
+  setApiSchemaData,
+  ApiData,
+    mappedItems
+}:any
+) {
+
+   
+  
+ 
+    const [showModel, setShowModel] = useState(false);
+  
+    console.log(apiSchemaData, "apiSchemaData in bill total");
+  
+    let totalBillAmount = 0;
+    let totalPaidAmount = 0;
+    let totalDueAmount = 0;
+    let totalRefundableAmount = 0;
+    
+  
+    const openModel = () => {
+      setShowModel(true);
+    };
+  
+    const totalAmountFromTable = () => {
+      totalBillAmount = tableItemData?.reduce(function (
+        accumulator: any,
+        item: any
+      ) {
+        return (
+          Number(accumulator) +
+          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+        );
+      },
+      0);
+    };
+  
+    console.log(selectedAgreement, "selectedAgreement");
+  
+    totalBillAmount = tableItemData?.reduce(function (
+      accumulator: any,
+      item: any
+    ) {
+          // setTotalAmount(totalBillAmount) 
+  
+      console.log("totalBillAmount2",totalBillAmount)
+  
+      return (
+        Number(accumulator) +
+        Number(item?.netValue ? item?.netValue : item?.price)
+      );
+  
+    },
+    0);
+    console.log()
+  
+    totalPaidAmount = apiSchemaData?.payments
+      ? apiSchemaData?.payments?.reduce(function (accumulator: any, item: any) {
+          return Number(accumulator) + Number(item?.paymentAmount / 100);
+        }, 0)
+      : 0;
+  
+        
+
+    apiSchemaData.amountPaid = totalBillAmount;
+    apiSchemaData.totalPaidAmount = totalBillAmount;
+    apiSchemaData.serviceAmount = totalBillAmount;
+    apiSchemaData.totalAmount = totalBillAmount
+    if(apiSchemaData?.amount>totalBillAmount){
+     // alert("jj")
+      totalDueAmount=0
+    
+    }else{
+      totalDueAmount = totalBillAmount-(apiSchemaData?.amount)
+    }
+    console.log(apiSchemaData,`totalBillAmounttotalBillAmount`)
+   
+    setApiSchemaData(apiSchemaData);
+  return (
+    <>
+      {/* <h1>Deposit Bill Total</h1> */}
+      <div className="border-t border-b ">
+        <dl
+          className={
+            "grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-4 md:divide-y-0 md:divide-x"
+          }
+        >
+          <div className="px-4 py-5 sm:p-6">
+            <dt className="text-base font-normal text-gray-900">
+              Total Amount
+            </dt>
+            <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+              <div className="flex items-baseline text-2xl font-semibold">
+                <span className="mr-2 text-sm font-medium text-gray-500">
+                  INR
+                </span>
+                {totalBillAmount ? totalBillAmount : apiSchemaData?.serviceAmount}
+              </div>
+            </dd>
+          </div>
+<div>
+          <div className="px-4 py-5 sm:p-6">
+            <dt className="text-base font-normal text-gray-900">
+             Available Deposit Amount
+            </dt>
+            <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+              <div className="flex items-baseline text-2xl font-semibold">
+                <span className="mr-2 text-sm font-medium text-gray-500">
+                  INR
+                </span>
+                {Number(apiSchemaData?.amount)}
+                {/* {totalPaidAmount > 0 ? (
+                <div
+                  onClick={openModel}
+                  className="underline cursor-pointer inline-flex items-baseline px-2.5 py-0.5 rounded-full text-sm font-medium md:mt-2 lg:mt-0"
+                >
+                  View Transactions
+                </div>
+              ) : null} */}
+
+              </div>
+            </dd>
+          </div>
+          </div>
+
+          <div className="px-4 py-5 sm:p-6">
+            <dt className="text-base font-normal text-gray-900">Amount Due</dt>
+            <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+              <div className="flex items-baseline text-2xl font-semibold">
+                <span className="mr-2 text-sm font-medium text-gray-500">
+                  INR
+                </span>
+                {totalDueAmount}
+              </div>
+            </dd>
+          </div>
+
+          {/* <div className="px-4 py-5 sm:p-6">
+              <dt className="text-base font-normal text-gray-900">
+                Refund Amount
+              </dt>
+              <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                <div className="flex items-baseline text-2xl font-semibold">
+                  <span className="mr-2 text-sm font-medium text-gray-500">
+                    INR
+                  </span>
+                  
+                </div>
+              </dd>
+            </div> */}
+        </dl>
+      </div>
+
+      <Modal
+        title="AddItem"
+        onClose={() => setShowModel(false)}
+        show={showModel}
+      >
+        <TransactionHistory apiSchemaData={apiSchemaData} />
+      </Modal>
+    </>
+  );
+}

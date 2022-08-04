@@ -15,7 +15,7 @@ const CashPdf = () => {
 
   useEffect(() => {
     ahllbillingService
-      .getOrderByOrderId(
+      .getOrderByOrderIdwithToken(
         orderId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         authToken
@@ -112,6 +112,7 @@ const CashPdf = () => {
         </div>
         <table className="min-w-full divide-y divide-gray-300 w-full">
           <thead className="bg-gray-50">
+            <tr>
             <th
               scope="col"
               className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
@@ -136,6 +137,7 @@ const CashPdf = () => {
             >
               Paid Amount
             </th>
+            </tr>
           </thead>
           <tr>
             <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">

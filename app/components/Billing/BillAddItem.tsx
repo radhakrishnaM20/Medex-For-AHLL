@@ -1,7 +1,9 @@
-import {useState, useEffect} from "react";
+import { useState, useEffect } from "react";
+import { DepositStatus, MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import content from "../../services/content.service";
-import {CheckIcon, SelectorIcon} from "@heroicons/react/solid";
-import {Combobox} from "@headlessui/react";
+import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
+import { Combobox } from "@headlessui/react";
+import configService from "../../config/index";
 import skuservice from "../../services/sku.service";
 import Slider from "./slider";
 import {debounceTime, Subject} from "rxjs";
@@ -470,6 +472,7 @@ const BillAddItem = ({searchItemFrom, rateCardId, onItemSelected}: any) => {
                                       )}
                                   >
                                     {item?.skuName}
+                                    {/* {item?.itemCode} */}
                                   </span>
                                                                 <span
                                                                     className={classNames(

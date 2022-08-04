@@ -42,19 +42,6 @@ function TransactionHistory({ apiSchemaData }: any) {
   };
   const exchangeToken = localStorage.getItem("exchangeToken");
 
-  const sendWindowUrl = (contest:any) => {
-    console.log("dbfiuahsjfhasjkhfjkdabfjkw")
-    ahllbillingService.sendWindowurl(window.location.href).then(
-      response=>{
-        console.log(response);  
-      }
-    ).catch(err=>console.log(err.message))
-    router.push({
-      pathname: "/print/cashPdf",
-      query: {orderId, paymentId: contest?.paymentId, authToken: exchangeToken},
-    });
-  }
-
   return (
     <div>
       <div className="billTotal-main mt-3 ">
@@ -117,7 +104,12 @@ function TransactionHistory({ apiSchemaData }: any) {
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           <button
                             className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                            onClick={sendWindowUrl}
+                            onClick={()=>{
+                              router.push({
+                                pathname: "/print/cashPdf",
+                                query: {orderId, paymentId: contest?.paymentId, authToken: exchangeToken},
+                              });
+                            }}
                           >
                             download
                           </button>
