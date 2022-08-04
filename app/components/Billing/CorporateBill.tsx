@@ -63,7 +63,7 @@ const CorporateBill = () => {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
     });
-
+  const exchangeToken = localStorage.getItem("exchangeToken");
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [creditAt, setCreditAt] = useState(initialValues);
   const [showModal, setShowModal] = useState(false);
@@ -93,7 +93,7 @@ const CorporateBill = () => {
         ).then((res) => res.data?.order);
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
-        paymentOrderCreate.medexOrderId=objOrderId;
+        paymentOrderCreate.medexOrderId = objOrderId;
         console.log(medexOrder, "apiSchemaFormat1");
         (apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId),
           (apiSchemaFormat.orderId = medexOrder?.orderId);
@@ -290,7 +290,7 @@ const CorporateBill = () => {
         if (estimateRoutingStatus) {
           router.push({
             pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId, authToken: exchangeToken},
+            query: { orderId: res?.data?.orderId, authToken: exchangeToken },
           });
         }
         if (apiSchemaData?.status == "closed") {
@@ -318,7 +318,7 @@ const CorporateBill = () => {
   ) {
     return Number(accumulator) + Number(item?.paymentAmount);
   },
-  0);
+    0);
 
   // let dueAmount =
   //   apiSchemaData?.totalAmount -
@@ -348,32 +348,32 @@ const CorporateBill = () => {
   ) {
     return item?.isCancelled === true
       ? Number(accumulator) +
-          Number(item?.netValue)
+      Number(item?.netValue)
       : Number(accumulator) + Number(0);
   },
-  0);
+    0);
 
   let sponshipAmount =
     apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT
       ? selectedAgreement?.sponsorshipPercent
         ? (Number(selectedAgreement?.sponsorshipPercent) *
-            tableItemData?.reduce(function (accumulator: any, item: any) {
-              return (
-                Number(accumulator) +
-                Number(item?.netValue)
-              );
-            }, 0)) /
-          100
+          tableItemData?.reduce(function (accumulator: any, item: any) {
+            return (
+              Number(accumulator) +
+              Number(item?.netValue)
+            );
+          }, 0)) /
+        100
         : apiSchemaData?.employerToPay
-        ? apiSchemaData?.employerToPay
-        : 0
+          ? apiSchemaData?.employerToPay
+          : 0
       : 0;
 
   const dueAmount =
     tableItemData?.reduce(function (accumulator: any, item: any) {
       return (
         Number(accumulator) +
-        Number (item?.netValue) 
+        Number(item?.netValue)
       );
     }, 0) -
     Number(sponshipAmount) -
@@ -383,15 +383,15 @@ const CorporateBill = () => {
   console.log(sponshipAmount, dueAmount, Number(paidAmount), "sponshipAmount");
 
   const paymentOrderCreate = {
-    clientId:apiSchemaData?.clientId,
-    facilityInfo:apiSchemaData?.facilityInfo,
-    medexOrderId:apiSchemaData?.orderId,
-    merchantId:process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
+    clientId: apiSchemaData?.clientId,
+    facilityInfo: apiSchemaData?.facilityInfo,
+    medexOrderId: apiSchemaData?.orderId,
+    merchantId: process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
     lineItems: apiSchemaData.lineItems,
     redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
     referenceId: apiSchemaData?.customerInfo?.appUserId,
-      extraInfo: partialAmount?partialAmount*100:dueAmount>0?dueAmount*100:0,
-      finalAmount:partialAmount?partialAmount*100:dueAmount>0?dueAmount*100:0
+    extraInfo: partialAmount ? partialAmount * 100 : dueAmount > 0 ? dueAmount * 100 : 0,
+    finalAmount: partialAmount ? partialAmount * 100 : dueAmount > 0 ? dueAmount * 100 : 0
   };
 
   const updateOpenOrder = () => {
@@ -414,7 +414,7 @@ const CorporateBill = () => {
         if (estimateRoutingStatus) {
           router.push({
             pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId, authToken: exchangeToken},
+            query: { orderId: res?.data?.orderId, authToken: exchangeToken },
           });
         }
       } else {
@@ -654,7 +654,7 @@ const CorporateBill = () => {
         />
       </div>
       {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
-      tableItemData.length > 0 ? (
+        tableItemData.length > 0 ? (
         <div>
           <div>
             <ItemsList
