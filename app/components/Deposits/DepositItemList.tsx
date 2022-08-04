@@ -1,31 +1,96 @@
 import { useState, useEffect, useCallback } from "react";
-import { table } from "console";
+import { log, table } from "console";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
-import rateCard from "../../pages/billing/rateCard";
 
-const DepositItemsList = ({
+import taxGroupService from "../../services/tax.service";
+import { content } from "html2canvas/dist/types/css/property-descriptors/content";
+
+let corpTaxAmountSum = 0;
+
+const ItemsList = ({
   tableItemData,
   setTableItemData,
   ApiData,
   setApiSchemaData,
   setHideCancel,
   hidecancel,
+  mappedItems,
+  setMappedItems,
 }: any) => {
   const [show, setShow] = useState(false);
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
   const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();
-  console.log(hidecancel, "hidecancel");
+  const [open, setopen] = useState(false);
+  const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
+  const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
 
-  console.log(  tableItemData,
-     "tableItemData while adding in items");
+  const openTaxModal = () => {
+    setopen(true);
+  };
+
+  console.log(tableItemData, "hidecancel");
+
+  useEffect(() => {
+    (async () => {
+      console.log("Table item data1", tableItemData);
+      if (tableItemData.length > 0) {
+        console.log("called length", tableItemData.length);
+        const taxGroups = (await taxGroupService.getTaxGroups())?.data
+          ?.taxGroups;
+        console.log("taxGroups: ", taxGroups);
+        tableItemData.map((data: any) => {
+          if (data.itemType == "package") {
+            let totalPackageTaxAmount = 0,
+              totalPackageNetAmount = 0;
+            data.inclusions.map((inc: any) => {
+              const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
+              console.log({ taxAmount, taxGroup });
+              totalPackageTaxAmount += taxAmount;
+              totalPackageNetAmount += taxAmount + inc.price;
+              data.taxGroup = taxGroup;
+            });
+
+            data.taxAmount = totalPackageTaxAmount;
+            data.netValue = totalPackageNetAmount;
+          } else {
+            const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
+            let netValue = taxAmount + Number(data.price);
+            console.log({ taxAmount, netValue }, `taxamount`);
+            data.taxAmount = taxAmount;
+            data.netValue = netValue;
+            data.taxGroup = taxGroup;
+          }
+        });
+        setMappedItems(tableItemData);
+        console.log("after mapping", tableItemData);
+      }
+    })();
+  }, [tableItemData]);
+
+  console.log(mappedItems, "mapped items");
+
+  const getTaxAmount = (contest: any, taxGroups: any) => {
+    const taxGroup = taxGroups.find(
+      (group: any) => group.taxGroupId === contest.taxInfo
+    );
+
+    let totalTaxPer = 0;
+    taxGroup?.taxes?.forEach(
+      (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
+    );
+    console.log({ taxGroup });
+    return {
+      taxAmount: contest?.price * (totalTaxPer / 100),
+      taxGroup,
+    };
+  };
 
   let isEditable =
     (ApiData?.orderType === MedexOrderType.RETAIL ||
       ApiData?.orderType === MedexOrderType.CUSTOM) &&
     (ApiData?.status === MedexOrderStatus.OPEN ||
       ApiData?.status === MedexOrderStatus.NEW);
-  console.log(isEditable, "Custom is editable check");
-
-  console.log(tableItemData, "table item data from auto fill");
 
   const deleteItems = async (itemId: any, e: any) => {
     e.preventDefault();
@@ -36,8 +101,28 @@ const DepositItemsList = ({
       );
       setTableItemData(newTableItemData);
     } else {
-      alert("you can not delete all items...!");
+      setAlertMessageStatus(true);
+      setAlertMessage("you cannot delete all items...!");
     }
+  };
+
+  const quantityIncrementhanler = async (idx: any, itemId: any) => {
+    if (itemId === tableItemData[idx]?.itemId) {
+      tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
+      tableItemData[idx].price =
+        tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+    }
+    // setMappedItems([...mappedItems])
+    setTableItemData([...tableItemData]);
+  };
+
+  const quantityDecrementhanler = async (idx: any) => {
+    let tableData = [...tableItemData];
+    if (tableData[idx].quantity > 1) {
+      tableData[idx].quantity = tableData[idx]?.quantity - 1;
+      tableData[idx].price = tableData[idx].unitPrice * tableData[idx].quantity;
+    }
+    setTableItemData(tableData);
   };
 
   const checkBoxHandler = (e: any, context: any, idx: any) => {
@@ -57,40 +142,39 @@ const DepositItemsList = ({
       });
     }
   };
-  useEffect(() => {
-    if (ApiData?.skus) {
-      ApiData.skus = tableItemData;
-      setApiSchemaData(ApiData);
-      console.log(tableItemData, "use effect calling");
-    }
-  }, [tableItemData]);
 
   console.log(tableItemData, "table item data out func");
- 
-  console.log('setTableItemData',tableItemData)
 
   const settingTotalAmount = (e: any, contest: any, idx: any) => {
     setPriceOfItemForCustom(e.target.value);
+    if (e.target.value < 0) {
+      e.target.value = 0;
+    }
+
     tableItemData.forEach((items: any) => {
       if (items.itemId === contest.itemId) {
-        items.unitPrice = Number(e.target.value);
+        items.unitPrice = Number(e.target.value) ? Number(e.target.value) : 0;
         items.price = items.quantity * items.unitPrice;
         console.log(items, "item of changed price");
       }
     });
-    setTableItemData([...tableItemData]);
 
-   // console.log(ApiData?.lineItems, "api data in setting total amount");
+    setTableItemData([...tableItemData]);
+    console.log(ApiData?.lineItems, "api data in setting total amount");
   };
-  console.log(tableItemData, "api data in setting total amount");
+  console.log(ApiData, "api data in setting total amount");
 
   const showSlider = () => {
     setShow(true);
   };
-
   return (
     <>
       <div className="flex flex-col border ">
+        {/* <div className="bg-white  border-b border-gray-200 sm:px-6">
+          <h3 className="text-lg leading-6 font-medium text-gray-900">
+            {ApiData?.rateCardInfo?.rateCardName}
+          </h3>
+        </div> */}
         <div>
           <h1></h1>
         </div>
@@ -106,14 +190,14 @@ const DepositItemsList = ({
                     >
                       SL. NO
                     </th>
-                   
+                    {ApiData?.orderType === MedexOrderType.RETAIL ? (
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                       >
-                        SKU Code
+                        Rate Card
                       </th>
-                    
+                    ) : null}
 
                     {ApiData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? (
@@ -155,22 +239,41 @@ const DepositItemsList = ({
                     >
                       QUANTITY
                     </th>
+
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      PRICE
+                      GROSS VALUE
                     </th>
+                    <th
+                      scope="col"
+                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                    >
+                      TAX AMOUNT
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                    >
+                      NET VALUE
+                    </th>
+                    {isEditable && (
+                      <th
+                        colSpan={2}
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                      >
+                        Actions
+                      </th>
+                    )}
+                    <th></th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {tableItemData ? (
-                    tableItemData.map((contest: any, idx: any) => {
-                      console.log(
-                        contest?.packageName,
-                        ApiData?.orderType,
-                        "packageName"
-                      );
+                  {mappedItems ? (
+                    mappedItems?.map((contest: any, idx: any) => {
+                      console.log("in mapping", contest);
                       const message = "No items Added";
                       console.log(
                         ApiData?.lineItems?.filter(
@@ -211,13 +314,28 @@ const DepositItemsList = ({
                           <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
                           </td>
-                          
+                          {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.itemCode}
+                              {contest?.rateCardName}
                             </td>
-                          
+                          ) : null}
 
-                          
+                          {MedexOrderType.CORPORATE_AGREEMENT ===
+                          ApiData?.orderType ? (
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              <div>
+                                {contest.inclusions ? (
+                                  <a
+                                    onClick={(e) => showSlider()}
+                                    className="underline text-grey-700 mt-2 mr-2 cursor-pointer"
+                                  >
+                                    {contest?.packageName}
+                                  </a>
+                                ) : contest?.packageName}
+
+                              </div>
+                            </td>
+                          ) : null}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.group?.groupName}
@@ -234,12 +352,9 @@ const DepositItemsList = ({
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {MedexOrderType.CUSTOM === ApiData?.orderType ? (
                               <input
-                                type="number"
-                                value={
-                                  contest?.unitPrice > 0
-                                    ? contest?.unitPrice
-                                    : null
-                                }
+                                type="text"
+                                defaultValue={0}
+                                value={contest?.unitPrice}
                                 disabled={!isEditable}
                                 className="w-24 py-1 px-2 rounded-lg"
                                 onChange={(e) => {
@@ -253,15 +368,138 @@ const DepositItemsList = ({
                             )}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.quantity}
-                            
+                            {isEditable && (
+                              <button
+                                type="button"
+                                onClick={() => quantityDecrementhanler(idx)}
+                                className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                              >
+                                -
+                              </button>
+                            )}
+                            {tableItemData[idx]?.quantity}
+                            {isEditable && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  quantityIncrementhanler(idx, contest?.itemId)
+                                }
+                                className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                              >
+                                +
+                              </button>
+                            )}
                           </td>
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {Number(contest?.unitPrice) *
-                              Number(contest?.quantity)}
+                              Number(tableItemData[idx]?.quantity)}
                           </td>
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 mt-1 flex">
+                            {contest.taxAmount
+                              ? contest.taxAmount
+                              : "--"}
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-3.5 w-3.5 ml-1"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              onClick={() => {
+                                openTaxModal();
+                                setSelectedTaxGroup(contest?.taxGroup);
+                              }}
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                              />
+                            </svg>
+                          </td>
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.netValue
+                              ? contest.netValue
+                              : "---"}
+                          </td>
+                          {isEditable && (
+                            <td
+                              className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
+                              colSpan={3}
+                            >
+                              {(ApiData?.status === MedexOrderStatus.OPEN ||
+                                ApiData?.status === MedexOrderStatus.NEW) &&
+                              ApiData?.orderType !==
+                                MedexOrderType?.CORPORATE_AGREEMENT ? (
+                                <button
+                                  onClick={(e) =>
+                                    deleteItems(
+                                      contest?.item?.itemId
+                                        ? contest?.item?.itemId
+                                        : contest?.itemId,
+                                      e
+                                    )
+                                  }
+                                  style={{
+                                    pointerEvents: "initial",
+                                  }}
+                                >
+                                  <a href="#">
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      className="h-6 w-6"
+                                      viewBox="0 0 20 20"
+                                      fill="#E83A14"
+                                    >
+                                      <path
+                                        fillRule="evenodd"
+                                        d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                        clipRule="evenodd"
+                                      />
+                                    </svg>
+                                  </a>
+                                </button>
+                              ) : (
+                                ""
+                              )}
+                            </td>
+                          )}
 
+                          {ApiData?.status === MedexOrderStatus.PENDING ||
+                          ApiData?.status === MedexOrderStatus.CLOSED ||
+                          ApiData?.status ===
+                            MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
+                            ApiData?.lineItems?.filter(
+                              (items: any) =>
+                                items.itemId === contest?.itemId &&
+                                items.isCancelled === true
+                            ) && hidecancel === false ? (
+                              <td>
+                                <input
+                                  type="checkbox"
+                                  disabled={contest?.isCancelled}
+                                  checked={contest?.isCancelled}
+                                  onClick={(e) =>
+                                    checkBoxHandler(e, contest, idx)
+                                  }
+                                />
+                              </td>
+                            ) : (
+                              <td>
+                              <input
+                                type="checkbox"
+                               // disabled={contest?.isCancelled}
+                                checked={contest?.isCancelled}
+                                onClick={(e) =>
+                                  checkBoxHandler(e, contest, idx)
+                                }
+                              />
+                            </td>
+                            )
+                          ) : (
+                            ""
+                          )}
                         </tr>
                       );
                     })
@@ -278,7 +516,8 @@ const DepositItemsList = ({
           </div>
         </div>
       </div>
+     
     </>
   );
 };
-export default DepositItemsList;
+export default ItemsList;

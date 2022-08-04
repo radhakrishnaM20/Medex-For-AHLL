@@ -401,7 +401,7 @@ const ItemsList = ({
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 mt-1 flex">
                             {contest.taxAmount
-                              ? contest.taxAmount.toFixed(2)
+                              ? contest.taxAmount
                               : "--"}
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
@@ -424,7 +424,7 @@ const ItemsList = ({
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.netValue
-                              ? contest.netValue.toFixed(2)
+                              ? contest.netValue
                               : "---"}
                           </td>
                           {isEditable && (
