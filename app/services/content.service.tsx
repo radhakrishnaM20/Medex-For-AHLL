@@ -149,6 +149,21 @@ class Conetnt {
       data,
     });
   }
+  getSkuServiceGroup() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.getSkuServiceGroup}`,
+    });
+  }
+
+  getSkuServiceSubGroup(data: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.getSkuServiceSubGroup}`,
+      data,
+    });
+  }
+
   getServiceSubGroupByFilter(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
