@@ -23,6 +23,7 @@ export default function BillTotal(
     let totalPaidAmount = 0;
     let totalDueAmount = 0;
     let totalRefundableAmount = 0;
+    
   
     const openModel = () => {
       setShowModel(true);
