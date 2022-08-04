@@ -38,6 +38,7 @@ export default function MedexUid({ color }: any, e: any) {
 
   const [Corpempupload, setCorpempupload] = useState<any>([]);
   const [getPatientData, setGetPatientData] = useState([]);
+  console.log(getPatientData, "PatientData In Dynamic File")
   //******Get Corporate Data API**********//
   const router = useRouter();
   const displayuserDetails = async () => {
@@ -326,11 +327,11 @@ export default function MedexUid({ color }: any, e: any) {
             <div className="col-span-8 sm:col-span-8 lg:col-span-8">
               <div
                 className="bg-white shadow rounded-md"
-                // style={{
-                //   width: `${
-                //     routerNew.query?.showPackage === "hide" ? "95.5vw" : "100%"
-                //   }`,
-                // }}
+              // style={{
+              //   width: `${
+              //     routerNew.query?.showPackage === "hide" ? "95.5vw" : "100%"
+              //   }`,
+              // }}
               >
                 {/* =====================   Wallet Section Start ==================== */}
                 <div>
@@ -408,7 +409,7 @@ export default function MedexUid({ color }: any, e: any) {
                                         <Listbox.Options
                                           className={
                                             Otype !==
-                                            MedexOrderType.CORPORATE_AGREEMENT
+                                              MedexOrderType.CORPORATE_AGREEMENT
                                               ? "origin-top-right absolute z-10 right-0 mt-2 w-36 rounded-md shadow-lg overflow-hidden bg-white divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none"
                                               : "origin-top-right absolute z-10 right-0 mt-2 w-44 rounded-md shadow-lg overflow-hidden bg-white divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none"
                                           }
@@ -511,7 +512,7 @@ export default function MedexUid({ color }: any, e: any) {
                       <TabPanel>
                         <Openorders
                           patientData={getPatientData}
-                          // getFlowType={setGetFlowType}
+                        // getFlowType={setGetFlowType}
                         />
                       </TabPanel>
                       {/* <TabPanel>

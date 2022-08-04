@@ -31,9 +31,9 @@ const Wallet = ({ getPatientData }: any) => {
     );
 
     //===============getting Wallet data and patient Data  Handler Fucntion Starts {Running in UseEffect} ==================//
-
+    console.log(getPatientData, "patientData in Wallet")
     const walletHandler = async (getPatientData: any) => {
-        const patientNumber = getPatientData?.data?.user?.appUserInfo?.mobileNumber;
+        const patientNumber = getPatientData?.appUserInfo?.mobileNumber;
         const wallet: any = await ahllWalletService.getWalletByNumber(patientNumber);
         setWalletData(wallet);
     }
@@ -48,31 +48,28 @@ const Wallet = ({ getPatientData }: any) => {
         if (walletFilter?.data?.singleWalletData === null || walletFilter?.data?.singleWalletData === undefined) {
             try {
                 const patientAddress = {
-                    "address": getPatientData?.data?.user?.appUserInfo?.permanentAddress?.address,
-                    "address1": getPatientData?.data?.user?.appUserInfo?.permanentAddress?.address1,
-                    "country": getPatientData?.data?.user?.appUserInfo?.permanentAddress?.country,
-                    "nationality": getPatientData?.data?.user?.appUserInfo?.permanentAddress?.nationality,
-                    "pincode": getPatientData?.data?.user?.appUserInfo?.permanentAddress?.pincode
+                    "address": getPatientData?.appUserInfo?.address,
                 }
 
                 const createWalletObj = {
-                    "clientId": getPatientData?.data?.user?.appId,
+                    "clientId": getPatientData?.appUserId,
                     "customerInfo": {
-                        "medexUid": getPatientData?.data?.user?.medexUID,
-                        "appUserId": getPatientData?.data?.user?.appUserId,
-                        "appUserDisplayId": getPatientData?.data?.user?.appUserDisplayId,
-                        "fullName": getPatientData?.data?.user?.appUserInfo?.name,
-                        "age": getPatientData?.data?.user?.appUserInfo?.age,
-                        "gender": getPatientData?.data?.user?.appUserInfo?.gender,
-                        "email": getPatientData?.data?.user?.appUserInfo?.email,
-                        "phone": Number(getPatientData?.data?.user?.appUserInfo?.mobileNumber),
+                        "medexUid": getPatientData?.medexUID,
+                        "appUserId": getPatientData?.appUserId,
+                        "appUserDisplayId": getPatientData?.appUserDisplayId,
+                        "fullName": getPatientData?.appUserInfo?.fullName,
+                        "age": getPatientData?.appUserInfo?.age,
+                        "gender": getPatientData?.appUserInfo?.gender,
+                        "email": getPatientData?.appUserInfo?.email,
+                        "phone": Number(getPatientData?.appUserInfo?.mobileNumber),
                         "address": patientAddress,
-                        "uhid": null
+                        "prismUHID": getPatientData?.prismUHID,
                     },
                     "transactionType": "credit",
                     "transactionAmount": 0
                 }
 
+                console.log(createWalletObj, "DataObject")
                 await ahllWalletService.createWallet(createWalletObj);
                 setSuccessMessage("Wallet Created Succesfully")
                 setOpen(true);
@@ -201,7 +198,7 @@ const Wallet = ({ getPatientData }: any) => {
                                 <div className="grid grid-cols-1">
                                     <div className="flex text-center">
                                         <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3 mr-2" onClick={(e) => setFalgForAmount(true)}> Amount Deposit</button>
-                                        <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3" onClick={() => routerNew.push({ pathname: '../billing/wallethistory', query: { customerNumber: getPatientData?.data?.user?.appUserInfo?.mobileNumber } })}>View History</button>
+                                        <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3" onClick={() => routerNew.push({ pathname: '../billing/wallethistory', query: { customerNumber: getPatientData?.appUserInfo?.mobileNumber } })}>View History</button>
                                     </div>
                                 </div>
                             </section> : ""
