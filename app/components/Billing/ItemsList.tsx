@@ -37,7 +37,6 @@ const ItemsList = ({
 
   useEffect(() => {
     (async () => {
-      console.log("Table item data1", tableItemData);
       if (tableItemData.length > 0) {
         console.log("called length", tableItemData.length);
         const taxGroups = (await taxGroupService.getTaxGroups())?.data
