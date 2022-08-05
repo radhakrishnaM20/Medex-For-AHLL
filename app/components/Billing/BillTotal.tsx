@@ -27,42 +27,44 @@ const BillTotal = ({
   let totalPaidAmount = 0;
   let totalDueAmount = 0;
   let totalRefundableAmount = 0;
+  let totalAfterDiscount = 0;
 
   const openModel = () => {
     setShowModel(true);
   };
 
-  const totalAmountFromTable = () => {
-    totalBillAmount = tableItemData?.reduce(function (
-      accumulator: any,
-      item: any
-    ) {
-      return (
-        Number(accumulator) +
-        Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-      );
-    },
-    0);
-  };
-
   console.log(selectedAgreement, "selectedAgreement");
 
   totalBillAmount = mappedItems?.reduce(function (accumulator: any, item: any) {
-    // setTotalAmount(totalBillAmount)
-
     totalBillAmount = mappedItems?.reduce(function (
       accumulator: any,
       item: any
     ) {
-      // setTotalAmount(totalBillAmount)
-
-      console.log("totalBillAmount2", totalBillAmount);
       return Number(accumulator) + Number(item?.netValue ? item?.netValue : 0);
     },
     0);
 
     return Number(accumulator) + Number(item?.netValue);
   }, 0);
+
+  totalAfterDiscount = mappedItems?.reduce(function (
+    accumulator: any,
+    item: any
+  ) {
+    totalAfterDiscount = mappedItems?.reduce(function (
+      accumulator: any,
+      item: any
+    ) {
+      return (
+        Number(accumulator) +
+        Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : 0)
+      );
+    },
+    0);
+
+    return Number(accumulator) + Number(item?.totalAfterDiscount);
+  },
+  0);
 
   totalPaidAmount = apiSchemaData?.payments
     ? apiSchemaData?.payments?.reduce(function (accumulator: any, item: any) {
@@ -79,10 +81,10 @@ const BillTotal = ({
         ? apiSchemaData?.employerToPay
         : 0
       : 0;
-
+  console.log(totalAfterDiscount);
   totalDueAmount =
-    (apiSchemaData?.totalAmount
-      ? apiSchemaData?.totalAmount
+    (totalAfterDiscount
+      ? totalAfterDiscount
       : tableItemData?.reduce(function (accumulator: any, item: any) {
           return (
             Number(accumulator) +
@@ -98,8 +100,8 @@ const BillTotal = ({
           : Number(accumulator) + Number(0);
       }, 0) >=
     0
-      ? (apiSchemaData?.totalAmount
-          ? apiSchemaData?.totalAmount
+      ? (totalAfterDiscount
+          ? totalAfterDiscount
           : tableItemData?.reduce(function (accumulator: any, item: any) {
               return (
                 Number(accumulator) +
@@ -148,8 +150,8 @@ const BillTotal = ({
         : 0
       : totalRefundableAmount;
 
-  console.log(totalDueAmount, "total due amounts");
   apiSchemaData.totalAmount = totalBillAmount;
+  apiSchemaData.totalAfterDiscount = totalAfterDiscount;
   apiSchemaData.totalPaidAmount = totalPaidAmount;
   apiSchemaData.customerToPay =
     apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT
@@ -166,18 +168,37 @@ const BillTotal = ({
             "grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-4 md:divide-y-0 md:divide-x"
           }
         >
-          <div className="px-4 py-5 sm:p-6">
-            <dt className="text-base font-normal text-gray-900">
-              Total Amount
-            </dt>
-            <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
-              <div className="flex items-baseline text-2xl font-semibold">
-                <span className="mr-2 text-sm font-medium text-gray-500">
-                  INR
-                </span>
-                {totalBillAmount ? totalBillAmount : apiSchemaData?.totalAmount}
-              </div>
-            </dd>
+          <div className="px-4 py-5 sm:p-6 flex justify-between">
+            <div>
+              <dt className="text-base font-normal text-gray-900">
+                Total Amount
+              </dt>
+              <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                <div className="flex items-baseline text-2xl font-semibold">
+                  <span className="mr-2 text-sm font-medium text-gray-500">
+                    INR
+                  </span>
+                  {totalBillAmount
+                    ? totalBillAmount
+                    : apiSchemaData?.totalAmount}
+                </div>
+              </dd>
+            </div>
+            <div className="">
+              <dt className="text-base font-normal text-gray-900">
+                After Discount Amount
+              </dt>
+              <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                <div className="flex items-baseline text-2xl font-semibold">
+                  <span className="mr-2 text-sm font-medium text-gray-500">
+                    INR
+                  </span>
+                  {totalAfterDiscount
+                    ? totalAfterDiscount
+                    : apiSchemaData?.totalAmount}
+                </div>
+              </dd>
+            </div>
           </div>
           {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
             <div className="px-4 py-5 sm:p-6">

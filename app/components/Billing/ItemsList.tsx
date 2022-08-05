@@ -58,16 +58,26 @@ const ItemsList = ({
             data.taxAmount = totalPackageTaxAmount;
             data.netValue = totalPackageNetAmount;
           } else {
-            const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
+            const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
+              data,
+              taxGroups
+            );
+            console.log(taxAfterDiscount, "checking tax");
             const netValue = taxAmount + data.price;
+            const netValueAfterDiscount =
+              taxAfterDiscount +
+              (data?.priceAfterDiscount
+                ? data?.priceAfterDiscount
+                : data?.price);
             console.log({ taxAmount, netValue }, `taxamount`);
             data.taxAmount = taxAmount;
+            data.taxAfterDiscount = taxAfterDiscount;
             data.netValue = netValue;
             data.taxGroup = taxGroup;
+            data.totalAfterDiscount = netValueAfterDiscount;
           }
         });
         setMappedItems(tableItemData);
-        console.log("after mapping", tableItemData);
       }
     })();
   }, [tableItemData]);
@@ -85,8 +95,16 @@ const ItemsList = ({
     );
     console.log({ taxGroup });
     console.log(contest, "checking discount");
-
+    console.log(
+      contest?.priceAfterDiscount * (totalTaxPer / 100),
+      "getting tax amount"
+    );
     return {
+      taxAfterDiscount:
+        (contest?.priceAfterDiscount
+          ? contest?.priceAfterDiscount
+          : contest?.price) *
+        (totalTaxPer / 100),
       taxAmount: contest?.price * (totalTaxPer / 100),
 
       taxGroup,
@@ -125,7 +143,7 @@ const ItemsList = ({
             e.target.value = 0;
             tempTableItemData[idx].discount = 0;
           } else {
-            tempTableItemData[idx].price =
+            tempTableItemData[idx].priceAfterDiscount =
               tempTableItemData[idx].unitPrice *
                 tempTableItemData[idx].quantity -
               (tempTableItemData[idx].unitPrice *
@@ -142,7 +160,7 @@ const ItemsList = ({
             e.target.value = 0;
             tempTableItemData[idx].discount = 0;
           }
-          tempTableItemData[idx].price =
+          tempTableItemData[idx].priceAfterDiscount =
             tempTableItemData[idx].unitPrice * tempTableItemData[idx].quantity -
             e.target.value;
           setTableItemData(tempTableItemData);
@@ -293,18 +311,6 @@ const ItemsList = ({
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      Group
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      Sub Group
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                    >
                       ITEM Details
                     </th>
                     <th
@@ -333,7 +339,13 @@ const ItemsList = ({
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      GROSS VALUE
+                      Gross VALUE
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                    >
+                      Discount Gross Value
                     </th>
 
                     <th
@@ -429,15 +441,16 @@ const ItemsList = ({
                           ) : null}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.group?.groupName}
-                          </td>
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.subGroup?.subGroupName}
-                          </td>
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.item?.itemName
-                              ? contest?.item?.itemName
-                              : contest?.itemName}
+                            <div>
+                              {contest?.item?.itemName
+                                ? contest?.item?.itemName
+                                : contest?.itemName}
+                            </div>
+                            <div>{contest?.group?.groupName}(Group )</div>
+
+                            <div>
+                              {contest?.subGroup?.subGroupName}(Sub-Group )
+                            </div>
                           </td>
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -522,13 +535,24 @@ const ItemsList = ({
                           ) : null}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {/* {Number(contest?.unitPrice) *
-                              Number(tableItemData[idx]?.quantity)} */}
-                            {Number(contest?.price)}
+                            {Number(contest?.unitPrice) *
+                              Number(tableItemData[idx]?.quantity)}
+                            {/* {Number(contest?.price)} */}
+                          </td>
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {Number(
+                              contest?.priceAfterDiscount
+                                ? contest?.priceAfterDiscount
+                                : contest?.price
+                            )}
                           </td>
 
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 mt-1 flex">
-                            {contest.taxAmount ? contest.taxAmount : "--"}
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 mt-5 flex">
+                            {contest.taxAfterDiscount
+                              ? contest.taxAfterDiscount
+                              : contest.taxAmount
+                              ? contest.taxAmount
+                              : "--"}
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               className="h-3.5 w-3.5 ml-1"
@@ -549,7 +573,11 @@ const ItemsList = ({
                             </svg>
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.netValue ? contest.netValue : "---"}
+                            {contest?.totalAfterDiscount
+                              ? contest.totalAfterDiscount
+                              : contest?.netValue
+                              ? contest?.netValue
+                              : "---"}
                           </td>
                           {isEditable && (
                             <td
