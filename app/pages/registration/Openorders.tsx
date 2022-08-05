@@ -4,6 +4,8 @@ import moment from "moment";
 import React, { Fragment, useEffect, useState } from "react";
 import Router, { useRouter } from "next/router";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
+import { useAppSelector } from "../../redux/hooks";
+
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import Loader from "../../components/Billing/Loader";
 import OrdersList from "../../components/Billing/OrdersList";
@@ -11,13 +13,15 @@ const Openorders: NextPage = ({ patientData }: any) => {
   const [Orderslist, setOrderslist] = useState<any>([]);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
   //code for getordersbypatient id
   const Ordersbyid = async () => {
     setLoading(true);
     let data = {
-      patientId: patientData?.data?.user?.appUserId,
-      facilityId: localStorage.getItem("facilityId"),
+      patientId: patientData?.appUserId,
+      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     };
     const ordersResult = await OPOrdersInfo.Getordersbyid(data);
     setOrderslist(
