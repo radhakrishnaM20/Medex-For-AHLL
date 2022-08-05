@@ -106,7 +106,7 @@ const Wallet = ({ getPatientData }: any) => {
         medexOrderId: walletData?.data?.singleWalletData?.walletId,
         merchantId: process.env.NEXT_PUBLIC_MERCHANT_ID, //"Fgo0iDPgJGABaR",
         lineItems: WalletDetails,
-        redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/walletpaymentsuccess`,
+        redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/Walletpaymentsuccess`,
         referenceId: getPatientData?.data?.user?.appUserId,
         extraInfo: walletTransferAmount * 100,
         finalAmount: walletTransferAmount * 100
