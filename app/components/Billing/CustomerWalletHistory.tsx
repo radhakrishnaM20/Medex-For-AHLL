@@ -2,23 +2,18 @@
 import { useState, useEffect } from "react";
 import ahllWalletService from "../../services/walletService.service";
 import { SearchIcon } from '@heroicons/react/solid'
-import { useRouter } from "next/router";
+
 import Fuse from "fuse.js";
 import { dateNew } from "./ReUsableFunctions";
-const CustomerWalletHistory = () => {
+const CustomerWalletHistory = ({ patientNumber }: any) => {
 
     const [walletHistory, setWalletHistory] = useState([]);
     const [filterData, setFilterData] = useState([]);
     const [transationTypeFilter, setTransationTypeFilter] = useState([]);
 
-    const router = useRouter();
-    const customerNumber = router.query.customerNumber;
+    const customerNumber = Number(patientNumber);
 
-    console.log(customerNumber, "CustomerNumber")
     const getHistory = async () => {
-
-        const test = await ahllWalletService.getWalletHistoryByNumber(customerNumber);
-        console.log(test, "walletHistory");
         const walletHistoryData = await ahllWalletService.getWalletHistoryByNumber(customerNumber);
         setWalletHistory(walletHistoryData?.data?.getHistory);
         setTransationTypeFilter(walletHistoryData?.data?.getHistory)
@@ -60,8 +55,8 @@ const CustomerWalletHistory = () => {
         <>
             <div className="px-4 sm:px-6 lg:px-8">
                 <div className="mt-8 flex flex-col">
-                    <div className="flex mb-1 justify-end">
-                        <div className="mx-5 mt-1">
+                    <div className="flex mb-1 justify-start">
+                        <div className="ml-1 mt-1">
                             <select className="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                                 name="paymentType" id="paymentType" onChange={(e) => transationCheckHandler(e)}>
                                 <option value="allData">Transaction Type</option>
@@ -84,8 +79,11 @@ const CustomerWalletHistory = () => {
                                 />
                             </div>
                         </div>
+
                     </div>
-                    <small className="self-end">You can search by transaction type , Name , Email and Mobile Number</small>
+                    <div className="flex mt-2 mb-5 ml-1">
+                        <small className="self-end">You can search by transaction type , Name , Email and Mobile Number</small>
+                    </div>
                     <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
                         <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
                             <div className="pb-5 "> <h2 className="text-2xl font-bold">Transaction History</h2></div>

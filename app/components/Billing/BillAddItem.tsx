@@ -626,39 +626,39 @@ const BillAddItem = ({
                                     {/* {item?.skuName} */}
                                     {/* {item?.itemCode} */}
                                   </span>
-                                 { apiData?.orderType ===
-                                        MedexOrderType.RETAIL?
-                                        <span
-                                        className={classNames(
-                                          "truncate",
-                                          selected && "font-semibold"
-                                        )}
-                                      >
-                                        {item?.itemInfo?.itemName}
-                                        <br />
-                                        <p className="text-xs">{item?.itemInfo?.itemCode} | {item?.itemInfo?.itemPrice}</p>
-    
-                                        <p>
-                                          {apiData?.orderType ===
-                                            MedexOrderType.RETAIL ? (
-                                            <span
-                                              className={classNames(
-                                                "truncate text-gray-500",
-                                                active
-                                                  ? "text-indigo-200"
-                                                  : "text-gray-500"
-                                              )}
-                                            >
-                                              {item?.rateCardName}
-    
-                                            </span>
-    
-                                          ) : null}
-                                        </p>
-    
-                                      </span>
-                                      :null
-                                 }
+                                  {apiData?.orderType ===
+                                    MedexOrderType.RETAIL ?
+                                    <span
+                                      className={classNames(
+                                        "truncate",
+                                        selected && "font-semibold"
+                                      )}
+                                    >
+                                      {item?.itemInfo?.itemName}
+                                      <br />
+                                      <p className="text-xs">{item?.itemInfo?.itemCode} | {item?.itemInfo?.itemPrice}</p>
+
+                                      <p>
+                                        {apiData?.orderType ===
+                                          MedexOrderType.RETAIL ? (
+                                          <span
+                                            className={classNames(
+                                              "truncate text-gray-500",
+                                              active
+                                                ? "text-indigo-200"
+                                                : "text-gray-500"
+                                            )}
+                                          >
+                                            {item?.rateCardName}
+
+                                          </span>
+
+                                        ) : null}
+                                      </p>
+
+                                    </span>
+                                    : null
+                                  }
 
                                 </div>
                               </li>
