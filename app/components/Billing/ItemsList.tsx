@@ -188,16 +188,21 @@ const ItemsList = ({
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
 
       if (tableItemData[idx].discountApliedIn === "%") {
-        tableItemData[idx].price =
+        tableItemData[idx].priceAfterDiscount =
           tableItemData[idx].unitPrice * tableItemData[idx].quantity -
           (tableItemData[idx].unitPrice *
             tableItemData[idx].quantity *
             tableItemData[idx].discount) /
             100;
-      } else if (tableItemData[idx].discountApliedIn === "₹") {
+
         tableItemData[idx].price =
+          tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+      } else if (tableItemData[idx].discountApliedIn === "₹") {
+        tableItemData[idx].priceAfterDiscount =
           tableItemData[idx].unitPrice * tableItemData[idx].quantity -
           tableItemData[idx].discount;
+        tableItemData[idx].price =
+          tableItemData[idx].unitPrice * tableItemData[idx].quantity;
       }
     }
     // setMappedItems([...mappedItems])
@@ -205,19 +210,31 @@ const ItemsList = ({
   };
 
   const quantityDecrementhanler = async (idx: any) => {
-    if (tableItemData[idx].quantity > 1) {
-      tableItemData[idx].quantity = tableItemData[idx]?.quantity - 1;
-      if (tableItemData[idx].discountApliedIn === "%") {
-        tableItemData[idx].price =
-          tableItemData[idx].unitPrice * tableItemData[idx].quantity -
-          (tableItemData[idx].unitPrice *
-            tableItemData[idx].quantity *
-            tableItemData[idx].discount) /
+    let tableData = [...tableItemData];
+    if (tableData[idx].quantity > 1) {
+      tableData[idx].quantity = tableData[idx]?.quantity - 1;
+      if (tableData[idx].discountApliedIn === "%") {
+        tableData[idx].priceAfterDiscount =
+          tableData[idx].unitPrice * tableData[idx].quantity -
+          (tableData[idx].unitPrice *
+            tableData[idx].quantity *
+            tableData[idx].discount) /
             100;
-      } else if (tableItemData[idx].discountApliedIn === "₹") {
-        tableItemData[idx].price =
-          tableItemData[idx].unitPrice * tableItemData[idx].quantity -
-          tableItemData[idx].discount;
+
+        tableData[idx].price =
+          tableData[idx].unitPrice * tableData[idx].quantity;
+
+        // tableData[idx].price =
+        //   tableData[idx].unitPrice * tableData[idx].quantity -
+        //   tableData[idx].unitPrice * tableData[idx].quantity;
+      } else if (tableData[idx].discountApliedIn === "₹") {
+        tableData[idx].priceAfterDiscount =
+          tableData[idx].unitPrice * tableData[idx].quantity -
+          tableData[idx].discount;
+        tableData[idx].price =
+          tableData[idx].unitPrice * tableData[idx].quantity;
+        //   tableData[idx].price =
+        //     tableData[idx].unitPrice * tableData[idx].quantity;
       }
     }
     setTableItemData(tableData);
@@ -341,12 +358,15 @@ const ItemsList = ({
                     >
                       Gross VALUE
                     </th>
-                    <th
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      Discount Gross Value
-                    </th>
+                    {ApiData?.orderType ===
+                    MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                      <th
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                      >
+                        Discount Gross Value
+                      </th>
+                    )}
 
                     <th
                       scope="col"
@@ -494,9 +514,8 @@ const ItemsList = ({
                               </button>
                             )}
                           </td>
-                          {console.log(isEditable, "editable status")}
-                          {ApiData?.orderType !==
-                          MedexOrderType.CORPORATE_AGREEMENT ? (
+                          {ApiData?.orderType ===
+                          MedexOrderType.CORPORATE_AGREEMENT ? null : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               <div>
                                 <input
@@ -532,20 +551,23 @@ const ItemsList = ({
                                 </select>
                               </div>
                             </td>
-                          ) : null}
+                          )}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {Number(contest?.unitPrice) *
                               Number(tableItemData[idx]?.quantity)}
                             {/* {Number(contest?.price)} */}
                           </td>
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {Number(
-                              contest?.priceAfterDiscount
-                                ? contest?.priceAfterDiscount
-                                : contest?.price
-                            )}
-                          </td>
+                          {ApiData?.orderType ===
+                          MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {Number(
+                                contest?.priceAfterDiscount
+                                  ? contest?.priceAfterDiscount
+                                  : contest?.price
+                              )}
+                            </td>
+                          )}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 mt-5 flex">
                             {contest.taxAfterDiscount
