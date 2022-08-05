@@ -18,6 +18,7 @@ import { ordersSchema } from "../../schemaFiles/orders";
 import moment from "moment";
 import Loader from "./Loader";
 import AlertMesseages from "./AlertMesseages";
+import ahllbillingPrefernceService from "../../services/preferenceService";
 import SkeletonInput from "antd/lib/skeleton/Input";
 
 const RetailBill = () => {
@@ -45,13 +46,15 @@ const RetailBill = () => {
   const [loading, setLoading] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
-  const [totalAmount, setTotalAmount] = useState()
+  const [totalAmount, setTotalAmount] = useState();
   const [mappedItems, setMappedItems] = useState<any>();
-
 
   let estimateRoutingStatus = false;
 
   const getData = async () => {
+    const isDiscountEnabled =
+      await ahllbillingPrefernceService.getPreferences();
+    console.log(isDiscountEnabled, "is discount enabled");
     let amountPaid = 0;
     try {
       if (router.query.orderId) {
@@ -256,7 +259,7 @@ const RetailBill = () => {
         if (estimateRoutingStatus) {
           router.push({
             pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId, authToken: exchangeToken},
+            query: { orderId: res?.data?.orderId, authToken: exchangeToken },
           });
         }
         if (apiSchemaData?.status == "closed") {
@@ -275,20 +278,14 @@ const RetailBill = () => {
         setOpen(true);
       }
     });
-
   };
 
-
-
-
   //=====================================update order by orderId===============================
-  let paidAmount = apiSchemaData?.payments ? apiSchemaData?.payments?.reduce(function (
-    accumulator: any,
-    item: any
-  ) {
-    return Number(accumulator) + Number(item?.paymentAmount);
-  },
-    0) : 0;
+  let paidAmount = apiSchemaData?.payments
+    ? apiSchemaData?.payments?.reduce(function (accumulator: any, item: any) {
+        return Number(accumulator) + Number(item?.paymentAmount);
+      }, 0)
+    : 0;
 
   // let dueAmount =
   //   (apiSchemaData?.totalAmount
@@ -330,18 +327,17 @@ const RetailBill = () => {
     item: any
   ) {
     return item?.isCancelled === true
-      ? Number(accumulator) +
-      Number(item?.netValue)
+      ? Number(accumulator) + Number(item?.netValue)
       : Number(accumulator) + Number(0);
   },
-    0);
+  0);
 
-  const dueAmount = ((tableItemData?.reduce(function (accumulator: any, item: any) {
-    return (
-      Number(accumulator) +
-      Number(item?.netValue))
-
-  }, 0)) - ((Number(paidAmount) / 100)) - cancelledAmount)
+  const dueAmount =
+    tableItemData?.reduce(function (accumulator: any, item: any) {
+      return Number(accumulator) + Number(item?.netValue);
+    }, 0) -
+    Number(paidAmount) / 100 -
+    cancelledAmount;
 
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {
@@ -356,19 +352,26 @@ const RetailBill = () => {
   const paymentOrderCreate = {
     clientId: apiSchemaData?.clientId,
     facilityInfo: apiSchemaData?.facilityInfo,
-    medexOrderId: apiSchemaData?.orderId ? apiSchemaData?.orderId : '',
+    medexOrderId: apiSchemaData?.orderId ? apiSchemaData?.orderId : "",
     merchantId: process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
     lineItems: tableItemData,
     redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
     referenceId: apiSchemaData?.customerInfo?.appUserId,
-    extraInfo: partialAmount ? partialAmount * 100 : dueAmount > 0 ? dueAmount * 100 : 0,
-    finalAmount: partialAmount ? partialAmount * 100 : dueAmount > 0 ? dueAmount * 100 : 0
+    extraInfo: partialAmount
+      ? partialAmount * 100
+      : dueAmount > 0
+      ? dueAmount * 100
+      : 0,
+    finalAmount: partialAmount
+      ? partialAmount * 100
+      : dueAmount > 0
+      ? dueAmount * 100
+      : 0,
   };
 
   console.log(dueAmount, "dueAmount");
 
   const exchangeToken = localStorage.getItem("exchangeToken");
-
 
   const updateOpenOrder = () => {
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
@@ -383,7 +386,7 @@ const RetailBill = () => {
         if (estimateRoutingStatus) {
           router.push({
             pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId, authToken: exchangeToken},
+            query: { orderId: res?.data?.orderId, authToken: exchangeToken },
           });
         }
       } else {
@@ -617,7 +620,7 @@ const RetailBill = () => {
       </div>
       <div>
         {apiSchemaData.status === MedexOrderStatus.OPEN ||
-          apiSchemaData.status === MedexOrderStatus.NEW ? (
+        apiSchemaData.status === MedexOrderStatus.NEW ? (
           <BillAddItem
             apiData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
@@ -647,7 +650,6 @@ const RetailBill = () => {
           hidecancel={hidecancel}
           setTotalAmount={setTotalAmount}
           mappedItems={mappedItems}
-
         />
       </div>
     </>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { DepositStatus, MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import conetnt from "../../services/content.service";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { Combobox } from "@headlessui/react";
@@ -560,7 +560,7 @@ const BillAddItem = ({
       apiData?.status === "New Visit" ? (
         <div className="p-4">
           <h3 className="text-lg leading-6 font-medium text-gray-900">
-           Add Item By Name Or Short Code
+            Add Item By Name Or Short Code
           </h3>
           <div className="w-full items-center flex justify-between sm:grid-cols-3 py-5 ">
             <Combobox
