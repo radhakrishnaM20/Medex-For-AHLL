@@ -58,10 +58,9 @@ const BillTotal = ({
         // setTotalAmount(totalBillAmount) 
 
     console.log("totalBillAmount2",totalBillAmount)
-
     return (
       Number(accumulator) +
-      Number(item?.netValue)
+      Number(item?.netValue ? item?.netValue : 0)
     );
 
   },
@@ -199,7 +198,7 @@ const BillTotal = ({
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
-                  {sponshipAmount}
+                  {Math.round(sponshipAmount)}
                 </div>
               </dd>
             </div>

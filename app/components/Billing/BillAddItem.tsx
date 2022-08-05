@@ -321,7 +321,7 @@ const BillAddItem = ({
         (items: any) => items.itemInfo
       );
       // setItemsOfAllRateCards(itemInfo);
-      console.log(itemInfo, "items details");
+      console.log(searchResult?.data?.rateCard, "items details for retail");
 
       setFilterData(searchResult?.data?.rateCard);
     } else {
@@ -560,7 +560,7 @@ const BillAddItem = ({
         apiData?.status === "New Visit" ? (
         <div className="p-4">
           <h3 className="text-lg leading-6 font-medium text-gray-900">
-            Search and Add an Item
+            Add Item By Name Or Short Code
           </h3>
           <div className="w-full items-center flex justify-between sm:grid-cols-3 py-5 ">
             <Combobox
@@ -577,7 +577,7 @@ const BillAddItem = ({
                 {isEditable ? null : (
                   <Combobox.Input
                     disabled={isEditable}
-                    placeholder="Search Item......"
+                    placeholder="Search Item By Text Or Code..."
                     className="w-96 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                     onChange={(e) => {
                       callingRateCardsAndSkuList(e);
@@ -619,29 +619,47 @@ const BillAddItem = ({
                                       selected && "font-semibold"
                                     )}
                                   >
-                                    {item?.skuName}
-                                  </span>
-                                  <span
-                                    className={classNames(
-                                      "truncate",
-                                      selected && "font-semibold"
-                                    )}
-                                  >
-                                    {item?.itemInfo?.itemName}
+                                    <div className="text-sm">
+                                      {item?.skuName}
+                                      <p className="text-xs">{item?.skuCode}</p>
+                                    </div>
+                                    {/* {item?.skuName} */}
+                                    {/* {item?.itemCode} */}
                                   </span>
                                   {apiData?.orderType ===
-                                    MedexOrderType.RETAIL ? (
+                                    MedexOrderType.RETAIL ?
                                     <span
                                       className={classNames(
-                                        "ml-2 truncate text-gray-500",
-                                        active
-                                          ? "text-indigo-200"
-                                          : "text-gray-500"
+                                        "truncate",
+                                        selected && "font-semibold"
                                       )}
                                     >
-                                      {item?.rateCardName}
+                                      {item?.itemInfo?.itemName}
+                                      <br />
+                                      <p className="text-xs">{item?.itemInfo?.itemCode} | {item?.itemInfo?.itemPrice}</p>
+
+                                      <p>
+                                        {apiData?.orderType ===
+                                          MedexOrderType.RETAIL ? (
+                                          <span
+                                            className={classNames(
+                                              "truncate text-gray-500",
+                                              active
+                                                ? "text-indigo-200"
+                                                : "text-gray-500"
+                                            )}
+                                          >
+                                            {item?.rateCardName}
+
+                                          </span>
+
+                                        ) : null}
+                                      </p>
+
                                     </span>
-                                  ) : null}
+                                    : null
+                                  }
+
                                 </div>
                               </li>
 

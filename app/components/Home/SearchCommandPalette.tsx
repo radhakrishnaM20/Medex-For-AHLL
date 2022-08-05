@@ -30,14 +30,15 @@ export const SearchCommandPalette = ({
   const [SearchMno, setSearchMno] = useState("");
   const [dataFound, setDataFound] = useState("");
   const [searchedValue, setSearchedValue] = useState("");
-  const [noUserDialog, setNoUserDialog] = useState(false)
+  const [noUserDialog, setNoUserDialog] = useState(false);
+  const [selectedUhid, setSelectedUhid] = useState("");
 
   const searchingHandler = async (event) => {
     //console.log(event.target.value,'serached value')
     setQuery(event.target.value);
     setSearchMno(event.target.value);
     setSearchedValue(event.target.value);
-    if (event.target.value.length >= 10) {
+    if (event.target.value.length === 10) {
       const users = await iamService.searchUserByPhoneNumber(
         event.target.value
       );
@@ -57,19 +58,20 @@ export const SearchCommandPalette = ({
           "../images/df.png"
       );
     }
-    if (event.target.value.length === 0) {
+    if (event.target.value.length < 10 ||event.target.value.length >10) {
       setUsersData([]);
     }
   };
 
   const setPatientJSONData = async (uhid: any) => {
     setOpen(false);
-    console.log(uhid, `medxid`);
+    console.log(uhid, `uhid`);
     const medexUser = await iamService.getUserByUHID(uhid);
     console.log({ medexUser });
     if (medexUser) {
       Router.push(`/customer/${medexUser.medexUID}`);
     } else {
+      setSelectedUhid(uhid);
       setNoUserDialog(true)
     }
   };
@@ -80,7 +82,7 @@ export const SearchCommandPalette = ({
   const addnewpatient = async (e: any) => {
     setShow(false);
     setUsersData([]);
-    Router.push(configService.getUsersAppUrl());
+    Router.push(configService.getUsersRegisterAppUrl());
   };
 
   const keyPressHandler = (e) => {
@@ -408,8 +410,8 @@ export const SearchCommandPalette = ({
                       className="inline-flex justify-center w-full-96 mx-12 rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
                       onClick={() => {
                         setNoUserDialog(false);
-                        Router.push({pathname: configService.getUsersAppUrl(), query: {
-                          uhid: 1234
+                        Router.push({pathname: configService.getUsersRegisterAppUrl(), query: {
+                          uhid: selectedUhid
                         }});
                       }}
                     >

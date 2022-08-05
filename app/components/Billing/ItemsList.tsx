@@ -37,7 +37,6 @@ const ItemsList = ({
 
   useEffect(() => {
     (async () => {
-      console.log("Table item data1", tableItemData);
       if (tableItemData.length > 0) {
         console.log("called length", tableItemData.length);
         const taxGroups = (await taxGroupService.getTaxGroups())?.data
@@ -54,7 +53,7 @@ const ItemsList = ({
               totalPackageNetAmount += taxAmount + inc.price;
               data.taxGroup = taxGroup;
             });
-
+            
             data.taxAmount = totalPackageTaxAmount;
             data.netValue = totalPackageNetAmount;
           } else {
@@ -333,9 +332,9 @@ const ItemsList = ({
                                     onClick={(e) => showSlider()}
                                     className="underline text-grey-700 mt-2 mr-2 cursor-pointer"
                                   >
-                                    {contest?.packageName}
+                                    {contest?.itemName}
                                   </a>
-                                ) : contest?.packageName}
+                                ) : contest?.itemName}
 
                               </div>
                             </td>
@@ -401,7 +400,7 @@ const ItemsList = ({
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 mt-1 flex">
                             {contest.taxAmount
-                              ? contest.taxAmount.toFixed(2)
+                              ? contest.taxAmount
                               : "--"}
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
@@ -424,7 +423,7 @@ const ItemsList = ({
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.netValue
-                              ? contest.netValue.toFixed(2)
+                              ? contest.netValue
                               : "---"}
                           </td>
                           {isEditable && (
