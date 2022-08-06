@@ -75,9 +75,9 @@ const BillAddItem = ({searchItemFrom, rateCardId, onItemSelected}: any) => {
         subGroupService(rateCardId, serviceGroup);
     }, [serviceGroup]);
 
-    // useEffect(() => {
-    //     gettingRateCardList();
-    // }, []);
+    useEffect(() => {
+        gettingRateCardList();
+    }, []);
 
     useEffect(() => {
         groupService(rateCardId);
@@ -88,13 +88,13 @@ const BillAddItem = ({searchItemFrom, rateCardId, onItemSelected}: any) => {
     }, [allRateCardForFilter]);
 
     //===================================getting rate card list ===================================
-    // const gettingRateCardList = async () => {
-    //     const rateCardId = await content.getRateCardList();
-    //     setRateCardIds(rateCardId.data.rateCards);
-    //     setAllRateCardForFilter(rateCardId.data.rateCards.rateCardId);
-    //     console.log(rateCardId, "rate card id");
-    // };
-    // console.log(getRateCardIds, "all rate card ids");
+    const gettingRateCardList = async () => {
+        const rateCardId = await content.getRateCardList();
+        setRateCardIds(rateCardId.data.rateCards);
+        setAllRateCardForFilter(rateCardId.data.rateCards.rateCardId);
+        console.log(rateCardId, "rate card id");
+    };
+    console.log(getRateCardIds, "all rate card ids");
 
     let collectRateCardId: any = [];
     getRateCardIds.map((rateCardIds: any) => {
@@ -471,7 +471,11 @@ const BillAddItem = ({searchItemFrom, rateCardId, onItemSelected}: any) => {
                                           selected && "font-semibold"
                                       )}
                                   >
-                                    {item?.skuName}
+                                    <div className="text-sm">
+                                      {item?.skuName}
+                                      <p className="text-xs">{item?.skuCode}</p>
+                                    </div>
+                                    {/* {item?.skuName} */}
                                     {/* {item?.itemCode} */}
                                   </span>
                                                                 <span
@@ -568,6 +572,7 @@ const BillAddItem = ({searchItemFrom, rateCardId, onItemSelected}: any) => {
                 show={show}
                 setShow={setShow}
                 retailRateCard={viewAllItems} //{itemsOfAllRateCards}
+                searchItemFrom={searchItemFrom}
                 // rateCardName={selectedRateCard?.rateCardName}
             />
         </div>

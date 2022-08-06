@@ -6,6 +6,7 @@ import { Dialog, Transition } from '@headlessui/react'
 import { CheckIcon } from '@heroicons/react/outline'
 import { useAppSelector } from "../../redux/hooks";
 import AHLLBilling from "../../services/ahllbilling.service";
+import Loader from "../Billing/Loader";
 
 
 
@@ -20,6 +21,9 @@ const Wallet = ({ getPatientData }: any) => {
     const routerNew = useRouter();
     const [open, setOpen] = useState(false)
     const [successMessage, setSuccessMessage] = useState("");
+    const [patientNumber, setPatientNumber] = useState<Number>();
+    const [loading, setLoading] = useState(false);
+
 
     //===============State Declaration Ends ==================//
 
@@ -31,45 +35,46 @@ const Wallet = ({ getPatientData }: any) => {
     );
 
     //===============getting Wallet data and patient Data  Handler Fucntion Starts {Running in UseEffect} ==================//
-    console.log(getPatientData, "patientData in Wallet")
     const walletHandler = async (getPatientData: any) => {
-        const patientNumber = getPatientData?.appUserInfo?.mobileNumber;
-        const wallet: any = await ahllWalletService.getWalletByNumber(patientNumber);
-        setWalletData(wallet);
+        const patientNumber = Number(getPatientData?.data?.user?.appUserInfo?.mobileNumber);
+        if (patientNumber) {
+            const wallet: any = await ahllWalletService.getWalletByNumber(patientNumber);
+            setPatientNumber(getPatientData?.data?.user?.appUserInfo?.mobileNumber)
+            setWalletData(wallet);
+        }
     }
     //===============getting Wallet data and patient Data  Handler Fucntion Ends ==================//
 
 
     //===============Creating new wallet  Handler Fucntion Starts ==================//
-
+    // console.log(getPatientData, "patientData ")
     const createWalletHandler = async () => {
 
-        const walletFilter = await ahllWalletService.getWalletByNumber(Number(getPatientData?.data?.user?.appUserInfo?.mobileNumber));
+        const walletFilter = await ahllWalletService.getWalletByNumber(patientNumber);
+
         if (walletFilter?.data?.singleWalletData === null || walletFilter?.data?.singleWalletData === undefined) {
             try {
                 const patientAddress = {
-                    "address": getPatientData?.appUserInfo?.address,
+                    "address": getPatientData?.data?.user?.appUserInfo?.address ? getPatientData?.data?.user?.appUserInfo?.address : null,
                 }
 
                 const createWalletObj = {
                     "clientId": getPatientData?.appUserId,
                     "customerInfo": {
-                        "medexUid": getPatientData?.medexUID,
-                        "appUserId": getPatientData?.appUserId,
-                        "appUserDisplayId": getPatientData?.appUserDisplayId,
-                        "fullName": getPatientData?.appUserInfo?.fullName,
-                        "age": getPatientData?.appUserInfo?.age,
-                        "gender": getPatientData?.appUserInfo?.gender,
-                        "email": getPatientData?.appUserInfo?.email,
-                        "phone": Number(getPatientData?.appUserInfo?.mobileNumber),
+                        "medexUid": getPatientData?.data?.user?.medexUID,
+                        "appUserId": getPatientData?.data?.user?.appUserId,
+                        "appUserDisplayId": getPatientData?.data?.user?.appUserDisplayId,
+                        "fullName": getPatientData?.data?.user?.appUserInfo?.fullName,
+                        "age": getPatientData?.data?.user?.appUserInfo?.age,
+                        "gender": getPatientData?.data?.user?.appUserInfo?.gender,
+                        "email": getPatientData?.data?.user?.appUserInfo?.email,
+                        "phone": Number(getPatientData?.data?.user?.appUserInfo?.mobileNumber),
                         "address": patientAddress,
                         "prismUHID": getPatientData?.prismUHID,
                     },
                     "transactionType": "credit",
                     "transactionAmount": 0
                 }
-
-                console.log(createWalletObj, "DataObject")
                 await ahllWalletService.createWallet(createWalletObj);
                 setSuccessMessage("Wallet Created Succesfully")
                 setOpen(true);
@@ -89,8 +94,8 @@ const Wallet = ({ getPatientData }: any) => {
     const WalletDetails = [{
         itemId: walletData?.data?.singleWalletData?.walletId,
         itemCode: walletData?.data?.singleWalletData?.walletId,
-        mobile: getPatientData?.data?.user?.appUserInfo?.mobileNumber,
-        email: getPatientData?.data?.user?.appUserInfo?.email,
+        mobile: getPatientData?.appUserInfo?.mobileNumber,
+        email: getPatientData?.appUserInfo?.email,
         itemName: "recharge",
         amountInPaise: walletTransferAmount * 100,
         price: walletTransferAmount,
@@ -99,64 +104,44 @@ const Wallet = ({ getPatientData }: any) => {
     }];
 
     const paymentOrderCreate: any = {
-        clientId: getPatientData?.data?.user?.appId,
+        clientId: getPatientData?.appId,
         facilityInfo: loggedInUser?.decodedTokenInfo?.facility,
         medexOrderId: walletData?.data?.singleWalletData?.walletId,
         merchantId: process.env.NEXT_PUBLIC_MERCHANT_ID, //"Fgo0iDPgJGABaR",
         lineItems: WalletDetails,
-        redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/walletpaymentsuccess`,
+        redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/Walletpaymentsuccess`,
         referenceId: getPatientData?.data?.user?.appUserId,
         extraInfo: walletTransferAmount * 100,
         finalAmount: walletTransferAmount * 100
     };
 
 
-
     const createPaymentOrder = async () => {
-        console.log(paymentOrderCreate, "paymentOrderCreate");
+
+        setLoading(true);
         AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
             if (res?.data?.checkoutId) {
                 if (res?.data?.checkoutId) {
                     let razorpayLink = AHLLBilling.connectRazorpaygateway(
                         res?.data?.checkoutId,
-                        getPatientData?.data?.user?.appUserInfo?.mobileNumber,
-                        getPatientData?.data?.user?.appUserInfo?.email,
-                        getPatientData?.data?.user?.appUserId
+                        String(patientNumber),
+                        getPatientData?.appUserInfo?.email,
+                        getPatientData?.appUserId
                     );
                     router.push(razorpayLink);
                 }
             }
         });
+        setLoading(false)
     };
+    //===============RazoPay Payment integration  Hanlder   Ends ==================//
+
+
     //===============Wallet Add Money Handler Fucntion Starts ==================//
     const walletRechargehandler = async () => {
         createPaymentOrder();
-
-        // if (Number(getPatientData?.data?.user?.appUserInfo?.mobileNumber) === Number(walletData?.data?.singleWalletData?.customerInfo?.phone)) {
-        //     if (walletTransferAmount === undefined || walletTransferAmount === " " || walletTransferAmount === null) {
-        //         alert("Transfer Amount Can't be Empty..!")
-        //     } else {
-        //         try {
-        //             const walletobj = {
-        //                 "walletId": walletData?.data?.singleWalletData?.walletId,
-        //                 "transactionType": "credit",
-        //                 "transactionAmount": Number(walletTransferAmount)
-        //             }
-        //             await ahllWalletService.createWallet(walletobj);
-        //             setSuccessMessage("Payment Success!")
-        //             setFalg(false);
-        //             setFalgForAmount(false);
-        //             setOpen(true);
-        //         } catch (error) {
-        //             console.log(`Error${error}`)
-        //         }
-        //     }
-        // }
     }
     //===============Wallet Add Money Handler Fucntion Ends ==================//
-    //===============RazoPay Payment integration  Hanlder   Ends ==================//
-    // console.log(getPatientData, "patiet")
-    console.log(walletData, "patiet");
     useEffect(() => {
         walletHandler(getPatientData);
     }, [getPatientData, open]);
@@ -234,8 +219,14 @@ const Wallet = ({ getPatientData }: any) => {
                                     </div>
                                 </section>
 
+
                             </div> : ""
                         }
+                        {/* {console.log()} */}
+                        {/* <div>
+
+                            <Loader />
+                        </div> */}
                         {/****************** Amount Input JSX Ends  ***************/}
 
                     </div> :

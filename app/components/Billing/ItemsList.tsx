@@ -334,9 +334,9 @@ const ItemsList = ({
                                     onClick={(e) => showSlider()}
                                     className="underline text-grey-700 mt-2 mr-2 cursor-pointer"
                                   >
-                                    {contest?.packageName}
+                                    {contest?.itemName}
                                   </a>
-                                ) : contest?.packageName}
+                                ) : contest?.itemName}
 
                               </div>
                             </td>

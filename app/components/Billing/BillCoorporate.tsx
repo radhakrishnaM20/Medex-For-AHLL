@@ -47,6 +47,7 @@ const BillInfo = ({
   console.log(tableItemData, `apiData Coarporate Component`);
 
   const getItemsOfRateCard = async (employerId: any) => {
+    console.log(employerId, `employerId`);
     setBillInstructions();
     setCorporateAgreements();
     if (employerId === undefined || employerId === null || employerId === "") {
