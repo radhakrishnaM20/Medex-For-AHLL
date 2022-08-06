@@ -151,13 +151,17 @@ const BillCancelProgress = () => {
     setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
+  console.log("router", router)
+
   return (
     <>
       <div>
         <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
       </div>
       <div >
-        <BillCancelAction ApiData={apiSchemaData}  tableItemData={tableItemData}/>
+        <BillCancelAction ApiData={apiSchemaData} 
+         tableItemData={tableItemData}
+         />
       </div>
       <div>
         <BillCustomerInfo customerDetails={apiSchemaData} />
@@ -173,13 +177,17 @@ const BillCancelProgress = () => {
           : null
         }
       </div>
-      <div>
-        {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ?
+
+      {router?.route==="/billing/BillCancelProgressPage"?null:
+         
+         apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ?
           <BillCoorporate apiData={apiSchemaData} setTableItemData={setTableItemData} setApiSchemaData={setApiSchemaData} disable={true}
           />
           : null
-        }
-      </div>
+        
+      }
+       
+      
       <div>
         {apiSchemaData?.orderType === MedexOrderType.RETAIL || apiSchemaData?.rateCardInfo?.rateCardId ? (
           <BillAddItem
@@ -202,6 +210,7 @@ const BillCancelProgress = () => {
           setApiSchemaData={setApiSchemaData}
           setTableItemData={setTableItemData}
           tableItemData={tableItemData}
+          mappedItems={mappedItems}
           setMappedItems={setMappedItems}
         />
       </div>
@@ -210,6 +219,8 @@ const BillCancelProgress = () => {
           apiSchemaData={apiSchemaData}
           setApiSchemaData={setApiSchemaData}
           tableItemData={tableItemData}
+          mappedItems={mappedItems}
+          setMappedItems={setMappedItems}
           hidecancel={false}
         />
       </div>
