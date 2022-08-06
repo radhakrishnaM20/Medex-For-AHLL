@@ -12,7 +12,6 @@ function classNames(...classes: (string | boolean)[]) {
     return classes.filter(Boolean).join(" ");
 }
 
-// TODO
 // TODO Visibility Based on Order Status
 // TODO RateCard Id from apiData?.rateCardInfo?.rateCardId
 // TODO If Custom Order Search from SKUs
