@@ -324,10 +324,12 @@ const RetailBill = () => {
 
   const dueAmount =
     tableItemData?.reduce(function (accumulator: any, item: any) {
-      return Number(accumulator) + Number(item?.netValue);
+      return Number(accumulator) + Number(item?.totalAfterDiscount);
     }, 0) -
     Number(paidAmount) / 100 -
     cancelledAmount;
+
+  console.log(dueAmount, "due amount to pass ");
 
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {

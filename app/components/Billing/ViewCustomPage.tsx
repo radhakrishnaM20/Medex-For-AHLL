@@ -389,7 +389,7 @@ const ViewCustomPage = () => {
 
   const dueAmount =
     tableItemData?.reduce(function (accumulator: any, item: any) {
-      return Number(accumulator) + Number(item?.netValue);
+      return Number(accumulator) + Number(item?.totalAfterDiscount);
     }, 0) -
     paidAmount / 100 -
     cancelledAmount;
@@ -631,8 +631,7 @@ const ViewCustomPage = () => {
   };
 
   const partialPayHandler = async () => {
-    if(apiSchemaData?.totalAmount>=partialAmount)
-    {
+    if (apiSchemaData?.totalAmount >= partialAmount) {
       if (!tableItemData.length) {
         setAlertMessageStatus(true);
         setAlertMessage("Please add services against the order ...!");
@@ -640,13 +639,10 @@ const ViewCustomPage = () => {
         setLoading(true);
         createPaymentOrder();
       }
-    }
-    else
-    {
+    } else {
       setAlertMessageStatus(true);
       setAlertMessage("paid amount is greater then total amount...!");
     }
-   
   };
   const partialAmountChange = async (e: any) => {
     setpartialAmount(e.target.value);
