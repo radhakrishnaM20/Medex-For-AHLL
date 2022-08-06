@@ -1,7 +1,7 @@
 import React from "react";
 import { Fragment } from "react";
 import { useRouter } from "next/router"
-import conetnt from "../../app/services/content.service";
+import content from "../../app/services/content.service";
 ;
 
 import EditItem from "../components/Billing/editItemService";

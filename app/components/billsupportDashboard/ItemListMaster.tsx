@@ -3,7 +3,7 @@ import Link from "next/link";
 import Router from "next/router";
 import { useState, useEffect } from "react";
 import Pagination from "./Pagination";
-import conetnt from "../../services/content.service";
+import content from "../../services/content.service";
 
 function ItemListMaster() {
   const [disablePost, setDisablePost] = useState(false);
@@ -12,7 +12,7 @@ function ItemListMaster() {
   const [postPerPage, setPostPerPage] = useState(10);
   const getData = async () => {
     try {
-      const GettingAxios = await conetnt.getItemsData();
+      const GettingAxios = await content.getItemsData();
       setItemData(GettingAxios.data.ahllItems);
     } catch (error: any) {
       console.log(error.message);

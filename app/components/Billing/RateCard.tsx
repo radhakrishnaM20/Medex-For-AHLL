@@ -2,7 +2,7 @@
 import React, { useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { useState } from "react";
-import conetnt from "../../services/content.service";
+import content from "../../services/content.service";
 import skuservice from "../../services/sku.service";
 import { useRouter } from "next/router";
 import { useAppSelector } from "../../redux/hooks";
@@ -41,7 +41,7 @@ function RateCard() {
       const rateCardIdSchema = {
         rateCardId: rateCardId,
       };
-      const getSku = await conetnt.getRateCardByFilter(rateCardIdSchema);
+      const getSku = await content.getRateCardByFilter(rateCardIdSchema);
       console.log(getSku, "get sku data from getRatecard");
       console.log(getSku?.data?.rateCard, "after service call");
       setAllSku(getSku?.data?.rateCard);
@@ -189,7 +189,7 @@ function RateCard() {
     console.log(passValues, "passvalies");
     try {
       if (editStatus === "true") {
-        conetnt
+        content
           .updateRateCardByRateCardId(router.query.rateCardId, passValues)
           .then((res) => {
             if (res.data.status === "Success" && res.data.message === "ok") {
@@ -199,7 +199,7 @@ function RateCard() {
             }
           });
       } else {
-        conetnt.createRateCard(passValues).then((res) => {
+        content.createRateCard(passValues).then((res) => {
           if (res.data.status === "Success" && res.data.message === "ok") {
             setTimeout(() => {
               Router.push("../billing/rateCardList");
