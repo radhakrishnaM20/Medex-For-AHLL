@@ -51,6 +51,18 @@ class IGetsku {
       data: skudata,
     });
   }
+  getSkuSeriveGroupdata() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.skuConfig.url}/${this.skuConfig.path.sku.getSkuServiceGroupFilter}`,
+    });
+  }
+  getSkuSeriveSubGroupdata(serviceGroup:any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.skuConfig.url}/${this.skuConfig.path.sku.getSkuServiceSubGroupFilter}/${serviceGroup}`,
+    });
+  }
 }
 
 const skuservice = new IGetsku();

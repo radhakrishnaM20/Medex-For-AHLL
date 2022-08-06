@@ -343,6 +343,8 @@ class CONFIG {
                     skucreate: "skus/create",
                     skuview: "skus/sku",
                     skuByText: "skus/sku",
+                    getSkuServiceGroupFilter: "skus/getServiceGroupFilter",
+                    getSkuServiceSubGroupFilter: "skus/serviceGroup"
                 },
             },
         };
@@ -393,14 +395,14 @@ class CONFIG {
     getUsersRegisterAppUrl() {
         switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
             case "play":
-              return "https://users.play.medeintegra.app/user/new";
+                return "https://users.play.medeintegra.app/user/new";
             case "test":
-              return "https://users.test.medeintegra.app/user/new";
+                return "https://users.test.medeintegra.app/user/new";
             case "demo":
-              return "https://users.demo.medeintegra.app/user/new";
+                return "https://users.demo.medeintegra.app/user/new";
             case "prod":
-              return "https://users.medeintegra.app/user/new";
-          }
+                return "https://users.medeintegra.app/user/new";
+        }
     }
 }
 
