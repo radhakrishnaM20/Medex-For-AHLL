@@ -631,13 +631,22 @@ const ViewCustomPage = () => {
   };
 
   const partialPayHandler = async () => {
-    if (!tableItemData.length) {
-      setAlertMessageStatus(true);
-      setAlertMessage("Please add services against the order ...!");
-    } else {
-      setLoading(true);
-      createPaymentOrder();
+    if(apiSchemaData?.totalAmount>=partialAmount)
+    {
+      if (!tableItemData.length) {
+        setAlertMessageStatus(true);
+        setAlertMessage("Please add services against the order ...!");
+      } else {
+        setLoading(true);
+        createPaymentOrder();
+      }
     }
+    else
+    {
+      setAlertMessageStatus(true);
+      setAlertMessage("paid amount is greater then total amount...!");
+    }
+   
   };
   const partialAmountChange = async (e: any) => {
     setpartialAmount(e.target.value);
