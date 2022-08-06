@@ -288,7 +288,7 @@ const ItemsList = ({
                           </td>
 
                           <td className="px-2 py-4  text-center whitespace-nowrap text-sm text-gray-500">
-                            {MedexOrderType.CUSTOM === ApiData?.orderType ? (
+                            
                               <input
                                 type="number"
                                 value={
@@ -296,17 +296,14 @@ const ItemsList = ({
                                     ? contest?.unitPrice
                                     : null
                                 }
-                                disabled={!isEditable}
+                               // disabled={!isEditable}
                                 className="w-24 py-1 px-2 text-center rounded-lg"
                                 onChange={(e) => {
                                   settingTotalAmount(e, contest, idx);
                                 }}
                               />
-                            ) : contest?.item?.itemPrice ? (
-                              contest?.item?.itemPrice
-                            ) : (
-                              contest?.unitPrice
-                            )}
+                            
+                            
                           </td>
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
 
