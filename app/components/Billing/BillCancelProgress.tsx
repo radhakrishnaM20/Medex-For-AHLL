@@ -64,7 +64,7 @@ const BillCancelProgress = () => {
   const [tableItemData, setTableItemData] = useState([]);
   const [titleDataValue, setTitleDatavalue] = useState("")
   const [open, setOpen] = useState(false);
-  const [mappedItems, setMappedItems] = useState([]);
+  const [mappedItems, setMappedItems] = useState<any>();
   
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ")
@@ -212,7 +212,6 @@ const BillCancelProgress = () => {
           tableItemData={tableItemData}
           mappedItems={mappedItems}
           setMappedItems={setMappedItems}
-
         />
       </div>
       <div>

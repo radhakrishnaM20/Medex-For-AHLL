@@ -1,8 +1,7 @@
 /* @ts-ignore */
 import React, {useState} from "react";
 import Modal from "../Billing/Modal";
-import ViewRateCardItems from "./ViewRateCardItems";
-import conetnt from "../../services/content.service";
+import content from "../../services/content.service";
 import employerSettings from "../../services/employer.service";
 import facilityService from "../../services/facility.service";
 
@@ -10,6 +9,7 @@ import {useEffect} from "react";
 import ViewItem from "./ViewItem";
 import {useForm} from "react-hook-form";
 import EmployerSettings from "./EmployerSettings";
+import ViewCoorporatePackageItems from "./ViewCoorporatePackageItems";
 
 const IsCorporate: any = ({
                               orderId,
@@ -198,7 +198,7 @@ const IsCorporate: any = ({
             rateCardId: rateCardId,
         };
         if (rateCardId) {
-            const getItems = await conetnt.getRateCardByFilter(rateCardIdSchema);
+            const getItems = await content.getRateCardByFilter(rateCardIdSchema);
             setItemsOfSelectedRateCard(getItems?.data?.rateCard);
             setAgreementLineItems(getItems?.data?.rateCard);
         }
@@ -456,7 +456,7 @@ const IsCorporate: any = ({
                 onClose={() => setShowModel(false)}
                 show={showModel}
             >
-                <ViewRateCardItems
+                <ViewCoorporatePackageItems
                     itemsOfSelectedRateCard={itemsOfSelectedRateCard}
                     agreementLineItems={agreementLineItems}
                     rateCardId={rateCardId}
