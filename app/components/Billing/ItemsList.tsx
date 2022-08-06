@@ -63,16 +63,18 @@ const ItemsList = ({
               data,
               taxGroups
             );
-            console.log(taxAfterDiscount, "checking tax");
-            const netValue = taxAmount + data.price;
+            const netValue =
+              (taxAmount ? taxAmount : 0) + (data.price ? data.price : 0);
             const netValueAfterDiscount =
-              taxAfterDiscount +
+              (taxAfterDiscount ? taxAfterDiscount : 0) +
               (data?.priceAfterDiscount
                 ? data?.priceAfterDiscount
-                : data?.price);
+                : data?.price
+                ? data?.price
+                : 0);
             console.log({ taxAmount, netValue }, `taxamount`);
             data.taxAmount = taxAmount;
-            data.taxAfterDiscount = taxAfterDiscount;
+            data.taxAfterDiscount = taxAfterDiscount ? taxAfterDiscount : 0;
             data.netValue = netValue;
             data.taxGroup = taxGroup;
             data.totalAfterDiscount = netValueAfterDiscount;
@@ -563,6 +565,8 @@ const ItemsList = ({
                                 contest?.priceAfterDiscount
                                   ? contest?.priceAfterDiscount
                                   : contest?.price
+                                  ? contest?.price
+                                  : 0
                               )}
                             </td>
                           )}
