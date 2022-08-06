@@ -7,6 +7,8 @@ import Router from "next/router";
 import Pagination from "./Pagination";
 import { paginateIndex } from "./ReUsableFunctions";
 import { addDays } from "date-fns";
+// import { DateRangePicker } from "react-date-range";
+
 
 
 
@@ -18,6 +20,7 @@ function CancellationDashboard() {
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
   const [postPerPage, setPostPerPage] = useState(10);
+  const [displayDatePicker, setDisplayDatePicker] = useState(false);
 
 
 
@@ -81,6 +84,53 @@ function CancellationDashboard() {
 
   return (
     <div>
+      {/* <div className="flex items-center justify-center">
+          <div className="mb-3">
+            <h5 className="font-medium leading-tight text-xl mt-0  text-gray-600">
+              Filter By Date
+            </h5>
+          </div>
+
+          <div className="datepicker relative form-floating mb-3 xl:w-96 flex">
+            <input
+              type="text"
+              onClick={() => setDisplayDatePicker(true)}
+              value={fromDateFilter + "  " + toDateFilter}
+              readOnly
+              className=" form-control block ml-2 px-3 py-1.5 w-52 text-base font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
+              placeholder="Select a date"
+            />
+            {loading ? (
+              <div className="mb-8 ml-4">
+                <Loader />
+              </div>
+            ) : null}
+            {displayDatePicker ? (
+              <svg
+                onClick={() => setDisplayDatePicker(false)}
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-6 w-6 mt-1 ml-1 hover:cursor-pointer "
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            ) : null}
+          </div>
+        </div>
+        {displayDatePicker ? (
+          <div className="flex justify-center ">
+            <DateRangePicker
+              onChange={(item) => getFromDate(item)}
+              showSelectionPreview={true}
+              moveRangeOnFirstSelection={false}
+              months={2}
+              ranges={state}
+              direction="horizontal"
+            />
+          </div>
+        ) : null} */}
       <div className="flex ">
               <Pagination
                 postPerPage={postPerPage}
