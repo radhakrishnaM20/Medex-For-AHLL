@@ -48,14 +48,13 @@ const RetailBill = () => {
   const [alertMessage, setAlertMessage] = useState("");
   const [totalAmount, setTotalAmount] = useState();
   const [mappedItems, setMappedItems] = useState<any>();
+  const [getDiscountStatus, setGetDiscountStatus] = useState(false);
 
   let estimateRoutingStatus = false;
-
+  // let getDiscountStatus;
   const getData = async () => {
-    const isDiscountEnabled =
-      await ahllbillingPrefernceService.getPreferences();
-    console.log(isDiscountEnabled, "is discount enabled");
     let amountPaid = 0;
+
     try {
       if (router.query.orderId) {
         const medexOrder = await AHLLBilling.getOrderByOrderId(
@@ -152,6 +151,20 @@ const RetailBill = () => {
           medexOrder,
           "apiSchemaFormat order in order id func"
         );
+
+        const callingPreference =
+          await ahllbillingPrefernceService.getPreferences();
+
+        callingPreference?.data?.preferences?.map((res) => {
+          if (res?.preferenceType === "BILLING") {
+            let getDiscStatus =
+              res?.preferenceInfo?.isDiscountEnabled &&
+              medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
+                ? true
+                : false;
+            setGetDiscountStatus(getDiscStatus ? true : false);
+          }
+        });
       }
       if (queryId) {
         const medexOrder = await AHLLBilling.getPDetailsByVisit(
@@ -232,6 +245,18 @@ const RetailBill = () => {
           apiSchemaData,
           "apiSchemaFormat-apiSchemaData"
         );
+        const callingPreference =
+          await ahllbillingPrefernceService.getPreferences();
+        callingPreference?.data?.preferences?.map((res) => {
+          if (res?.preferenceType === "BILLING") {
+            let getDiscStatus =
+              res?.preferenceInfo?.isDiscountEnabled &&
+              medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
+                ? true
+                : false;
+            setGetDiscountStatus(getDiscStatus ? true : false);
+          }
+        });
       }
     } catch (error: any) {
       console.log(error.message);
@@ -287,41 +312,6 @@ const RetailBill = () => {
       }, 0)
     : 0;
 
-  // let dueAmount =
-  //   (apiSchemaData?.totalAmount
-  //     ? apiSchemaData?.totalAmount
-  //     : tableItemData?.reduce(function (accumulator: any, item: any) {
-  //         return (
-  //           Number(accumulator) +
-  //           Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-  //         );
-  //       }, 0)) -
-  //     (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
-  //     (paidAmount ? paidAmount : 0) -
-  //     tableItemData?.reduce(function (accumulator: any, item: any) {
-  //       return item?.isCancelled === true
-  //         ? Number(accumulator) +
-  //             Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-  //         : Number(accumulator) + Number(0);
-  //     }, 0) >=
-  //   0
-  //     ? (apiSchemaData?.totalAmount
-  //         ? apiSchemaData?.totalAmount
-  //         : tableItemData?.reduce(function (accumulator: any, item: any) {
-  //             return (
-  //               Number(accumulator) +
-  //               Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-  //             );
-  //           }, 0)) -
-  //       (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
-  //       (paidAmount ? paidAmount : 0) -
-  //       tableItemData?.reduce(function (accumulator: any, item: any) {
-  //         return item?.isCancelled === true
-  //           ? Number(accumulator) +
-  //               Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-  //           : Number(accumulator) + Number(0);
-  //       }, 0)
-  //     : 0;
   let cancelledAmount = tableItemData?.reduce(function (
     accumulator: any,
     item: any
@@ -640,6 +630,7 @@ const RetailBill = () => {
           hidecancel={hidecancel}
           mappedItems={mappedItems}
           setMappedItems={setMappedItems}
+          isDiscountEnabled={getDiscountStatus}
         />
       </div>
       <div>
@@ -650,6 +641,7 @@ const RetailBill = () => {
           hidecancel={hidecancel}
           setTotalAmount={setTotalAmount}
           mappedItems={mappedItems}
+          isDiscountEnabled={getDiscountStatus}
         />
       </div>
     </>

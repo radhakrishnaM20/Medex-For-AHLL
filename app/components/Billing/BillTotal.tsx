@@ -15,6 +15,7 @@ const BillTotal = ({
   selectedAgreement,
   setApiSchemaData,
   mappedItems,
+  isDiscountEnabled,
   ApiData,
   setTotalAmount,
 }: any) => {
@@ -184,21 +185,23 @@ const BillTotal = ({
                 </div>
               </dd>
             </div>
-            <div className="">
-              <dt className="text-base font-normal text-gray-900">
-                After Discount Amount
-              </dt>
-              <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
-                <div className="flex items-baseline text-2xl font-semibold">
-                  <span className="mr-2 text-sm font-medium text-gray-500">
-                    INR
-                  </span>
-                  {totalAfterDiscount
-                    ? totalAfterDiscount
-                    : apiSchemaData?.totalAmount}
-                </div>
-              </dd>
-            </div>
+            {isDiscountEnabled ? (
+              <div className="">
+                <dt className="text-base font-normal text-gray-900">
+                  After Discount Amount
+                </dt>
+                <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                  <div className="flex items-baseline text-2xl font-semibold">
+                    <span className="mr-2 text-sm font-medium text-gray-500">
+                      INR
+                    </span>
+                    {totalAfterDiscount
+                      ? totalAfterDiscount
+                      : apiSchemaData?.totalAmount}
+                  </div>
+                </dd>
+              </div>
+            ) : null}
           </div>
           {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
             <div className="px-4 py-5 sm:p-6">

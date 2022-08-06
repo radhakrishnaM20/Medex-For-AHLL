@@ -12,6 +12,7 @@ import { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import { dateHandlerfunction } from "./ReUsableFunctions";
+import ahllbillingPrefernceService from "../../services/preferenceService";
 import iamService from "../../services/iam.service";
 import Router from "next/router";
 
@@ -56,7 +57,7 @@ const ViewCustomPage = () => {
   );
   console.log(loggedInUser, "loggedInUser");
 
-  const exchangeToken = localStorage.getItem("exchangeToken"); 
+  const exchangeToken = localStorage.getItem("exchangeToken");
 
   const apiSchemaFormat = ordersSchema;
   (apiSchemaFormat.clientId = loggedInUser?.appId),
@@ -78,7 +79,7 @@ const ViewCustomPage = () => {
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
   const [mappedItems, setMappedItems] = useState<any>();
-
+  const [getDiscountStatus, setGetDiscountStatus] = useState(false);
 
   const [totalAmount, setTotalAmoiunt] = useState(0);
   let estimateRoutingStatus = false;
@@ -95,7 +96,7 @@ const ViewCustomPage = () => {
         ).then((res) => res.data?.order);
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
-        paymentOrderCreate.medexOrderId=objOrderId;
+        paymentOrderCreate.medexOrderId = objOrderId;
         console.log(medexOrder, "apiSchemaFormat1");
         (apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId),
           (apiSchemaFormat.orderId = medexOrder?.orderId);
@@ -150,7 +151,6 @@ const ViewCustomPage = () => {
         apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
         apiSchemaFormat.customerToPay = medexOrder?.customerToPay;
         apiSchemaFormat.amountPaid = amountPaid;
-        
 
         apiSchemaFormat.openInfo.openedAt = medexOrder?.openInfo?.openedAt;
         apiSchemaFormat.openInfo.openedBy = medexOrder?.openInfo?.openedBy;
@@ -183,6 +183,19 @@ const ViewCustomPage = () => {
           medexOrder,
           "apiSchemaFormat order in order id func"
         );
+        const callingPreference =
+          await ahllbillingPrefernceService.getPreferences();
+
+        callingPreference?.data?.preferences?.map((res) => {
+          if (res?.preferenceType === "BILLING") {
+            let getDiscStatus =
+              res?.preferenceInfo?.isDiscountEnabled &&
+              medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
+                ? true
+                : false;
+            setGetDiscountStatus(getDiscStatus ? true : false);
+          }
+        });
       }
       console.log(amountPaid, "amount paid variable");
       if (queryId) {
@@ -267,14 +280,33 @@ const ViewCustomPage = () => {
           apiSchemaData,
           "apiSchemaFormat-apiSchemaData"
         );
+        const callingPreference =
+          await ahllbillingPrefernceService.getPreferences();
+        callingPreference?.data?.preferences?.map((res) => {
+          if (res?.preferenceType === "BILLING") {
+            let getDiscStatus =
+              res?.preferenceInfo?.isDiscountEnabled &&
+              medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
+                ? true
+                : false;
+            setGetDiscountStatus(getDiscStatus ? true : false);
+            console.log(
+              getDiscStatus,
+              res?.preferenceInfo?.isDiscountEnabled &&
+                medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT,
+              "disc status"
+            );
+          }
+        });
       }
+      console.log("calling preference");
     } catch (error: any) {
       console.log(error.message);
     }
   };
 
   console.log(apiSchemaData, "api schema data first");
-
+  console.log(getDiscountStatus, "is discount enabled");
   //====================================Create order ===============================
   const CreateOrdersData = () => {
     let openDate = moment(new Date()).unix();
@@ -284,7 +316,6 @@ const ViewCustomPage = () => {
     apiSchemaData.lineItems = tableItemData;
     setApiSchemaData(apiSchemaData);
 
-   
     console.log(apiSchemaData, "api schema in create order");
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
@@ -294,7 +325,7 @@ const ViewCustomPage = () => {
         if (estimateRoutingStatus) {
           router.push({
             pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId, authToken: exchangeToken},
+            query: { orderId: res?.data?.orderId, authToken: exchangeToken },
           });
         }
         if (apiSchemaData?.status == "closed") {
@@ -318,13 +349,11 @@ const ViewCustomPage = () => {
   };
 
   //=====================================update order by orderId===============================
-  let paidAmount = apiSchemaData?.payments?apiSchemaData?.payments?.reduce(function (
-    accumulator: any,
-    item: any
-  ) {
-    return Number(accumulator) + Number(item?.paymentAmount);
-  },
-  0):0;
+  let paidAmount = apiSchemaData?.payments
+    ? apiSchemaData?.payments?.reduce(function (accumulator: any, item: any) {
+        return Number(accumulator) + Number(item?.paymentAmount);
+      }, 0)
+    : 0;
 
   // let dueAmount =
   //   apiSchemaData?.totalAmount -
@@ -348,30 +377,41 @@ const ViewCustomPage = () => {
   //       }, 0)
   //     : 0;
 
-  let cancelledAmount=tableItemData?.reduce(function (accumulator: any, item: any) {
-    return item?.isCancelled===true
-      ? Number(accumulator) +
-          Number(item?.netValue)
+  let cancelledAmount = tableItemData?.reduce(function (
+    accumulator: any,
+    item: any
+  ) {
+    return item?.isCancelled === true
+      ? Number(accumulator) + Number(item?.netValue)
       : Number(accumulator) + Number(0);
-  }, 0)
+  },
+  0);
 
-  const dueAmount =((tableItemData?.reduce(function (accumulator: any, item: any) {
-    return (
-       Number(accumulator) +
-          Number(item?.netValue))
-
-  }, 0))-(paidAmount/100)-cancelledAmount)
+  const dueAmount =
+    tableItemData?.reduce(function (accumulator: any, item: any) {
+      return Number(accumulator) + Number(item?.netValue);
+    }, 0) -
+    paidAmount / 100 -
+    cancelledAmount;
 
   const paymentOrderCreate = {
-    clientId:apiSchemaData?.clientId,
-    facilityInfo:apiSchemaData?.facilityInfo,
-    medexOrderId:apiSchemaData?.orderId,
-    merchantId:process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
+    clientId: apiSchemaData?.clientId,
+    facilityInfo: apiSchemaData?.facilityInfo,
+    medexOrderId: apiSchemaData?.orderId,
+    merchantId: process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
     lineItems: apiSchemaData.lineItems,
     redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
     referenceId: apiSchemaData?.customerInfo?.appUserId,
-      extraInfo: partialAmount?partialAmount*100:dueAmount>0?dueAmount*100:0,
-      finalAmount:partialAmount?partialAmount*100:dueAmount>0?dueAmount*100:0
+    extraInfo: partialAmount
+      ? partialAmount * 100
+      : dueAmount > 0
+      ? dueAmount * 100
+      : 0,
+    finalAmount: partialAmount
+      ? partialAmount * 100
+      : dueAmount > 0
+      ? dueAmount * 100
+      : 0,
   };
 
   const updateOpenOrder = () => {
@@ -395,7 +435,7 @@ const ViewCustomPage = () => {
         if (estimateRoutingStatus) {
           router.push({
             pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId, authToken: exchangeToken},
+            query: { orderId: res?.data?.orderId, authToken: exchangeToken },
           });
         }
       } else {
@@ -475,9 +515,8 @@ const ViewCustomPage = () => {
   const updateOrderDetails = () => {
     if (apiSchemaData?.status === MedexOrderStatus.NEW) {
       apiSchemaData.status = "open";
-      
     }
-    
+
     if (apiSchemaData.status === "open") {
       if (router?.query?.visitId) {
         CreateOrdersData();
@@ -532,11 +571,6 @@ const ViewCustomPage = () => {
 
       return;
     }
-
-
-
-   
-
 
     // if (queryId && apiSchemaData?.totalAmount === 0) {
     //   alert("bill amount cant be zero");
@@ -688,6 +722,7 @@ const ViewCustomPage = () => {
           hidecancel={hidecancel}
           mappedItems={mappedItems}
           setMappedItems={setMappedItems}
+          isDiscountEnabled={getDiscountStatus}
         />
       </div>
       <div>
@@ -698,7 +733,7 @@ const ViewCustomPage = () => {
           hidecancel={hidecancel}
           ApiData={apiSchemaData}
           mappedItems={mappedItems}
-
+          isDiscountEnabled={getDiscountStatus}
         />
       </div>
     </>

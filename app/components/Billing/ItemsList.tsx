@@ -20,6 +20,7 @@ const ItemsList = ({
   hidecancel,
   mappedItems,
   setMappedItems,
+  isDiscountEnabled,
 }: any) => {
   const [show, setShow] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
@@ -342,8 +343,7 @@ const ItemsList = ({
                     >
                       QUANTITY
                     </th>
-                    {ApiData?.orderType !==
-                    MedexOrderType.CORPORATE_AGREEMENT ? (
+                    {isDiscountEnabled ? (
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
@@ -358,15 +358,14 @@ const ItemsList = ({
                     >
                       Gross VALUE
                     </th>
-                    {ApiData?.orderType ===
-                    MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                    {isDiscountEnabled ? (
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                       >
                         Discount Gross Value
                       </th>
-                    )}
+                    ) : null}
 
                     <th
                       scope="col"
@@ -514,8 +513,7 @@ const ItemsList = ({
                               </button>
                             )}
                           </td>
-                          {ApiData?.orderType ===
-                          MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                          {isDiscountEnabled ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               <div>
                                 <input
@@ -551,7 +549,7 @@ const ItemsList = ({
                                 </select>
                               </div>
                             </td>
-                          )}
+                          ) : null}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {Number(contest?.unitPrice) *
