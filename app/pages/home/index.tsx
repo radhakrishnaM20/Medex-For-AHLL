@@ -11,6 +11,7 @@ import RecentAppointments from '../../components/Home/RecentAppointments'
 import WelcomePanel from '../../components/Home/WelcomePanel'
 import ActionsPanel from '../../components/Home/ActionsPanel'
 import Link from "next/link";
+import CancelledOrders from '../../components/Home/CancelledOrders'
 
 //import { SearchIcon } from '@heroicons/react/solid'
 
@@ -115,7 +116,8 @@ const HomePage = () => {
                 {/* Recent Orders */}
                 <RecentOrders/>
                 {/* Announcements */}
-                {/*<RecentAppointments/>*/}
+                {/*<Cancelled orders/>*/}
+                <CancelledOrders/>
 
                 
               </div>

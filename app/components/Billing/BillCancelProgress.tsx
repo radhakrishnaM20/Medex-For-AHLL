@@ -64,6 +64,7 @@ const BillCancelProgress = () => {
   const [tableItemData, setTableItemData] = useState([]);
   const [titleDataValue, setTitleDatavalue] = useState("")
   const [open, setOpen] = useState(false);
+  const [mappedItems, setMappedItems] = useState([]);
   
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ")
@@ -156,7 +157,9 @@ const BillCancelProgress = () => {
         <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
       </div>
       <div >
-        <BillCancelAction ApiData={apiSchemaData}  tableItemData={tableItemData}/>
+        <BillCancelAction ApiData={apiSchemaData} 
+         tableItemData={tableItemData}
+         />
       </div>
       <div>
         <BillCustomerInfo customerDetails={apiSchemaData} />
@@ -201,6 +204,8 @@ const BillCancelProgress = () => {
           setApiSchemaData={setApiSchemaData}
           setTableItemData={setTableItemData}
           tableItemData={tableItemData}
+          mappedItems={mappedItems}
+          setMappedItems={setMappedItems}
 
         />
       </div>
@@ -209,6 +214,8 @@ const BillCancelProgress = () => {
           apiSchemaData={apiSchemaData}
           setApiSchemaData={setApiSchemaData}
           tableItemData={tableItemData}
+          mappedItems={mappedItems}
+          setMappedItems={setMappedItems}
           hidecancel={false}
         />
       </div>
