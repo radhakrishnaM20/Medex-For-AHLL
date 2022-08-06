@@ -242,9 +242,7 @@ const BillInfo = ({
   const showSlider = (e) => {
     setShow(true);
   };
-  console.log(corporateAgreements, `corporate Agreement`);
-  console.log(billInstructions?.length, "bill instructions");
-  console.log(apiData?.agreementInfo?.agreementId, `show in main`);
+
 
   return (
     <>
@@ -565,8 +563,7 @@ const BillInfo = ({
           </div>
         </dl>
         <dl className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4"></dl>
-
-        <Slider show={show} setShow={setShow} tableItemData={tableItemData} />
+        {/* {tableItemData[0]?.inclusions?<Slider show={show} setShow={setShow} title={tableItemData?.[0]?.itemName} inclusions={tableItemData[0].inclusions} />:""} */}
       </div>
     </>
   );

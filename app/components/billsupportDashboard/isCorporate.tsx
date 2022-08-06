@@ -2,7 +2,7 @@
 import React, {useState} from "react";
 import Modal from "../Billing/Modal";
 import ViewRateCardItems from "./ViewRateCardItems";
-import conetnt from "../../services/content.service";
+import content from "../../services/content.service";
 import employerSettings from "../../services/employer.service";
 import facilityService from "../../services/facility.service";
 
@@ -198,7 +198,7 @@ const IsCorporate: any = ({
             rateCardId: rateCardId,
         };
         if (rateCardId) {
-            const getItems = await conetnt.getRateCardByFilter(rateCardIdSchema);
+            const getItems = await content.getRateCardByFilter(rateCardIdSchema);
             setItemsOfSelectedRateCard(getItems?.data?.rateCard);
             setAgreementLineItems(getItems?.data?.rateCard);
         }
