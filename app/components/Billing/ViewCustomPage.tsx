@@ -805,14 +805,14 @@ const ViewCustomPage = () => {
 
       <div>
         {/* {apiSchemaData?.orderType === MedexOrderType.RETAIL || apiSchemaData?.rateCardInfo?.rateCardId ? ( */}
-        {apiSchemaData?.orderType === MedexOrderType.CUSTOM &&
-        apiSchemaData?.status === MedexOrderStatus.PENDING ? null : (
+        {apiSchemaData.status === MedexOrderStatus.OPEN ||
+          apiSchemaData.status === MedexOrderStatus.NEW ? (
           <BillAddItem
               searchItemFrom={SearchItemFrom.SKU}
               rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
               onItemSelected={onItemSelected}
           />
-        )}
+        ):null }
       </div>
       {/* <div>
         {
