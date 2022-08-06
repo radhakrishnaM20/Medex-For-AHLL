@@ -13,6 +13,8 @@ import { ordersSchema } from "../../schemaFiles/orders";
 import DailogBox from "../Billing/DailogBox";
 import AlertMesseages from "../Billing/AlertMesseages";
 import ItemsList from "../Billing/ItemsList";
+import BillActionCenter from "../Deposits/BillActionCenter";
+
 
 export default function Deposits() {
   const [apiSchemaData, setApiSchemaData] = useState({});
@@ -141,6 +143,11 @@ export default function Deposits() {
 
   const createOrder = () => {
     // console.log(apiSchemaData)
+    // if(apiSchemaData.serviceAmount>apiSchemaData?.amount){
+    //   apiSchemaData.status="pending"
+    //   setApiSchemaData(apiSchemaData) 
+    // }
+  
     let convertToOrder = {
       depositId: depositId,
 
@@ -151,8 +158,10 @@ export default function Deposits() {
         convertedOrder: tableItemData,
       },
       createOrder: apiSchemaData,
+      
     };
-  //  console.log(apiSchemaData.customerToPay, `apiSchemaData`);
+    console.log(apiSchemaData,"while creating order")
+   console.log(apiSchemaData.customerToPay, `apiSchemaData`);
     
     depositservice.depositToOrder(convertToOrder).then((res) => {
       console.log(res, `ressssssssss`);
@@ -208,6 +217,13 @@ console.log(apiSchemaData?.customerToPay, `customerToPay`)
           titleDataValue={titleDataValue}
         />
       </div>
+
+
+      {/* <BillActionCenter
+         proceedToCheckOut={proceedToCheckOut}
+         createOrder={createOrder}
+        /> */}
+
       <BillCustomerInfo customerDetails={apiSchemaData} />
       <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
 
