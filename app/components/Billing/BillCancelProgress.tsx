@@ -151,6 +151,8 @@ const BillCancelProgress = () => {
     setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
+  console.log("router", router)
+
   return (
     <>
       <div>
@@ -175,13 +177,17 @@ const BillCancelProgress = () => {
           : null
         }
       </div>
-      <div>
-        {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ?
+
+      {router?.route==="/billing/BillCancelProgressPage"?null:
+         
+         apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ?
           <BillCoorporate apiData={apiSchemaData} setTableItemData={setTableItemData} setApiSchemaData={setApiSchemaData} disable={true}
           />
           : null
-        }
-      </div>
+        
+      }
+       
+      
       <div>
         {apiSchemaData?.orderType === MedexOrderType.RETAIL || apiSchemaData?.rateCardInfo?.rateCardId ? (
           <BillAddItem
