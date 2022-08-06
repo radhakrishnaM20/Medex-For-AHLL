@@ -7,7 +7,7 @@ import Router from "next/router";
 import Pagination from "./Pagination";
 import { paginateIndex } from "./ReUsableFunctions";
 import Fuse from "fuse.js";
-import { DateRangePicker } from "react-date-range";
+// import { DateRangePicker } from "react-date-range";
 
 import { addDays } from "date-fns";
 // import { DateRangePicker } from "react-date-range";
