@@ -167,7 +167,7 @@ export default function MedexUid({ color }: any, e: any) {
         : patientData?.data?.user?.appUserInfo?.email
     );
     SetCorpempname(patientData?.data?.user?.employerInfo?.employerName);
-    SetCorpempid(patientData?.data?.user?.employerInfo?.employeeId);
+    SetCorpempid(patientData?.data?.user?.employerInfo?.employerId);
     SetCorpemptype(
       patientData?.data?.user?.appUserInfo?.employerInfo?.employerType
     );
@@ -409,7 +409,7 @@ export default function MedexUid({ color }: any, e: any) {
     let employerInfo: any = null;
     if (flowName === "corporate_agreement") {
       employerInfo = {
-        employeeId: Corpempid,
+        employerId: Corpempid,
         employerName: Corpempname,
         //employerType: Corpemptype,
         employerAddress: "",
