@@ -76,31 +76,31 @@ function CancellationDashboard() {
   useEffect(() => {
     getOrdersData();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
-  useEffect(() => {
-    if (fromDateFilter && toDateFilter) {
-      getOrdersData(fromDateFilter, toDateFilter);
-    }
-  }, [
-    loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    fromDateFilter,
-    toDateFilter,
-  ]);
+  // useEffect(() => {
+  //   if (fromDateFilter && toDateFilter) {
+  //     getOrdersData(fromDateFilter, toDateFilter);
+  //   }
+  // }, [
+  //   loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+  //   fromDateFilter,
+  //   toDateFilter,
+  // ]);
 
   console.log(
     "logged in user",
     loggedInUser?.decodedTokenInfo?.facility?.facilityId
   );
 
-  const getFromDate = (item: any) => {
-    setState([item.selection]);
-    let fromDate = item?.selection?.startDate.toLocaleDateString();
-    let toDate = item?.selection?.endDate.toLocaleDateString();
+  // const getFromDate = (item: any) => {
+  //   setState([item.selection]);
+  //   let fromDate = item?.selection?.startDate.toLocaleDateString();
+  //   let toDate = item?.selection?.endDate.toLocaleDateString();
 
-    setFromDateFilter(fromDate);
-    setToDateFilter(toDate);
-    setDisplayDatePicker(false);
-    console.log(fromDate, toDate, item, "setting to date");
-  };
+  //   setFromDateFilter(fromDate);
+  //   setToDateFilter(toDate);
+  //   setDisplayDatePicker(false);
+  //   console.log(fromDate, toDate, item, "setting to date");
+  // };
 
   const getOrdersData = async () => {
     const ordersToBeCancelled: any = await AHLLBilling.getOrderByStatus(
