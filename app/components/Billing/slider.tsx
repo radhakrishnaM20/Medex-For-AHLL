@@ -10,6 +10,7 @@ export default function Slider({
   show,
   setShow,
   title,
+  searchItemFrom,
   inclusions,
   retailRateCard,
 }: any) {
@@ -17,7 +18,7 @@ export default function Slider({
     setShow(false);
   };
   const [sortingData, setSortingData] = useState(retailRateCard);
-  console.log(sortingData, "", "sortBlogPostsByDate");
+  console.log(inclusions, "", "sortBlogPostsByDate");
   const onChangeSortingDataHandler = async (e: any) => {
     if (e.target.value === "A") {
       const sortDataByAscendingOrder = retailRateCard.sort(function (
@@ -109,21 +110,19 @@ export default function Slider({
                         retailRateCard={sortingData?.length === 0 ? retailRateCard : sortingData}
                         apiData={apiData}
                       /> */}
-
-                      {retailRateCard ? (
-                          <ViewRateCardItems
-                              retailRateCard={
-                                sortingData?.length === 0
-                                    ? retailRateCard
-                                    : sortingData
-                              }
-                          />
-                      ) : <ViewCustomItems />}
+                      {searchItemFrom == "ratecard" ? (
+                        <ViewRateCardItems
+                          retailRateCard={
+                            sortingData?.length === 0
+                              ? retailRateCard
+                              : sortingData
+                          }
+                        />
+                      ) : null}
+                      {searchItemFrom == "sku" ? <ViewCustomItems /> : null}
 
                       {inclusions ? (
-                        <ViewCoorporatePackageItems
-                          inclusions={inclusions}
-                        />
+                        <ViewCoorporatePackageItems inclusions={inclusions} />
                       ) : null}
                     </div>
                   </div>

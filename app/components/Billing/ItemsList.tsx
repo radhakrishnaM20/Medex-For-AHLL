@@ -524,6 +524,7 @@ const ItemsList = ({
       <Slider
         show={show}
         setShow={setShow}
+        inclusions={tableItemData[0]?.inclusions}
         tableItemData={tableItemData}
         apiData={ApiData}
       ></Slider>
