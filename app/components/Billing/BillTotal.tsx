@@ -152,7 +152,7 @@ const BillTotal = ({
       : totalRefundableAmount;
 
   apiSchemaData.totalAmount = totalBillAmount;
-  apiSchemaData.totalAfterDiscount = totalAfterDiscount;
+  apiSchemaData.totalAfterDiscount = Math.round(totalAfterDiscount);
   apiSchemaData.totalPaidAmount = totalPaidAmount;
   apiSchemaData.customerToPay =
     apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT
@@ -196,7 +196,7 @@ const BillTotal = ({
                       INR
                     </span>
                     {totalAfterDiscount
-                      ? totalAfterDiscount
+                      ? Math.round(totalAfterDiscount)
                       : apiSchemaData?.totalAmount}
                   </div>
                 </dd>

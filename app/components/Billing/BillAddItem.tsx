@@ -44,8 +44,8 @@ const BillAddItem = ({
 
   let isEditable = apiData?.status
     ? apiData?.status === MedexOrderStatus.CLOSED ||
-    apiData?.status === MedexOrderStatus.PENDING ||
-    apiData?.status === MedexOrderStatus.CANCELLED
+      apiData?.status === MedexOrderStatus.PENDING ||
+      apiData?.status === MedexOrderStatus.CANCELLED
     : false;
 
   const serviceGroupHandler = async (e: any) => {
@@ -349,37 +349,38 @@ const BillAddItem = ({
     let itemStatus: boolean = false;
     tableItemData
       ? tableItemData.map((res: any, idx: any) => {
-        compareId = res?.itemId;
-        if (
-          res?.itemId === items?.itemInfo?.itemId &&
-          res?.rateCardId === items?.rateCardId &&
-          apiData?.orderType === MedexOrderType.RETAIL
-        ) {
-          itemStatus = true;
-          setAlertMessageStatus(true);
-          setAlertMessage("Are you sure want to Add Another Item");
-          tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-        } else if (
-          res?.itemId === items?.itemInfo?.itemId &&
-          apiData?.orderType !== MedexOrderType.RETAIL
-        ) {
-          itemStatus = true;
-          setAlertMessageStatus(true);
-          setAlertMessage("Are you sure want to Add Another Item");
-          tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-        } else if (
-          res?.itemId === items?.skuId &&
-          apiData?.orderType === MedexOrderType.CUSTOM
-        ) {
-          itemStatus = true;
-          setAlertMessageStatus(true);
-          setAlertMessage("Are you sure want to Add Another Item");
-          tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-        }
-      })
+          compareId = res?.itemId;
+          if (
+            res?.itemId === items?.itemInfo?.itemId &&
+            res?.rateCardId === items?.rateCardId &&
+            apiData?.orderType === MedexOrderType.RETAIL
+          ) {
+            itemStatus = true;
+            setAlertMessageStatus(true);
+            setAlertMessage("Are you sure want to Add Another Item");
+            tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
+          } else if (
+            res?.itemId === items?.itemInfo?.itemId &&
+            apiData?.orderType !== MedexOrderType.RETAIL
+          ) {
+            itemStatus = true;
+            setAlertMessageStatus(true);
+            setAlertMessage("Are you sure want to Add Another Item");
+            tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
+          } else if (
+            res?.itemId === items?.skuId &&
+            apiData?.orderType === MedexOrderType.CUSTOM
+          ) {
+            itemStatus = true;
+            setAlertMessageStatus(true);
+            setAlertMessage("Are you sure want to Add Another Item");
+            tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
+          }
+        })
       : null;
-
+    console.log(itemStatus, "get item status");
     if (!itemStatus) {
+      console.log(items, "getting items for sku");
       const group: any = {
         groupId: items?.skuGroup?.skuGroupId
           ? items?.skuGroup?.skuGroupId
@@ -388,6 +389,22 @@ const BillAddItem = ({
           ? items?.skuGroup?.skuGroupName
           : items?.itemInfo?.group?.groupName,
       };
+      let discountInfo;
+
+      if (apiData?.orderType === MedexOrderType.CUSTOM) {
+        discountInfo = {
+          isDiscountApplicable: items?.discountInfo?.isDiscountApplicable,
+          discountType: items?.discountInfo?.discountType,
+          maxDiscountCap: items?.discountInfo?.maxDiscountCap,
+        };
+      } else {
+        discountInfo = {
+          isDiscountApplicable:
+            items?.itemInfo?.discountInfo?.isDiscountApplicable,
+          discountType: items?.itemInfo?.discountInfo?.discountType,
+          maxDiscountCap: items?.itemInfo?.discountInfo?.maxDiscountCap,
+        };
+      }
 
       const subGroup = {
         subGroupId: items?.skuSubGroup?.skuSubGroupId
@@ -417,7 +434,7 @@ const BillAddItem = ({
           //   ? items?.skuPrice
           //   : items?.itemInfo?.itemPrice,
           items?.itemInfo?.itemPrice &&
-            apiData?.orderType !== MedexOrderType.CUSTOM
+          apiData?.orderType !== MedexOrderType.CUSTOM
             ? items?.itemInfo?.itemPrice
             : items?.skuPrice,
         quantity: items?.skuQuantity ? items?.itemInfo?.itemQuantity : 1,
@@ -425,7 +442,7 @@ const BillAddItem = ({
           items?.skuPrice * (items?.quantity ? items?.quantity : 1)
             ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
             : items?.itemInfo?.itemPrice *
-            (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1),
+              (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1),
         taxInfo: items?.itemInfo?.taxGroup?.taxGroupId
           ? items?.itemInfo?.taxGroup?.taxGroupId
           : items?.taxGroup?.taxGroupId,
@@ -434,6 +451,7 @@ const BillAddItem = ({
         targetFacilityInfo: targetFacilityInfo,
         remarks: "",
         isCancelled: false,
+        discountInfo: discountInfo,
       };
 
       //   itemId: items?.skuId,
@@ -465,6 +483,7 @@ const BillAddItem = ({
       apiData.rateCardInfo.rateCardName = items?.rateCardName;
       apiData.rateCardInfo.rateCardId = items?.rateCardId;
       setApiSchemaData(apiData);
+      console.log(items, "items from action bar");
 
       console.log(lineItem, "line items data in custom");
       tableItemData.push(lineItem);
@@ -557,7 +576,7 @@ const BillAddItem = ({
   return (
     <div className="border-t bg-white">
       {apiData?.status === MedexOrderStatus.OPEN ||
-        apiData?.status === "New Visit" ? (
+      apiData?.status === "New Visit" ? (
         <div className="p-4">
           <h3 className="text-lg leading-6 font-medium text-gray-900">
             Add Item By Name Or Short Code
@@ -627,7 +646,7 @@ const BillAddItem = ({
                                     {/* {item?.itemCode} */}
                                   </span>
                                   {apiData?.orderType ===
-                                    MedexOrderType.RETAIL ?
+                                  MedexOrderType.RETAIL ? (
                                     <span
                                       className={classNames(
                                         "truncate",
@@ -636,11 +655,14 @@ const BillAddItem = ({
                                     >
                                       {item?.itemInfo?.itemName}
                                       <br />
-                                      <p className="text-xs">{item?.itemInfo?.itemCode} | {item?.itemInfo?.itemPrice}</p>
+                                      <p className="text-xs">
+                                        {item?.itemInfo?.itemCode} |{" "}
+                                        {item?.itemInfo?.itemPrice}
+                                      </p>
 
                                       <p>
                                         {apiData?.orderType ===
-                                          MedexOrderType.RETAIL ? (
+                                        MedexOrderType.RETAIL ? (
                                           <span
                                             className={classNames(
                                               "truncate text-gray-500",
@@ -650,16 +672,11 @@ const BillAddItem = ({
                                             )}
                                           >
                                             {item?.rateCardName}
-
                                           </span>
-
                                         ) : null}
                                       </p>
-
                                     </span>
-                                    : null
-                                  }
-
+                                  ) : null}
                                 </div>
                               </li>
 
@@ -698,9 +715,9 @@ const BillAddItem = ({
               {serviceGroups1
                 ? //@ts-ignore
 
-                serviceGroups1?.map((res: any, idx: any) => {
-                  return <option key={idx}>{res}</option>;
-                })
+                  serviceGroups1?.map((res: any, idx: any) => {
+                    return <option key={idx}>{res}</option>;
+                  })
                 : ""}
             </select>
             {serviceGroup ? (
@@ -713,8 +730,8 @@ const BillAddItem = ({
                 </option>
                 {serviceSubGroups1
                   ? serviceSubGroups1.map((res: any, idx: any) => {
-                    return <option key={idx}>{res}</option>;
-                  })
+                      return <option key={idx}>{res}</option>;
+                    })
                   : ""}
               </select>
             ) : (
@@ -751,7 +768,7 @@ const BillAddItem = ({
         setShow={setShow}
         retailRateCard={viewAllItems} //{itemsOfAllRateCards}
         apiData={apiData}
-      // rateCardName={selectedRateCard?.rateCardName}
+        // rateCardName={selectedRateCard?.rateCardName}
       />
     </div>
   );

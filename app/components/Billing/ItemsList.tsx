@@ -142,9 +142,16 @@ const ItemsList = ({
           ? Number(e.target.value)
           : 0;
         if (tableItemData[idx]?.discountApliedIn === "%") {
-          if (Number(e.target.value) >= 100) {
+          if (
+            Number(e.target.value) >
+            Number(tableItemData[idx]?.discountInfo?.maxDiscountCap)
+          ) {
             e.target.value = 0;
             tempTableItemData[idx].discount = 0;
+            setAlertMessageStatus(true);
+            setAlertMessage(
+              `Maximum discount is ${tableItemData[idx]?.discountInfo?.maxDiscountCap}%`
+            );
           } else {
             tempTableItemData[idx].priceAfterDiscount =
               tempTableItemData[idx].unitPrice *
@@ -158,10 +165,15 @@ const ItemsList = ({
         }
         if (tableItemData[idx]?.discountApliedIn === "₹") {
           if (
-            Number(e.target.value) >= Number(tempTableItemData[idx]?.unitPrice)
+            Number(e.target.value) >
+            Number(tableItemData[idx]?.discountInfo?.maxDiscountCap)
           ) {
             e.target.value = 0;
             tempTableItemData[idx].discount = 0;
+            setAlertMessageStatus(true);
+            setAlertMessage(
+              `Maximum discount is ${tableItemData[idx]?.discountInfo?.maxDiscountCap}₹`
+            );
           }
           tempTableItemData[idx].priceAfterDiscount =
             tempTableItemData[idx].unitPrice * tempTableItemData[idx].quantity -
@@ -206,6 +218,9 @@ const ItemsList = ({
           tableItemData[idx].discount;
         tableItemData[idx].price =
           tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+      } else {
+        tableItemData[idx].price =
+          tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity;
       }
     }
     // setMappedItems([...mappedItems])
@@ -238,6 +253,9 @@ const ItemsList = ({
           tableData[idx].unitPrice * tableData[idx].quantity;
         //   tableData[idx].price =
         //     tableData[idx].unitPrice * tableData[idx].quantity;
+      } else {
+        tableData[idx].price =
+          tableData[idx].unitPrice * tableData[idx].quantity;
       }
     }
     setTableItemData(tableData);
@@ -517,39 +535,47 @@ const ItemsList = ({
                           </td>
                           {isDiscountEnabled ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              <div>
-                                <input
-                                  defaultValue={0}
-                                  onChange={(e) =>
-                                    applyDiscount(contest, e, idx)
-                                  }
-                                  type="text"
-                                  value={contest?.discount}
-                                  disabled={
-                                    contest?.discountApliedIn && isEditable
-                                      ? false
-                                      : true
-                                  }
-                                  className={
-                                    contest?.discountApliedIn && isEditable
-                                      ? "w-24 py-1 px-2 rounded-lg"
-                                      : "w-24 py-1 px-2 rounded-lg bg-gray-200"
-                                  }
-                                />
-                                <select
-                                  className="w-14 py-1 px-2 rounded-lg ml-1 "
-                                  onChange={(e) =>
-                                    discountMode(e, contest, idx)
-                                  }
-                                  value={contest?.discountApliedIn}
-                                  disabled={!isEditable}
-                                >
-                                  {" "}
-                                  <option value="" hidden></option>
-                                  <option value="%">%</option>
-                                  <option value="₹">₹</option>
-                                </select>
-                              </div>
+                              {contest?.discountInfo?.isDiscountApplicable ? (
+                                <div>
+                                  <input
+                                    defaultValue={0}
+                                    onChange={(e) =>
+                                      applyDiscount(contest, e, idx)
+                                    }
+                                    type="text"
+                                    value={contest?.discount}
+                                    disabled={
+                                      contest?.discountApliedIn && isEditable
+                                        ? false
+                                        : true
+                                    }
+                                    className={
+                                      contest?.discountApliedIn && isEditable
+                                        ? "w-24 py-1 px-2 rounded-lg"
+                                        : "w-24 py-1 px-2 rounded-lg bg-gray-200"
+                                    }
+                                  />
+                                  <select
+                                    className="w-14 py-1 px-2 rounded-lg ml-1 "
+                                    onChange={(e) =>
+                                      discountMode(e, contest, idx)
+                                    }
+                                    value={contest?.discountApliedIn}
+                                    disabled={!isEditable}
+                                  >
+                                    {" "}
+                                    <option value="" hidden></option>
+                                    {contest?.discountInfo?.discountType ===
+                                    "percentage" ? (
+                                      <option value="%">%</option>
+                                    ) : (
+                                      <option value="₹">₹</option>
+                                    )}
+                                  </select>
+                                </div>
+                              ) : (
+                                "Not Applicable"
+                              )}
                             </td>
                           ) : null}
 
@@ -561,13 +587,15 @@ const ItemsList = ({
                           {ApiData?.orderType ===
                           MedexOrderType.CORPORATE_AGREEMENT ? null : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {Number(
-                                contest?.priceAfterDiscount
-                                  ? contest?.priceAfterDiscount
-                                  : contest?.price
-                                  ? contest?.price
-                                  : 0
-                              )}
+                              {contest?.discountInfo?.isDiscountApplicable
+                                ? Number(
+                                    contest?.priceAfterDiscount
+                                      ? contest?.priceAfterDiscount
+                                      : contest?.price
+                                      ? contest?.price
+                                      : 0
+                                  )
+                                : "Not Aplicable"}
                             </td>
                           )}
 

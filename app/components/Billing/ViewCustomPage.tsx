@@ -389,9 +389,9 @@ const ViewCustomPage = () => {
 
   const dueAmount =
     tableItemData?.reduce(function (accumulator: any, item: any) {
-      return Number(accumulator) + Number(item?.totalAfterDiscount);
+      return Number(accumulator) + Number(Math.round(item?.totalAfterDiscount));
     }, 0) -
-    paidAmount / 100 -
+    Number(paidAmount) / 100 -
     cancelledAmount;
 
   const paymentOrderCreate = {

@@ -272,6 +272,7 @@ const RetailBill = () => {
     apiSchemaData.status = MedexOrderStatus.OPEN;
     apiSchemaData.orderType = MedexOrderType.RETAIL;
     apiSchemaData.lineItems = tableItemData;
+    // apiSchemaData.totalAfterDiscount = apiSchemaData.totalAfterDiscount * 100;
     setApiSchemaData(apiSchemaData);
 
     console.log(apiSchemaData, "api schema in create order");
@@ -324,7 +325,7 @@ const RetailBill = () => {
 
   const dueAmount =
     tableItemData?.reduce(function (accumulator: any, item: any) {
-      return Number(accumulator) + Number(item?.totalAfterDiscount);
+      return Number(accumulator) + Number(Math.round(item?.totalAfterDiscount));
     }, 0) -
     Number(paidAmount) / 100 -
     cancelledAmount;
@@ -359,6 +360,7 @@ const RetailBill = () => {
       : dueAmount > 0
       ? dueAmount * 100
       : 0,
+    // totalAfterDiscount: apiSchemaData?.totalAfterDiscount,
   };
 
   console.log(dueAmount, "dueAmount");
@@ -366,6 +368,7 @@ const RetailBill = () => {
   const exchangeToken = localStorage.getItem("exchangeToken");
 
   const updateOpenOrder = () => {
+    console.log(apiSchemaData, "api data in create order");
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;

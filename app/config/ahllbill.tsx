@@ -1,5 +1,5 @@
 class CONFIG {
-  constructor() { }
+  constructor() {}
 
   ahllbilling() {
     const configObj: any = {
@@ -41,7 +41,6 @@ class CONFIG {
           getSpecificOrderByMedexOrderId: "orders/medexorder",
           updateTransactionInfoByOrderId:
             "orders/updateTransactionInfoByOrderId",
-
         },
       },
     };
@@ -51,7 +50,8 @@ class CONFIG {
         configObj.url = "http://localhost:3002";
         break;
       case "play":
-        configObj.url = "https://orders.play.medeintegra.dev";
+        // configObj.url = "https://orders.play.medeintegra.dev";
+        configObj.url = "http://localhost:3002";
         break;
       case "test":
         configObj.url = "https://orders.play.medeintegra.dev";
@@ -104,8 +104,7 @@ class CONFIG {
   }
 
   razorPayGateway() {
-    const configObj: any = {
-    };
+    const configObj: any = {};
 
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
       case "local":
