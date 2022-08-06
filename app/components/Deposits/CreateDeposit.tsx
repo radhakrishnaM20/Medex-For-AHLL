@@ -16,6 +16,7 @@ import depositservice from "../../services/deposit.service"
 import AHLLBilling from "../../services/ahllbilling.service";
 import AlertMesseages from "../Billing/AlertMesseages";
 import BillActionCenter from "../Deposits/BillActionCenter";
+import DailogBox from "../Billing/TaxModal";
 
 
 export default function CreateDeposit() {
@@ -28,6 +29,7 @@ export default function CreateDeposit() {
   const [depositId1,setDepositId1] = useState()
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
+  
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -157,7 +159,12 @@ export default function CreateDeposit() {
     }
   };
 
-
+  const canceRefund = () => {
+    Router.push({
+      pathname: "creditNote",
+      query: { orderId },
+    });
+  };
   const CreateDepositsData = () => {
     
 
@@ -299,12 +306,14 @@ console.log(depositId, `depositIddepositId`)
           updateHandler={updateHandler}
           //EstimateHandler={EstimateHandler}
           partialAmountChange={partialAmountChange}
-          //canceRefund={canceRefund}
+          canceRefund={canceRefund}
          // partialPayHandler={partialPayHandler}
           hidecancel={hidecancel}
           setHideCancel={setHideCancel}
           tableItemData={tableItemData}
           createPaymentOrder={createPaymentOrder}
+
+          // ReviewButtonHandler={ReviewButtonHandler}
 
 
         />
@@ -336,6 +345,7 @@ console.log(depositId, `depositIddepositId`)
       tableItemData={tableItemData}
       hidecancel={hidecancel}
       ApiData={apiSchemaData}/>
+
 
       
       {/* <div className="float-right md:flex md:items-center md:justify-between">
