@@ -94,11 +94,13 @@ function Reffered({ ApiData, setApiSchemaData }: any) {
   console.log(ApiData?.referralInfo?.referrerName, "reffered name in input");
 
   return (
-    <div>
-      <div className="p-4 sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 sm:pt-5">
+    <div className="w-full h-10 mt-28" style={{backgroundColor:"#f3f4f6"}}>
+    <div className="flex flex-col sm:border-t sm:border-gray-200">
+       <p className="text-lg mb-8 ml-5 mt-2" style={{fontWeight:"300"}}>Referrence Details:</p>
+      <div className="p-4 sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start sm:pt-5">     
         <label
           htmlFor="country"
-          className="block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2 sm:col-span-1"
+          className=" ml-3 block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2 sm:col-span-1"
         >
           Referred By
         </label>
@@ -232,6 +234,7 @@ function Reffered({ ApiData, setApiSchemaData }: any) {
           </div>
         ) : null}
       </div>
+    </div>
     </div>
   );
 }
