@@ -87,11 +87,13 @@ const BillTotal = ({
           : 0
         : 0;
 
-    console.log(apiSchemaData, "due amount");
+    console.log(localTotalAfterDiscount, "due amount");
 
     localTotalDueAmount =
       (apiSchemaData?.totalAmount
-        ? localTotalAfterDiscount
+        ? localTotalAfterDiscount <= 0
+          ? apiSchemaData?.totalAmount
+          : localTotalAfterDiscount
         : tableItemData?.reduce(function (accumulator: any, item: any) {
             return (
               Number(accumulator) +
@@ -108,7 +110,9 @@ const BillTotal = ({
         }, 0) >=
       0
         ? (apiSchemaData?.totalAmount
-            ? localTotalAfterDiscount
+            ? localTotalAfterDiscount <= 0
+              ? apiSchemaData?.totalAmount
+              : localTotalAfterDiscount
             : tableItemData?.reduce(function (accumulator: any, item: any) {
                 return (
                   Number(accumulator) +
@@ -217,7 +221,7 @@ const BillTotal = ({
             {isDiscountEnabled ? (
               <div className="">
                 <dt className="text-base font-normal text-gray-900">
-                  After Discount Amount
+                  Discounted Amount
                 </dt>
                 <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
                   <div className="flex items-baseline text-2xl font-semibold">
