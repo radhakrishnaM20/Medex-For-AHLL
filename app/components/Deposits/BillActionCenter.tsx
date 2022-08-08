@@ -39,7 +39,7 @@ function classNames(...classes: any) {
 
 const initialValues = {
   clientType: "customer",
-  refundMode: "bank_transfer",
+  refundTo: "bank_transfer",
   accountName: "",
   accountNo: "",
   ifsc: "",
@@ -81,7 +81,8 @@ const BillActionCenter = ({
     setPrintInvoice(false);
   };
 
-  console.log(tableItemData.length, "ApidDataBillActionCenter");
+
+ 
   
   const exchangeToken = localStorage.getItem("exchangeToken");
   
@@ -90,29 +91,6 @@ const BillActionCenter = ({
   const [selectedCheckout, setSelectedCheckout] = useState(checkoutOptions[0]);
 
   let refund: any;
-
-
-  let cancelledAmount = ApiData?.lineItems?.reduce(function (
-    accumulator: any,
-    item: any
-  ) {
-    return item?.isCancelled
-      ? Number(accumulator) +
-          Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-      : Number(accumulator) + Number(0);
-  },
-  0);
-
-  let totalAmount =tableItemData?.reduce(function (
-    accumulator: any,
-    item: any
-  ) {
-    return (
-      Number(accumulator) +
-      Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-    );
-  },
-    0);
  
 
  
@@ -140,16 +118,16 @@ const BillActionCenter = ({
       ApiData.cancelInfo = cancelInfo;
      
     }
-    
+   ApiData.refundInfo = creditAt
+  //console.log(creditAt,`creditAt`)
 
-  
-
-    depositservice.update(ApiData?.depositId, ApiData).then((res) => {
+    depositservice.createDeposit(ApiData).then((res) => {
       console.log(ApiData, "ApiData while cancelled");
       if (res?.data?.status === "Success") {
-        setTitleDatavalue("Updated Successfully");
-        setOpen(true);
-        setOpenCancelRemarks(false);
+        // setTitleDatavalue("Updated Successfully");
+        // setOpen(true);
+        // setOpenCancelRemarks(false);
+        router.push("./DepositDashBoard")
       }
     });
   };
@@ -194,10 +172,10 @@ const BillActionCenter = ({
                 : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
             }
           >
-            {ApiData?.status
-              ? ApiData?.status === ""
+            {ApiData?.depositStatus
+              ? ApiData?.depositStatus === ""
                 ? "open"
-                : ApiData?.status
+                : ApiData?.depositStatus
               : `New Visit`}
           </div>
           {ApiData?.orderId ? (
@@ -393,7 +371,7 @@ const BillActionCenter = ({
             )} */}
 
             {
-            !hidecancel ? (
+            ApiData?.depositStatus ==="" ||ApiData?.depositStatus ==="deposited" ?null: (
               <button
                 onClick={cancelbillHandler}
                 type="submit"
@@ -401,7 +379,7 @@ const BillActionCenter = ({
               >
                 Cancel
               </button>
-             ) : null} 
+             ) } 
             {hidecancel ? (
               <button
                 onClick={() => location.reload()}
@@ -452,21 +430,7 @@ const BillActionCenter = ({
           //     Review & Submit
           //   </button>
            }
-            
-            {ApiData?.status === MedexOrderStatus.CANCELLED ? (
-              <button
-                onClick={canceRefund}
-                style={{
-                  // backgroundColor: disable ? "#6B7AA1" : "",
-                  pointerEvents: "initial", // disable ? "none" : "initial",
-                  // color: disable ? "lightgrey" : "",
-                }}
-                type="submit"
-                className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-              >
-                Print Credit Note
-              </button>
-            ) : null}
+      
           </div>
           ) :null}
          

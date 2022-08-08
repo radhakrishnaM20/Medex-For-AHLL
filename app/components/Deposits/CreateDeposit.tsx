@@ -90,6 +90,8 @@ export default function CreateDeposit() {
         // (depositSchemaFormat.serviceAmount = ""),
         // (depositSchemaFormat.payments = []),
         // depositSchemaFormat.amount = 0 ,
+        depositSchemaFormat.serviceAmount=0,
+        depositSchemaFormat.amount=0,
 
         
         (depositSchemaFormat.cancelInfo.cancelledAt = ""),

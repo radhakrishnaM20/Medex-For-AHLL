@@ -86,13 +86,13 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
                 return;
             }
         }
-        if (selectedApproval.title === ApprovalType.APPROVED) {
-            if (approvalAmount <= 0 || approvalAmount > (refund / 100)) {
-                setTitleDatavalue("Please Enter Approval Amount");
-                setOpen(true)
-                return;
-            }
-        }
+        // if (selectedApproval.title === ApprovalType.APPROVED) {
+        //     if (approvalAmount <= 0 || approvalAmount > (refund / 100)) {
+        //         setTitleDatavalue("Please Enter Approval Amount");
+        //         setOpen(true)
+        //         return;
+        //     }
+        // }
         if (selectedApproval.title === ApprovalType.APPROVED) {
             const creditNoteShema = {
                 invoiceId: "",
@@ -148,9 +148,9 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
                 order: ApiData,
                 creditNote: creditNoteShema,
             };
-            console.log("datatata", orderSchema)
+            console.log(ApiData?.depositId, 'orderSchema')
 
-            depositservice.update(orderSchema, creditNoteShema?.depositId).then((res) => {
+            depositservice.update(orderSchema, ApiData?.depositId).then((res) => {
                 if (res?.data?.status == "Success") {
                     setTitleDatavalue("Updated Successfully");
                     setOpen(true)
@@ -196,16 +196,21 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
             ApiData.cancelInfo.cancelledAt = "";
             ApiData.amountPaid = paidAmount / 100;
 
-            AHLLBilling.createOrdersData(ApiData).then((res) => {
-                if (res?.data?.status == "Success") {
-                    setTitleDatavalue("Updated Successfully");
-                    setOpen(true)
-                }
-                else {
-                    setTitleDatavalue("Something went wrong....!");
-                    setOpen(true)
-                }
-            });
+            const depositSchema={
+                deposit:ApiData,
+               
+            }
+            console.log(ApiData?.depositId,"ApiData?.depositI")
+            // depositservice.update(ApiData?.depositId,depositSchema).then((res) => {
+            //     if (res?.data?.status == "Success") {
+            //         setTitleDatavalue("Updated Successfully");
+            //         setOpen(true)
+            //     }
+            //     else {
+            //         setTitleDatavalue("Something went wrong....!");
+            //         setOpen(true)
+            //     }
+            // });
         }
 
         console.log(ApiData, "ApiData while cancelled");
