@@ -586,8 +586,14 @@ const ItemsList = ({
                               Number(tableItemData[idx]?.quantity)}
                             {/* {Number(contest?.price)} */}
                           </td>
-                          {ApiData?.orderType ===
-                          MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                          {console.log(
+                            ApiData?.orderType ===
+                              MedexOrderType.CORPORATE_AGREEMENT,
+                            isDiscountEnabled,
+                            "getting validation"
+                          )}
+                          {!isDiscountEnabled ? null : ApiData?.orderType ===
+                            MedexOrderType.CORPORATE_AGREEMENT ? null : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.discountInfo?.isDiscountApplicable
                                 ? Number(
