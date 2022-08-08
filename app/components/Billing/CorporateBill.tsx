@@ -654,6 +654,7 @@ const CorporateBill = () => {
           setApiSchemaData={setApiSchemaData}
         />
       </div>
+      <div style={{marginTop:"280px"}}>
       {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
         tableItemData.length > 0 ? (
         <div>
@@ -682,6 +683,7 @@ const CorporateBill = () => {
           </div>
         </div>
       ) : null}
+      </div>
     </>
   );
 };
