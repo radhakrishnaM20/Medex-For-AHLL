@@ -1,6 +1,6 @@
 //@no-check
 import { Listbox, Transition } from "@headlessui/react";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { DepositStatus, MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
 // import { dateNew } from './ReUsableFunctions';
@@ -86,13 +86,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
                 return;
             }
         }
-        // if (selectedApproval.title === ApprovalType.APPROVED) {
-        //     if (approvalAmount <= 0 || approvalAmount > (refund / 100)) {
-        //         setTitleDatavalue("Please Enter Approval Amount");
-        //         setOpen(true)
-        //         return;
-        //     }
-        // }
+      
         if (selectedApproval.title === ApprovalType.APPROVED) {
             const creditNoteShema = {
                 invoiceId: "",
@@ -145,15 +139,16 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
                 description: "",
             };
             const orderSchema = {
-                order: ApiData,
+                deposit: ApiData,
                 creditNote: creditNoteShema,
             };
             console.log(ApiData?.depositId, 'orderSchema')
 
-            depositservice.update(orderSchema, ApiData?.depositId).then((res) => {
+            depositservice.update(ApiData?.depositId,orderSchema ).then((res) => {
+                alert("hii")
                 if (res?.data?.status == "Success") {
-                    setTitleDatavalue("Updated Successfully");
-                    setOpen(true)
+                   // setTitleDatavalue("Updated Successfully");
+                   // setOpen(true)
                     location.reload();
                 }
                 else {
@@ -162,55 +157,28 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
                 }
             });
         }
-        else {
-            for(let i=0;i<ApiData?.lineItems.length;i++){
-                ApiData.lineItems[i].isCancelled=false;
-            }
-            const lineItemsSum = ApiData?.lineItems?.reduce(function (accumulator: any, item: any) {
-                return (
-                    Number(accumulator) +
-                    Number(item?.price)
-                );
-            }, 0);
-
-            const totalPaymentSum = ApiData?.payments?.reduce(function (accumulator: any, item: any) {
-                return (
-                    Number(accumulator) +
-                    Number(item?.paymentAmount / 100)
-                );
-            }, 0);
-
-            if (lineItemsSum == totalPaymentSum) {
-                ApiData.closedInfo.closedAt = moment(new Date()).unix();
-                ApiData.closedInfo.cancelledBy = "";
-                ApiData.closedInfo.cancelReason = rejectRemarks;
-                ApiData.closedInfo.description = "";
-                ApiData.status = MedexOrderStatus.CLOSED;
-            }
-            if (lineItemsSum > totalPaymentSum) {
-               // ApiData.closedInfo.closedAt = moment(new Date()).unix();
-               // ApiData.closedInfo.closedBy = "";
-                ApiData.openInfo.description = rejectRemarks;
-                ApiData.status = MedexOrderStatus.PENDING;
-            }
+        if(
+            selectedApproval.title === ApprovalType.REJECTED
+        ) {
             ApiData.cancelInfo.cancelledAt = "";
-            ApiData.amountPaid = paidAmount / 100;
+            ApiData.cancelInfo.description = rejectRemarks;
+            
 
             const depositSchema={
                 deposit:ApiData,
                
             }
             console.log(ApiData?.depositId,"ApiData?.depositI")
-            // depositservice.update(ApiData?.depositId,depositSchema).then((res) => {
-            //     if (res?.data?.status == "Success") {
-            //         setTitleDatavalue("Updated Successfully");
-            //         setOpen(true)
-            //     }
-            //     else {
-            //         setTitleDatavalue("Something went wrong....!");
-            //         setOpen(true)
-            //     }
-            // });
+            depositservice.update(ApiData?.depositId,depositSchema).then((res) => {
+                if (res?.data?.status == "Success") {
+                    setTitleDatavalue("Updated Successfully");
+                    setOpen(true)
+                }
+                else {
+                    setTitleDatavalue("Something went wrong....!");
+                    setOpen(true)
+                }
+            });
         }
 
         console.log(ApiData, "ApiData while cancelled");
@@ -225,14 +193,14 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
                 <div className="px-4 py-5 sm:px-6 flex gap-x-8 items-center text-sm">
                     <h3 className="text-lg leading-6 font-medium text-gray-900">#AKJ2014671</h3>
                     <div
-                        className={ApiData?.status === MedexOrderStatus.OPEN
+                        className={ApiData?.depositStatus === DepositStatus.DEPOSITED
                             ? "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
-                            : ApiData?.status === MedexOrderStatus.PENDING
+                            : ApiData?.depositStatus ===DepositStatus.CONVERTED
                                 ? "flex-shrink-0 px-3 py-1 text-red-800 text-md text-base bg-red-200 rounded-full"
-                                : ApiData?.status === MedexOrderStatus.CLOSED
+                                : ApiData?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS || DepositStatus.CANCELLED
                                     ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
                                     : ApiData?.depositStatus === MedexOrderStatus.CANCELLED || ApiData?.DepositStatus === MedexOrderStatus.CANCELLATION_IN_PROGRESS ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full" : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"}>
-                        {ApiData?.depositStatus ? ApiData?.depositStatus : `New Visit`}
+                        {ApiData?.depositStatus ? ApiData?.depositStatus : `New Deposit`}
                     </div>
                     {ApiData?.depositId ?
                         <a className="mt-1 max-w-2xl text-sm underline text-gray-500 cursor-pointer" onClick={() => setShowModal(true)}>View Log</a>
@@ -256,7 +224,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
                         )
                         }
                         {
-                            (selectedApproval.title === ApprovalType.REJECTED) && ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS && (
+                            (selectedApproval.title === ApprovalType.REJECTED) && ApiData?.depositStatus === MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                                 <div>
                                     <div>
                                         <input
@@ -270,7 +238,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
                                     </div>
                                 </div>
                             )
-                        }
+                       :"" }
                         {ApiData?.depositStatus === MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                             <Listbox value={selectedApproval} onChange={setSelectedApproval}>
                                 {({ open }) => (
