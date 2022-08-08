@@ -95,6 +95,7 @@ function OpenBill() {
     }
     setLoading(false);
   };
+  
   const paginationOrder = (e: any) => {
     let val = e.target.value;
     setPostPerPage(val);

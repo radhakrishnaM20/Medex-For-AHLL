@@ -2,12 +2,10 @@ import { useState, useEffect, useCallback } from "react";
 import { log, table } from "console";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import AlertMesseages from "./AlertMesseages";
-import rateCard from "../../pages/billing/rateCard";
 import Slider from "./slider";
-import ViewRateCardItems from "./ViewRateCardItems";
 import TaxModal from "./TaxModal";
 import taxGroupService from "../../services/tax.service";
-import { content } from "html2canvas/dist/types/css/property-descriptors/content";
+import { useAppSelector } from "../../redux/hooks";
 
 let corpTaxAmountSum = 0;
 
@@ -34,6 +32,10 @@ const ItemsList = ({
   const openTaxModal = () => {
     setopen(true);
   };
+
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
 
   console.log(hidecancel, "hidecancel");
 
@@ -601,9 +603,9 @@ const ItemsList = ({
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 mt-5 flex">
                             {contest.taxAfterDiscount
-                              ? contest.taxAfterDiscount
+                              ? Math.round(contest.taxAfterDiscount)
                               : contest.taxAmount
-                              ? contest.taxAmount
+                              ? Math.round(contest.taxAmount)
                               : "--"}
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
@@ -626,9 +628,9 @@ const ItemsList = ({
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.totalAfterDiscount
-                              ? contest.totalAfterDiscount
+                              ? Math.round(contest.totalAfterDiscount)
                               : contest?.netValue
-                              ? contest?.netValue
+                              ? Math.round(contest?.netValue)
                               : "---"}
                           </td>
                           {isEditable && (
@@ -727,6 +729,7 @@ const ItemsList = ({
       <Slider
         show={show}
         setShow={setShow}
+        inclusions={tableItemData[0]?.inclusions}
         tableItemData={tableItemData}
         apiData={ApiData}
       ></Slider>
