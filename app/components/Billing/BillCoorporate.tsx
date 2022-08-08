@@ -254,7 +254,7 @@ const BillInfo = ({
   return (
     <>
      <div className="w-full h-10 mt-28" style={{backgroundColor:"#f3f4f6"}}>
-      <div className="border-t  px-1 py-2 sm:px-6 ">
+      <div className="border-t  px-1 py-2 sm:px-6">
       <p className="text-lg  ml-1 mb-24" style={{fontWeight:"300"}}>Package Details:</p>
         <dl className="grid grid-cols-1 gap-x-2 gap-y-2 sm:grid-cols-4 h-44 -mt-14">
         

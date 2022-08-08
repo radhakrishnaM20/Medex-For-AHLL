@@ -615,7 +615,7 @@ const RetailBill = () => {
       <div>
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
-      <div>
+      <div style={{marginTop:"120px"}}>
         {apiSchemaData.status === MedexOrderStatus.OPEN ||
           apiSchemaData.status === MedexOrderStatus.NEW ? (
           <BillAddItem

@@ -664,7 +664,7 @@ const ViewCustomPage = () => {
       <div>
         <BillCustomerInfo customerDetails={apiSchemaData} />
       </div>
-      <div>
+      <div style={{marginTop:"120px"}}>
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
 
@@ -687,7 +687,7 @@ const ViewCustomPage = () => {
               creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
       </div> */}
 
-      <div>
+      <div style={{marginTop:"120px"}}>
         <ItemsList
           ApiData={apiSchemaData}
           setApiSchemaData={setApiSchemaData}
