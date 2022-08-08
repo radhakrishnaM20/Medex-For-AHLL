@@ -10,7 +10,7 @@ import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
 import DailogBox from "../Billing/DailogBox";
-import Message from "../billsupportDashboard/Message";
+import Message from "./Message";
  import CancelRemarksDialogBox from "./CancelRemarks";
 import ahllbillingService from "../../services/ahllbilling.service";
 import depositservice from "../../services/deposit.service";
@@ -142,13 +142,13 @@ const BillActionCenter = ({
 
   
 
-    // depositservice.createDeposit(ApiData).then((res) => {
-    //   if (res?.data?.status === "Success") {
-    //     setTitleDatavalue("Updated Successfully");
-    //     setOpen(true);
-    //     setOpenCancelRemarks(false);
-    //   }
-    // });
+    depositservice.update(ApiData?.depositId, ApiData).then((res) => {
+      if (res?.data?.status === "Success") {
+        setTitleDatavalue("Updated Successfully");
+        setOpen(true);
+        setOpenCancelRemarks(false);
+      }
+    });
   };
  
 

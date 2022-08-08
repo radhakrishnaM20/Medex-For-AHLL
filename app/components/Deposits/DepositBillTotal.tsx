@@ -21,7 +21,7 @@ export default function BillTotal(
   
     let totalBillAmount = 0;
     let totalPaidAmount = 0;
-    let totalDueAmount = 0;
+  //  let totalDueAmount = 0;
     let totalRefundableAmount = 0;
     
   
@@ -68,7 +68,7 @@ export default function BillTotal(
       : 0;
   
         
-
+      let totalDueAmount = 0;
     apiSchemaData.amountPaid = totalBillAmount;
     apiSchemaData.totalPaidAmount = totalBillAmount;
     apiSchemaData.serviceAmount = totalBillAmount;

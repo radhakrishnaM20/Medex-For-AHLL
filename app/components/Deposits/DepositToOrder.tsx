@@ -142,11 +142,13 @@ export default function Deposits() {
   };
 
   const createOrder = () => {
-    // console.log(apiSchemaData)
-    // if(apiSchemaData.serviceAmount>apiSchemaData?.amount){
-    //   apiSchemaData.status="pending"
-    //   setApiSchemaData(apiSchemaData) 
-    // }
+    console.log(apiSchemaData)
+      // if(apiSchemaData.serviceAmount>apiSchemaData?.amount){
+      //   apiSchemaData.status="pending"
+      //   setApiSchemaData(apiSchemaData) 
+
+      
+      // }
   
     let convertToOrder = {
       depositId: depositId,
