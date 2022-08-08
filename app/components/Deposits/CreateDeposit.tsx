@@ -86,6 +86,7 @@ export default function CreateDeposit() {
         (depositSchemaFormat.referralInfo.referrerId = ""),
         (depositSchemaFormat.referralInfo.referrerName = ""),
         (depositSchemaFormat.skus = []),
+        (depositSchemaFormat.depositStatus=""),
         // (depositSchemaFormat.serviceAmount = ""),
         // (depositSchemaFormat.payments = []),
         // depositSchemaFormat.amount = 0 ,
@@ -115,6 +116,7 @@ export default function CreateDeposit() {
 
         depositSchemaFormat.depositId = depositId,
         depositSchemaFormat.clientId = "",
+        depositSchemaFormat.depositStatus=res?.data?.depositData?.depositStatus,
         depositSchemaFormat.customerInfo.medexUid =
           res?.data?.depositData?.customerInfo?.medexUid,
         depositSchemaFormat.customerInfo.appUserId =

@@ -140,11 +140,12 @@ const BillActionCenter = ({
       ApiData.cancelInfo = cancelInfo;
      
     }
-    console.log(ApiData, "ApiData while cancelled");
+    
 
   
 
     depositservice.update(ApiData?.depositId, ApiData).then((res) => {
+      console.log(ApiData, "ApiData while cancelled");
       if (res?.data?.status === "Success") {
         setTitleDatavalue("Updated Successfully");
         setOpen(true);
@@ -163,72 +164,7 @@ const BillActionCenter = ({
         titleDataValue={titleDataValue}
       />
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
-      {/* <Modal
-        title="Estimate"
-        onClose={() => setShowModal(false)}
-        show={showModal}
-      >
-        <div className="bg-white shadow overflow-hidden sm:rounded-lg">
-          <div className="px-4 py-5 sm:px-6">
-            <h3 className="text-lg leading-6 font-medium text-gray-900">
-              View Log Details
-            </h3>
-          </div>
-          <div className="border-t border-gray-200">
-            <dl>
-              {ApiData?.openInfo?.openedAt ? (
-                <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                  <dt className="text-sm font-medium text-gray-500">
-                    OpenedAt
-                  </dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2 ">
-                    {" "}
-                    {dateNew(ApiData?.openInfo?.openedAt)}
-                    <br />
-                    {moment(new Date(ApiData?.openInfo?.openedAt * 1000))
-                      .utc(true)
-                      .format("hh:mm:ss A")}
-                  </dd>
-                </div>
-              ) : (
-                ""
-              )}
-              {ApiData?.cancelInfo?.cancelledAt ? (
-                <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                  <dt className="text-sm font-medium text-gray-500">
-                    CancelledAt
-                  </dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                    {dateNew(ApiData?.cancelInfo?.cancelledAt)}
-                    <br />
-                    {moment(new Date(ApiData?.cancelInfo?.cancelledAt * 1000))
-                      .utc(true)
-                      .format("hh:mm:ss A")}
-                  </dd>
-                </div>
-              ) : (
-                ""
-              )}
-              {ApiData?.closedInfo?.closedAt ? (
-                <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                  <dt className="text-sm font-medium text-gray-500">
-                    ClosedAt
-                  </dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                    {dateNew(ApiData?.closedInfo?.closedAt)}
-                    <br />
-                    {moment(new Date(ApiData?.closedInfo?.closedAt * 1000))
-                      .utc(true)
-                      .format("hh:mm:ss A")}
-                  </dd>
-                </div>
-              ) : (
-                ""
-              )}
-            </dl>
-          </div>
-        </div>
-      </Modal> */}
+      
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 
       <div className="w-full">
