@@ -923,6 +923,7 @@ export default function MedexUid({ color }: any, e: any) {
                     </Tabs>
                   </div>
                 </div>
+                
               </div>
             </div>
             <div className="col-span-12 sm:col-span-12 lg:col-span-3">

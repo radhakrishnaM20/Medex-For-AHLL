@@ -275,6 +275,7 @@ function OpenBill() {
             ) : null}
           </div>
         </div>
+        
         {displayDatePicker ? (
           <div className="flex justify-center ">
             <DateRangePicker
