@@ -1,0 +1,31 @@
+import axios from "axios";
+import preferences from "../config/preferences";
+import configService from "../config/preferences";
+import { HTTP_METHODS } from "../constants";
+
+class AHLLBILLINGPREFERENCE {
+  ahllbillingPreferenceConfig = preferences.preferences();
+  constructor() {}
+  getExchangeToken(auth0IdToken: string) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ahllbillingPreferenceConfig.url}/${this.ahllbillingPreferenceConfig.path.exchangeToken}`,
+      data: {
+        auth0IdToken,
+      },
+      headers: {
+        Authorization: `None`,
+      },
+    });
+  }
+
+  getPreferences() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ahllbillingPreferenceConfig.url}/${this.ahllbillingPreferenceConfig.path.callPreferences.preference}`,
+    });
+  }
+}
+
+const ahllbillingPrefernceService = new AHLLBILLINGPREFERENCE();
+export default ahllbillingPrefernceService;
