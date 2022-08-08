@@ -111,6 +111,8 @@ export default function CreateDeposit() {
         localStorage.setItem("depositId", depositId);
      //   setDepositId1(depositId)
         console.log(res?.data?.depositData?.depositId, `medexDeposit`)
+        console.log(res?.data?.depositData, `medexDepositStatus`)
+
         depositSchemaFormat.depositId = depositId,
         depositSchemaFormat.clientId = "",
         depositSchemaFormat.customerInfo.medexUid =

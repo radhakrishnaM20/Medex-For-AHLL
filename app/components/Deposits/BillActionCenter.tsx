@@ -56,7 +56,8 @@ const BillActionCenter = ({
   hidecancel,
   setHideCancel,
   createPaymentOrder,
-  setApiSchemaData,tableItemData
+  setApiSchemaData,tableItemData,
+  
 }: any) => {
   const [creditAt, setCreditAt] = useState(initialValues);
   const [showModal, setShowModal] = useState(false);
@@ -68,7 +69,8 @@ const BillActionCenter = ({
   
 
   const cancelbillHandler = () => {
-    MedexOrderStatus.HIDDEN = true;
+   // MedexOrderStatus.HIDDEN = true;
+   
     setHideCancel(true);
     setPrintInvoice(false);
   };
@@ -302,6 +304,7 @@ const BillActionCenter = ({
 
 
 <div className="float-right md:flex md:items-center md:justify-between">
+{ApiData?.depositStatus === "" || ApiData?.depositStatus === "deposited"? (
       <div className=" mt-4 flex md:mt-0 md:ml-4">
       {/* <button
           type="button"
@@ -311,6 +314,7 @@ const BillActionCenter = ({
         >
           update
           </button> */}
+          
       <input
     
           type="number"
@@ -331,7 +335,9 @@ const BillActionCenter = ({
           >
           Checkout
         </button>
-      </div>
+        </div>
+) : null}
+     
     </div>
 
 
