@@ -427,18 +427,27 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
                                     {item?.skuName}
                                     <p className="text-xs">{item?.skuCode}</p>
                                   </div>
-                                  {/* {item?.skuName} */}
-                                  {/* {item?.itemCode} */}
                                 </span>
-                                <span
-                                  className={classNames(
-                                    "truncate",
-                                    selected && "font-semibold"
-                                  )}
-                                >
-                                  {item?.itemInfo?.itemName}
-                                </span>
-                                {rateCardId ? (
+
+                                {item?.rateCardId ? (
+                                  <span
+                                    className={classNames(
+                                      "truncate",
+                                      selected && "font-semibold"
+                                    )}
+                                  >
+                                    <div>
+                                      {item?.itemInfo?.itemName}
+                                      <p>
+                                        {item?.itemInfo?.itemCode + " "} |
+                                        {" " + item?.itemInfo?.itemPrice}
+                                      </p>{" "}
+                                      <p>{item?.rateCardName}</p>
+                                    </div>
+                                  </span>
+                                ) : null}
+
+                                {/* {rateCardId ? (
                                   <span
                                     className={classNames(
                                       "ml-2 truncate text-gray-500",
@@ -449,7 +458,7 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
                                   >
                                     {item?.rateCardName}
                                   </span>
-                                ) : null}
+                                ) : null} */}
                               </div>
                             </li>
                             {selected && (
