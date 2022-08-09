@@ -1,5 +1,4 @@
 //@ts-nocheck
-
 import { Fragment } from 'react'
 import { Popover, Transition } from '@headlessui/react'
 import {
@@ -11,8 +10,6 @@ import RecentAppointments from '../../components/Home/RecentAppointments'
 import WelcomePanel from '../../components/Home/WelcomePanel'
 import ActionsPanel from '../../components/Home/ActionsPanel'
 import Link from "next/link";
-
-//import { SearchIcon } from '@heroicons/react/solid'
 
 
 const HomePage = () => {
