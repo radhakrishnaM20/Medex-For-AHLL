@@ -44,7 +44,7 @@ export default function BillTotal(
   
     console.log(selectedAgreement, "selectedAgreement");
   
-    totalBillAmount = mappedItems?.reduce(function (
+    totalBillAmount = tableItemData?.reduce(function (
       accumulator: any,
       item: any
     ) {
@@ -54,7 +54,7 @@ export default function BillTotal(
   
       return (
         Number(accumulator) +
-        Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : item?.totalAfterDiscount)
+        Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : item?.price)
       );
   
     },

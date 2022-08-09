@@ -71,10 +71,10 @@ class CONFIG {
       path: {
         exchangeToken: "ahll/token/exchange",
         payments: {
-          paymentOrderCreate: "orders/create",
+          paymentCheckoutCreate: "orders/create",
           createReferenceId:
             "orders/ahll/UpdateOrderIdWithCOMReferrenceIdByFilter",
-          createPaymentsOrder: "orders/create",
+          
           updateMedexOrderByOrderId: "orders/updateMedexOrderByOrderId",
           checkoutByOrderId: "orders/checkoutByOrderId",
           updateTransactionInfoByOrderId:

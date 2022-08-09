@@ -209,7 +209,7 @@ export default function CreateDeposit() {
      
 
 
-    AHLLBilling.createPaymentsOrder(paymentOrder).then((res) => {    
+    AHLLBilling.paymentCheckoutCreate(paymentOrder).then((res) => {    
       if (res?.data?.checkoutId) {
         let razorpayLink = AHLLBilling.connectRazorpaygateway(
           res?.data?.checkoutId,
@@ -223,7 +223,7 @@ export default function CreateDeposit() {
   });  }});
 
   }else{
-    await AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {    
+    await AHLLBilling.paymentCheckoutCreate(comOrderSchema).then((res) => {    
       if (res?.data?.checkoutId) {
         let razorpayLink = AHLLBilling.connectRazorpaygateway(
           res?.data?.checkoutId,
