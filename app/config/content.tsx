@@ -49,6 +49,7 @@ class CONFIG {
           getRateCardServiceGroupFilter:
             "rateCard/getRateCardServiceGroupFilter",
           getServiceSubGroupByFilter: "rateCard/getServiceSubGroupByFilter",
+           
         },
       },
     };
