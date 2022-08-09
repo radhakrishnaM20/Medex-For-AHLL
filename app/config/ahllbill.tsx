@@ -71,10 +71,10 @@ class CONFIG {
       path: {
         exchangeToken: "ahll/token/exchange",
         payments: {
-          paymentOrderCreate: "orders/create",
+          paymentCheckoutCreate: "checkout/create",
           createReferenceId:
             "orders/ahll/UpdateOrderIdWithCOMReferrenceIdByFilter",
-          createPaymentsOrder: "orders/create",
+          // createPaymentsOrder: "orders/create",
           updateMedexOrderByOrderId: "orders/updateMedexOrderByOrderId",
           checkoutByOrderId: "orders/checkoutByOrderId",
           updateTransactionInfoByOrderId:
@@ -88,7 +88,7 @@ class CONFIG {
         configObj.url = "http://localhost:3001";
         break;
       case "play":
-        configObj.url = "https://checkout.play.medeintegra.dev";
+        configObj.url = "http://localhost:3001";
         break;
       case "test":
         configObj.url = "https://checkout.play.medeintegra.dev";
