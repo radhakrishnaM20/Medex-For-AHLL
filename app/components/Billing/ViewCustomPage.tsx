@@ -389,7 +389,7 @@ const ViewCustomPage = () => {
 
   const dueAmount =
     tableItemData?.reduce(function (accumulator: any, item: any) {
-      return Number(accumulator) + Number(Math.round(item?.totalAfterDiscount));
+      return Number(accumulator) + Number(item?.totalAfterDiscount);
     }, 0) -
     Number(paidAmount) / 100 -
     cancelledAmount;
@@ -399,18 +399,18 @@ const ViewCustomPage = () => {
     facilityInfo: apiSchemaData?.facilityInfo,
     medexOrderId: apiSchemaData?.orderId,
     merchantId: process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
-    lineItems: apiSchemaData.lineItems,
+    lineItems: tableItemData,
     redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
     referenceId: apiSchemaData?.customerInfo?.appUserId,
     extraInfo: partialAmount
       ? partialAmount * 100
       : dueAmount > 0
-      ? dueAmount * 100
+      ? Math.round(dueAmount) * 100
       : 0,
     finalAmount: partialAmount
       ? partialAmount * 100
       : dueAmount > 0
-      ? dueAmount * 100
+      ? Math.round(dueAmount) * 100
       : 0,
   };
 

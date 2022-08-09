@@ -389,7 +389,7 @@ const CorporateBill = () => {
     extraInfo: partialAmount
       ? partialAmount * 100
       : dueAmount > 0
-      ? dueAmount * 100
+      ? Math.round(dueAmount) * 100
       : 0,
     finalAmount: partialAmount
       ? partialAmount * 100
@@ -449,6 +449,8 @@ const CorporateBill = () => {
       }
     );
   };
+
+  console.log(paymentOrderCreate, "schema passing");
 
   const createPaymentOrder = async () => {
     let openDate = moment(new Date()).unix();
