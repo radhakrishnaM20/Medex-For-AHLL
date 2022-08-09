@@ -2,6 +2,7 @@ import CancellationOrdersDashboard from "../../components/Billing/CancellationOr
 import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
 import "react-tabs/style/react-tabs.css";
 import { Dialog, Transition, Listbox } from "@headlessui/react";
+import { CancellationDepositsDashboard } from "../../components/Billing/CancellationDepositsDashboard";
 
 
 const cancellationDashboard = () => {
@@ -21,8 +22,7 @@ const cancellationDashboard = () => {
             <CancellationOrdersDashboard/>   
             </TabPanel>
             <TabPanel>
-              {" "}
-              <p>Deposits Cancelled</p>
+              <CancellationDepositsDashboard/>
             </TabPanel>
           </Tabs>
         </div>

@@ -14,6 +14,7 @@ import { addDays } from "date-fns";
 // import * as moment from "moment";
 
 
+
 function CancellationOrdersDashboard() {
   const [cancellationInProgress, setCancellationInProgress] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
@@ -23,20 +24,21 @@ function CancellationOrdersDashboard() {
   const [displayDatePicker, setDisplayDatePicker] = useState(false);
   const [patientName, setPatientName] = useState("");
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
-  const [state, setState] = useState([
+  const [ordersDataByDate, setordersDataByDate] = useState([]);
+  const [date, setDate] = useState([
     {
       startDate: new Date(),
       endDate: addDays(new Date(), 0),
       key: "selection",
     },
   ]);
-  console.log('datessss', state[0]?.startDate.toLocaleString())
-  const [fromDateFilter, setFromDateFilter] = useState(
-    state?.[0]?.startDate.toLocaleDateString()
-  );
-  const [toDateFilter, setToDateFilter] = useState(
-    addDays(state?.[0]?.endDate, 0).toLocaleDateString()
-  );
+  console.log('datessss', date[0]?.startDate.toLocaleString())
+  // const [fromDateFilter, setFromDateFilter] = useState(
+  //   date?.[0]?.startDate.toLocaleDateString()
+  // );
+  // const [toDateFilter, setToDateFilter] = useState(
+  //   addDays(date?.[0]?.endDate, 0).toLocaleDateString()
+  // );
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -49,10 +51,10 @@ function CancellationOrdersDashboard() {
     });
   };
 
-  const paginationOrder = (e: any) => {
-    let val = e.target.value;
-    setPostPerPage(val);
-  };
+  // const paginationOrder = (e: any) => {
+  //   let val = e.target.value;
+  //   setPostPerPage(val);
+  // };
   const currentPost = paginateIndex(
     currentPage,
     postPerPage,
@@ -77,12 +79,12 @@ function CancellationOrdersDashboard() {
   );
 
   const getFromDate = (item: any) => {
-    setState([item.selection]);
+    setDate([item.selection]);
     let fromDate = item?.selection?.startDate.toLocaleDateString();
     let toDate = item?.selection?.endDate.toLocaleDateString();
 
-    setFromDateFilter(fromDate);
-    setToDateFilter(toDate);
+    // setFromDateFilter(fromDate);
+    // setToDateFilter(toDate);
     setDisplayDatePicker(false);
     console.log(fromDate, toDate, item, "setting to-date");
   };
@@ -90,6 +92,16 @@ function CancellationOrdersDashboard() {
   useEffect(() => {
     getOrdersData();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+
+  // useEffect(() => {
+  //   if (fromDateFilter && toDateFilter) {
+  //     getData(fromDateFilter, toDateFilter);
+  //   }
+  // }, [
+  //   loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+  //   fromDateFilter,
+  //   toDateFilter,
+  // ]);
 
   console.log(
     "logged in user",
@@ -122,6 +134,20 @@ function CancellationOrdersDashboard() {
     setCancellationInProgress(ordersToBeCancelled.data.ahllOrder);
   };
   console.log("cancellation in progress", cancellationInProgress);
+
+  // const getData = async (fromDateFilter: any, toDateFilter: any) => {
+  //   let fromUnix = moment(fromDateFilter, "DD/MM/YYYY").unix();
+  //   let passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
+  //   let toUnix = passingToDate + 86399;
+
+  //   console.log(fromUnix, toUnix, "from and to passing in unixs");
+  //   const ordersByDate: any = await AHLLBilling.getOrderList(
+  //     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+  //     fromUnix,
+  //     toUnix
+  //   );
+  //   console.log("orders data by date", ordersByDate);
+  // };
 
   const filterOrderByName = (e: any) => {
     setPatientName(e.target.value);
@@ -156,7 +182,7 @@ function CancellationOrdersDashboard() {
     <div>
      
 
-      <div className="flex items-center justify-center">
+      {/* <div className="flex items-center justify-center">
         <div className="mb-3">
           <h5 className="font-medium leading-tight text-xl mt-0  text-gray-600">
             Filter By Date
@@ -167,7 +193,7 @@ function CancellationOrdersDashboard() {
           <input
             type="text"
             onClick={() => setDisplayDatePicker(true)}
-            value={fromDateFilter + "  " + toDateFilter}
+
             readOnly
             className=" form-control block ml-2 px-3 py-1.5 w-52 text-base font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
             placeholder="Select a date"
@@ -182,11 +208,12 @@ function CancellationOrdersDashboard() {
             // showSelectionPreview={true}
             moveRangeOnFirstSelection={false}
             months={2}
-            ranges={state}
+            ranges={date}
             direction="horizontal"
           />
         </div>
-      ) : null}
+      ) : null} */}
+
       <div className="flex justify-between m-4">
         <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ">
           Filter By
