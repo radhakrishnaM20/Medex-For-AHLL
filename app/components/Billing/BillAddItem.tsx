@@ -6,7 +6,9 @@ import { Combobox } from "@headlessui/react";
 import configService from "../../config/index";
 import skuservice from "../../services/sku.service";
 import Slider from "./slider";
-import { debounceTime, Subject } from "rxjs";
+import {debounceTime, Subject} from "rxjs";
+import { Sku_Type } from "../../models/MedexSku";
+
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
 }
@@ -36,10 +38,10 @@ export class SearchItemFrom {
  */
 const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
   const [filterData, setFilterData] = useState([]);
-  const [serviceGroup, setServiceGroup] = useState(null);
+  const [serviceGroup, setServiceGroup] = useState("");
   const [serviceGroups1, setServiceGroups1] = useState([]);
   const [serviceSubGroups1, setServiceSubGroups1] = useState([]);
-  const [serviceSubGroup, setServiceSubGroup] = useState(null);
+  const [serviceSubGroup, setServiceSubGroup] = useState("");
   const [getRateCardIds, setRateCardIds] = useState([]);
   const [allRateCardForFilter, setAllRateCardForFilter] = useState([]);
   const [show, setShow] = useState(false);
@@ -53,14 +55,41 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
     setServiceGroup(cardTypeText);
     setServiceSubGroups1([]);
     console.log("subgroup", serviceSubGroup);
+    if(searchItemFrom === SearchItemFrom.SKU){
+      const res = await skuservice.getSkuSeriveSubGroupdata( e.target.options[e.target.options.selectedIndex].text)
+      console.log(res?.data?.serviceSubGroup?.[0]?.subGroupName,`getSkuSeriveSubGroupdata`)
+      setServiceSubGroups1(res?.data?.serviceSubGroup?.[0]?.subGroupName)
+    }
+  
   };
   const skuList = async (e: any) => {
     setFilterData([]);
-    const list = await skuservice.skuDataByTextOrCode(e);
-    console.log(list?.data, "data from text");
-    setFilterData(list?.data?.skus);
+   // const list = await skuservice.skuDataByTextOrCode(e);
+    
     // setSkuListItems(list?.data?.skus);
-  };
+    console.log('event happend',e)
+    let data:any={}
+    if(serviceGroup.length>0){
+      data['group']=serviceGroup
+    }
+    if(serviceSubGroup.length>0){
+       data['subGroup']=serviceSubGroup
+    }
+    if(e.length>0){
+      data["textOrCode"]=e
+    }
+    console.log('body for sku',data)
+    if(serviceGroup.length==0){
+      const list =  await skuservice.skuDataByTextOrCode(e);
+      console.log(list?.data, "data from text");
+      setFilterData(list?.data?.skus);
+    }
+    if(serviceGroup.length>0 || serviceSubGroup.length>0){
+      const list = await skuservice.skuDataByGroupAndSubGroup(data)
+      console.log(list?.data, "data from text and dropdowns");
+      setFilterData(list?.data?.skus);
+    }
+};
   useEffect(() => {
     subGroupService(rateCardId, serviceGroup);
   }, [serviceGroup]);
@@ -88,40 +117,52 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
   console.log(collectRateCardId, " get rate card id");
   //================================getting group and subGroup====================================
   const groupService = async (rateCardId: any) => {
-    let contentData: any = {
-      rateCardId: rateCardId,
-    };
-    const filter = { $and: [{ rateCardId: { $in: collectRateCardId } }] };
-    console.log(contentData, "rate card id in filter");
-    const searchResult: any = await content.getRateCardServiceGroupFilter(
-      filter
-    );
-    // .then((res) => {
-    // console.log(res?.data?.rateCard, "response from servicegroupfilter");
-    // });
-    console.log(
-      searchResult?.data?.rateCard,
-      "response from servicegroupfilter"
-    );
-    const groupNames = searchResult?.data?.rateCard.map((res: any) => {
-      // setServiceGroups1(res?.groupName);
-      // groupNames = [...res.groupName];
-      return res.groupName;
-    });
-    let passingGroupNames = groupNames.reduce(
-      (r: any, e: any) => (r.push(...e), r),
-      []
-    );
-    console.log(passingGroupNames, "group names spread");
-    let removigDuplicateDataFromGroupName: any = Array.from(
-      new Set(passingGroupNames)
-    );
-    setServiceGroups1(removigDuplicateDataFromGroupName);
-    console.log(
-      removigDuplicateDataFromGroupName,
-      "removigDuplicateDataFromGroupName"
-    );
-  };
+    if(searchItemFrom === SearchItemFrom.RATE_CARD){
+     
+     let contentData: any = {
+         rateCardId: rateCardId,
+     };
+
+     const filter = {$and: [{rateCardId: {$in: collectRateCardId}}]};
+
+     console.log(contentData, "rate card id in filter");
+
+     const searchResult: any = await content.getRateCardServiceGroupFilter(
+         filter
+     );
+     // .then((res) => {
+     //   console.log(res?.data?.rateCard, "response from servicegroupfilter");
+     // });
+     console.log(
+         searchResult?.data?.rateCard,
+         "response from servicegroupfilter"
+     );
+     const groupNames = searchResult?.data?.rateCard.map((res: any) => {
+         // setServiceGroups1(res?.groupName);
+         // groupNames = [...res.groupName];
+         return res.groupName;
+     });
+     let passingGroupNames = groupNames.reduce(
+         (r: any, e: any) => (r.push(...e), r),
+         []
+     );
+     console.log(passingGroupNames, "group names spread");
+     let removigDuplicateDataFromGroupName: any = Array.from(
+         new Set(passingGroupNames)
+     );
+     setServiceGroups1(removigDuplicateDataFromGroupName);
+     console.log(
+         removigDuplicateDataFromGroupName,
+         "removigDuplicateDataFromGroupName"
+       );
+     }
+     if(searchItemFrom === SearchItemFrom.SKU){
+       const res = await skuservice.getSkuSeriveGroupdata()
+       console.log(res?.data?.ServiceGroup?.[0]?.groupName, `getSkuSeriveGroupdata`)
+       setServiceGroups1(res?.data?.ServiceGroup?.[0]?.groupName)
+     }
+ };
+
   console.log(serviceGroups1, `servicegroups1`);
   //api call for service sub Group dropdown
   const subGroupService = async (rateCardId: any, serviceGroup: any) => {
