@@ -399,7 +399,7 @@ const ViewCustomPage = () => {
     facilityInfo: apiSchemaData?.facilityInfo,
     medexOrderId: apiSchemaData?.orderId,
     merchantId: process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
-    lineItems: apiSchemaData.lineItems,
+    lineItems: tableItemData,
     redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
     referenceId: apiSchemaData?.customerInfo?.appUserId,
     extraInfo: partialAmount
