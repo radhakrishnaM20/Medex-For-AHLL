@@ -2,12 +2,10 @@ import { useState, useEffect, useCallback } from "react";
 import { log, table } from "console";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import AlertMesseages from "./AlertMesseages";
-import rateCard from "../../pages/billing/rateCard";
 import Slider from "./slider";
-import ViewRateCardItems from "./ViewRateCardItems";
 import TaxModal from "./TaxModal";
 import taxGroupService from "../../services/tax.service";
-import { content } from "html2canvas/dist/types/css/property-descriptors/content";
+import { useAppSelector } from "../../redux/hooks";
 
 let corpTaxAmountSum = 0;
 
@@ -20,6 +18,7 @@ const ItemsList = ({
   hidecancel,
   mappedItems,
   setMappedItems,
+  isDiscountEnabled,
 }: any) => {
   const [show, setShow] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
@@ -27,11 +26,16 @@ const ItemsList = ({
   const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();
   const [open, setopen] = useState(false);
   const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
+  const [getDiscountMode, setDiscountMode] = useState(null);
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
 
   const openTaxModal = () => {
     setopen(true);
   };
+
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
 
   console.log(hidecancel, "hidecancel");
 
@@ -53,20 +57,32 @@ const ItemsList = ({
               totalPackageNetAmount += taxAmount + inc.price;
               data.taxGroup = taxGroup;
             });
-            
+
             data.taxAmount = totalPackageTaxAmount;
             data.netValue = totalPackageNetAmount;
           } else {
-            const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
-            const netValue = taxAmount + data.price;
+            const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
+              data,
+              taxGroups
+            );
+            const netValue =
+              (taxAmount ? taxAmount : 0) + (data.price ? data.price : 0);
+            const netValueAfterDiscount =
+              (taxAfterDiscount ? taxAfterDiscount : 0) +
+              (data?.priceAfterDiscount
+                ? data?.priceAfterDiscount
+                : data?.price
+                ? data?.price
+                : 0);
             console.log({ taxAmount, netValue }, `taxamount`);
             data.taxAmount = taxAmount;
+            data.taxAfterDiscount = taxAfterDiscount ? taxAfterDiscount : 0;
             data.netValue = netValue;
             data.taxGroup = taxGroup;
+            data.totalAfterDiscount = netValueAfterDiscount;
           }
         });
         setMappedItems(tableItemData);
-        console.log("after mapping", tableItemData);
       }
     })();
   }, [tableItemData]);
@@ -83,8 +99,19 @@ const ItemsList = ({
       (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
     );
     console.log({ taxGroup });
+    console.log(contest, "checking discount");
+    console.log(
+      contest?.priceAfterDiscount * (totalTaxPer / 100),
+      "getting tax amount"
+    );
     return {
+      taxAfterDiscount:
+        (contest?.priceAfterDiscount
+          ? contest?.priceAfterDiscount
+          : contest?.price) *
+        (totalTaxPer / 100),
       taxAmount: contest?.price * (totalTaxPer / 100),
+
       taxGroup,
     };
   };
@@ -109,11 +136,94 @@ const ItemsList = ({
     }
   };
 
+  const applyDiscount = (contest: any, e: any, idx: any) => {
+    let tempTableItemData: any = [...tableItemData];
+    tableItemData.map((items: any) => {
+      if (items?.itemId === contest?.itemId) {
+        tempTableItemData[idx].discount = Number(e.target.value)
+          ? Number(e.target.value)
+          : 0;
+        if (tableItemData[idx]?.discountApliedIn === "%") {
+          if (
+            Number(e.target.value) >
+            Number(tableItemData[idx]?.discountInfo?.maxDiscountCap)
+          ) {
+            e.target.value = 0;
+            tempTableItemData[idx].discount = 0;
+            setAlertMessageStatus(true);
+            setAlertMessage(
+              `Maximum discount is ${tableItemData[idx]?.discountInfo?.maxDiscountCap}%`
+            );
+          } else {
+            tempTableItemData[idx].priceAfterDiscount =
+              tempTableItemData[idx].unitPrice *
+                tempTableItemData[idx].quantity -
+              (tempTableItemData[idx].unitPrice *
+                tempTableItemData[idx].quantity *
+                e.target.value) /
+                100;
+            setTableItemData(tempTableItemData);
+          }
+        }
+        if (tableItemData[idx]?.discountApliedIn === "₹") {
+          if (
+            Number(e.target.value) >
+            Number(tableItemData[idx]?.discountInfo?.maxDiscountCap)
+          ) {
+            e.target.value = 0;
+            tempTableItemData[idx].discount = 0;
+            setAlertMessageStatus(true);
+            setAlertMessage(
+              `Maximum discount is ${tableItemData[idx]?.discountInfo?.maxDiscountCap}₹`
+            );
+          }
+          tempTableItemData[idx].priceAfterDiscount =
+            tempTableItemData[idx].unitPrice * tempTableItemData[idx].quantity -
+            e.target.value;
+          setTableItemData(tempTableItemData);
+        }
+      }
+    });
+  };
+
+  const discountMode = (e: any, contest: any, idx: any) => {
+    let tempTableItemData: any = [...tableItemData];
+    tableItemData.map((item: any) => {
+      if (item?.itemId === contest?.itemId) {
+        tempTableItemData[idx].discount = 0;
+        tempTableItemData[idx].discountApliedIn = e.target.value;
+        setTableItemData(tempTableItemData);
+      }
+    });
+    let g = { target: { value: 0 } };
+    applyDiscount(contest, g, idx);
+    setDiscountMode(e.target.value);
+  };
+
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
     if (itemId === tableItemData[idx]?.itemId) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
-      tableItemData[idx].price =
-        tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+
+      if (tableItemData[idx].discountApliedIn === "%") {
+        tableItemData[idx].priceAfterDiscount =
+          tableItemData[idx].unitPrice * tableItemData[idx].quantity -
+          (tableItemData[idx].unitPrice *
+            tableItemData[idx].quantity *
+            tableItemData[idx].discount) /
+            100;
+
+        tableItemData[idx].price =
+          tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+      } else if (tableItemData[idx].discountApliedIn === "₹") {
+        tableItemData[idx].priceAfterDiscount =
+          tableItemData[idx].unitPrice * tableItemData[idx].quantity -
+          tableItemData[idx].discount;
+        tableItemData[idx].price =
+          tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+      } else {
+        tableItemData[idx].price =
+          tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity;
+      }
     }
     // setMappedItems([...mappedItems])
     setTableItemData([...tableItemData]);
@@ -123,7 +233,32 @@ const ItemsList = ({
     let tableData = [...tableItemData];
     if (tableData[idx].quantity > 1) {
       tableData[idx].quantity = tableData[idx]?.quantity - 1;
-      tableData[idx].price = tableData[idx].unitPrice * tableData[idx].quantity;
+      if (tableData[idx].discountApliedIn === "%") {
+        tableData[idx].priceAfterDiscount =
+          tableData[idx].unitPrice * tableData[idx].quantity -
+          (tableData[idx].unitPrice *
+            tableData[idx].quantity *
+            tableData[idx].discount) /
+            100;
+
+        tableData[idx].price =
+          tableData[idx].unitPrice * tableData[idx].quantity;
+
+        // tableData[idx].price =
+        //   tableData[idx].unitPrice * tableData[idx].quantity -
+        //   tableData[idx].unitPrice * tableData[idx].quantity;
+      } else if (tableData[idx].discountApliedIn === "₹") {
+        tableData[idx].priceAfterDiscount =
+          tableData[idx].unitPrice * tableData[idx].quantity -
+          tableData[idx].discount;
+        tableData[idx].price =
+          tableData[idx].unitPrice * tableData[idx].quantity;
+        //   tableData[idx].price =
+        //     tableData[idx].unitPrice * tableData[idx].quantity;
+      } else {
+        tableData[idx].price =
+          tableData[idx].unitPrice * tableData[idx].quantity;
+      }
     }
     setTableItemData(tableData);
   };
@@ -216,18 +351,6 @@ const ItemsList = ({
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      Group
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      Sub Group
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                    >
                       ITEM Details
                     </th>
                     <th
@@ -242,13 +365,30 @@ const ItemsList = ({
                     >
                       QUANTITY
                     </th>
+                    {isDiscountEnabled ? (
+                      <th
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                      >
+                        DISCOUNT
+                      </th>
+                    ) : null}
 
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                     >
-                      GROSS VALUE
+                      Gross VALUE
                     </th>
+                    {isDiscountEnabled ? (
+                      <th
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                      >
+                        Discount Gross Value
+                      </th>
+                    ) : null}
+
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
@@ -334,22 +474,24 @@ const ItemsList = ({
                                   >
                                     {contest?.itemName}
                                   </a>
-                                ) : contest?.itemName}
-
+                                ) : (
+                                  contest?.itemName
+                                )}
                               </div>
                             </td>
                           ) : null}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.group?.groupName}
-                          </td>
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.subGroup?.subGroupName}
-                          </td>
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.item?.itemName
-                              ? contest?.item?.itemName
-                              : contest?.itemName}
+                            <div>
+                              {contest?.item?.itemName
+                                ? contest?.item?.itemName
+                                : contest?.itemName}
+                            </div>
+                            <div>{contest?.group?.groupName}(Group )</div>
+
+                            <div>
+                              {contest?.subGroup?.subGroupName}(Sub-Group )
+                            </div>
                           </td>
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -393,14 +535,77 @@ const ItemsList = ({
                               </button>
                             )}
                           </td>
+                          {isDiscountEnabled ? (
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {contest?.discountInfo?.isDiscountApplicable ? (
+                                <div>
+                                  <input
+                                    defaultValue={0}
+                                    onChange={(e) =>
+                                      applyDiscount(contest, e, idx)
+                                    }
+                                    type="text"
+                                    value={contest?.discount}
+                                    disabled={
+                                      contest?.discountApliedIn && isEditable
+                                        ? false
+                                        : true
+                                    }
+                                    className={
+                                      contest?.discountApliedIn && isEditable
+                                        ? "w-24 py-1 px-2 rounded-lg"
+                                        : "w-24 py-1 px-2 rounded-lg bg-gray-200"
+                                    }
+                                  />
+                                  <select
+                                    className="w-14 py-1 px-2 rounded-lg ml-1 "
+                                    onChange={(e) =>
+                                      discountMode(e, contest, idx)
+                                    }
+                                    value={contest?.discountApliedIn}
+                                    disabled={!isEditable}
+                                  >
+                                    {" "}
+                                    <option value="" hidden></option>
+                                    {contest?.discountInfo?.discountType ===
+                                    "percentage" ? (
+                                      <option value="%">%</option>
+                                    ) : (
+                                      <option value="₹">₹</option>
+                                    )}
+                                  </select>
+                                </div>
+                              ) : (
+                                "Not Applicable"
+                              )}
+                            </td>
+                          ) : null}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {Number(contest?.unitPrice) *
                               Number(tableItemData[idx]?.quantity)}
+                            {/* {Number(contest?.price)} */}
                           </td>
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 mt-1 flex">
-                            {contest.taxAmount
-                              ? contest.taxAmount
+                          {ApiData?.orderType ===
+                          MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {contest?.discountInfo?.isDiscountApplicable
+                                ? Number(
+                                    contest?.priceAfterDiscount
+                                      ? contest?.priceAfterDiscount
+                                      : contest?.price
+                                      ? contest?.price
+                                      : 0
+                                  )
+                                : "Not Aplicable"}
+                            </td>
+                          )}
+
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 mt-5 flex">
+                            {contest.taxAfterDiscount
+                              ? Math.round(contest.taxAfterDiscount)
+                              : contest.taxAmount
+                              ? Math.round(contest.taxAmount)
                               : "--"}
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
@@ -422,8 +627,10 @@ const ItemsList = ({
                             </svg>
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.netValue
-                              ? contest.netValue
+                            {contest?.totalAfterDiscount
+                              ? Math.round(contest.totalAfterDiscount)
+                              : contest?.netValue
+                              ? Math.round(contest?.netValue)
                               : "---"}
                           </td>
                           {isEditable && (
@@ -490,15 +697,15 @@ const ItemsList = ({
                               </td>
                             ) : (
                               <td>
-                              <input
-                                type="checkbox"
-                               // disabled={contest?.isCancelled}
-                                checked={contest?.isCancelled}
-                                onClick={(e) =>
-                                  checkBoxHandler(e, contest, idx)
-                                }
-                              />
-                            </td>
+                                <input
+                                  type="checkbox"
+                                  // disabled={contest?.isCancelled}
+                                  checked={contest?.isCancelled}
+                                  onClick={(e) =>
+                                    checkBoxHandler(e, contest, idx)
+                                  }
+                                />
+                              </td>
                             )
                           ) : (
                             ""
@@ -522,6 +729,7 @@ const ItemsList = ({
       <Slider
         show={show}
         setShow={setShow}
+        inclusions={tableItemData[0]?.inclusions}
         tableItemData={tableItemData}
         apiData={ApiData}
       ></Slider>

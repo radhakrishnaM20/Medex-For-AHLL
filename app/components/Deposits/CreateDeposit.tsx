@@ -40,16 +40,7 @@ export default function CreateDeposit() {
   const depositSchemaFormat = depositsSchema;
   
   const facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
-  // const DepositsByDepositId = async (depositId) => {
-  //   console.log(depositId, `depositId`)
-  //   const getDepositsByDepositId: any = await depositservice.getDepositsByDepositId(depositId);
-  //   //setCreateDeposit(getDepositsByDepositId?.data?.depositData);
-  //   console.log(getDepositsByDepositId, "getting deposit data by ID");
-  // };
   
-  // useEffect(() => {
-  //   DepositsByDepositId(depositId);
-  // }, [depositId]);
   const getDeposit = async () => {
     
     if (visitId) {
@@ -59,8 +50,7 @@ export default function CreateDeposit() {
         visitId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       );
-
-      console.log(medexDeposit?.data?.ahllVisit, `medexdeposit`);
+     
       (depositSchemaFormat.depositId = ""),
         (depositSchemaFormat.clientId = ""),
         (depositSchemaFormat.customerInfo.medexUid =
@@ -76,7 +66,7 @@ export default function CreateDeposit() {
         (depositSchemaFormat.customerInfo.gender =
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.gender),
         (depositSchemaFormat.customerInfo.email =
-          medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.email ? medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.email:""),
+          medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.email ? medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.email:medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.emailId),
         (depositSchemaFormat.customerInfo.phone =
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.mobileNo),
         (depositSchemaFormat.customerInfo.address =
