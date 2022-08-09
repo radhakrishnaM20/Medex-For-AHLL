@@ -336,6 +336,7 @@ class CONFIG {
     GetSku() {
         const configObj = {
             url: "https://orders.play.medeintegra.dev",
+           
             path: {
                 exchangeToken: "ahll/token/exchange",
                 sku: {
@@ -343,6 +344,7 @@ class CONFIG {
                     skucreate: "skus/create",
                     skuview: "skus/sku",
                     skuByText: "skus/sku",
+                    skuByGroupAndSubGroup: "skus/searchSkuByFilters",
                     getSkuServiceGroupFilter: "skus/getServiceGroupFilter",
                     getSkuServiceSubGroupFilter: "skus/serviceGroup"
                 },

@@ -63,6 +63,15 @@ class IGetsku {
       url: `${this.skuConfig.url}/${this.skuConfig.path.sku.getSkuServiceSubGroupFilter}/${serviceGroup}`,
     });
   }
+  skuDataByGroupAndSubGroup(data: any) {
+    //let utl1 = `${this.skuConfig.url}/${this.skuConfig.path.sku.skuview}${skuId}`;
+    // alert(utl1)
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.skuConfig.url}/${this.skuConfig.path.sku.skuByGroupAndSubGroup}`,
+      data
+    });
+  }
 }
 
 const skuservice = new IGetsku();
