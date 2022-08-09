@@ -37,6 +37,7 @@ import { ordersSchema } from "../../schemaFiles/orders";
 import { parse } from "node:path/win32";
 import moment from "moment";
 import Loader from "./Loader";
+import Docsinfo from "./docsInfo";
 
 const initialValues = {
   clientType: "",
@@ -647,7 +648,7 @@ const CorporateBill = () => {
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
 
-      <div>
+      <div style={{marginTop:"10%"}}>
         <BillCoorporate
           apiData={apiSchemaData}
           setTableItemData={setTableItemData}
@@ -657,6 +658,7 @@ const CorporateBill = () => {
           setApiSchemaData={setApiSchemaData}
         />
       </div>
+      <div style={{marginTop:"140px"}}>
       {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
       tableItemData.length > 0 ? (
         <div>
@@ -671,6 +673,7 @@ const CorporateBill = () => {
               mappedItems={mappedItems}
               setMappedItems={setMappedItems}
             />
+            
           </div>
           <div>
             <BillTotal
@@ -684,6 +687,7 @@ const CorporateBill = () => {
           </div>
         </div>
       ) : null}
+      </div>
     </>
   );
 };
