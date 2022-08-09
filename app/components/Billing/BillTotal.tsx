@@ -286,6 +286,8 @@ const BillTotal = ({
           </div>
           {hidecancel ||
           apiSchemaData?.status === MedexOrderStatus.CANCELLED ||
+          (apiSchemaData?.status === MedexOrderStatus.CLOSED &&
+            totalRefundableAmount > 0) ||
           apiSchemaData?.status ===
             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
             <div className="px-4 py-5 sm:p-6">
