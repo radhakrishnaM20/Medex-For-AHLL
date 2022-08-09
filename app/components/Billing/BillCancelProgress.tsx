@@ -272,6 +272,7 @@ const BillCancelProgress = () => {
           mappedItems={mappedItems}
           setMappedItems={setMappedItems}
           hidecancel={false}
+          isDiscountEnabled={getDiscountStatus}
         />
       </div>
     </>

@@ -38,10 +38,10 @@ export class SearchItemFrom {
  */
 const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
   const [filterData, setFilterData] = useState([]);
-  const [serviceGroup, setServiceGroup] = useState("");
+  const [serviceGroup, setServiceGroup] = useState(null);
   const [serviceGroups1, setServiceGroups1] = useState([]);
   const [serviceSubGroups1, setServiceSubGroups1] = useState([]);
-  const [serviceSubGroup, setServiceSubGroup] = useState("");
+  const [serviceSubGroup, setServiceSubGroup] = useState(null);
   const [getRateCardIds, setRateCardIds] = useState([]);
   const [allRateCardForFilter, setAllRateCardForFilter] = useState([]);
   const [show, setShow] = useState(false);
@@ -69,24 +69,24 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
     // setSkuListItems(list?.data?.skus);
     console.log('event happend',e)
     let data:any={}
-    if(serviceGroup.length>0){
+    if(serviceGroup){
       data['group']=serviceGroup
     }
-    if(serviceSubGroup.length>0){
+    if(serviceSubGroup){
        data['subGroup']=serviceSubGroup
     }
     if(e.length>0){
       data["textOrCode"]=e
     }
     console.log('body for sku',data)
-    if(serviceGroup.length==0){
-      const list =  await skuservice.skuDataByTextOrCode(e);
-      console.log(list?.data, "data from text");
-      setFilterData(list?.data?.skus);
-    }
-    if(serviceGroup.length>0 || serviceSubGroup.length>0){
+   
+    if(serviceGroup || serviceSubGroup){
       const list = await skuservice.skuDataByGroupAndSubGroup(data)
       console.log(list?.data, "data from text and dropdowns");
+      setFilterData(list?.data?.skus);
+    } else{
+      const list =  await skuservice.skuDataByTextOrCode(e);
+      console.log(list?.data, "data from text");
       setFilterData(list?.data?.skus);
     }
 };
@@ -468,18 +468,27 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
                                     {item?.skuName}
                                     <p className="text-xs">{item?.skuCode}</p>
                                   </div>
-                                  {/* {item?.skuName} */}
-                                  {/* {item?.itemCode} */}
                                 </span>
-                                <span
-                                  className={classNames(
-                                    "truncate",
-                                    selected && "font-semibold"
-                                  )}
-                                >
-                                  {item?.itemInfo?.itemName}
-                                </span>
-                                {rateCardId ? (
+
+                                {item?.rateCardId ? (
+                                  <span
+                                    className={classNames(
+                                      "truncate",
+                                      selected && "font-semibold"
+                                    )}
+                                  >
+                                    <div>
+                                      {item?.itemInfo?.itemName}
+                                      <p>
+                                        {item?.itemInfo?.itemCode + " "} |
+                                        {" " + item?.itemInfo?.itemPrice}
+                                      </p>{" "}
+                                      <p>{item?.rateCardName}</p>
+                                    </div>
+                                  </span>
+                                ) : null}
+
+                                {/* {rateCardId ? (
                                   <span
                                     className={classNames(
                                       "ml-2 truncate text-gray-500",
@@ -490,7 +499,7 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
                                   >
                                     {item?.rateCardName}
                                   </span>
-                                ) : null}
+                                ) : null} */}
                               </div>
                             </li>
                             {selected && (
