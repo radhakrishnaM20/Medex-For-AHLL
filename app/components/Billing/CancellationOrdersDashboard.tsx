@@ -11,8 +11,10 @@ import { DateRangePicker } from "react-date-range";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import { addDays } from "date-fns";
+// import * as moment from "moment";
 
-function CancellationDashboard() {
+
+function CancellationOrdersDashboard() {
   const [cancellationInProgress, setCancellationInProgress] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [disablePrevious, setDisablePrevious] = useState(false);
@@ -28,6 +30,7 @@ function CancellationDashboard() {
       key: "selection",
     },
   ]);
+  console.log('datessss', state[0]?.startDate.toLocaleString())
   const [fromDateFilter, setFromDateFilter] = useState(
     state?.[0]?.startDate.toLocaleDateString()
   );
@@ -93,6 +96,23 @@ function CancellationDashboard() {
     loggedInUser?.decodedTokenInfo?.facility?.facilityId
   );
 
+  // moment(state[0]?.startDate, "llll").unix()
+  // let getFilteredByDate:any=[]
+  // let tempOrderData:any=[...orderDataByFilter]
+  // tempOrderData?.map((res:any)=>{
+
+  //   console.log(moment(state[0]?.startDate,"llll").unix(),res?.cancelInfo?.cancelledAt,"get date")
+
+  //   if(moment(state[0]?.startDate,"llll").unix()<=res?.cancelInfo?.cancelledAt
+  //   && moment(state[0]?.endDate,"llll").unix()>=res?.cancelInfo?.cancelledAt
+  //   ){
+  //     console.log("running",res)
+  //     getFilteredByDate.push(res)
+    
+  //   }
+  // })
+  // console.log(getFilteredByDate,"getFilterd")
+
   const getOrdersData = async () => {
     const ordersToBeCancelled: any = await AHLLBilling.getOrderByStatus(
       MedexOrderStatus.CANCELLATION_IN_PROGRESS,
@@ -134,40 +154,39 @@ function CancellationDashboard() {
   };
   return (
     <div>
+     
 
-
-      
-       <div className="flex items-center justify-center">
-          <div className="mb-3">
-            <h5 className="font-medium leading-tight text-xl mt-0  text-gray-600">
-              Filter By Date
-            </h5>
-          </div>
-
-          <div className="datepicker relative form-floating mb-3 xl:w-96 flex">
-            <input
-              type="text"
-              onClick={() => setDisplayDatePicker(true)}
-              value={fromDateFilter + "  " + toDateFilter}
-              readOnly
-              className=" form-control block ml-2 px-3 py-1.5 w-52 text-base font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
-              placeholder="Select a date"
-            />
-          </div>
+      <div className="flex items-center justify-center">
+        <div className="mb-3">
+          <h5 className="font-medium leading-tight text-xl mt-0  text-gray-600">
+            Filter By Date
+          </h5>
         </div>
-        
-        {displayDatePicker ? (
-          <div className="flex justify-center ">
-            <DateRangePicker
-              onChange={(item) => getFromDate(item)}
-              // showSelectionPreview={true}
-              moveRangeOnFirstSelection={false}
-              months={2}
-              ranges={state}
-              direction="horizontal"
-            />
-          </div>
-        ) : null}
+
+        <div className="datepicker relative form-floating mb-3 xl:w-96 flex">
+          <input
+            type="text"
+            onClick={() => setDisplayDatePicker(true)}
+            value={fromDateFilter + "  " + toDateFilter}
+            readOnly
+            className=" form-control block ml-2 px-3 py-1.5 w-52 text-base font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
+            placeholder="Select a date"
+          />
+        </div>
+      </div>
+
+      {displayDatePicker ? (
+        <div className="flex justify-center ">
+          <DateRangePicker
+            onChange={(item) => getFromDate(item)}
+            // showSelectionPreview={true}
+            moveRangeOnFirstSelection={false}
+            months={2}
+            ranges={state}
+            direction="horizontal"
+          />
+        </div>
+      ) : null}
       <div className="flex justify-between m-4">
         <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ">
           Filter By
@@ -401,4 +420,4 @@ function CancellationDashboard() {
   );
 }
 
-export default CancellationDashboard;
+export default CancellationOrdersDashboard;

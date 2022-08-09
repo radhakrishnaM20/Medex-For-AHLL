@@ -1,10 +1,33 @@
-import CancellationDashboard from "../../components/Billing/CancellationDashboard"
+import CancellationOrdersDashboard from "../../components/Billing/CancellationOrdersDashboard"
+import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
+import "react-tabs/style/react-tabs.css";
+import { Dialog, Transition, Listbox } from "@headlessui/react";
 
 
 const cancellationDashboard = () => {
   return (
     <div>
-     <CancellationDashboard/>   
+       <div className="p-2 text-left" style={{ minHeight: "350px" }}>
+        <div>
+          <Tabs>
+            <div className="flex justify-between items-center">
+              <TabList>
+                <Tab> Orders</Tab>
+                <Tab> Deposits</Tab>
+              </TabList>
+            </div>
+
+            <TabPanel>
+            <CancellationOrdersDashboard/>   
+            </TabPanel>
+            <TabPanel>
+              {" "}
+              <p>Deposits Cancelled</p>
+            </TabPanel>
+          </Tabs>
+        </div>
+      </div>
+ 
     </div>
   )
 }
