@@ -7,13 +7,15 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        'sans': ['"Open Sans"', 'Poppins'],
+        'sans': ['Poppins', '"Open Sans"'],
       },
       colors: {
         sky: colors.sky,
         teal: colors.teal,
         cyan: colors.cyan,
         rose: colors.rose,
+        indigo: colors.cyan,
+        primary: colors.cyan,
       },
     },
   },
@@ -22,7 +24,7 @@ module.exports = {
   },
   
   plugins: [
-    // ...
+    require('@tailwindcss/typography'),
     require('@tailwindcss/forms'),
     require('@tailwindcss/line-clamp'),
     // require('tw-elements/dist/plugin')
