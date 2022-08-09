@@ -44,65 +44,71 @@ function DepositDashboard() {
                     <tr>
                       <th
                         scope="col"
-                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Sno
                       </th>
                       <th
                         scope="col"
-                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Deposit ID
                       </th>
                       <th
                         scope="col"
-                        className="px-2 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
                       >
                         Customer Name
                       </th>
 
-                      <th
+                      {/* <th
                         scope="col"
                         className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Mobile Number
-                      </th>
+                      </th> */}
 
                       <th
                         scope="col"
-                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Amount
                       </th>
                       <th
                         scope="col"
-                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Deposited Amount
                       </th>
                       <th
                         scope="col"
-                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Quantity
                       </th>
                       <th
                         scope="col"
-                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Services Used
                       </th>
-                      {/* <th
-                        scope="col"
-                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Add Deposit
-                      </th> */}
                       <th
                         scope="col"
-                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
-                        Create Deposit
+                        Deposit Status
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Deposit
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Create Order
                       </th>
                     </tr>
                   </thead>
@@ -119,9 +125,9 @@ function DepositDashboard() {
                             <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
                               {contest?.customerInfo?.fullName}
                             </td>
-                            <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
+                            {/* <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
                               {contest?.customerInfo?.phone}
-                            </td>
+                            </td> */}
                             <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                               {contest?.serviceAmount}
                             </td>

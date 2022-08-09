@@ -190,14 +190,14 @@ const ItemsList = ({
                     >
                       SL. NO
                     </th>
-                    {ApiData?.orderType === MedexOrderType.RETAIL ? (
+                    {/* {ApiData?.orderType === MedexOrderType.RETAIL ? (
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                       >
                         Rate Card
                       </th>
-                    ) : null}
+                    ) : null} */}
 
                     {ApiData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? (
@@ -267,7 +267,7 @@ const ItemsList = ({
                         Actions
                       </th>
                     )}
-                    <th></th>
+                    
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
@@ -314,11 +314,11 @@ const ItemsList = ({
                           <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
                           </td>
-                          {ApiData?.orderType === MedexOrderType.RETAIL ? (
+                          {/* {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.rateCardName}
                             </td>
-                          ) : null}
+                          ) : null} */}
 
                           {MedexOrderType.CORPORATE_AGREEMENT ===
                           ApiData?.orderType ? (
@@ -466,7 +466,7 @@ const ItemsList = ({
                             </td>
                           )}
 
-                          {ApiData?.status === MedexOrderStatus.PENDING ||
+                        {ApiData?.status === MedexOrderStatus.PENDING ||
                           ApiData?.status === MedexOrderStatus.CLOSED ||
                           ApiData?.status ===
                             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
@@ -476,25 +476,25 @@ const ItemsList = ({
                                 items.isCancelled === true
                             ) && hidecancel === false ? (
                               <td>
-                                <input
+                                {/* <input
                                   type="checkbox"
                                   disabled={contest?.isCancelled}
                                   checked={contest?.isCancelled}
                                   onClick={(e) =>
                                     checkBoxHandler(e, contest, idx)
                                   }
-                                />
+                                /> */}
                               </td>
                             ) : (
                               <td>
-                              <input
+                              {/* <input
                                 type="checkbox"
                                // disabled={contest?.isCancelled}
                                 checked={contest?.isCancelled}
                                 onClick={(e) =>
                                   checkBoxHandler(e, contest, idx)
                                 }
-                              />
+                              /> */}
                             </td>
                             )
                           ) : (
@@ -502,7 +502,7 @@ const ItemsList = ({
                           )}
                         </tr>
                       );
-                    })
+                    }) 
                   ) : (
                     <tr>
                       <td className="pl-5 pr-5 pb-5 text-end block text-md font-large text-gray-800 sm:mt-px sm:pt-4">
