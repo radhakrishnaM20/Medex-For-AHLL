@@ -2,7 +2,7 @@ import axios from "axios";
 import configService from "../config/content";
 import { HTTP_METHODS } from "../constants";
 
-class Conetnt {
+class Content {
   itemMasterConfig = configService.itemmaster();
   itemServiceConfig = configService.itemservice();
   rateCardConfig = configService.ratecard();
@@ -149,6 +149,21 @@ class Conetnt {
       data,
     });
   }
+  getSkuServiceGroup() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.getSkuServiceGroup}`,
+    });
+  }
+
+  getSkuServiceSubGroup(data: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.rateCardConfig.url}/${this.rateCardConfig.path.ahllItems.getSkuServiceSubGroup}`,
+      data,
+    });
+  }
+
   getServiceSubGroupByFilter(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
@@ -160,5 +175,5 @@ class Conetnt {
   ///===============Item Service and Rate Card Service Calls END ==============///
 }
 
-const conetnt = new Conetnt();
-export default conetnt;
+const content = new Content();
+export default content;

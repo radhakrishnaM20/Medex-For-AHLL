@@ -250,9 +250,7 @@ const BillInfo = ({
   const showSlider = (e) => {
     setShow(true);
   };
-  console.log(corporateAgreements, `corporate Agreement`);
-  console.log(billInstructions?.length, "bill instructions");
-  console.log(apiData?.agreementInfo?.agreementId, `show in main`);
+
 
   return (
     <>
@@ -641,6 +639,7 @@ const BillInfo = ({
         </div>
         <Slider show={show} setShow={setShow} tableItemData={tableItemData} />
         
+        {/* {tableItemData[0]?.inclusions?<Slider show={show} setShow={setShow} title={tableItemData?.[0]?.itemName} inclusions={tableItemData[0].inclusions} />:""} */}
       </div>
       {billInstructions&&billInstructions.length>0?<div style={{height:"90px"}}></div>:null}
     </>

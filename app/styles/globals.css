@@ -1,7 +1,15 @@
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans&family=Poppins&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+    html {
+        font-family: 'Poppins', 'Open Sans', sans-serif;
+    }
+}
 
 /*-------------------NProgress---------------------*/
 /* Make clicks pass-through */

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { MedexOrderStatus } from "../../models/MedexOrder";
-import conetnt from "../../services/content.service";
+import content from "../../services/content.service";
 import { CheckIcon, SelectorIcon } from '@heroicons/react/solid'
 import { Combobox } from '@headlessui/react'
 
@@ -88,7 +88,7 @@ const BillAddItem = ({
     else {
       contentData["itemInfo.subGroup.subGroupName"] = serviceSubGroup;
     }
-    const searchResult: any = await conetnt.getRateCardByFilter(contentData);
+    const searchResult: any = await content.getRateCardByFilter(contentData);
     setFilterData(searchResult?.data?.rateCard);
   };
 
@@ -99,7 +99,7 @@ const BillAddItem = ({
       rateCardId: rateCardId,
     };
     console.log(contentData, "rate card id in filter");
-    const searchResult: any = await conetnt
+    const searchResult: any = await content
       .getRateCardServiceGroupFilter(contentData)
       // .then((res) => {
       //   console.log(res?.data?.rateCard, "response from servicegroupfilter");
@@ -118,7 +118,7 @@ const BillAddItem = ({
       rateCardId: rateCardId,
       "itemInfo.group.groupName": serviceGroup,
     };
-    const searchResult: any = await conetnt.getServiceSubGroupByFilter(
+    const searchResult: any = await content.getServiceSubGroupByFilter(
       contentData
     );
     console.log(searchResult, `serviceSubGroup`)
@@ -137,7 +137,7 @@ const BillAddItem = ({
         rateCardId: rateCardId,
         "itemInfo.itemName": { $regex: `.*${e.target.value}.*`, $options: "i" },
       };
-      const searchResult: any = await conetnt.getRateCardByFilter(contentData);
+      const searchResult: any = await content.getRateCardByFilter(contentData);
       console.log(searchResult, `searchresult`)
 
       setFilterData(searchResult?.data?.rateCard);

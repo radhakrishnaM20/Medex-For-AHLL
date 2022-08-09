@@ -55,6 +55,11 @@ const actions = [
       iconForeground: 'text-indigo-700',
       iconBackground: 'bg-indigo-50',
     },
+    { icon: CashIcon, 
+      name: 'Cancelled Orders', 
+      href: '/cancellation/cancellationDashboard', 
+      iconForeground: 'text-yellow-700', 
+      iconBackground: 'bg-yellow-50' },
   ]
 
   function classNames(...classes:any) {
