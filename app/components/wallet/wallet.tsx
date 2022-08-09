@@ -119,7 +119,7 @@ const Wallet = ({ getPatientData }: any) => {
     const createPaymentOrder = async () => {
 
         setLoading(true);
-        AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
+        AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
             if (res?.data?.checkoutId) {
                 if (res?.data?.checkoutId) {
                     let razorpayLink = AHLLBilling.connectRazorpaygateway(
