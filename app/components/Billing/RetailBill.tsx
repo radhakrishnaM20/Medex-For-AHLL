@@ -427,7 +427,7 @@ const RetailBill = () => {
         paymentOrderCreate.medexOrderId = res?.data?.orderId;
         let paymetOrder = paymentOrderCreate;
         paymetOrder.medexOrderId = res?.data?.orderId;
-        AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
+        AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
           if (res?.data?.checkoutId) {
             let razorpayLink = AHLLBilling.connectRazorpaygateway(
               res?.data?.checkoutId,
@@ -440,7 +440,7 @@ const RetailBill = () => {
         });
       });
     } else {
-      AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
+      AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
         if (res?.data?.checkoutId) {
           let razorpayLink = AHLLBilling.connectRazorpaygateway(
             res?.data?.checkoutId,
@@ -757,7 +757,7 @@ const RetailBill = () => {
       <div>
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
-      <div>
+      <div style={{marginTop:"10%"}}>
         {apiSchemaData.status === MedexOrderStatus.OPEN ||
         apiSchemaData.status === MedexOrderStatus.NEW ? (
           // <BillAddItem
