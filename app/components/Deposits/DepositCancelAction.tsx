@@ -47,18 +47,19 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
     let refund: any;
     let paidAmount: any;
 
-    paidAmount = ApiData?.payments ? ApiData?.payments?.reduce(function (accumulator: any, item: any) {
-        return (
-            Number(accumulator) +
-            Number(item?.paymentAmount)
-        );
-    }, 0) : 0;
 
     
 
 
    
-
+    const approvalAmountChange = (e: any) => {
+        setApprovalAmount(e.target.value);
+        if (Number(e.target.value) > refund / 100) {
+            setTitleDatavalue("Refunded amount excedeed more then refundable amount ");
+            setOpen(true)
+            return;
+        }
+    }
    
     
     const rejectRemarksChange = (e: any) => {
@@ -69,6 +70,13 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
         if (selectedApproval.title === ApprovalType.REJECTED) {
             if (rejectRemarks === undefined || rejectRemarks === null || rejectRemarks.length <= 0) {
                 setTitleDatavalue("Please Enter Remarks While Rejecting");
+                setOpen(true)
+                return;
+            }
+        }
+        if (selectedApproval.title === ApprovalType.APPROVED) {
+            if (approvalAmount <= 0 || approvalAmount > (refund / 100)) {
+                setTitleDatavalue("Please Enter Approval Amount");
                 setOpen(true)
                 return;
             }
@@ -132,7 +140,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
             console.log(ApiData?.depositId, 'orderSchema')
 
             depositservice.update(ApiData?.depositId,orderSchema ).then((res) => {
-                alert("hii")
+              
                 if (res?.data?.status == "Success") {
                    // setTitleDatavalue("Updated Successfully");
                    // setOpen(true)
@@ -198,14 +206,14 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
                         {(selectedApproval.title === ApprovalType.APPROVED) && ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS && (
                             <div>
                                 <div>
-                                    {/* <input
+                                    <input
                                         onChange={(e) => approvalAmountChange(e)}
                                         // disabled={disable}
                                         type="text"
                                         name="RefundAmount"
                                         placeholder="Refund Amount"
                                         className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                                    /> */}
+                                    />
                                 </div>
                             </div>
                         )
