@@ -135,13 +135,25 @@ function DepositPanel(Mnumber: any) {
                                 ? contest?.convertedInfo?.length
                                 : "0"}
                             </td>
+
                             <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
-                              {contest?.depositStatus}
+                              <button 
+                              className={
+                                (contest?.depositStatus === DepositStatus.DEPOSITED )
+                                ? "inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-yellow-400 hover:bg-yellow-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500"
+                                : ( contest?.depositStatus === DepositStatus.CONVERTED) 
+                                ?  "inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-green-400 hover:bg-green-500  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:green-red-500" 
+                                : (contest?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS || contest?.depositStatus === DepositStatus.CANCELLED) 
+                                ?  "inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-red-400 hover:bg-red-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500" 
+                                : "inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-blue-400 hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" 
+                                }
+                                >
+                                {contest?.depositStatus} 
+                              
+                              </button>
                             </td>
 
                             <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
-                              
-
                               <a
                                 href="#"
                                 className="inline-flex items-center text-indigo-600 hover:text-indigo-900"
@@ -169,10 +181,16 @@ function DepositPanel(Mnumber: any) {
                               <button
                                 className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-violet-500 hover:bg-violet-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                                 type="button"
-                                disabled={contest?.skus?.[0]?.quantity <= contest?.convertedInfo?.length || 
-                                  (contest?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS ||
-                                  contest?.depositStatus === DepositStatus.CANCELLED ||
-                                  contest?.depositStatus === DepositStatus.CLOSED)}
+                                disabled={
+                                  contest?.skus?.[0]?.quantity <=
+                                    contest?.convertedInfo?.length ||
+                                  contest?.depositStatus ===
+                                    DepositStatus.CANCELLATION_IN_PROGRESS ||
+                                  contest?.depositStatus ===
+                                    DepositStatus.CANCELLED ||
+                                  contest?.depositStatus ===
+                                    DepositStatus.CLOSED
+                                }
                                 onClick={() =>
                                   router.push({
                                     pathname: "/Deposits/depositToOrder",

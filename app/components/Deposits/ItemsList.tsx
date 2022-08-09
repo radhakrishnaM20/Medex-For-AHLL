@@ -39,6 +39,7 @@ const ItemsList = ({
       alert("you can not delete all items...!");
     }
   };
+  
   console.log(depositId, "depp")
 
   const quantityIncrementhanler = async (idx: any, itemId: any) => {

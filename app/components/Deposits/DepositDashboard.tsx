@@ -18,7 +18,7 @@ function DepositDashboard() {
 
   return (
     <>
-      <div className="px-4 sm:px-6 lg:px-8">
+      <div className="h-full w-full px-4 sm:px-8 lg:px-8">
         <div className="sm:flex sm:items-center">
           <div className="sm:flex-auto">
             <h1 className="text-xl m-4 font-semibold text-gray-900">
@@ -35,8 +35,8 @@ function DepositDashboard() {
           </button> */}
           </div>
         </div>
-        <div className="overflow-hidden">
-        <div className="px-2 py-5 sm:px-3">
+        <div className="max-h-full w-full overflow-hidden">
+        <div className="h-full px-2 py-5 sm:px-3">
           <div className="-my-2 overflow-x-auto" style={{ maxHeight: "400px" }}>
             <div className="inline-block min-w-full py-2 align-middle md:px-1">
               <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
@@ -142,7 +142,20 @@ function DepositDashboard() {
                               {contest?.convertedInfo?.length ? contest?.convertedInfo?.length : "0"}
                             </td>
                             <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
-                              {contest?.depositStatus}
+                              <button 
+                              className={
+                                (contest?.depositStatus === DepositStatus.DEPOSITED )
+                                ? "inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-yellow-400 hover:bg-yellow-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500"
+                                : ( contest?.depositStatus === DepositStatus.CONVERTED) 
+                                ?  "inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-green-400 hover:bg-green-500  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:green-red-500" 
+                                : (contest?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS || contest?.depositStatus === DepositStatus.CANCELLED) 
+                                ?  "inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-red-400 hover:bg-red-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500" 
+                                : "inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-blue-400 hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" 
+                                }
+                                >
+                                {contest?.depositStatus} 
+                              
+                              </button>
                             </td>
 
                             <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
