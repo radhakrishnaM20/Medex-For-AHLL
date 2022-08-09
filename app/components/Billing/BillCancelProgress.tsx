@@ -1,4 +1,3 @@
-//
 import CustomerInfo from "./CustomerInfo";
 import jsPDF from "jspdf";
 import Modal from "./Modal";
@@ -54,7 +53,7 @@ const BillCancelProgress = () => {
   );
   console.log(loggedInUser, "loggedInUser");
 
-  const apiSchemaFormat = ordersSchema;
+  const apiSchemaFormat: any = ordersSchema;
   (apiSchemaFormat.clientId = loggedInUser?.appId),
     (apiSchemaFormat.orderId = objOrderId ? objOrderId : null),
     (apiSchemaFormat.facilityInfo = {
