@@ -839,7 +839,7 @@ const ViewCustomPage = () => {
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
 
-      <div>
+      <div style={{marginTop:"10%"}}>
         {/* {apiSchemaData?.orderType === MedexOrderType.RETAIL || apiSchemaData?.rateCardInfo?.rateCardId ? ( */}
         {apiSchemaData.status === MedexOrderStatus.OPEN ||
         apiSchemaData.status === MedexOrderStatus.NEW ? (
