@@ -21,7 +21,7 @@ export default function BillTotal(
   
     let totalBillAmount = 0;
     let totalPaidAmount = 0;
-    let totalDueAmount = 0;
+  //  let totalDueAmount = 0;
     let totalRefundableAmount = 0;
     
   
@@ -54,7 +54,7 @@ export default function BillTotal(
   
       return (
         Number(accumulator) +
-        Number(item?.netValue ? item?.netValue : item?.price)
+        Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : item?.price)
       );
   
     },
@@ -68,20 +68,22 @@ export default function BillTotal(
       : 0;
   
         
-
+      let totalDueAmount = 0;
     apiSchemaData.amountPaid = totalBillAmount;
     apiSchemaData.totalPaidAmount = totalBillAmount;
-    apiSchemaData.serviceAmount = totalBillAmount;
-    apiSchemaData.totalAmount = totalBillAmount
+    apiSchemaData.serviceAmount =  Math.round(totalBillAmount);
+    apiSchemaData.totalAmount =  Math.round(totalBillAmount)
+    
     if(apiSchemaData?.amount>totalBillAmount){
      // alert("jj")
       totalDueAmount=0
     
     }else{
-      totalDueAmount = totalBillAmount-(apiSchemaData?.amount)
+      totalDueAmount =  Math.round(totalBillAmount)-(apiSchemaData?.amount)
     }
     console.log(apiSchemaData,`totalBillAmounttotalBillAmount`)
-   
+    apiSchemaData.customerToPay=totalDueAmount
+    apiSchemaData.totalAfterDiscount =  Math.round(totalBillAmount);
     setApiSchemaData(apiSchemaData);
   return (
     <>
@@ -101,7 +103,8 @@ export default function BillTotal(
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {totalBillAmount ? totalBillAmount : apiSchemaData?.serviceAmount}
+                
+               {totalBillAmount ?  Math.round(totalBillAmount) : apiSchemaData?.serviceAmount}
               </div>
             </dd>
           </div>
