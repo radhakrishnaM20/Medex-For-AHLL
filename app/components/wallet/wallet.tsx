@@ -62,16 +62,15 @@ const Wallet = ({ getPatientData }: any) => {
 
         event.preventDefault();
         const val = Math.floor(1000 + Math.random() * 9000);
-        console.log("hello OTP Send ");
+
         const btn = document.getElementById("otpButton");
-        console.log(btn?.innerText, "button");
+
         setOpen(true);
         if (patientNumber) {
-            console.log(val)
             setOtp(val);
         }
         if (btn?.innerText === 'Send OTP') {
-
+            console.log(val)
             setOtpFlag(true);
         }
     }
@@ -92,8 +91,9 @@ const Wallet = ({ getPatientData }: any) => {
         }
     }
 
+
     //===============Creating new wallet  Handler Fucntion Starts ==================//
-    // console.log(getPatientData, "patientData ")
+
     const createWalletHandler = async () => {
 
         const walletFilter = await ahllWalletService.getWalletByNumber(patientNumber);
@@ -121,6 +121,7 @@ const Wallet = ({ getPatientData }: any) => {
                     "transactionType": "credit",
                     "transactionAmount": 0
                 }
+
                 if (!walletFilter?.data?.singleWalletData?.customerInfo?.phone) {
                     await ahllWalletService.createWallet(createWalletObj);
                     setSuccessMessage("Wallet Created Succesfully");
@@ -145,11 +146,10 @@ const Wallet = ({ getPatientData }: any) => {
 
     //===============RazoPay Payment integration  Hanlder   Starts ==================//
 
-
     const WalletDetails = [{
         itemId: walletData?.data?.singleWalletData?.walletId,
         itemCode: walletData?.data?.singleWalletData?.walletId,
-        mobile: getPatientData?.appUserInfo?.mobileNumber,
+        mobile: getPatientData?.data?.user?.appUserInfo?.mobileNumber,
         email: getPatientData?.appUserInfo?.email,
         itemName: "recharge",
         amountInPaise: walletTransferAmount * 100,
@@ -172,7 +172,6 @@ const Wallet = ({ getPatientData }: any) => {
 
 
     const createPaymentOrder = async () => {
-
 
         AHLLBilling.paymentCheckOutCreate(paymentOrderCreate).then((res) => {
             if (res?.data?.checkoutId) {
