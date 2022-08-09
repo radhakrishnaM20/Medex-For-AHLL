@@ -166,33 +166,35 @@ const BillActionCenter = ({
                 : ApiData?.depositStatus
               : `New Visit`}
           </div>
-         
+         {tableItemData.length > 0 ?
           <div className="float-right md:flex md:items-center md:justify-between">
-            {ApiData?.depositStatus === "" || ApiData?.depositStatus === DepositStatus.DEPOSITED ? (
-              <div className=" mt-4 flex md:mt-0 md:ml-4">
-               
+          {ApiData?.depositStatus === "" || ApiData?.depositStatus === DepositStatus.DEPOSITED ? (
+            <div className=" mt-4 flex md:mt-0 md:ml-4">
+             
 
-                <input
+              <input
 
-                  type="number"
-                  placeholder="Enter Deposit Amount : "
-                  className="m-2 inline-flex items-center px-4 py-2 border  text-base font-medium rounded-md shadow-sm text-black bg-black-800 hover:grey-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-300"
-                  onChange={(e) => {
-                    partialAmountChange(e);
-                  }}
-                />
+                type="number"
+                placeholder="Enter Deposit Amount : "
+                className="m-2 inline-flex items-center px-4 py-2 border  text-base font-medium rounded-md shadow-sm text-black bg-black-800 hover:grey-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-300"
+                onChange={(e) => {
+                  partialAmountChange(e);
+                }}
+              />
 
-                <button
-                  type="button"
-                  onClick={createPaymentOrder}
-                  className="m-2 inline-flex items-center px-4 py-2 border  text-base font-medium rounded-md shadow-sm text-indigo-100 bg-indigo-700 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-300"
-                >
-                  Checkout
-                </button>
-              </div>
-            ) : null}
+              <button
+                type="button"
+                onClick={createPaymentOrder}
+                className="m-2 inline-flex items-center px-4 py-2 border  text-base font-medium rounded-md shadow-sm text-indigo-100 bg-indigo-700 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-300"
+              >
+                Checkout
+              </button>
+            </div>
+          ) : null}
 
-          </div>
+        </div>
+         : null}
+         
 
         </div>
       </div>
