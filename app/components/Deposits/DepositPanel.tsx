@@ -87,6 +87,12 @@ function DepositPanel(Mnumber: any) {
                         scope="col"
                         className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
+                        Deposit Status
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
                         Deposit
                       </th>
                       <th
@@ -128,30 +134,12 @@ function DepositPanel(Mnumber: any) {
                                 ? contest?.convertedInfo?.length
                                 : "0"}
                             </td>
+                            <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
+                              {contest?.depositStatus}
+                            </td>
 
                             <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
-                              {/* <button
-                                    className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-teal-400 hover:teal-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                                    type="button"
-                                    disabled={
-                                      contest?.skus?.[0]?.quantity ===
-                                      contest?.convertedInfo?.length
-                                    }
-                                    disabled={
-                                      
-                                      contest?.convertedInfo?.length >= 0
-                                    }
-                                    onClick={() =>
-                                      router.push({
-                                        pathname: "/Deposits/createDeposit",
-                                        query: {
-                                          depositId: contest?.depositId,
-                                        },
-                                      })
-                                    }
-                                  >
-                                    Add Deposit
-                                  </button> */}
+                              
 
                               <a
                                 href="#"

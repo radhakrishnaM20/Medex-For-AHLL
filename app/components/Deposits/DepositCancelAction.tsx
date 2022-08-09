@@ -54,20 +54,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
         );
     }, 0) : 0;
 
-    // let cancelledAmount = ApiData?.lineItems?.reduce(function (accumulator: any, item: any) {
-    //     return (
-    //         item?.isCancelled ? (Number(accumulator) +
-    //             Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)) : (Number(accumulator) +
-    //                 Number(0))
-    //     )
-    // }, 0)
-
-    // let totalAmount = ApiData?.lineItems?.reduce(function (accumulator: any, item: any) {
-    //     return (
-    //         (Number(accumulator) +
-    //             Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1))
-    //     )
-    // }, 0)
+    
 
 
    
