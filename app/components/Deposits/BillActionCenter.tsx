@@ -128,9 +128,9 @@ const BillActionCenter = ({
 
       <div className="w-full">
         <div className="justify-between px-4 py-5 sm:px-6 flex gap-x-8 items-center text-sm">
-          <div>
+          <div className="flex">
             
-          <h3 className="text-lg leading-6 font-medium text-gray-900">
+          <h3 className="text-lg leading-6 font-medium text-gray-900 mx-4 my-2">
             {ApiData?.orderDisplayId
               ? ApiData?.orderDisplayId
               : ApiData?.customerInfo?.appUserDisplayId}
@@ -139,17 +139,17 @@ const BillActionCenter = ({
           <div
             className={
               ApiData?.depositStatus === DepositStatus.DEPOSITED
-                ? "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
+                ? "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
                 : ApiData?.depositStatus === DepositStatus.CONVERTED
-                ? "flex-shrink-0 px-3 py-1 text-red-800 text-md text-base bg-red-200 rounded-full"
+                ? "flex-shrink-0 px-3 py-2 text-red-800 text-md text-base bg-red-200 rounded-full"
                 : ApiData?.depositStatus ===
                   DepositStatus.CANCELLATION_IN_PROGRESS
-                ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
+                ? "flex-shrink-0 px-3 py-2 text-blue-800 text-md text-base bg-blue-100 rounded-full"
                 : ApiData?.depositStatus === DepositStatus.CANCELLED
-                ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
+                ? "flex-shrink-0 px-3 py-2 text-red-800 text-small text-base bg-red-200 rounded-full"
                 : ApiData?.depositStatus === DepositStatus.CLOSED
-                ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
-                : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
+                ? "flex-shrink-0 px-3 py-2 text-red-800 text-small text-base bg-red-200 rounded-full"
+                : "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
             }
           >
            
@@ -163,7 +163,7 @@ const BillActionCenter = ({
 
 
 
-          <div>
+          <div className="flex">
           {tableItemData.length > 0 ? (
             <div className="justify-end float-right md:flex md:items-center">
               {ApiData?.depositStatus === "" ||
@@ -198,7 +198,7 @@ const BillActionCenter = ({
               <button
                 onClick={cancelbillHandler}
                 type="submit"
-                className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                className="inline-flex items-center px-4 py-2 my-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
               >
                 Cancel
               </button>

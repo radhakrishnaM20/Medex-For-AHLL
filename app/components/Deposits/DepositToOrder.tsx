@@ -14,7 +14,7 @@ import DailogBox from "../Billing/DailogBox";
 import AlertMesseages from "../Billing/AlertMesseages";
 import ItemsList from "../Billing/ItemsList";
 import BillActionCenter from "../Deposits/BillActionCenter";
-
+import ahllbillingPrefernceService from "../../services/preferenceService";
 
 export default function Deposits() {
   const [apiSchemaData, setApiSchemaData] = useState({});
@@ -23,6 +23,7 @@ export default function Deposits() {
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [apiData, setApiData] = useState();
   const [mappedItems, setMappedItems] = useState<any>();
+  const [getDiscountStatus, setGetDiscountStatus] = useState(false);
 
   const [open, setOpen] = useState(false);
 
@@ -40,7 +41,7 @@ export default function Deposits() {
     const medexDeposit: any = await depositservice
       .getDepositsByDepositId(depositId)
       .then((res) => {
-         setApiData(res?.data?.depositData);
+        setApiData(res?.data?.depositData);
         console.log(res?.data?.depositData, `medexDeposit`);
         (depositSchemaFormat.orderId = null),
           (depositSchemaFormat.orderType = "retail"),
@@ -78,8 +79,6 @@ export default function Deposits() {
           (depositSchemaFormat.cancelInfo.cancelledBy =
             res?.data?.depositData?.cancelInfo?.cancelledBy),
           (depositSchemaFormat.cancelInfo.description = ""),
-
-
           (depositSchemaFormat.openInfo.openedAt =
             res?.data?.depositData?.openInfo?.openedAt);
         depositSchemaFormat.openInfo.openedBy =
@@ -130,27 +129,36 @@ export default function Deposits() {
             isCancelled: false,
             status: "", // will be added in fulfillments
             statusLog: [],
-            taxInfo: contest?.taxInfo
+            taxInfo: contest?.taxInfo,
+            discountInfo:contest?.discountInfo
           };
           depositSku.push(lineItems);
-
         }),
           (depositSchemaFormat.lineItems = depositSku),
           setTableItemData(depositSku);
         setApiSchemaData(depositSchemaFormat);
       });
+    const callingPreference =
+      await ahllbillingPrefernceService.getPreferences();
+    console.log(callingPreference, `callingPreference`);
+    callingPreference?.data?.preferences?.map((res) => {
+      if (res?.preferenceType === "BILLING") {
+        let getDiscStatus = res?.preferenceInfo?.isDiscountEnabled
+          ? true
+          : false;
+        setGetDiscountStatus(getDiscStatus ? true : false);
+      }
+    });
   };
-
+console.log(getDiscountStatus,`discountStatus`)
   const createOrder = () => {
-    console.log(apiSchemaData)
-      // if(apiSchemaData.serviceAmount>apiSchemaData?.amount){
-      //   apiSchemaData.status="pending"
-      //   setApiSchemaData(apiSchemaData) 
-      
+    console.log(apiSchemaData);
+    // if(apiSchemaData.serviceAmount>apiSchemaData?.amount){
+    //   apiSchemaData.status="pending"
+    //   setApiSchemaData(apiSchemaData)
 
-      
-      // }
-  
+    // }
+
     let convertToOrder = {
       depositId: depositId,
 
@@ -161,38 +169,36 @@ export default function Deposits() {
         convertedOrder: tableItemData,
       },
       createOrder: apiSchemaData,
-      
     };
-    console.log(apiSchemaData,"while creating order")
-   console.log(apiSchemaData.customerToPay, `apiSchemaData`);
-    
+    console.log(apiSchemaData, "while creating order");
+    console.log(apiSchemaData.customerToPay, `apiSchemaData`);
+
     depositservice.depositToOrder(convertToOrder).then((res) => {
       console.log(res, `ressssssssss`);
-      if(res?.data?.data?.status == "Unsuccessfull"){
+      if (res?.data?.data?.status == "Unsuccessfull") {
         setTitleDatavalue(res?.data?.data?.message);
-           setOpen(true);
+        setOpen(true);
+      } else {
+        router.push("../billing/openBill");
       }
-      else{
-        router.push("../billing/openBill")
-      }
-    })
-  }
-  
-  const proceedToCheckOut = async() =>{
-    let  comOrderSchema = {
-      clientId:loggedInUser?.appId,
-      facilityInfo:apiSchemaData?.facilityInfo,
-      medexOrderId:depositId,
-      merchantId:process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
-      lineItems:tableItemData,
+    });
+  };
+
+  const proceedToCheckOut = async () => {
+    let comOrderSchema = {
+      clientId: loggedInUser?.appId,
+      facilityInfo: apiSchemaData?.facilityInfo,
+      medexOrderId: depositId,
+      merchantId: process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
+      lineItems: tableItemData,
       redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/paymentsuccess`,
       referenceId: apiSchemaData?.customerInfo?.appUserId,
-        extraInfo: apiSchemaData?.customerToPay*100,
-        finalAmount:apiSchemaData?.customerToPay*100
+      extraInfo: apiSchemaData?.customerToPay * 100,
+      finalAmount: apiSchemaData?.customerToPay * 100,
     };
-    console.log(comOrderSchema,`comOrderSchema`)
-    
-    AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {    
+    console.log(comOrderSchema, `comOrderSchema`);
+
+    AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
       if (res?.data?.checkoutId) {
         let razorpayLink = AHLLBilling.connectRazorpaygateway(
           res?.data?.checkoutId,
@@ -202,11 +208,11 @@ export default function Deposits() {
         );
         // console.log(razorpayLink, "razorpayLink");
         router.push(razorpayLink);
-      }   
-  });
-  }
+      }
+    });
+  };
 
-console.log(apiSchemaData?.customerToPay, `customerToPay`)
+  console.log(apiSchemaData?.customerToPay, `customerToPay`);
   useEffect(() => {
     getDeposit();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
@@ -220,7 +226,6 @@ console.log(apiSchemaData?.customerToPay, `customerToPay`)
           titleDataValue={titleDataValue}
         />
       </div>
-
 
       {/* <BillActionCenter
          proceedToCheckOut={proceedToCheckOut}
@@ -239,6 +244,7 @@ console.log(apiSchemaData?.customerToPay, `customerToPay`)
         hidecancel={hidecancel}
         mappedItems={mappedItems}
         setMappedItems={setMappedItems}
+        isDiscountEnabled={getDiscountStatus}
       />
 
       <DepositBillTotal
@@ -252,21 +258,23 @@ console.log(apiSchemaData?.customerToPay, `customerToPay`)
 
       <div className="float-right md:flex md:items-center md:justify-between">
         <div className=" mt-4 flex md:mt-0 md:ml-4">
-          {apiSchemaData?.customerToPay >= 0 ? <button
-            type="button"
-            onClick={createOrder}
-            className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-          >
-            Create Order
-          </button>:<button
-            type="button"
-            onClick={proceedToCheckOut}
-            className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-          >
-           Proceed to CheckOut
-          </button> }
-        
-          
+          {apiSchemaData?.customerToPay >= 0 ? (
+            <button
+              type="button"
+              onClick={createOrder}
+              className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            >
+              Create Order
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={proceedToCheckOut}
+              className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            >
+              Proceed to CheckOut
+            </button>
+          )}
         </div>
       </div>
     </>
