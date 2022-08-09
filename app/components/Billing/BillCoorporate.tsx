@@ -252,13 +252,14 @@ const BillInfo = ({
   };
 
 
+  console.log(apiData?.employerInfo?.employerName,"Full data set")
+
   return (
     <>
      <div className="w-full mt-28 " style={{backgroundColor:"#f3f4f6",height:"40px"}}>
       <div className="border-t  px-1 py-2 sm:px-6">
       <div>
-      <p className="text-lg  ml-1 mb-24 " style={{fontWeight:"300"}}>Package Details:</p>
-    
+      <p className="text-lg  ml-1 mb-24 " style={{fontWeight:"300"}}>{`${apiData?.employerInfo?.employerName} Package Details:`}</p>
         <dl className="grid grid-cols-1 gap-x-2 gap-y-2 sm:grid-cols-4  -mt-14">
         
           {/* <div className="sm:col-span-1">

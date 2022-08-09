@@ -170,7 +170,7 @@ const BillCancelProgress = () => {
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} 
         />
       </div>
-      <div>
+      <div style={{marginTop:"130px"}}>
         {apiSchemaData?.orderType === MedexOrderType.RETAIL ?
           <BillRetail
             apiData={apiSchemaData} setApiSchemaData={setApiSchemaData} setTableItemData={setTableItemData} tableItemData={tableItemData} />
