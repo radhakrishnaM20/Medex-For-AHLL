@@ -30,10 +30,10 @@ class AHLLBilling {
     });
   }
 
-  paymentOrderCreate(data: any) {
+  paymentCheckOutCreate(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
-      url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.payments.paymentOrderCreate}`,
+      url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.payments.paymentCheckOutCreate}`,
       data,
     });
   }
