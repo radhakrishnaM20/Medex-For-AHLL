@@ -313,9 +313,9 @@ console.log(depositId, `depositIddepositId`)
 
 
         />
-      
+      <div className="mb-32">
         
-<BillCustomerInfo customerDetails={apiSchemaData} /> 
+<BillCustomerInfo customerDetails={apiSchemaData} /> </div>
      
       <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       <BillAddItem
