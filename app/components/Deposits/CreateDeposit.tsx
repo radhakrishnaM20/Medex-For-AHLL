@@ -141,7 +141,7 @@ export default function CreateDeposit() {
         depositSchemaFormat.referralInfo.referrerType = res?.data?.depositData?.referralInfo?.referrerType,
         depositSchemaFormat.referralInfo.referrerId = res?.data?.depositData?.referralInfo?.referrerId,
         depositSchemaFormat.referralInfo.referrerName = res?.data?.depositData?.referralInfo?.referrerName,
-        depositSchemaFormat.skus = [],
+        depositSchemaFormat.skus =res?.data?.depositData?.skus ,
         depositSchemaFormat.serviceAmount = res?.data?.depositData?.serviceAmount,
         depositSchemaFormat.payments = res?.data?.depositData?.payments,
         depositSchemaFormat.convertedInfo.convertedAt = res?.data?.depositData?.metaData?.convertedAt,
