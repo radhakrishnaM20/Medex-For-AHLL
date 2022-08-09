@@ -72,31 +72,25 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
 
   refund =
     ApiData?.totalAfterDiscount -
-      (paidAmount ? paidAmount : 0) -
+      (paidAmount ? paidAmount / 100 : 0) -
       tableItemData?.reduce(function (accumulator: any, item: any) {
         return item?.isCancelled
-          ? Number(accumulator) +
-              Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-          : Number(accumulator) + Number(0);
+          ? Number(accumulator) + Number(item?.totalAfterDiscount)
+          : //   Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+            Number(accumulator) + Number(0);
       }, 0) <
     0
       ? -(
           (ApiData?.totalAfterDiscount
             ? ApiData?.totalAfterDiscount
             : tableItemData?.reduce(function (accumulator: any, item: any) {
-                return (
-                  Number(accumulator) +
-                  Number(item?.unitPrice) *
-                    (item?.quantity ? item?.quantity : 1)
-                );
+                return Number(accumulator) + Number(item?.totalAfterDiscount);
               }, 0)) -
           (ApiData?.employerToPay ? ApiData?.employerToPay : 0) -
           (paidAmount ? paidAmount : 0) -
           tableItemData?.reduce(function (accumulator: any, item: any) {
             return item?.isCancelled
-              ? Number(accumulator) +
-                  Number(item?.unitPrice) *
-                    (item?.quantity ? item?.quantity : 1)
+              ? Number(accumulator) + Number(item?.totalAfterDiscount)
               : Number(accumulator) + Number(0);
           }, 0)
         )
@@ -109,9 +103,16 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
         : 0
       : refund;
 
+  console.log(
+    ApiData?.totalAfterDiscount,
+    Math.round(refund) / 100,
+    paidAmount / 100,
+    "total amount"
+  );
+
   const approvalAmountChange = (e: any) => {
     setApprovalAmount(e.target.value);
-    if (Number(e.target.value) > refund / 100) {
+    if (Number(e.target.value) > Math.round(refund) / 100) {
       setTitleDatavalue(
         "Refunded amount excedeed more then refundable amount "
       );
@@ -136,7 +137,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
       }
     }
     if (selectedApproval.title === ApprovalType.APPROVED) {
-      if (approvalAmount <= 0 || approvalAmount > refund / 100) {
+      if (approvalAmount <= 0 || approvalAmount > Math.round(refund) / 100) {
         setTitleDatavalue("Please Enter Approval Amount");
         setOpen(true);
         return;

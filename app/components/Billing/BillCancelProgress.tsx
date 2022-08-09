@@ -1,9 +1,8 @@
-//
 import CustomerInfo from "./CustomerInfo";
 import jsPDF from "jspdf";
 import Modal from "./Modal";
-import Link from 'next/link';
-import { useState } from 'react'
+import Link from "next/link";
+import { useState } from "react";
 import BillingDetails from "./billingDetails";
 import ItemsList from "./ItemsList";
 import BillTotal from "./BillTotal";
@@ -17,7 +16,10 @@ import Router from "next/router";
 
 import Reffered from "./Reffered";
 import TransactionHistory from "./TransactionHistory";
-import { EstimationInvoicePdf, EstimationInvoice } from "../InvoiceTemplates/templates"
+import {
+  EstimationInvoicePdf,
+  EstimationInvoice,
+} from "../InvoiceTemplates/templates";
 
 import BillRetail from "./BillRetail";
 import BillCoorporate from "./BillCoorporate";
@@ -29,7 +31,7 @@ import BillCustomerInfo from "./BillCustomerInfo";
 import { ChevronRightIcon } from "@heroicons/react/outline";
 import { CreditCardOutline } from "heroicons-react";
 import DailogBox from "./DailogBox";
-import { ordersSchema } from '../../schemaFiles/orders'
+import { ordersSchema } from "../../schemaFiles/orders";
 import { parse } from "node:path/win32";
 import moment from "moment";
 
@@ -51,63 +53,81 @@ const BillCancelProgress = () => {
   );
   console.log(loggedInUser, "loggedInUser");
 
-  const apiSchemaFormat = ordersSchema;
-  apiSchemaFormat.clientId = loggedInUser?.appId,
-    apiSchemaFormat.orderId = objOrderId ? objOrderId : null,
-    apiSchemaFormat.facilityInfo = {
+  const apiSchemaFormat: any = ordersSchema;
+  (apiSchemaFormat.clientId = loggedInUser?.appId),
+    (apiSchemaFormat.orderId = objOrderId ? objOrderId : null),
+    (apiSchemaFormat.facilityInfo = {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-    }
+    });
 
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [creditAt, setCreditAt] = useState(initialValues);
   const [tableItemData, setTableItemData] = useState([]);
-  const [titleDataValue, setTitleDatavalue] = useState("")
+  const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
+  const [getDiscountStatus, setGetDiscountStatus] = useState(false);
   const [mappedItems, setMappedItems] = useState<any>();
-  
 
-  console.log(apiSchemaFormat, "Main Api Data With All Data ")
+  console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
   const getData = async () => {
-    let amountPaid = 0
+    let amountPaid = 0;
     try {
       if (router.query.orderId) {
         const medexOrder = await AHLLBilling.getOrderByOrderId(
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         ).then((res) => res.data?.order);
-        amountPaid = Number(medexOrder?.amountPaid)
+        amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
         console.log(medexOrder, "apiSchemaFormat1");
         apiSchemaFormat.orderId = medexOrder?.orderId;
         apiSchemaFormat.status = medexOrder?.status;
-        apiSchemaFormat.customerInfo.medexUid = medexOrder?.customerInfo.medexUid;
-        apiSchemaFormat.customerInfo.appUserId = medexOrder?.customerInfo?.appUserId;
-        apiSchemaFormat.customerInfo.appUserDisplayId = medexOrder?.customerInfo?.appUserDisplayId;
-        apiSchemaFormat.customerInfo.fullName = medexOrder?.customerInfo?.fullName;
+        apiSchemaFormat.customerInfo.medexUid =
+          medexOrder?.customerInfo.medexUid;
+        apiSchemaFormat.customerInfo.appUserId =
+          medexOrder?.customerInfo?.appUserId;
+        apiSchemaFormat.customerInfo.appUserDisplayId =
+          medexOrder?.customerInfo?.appUserDisplayId;
+        apiSchemaFormat.customerInfo.fullName =
+          medexOrder?.customerInfo?.fullName;
         apiSchemaFormat.customerInfo.phone = medexOrder?.customerInfo?.phone;
         apiSchemaFormat.customerInfo.email = medexOrder?.customerInfo?.email;
         apiSchemaFormat.customerInfo.age = medexOrder?.customerInfo?.age;
         apiSchemaFormat.customerInfo.gender = medexOrder?.customerInfo?.gender;
-        apiSchemaFormat.customerInfo.address = medexOrder?.customerInfo?.address;
+        apiSchemaFormat.customerInfo.address =
+          medexOrder?.customerInfo?.address;
 
-        apiSchemaFormat.rateCardInfo.rateCardId = medexOrder?.rateCardInfo?.rateCardId;
-        apiSchemaFormat.rateCardInfo.rateCardName = medexOrder?.rateCardInfo?.rateCardName;
+        apiSchemaFormat.rateCardInfo.rateCardId =
+          medexOrder?.rateCardInfo?.rateCardId;
+        apiSchemaFormat.rateCardInfo.rateCardName =
+          medexOrder?.rateCardInfo?.rateCardName;
 
-        apiSchemaFormat.referralInfo.referrerId = medexOrder?.referralInfo?.referrerId;
-        apiSchemaFormat.referralInfo.referrerType = medexOrder?.referralInfo?.referrerType;
-        apiSchemaFormat.referralInfo.referrerName = medexOrder?.referralInfo?.referrerName;
-        apiSchemaFormat.referralInfo.referrerNameId = medexOrder?.referralInfo?.referrerNameId;
+        apiSchemaFormat.referralInfo.referrerId =
+          medexOrder?.referralInfo?.referrerId;
+        apiSchemaFormat.referralInfo.referrerType =
+          medexOrder?.referralInfo?.referrerType;
+        apiSchemaFormat.referralInfo.referrerName =
+          medexOrder?.referralInfo?.referrerName;
+        apiSchemaFormat.referralInfo.referrerNameId =
+          medexOrder?.referralInfo?.referrerNameId;
 
-        apiSchemaFormat.employerInfo.employerId = medexOrder?.employerInfo?.employerId;
-        apiSchemaFormat.employerInfo.employerName = medexOrder?.employerInfo?.employerName;
-        apiSchemaFormat.employerInfo.employeeIdentityDocuments = medexOrder?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
-        apiSchemaFormat.employerInfo.employerAddress = medexOrder?.employerInfo?.employerAddress;
+        apiSchemaFormat.employerInfo.employerId =
+          medexOrder?.employerInfo?.employerId;
+        apiSchemaFormat.employerInfo.employerName =
+          medexOrder?.employerInfo?.employerName;
+        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
+          medexOrder?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
+        apiSchemaFormat.employerInfo.employerAddress =
+          medexOrder?.employerInfo?.employerAddress;
 
-        apiSchemaFormat.agreementInfo.agreementId = medexOrder?.agreementInfo?.agreementId;
-        apiSchemaFormat.agreementInfo.agreementName = medexOrder?.agreementInfo?.agreementName;
-        apiSchemaFormat.agreementInfo.sponsorshipPercent = medexOrder?.agreementInfo?.sponsorshipPercent;
+        apiSchemaFormat.agreementInfo.agreementId =
+          medexOrder?.agreementInfo?.agreementId;
+        apiSchemaFormat.agreementInfo.agreementName =
+          medexOrder?.agreementInfo?.agreementName;
+        apiSchemaFormat.agreementInfo.sponsorshipPercent =
+          medexOrder?.agreementInfo?.sponsorshipPercent;
         apiSchemaFormat.lineItems = medexOrder?.lineItems;
 
         apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
@@ -115,19 +135,24 @@ const BillCancelProgress = () => {
         apiSchemaFormat.customerToPay = medexOrder?.customerToPay;
         apiSchemaFormat.amountPaid = amountPaid;
 
-
         apiSchemaFormat.openInfo.openedAt = medexOrder?.openInfo?.openedAt;
         apiSchemaFormat.openInfo.openedBy = medexOrder?.openInfo?.openedBy;
-        apiSchemaFormat.openInfo.description = medexOrder?.openInfo?.description;
+        apiSchemaFormat.openInfo.description =
+          medexOrder?.openInfo?.description;
 
         apiSchemaFormat.closedInfo.closedAt = medexOrder?.closedInfo?.closedAt;
         apiSchemaFormat.closedInfo.closedBy = medexOrder?.closedInfo?.closedBy;
-        apiSchemaFormat.closedInfo.description = medexOrder?.closedInfo?.description;
+        apiSchemaFormat.closedInfo.description =
+          medexOrder?.closedInfo?.description;
 
-        apiSchemaFormat.cancelInfo.cancelledAt = medexOrder?.cancelInfo?.cancelledAt;
-        apiSchemaFormat.cancelInfo.cancelledBy = medexOrder?.cancelInfo?.cancelledBy;
-        apiSchemaFormat.cancelInfo.cancelReason = medexOrder?.cancelInfo?.cancelReason;
-        apiSchemaFormat.cancelInfo.description = medexOrder?.cancelInfo?.description;
+        apiSchemaFormat.cancelInfo.cancelledAt =
+          medexOrder?.cancelInfo?.cancelledAt;
+        apiSchemaFormat.cancelInfo.cancelledBy =
+          medexOrder?.cancelInfo?.cancelledBy;
+        apiSchemaFormat.cancelInfo.cancelReason =
+          medexOrder?.cancelInfo?.cancelReason;
+        apiSchemaFormat.cancelInfo.description =
+          medexOrder?.cancelInfo?.description;
 
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
@@ -135,74 +160,98 @@ const BillCancelProgress = () => {
 
         setTableItemData(medexOrder?.lineItems);
         setApiSchemaData(apiSchemaFormat);
-        console.log(apiSchemaFormat, medexOrder, "apiSchemaFormat order in order id func");
+        console.log(
+          apiSchemaFormat,
+          medexOrder,
+          "apiSchemaFormat order in order id func"
+        );
       }
-      console.log(amountPaid, "amount paid variable")
-
+      console.log(amountPaid, "amount paid variable");
+      let discountStatus;
+      if (apiSchemaFormat?.lineItems[0]?.discountInfo) {
+        discountStatus = true;
+      } else {
+        discountStatus = false;
+      }
+      setGetDiscountStatus(discountStatus);
     } catch (error: any) {
       console.log(error.message);
     }
   };
 
-  console.log(apiSchemaData, "api schema data first")
+  console.log(apiSchemaData, "api schema data first");
 
   useEffect(() => {
     getData();
     setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
-  console.log("router", router)
+  console.log("router", router);
 
   return (
     <>
       <div>
-        <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
+        <DailogBox
+          open={open}
+          setOpen={setOpen}
+          titleDataValue={titleDataValue}
+        />
       </div>
-      <div >
-        <BillCancelAction ApiData={apiSchemaData} 
-         tableItemData={tableItemData}
-         />
+      <div>
+        <BillCancelAction
+          ApiData={apiSchemaData}
+          tableItemData={tableItemData}
+        />
       </div>
       <div>
         <BillCustomerInfo customerDetails={apiSchemaData} />
       </div>
       <div>
-        <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} 
-        />
+        <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
       <div>
-        {apiSchemaData?.orderType === MedexOrderType.RETAIL ?
+        {apiSchemaData?.orderType === MedexOrderType.RETAIL ? (
           <BillRetail
-            apiData={apiSchemaData} setApiSchemaData={setApiSchemaData} setTableItemData={setTableItemData} tableItemData={tableItemData} />
-          : null
-        }
+            apiData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            setTableItemData={setTableItemData}
+            tableItemData={tableItemData}
+          />
+        ) : null}
       </div>
 
-      {router?.route==="/billing/BillCancelProgressPage"?null:
-         
-         apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ?
-          <BillCoorporate apiData={apiSchemaData} setTableItemData={setTableItemData} setApiSchemaData={setApiSchemaData} disable={true}
-          />
-          : null
-        
-      }
-       
-      
+      {router?.route ===
+      "/billing/BillCancelProgressPage" ? null : apiSchemaData?.orderType ===
+        MedexOrderType.CORPORATE_AGREEMENT ? (
+        <BillCoorporate
+          apiData={apiSchemaData}
+          setTableItemData={setTableItemData}
+          setApiSchemaData={setApiSchemaData}
+          disable={true}
+        />
+      ) : null}
+
       <div>
-        {apiSchemaData?.orderType === MedexOrderType.RETAIL || apiSchemaData?.rateCardInfo?.rateCardId ? (
+        {apiSchemaData?.orderType === MedexOrderType.RETAIL ||
+        apiSchemaData?.rateCardInfo?.rateCardId ? (
           <BillAddItem
-            apiData={apiSchemaData} setApiSchemaData={setApiSchemaData}
+            apiData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
             tableItemData={tableItemData}
             setTableItemData={setTableItemData}
-
           />
         ) : null}
       </div>
       <div>
-        {
-          (apiSchemaData?.status === MedexOrderStatus.PENDING || apiSchemaData?.status === MedexOrderStatus?.CLOSED) ?
-            <Message apiSchemaData={apiSchemaData} setApiSchemaData={setApiSchemaData}
-              creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
+        {apiSchemaData?.status === MedexOrderStatus.PENDING ||
+        apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
+          <Message
+            apiSchemaData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            creditAt={creditAt}
+            setCreditAt={setCreditAt}
+          />
+        ) : null}
       </div>
       <div>
         <ItemsList
@@ -212,6 +261,7 @@ const BillCancelProgress = () => {
           tableItemData={tableItemData}
           mappedItems={mappedItems}
           setMappedItems={setMappedItems}
+          isDiscountEnabled={getDiscountStatus}
         />
       </div>
       <div>
@@ -224,8 +274,7 @@ const BillCancelProgress = () => {
           hidecancel={false}
         />
       </div>
-
     </>
   );
-}
+};
 export default BillCancelProgress;
