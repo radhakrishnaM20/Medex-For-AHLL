@@ -463,7 +463,7 @@ const CorporateBill = () => {
         paymentOrderCreate.medexOrderId = res?.data?.orderId;
         let paymetOrder = paymentOrderCreate;
         paymetOrder.medexOrderId = res?.data?.orderId;
-        AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
+        AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
           if (res?.data?.checkoutId) {
             let razorpayLink = AHLLBilling.connectRazorpaygateway(
               res?.data?.checkoutId,
@@ -476,7 +476,7 @@ const CorporateBill = () => {
         });
       });
     } else {
-      AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
+      AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
         if (res?.data?.checkoutId) {
           let razorpayLink = AHLLBilling.connectRazorpaygateway(
             res?.data?.checkoutId,
