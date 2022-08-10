@@ -15,10 +15,15 @@ export class MedexOrderStatus {
   static CANCELLATION_IN_PROGRESS = 'cancellation_in_progress';
 }
 
+
 export class DepositStatus {
-  static DEPOSITED = 'Deposited';
-  static CONVERTED = 'Converted';
-  static CANCELLED = 'Cancelled';
+  static DEPOSITED = 'deposited'; 
+  static CONVERTED = 'converted';
+  static CANCELLED = 'cancelled';
+  static CANCELLATION_IN_PROGRESS = 'cancellation_in_progress';
+  static CLOSED = 'closed';
+
+
   
 }
 

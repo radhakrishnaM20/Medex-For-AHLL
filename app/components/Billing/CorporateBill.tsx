@@ -37,6 +37,7 @@ import { ordersSchema } from "../../schemaFiles/orders";
 import { parse } from "node:path/win32";
 import moment from "moment";
 import Loader from "./Loader";
+import Docsinfo from "./docsInfo";
 
 const initialValues = {
   clientType: "",
@@ -188,6 +189,7 @@ const CorporateBill = () => {
           queryId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
+        console.log(medexOrder, "medexOrder for visit");
         //**************** Date Handler Function From reUsble Function Component starts  ******************/
         const dateHandler = await dateHandlerfunction(medexOrder?.data.orders);
         console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit");
@@ -221,7 +223,8 @@ const CorporateBill = () => {
 
         apiSchemaFormat.employerInfo.employerId =
           medexOrder?.data?.ahllVisit?.employerInfo?.employerId; //medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
-        apiSchemaFormat.employerInfo.employerName = ""; //medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
+        apiSchemaFormat.employerInfo.employerName =
+          medexOrder?.data?.ahllVisit?.employerInfo?.employerName; //medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
         apiSchemaFormat.employerInfo.employeeIdentityDocuments =
           medexOrder?.data?.ahllVisit?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
         apiSchemaFormat.employerInfo.employerAddress =
@@ -318,7 +321,7 @@ const CorporateBill = () => {
   ) {
     return Number(accumulator) + Number(item?.paymentAmount);
   },
-    0);
+  0);
 
   // let dueAmount =
   //   apiSchemaData?.totalAmount -
@@ -347,34 +350,27 @@ const CorporateBill = () => {
     item: any
   ) {
     return item?.isCancelled === true
-      ? Number(accumulator) +
-      Number(item?.netValue)
+      ? Number(accumulator) + Number(item?.netValue)
       : Number(accumulator) + Number(0);
   },
-    0);
+  0);
 
   let sponshipAmount =
     apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT
       ? selectedAgreement?.sponsorshipPercent
         ? (Number(selectedAgreement?.sponsorshipPercent) *
-          tableItemData?.reduce(function (accumulator: any, item: any) {
-            return (
-              Number(accumulator) +
-              Number(item?.netValue)
-            );
-          }, 0)) /
-        100
+            tableItemData?.reduce(function (accumulator: any, item: any) {
+              return Number(accumulator) + Number(item?.netValue);
+            }, 0)) /
+          100
         : apiSchemaData?.employerToPay
-          ? apiSchemaData?.employerToPay
-          : 0
+        ? apiSchemaData?.employerToPay
+        : 0
       : 0;
 
   const dueAmount =
     tableItemData?.reduce(function (accumulator: any, item: any) {
-      return (
-        Number(accumulator) +
-        Number(item?.netValue)
-      );
+      return Number(accumulator) + Number(item?.netValue);
     }, 0) -
     Number(sponshipAmount) -
     (paidAmount ? paidAmount / 100 : 0) -
@@ -390,10 +386,17 @@ const CorporateBill = () => {
     lineItems: apiSchemaData.lineItems,
     redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
     referenceId: apiSchemaData?.customerInfo?.appUserId,
-    extraInfo: partialAmount ? partialAmount * 100 : dueAmount > 0 ? dueAmount * 100 : 0,
-    finalAmount: partialAmount ? partialAmount * 100 : dueAmount > 0 ? dueAmount * 100 : 0
+    extraInfo: partialAmount
+      ? partialAmount * 100
+      : dueAmount > 0
+      ? Math.round(dueAmount) * 100
+      : 0,
+    finalAmount: partialAmount
+      ? partialAmount * 100
+      : dueAmount > 0
+      ? Math.round(dueAmount) * 100
+      : 0,
   };
-
   const updateOpenOrder = () => {
     apiSchemaData.lineItems = tableItemData;
     apiSchemaData.agreementInfo = selectedAgreement;
@@ -447,6 +450,8 @@ const CorporateBill = () => {
     );
   };
 
+  console.log(paymentOrderCreate, "schema passing");
+
   const createPaymentOrder = async () => {
     let openDate = moment(new Date()).unix();
     if (queryId) {
@@ -459,7 +464,7 @@ const CorporateBill = () => {
         paymentOrderCreate.medexOrderId = res?.data?.orderId;
         let paymetOrder = paymentOrderCreate;
         paymetOrder.medexOrderId = res?.data?.orderId;
-        AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
+        AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
           if (res?.data?.checkoutId) {
             let razorpayLink = AHLLBilling.connectRazorpaygateway(
               res?.data?.checkoutId,
@@ -472,7 +477,7 @@ const CorporateBill = () => {
         });
       });
     } else {
-      AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
+      AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
         if (res?.data?.checkoutId) {
           let razorpayLink = AHLLBilling.connectRazorpaygateway(
             res?.data?.checkoutId,
@@ -643,7 +648,7 @@ const CorporateBill = () => {
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
 
-      <div>
+      <div style={{marginTop:"10%"}}>
         <BillCoorporate
           apiData={apiSchemaData}
           setTableItemData={setTableItemData}
@@ -653,8 +658,9 @@ const CorporateBill = () => {
           setApiSchemaData={setApiSchemaData}
         />
       </div>
+      <div style={{marginTop:"140px"}}>
       {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
-        tableItemData.length > 0 ? (
+      tableItemData.length > 0 ? (
         <div>
           <div>
             <ItemsList
@@ -667,6 +673,7 @@ const CorporateBill = () => {
               mappedItems={mappedItems}
               setMappedItems={setMappedItems}
             />
+            
           </div>
           <div>
             <BillTotal
@@ -676,11 +683,11 @@ const CorporateBill = () => {
               hidecancel={hidecancel}
               selectedAgreement={selectedAgreement}
               mappedItems={mappedItems}
-
             />
           </div>
         </div>
       ) : null}
+      </div>
     </>
   );
 };

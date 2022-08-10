@@ -15,6 +15,8 @@ import createDeposit from "../../pages/Deposits/createDeposit";
 import depositservice from "../../services/deposit.service"
 import AHLLBilling from "../../services/ahllbilling.service";
 import AlertMesseages from "../Billing/AlertMesseages";
+import BillActionCenter from "../Deposits/BillActionCenter";
+import DailogBox from "../Billing/TaxModal";
 
 
 export default function CreateDeposit() {
@@ -27,6 +29,7 @@ export default function CreateDeposit() {
   const [depositId1,setDepositId1] = useState()
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
+  
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -37,16 +40,7 @@ export default function CreateDeposit() {
   const depositSchemaFormat = depositsSchema;
   
   const facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
-  // const DepositsByDepositId = async (depositId) => {
-  //   console.log(depositId, `depositId`)
-  //   const getDepositsByDepositId: any = await depositservice.getDepositsByDepositId(depositId);
-  //   //setCreateDeposit(getDepositsByDepositId?.data?.depositData);
-  //   console.log(getDepositsByDepositId, "getting deposit data by ID");
-  // };
   
-  // useEffect(() => {
-  //   DepositsByDepositId(depositId);
-  // }, [depositId]);
   const getDeposit = async () => {
     
     if (visitId) {
@@ -56,8 +50,7 @@ export default function CreateDeposit() {
         visitId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       );
-
-      console.log(medexDeposit?.data?.ahllVisit, `medexdeposit`);
+     
       (depositSchemaFormat.depositId = ""),
         (depositSchemaFormat.clientId = ""),
         (depositSchemaFormat.customerInfo.medexUid =
@@ -73,7 +66,7 @@ export default function CreateDeposit() {
         (depositSchemaFormat.customerInfo.gender =
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.gender),
         (depositSchemaFormat.customerInfo.email =
-          medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.email ? medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.email:""),
+          medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.email ? medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.email:medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.emailId),
         (depositSchemaFormat.customerInfo.phone =
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.mobileNo),
         (depositSchemaFormat.customerInfo.address =
@@ -83,9 +76,12 @@ export default function CreateDeposit() {
         (depositSchemaFormat.referralInfo.referrerId = ""),
         (depositSchemaFormat.referralInfo.referrerName = ""),
         (depositSchemaFormat.skus = []),
+        (depositSchemaFormat.depositStatus=""),
         // (depositSchemaFormat.serviceAmount = ""),
         // (depositSchemaFormat.payments = []),
         // depositSchemaFormat.amount = 0 ,
+        depositSchemaFormat.serviceAmount=0,
+        depositSchemaFormat.amount=0,
 
         
         (depositSchemaFormat.cancelInfo.cancelledAt = ""),
@@ -108,8 +104,11 @@ export default function CreateDeposit() {
         localStorage.setItem("depositId", depositId);
      //   setDepositId1(depositId)
         console.log(res?.data?.depositData?.depositId, `medexDeposit`)
+        console.log(res?.data?.depositData, `medexDepositStatus`)
+
         depositSchemaFormat.depositId = depositId,
         depositSchemaFormat.clientId = "",
+        depositSchemaFormat.depositStatus=res?.data?.depositData?.depositStatus,
         depositSchemaFormat.customerInfo.medexUid =
           res?.data?.depositData?.customerInfo?.medexUid,
         depositSchemaFormat.customerInfo.appUserId =
@@ -132,7 +131,7 @@ export default function CreateDeposit() {
         depositSchemaFormat.referralInfo.referrerType = res?.data?.depositData?.referralInfo?.referrerType,
         depositSchemaFormat.referralInfo.referrerId = res?.data?.depositData?.referralInfo?.referrerId,
         depositSchemaFormat.referralInfo.referrerName = res?.data?.depositData?.referralInfo?.referrerName,
-        depositSchemaFormat.skus = [],
+        depositSchemaFormat.skus =res?.data?.depositData?.skus ,
         depositSchemaFormat.serviceAmount = res?.data?.depositData?.serviceAmount,
         depositSchemaFormat.payments = res?.data?.depositData?.payments,
         depositSchemaFormat.convertedInfo.convertedAt = res?.data?.depositData?.metaData?.convertedAt,
@@ -156,7 +155,12 @@ export default function CreateDeposit() {
     }
   };
 
-
+  const canceRefund = () => {
+    Router.push({
+      pathname: "creditNote",
+      query: { orderId },
+    });
+  };
   const CreateDepositsData = () => {
     
 
@@ -205,7 +209,7 @@ export default function CreateDeposit() {
      
 
 
-    AHLLBilling.createPaymentsOrder(paymentOrder).then((res) => {    
+    AHLLBilling.paymentCheckoutCreate(paymentOrder).then((res) => {    
       if (res?.data?.checkoutId) {
         let razorpayLink = AHLLBilling.connectRazorpaygateway(
           res?.data?.checkoutId,
@@ -219,7 +223,7 @@ export default function CreateDeposit() {
   });  }});
 
   }else{
-    await AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {    
+    await AHLLBilling.paymentCheckoutCreate(comOrderSchema).then((res) => {    
       if (res?.data?.checkoutId) {
         let razorpayLink = AHLLBilling.connectRazorpaygateway(
           res?.data?.checkoutId,
@@ -285,7 +289,34 @@ console.log(depositId, `depositIddepositId`)
           />
        
       </div>
-      <BillCustomerInfo customerDetails={apiSchemaData} />
+
+    
+      <BillActionCenter
+          // ApiData={apiSchemaData}
+          // partialAmountChange={partialAmountChange}
+          // createPaymentOrder={createPaymentOrder}
+          // visitId={visitId}
+          // depositId={depositId}
+
+          ApiData={apiSchemaData}
+          updateHandler={updateHandler}
+          //EstimateHandler={EstimateHandler}
+          partialAmountChange={partialAmountChange}
+          canceRefund={canceRefund}
+         // partialPayHandler={partialPayHandler}
+          hidecancel={hidecancel}
+          setHideCancel={setHideCancel}
+          tableItemData={tableItemData}
+          createPaymentOrder={createPaymentOrder}
+
+          //ReviewButtonHandler={ReviewButtonHandler}
+
+
+        />
+      <div className="mb-32">
+        
+<BillCustomerInfo customerDetails={apiSchemaData} /> </div>
+     
       <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       <BillAddItem
         apiData={apiSchemaData}
@@ -311,17 +342,18 @@ console.log(depositId, `depositIddepositId`)
       hidecancel={hidecancel}
       ApiData={apiSchemaData}/>
 
+
       
-      <div className="float-right md:flex md:items-center md:justify-between">
+      {/* <div className="float-right md:flex md:items-center md:justify-between">
       <div className=" mt-4 flex md:mt-0 md:ml-4">
-      {/* <button
+      <button
           type="button"
           // onClick={updateHandler}
           
           className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
         >
           update
-          </button> */}
+          </button>
       <input
     
           type="number"
@@ -343,7 +375,7 @@ console.log(depositId, `depositIddepositId`)
           Checkout
         </button>
       </div>
-    </div>
+    </div> */}
     </>
   );
 }

@@ -6,6 +6,9 @@ module.exports = {
   darkMode: 'media', // or 'media' or 'class'
   theme: {
     extend: {
+      fontFamily: {
+        'sans': ['"Open Sans"', 'Poppins'],
+      },
       colors: {
         sky: colors.sky,
         teal: colors.teal,

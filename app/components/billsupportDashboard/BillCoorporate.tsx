@@ -5,7 +5,7 @@ import { useRouter } from "next/router";
 import { useAppSelector } from "../../redux/hooks";
 import { PaperClipIcon, PencilIcon } from "@heroicons/react/outline";
 import { Pencil } from "heroicons-react";
-import conetnt from "../../services/content.service";
+import content from "../../services/content.service";
 import blobService from "../../services/blob.service";
 import React, { useState, useEffect } from "react";
 import employerSettings from "../../services/employer.service";

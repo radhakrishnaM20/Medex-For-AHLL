@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import ahllWalletService from "../../services/walletService.service";
 import { SearchIcon } from '@heroicons/react/solid'
-import { useRouter } from "next/router";
+
 import Fuse from "fuse.js";
 import { dateNew } from "./ReUsableFunctions";
 const CustomerWalletHistory = ({ patientNumber }: any) => {
@@ -11,21 +11,14 @@ const CustomerWalletHistory = ({ patientNumber }: any) => {
     const [filterData, setFilterData] = useState([]);
     const [transationTypeFilter, setTransationTypeFilter] = useState([]);
 
-    const router = useRouter();
-
     const customerNumber = Number(patientNumber);
 
-    console.log(typeof customerNumber, "Router Number")
-
-
     const getHistory = async () => {
-        const walletHistoryData = await ahllWalletService.getWalletHistoryByNumber(customerNumber ? customerNumber : Number(router?.query?.patientNumber));
-        console.log(walletHistoryData, "Data call")
+        const walletHistoryData = await ahllWalletService.getWalletHistoryByNumber(customerNumber);
         setWalletHistory(walletHistoryData?.data?.getHistory);
         setTransationTypeFilter(walletHistoryData?.data?.getHistory)
         setFilterData(walletHistoryData?.data?.getHistory);
     }
-
     console.log(walletHistory, "Wallet History")
     const filterHandler = (e: any) => {
         const usingFuse = new Fuse(
@@ -62,9 +55,8 @@ const CustomerWalletHistory = ({ patientNumber }: any) => {
         <>
             <div className="px-4 sm:px-6 lg:px-8">
                 <div className="mt-8 flex flex-col">
-                    {/* <div className="flex mb-1 justify-start"> */}
-                    <div className={`" ${customerNumber ? "justify-start" : "justify-end"} flex mb-1" `}>
-                        <div className="ml-1 mt-1 mr-2">
+                    <div className="flex mb-1 justify-start">
+                        <div className="ml-1 mt-1">
                             <select className="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                                 name="paymentType" id="paymentType" onChange={(e) => transationCheckHandler(e)}>
                                 <option value="allData">Transaction Type</option>
@@ -89,9 +81,8 @@ const CustomerWalletHistory = ({ patientNumber }: any) => {
                         </div>
 
                     </div>
-                    {/* <div className="flex mt-2 mb-5 ml-1 justify-end"> */}
-                    <div className={`${customerNumber ? "justify-start" : "justify-end"} flex mt-2 mb-5 ml-1 `}>
-                        <small >You can search by transaction type , Name , Email and Mobile Number</small>
+                    <div className="flex mt-2 mb-5 ml-1">
+                        <small className="self-end">You can search by transaction type , Name , Email and Mobile Number</small>
                     </div>
                     <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
                         <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">

@@ -1,7 +1,7 @@
 import CustomerWalletHistory from "../../components/Billing/CustomerWalletHistory";
 
-const walletHistory = () => {
-    return (
+const walletHistory = ()=>{
+    return(
         <CustomerWalletHistory />
     )
 }
