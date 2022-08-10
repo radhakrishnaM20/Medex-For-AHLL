@@ -233,7 +233,7 @@ const Wallet = ({ getPatientData }: any) => {
 
                     <div className=" mt-3 ">
 
-                        <p className="my-2 text-gray-500">User Don't Have A Wallet. Want To Create One ?</p>
+                        {/*<p className="my-2 text-gray-500">User Don't Have A Wallet. Want To Create One ?</p>*/}
                         <button
                             onClick={createWalletHandler}
                             type="button"
