@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from "react";
+import EmrStudioConfig from "../config/medexAppsConfig";
 import {
   Dialog,
   Disclosure,
@@ -21,6 +22,13 @@ import {
   DocumentReportIcon,
   CogIcon,
   QuestionMarkCircleIcon,
+  ShoppingCartIcon,
+  AcademicCapIcon,
+  BadgeCheckIcon,
+  ReceiptRefundIcon,
+  ExclamationCircleIcon,
+  CalendarIcon,
+  CashIcon,
   ShieldCheckIcon,
 } from "@heroicons/react/outline";
 import { SearchIcon, SelectorIcon } from "@heroicons/react/solid";
@@ -47,40 +55,71 @@ const userNavigation = [
 ];
 
 const navigation = [
-  { name: 'Home', href: '#', icon: HomeIcon, current: true },
-  { name: 'History', href: '#', icon: ClockIcon, current: false },
-  { name: 'Balances', href: '#', icon: ScaleIcon, current: false },
-  { name: 'Cards', href: '#', icon: CreditCardIcon, current: false },
-  { name: 'Recipients', href: '#', icon: UserGroupIcon, current: false },
-  { name: 'Reports', href: '#', icon: DocumentReportIcon, current: false },
-]
+  { name: "Home", href: "/home", icon: HomeIcon, current: true },
+  {
+    name: "Billing",
+    href: "/billing/openBill",
+    icon: ShoppingCartIcon,
+    current: false,
+  },
+  {
+    name: "Fulfillment",
+    href: "/fulfillments/dashboard",
+    icon: CashIcon,
+    current: false,
+  },
+  {
+    name: "Emr Studio",
+    href: EmrStudioConfig.getEmrStudioUrl(),
+    icon: CalendarIcon,
+    current: false,
+  },
+  {
+    name: "Scm",
+    href: EmrStudioConfig.getScmUrl(),
+    icon: ReceiptRefundIcon,
+    current: false,
+  },
+  {
+    name: "Masters",
+    href: "http://localhost:1337/admin",
+    icon: AcademicCapIcon,
+    current: false,
+  },
+  {
+    name: "Approval Desk",
+    href: "/cancellation/cancellationDashboard",
+    icon: ExclamationCircleIcon,
+    current: false,
+  },
+];
 const secondaryNavigation = [
-  { name: 'Settings', href: '#', icon: CogIcon },
-  { name: 'Help', href: '#', icon: QuestionMarkCircleIcon },
-  { name: 'Privacy', href: '#', icon: ShieldCheckIcon },
-]
+  { name: "Settings", href: "#", icon: CogIcon },
+  { name: "Help", href: "#", icon: QuestionMarkCircleIcon },
+  { name: "Privacy", href: "#", icon: ShieldCheckIcon },
+];
 const cards = [
-  { name: 'Account balance', href: '#', icon: ScaleIcon, amount: '$30,659.45' },
+  { name: "Account balance", href: "#", icon: ScaleIcon, amount: "$30,659.45" },
   // More items...
-]
+];
 const transactions = [
   {
     id: 1,
-    name: 'Payment to Molly Sanders',
-    href: '#',
-    amount: '$20,000',
-    currency: 'USD',
-    status: 'success',
-    date: 'July 11, 2020',
-    datetime: '2020-07-11',
+    name: "Payment to Molly Sanders",
+    href: "#",
+    amount: "$20,000",
+    currency: "USD",
+    status: "success",
+    date: "July 11, 2020",
+    datetime: "2020-07-11",
   },
   // More transactions...
-]
+];
 const statusStyles = {
-  success: 'bg-green-100 text-green-800',
-  processing: 'bg-yellow-100 text-yellow-800',
-  failed: 'bg-gray-100 text-gray-800',
-}
+  success: "bg-green-100 text-green-800",
+  processing: "bg-yellow-100 text-yellow-800",
+  failed: "bg-gray-100 text-gray-800",
+};
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
@@ -91,7 +130,7 @@ function MedeXAppShell({
   localLogin,
   localLogout,
   clearLocalStorage,
-  removeAppshellHtml
+  removeAppshellHtml,
 }: any) {
   const router = useRouter();
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
@@ -170,90 +209,103 @@ function MedeXAppShell({
 
       <div className="min-h-full">
         <Transition.Root show={sidebarOpen} as={Fragment}>
-          <Dialog as="div" className="relative z-40 lg:hidden" onClose={setSidebarOpen}>
+          <Dialog
+            as="div"
+            className="relative z-40 lg:hidden"
+            onClose={setSidebarOpen}
+          >
             <Transition.Child
-                as={Fragment}
-                enter="transition-opacity ease-linear duration-300"
-                enterFrom="opacity-0"
-                enterTo="opacity-100"
-                leave="transition-opacity ease-linear duration-300"
-                leaveFrom="opacity-100"
-                leaveTo="opacity-0"
+              as={Fragment}
+              enter="transition-opacity ease-linear duration-300"
+              enterFrom="opacity-0"
+              enterTo="opacity-100"
+              leave="transition-opacity ease-linear duration-300"
+              leaveFrom="opacity-100"
+              leaveTo="opacity-0"
             >
               <div className="fixed inset-0 bg-gray-600 bg-opacity-75" />
             </Transition.Child>
 
             <div className="fixed inset-0 flex z-40">
               <Transition.Child
-                  as={Fragment}
-                  enter="transition ease-in-out duration-300 transform"
-                  enterFrom="-translate-x-full"
-                  enterTo="translate-x-0"
-                  leave="transition ease-in-out duration-300 transform"
-                  leaveFrom="translate-x-0"
-                  leaveTo="-translate-x-full"
+                as={Fragment}
+                enter="transition ease-in-out duration-300 transform"
+                enterFrom="-translate-x-full"
+                enterTo="translate-x-0"
+                leave="transition ease-in-out duration-300 transform"
+                leaveFrom="translate-x-0"
+                leaveTo="-translate-x-full"
               >
                 <Dialog.Panel className="relative flex-1 flex flex-col max-w-xs w-full pt-5 pb-4 bg-primary-700">
                   <Transition.Child
-                      as={Fragment}
-                      enter="ease-in-out duration-300"
-                      enterFrom="opacity-0"
-                      enterTo="opacity-100"
-                      leave="ease-in-out duration-300"
-                      leaveFrom="opacity-100"
-                      leaveTo="opacity-0"
+                    as={Fragment}
+                    enter="ease-in-out duration-300"
+                    enterFrom="opacity-0"
+                    enterTo="opacity-100"
+                    leave="ease-in-out duration-300"
+                    leaveFrom="opacity-100"
+                    leaveTo="opacity-0"
                   >
                     <div className="absolute top-0 right-0 -mr-12 pt-2">
                       <button
-                          type="button"
-                          className="ml-1 flex items-center justify-center h-10 w-10 rounded-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"
-                          onClick={() => setSidebarOpen(false)}
+                        type="button"
+                        className="ml-1 flex items-center justify-center h-10 w-10 rounded-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"
+                        onClick={() => setSidebarOpen(false)}
                       >
                         <span className="sr-only">Close sidebar</span>
-                        <XIcon className="h-6 w-6 text-white" aria-hidden="true" />
+                        <XIcon
+                          className="h-6 w-6 text-white"
+                          aria-hidden="true"
+                        />
                       </button>
                     </div>
                   </Transition.Child>
                   <div className="flex-shrink-0 flex items-center px-4">
                     <img
-                        className="h-8 w-auto"
-                        src="/ahll_logo.png"
-                        alt="AHLL"
+                      className="h-8 w-auto"
+                      src="/ahll_logo.png"
+                      alt="AHLL"
                     />
                   </div>
                   <nav
-                      className="mt-5 flex-shrink-0 h-full divide-y divide-primary-800 overflow-y-auto"
-                      aria-label="Sidebar"
+                    className="mt-5 flex-shrink-0 h-full divide-y divide-primary-800 overflow-y-auto"
+                    aria-label="Sidebar"
                   >
                     <div className="px-2 space-y-1">
                       {navigation.map((item) => (
-                          <a
-                              key={item.name}
-                              href={item.href}
-                              className={classNames(
-                                  item.current
-                                      ? 'bg-primary-800 text-white'
-                                      : 'text-primary-100 hover:text-white hover:bg-primary-600',
-                                  'group flex items-center px-2 py-2 text-base font-medium rounded-md'
-                              )}
-                              aria-current={item.current ? 'page' : undefined}
-                          >
-                            <item.icon className="mr-4 flex-shrink-0 h-6 w-6 text-primary-200" aria-hidden="true" />
-                            {item.name}
-                          </a>
+                        <a
+                          key={item.name}
+                          href={item.href}
+                          className={classNames(
+                            item.current
+                              ? "bg-primary-800 text-white"
+                              : "text-primary-100 hover:text-white hover:bg-primary-600",
+                            "group flex items-center px-2 py-2 text-base font-medium rounded-md"
+                          )}
+                          aria-current={item.current ? "page" : undefined}
+                        >
+                          <item.icon
+                            className="mr-4 flex-shrink-0 h-6 w-6 text-primary-200"
+                            aria-hidden="true"
+                          />
+                          {item.name}
+                        </a>
                       ))}
                     </div>
                     <div className="mt-6 pt-6">
                       <div className="px-2 space-y-1">
                         {secondaryNavigation.map((item) => (
-                            <a
-                                key={item.name}
-                                href={item.href}
-                                className="group flex items-center px-2 py-2 text-base font-medium rounded-md text-primary-100 hover:text-white hover:bg-primary-600"
-                            >
-                              <item.icon className="mr-4 h-6 w-6 text-primary-200" aria-hidden="true" />
-                              {item.name}
-                            </a>
+                          <a
+                            key={item.name}
+                            href={item.href}
+                            className="group flex items-center px-2 py-2 text-base font-medium rounded-md text-primary-100 hover:text-white hover:bg-primary-600"
+                          >
+                            <item.icon
+                              className="mr-4 h-6 w-6 text-primary-200"
+                              aria-hidden="true"
+                            />
+                            {item.name}
+                          </a>
                         ))}
                       </div>
                     </div>
@@ -273,40 +325,48 @@ function MedeXAppShell({
           <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-auto divide-y divide-primary-800">
             <div className="flex items-center flex-shrink-0 p-4 bg-primary-800">
               <img
-                  onClick={() => window.location = "/"}
-                  className="h-20 w-auto cursor-pointer mb-4"
-                  src="/ahll_logo_white.png"
-                  alt="AHLL"
+                onClick={() => (window.location = "/")}
+                className="h-20 w-auto cursor-pointer mb-4"
+                src="/ahll_logo_white.png"
+                alt="AHLL"
               />
             </div>
-            <nav className="pt-8 flex-1 flex flex-col divide-y divide-primary-800 overflow-y-auto" aria-label="Sidebar">
+            <nav
+              className="pt-8 flex-1 flex flex-col divide-y divide-primary-800 overflow-y-auto"
+              aria-label="Sidebar"
+            >
               <div className="px-2 space-y-1">
                 {navigation.map((item) => (
-                    <a
-                        key={item.name}
-                        href={item.href}
-                        className={classNames(
-                            item.current ? 'bg-primary-800 text-primary-50 shadow' : 'text-primary-800 hover:text-primary-50 hover:bg-primary-800',
-                            'group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md'
-                        )}
-                        aria-current={item.current ? 'page' : undefined}
-                    >
-                      <item.icon className="mr-4 flex-shrink-0 h-6 w-6" aria-hidden="true" />
-                      {item.name}
-                    </a>
+                  <a
+                    key={item.name}
+                    href={item.href}
+                    className={classNames(
+                      item.current
+                        ? "bg-primary-800 text-primary-50 shadow"
+                        : "text-primary-800 hover:text-primary-50 hover:bg-primary-800",
+                      "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
+                    )}
+                    aria-current={item.current ? "page" : undefined}
+                  >
+                    <item.icon
+                      className="mr-4 flex-shrink-0 h-6 w-6"
+                      aria-hidden="true"
+                    />
+                    {item.name}
+                  </a>
                 ))}
               </div>
               <div className="mt-6 pt-6">
                 <div className="px-2 space-y-1">
                   {secondaryNavigation.map((item) => (
-                      <a
-                          key={item.name}
-                          href={item.href}
-                          className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-primary-800 hover:text-primary-50 hover:bg-primary-800"
-                      >
-                        <item.icon className="mr-4 h-6 w-6" aria-hidden="true" />
-                        {item.name}
-                      </a>
+                    <a
+                      key={item.name}
+                      href={item.href}
+                      className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-primary-800 hover:text-primary-50 hover:bg-primary-800"
+                    >
+                      <item.icon className="mr-4 h-6 w-6" aria-hidden="true" />
+                      {item.name}
+                    </a>
                   ))}
                 </div>
               </div>
@@ -317,22 +377,26 @@ function MedeXAppShell({
         <div className="lg:pl-64 flex flex-col flex-1">
           {/* When the mobile menu is open, add `overflow-hidden` to the `body` element to prevent double scrollbars */}
           <Popover
-              as="header"
-              className={({ open }) =>
-                  classNames(
-                      open ? "fixed inset-0 z-40 overflow-y-auto" : "",
-                      "bg-white shadow-sm lg:static lg:overflow-y-visible"
-                  )
-              }
+            as="header"
+            className={({ open }) =>
+              classNames(
+                open ? "fixed inset-0 z-40 overflow-y-auto" : "",
+                "bg-white shadow-sm lg:static lg:overflow-y-visible"
+              )
+            }
           >
             <div className="w-full mx-auto px-4 py-2 sm:px-6 lg:px-8 border-b">
               <div className="relative flex justify-between xl:grid xl:grid-cols-12 lg:gap-8">
                 <div
-                    className="min-w-0 flex-1 md:px-8 lg:px-0 xl:col-span-8"
-                    onClick={() => SearchModalViewHandler()}
+                  className="min-w-0 flex-1 md:px-8 lg:px-0 xl:col-span-8"
+                  onClick={() => SearchModalViewHandler()}
                 >
                   <div className="flex-1 flex cursor-pointer">
-                    <form className="w-full flex md:ml-0" action="#" method="GET">
+                    <form
+                      className="w-full flex md:ml-0"
+                      action="#"
+                      method="GET"
+                    >
                       <label htmlFor="search-field" className="sr-only">
                         Search for Customer by Mobile Number
                       </label>
@@ -341,12 +405,12 @@ function MedeXAppShell({
                           <SearchIcon className="h-5 w-5" aria-hidden="true" />
                         </div>
                         <input
-                            disabled={true}
-                            id="search-field"
-                            className="block w-full h-full pl-8 pr-3 py-2 border-transparent text-gray-900 placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-0 focus:border-transparent sm:text-sm"
-                            placeholder="Search for Customer by Mobile Number"
-                            type="search"
-                            name="search"
+                          disabled={true}
+                          id="search-field"
+                          className="block w-full h-full pl-8 pr-3 py-2 border-transparent text-gray-900 placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-0 focus:border-transparent sm:text-sm"
+                          placeholder="Search for Customer by Mobile Number"
+                          type="search"
+                          name="search"
                         />
                       </div>
                     </form>
@@ -357,16 +421,16 @@ function MedeXAppShell({
                   <Popover.Button className="-mx-2 rounded-md p-2 inline-flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-rose-500">
                     <span className="sr-only">Open menu</span>
                     {open ? (
-                        <XIcon className="block h-6 w-6" aria-hidden="true" />
+                      <XIcon className="block h-6 w-6" aria-hidden="true" />
                     ) : (
-                        <MenuIcon className="block h-6 w-6" aria-hidden="true" />
+                      <MenuIcon className="block h-6 w-6" aria-hidden="true" />
                     )}
                   </Popover.Button>
                 </div>
                 <div className="hidden lg:flex lg:items-center lg:justify-end xl:col-span-4">
                   <button
-                      onClick={supportHandler}
-                      className="text-sm font-medium text-gray-900 hover:underline"
+                    onClick={supportHandler}
+                    className="text-sm font-medium text-gray-900 hover:underline"
                   >
                     Get Support
                   </button>
@@ -385,49 +449,49 @@ function MedeXAppShell({
                       <Menu.Button className="bg-white rounded-full flex focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500">
                         <span className="sr-only">Open user menu</span>
                         <img
-                            className="h-8 w-8 rounded-full"
-                            src={user.imageUrl}
-                            alt=""
+                          className="h-8 w-8 rounded-full"
+                          src={user.imageUrl}
+                          alt=""
                         />
                       </Menu.Button>
                     </div>
                     <Transition
-                        as={Fragment}
-                        enter="transition ease-out duration-100"
-                        enterFrom="transform opacity-0 scale-95"
-                        enterTo="transform opacity-100 scale-100"
-                        leave="transition ease-in duration-75"
-                        leaveFrom="transform opacity-100 scale-100"
-                        leaveTo="transform opacity-0 scale-95"
+                      as={Fragment}
+                      enter="transition ease-out duration-100"
+                      enterFrom="transform opacity-0 scale-95"
+                      enterTo="transform opacity-100 scale-100"
+                      leave="transition ease-in duration-75"
+                      leaveFrom="transform opacity-100 scale-100"
+                      leaveTo="transform opacity-0 scale-95"
                     >
                       <Menu.Items className="origin-top-right absolute z-10 right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 py-1 focus:outline-none">
                         {userNavigation.map((item) => (
-                            <Menu.Item key={item.name}>
-                              {({ active }) => (
-                                  <a
-                                      href={item.href}
-                                      className={classNames(
-                                          active ? "bg-gray-100" : "",
-                                          "block py-2 px-4 text-sm text-gray-700"
-                                      )}
-                                  >
-                                    {item.name}
-                                  </a>
-                              )}
-                            </Menu.Item>
+                          <Menu.Item key={item.name}>
+                            {({ active }) => (
+                              <a
+                                href={item.href}
+                                className={classNames(
+                                  active ? "bg-gray-100" : "",
+                                  "block py-2 px-4 text-sm text-gray-700"
+                                )}
+                              >
+                                {item.name}
+                              </a>
+                            )}
+                          </Menu.Item>
                         ))}
 
                         <Menu.Item>
                           {({ active }) => (
-                              <a
-                                  onClick={localLogout}
-                                  className={classNames(
-                                      active ? "bg-gray-100" : "",
-                                      "block py-2 px-4 text-sm text-gray-700"
-                                  )}
-                              >
-                                Logout
-                              </a>
+                            <a
+                              onClick={localLogout}
+                              className={classNames(
+                                active ? "bg-gray-100" : "",
+                                "block py-2 px-4 text-sm text-gray-700"
+                              )}
+                            >
+                              Logout
+                            </a>
                           )}
                         </Menu.Item>
                       </Menu.Items>
@@ -441,9 +505,10 @@ function MedeXAppShell({
           </Popover>
         </div>
       </div>
-
     </div>
-  ) : <main className="flex-1">{children}</main> ;
+  ) : (
+    <main className="flex-1">{children}</main>
+  );
 }
 
 export default withAuthHoc(MedeXAppShell);
