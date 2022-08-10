@@ -130,7 +130,7 @@ export default function Deposits() {
             status: "", // will be added in fulfillments
             statusLog: [],
             taxInfo: contest?.taxInfo,
-            discountInfo:contest?.discountInfo
+            discountInfo: contest?.discountInfo,
           };
           depositSku.push(lineItems);
         }),
@@ -150,7 +150,7 @@ export default function Deposits() {
       }
     });
   };
-console.log(getDiscountStatus,`discountStatus`)
+  console.log(getDiscountStatus, `discountStatus`);
   const createOrder = () => {
     console.log(apiSchemaData);
     // if(apiSchemaData.serviceAmount>apiSchemaData?.amount){
@@ -231,8 +231,9 @@ console.log(getDiscountStatus,`discountStatus`)
          proceedToCheckOut={proceedToCheckOut}
          createOrder={createOrder}
         /> */}
-
-      <BillCustomerInfo customerDetails={apiSchemaData} />
+      <div className="mb-32">
+        <BillCustomerInfo customerDetails={apiSchemaData} />
+      </div>
       <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
 
       <DepositItemsList
