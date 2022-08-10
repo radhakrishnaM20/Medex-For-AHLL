@@ -28,6 +28,13 @@ import Wallet from "../../components/wallet/wallet";
 import DepositPanel from "../../components/Deposits/DepositPanel";
 import CustomerWalletHistory from "../../components/Billing/CustomerWalletHistory";
 
+const tabs = [
+  { name: 'My Account', href: '#', current: false },
+  { name: 'Company', href: '#', current: false },
+  { name: 'Team Members', href: '#', current: true },
+  { name: 'Billing', href: '#', current: false },
+]
+
 export default function MedexUid({ color }: any, e: any) {
   let facilityId = localStorage.getItem("facilityId");
   //console.log(localStorage.getItem("facilityId"));
@@ -554,39 +561,42 @@ export default function MedexUid({ color }: any, e: any) {
   const pedate = moment(myDate).utc(true).format("YYYY-MM-DD");
   return (
     <>
-      <div className="bg-fa h-full">
+      <div className="bg-background h-full">
         <div className="mx-auto py-6 sm:px-6 lg:px-8 h-full">
-          <div className="bg-white shadow overflow-hidden sm:rounded-lg">
-            <div className="px-2 py-4 sm:px-6 grid grid-cols-5 gap-4">
-              <h3 className="text-lg font-medium text-gray-900 col-start-1">
-                Patient Information
-              </h3>
-              <p className="flex">UHID: {Prisamuhid}</p>
-              {/* edit patient details */}
+          <div className="bg-white border overflow-hidden sm:rounded-lg">
+            <div className="px-4 py-5 sm:px-6 flex flex-row justify-between">
+              <div>
+                <h3 className="text-lg leading-6 font-medium text-gray-900">
+                  Customer Information
+                </h3>
+                <p className="mt-1 max-w-2xl text-sm text-gray-500">
+                  {Prisamuhid}
+                </p>
+              </div>
 
               <div className="col-start-7 flex justify-items-end ml-20">
                 <button
-                  type="button"
-                  onClick={() =>
-                    router.push({
-                      pathname: "https://users.play.medeintegra.app/auth",
-                      query: AppUserId,
-                    })
-                  }
-                  className="text-white bg-cyan-500 hover:bg-cyan-800 focus:ring-4 focus:ring-cyan-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-cyan-600 dark:hover:bg-cyan-700 dark:focus:ring-cyan-800"
+                    type="button"
+                    onClick={() =>
+                        router.push({
+                          pathname: "https://users.play.medeintegra.app/auth",
+                          query: AppUserId,
+                        })
+                    }
+                    className="text-white bg-cyan-500 hover:bg-cyan-800 focus:ring-4 focus:ring-cyan-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center mr-2 dark:bg-cyan-600 dark:hover:bg-cyan-700 dark:focus:ring-cyan-800"
                 >
                   <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-4 w-4"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2}
                   >
                     <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
                     />
                   </svg>
                 </button>
@@ -630,14 +640,13 @@ export default function MedexUid({ color }: any, e: any) {
 
           {Otype === MedexOrderType.CORPORATE_AGREEMENT ? (
             <div>
-              <div className="mt-4 bg-white shadow overflow-hidden sm:rounded-lg">
+              <div className="mt-4 bg-white border overflow-hidden sm:rounded-lg">
                 <div className="px-4 py-5 sm:px-6">
-                  <h3 className="text-lg leading-6 font-medium text-gray-900">
-                    Sponsor Information
-                  </h3>
+                  {/*<h3 className="text-lg leading-6 font-medium text-gray-900">*/}
+                  {/*  Sponsor Information*/}
+                  {/*</h3>*/}
                   <p className="mt-1 max-w-2xl text-sm text-gray-500">
-                    Customer is associated to a partner for sponsored by his
-                    Employer.
+                    Customer is sponsored by one of our partner based on an agreement.
                   </p>
                 </div>
                 <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
@@ -699,166 +708,143 @@ export default function MedexUid({ color }: any, e: any) {
             </div>
           ) : null}
 
-          <div className="bg-white shadow overflow-hidden sm:rounded-lg grid grid-cols-8 gap-6 mt-4 mb-4">
-            <div className="col-span-8 sm:col-span-8 lg:col-span-8">
-              <div
-                className="bg-white shadow rounded-md"
-                style={{
-                  width: `${
-                    routerNew.query?.showPackage === "hide" ? "95.5vw" : "100%"
-                  }`,
+          <div className="bg-white border overflow-hidden sm:rounded-lg grid grid-cols-8 gap-6 mt-4 mb-4">
+            <div>
+              <Wallet getPatientData={getPatientData} />
+            </div>
+
+            <button
+                //  defaultValue={'Create Deposit'}
+                value={"deposit"}
+                onClick={(e) => {
+                  Placeorder(e.target);
                 }}
-              >
-                {/* =====================   Wallet Section Start ==================== */}
+                className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            >
+              Create Deposit
+            </button>
+
+            <div>
+              <form className="flex items-center justify-center">
                 <div>
-                  <Wallet getPatientData={getPatientData} />
-                </div>
-
-                {/* =====================   Wallet Section Ends ==================== */}
-
-                <div className="p-2 text-left" style={{ minHeight: "350px" }}>
-                  <div>
-                    <Tabs>
-                      <div className="flex justify-between items-center">
-                        <TabList>
-                          <Tab>Orders</Tab>
-                          {/* <Tab>Closed Orders</Tab> */}
-                          <Tab>Appointments</Tab>
-                          <Tab>Deposits</Tab>
-                          <Tab>Wallet History</Tab>
-                        </TabList>
-                        <button
-                          //  defaultValue={'Create Deposit'}
-                          value={"deposit"}
-                          onClick={(e) => {
-                            Placeorder(e.target);
-                          }}
-                          className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                        >
-                          Create Deposit
-                        </button>
-
-                        <div>
-                          <form className="flex items-center justify-center">
-                            <div>
-                              <label className="block text-sm font-medium text-gray-700 ">
-                                OrderType
-                              </label>
-                              <Listbox
-                                value={selectedCheckout}
-                                onChange={handleSelectChange}
-                              >
-                                {({ open }) => (
-                                  <>
-                                    <div className="relative ">
-                                      <div className="inline-flex shadow-sm rounded-md divide-x divide-indigo-600">
-                                        <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-indigo-600">
-                                          <div
-                                            onClick={() =>
-                                              handleSelectChange(e)
-                                            }
-                                            className="relative inline-flex items-center bg-indigo-600 py-2 pl-3 pr-4 border border-transparent  rounded-l-md shadow-sm text-white"
-                                          >
-                                            <CheckIcon
-                                              className="h-5 w-5"
-                                              aria-hidden="true"
-                                            />
-                                            <p className="ml-2.5 text-sm font-medium">
-                                              {selectedCheckout.title}
-                                            </p>
-                                          </div>
-                                          <Listbox.Button className="relative inline-flex items-center bg-indigo-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-white hover:bg-indigo-600 focus:outline-none focus:z-10 focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-indigo-500">
-                                            <ChevronDownIcon
-                                              className="h-5 w-5 text-white"
-                                              aria-hidden="true"
-                                            />
-                                          </Listbox.Button>
-                                        </div>
-                                      </div>
-
-                                      <Transition
-                                        show={open}
-                                        as={Fragment}
-                                        leave="transition ease-in duration-100"
-                                        leaveFrom="opacity-100"
-                                        leaveTo="opacity-0"
-                                      >
-                                        <Listbox.Options
-                                          className={
-                                            Otype !==
-                                            MedexOrderType.CORPORATE_AGREEMENT
-                                              ? "origin-top-right absolute z-10 right-0 mt-2 w-36 rounded-md shadow-lg overflow-hidden bg-white divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none"
-                                              : "origin-top-right absolute z-10 right-0 mt-2 w-44 rounded-md shadow-lg overflow-hidden bg-white divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none"
-                                          }
-                                        >
-                                          {checkoutOptions.map((option) => (
-                                            <Listbox.Option
-                                              key={option.title}
-                                              //   defaultValue={"Select"}
-                                              className={({ active }) =>
-                                                classNames(
-                                                  active
-                                                    ? "text-white bg-indigo-500"
-                                                    : "text-gray-900",
-                                                  "cursor-default select-none relative p-4 text-sm"
-                                                )
-                                              }
-                                              value={option}
-                                            >
-                                              {({ selected, active }) => (
-                                                <div className="flex flex-col">
-                                                  <div className="flex justify-between">
-                                                    <p
-                                                      className={
-                                                        selected
-                                                          ? "font-semibold"
-                                                          : "font-normal"
-                                                      }
-                                                    >
-                                                      {option.title}
-                                                    </p>
-                                                    {selected ? (
-                                                      <span
-                                                        className={
-                                                          active
-                                                            ? "text-white"
-                                                            : "text-indigo-500"
-                                                        }
-                                                      >
-                                                        <CheckIcon
-                                                          className="h-5 w-5"
-                                                          aria-hidden="true"
-                                                        />
-                                                      </span>
-                                                    ) : null}
-                                                  </div>
-                                                  <p
-                                                    className={classNames(
-                                                      active
-                                                        ? "text-indigo-200"
-                                                        : "text-gray-500",
-                                                      "mt-2"
-                                                    )}
-                                                  >
-                                                    {option.description}
-                                                  </p>
-                                                </div>
-                                              )}
-                                            </Listbox.Option>
-                                          ))}
-                                        </Listbox.Options>
-                                      </Transition>
-                                    </div>
-                                  </>
-                                )}
-                              </Listbox>
-
-                              <div className="invalid-feedback text-red-500 text-sm">
-                                {errors.ordertype?.message}
+                  <label className="block text-sm font-medium text-gray-700 ">
+                    OrderType
+                  </label>
+                  <Listbox
+                      value={selectedCheckout}
+                      onChange={handleSelectChange}
+                  >
+                    {({ open }) => (
+                        <>
+                          <div className="relative ">
+                            <div className="inline-flex shadow-sm rounded-md divide-x divide-indigo-600">
+                              <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-indigo-600">
+                                <div
+                                    onClick={() =>
+                                        handleSelectChange(e)
+                                    }
+                                    className="relative inline-flex items-center bg-indigo-600 py-2 pl-3 pr-4 border border-transparent  rounded-l-md shadow-sm text-white"
+                                >
+                                  <CheckIcon
+                                      className="h-5 w-5"
+                                      aria-hidden="true"
+                                  />
+                                  <p className="ml-2.5 text-sm font-medium">
+                                    {selectedCheckout.title}
+                                  </p>
+                                </div>
+                                <Listbox.Button className="relative inline-flex items-center bg-indigo-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-white hover:bg-indigo-600 focus:outline-none focus:z-10 focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-indigo-500">
+                                  <ChevronDownIcon
+                                      className="h-5 w-5 text-white"
+                                      aria-hidden="true"
+                                  />
+                                </Listbox.Button>
                               </div>
                             </div>
 
-                            {/* <div>
+                            <Transition
+                                show={open}
+                                as={Fragment}
+                                leave="transition ease-in duration-100"
+                                leaveFrom="opacity-100"
+                                leaveTo="opacity-0"
+                            >
+                              <Listbox.Options
+                                  className={
+                                    Otype !==
+                                    MedexOrderType.CORPORATE_AGREEMENT
+                                        ? "origin-top-right absolute z-10 right-0 mt-2 w-36 rounded-md shadow-lg overflow-hidden bg-white divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none"
+                                        : "origin-top-right absolute z-10 right-0 mt-2 w-44 rounded-md shadow-lg overflow-hidden bg-white divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none"
+                                  }
+                              >
+                                {checkoutOptions.map((option) => (
+                                    <Listbox.Option
+                                        key={option.title}
+                                        //   defaultValue={"Select"}
+                                        className={({ active }) =>
+                                            classNames(
+                                                active
+                                                    ? "text-white bg-indigo-500"
+                                                    : "text-gray-900",
+                                                "cursor-default select-none relative p-4 text-sm"
+                                            )
+                                        }
+                                        value={option}
+                                    >
+                                      {({ selected, active }) => (
+                                          <div className="flex flex-col">
+                                            <div className="flex justify-between">
+                                              <p
+                                                  className={
+                                                    selected
+                                                        ? "font-semibold"
+                                                        : "font-normal"
+                                                  }
+                                              >
+                                                {option.title}
+                                              </p>
+                                              {selected ? (
+                                                  <span
+                                                      className={
+                                                        active
+                                                            ? "text-white"
+                                                            : "text-indigo-500"
+                                                      }
+                                                  >
+                                                        <CheckIcon
+                                                            className="h-5 w-5"
+                                                            aria-hidden="true"
+                                                        />
+                                                      </span>
+                                              ) : null}
+                                            </div>
+                                            <p
+                                                className={classNames(
+                                                    active
+                                                        ? "text-indigo-200"
+                                                        : "text-gray-500",
+                                                    "mt-2"
+                                                )}
+                                            >
+                                              {option.description}
+                                            </p>
+                                          </div>
+                                      )}
+                                    </Listbox.Option>
+                                ))}
+                              </Listbox.Options>
+                            </Transition>
+                          </div>
+                        </>
+                    )}
+                  </Listbox>
+
+                  <div className="invalid-feedback text-red-500 text-sm">
+                    {errors.ordertype?.message}
+                  </div>
+                </div>
+
+                {/* <div>
                               {" "}
                               <div>
                                 {Otype === MedexOrderType.CORPORATE_AGREEMENT ||
@@ -882,8 +868,72 @@ export default function MedexUid({ color }: any, e: any) {
                                 )}
                               </div>
                             </div> */}
-                          </form>
-                        </div>
+              </form>
+            </div>
+          </div>
+
+
+          <div className="bg-white border p-4">
+            <div className="sm:hidden">
+              <label htmlFor="tabs" className="sr-only">
+                Select a tab
+              </label>
+              {/* Use an "onChange" listener to redirect the user to the selected tab URL. */}
+              <select
+                  id="tabs"
+                  name="tabs"
+                  className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                  defaultValue={tabs.find((tab) => tab.current).name}
+              >
+                {tabs.map((tab) => (
+                    <option key={tab.name}>{tab.name}</option>
+                ))}
+              </select>
+            </div>
+            <div className="hidden sm:block">
+              <div className="border-b border-gray-200">
+                <nav className="-mb-px flex space-x-8" aria-label="Tabs">
+                  {tabs.map((tab) => (
+                      <a
+                          key={tab.name}
+                          href={tab.href}
+                          className={classNames(
+                              tab.current
+                                  ? 'border-indigo-500 text-indigo-600'
+                                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300',
+                              'whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm'
+                          )}
+                          aria-current={tab.current ? 'page' : undefined}
+                      >
+                        {tab.name}
+                      </a>
+                  ))}
+                </nav>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white border overflow-hidden sm:rounded-lg grid grid-cols-8 gap-6 mt-4 mb-4">
+            <div className="col-span-8 sm:col-span-8 lg:col-span-8">
+              <div
+                className="bg-white shadow rounded-md"
+                style={{
+                  width: `${
+                    routerNew.query?.showPackage === "hide" ? "95.5vw" : "100%"
+                  }`,
+                }}
+              >
+                <div className="p-2 text-left" style={{ minHeight: "350px" }}>
+                  <div>
+                    <Tabs>
+                      <div className="flex justify-between items-center">
+                        <TabList>
+                          <Tab>Orders</Tab>
+                          {/* <Tab>Closed Orders</Tab> */}
+                          <Tab>Appointments</Tab>
+                          <Tab>Deposits</Tab>
+                          <Tab>Wallet History</Tab>
+                        </TabList>
                       </div>
 
                       <TabPanel>

@@ -16,6 +16,7 @@ module.exports = {
         rose: colors.rose,
         indigo: colors.cyan,
         primary: colors.cyan,
+        background: '#fafbfc',
       },
     },
   },
