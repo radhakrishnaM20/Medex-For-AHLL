@@ -65,7 +65,7 @@ function Pagination({
       }
     });
   };
-  console.log(getPaginationNumber, "getting pagintai0n number");
+
   function classNames(...classes: any) {
     return classes.filter(Boolean).join(" ");
   }
@@ -132,13 +132,8 @@ function Pagination({
                     key={number}
                     onClick={() => paginate(number + getPaginationNumber)}
                     href="#"
-                    className={
-                      currentPage === number + getPaginationNumber
-                        ? "bg-blue-500 border-gray-300 text-white  hidden md:inline-flex relative items-center px-4 py-2 border text-sm font-medium"
-                        : "bg-white border-gray-300 text-gray-500 hover:bg-gray-50 hidden md:inline-flex relative items-center px-4 py-2 border text-sm font-medium"
-                    }
+                    className="bg-white border-gray-300 text-gray-500 hover:bg-gray-50 hidden md:inline-flex relative items-center px-4 py-2 border text-sm font-medium"
                   >
-                    {console.log(number, getPaginationNumber, "details")}
                     {number + getPaginationNumber}
                   </a>
                 ) : null
@@ -148,13 +143,12 @@ function Pagination({
                 {" "}
                 ...{" "}
               </span>]" */}
-              {console.log(disableNext, "disable next")}
               <a
                 href="#"
                 onClick={goNext}
                 className={
                   disableNext
-                    ? "relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-grey-100 text-sm font-medium text-gray-300 hover:bg-gray-50 pointer-events-none"
+                    ? "relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-grey-100 text-sm font-medium text-gray-300 hover:bg-gray-50"
                     : "relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"
                 }
               >

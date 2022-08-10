@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import content from "../../services/content.service";
+import conetnt from "../../services/content.service";
 import Router from "next/router";
 import itemMaster from "../../services/content.service";
 import { CreditInvoice, EstimationInvoice } from "../InvoiceTemplates/templates";
@@ -177,7 +177,7 @@ const EditItemMaster = ({ status, status2, ItemId }: any) => {
 
     if (objConirm) {
       try {
-        await content.createItemData(itemSchema).then((res) => {
+        await conetnt.createItemData(itemSchema).then((res) => {
           if (res.data.status === "Success" && res.data.message === "ok") {
             setItemStatus(true);
             setTimeout(() => {

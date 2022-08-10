@@ -24,25 +24,25 @@ function ViewDepositTransactions({ depositId }: any) {
             <tr>
               <th
                 scope="col"
-                className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
+                className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
               >
                 S.No
               </th>
               <th
                 scope="col"
-                className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
               >
                 Transaction Id
               </th>
               <th
                 scope="col"
-                className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
               >
                 Transaction Type
               </th>
               <th
                 scope="col"
-                className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
               >
                 Transaction Amount
               </th>

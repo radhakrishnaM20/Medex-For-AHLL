@@ -3,22 +3,21 @@ import { Fragment, useEffect, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { XIcon } from "@heroicons/react/outline";
 import ViewRateCardItems from "./ViewRateCardItems";
+import { MedexOrderType } from "../../models/MedexOrder";
 import ViewCustomItems from "./viewCustomItems";
-import ViewCoorporatePackageItems from "./ViewCoorporatePackageItems";
 
 export default function Slider({
   show,
   setShow,
-  title,
-  searchItemFrom,
-  inclusions,
+  tableItemData,
   retailRateCard,
+  apiData,
 }: any) {
   const close = () => {
     setShow(false);
   };
   const [sortingData, setSortingData] = useState(retailRateCard);
-  console.log(inclusions, "", "sortBlogPostsByDate");
+  console.log(sortingData, "", "sortBlogPostsByDate");
   const onChangeSortingDataHandler = async (e: any) => {
     if (e.target.value === "A") {
       const sortDataByAscendingOrder = retailRateCard.sort(function (
@@ -39,6 +38,8 @@ export default function Slider({
       setSortingData([...sortDataByDescendingOrder]);
     }
   };
+
+  console.log(tableItemData, `tableItemData slider`);
 
   return (
     <Transition.Root
@@ -74,8 +75,9 @@ export default function Slider({
                     <div className="px-1 sm:px-6">
                       <div className="flex items-start justify-between">
                         <Dialog.Title className="text-lg font-medium text-gray-900">
-                          {title}
-                          {inclusions && (
+                          {tableItemData?.[0]?.itemName}
+                          {apiData?.orderType !==
+                            MedexOrderType.CORPORATE_AGREEMENT && (
                             <div className="px-6 py-4  text-left whitespace-nowrap text-sm text-gray-500">
                               Sort By
                               <select
@@ -110,20 +112,34 @@ export default function Slider({
                         retailRateCard={sortingData?.length === 0 ? retailRateCard : sortingData}
                         apiData={apiData}
                       /> */}
-                      {searchItemFrom == "ratecard" ? (
+
+                      {MedexOrderType.CUSTOM === apiData?.orderType ? (
+                        <ViewCustomItems />
+                      ) : null}
+                      {MedexOrderType.RETAIL === apiData?.orderType ? (
                         <ViewRateCardItems
+                          tableItemData={tableItemData}
                           retailRateCard={
                             sortingData?.length === 0
                               ? retailRateCard
                               : sortingData
                           }
+                          apiData={apiData}
                         />
                       ) : null}
-                      {searchItemFrom == "sku" ? <ViewCustomItems /> : null}
-
-                      {inclusions ? (
-                        <ViewCoorporatePackageItems inclusions={inclusions} />
+                      {MedexOrderType.CORPORATE_AGREEMENT === apiData?.orderType ? (
+                        <ViewRateCardItems
+                          tableItemData={tableItemData}
+                          retailRateCard={
+                            sortingData?.length === 0
+                              ? retailRateCard
+                              : sortingData
+                          }
+                          apiData={apiData}
+                        />
                       ) : null}
+
+                      {/* /End replace */}
                     </div>
                   </div>
                 </Dialog.Panel>

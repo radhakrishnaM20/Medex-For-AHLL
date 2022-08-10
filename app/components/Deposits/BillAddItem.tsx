@@ -20,6 +20,7 @@ function classNames(...classes: (string | boolean)[]) {
 
 
 
+
 const BillAddItem = ({
   apiData,
   setApiSchemaData,
@@ -91,13 +92,6 @@ const [alertMessage, setAlertMessage] = useState("");
             ? items?.skuGroup?.skuGroupName
             : items?.itemInfo?.group?.groupName,
         };
-        const discountInfo = {
-          isDiscountApplicable: items?.discountInfo?.isDiscountApplicable,
-          discountType: items?.discountInfo?.discountType,
-          maxDiscountCap: items?.discountInfo?.maxDiscountCap,
-        }; 
-  
-  
   
         const subGroup = {
           subGroupId: items?.skuSubGroup?.skuSubGroupId
@@ -136,7 +130,6 @@ const [alertMessage, setAlertMessage] = useState("");
                 (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1),
           group: group,
           subGroup: subGroup,
-          discountInfo:discountInfo,
           targetFacilityInfo: targetFacilityInfo,
           remarks: "",
           isCancelled: false,

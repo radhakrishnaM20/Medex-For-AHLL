@@ -30,10 +30,10 @@ class AHLLBilling {
     });
   }
 
-  paymentCheckoutCreate(data: any) {
+  paymentCheckOutCreate(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
-      url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.payments.paymentCheckoutCreate}`,
+      url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.payments.paymentCheckOutCreate}`,
       data,
     });
   }
@@ -128,13 +128,13 @@ class AHLLBilling {
     });
   }
 
-  // createPaymentsOrder(data: any) {
-  //   return axios({
-  //     method: HTTP_METHODS.POST,
-  //     url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.payments.createPaymentsOrder}`,
-  //     data,
-  //   });
-  // }
+  createPaymentsOrder(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.payments.createPaymentsOrder}`,
+      data,
+    });
+  }
 
   connectRazorpaygateway(
     checkoutId: string,

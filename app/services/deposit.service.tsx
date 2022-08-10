@@ -74,18 +74,6 @@ depositHistoryByDepositId(depositid:any){
   });
 
 }
-
-
-update(depositId: any, data: any) {
-  return axios({
-      method: HTTP_METHODS.PATCH,
-      url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.update}/${depositId}`,
-      data,
-  });
-  
-
-}
-
 }
 
 const depositservice = new DepositService();

@@ -4,8 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Router from "next/router";
 import { MedexOrderType } from "../../models/MedexOrder";
-import { useAppSelector } from "../../redux/hooks";
-import AHLLBilling from "../../services/ahllbilling.service";
 
 const RecentOrders = () => {
   const [ordersData, setOrdersData] = useState([]);
@@ -15,20 +13,15 @@ const RecentOrders = () => {
   date.setHours(0, 0, 0, 0);
   let startTimeStamp = date / 1000;
 
-  const loggedInUser: any = useAppSelector(
-    (state: any) => state.loggedInUserInfo
-  );
+  // console.log("start time stamp", startTimeStamp);
 
   const callAPI = async () => {
     let dt: any = [];
-    // const res = await axios.get(
-    //   `https://orders.play.medeintegra.dev/orders/list?facilityId=medex_facility|b1963db5-d48a-4206-9b0c-3b584198edc2&startEpoch=${startTimeStamp}&endEpoch=${currentTimeStamp}`
-    // );
-    const res = await AHLLBilling.getOrderList(
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      startTimeStamp,
-      currentTimeStamp
+    const res = await axios.get(
+      `https://orders.play.medeintegra.dev/orders/list?facilityId=medex_facility|b1963db5-d48a-4206-9b0c-3b584198edc2&startEpoch=${startTimeStamp}&endEpoch=${currentTimeStamp}`
     );
+    //   .then((dt = res?.data?.orders));
+    // console.log("API data",res?.data?.orders);
     dt = res?.data?.orders;
     const filtered = dt.filter(
       (order) =>
@@ -46,11 +39,16 @@ const RecentOrders = () => {
     console.log(arr, "order data in func");
   };
 
+  const componentDidMount = async () => {
+    setTimeout(async () => {
+      callAPI();
+    }, 200);
+  };
   console.log("order data", ordersData);
 
   useEffect(() => {
-    callAPI();
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+    componentDidMount();
+  }, []);
 
   const routeHandler = (contest) => {
     //console.log(JSON.stringify(contest));

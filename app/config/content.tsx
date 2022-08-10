@@ -44,12 +44,9 @@ class CONFIG {
           getRateCardList: "rateCard/list",
 
           getSku: "skus/list",
-          getSkuServiceGroup: "skus/getServiceGroupFilter",
-          getSkuServiceSubGroup: "skus/serviceGroup",
           getRateCardServiceGroupFilter:
             "rateCard/getRateCardServiceGroupFilter",
           getServiceSubGroupByFilter: "rateCard/getServiceSubGroupByFilter",
-           
         },
       },
     };

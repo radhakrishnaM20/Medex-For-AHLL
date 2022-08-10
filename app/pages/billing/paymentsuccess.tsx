@@ -22,7 +22,9 @@ const PaymentSuccess = () => {
   console.log(`patientDetails :${patientDetails}`);
   let gatewayName = "";
   const getPaymentDetailsByMedexOrder = async (medexOrderId: any) => {
-    const GettingAxios = await AHLLBilling.checkoutByOrderId(medexOrderId);
+    const GettingAxios = await AHLLBilling.checkoutByOrderId(
+      medexOrderId
+    );
     //console.log(`paymentdetails :${JSON.stringify(GettingAxios?.data)}`);
     setpaymentDetails(GettingAxios?.data);
     GettingAxios?.data?.checkout.map((checkouts: any) => {
@@ -32,11 +34,8 @@ const PaymentSuccess = () => {
         pineLabsData = checkouts?.paymentDetails?.TransactionData;
         //console.log(checkouts?.paymentDetails,pineLabsData,"paymentDetails");
       }
-    });
-    getAppUserId(
-      GettingAxios?.data.checkout?.[0]?.referenceId,
-      GettingAxios?.data
-    );
+    })
+    getAppUserId(GettingAxios?.data.checkout?.[0]?.referenceId, GettingAxios?.data);
   };
 
   const getAppUserId = async (patientId: any, medexOrderData: any) => {
@@ -49,12 +48,14 @@ const PaymentSuccess = () => {
   useEffect(() => {
     if (router?.query?.medexOrderId) {
       getPaymentDetailsByMedexOrder(router?.query?.medexOrderId);
+
     } else {
       alert("Medex Order Id Not Found.Please Try Again....!");
     }
   }, [router?.query?.medexOrderId]);
 
   const updateHandler = (responseData: any, userData: any) => {
+
     let payDetails = [];
 
     //console.log(responseData?.checkout, "payments");
@@ -62,75 +63,70 @@ const PaymentSuccess = () => {
     responseData?.checkout?.map((payments: any, idx: any) => {
       let transactionInfo: any;
       if (payments.paymentGateway === "Pine Labs") {
-        var transactionDate = payments?.paymentDetails?.TransactionData?.filter(
-          (data) => data.Tag === "Transaction Date"
-        ).map((filteredData) => filteredData.Value)[0];
 
-        var transactionTime = new Date(
-          payments?.paymentDetails?.TransactionData?.filter(
-            (data) => data.Tag === "Transaction Time"
-          ).map((filteredData) => filteredData.Value)
-        ).toLocaleDateString("en-US");
+        var transactionDate = payments?.paymentDetails?.TransactionData?.filter(data => data.Tag === "Transaction Date").map(filteredData => (
+          filteredData.Value
+        ))[0];
 
-        let paymentMode = payments?.paymentDetails?.TransactionData?.filter(
-          (data) => data.Tag === "PaymentMode"
-        ).map((filteredData) => filteredData.Value)[0];
+        var transactionTime = new Date(payments?.paymentDetails?.TransactionData?.filter(data => data.Tag === "Transaction Time").map(filteredData => (
+          filteredData.Value
+        ))).toLocaleDateString("en-US");
 
-        let amount = payments?.paymentDetails?.TransactionData?.filter(
-          (data) => data.Tag === "FinalAmount"
-        ).map((filteredData) => filteredData.Value);
+        let paymentMode = payments?.paymentDetails?.TransactionData?.filter(data => data.Tag === "PaymentMode").map(filteredData => (
+          filteredData.Value
+        ))[0];
 
-        if (
-          payments?.paymentDetails?.ResponseMessage !== null ||
-          payments?.paymentDetails?.ResponseMessage !== undefined
-        ) {
+        let amount = payments?.paymentDetails?.TransactionData?.filter(data => data.Tag === "FinalAmount").map(filteredData => (
+          filteredData.Value
+        ));
+
+        if (payments?.paymentDetails?.ResponseMessage !== null || payments?.paymentDetails?.ResponseMessage !== undefined) {
+
           transactionInfo = {
             paymentId: payments?.checkoutId,
             paymentMode: paymentMode,
             paymentAmount: Math.round(amount),
             paymentStatus: payments?.paymentDetails?.ResponseMessage,
             paymentDate: transactionDate,
-            gateWay: payments?.paymentGateway,
-          };
+            gateWay: payments?.paymentGateway
+          }
           payDetails.push(transactionInfo);
           console.log(transactionInfo, "payments");
         }
       }
       if (payments.paymentGateway === "Razor Pay") {
-        if (
-          payments?.paymentDetails?.method !== null ||
-          payments?.paymentDetails?.method !== undefined
-        ) {
+        if (payments?.paymentDetails?.method !== null || payments?.paymentDetails?.method !== undefined) {
           transactionInfo = {
             paymentId: payments?.checkoutId,
             paymentMode: payments?.paymentDetails?.method,
             paymentAmount: payments?.paymentDetails?.amount,
             paymentStatus: payments?.paymentDetails?.status,
             created_at: payments?.paymentDetails?.created_at,
-            gateWay: payments?.paymentGateway,
-          };
+            gateWay: payments?.paymentGateway
+          }
           payDetails.push(transactionInfo);
           console.log(transactionInfo, "razor pay");
         }
-      } else {
-        if (
-          payments?.paymentDetails?.method === undefined ||
-          payments?.paymentDetails?.method === null
-        ) {
-        } else {
+      }
+      else {
+        if (payments?.paymentDetails?.method === undefined || payments?.paymentDetails?.method === null) {
+        }
+        else {
           transactionInfo = {
             paymentId: payments?.checkoutId,
             paymentMode: payments?.paymentDetails?.method,
             paymentAmount: payments?.paymentDetails?.amount,
             paymentStatus: payments?.paymentDetails?.status,
             created_at: payments?.paymentDetails?.created_at,
-            gateWay: payments?.paymentGateway,
-          };
+            gateWay: payments?.paymentGateway
+          }
           payDetails.push(transactionInfo);
           console.log(transactionInfo, "payments1");
         }
       }
     });
+
+
 
     // if (gatewayName === "Pine Labs") {
     //   var transactionDate = pineLabsData.filter(data => data.Tag === "Transaction Date").map(filteredData => (
@@ -150,6 +146,7 @@ const PaymentSuccess = () => {
     //   ));
 
     //   console.log(responseData, "paymentMode");
+
 
     // }
     // else if (responseData?.checkout?.paymentGateway === "Razor Pay") {
@@ -187,7 +184,7 @@ const PaymentSuccess = () => {
 
     const apiSchema = {
       orderId: router?.query?.medexOrderId,
-      facilityId: responseData?.checkout?.[0]?.facilityInfo?.facilityId, //userData?.facilities?.[0]?.facilityId, //loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      facilityId: responseData?.checkout?.[0]?.facilityInfo?.facilityId,//userData?.facilities?.[0]?.facilityId, //loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       transactionInfo: payDetails,
     };
     //medexOrderId: router?.query?.medexOrderId,
@@ -256,157 +253,176 @@ const PaymentSuccess = () => {
             </h3>
             <p className="mt-1 max-w-2xl text-sm text-gray-500"></p>
           </div>
-          {gatewayName === "Pine Labs" ? (
-            <div className="border-t border-gray-200">
-              <dl>
-                <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
-                  <dt className="text-sm font-medium text-gray-500">
-                    Transaction Id
-                  </dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                    {transactionData
-                      ?.filter((data) => data.Tag === "TID")
-                      .map((filteredData) => filteredData.Value)}
-                  </dd>
-                  <dt className="text-sm font-medium text-gray-500">
-                    Order Amount
-                  </dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                    {transactionData
-                      ?.filter((data) => data.Tag === "Amount")
-                      .map((filteredData) => filteredData.Value)}
-                  </dd>
-                </div>
-                <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
-                  <dt className="text-sm font-medium text-gray-500">
-                    Discount Amount
-                  </dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{0}</dd>
-                  <dt className="text-sm font-medium text-gray-500">
-                    Paid Amount
-                  </dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                    {transactionData
-                      ?.filter((data) => data.Tag === "FinalAmount")
-                      .map((filteredData) => filteredData.Value / 100)}
-                  </dd>
-                </div>
-                <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
-                  <dt className="text-sm font-medium text-gray-500">
-                    currency
-                  </dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">INR</dd>
-                  <dt className="text-sm font-medium text-gray-500">Status</dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                    {medexPaymentDetails?.paymentDetails?.ResponseMessage}
-                  </dd>
-                </div>
-                <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
-                  <dt className="text-sm font-medium text-gray-500">Mode</dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                    {transactionData
-                      ?.filter((data) => data.Tag === "PaymentMode")
-                      .map((filteredData) => filteredData.Value)}
-                  </dd>
-                  <dt className="text-sm font-medium text-gray-500">Bank</dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                    {transactionData
-                      ?.filter((data) => data.Tag === "Acquirer Name")
-                      .map((filteredData) => filteredData.Value)}
-                  </dd>
-                </div>
-                <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
-                  <dt className="text-sm font-medium text-gray-500">Wallet</dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{}</dd>
-                  <dt className="text-sm font-medium text-gray-500">Email</dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{}</dd>
-                </div>
-                <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
-                  <dt className="text-sm font-medium text-gray-500">Contact</dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">{}</dd>
-                </div>
-              </dl>
-            </div>
-          ) : (
-            <div className="border-t border-gray-200">
-              <dl>
-                <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
-                  <dt className="text-sm font-medium text-gray-500">
-                    Transaction Id
-                  </dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                    {medexPaymentDetails?.orderId}
-                  </dd>
-                  <dt className="text-sm font-medium text-gray-500">
-                    Order Amount
-                  </dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                    {medexPaymentDetails?.orderAmount
-                      ? medexPaymentDetails?.orderAmount / 100
-                      : 0}
-                  </dd>
-                </div>
-                <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
-                  <dt className="text-sm font-medium text-gray-500">
-                    Discount Amount
-                  </dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                    {medexPaymentDetails?.discountAmount}
-                  </dd>
-                  <dt className="text-sm font-medium text-gray-500">
-                    Paid Amount
-                  </dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                    {medexPaymentDetails?.paymentDetails
-                      ? medexPaymentDetails?.paymentDetails?.amount / 100
-                      : 0}
-                  </dd>
-                </div>
-                <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
-                  <dt className="text-sm font-medium text-gray-500">
-                    currency
-                  </dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                    {medexPaymentDetails?.paymentDetails?.currency}
-                  </dd>
-                  <dt className="text-sm font-medium text-gray-500">Status</dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                    {medexPaymentDetails?.paymentDetails?.status}
-                  </dd>
-                </div>
-                <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
-                  <dt className="text-sm font-medium text-gray-500">Mode</dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                    {medexPaymentDetails?.paymentDetails?.method}
-                  </dd>
-                  <dt className="text-sm font-medium text-gray-500">Bank</dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                    {medexPaymentDetails?.paymentDetails?.bank}
-                  </dd>
-                </div>
-                <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
-                  <dt className="text-sm font-medium text-gray-500">Wallet</dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                    {medexPaymentDetails?.paymentDetails?.wallet}
-                  </dd>
-                  <dt className="text-sm font-medium text-gray-500">Email</dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                    {medexPaymentDetails?.paymentDetails?.email}
-                  </dd>
-                </div>
-                <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
-                  <dt className="text-sm font-medium text-gray-500">Contact</dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
-                    {medexPaymentDetails?.paymentDetails?.contact}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-          )}
+          {gatewayName === "Pine Labs" ?
+            (
+              <div className="border-t border-gray-200">
+                <dl>
+                  <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">
+                      Transaction Id
+                    </dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {
+                        transactionData?.filter(data => data.Tag === "TID").map(filteredData => (
+                          filteredData.Value
+                        ))
+                      }
+                    </dd>
+                    <dt className="text-sm font-medium text-gray-500">
+                      Order Amount
+                    </dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {transactionData?.filter(data => data.Tag === "Amount").map(filteredData => (
+                        filteredData.Value
+                      ))
+                      }
+                    </dd>
+                  </div>
+                  <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">
+                      Discount Amount
+                    </dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {0}
+                    </dd>
+                    <dt className="text-sm font-medium text-gray-500">
+                      Paid Amount
+                    </dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {
+                        transactionData?.filter(data => data.Tag === "FinalAmount").map(filteredData => (
+                          filteredData.Value / 100
+                        ))
+                      }
+                    </dd>
+                  </div>
+                  <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">currency</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      INR
+                    </dd>
+                    <dt className="text-sm font-medium text-gray-500">Status</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {medexPaymentDetails?.paymentDetails?.ResponseMessage}
+                    </dd>
+                  </div>
+                  <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">Mode</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {
+                        transactionData?.filter(data => data.Tag === "PaymentMode").map(filteredData => (
+                          filteredData.Value
+                        ))}
+                    </dd>
+                    <dt className="text-sm font-medium text-gray-500">Bank</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {
+                        transactionData?.filter(data => data.Tag === "Acquirer Name").map(filteredData => (
+                          filteredData.Value
+                        ))
+                      }
+                    </dd>
+                  </div>
+                  <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">Wallet</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      { }
+                    </dd>
+                    <dt className="text-sm font-medium text-gray-500">Email</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {
+                      }
+                    </dd>
+                  </div>
+                  <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">Contact</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      { }
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+            )
+            : (
+              <div className="border-t border-gray-200">
+                <dl>
+                  <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">
+                      Transaction Id
+                    </dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {medexPaymentDetails?.orderId}
+                    </dd>
+                    <dt className="text-sm font-medium text-gray-500">
+                      Order Amount
+                    </dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {medexPaymentDetails?.orderAmount
+                        ? medexPaymentDetails?.orderAmount / 100
+                        : 0}
+                    </dd>
+                  </div>
+                  <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">
+                      Discount Amount
+                    </dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {medexPaymentDetails?.discountAmount}
+                    </dd>
+                    <dt className="text-sm font-medium text-gray-500">
+                      Paid Amount
+                    </dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {medexPaymentDetails?.paymentDetails
+                        ? medexPaymentDetails?.paymentDetails?.amount / 100
+                        : 0}
+                    </dd>
+                  </div>
+                  <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">currency</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {medexPaymentDetails?.paymentDetails?.currency}
+                    </dd>
+                    <dt className="text-sm font-medium text-gray-500">Status</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {medexPaymentDetails?.paymentDetails?.status}
+                    </dd>
+                  </div>
+                  <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">Mode</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {medexPaymentDetails?.paymentDetails?.method}
+                    </dd>
+                    <dt className="text-sm font-medium text-gray-500">Bank</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {medexPaymentDetails?.paymentDetails?.bank}
+                    </dd>
+                  </div>
+                  <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">Wallet</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {medexPaymentDetails?.paymentDetails?.wallet}
+                    </dd>
+                    <dt className="text-sm font-medium text-gray-500">Email</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {medexPaymentDetails?.paymentDetails?.email}
+                    </dd>
+                  </div>
+                  <div className="bg-white-50 px-4 py-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">Contact</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 ">
+                      {medexPaymentDetails?.paymentDetails?.contact}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            )
+          }
+
         </div>
         <div className="flex justify-end">
-          <button
-            disabled={true}
+          <button disabled={true}
             onClick={updateHandler}
             type="submit"
             className="inline-flex justify-center py-1  px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
@@ -416,13 +432,11 @@ const PaymentSuccess = () => {
         </div>
       </div>
       <div>
-        <DailogBox
-          open={open}
-          setOpen={setOpen}
-          titleDataValue={titleDataValue}
-        />
+        <DailogBox open={open} setOpen={setOpen} titleDataValue={titleDataValue} />
       </div>
+
     </>
   );
 };
 export default PaymentSuccess;
+

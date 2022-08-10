@@ -7,7 +7,7 @@ import { useAppSelector } from "../../redux/hooks";
 import React, { useEffect, useState } from "react";
 import facilityService from "../../services/facility.service";
 import Slider from "./slider";
-import content from "../../services/content.service";
+import conetnt from "../../services/content.service";
 import { MedexOrderStatus } from "../../models/MedexOrder";
 import { Console } from "console";
 
@@ -105,7 +105,7 @@ const BillRetail = ({ setRateCardName, setRateCardId, setTableItemData, apiData,
             rateCardId: selectedRateCardId,
         };
         if (selectedRateCardId) {
-            const getItems = await content.getRateCardByFilter(rateCardIdSchema);
+            const getItems = await conetnt.getRateCardByFilter(rateCardIdSchema);
 
             getItems?.data?.rateCard.map((context) => {
                 console.log(context?.itemInfo, `context`)

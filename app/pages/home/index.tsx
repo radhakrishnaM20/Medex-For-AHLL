@@ -115,7 +115,7 @@ const HomePage = () => {
                 {/* Recent Orders */}
                 <RecentOrders/>
                 {/* Announcements */}
-                
+                {/*<RecentAppointments/>*/}
 
                 
               </div>

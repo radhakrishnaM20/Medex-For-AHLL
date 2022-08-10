@@ -1,4 +1,4 @@
-import content from "../../services/content.service";
+import conetnt from "../../services/content.service";
 
 function ViewRateCardItems({
   tableItemData,

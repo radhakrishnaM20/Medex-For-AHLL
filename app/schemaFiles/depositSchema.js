@@ -25,7 +25,7 @@ export const depositsSchema ={
     serviceAmount:0,
     amount: 0,     // amount
     payments: [],
-depositStatus:"",
+
     convertedInfo: [],
     cancelInfo: {
         cancelledAt: "",
@@ -36,18 +36,7 @@ depositStatus:"",
     facilityInfo: {
       facilityId: "",
       facilityName: "",
-    },
-    openInfo:[],
-    closedInfo: {
-      closedAt: 0,
-      closedBy: "",
-      description: "",
-    },
-    openInfo: {
-      openedAt: 0,
-      openedBy: "",
-      description: "",
-    },
+    }
 };
 
 

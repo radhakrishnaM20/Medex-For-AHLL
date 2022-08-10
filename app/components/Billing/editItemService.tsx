@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import Router from "next/router";
 import {useRouter} from "next/router";
-import content from "../../services/content.service";
+import conetnt from "../../services/content.service";
 
 
 
@@ -32,7 +32,7 @@ export default function EditItem() {
   }
 
   const getItemData =  async () => {
-   const ItemData =  await content.getItemServiceById(filterSchema)
+   const ItemData =  await conetnt.getItemServiceById(filterSchema)
         setServiceDataById(ItemData?.data?.serviceItem)
 
 
@@ -92,7 +92,7 @@ export default function EditItem() {
 
     if (objConirm) {
       try {
-        await content.createItemService(Schema).then((res) => {
+        await conetnt.createItemService(Schema).then((res) => {
           if (res.data.status === "Success" && res.data.message === "ok") {
             setItemStatus(true);
             setTimeout(() => {
