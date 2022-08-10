@@ -28,12 +28,12 @@ import Wallet from "../../components/wallet/wallet";
 import DepositPanel from "../../components/Deposits/DepositPanel";
 import CustomerWalletHistory from "../../components/Billing/CustomerWalletHistory";
 
-const tabs = [
-  { name: 'My Account', href: '#', current: false },
-  { name: 'Company', href: '#', current: false },
-  { name: 'Team Members', href: '#', current: true },
-  { name: 'Billing', href: '#', current: false },
-]
+class CustomerDashboardTab{
+  static ORDERS = 'Orders';
+  static APPOINTMENTS = 'Appointments';
+  static DEPOSITS = 'Deposits';
+  static WALLET = 'Wallet';
+}
 
 export default function MedexUid({ color }: any, e: any) {
   let facilityId = localStorage.getItem("facilityId");
@@ -81,6 +81,13 @@ export default function MedexUid({ color }: any, e: any) {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+
+  const [tabs, setTabs] = useState([
+    { name: CustomerDashboardTab.ORDERS, href: '#', current: true },
+    { name: CustomerDashboardTab.DEPOSITS, href: '#', current: false },
+    { name: CustomerDashboardTab.WALLET, href: '#', current: false },
+    { name: CustomerDashboardTab.APPOINTMENTS, href: '#', current: false },
+  ]);
 
   //router check
   const routerNew = useRouter();
@@ -559,6 +566,36 @@ export default function MedexUid({ color }: any, e: any) {
   console.log(Otype, `Otype`);
   const myDate = new Date(Dob * 1000);
   const pedate = moment(myDate).utc(true).format("YYYY-MM-DD");
+
+  const onTabSelected = (e: any) => {
+    console.log("tab selected", e);
+    setTabs(tabs.map((tab) => {
+      tab.current = tab.name === e.name;
+      return tab;
+    }))
+  }
+
+
+  const tabContent = (selectedTab) => {
+    console.log("TabContent ", selectedTab);
+    switch (selectedTab){
+      case CustomerDashboardTab.ORDERS:
+        return <Openorders
+            patientData={getPatientData}
+            getFlowType={setGetFlowType}
+        />
+      case CustomerDashboardTab.DEPOSITS:
+        return <DepositPanel Mnumber={Mnumber} />
+      case CustomerDashboardTab.WALLET:
+        return <CustomerWalletHistory
+            patientNumber={patientNumber}
+        />
+      case CustomerDashboardTab.APPOINTMENTS:
+        return <div/>
+    }
+  }
+
+
   return (
     <>
       <div className="bg-background h-full">
@@ -708,7 +745,7 @@ export default function MedexUid({ color }: any, e: any) {
             </div>
           ) : null}
 
-          <div className="bg-white border overflow-hidden sm:rounded-lg grid grid-cols-8 gap-6 mt-4 mb-4">
+          <div className="bg-white border overflow-hidden sm:rounded-lg flex flex-row content-center items-end gap-6 mt-4 mb-4">
             <div>
               <Wallet getPatientData={getPatientData} />
             </div>
@@ -727,9 +764,9 @@ export default function MedexUid({ color }: any, e: any) {
             <div>
               <form className="flex items-center justify-center">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 ">
-                    OrderType
-                  </label>
+                  {/*<label className="block text-sm font-medium text-gray-700 ">*/}
+                  {/*  OrderType*/}
+                  {/*</label>*/}
                   <Listbox
                       value={selectedCheckout}
                       onChange={handleSelectChange}
@@ -883,6 +920,7 @@ export default function MedexUid({ color }: any, e: any) {
                   id="tabs"
                   name="tabs"
                   className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                  onChange={e => onTabSelected(e.target.value)}
                   defaultValue={tabs.find((tab) => tab.current).name}
               >
                 {tabs.map((tab) => (
@@ -896,7 +934,7 @@ export default function MedexUid({ color }: any, e: any) {
                   {tabs.map((tab) => (
                       <a
                           key={tab.name}
-                          href={tab.href}
+                          onClick={() => onTabSelected(tab)}
                           className={classNames(
                               tab.current
                                   ? 'border-indigo-500 text-indigo-600'
@@ -911,64 +949,9 @@ export default function MedexUid({ color }: any, e: any) {
                 </nav>
               </div>
             </div>
-          </div>
 
-          <div className="bg-white border overflow-hidden sm:rounded-lg grid grid-cols-8 gap-6 mt-4 mb-4">
-            <div className="col-span-8 sm:col-span-8 lg:col-span-8">
-              <div
-                className="bg-white shadow rounded-md"
-                style={{
-                  width: `${
-                    routerNew.query?.showPackage === "hide" ? "95.5vw" : "100%"
-                  }`,
-                }}
-              >
-                <div className="p-2 text-left" style={{ minHeight: "350px" }}>
-                  <div>
-                    <Tabs>
-                      <div className="flex justify-between items-center">
-                        <TabList>
-                          <Tab>Orders</Tab>
-                          {/* <Tab>Closed Orders</Tab> */}
-                          <Tab>Appointments</Tab>
-                          <Tab>Deposits</Tab>
-                          <Tab>Wallet History</Tab>
-                        </TabList>
-                      </div>
-
-                      <TabPanel>
-                        <Openorders
-                          patientData={getPatientData}
-                          getFlowType={setGetFlowType}
-                        />
-                      </TabPanel>
-                      {/* <TabPanel>
-                        <ClosedOrders />
-                      </TabPanel> */}
-                      <TabPanel>{/*<PatientAppointments/>*/}</TabPanel>
-                      {/* <TabPanel><DepositPanel /></TabPanel> */}
-                      <TabPanel>
-                        <DepositPanel Mnumber={Mnumber} />
-                      </TabPanel>
-
-                      {/****************** Customer Wallet History Component *******************/}
-                      <TabPanel className="pt-2 ">
-                        <div>
-                          <CustomerWalletHistory
-                            patientNumber={patientNumber}
-                          />
-                        </div>
-                      </TabPanel>
-                      {/****************** Customer Wallet History Component *******************/}
-                    </Tabs>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="col-span-12 sm:col-span-12 lg:col-span-3">
-              <div className="bg-white shadow rounded-md">
-                {routerNew.query?.showPackage === "hide" ? <div /> : null}
-              </div>
+            <div>
+              {tabContent(tabs.find(t => t.current)?.name)}
             </div>
           </div>
         </div>
