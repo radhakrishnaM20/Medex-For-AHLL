@@ -119,7 +119,7 @@ const Wallet = ({ getPatientData }: any) => {
     const createPaymentOrder = async () => {
 
         setLoading(true);
-        AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
+        AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
             if (res?.data?.checkoutId) {
                 if (res?.data?.checkoutId) {
                     let razorpayLink = AHLLBilling.connectRazorpaygateway(
@@ -233,7 +233,7 @@ const Wallet = ({ getPatientData }: any) => {
 
                     <div className=" mt-3 ">
 
-                        <p className="my-2 text-gray-500">User Don't Have A Wallet. Want To Create One ?</p>
+                        {/*<p className="my-2 text-gray-500">User Don't Have A Wallet. Want To Create One ?</p>*/}
                         <button
                             onClick={createWalletHandler}
                             type="button"

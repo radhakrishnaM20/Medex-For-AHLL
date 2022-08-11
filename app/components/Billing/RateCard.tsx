@@ -137,6 +137,15 @@ function RateCard() {
 
     const passValues = allSku.map((list: any, idx: any) => {
       console.log(list, "list of passing to rate card");
+      let discountInfo = {
+        discountType: list?.discountInfo?.discountType,
+        isDiscountApplicable: list?.discountInfo?.isDiscountApplicable,
+        maxDiscountCap: list?.discountInfo?.maxDiscountCap,
+      };
+      let taxGroup = {
+        taxGroupId: list?.taxGroup?.taxGroupId,
+        taxGroupName: list?.taxGroup?.taxGroupName,
+      };
       let SubGroup = {
         subGroupId: list?.skuGroup?.skuGroupId
           ? list?.skuGroup?.skuGroupId
@@ -167,6 +176,8 @@ function RateCard() {
 
         group: Group,
         subGroup: SubGroup,
+        discountInfo: discountInfo,
+        taxGroup: taxGroup,
         itemType: list?.skuType ? list?.skuType : list?.itemInfo?.list?.skuType,
 
         inclusions: list?.inclusions

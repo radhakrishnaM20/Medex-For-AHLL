@@ -235,7 +235,7 @@ function OpenBill() {
       });
     }
   };
-  console.log(currentPage, "all data");
+  console.log(currentPostInPage, "all data");
 
   return (
     <>
@@ -436,7 +436,9 @@ function OpenBill() {
                             {contest?.customerInfo?.phone}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                            {contest?.totalAmount}
+                            {contest?.totalAfterDiscount
+                              ? contest?.totalAfterDiscount
+                              : contest?.totalAmount}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
                             {contest?.orderType}

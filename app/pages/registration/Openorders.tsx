@@ -19,10 +19,12 @@ const Openorders: NextPage = ({ patientData }: any) => {
   //code for getordersbypatient id
   const Ordersbyid = async () => {
     setLoading(true);
+
     let data = {
-      patientId: patientData?.appUserId,
+      patientId: patientData?.data?.user?.appUserId,
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     };
+    console.log(data, "data passing");
     const ordersResult = await OPOrdersInfo.Getordersbyid(data);
     setOrderslist(
       ordersResult?.data?.ahllOrder.sort((a: any, b: any) =>
@@ -35,7 +37,7 @@ const Openorders: NextPage = ({ patientData }: any) => {
   // console.log(OrdersList,"api data in open order")
   useEffect(() => {
     Ordersbyid();
-  }, [patientData]);
+  }, [patientData, loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
   const showVisitDetails = async (visitId: any) => {
     Router.push("../billing/AllComponentViewPage?orderId=" + visitId);
   };
