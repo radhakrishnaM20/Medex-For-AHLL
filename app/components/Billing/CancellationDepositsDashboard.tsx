@@ -1,4 +1,28 @@
+import { useEffect } from "react";
+import { DepositStatus } from "../../models/MedexOrder";
+import depositservice from "../../services/deposit.service";
+import { useAppSelector } from "../../redux/hooks";
+
+
 export const CancellationDepositsDashboard = () => {
+
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+
+  // console.log("logged in user info", loggedInUser)
+
+  useEffect(() => {
+    getDepositsData();
+  },[loggedInUser?.decodedTokenInfo?.facility?.facilityId])
+
+  const getDepositsData = async () => {
+    const depositsToBeCancelled = await depositservice.getDepositsByStatus(DepositStatus.CANCELLATION_IN_PROGRESS, loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+    console.log("deposistsdataa",depositsToBeCancelled);
+  }
+
+
+
   return (
     <div>
       {/* <div className="flex justify-between m-4">

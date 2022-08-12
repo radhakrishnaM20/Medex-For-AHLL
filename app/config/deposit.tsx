@@ -31,7 +31,9 @@ class CONFIG {
             "deposits/updateTransactionInfoByDepositId",
             depositToOrder: "deposits/depositToOrder",
             depositHistoryByDepositId:"deposits/depositHistoryByDepositId",
-            update:"deposits/update"
+            update:"deposits/update",
+            // getDepositsByStatus: "deposits/getOrdersByStatus"
+            getDeposistsByStatus: "https://7782-2409-4070-2cc8-20f9-3901-5616-28ae-15dc.in.ngrok.io/"
           },
         },
       };
@@ -39,6 +41,8 @@ class CONFIG {
       return configObj;
     }
   }
+
+
   const depositService = new CONFIG();
   export default depositService;
   

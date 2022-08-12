@@ -111,6 +111,6 @@ export const dateNew = (handleDate: any)=>{
   const month = months[date.getMonth()];
   const dt = date.getDate();
   const check = `${dt}-${month}-${year}`;
-  console.log(`${check}`, "DateFormat");
+  // console.log(`${check}`, "DateFormat");
   return check;
 }

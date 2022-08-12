@@ -65,7 +65,7 @@ const[reason,setReason]=useState();
 
           className="block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
           <option value="" disabled={true}>Select Refund Mode </option>
-          <option value='cash'>Cash</option>
+          {/* <option value='cash'>Cash</option> */}
           <option value='wallet'>Wallet</option>
           <option value='bank_transfer'>Bank Transfer</option>
 

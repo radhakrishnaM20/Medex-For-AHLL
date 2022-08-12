@@ -49,15 +49,15 @@ class DepositService {
       data: depositdata,
     });
   }
+
   updateTransactionInfoByDepositId(data: any) {
     return axios({
         method: HTTP_METHODS.POST,
         url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.updateTransactionInfoByDepositId}`,
         data,
     });
-    
-
 }
+
   depositToOrder(data : any){
     return axios({
       method: HTTP_METHODS.POST,
@@ -75,18 +75,25 @@ depositHistoryByDepositId(depositid:any){
 
 }
 
-
 update(depositId: any, data: any) {
   return axios({
       method: HTTP_METHODS.PATCH,
       url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.update}/${depositId}`,
       data,
   });
-  
-
 }
 
+getDepositsByStatus(status: any, facilityId: any){
+  return axios({
+    method: HTTP_METHODS.GET,
+    url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.getDeposistsByStatus}/status=${status}?facilityId={facilityId}`,
+
+    // url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.getDepositsByStatus}/${status}`,
+});
 }
+}
+
+
 
 const depositservice = new DepositService();
 export default depositservice;
