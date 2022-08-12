@@ -20,6 +20,13 @@ class IAM {
     });
   }
 
+  async getPreferences() {
+    return await axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.preferences.getPreferences}`
+    })
+  }
+
   addUser(data: any) {
     //alert(`${this.iamConfig.url}/${this.iamConfig.path.users.addUser}`);
     return axios({
