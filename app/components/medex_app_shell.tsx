@@ -325,7 +325,7 @@ function MedeXAppShell({
           <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-auto divide-y divide-primary-800">
             <div className="flex items-center flex-shrink-0 p-4 bg-primary-800">
               <img
-                onClick={() => (window.location = "/")}
+                onClick={() => (window.location.href = "/")}
                 className="h-20 w-auto cursor-pointer mb-4"
                 src="/ahll_logo_white.png"
                 alt="AHLL"
