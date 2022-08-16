@@ -13,6 +13,7 @@ import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import { dateHandlerfunction } from "./ReUsableFunctions";
 import ahllbillingPrefernceService from "../../services/preferenceService";
+import { DiscountType } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
 import Router from "next/router";
 
@@ -303,6 +304,29 @@ const ViewCustomPage = () => {
     } catch (error: any) {
       console.log(error.message);
     }
+  };
+
+  const applyDiscount = (item: any) => {
+    console.log("selected discount", item);
+    let tempTableItemData = [...tableItemData];
+    tempTableItemData = tableItemData?.map((res) => {
+      if (res?.discountInfo?.isDiscountApplicable) {
+        res.discountApliedIn = item?.discountInfo?.discountType;
+        res.discount = item?.discountInfo?.discountValue;
+        if (item?.discountInfo?.discountType === DiscountType.percentage) {
+          res.priceAfterDiscount =
+            res.unitPrice * res.quantity -
+            (res.unitPrice * res.quantity * item?.discountInfo?.discountValue) /
+              100;
+          console.log(tempTableItemData, "temp table item data");
+          setTableItemData(tempTableItemData);
+        } else {
+          res.priceAfterDiscount =
+            res.unitPrice * res.quantity - item?.discountInfo?.discountValue;
+          setTableItemData(tempTableItemData);
+        }
+      }
+    });
   };
 
   console.log(apiSchemaData, "api schema data first");
@@ -839,7 +863,7 @@ const ViewCustomPage = () => {
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
 
-      <div style={{marginTop:"10%"}}>
+      <div style={{ marginTop: "10%" }}>
         {/* {apiSchemaData?.orderType === MedexOrderType.RETAIL || apiSchemaData?.rateCardInfo?.rateCardId ? ( */}
         {apiSchemaData.status === MedexOrderStatus.OPEN ||
         apiSchemaData.status === MedexOrderStatus.NEW ? (
@@ -847,6 +871,7 @@ const ViewCustomPage = () => {
             searchItemFrom={SearchItemFrom.SKU}
             rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
             onItemSelected={onItemSelected}
+            applyDiscount={applyDiscount}
           />
         ) : null}
       </div>
@@ -857,7 +882,7 @@ const ViewCustomPage = () => {
               creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
       </div> */}
 
-      <div >
+      <div>
         <ItemsList
           ApiData={apiSchemaData}
           setApiSchemaData={setApiSchemaData}

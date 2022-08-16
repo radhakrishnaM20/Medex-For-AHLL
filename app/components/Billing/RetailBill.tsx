@@ -9,7 +9,11 @@ import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import Router from "next/router";
 import Reffered from "./Reffered";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import {
+  MedexOrderStatus,
+  MedexOrderType,
+  DiscountType,
+} from "../../models/MedexOrder";
 import BillAddItem, { SearchItemFrom } from "./BillAddItem";
 import BillActionCenter from "./BillActionCenter";
 import BillCustomerInfo from "./BillCustomerInfo";
@@ -20,6 +24,7 @@ import Loader from "./Loader";
 import AlertMesseages from "./AlertMesseages";
 import ahllbillingPrefernceService from "../../services/preferenceService";
 import SkeletonInput from "antd/lib/skeleton/Input";
+import ApplyDiscount from "./ApplyDiscount";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -49,6 +54,7 @@ const RetailBill = () => {
   const [totalAmount, setTotalAmount] = useState();
   const [mappedItems, setMappedItems] = useState<any>();
   const [getDiscountStatus, setGetDiscountStatus] = useState(false);
+  const [discountInfo, setDiscountInfo] = useState([]);
 
   let estimateRoutingStatus = false;
   // let getDiscountStatus;
@@ -575,6 +581,30 @@ const RetailBill = () => {
   console.log(apiSchemaData, "api schema data in bill retail");
   console.log(alertMessageStatus, "alert messgae status");
 
+  const applyDiscount = (item: any) => {
+    setDiscountInfo(item);
+    console.log("selected discount", item);
+    let tempTableItemData = [...tableItemData];
+    tempTableItemData = tableItemData?.map((res) => {
+      if (res?.discountInfo?.isDiscountApplicable) {
+        res.discountApliedIn = item?.discountInfo?.discountType;
+        res.discount = item?.discountInfo?.discountValue;
+        if (item?.discountInfo?.discountType === DiscountType.percentage) {
+          res.priceAfterDiscount =
+            res.unitPrice * res.quantity -
+            (res.unitPrice * res.quantity * item?.discountInfo?.discountValue) /
+              100;
+          console.log(tempTableItemData, "temp table item data");
+          setTableItemData(tempTableItemData);
+        } else {
+          res.priceAfterDiscount =
+            res.unitPrice * res.quantity - item?.discountInfo?.discountValue;
+          setTableItemData(tempTableItemData);
+        }
+      }
+    });
+  };
+
   const onItemSelected = async (items: any) => {
     items.skuPrice = 0;
     let compareId: any;
@@ -718,6 +748,8 @@ const RetailBill = () => {
     return tableItemData;
   };
 
+  console.log(discountInfo, " discount info");
+
   return (
     <>
       <div>
@@ -748,6 +780,7 @@ const RetailBill = () => {
           setHideCancel={setHideCancel}
           setApiSchemaData={setApiSchemaData}
           tableItemData={tableItemData}
+          discountInfo={discountInfo}
         />
         {loading ? <Loader /> : null}
       </div>
@@ -757,7 +790,7 @@ const RetailBill = () => {
       <div>
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
-      <div style={{marginTop:"10%"}}>
+      <div style={{ marginTop: "10%" }}>
         {apiSchemaData.status === MedexOrderStatus.OPEN ||
         apiSchemaData.status === MedexOrderStatus.NEW ? (
           // <BillAddItem
@@ -772,6 +805,13 @@ const RetailBill = () => {
             onItemSelected={onItemSelected}
           />
         ) : null}
+      </div>
+
+      <div>
+        <ApplyDiscount
+          applyDiscount={applyDiscount}
+          discountInfo={discountInfo}
+        />
       </div>
 
       <div>
