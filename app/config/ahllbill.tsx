@@ -30,6 +30,7 @@ class CONFIG {
 
           getOrderByorderId: "orders/order",
           getOrderByStatus: "orders/getOrdersByStatus",
+          getOrderByDiscountStatus: "orders/getPendingDiscountOrders",
 
           getPDetailsByVisitId: "orders/getVisitsByVisitId",
           comOrderCreate: "com/orders/create",

@@ -626,6 +626,12 @@ const RetailBill = () => {
     setApiSchemaData(apiSchemaData);
   };
 
+  const approveDiscount = () => {
+    apiSchemaData.discountStatus = DiscountStatus.approved;
+    setApiSchemaData(apiSchemaData);
+    updateHandler();
+  };
+
   const onItemSelected = async (items: any) => {
     items.skuPrice = 0;
     let compareId: any;
@@ -802,6 +808,7 @@ const RetailBill = () => {
           setApiSchemaData={setApiSchemaData}
           tableItemData={tableItemData}
           discountInfo={discountInfo}
+          approveDiscount={approveDiscount}
         />
         {loading ? <Loader /> : null}
       </div>

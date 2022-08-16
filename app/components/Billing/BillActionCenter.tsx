@@ -60,7 +60,7 @@ const BillActionCenter = ({
   setHideCancel,
   setApiSchemaData,
   tableItemData,
-  discountInfo,
+  approveDiscount,
 }: any) => {
   const [creditAt, setCreditAt] = useState(initialValues);
   const [showModal, setShowModal] = useState(false);
@@ -383,6 +383,7 @@ const BillActionCenter = ({
               {ApiData?.status === MedexOrderStatus.CLOSED ||
               ApiData?.status === MedexOrderStatus.CANCELLED ||
               ApiData?.status === MedexOrderStatus.PENDING ||
+              router?.query?.toApprove ||
               ApiData?.status ===
                 MedexOrderStatus.CANCELLATION_IN_PROGRESS ? null : (
                 //  {tableItemData : ""}
@@ -438,6 +439,7 @@ const BillActionCenter = ({
               ApiData?.status === MedexOrderStatus.CANCELLED ||
               ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
               ApiData?.discountStatus === DiscountStatus.pending ||
+              router?.query?.toApprove ||
               hidecancel ? null : (
                 <Listbox
                   value={selectedCheckout}
@@ -542,8 +544,16 @@ const BillActionCenter = ({
                   )}
                 </Listbox>
               )}
-
-              {ApiData?.discountStatus === DiscountStatus.pending ? (
+              {console.log(router?.query?.toApprove, "router approve")}
+              {router?.query?.toApprove ? (
+                <button
+                  onClick={approveDiscount}
+                  type="submit"
+                  className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
+                  Approve
+                </button>
+              ) : ApiData?.discountStatus === DiscountStatus.pending ? (
                 <button
                   onClick={updateHandler}
                   type="submit"
