@@ -13,6 +13,7 @@ import {
   MedexOrderStatus,
   MedexOrderType,
   DiscountType,
+  DiscountStatus,
 } from "../../models/MedexOrder";
 import BillAddItem, { SearchItemFrom } from "./BillAddItem";
 import BillActionCenter from "./BillActionCenter";
@@ -67,6 +68,7 @@ const RetailBill = () => {
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         ).then((res) => res.data?.order);
+        setDiscountInfo(medexOrder?.discountInfo);
         amountPaid = Number(medexOrder?.amountPaid);
         //localStorage.setItem("orderId", objOrderId);
         apiSchemaFormat.orderId = objOrderId;
@@ -120,6 +122,9 @@ const RetailBill = () => {
         apiSchemaFormat.agreementInfo.sponsorshipPercent =
           medexOrder?.agreementInfo?.sponsorshipPercent;
         apiSchemaFormat.lineItems = medexOrder?.lineItems;
+
+        apiSchemaData.discountInfo = medexOrder?.discountInfo;
+        apiSchemaData.discountStatus = medexOrder?.discountStatus;
 
         apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
         apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
@@ -278,6 +283,7 @@ const RetailBill = () => {
     apiSchemaData.status = MedexOrderStatus.OPEN;
     apiSchemaData.orderType = MedexOrderType.RETAIL;
     apiSchemaData.lineItems = tableItemData;
+
     // apiSchemaData.totalAfterDiscount = apiSchemaData.totalAfterDiscount * 100;
     setApiSchemaData(apiSchemaData);
 
@@ -603,6 +609,21 @@ const RetailBill = () => {
         }
       }
     });
+    apiSchemaData.discountInfo = {
+      planId: discountInfo?.planId,
+      planCategory: discountInfo?.planCatagory,
+      planName: discountInfo?.planName,
+      discountInfo: {
+        discountType: discountInfo?.discountInfo?.discountType,
+        discountValue: discountInfo?.discountInfo?.discountValue,
+      },
+      approvalRequiered: discountInfo?.approvalRequiered,
+      documentsRequired: discountInfo?.documentsRequired,
+    };
+    if (discountInfo?.approvalRequiered) {
+      apiSchemaData.discountStatus = DiscountStatus.pending;
+    }
+    setApiSchemaData(apiSchemaData);
   };
 
   const onItemSelected = async (items: any) => {

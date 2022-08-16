@@ -27,3 +27,8 @@ export class DiscountType {
   static percentage = "PERCENTAGE";
   static rupee = "RUPEE";
 }
+
+export class DiscountStatus {
+  static pending = "Discount_Pending";
+  static approved = "Approved";
+}

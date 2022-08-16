@@ -1,3 +1,4 @@
+//@ts-noCheck
 import React from "react";
 import { Combobox } from "@headlessui/react";
 import discountsService from "../../services/discount.service";

@@ -50,7 +50,8 @@ class CONFIG {
         configObj.url = "http://localhost:3002";
         break;
       case "play":
-        configObj.url = "https://orders.play.medeintegra.dev";
+        configObj.url = "http://localhost:3002";
+        // configObj.url = "https://orders.play.medeintegra.dev";
 
         break;
       case "test":
@@ -74,7 +75,7 @@ class CONFIG {
           paymentCheckoutCreate: "orders/create",
           createReferenceId:
             "orders/ahll/UpdateOrderIdWithCOMReferrenceIdByFilter",
-          
+
           updateMedexOrderByOrderId: "orders/updateMedexOrderByOrderId",
           checkoutByOrderId: "orders/checkoutByOrderId",
           updateTransactionInfoByOrderId:

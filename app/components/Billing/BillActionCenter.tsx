@@ -1,6 +1,10 @@
 //@no-check
 import { Listbox, Transition } from "@headlessui/react";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import {
+  MedexOrderStatus,
+  MedexOrderType,
+  DiscountStatus,
+} from "../../models/MedexOrder";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
 import { dateNew } from "./ReUsableFunctions";
@@ -433,7 +437,7 @@ const BillActionCenter = ({
               {ApiData?.status === MedexOrderStatus.CLOSED ||
               ApiData?.status === MedexOrderStatus.CANCELLED ||
               ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
-              discountInfo?.approvalRequiered ||
+              ApiData?.discountStatus === DiscountStatus.pending ||
               hidecancel ? null : (
                 <Listbox
                   value={selectedCheckout}
@@ -538,6 +542,16 @@ const BillActionCenter = ({
                   )}
                 </Listbox>
               )}
+
+              {ApiData?.discountStatus === DiscountStatus.pending ? (
+                <button
+                  onClick={updateHandler}
+                  type="submit"
+                  className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
+                  Go To Approve
+                </button>
+              ) : null}
 
               {(ApiData?.status === MedexOrderStatus.CLOSED ||
                 ApiData?.status === MedexOrderStatus.PENDING) &&
