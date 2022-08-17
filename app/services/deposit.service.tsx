@@ -86,7 +86,7 @@ update(depositId: any, data: any) {
 getDepositsByStatus(status: any, facilityId: any){
   return axios({
     method: HTTP_METHODS.GET,
-    url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.getDeposistsByStatus}/status=${status}?facilityId={facilityId}`,
+    url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.getDepositsByStatus}/${status}?facilityId=${facilityId}`,
 
     // url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.getDepositsByStatus}/${status}`,
 });

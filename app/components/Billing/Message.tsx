@@ -1,15 +1,27 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import handler from "../../pages/api/hello";
+import { PREFERENCE_TYPES } from "../../constants";
+import { useAppSelector } from "../../redux/hooks";
+// import handler from "../../pages/api/hello";
 
 
 const Message = ({ apiSchemaData, setApiSchemaData, creditAt, setCreditAt }: any) => {
   
 const[reason,setReason]=useState();
+const[refundTo, setRefundTo] = useState();
+const[refundType, setRefundType] = useState();
+
+const loggedInUserPreferences: any = useAppSelector((state) => state.preferences);
+console.log("loggedInUserPreferences", loggedInUserPreferences)
+const preference = loggedInUserPreferences.find((pref: any) => pref.preferenceType === PREFERENCE_TYPES.BILLING)
+console.log("billing preference", preference);
+
   const handler = (e: any) => {
       setReason(e.target.value);
+    
   }
-  console.log(apiSchemaData,"apiSchemaData");
+  console.log(reason,"reason1111")
+
   if(apiSchemaData?.cancelInfo===undefined||apiSchemaData?.cancelInfo===null){
     
   }
@@ -19,6 +31,16 @@ const[reason,setReason]=useState();
   
   setApiSchemaData(apiSchemaData);
 
+  const refundInfo = {
+    refundTo: "corp",
+    refundType: "wallet",
+  }
+
+  if(apiSchemaData?.status == 'pending' || apiSchemaData?.status == "closed"){
+  apiSchemaData["refundInfo"] = refundInfo;
+}
+
+  console.log(apiSchemaData,"Dataaa")
   
   // const clientTypeHandler = (e: any) => {
   //   setClientType(e.target.value)
@@ -29,14 +51,16 @@ const[reason,setReason]=useState();
   // const bankDetailsHandler = (e: any) => {
   //   setBankDetails('')
   // }
+
   const handleChange = async (e: any) => {
     const { name, value } = e.target;
+  console.log(e.target.value,"testAt")
+
     await setCreditAt({
-      ...creditAt,
-      [name]: value,
-    });
-    // console.log("set Credit details", creditAt)
+      ...creditAt, [name]:value
+    })
   }
+
   return (
     <div className="w-full  px-5 py-3 border-t border-grey-200 space-y-3">
       {/* <form onSubmit={handleSubmit(reasonHandler)}> */}

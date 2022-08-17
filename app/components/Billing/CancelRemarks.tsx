@@ -8,7 +8,7 @@ import { MedexOrderStatus } from "../../models/MedexOrder";
 
 const CancelRemarksDialogBox = ({ openCancelRemarks, setOpenCancelRemarks ,ApiData,creditAt,setCreditAt,setApiSchemaData,cancelPackage,reason,setReason}: any) => {
   const router = useRouter();
-  
+  console.log(reason,"reasonnnn")
 
   const disableModule = () => {
     setOpenCancelRemarks(false);

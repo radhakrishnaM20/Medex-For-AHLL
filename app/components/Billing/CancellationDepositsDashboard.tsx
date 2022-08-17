@@ -10,7 +10,7 @@ export const CancellationDepositsDashboard = () => {
     (state: any) => state.loggedInUserInfo
   );
 
-  // console.log("logged in user info", loggedInUser)
+  console.log("logged in user info", loggedInUser)
 
   useEffect(() => {
     getDepositsData();

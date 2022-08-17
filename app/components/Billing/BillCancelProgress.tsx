@@ -259,7 +259,7 @@ const BillCancelProgress = () => {
 
       <div className="mb-24">
         <AdditionalCancellationInfo 
-        apiSchemaData={apiSchemaData?.cancelInfo} 
+        cancelInfo={apiSchemaData} 
         />
       </div>
 

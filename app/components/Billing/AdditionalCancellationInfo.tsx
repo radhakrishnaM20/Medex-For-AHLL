@@ -1,6 +1,10 @@
-export const AdditionalCancellationInfo = (apiSchemaData: any) => {
+import moment from "moment";
 
-  console.log("apischemadata", apiSchemaData)
+export const AdditionalCancellationInfo = (cancelInfo: any) => {
+
+  console.log("cancel info", cancelInfo)
+  var cancelledAt = new Date(cancelInfo?.cancelInfo?.cancelledAt * 1000)
+  console.log("cancelled at", cancelledAt)
 
   return (
     <div >
@@ -17,12 +21,23 @@ export const AdditionalCancellationInfo = (apiSchemaData: any) => {
               </dt>
               <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
                   <p>
-                    {/* {apiSchemaData?.apiSchemaData?.cancelInfo?.cancelReason} */}
-                    </p>
+                  {/* {cancelInfo?.cancelInfo?.cancelReason}                     */}
+                  </p>
               </dd>
             </div>
-          </dl>
 
+            <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-gray-500">
+                Cancelled At
+              </dt>
+              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
+                  <p>
+                  {/* { moment(cancelInfo?.cancelInfo?.cancelledAt).format('lll') ? moment(cancelInfo?.cancelInfo?.cancelledAt).format('lll') : "---" }                     */}
+                  </p>
+              </dd>
+            </div>
+
+          </dl>
         </div>
       </div>
     </div>

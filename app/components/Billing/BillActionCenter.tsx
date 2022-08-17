@@ -10,7 +10,6 @@ import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
 import DailogBox from "./DailogBox";
-import Message from "../billsupportDashboard/Message";
 import CancelRemarksDialogBox from "./CancelRemarks";
 import ahllbillingService from "../../services/ahllbilling.service";
 
@@ -32,11 +31,13 @@ const checkoutOptions = [
   },
 ];
 
+
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
 
-const initialValues = {
+const 
+initialValues = {
   clientType: "customer",
   refundMode: "bank_transfer",
   accountName: "",
@@ -149,7 +150,9 @@ const BillActionCenter = ({
 
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
+
   const cancelPackage = (e: any) => {
+    console.log(reason,"reason")
     if (reason === undefined || reason === null || reason === "") {
       setTitleDatavalue("Please Enter Cancel Remarks");
       setOpen(true);
