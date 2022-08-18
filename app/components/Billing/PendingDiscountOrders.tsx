@@ -153,7 +153,7 @@ function PendingDiscountOrders() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
                       <p className="flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full">
-                        {contest?.discountStatus}
+                        {contest?.discountInfo?.discountStatus}
                       </p>
                     </td>
                     <td

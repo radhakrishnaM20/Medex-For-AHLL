@@ -28,7 +28,15 @@ export class DiscountType {
   static rupee = "RUPEE";
 }
 
+export class DiscountApplyingAs {
+  static Promotional = "PROMOTIONAL_DISCOUNT";
+  static Referral = "REFERAL_DISCOUNT";
+  static Employee = "EMPLOYEE_DISCOUNT";
+  static EmployeeDependent = "EMPLOYEE_DEPENDANT_DISCOUNT";
+}
+
 export class DiscountStatus {
   static pending = "Discount_Pending";
   static approved = "Approved";
+  static canProceed = "Can_Proceed";
 }

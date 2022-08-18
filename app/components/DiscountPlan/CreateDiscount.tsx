@@ -2,13 +2,9 @@
 import React, { useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { useState } from "react";
-import content from "../../services/content.service";
-import skuservice from "../../services/sku.service";
 import { useRouter } from "next/router";
-import { useAppSelector } from "../../redux/hooks";
-import Router from "next/router";
 import discountsService from "../../services/discount.service";
-import moment from "moment";
+import { DiscountApplyingAs } from "../../models/MedexOrder";
 
 function Discount() {
   const router = useRouter();
@@ -135,10 +131,10 @@ function Discount() {
     //   alert("from date cannot be less than today date");
     //   return;
     // }
-    if (toDateLessThanFromDate) {
-      alert("to date cannot be less than from date");
-      return;
-    }
+    // if (toDateLessThanFromDate) {
+    //   alert("to date cannot be less than from date");
+    //   return;
+    // }
 
     console.log(e, "value from form");
 
@@ -186,11 +182,11 @@ function Discount() {
 
   const discountPlanCatagories = [
     { value: "", label: "Select-One", hidden: true },
-    { value: "PROMOTIONAL_DISCOUNT", label: "Promotionl Discount" },
-    { value: "REFERAL_DISCOUNT", label: "Referal Discount" },
-    { value: "EMPLOYEE_DISCOUN", label: "Employee Discount" },
+    { value: DiscountApplyingAs.Promotional, label: "Promotionl Discount" },
+    { value: DiscountApplyingAs.Referral, label: "Referal Discount" },
+    { value: DiscountApplyingAs.Employee, label: "Employee Discount" },
     {
-      value: "EMPLOYEE_DEPENDANT_DISCOUNT",
+      value: DiscountApplyingAs.EmployeeDependent,
       label: "Employe Dependant Discount",
     },
   ];
@@ -385,7 +381,7 @@ function Discount() {
                             // value={field.value}
                             // onChange={(e) => settingEffectiveDateFrom(e)}
                             className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                            disabled={isViewMode || editStatus === "true"}
+                            disabled={isViewMode}
                           />
                         )}
                         name="fromDate"

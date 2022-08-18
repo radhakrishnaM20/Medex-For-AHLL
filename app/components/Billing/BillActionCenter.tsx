@@ -388,18 +388,21 @@ const BillActionCenter = ({
                 MedexOrderStatus.CANCELLATION_IN_PROGRESS ? null : (
                 //  {tableItemData : ""}
                 <div>
-                  <button
-                    onClick={updateHandler}
-                    style={{
-                      // backgroundColor: disable ? "#6B7AA1" : "",
-                      pointerEvents: "initial",
-                      //color: disable ? "lightgrey" : "",
-                    }}
-                    type="submit"
-                    className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                  >
-                    Save as Draft
-                  </button>
+                  {ApiData?.discountInfo?.discountStatus ===
+                  DiscountStatus.pending ? null : (
+                    <button
+                      onClick={updateHandler}
+                      style={{
+                        // backgroundColor: disable ? "#6B7AA1" : "",
+                        pointerEvents: "initial",
+                        //color: disable ? "lightgrey" : "",
+                      }}
+                      type="submit"
+                      className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    >
+                      Save as Draft
+                    </button>
+                  )}
 
                   <button
                     // onClick={() => setShowEstimateModal(true)}
@@ -438,7 +441,8 @@ const BillActionCenter = ({
               {ApiData?.status === MedexOrderStatus.CLOSED ||
               ApiData?.status === MedexOrderStatus.CANCELLED ||
               ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
-              ApiData?.discountStatus === DiscountStatus.pending ||
+              ApiData?.discountInfo?.discountStatus ===
+                DiscountStatus.pending ||
               router?.query?.toApprove ||
               hidecancel ? null : (
                 <Listbox
@@ -553,7 +557,8 @@ const BillActionCenter = ({
                 >
                   Approve
                 </button>
-              ) : ApiData?.discountStatus === DiscountStatus.pending ? (
+              ) : ApiData?.discountInfo?.discountStatus ===
+                DiscountStatus.pending ? (
                 <button
                   onClick={updateHandler}
                   type="submit"

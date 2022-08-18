@@ -27,6 +27,7 @@ class CONFIG {
           getAllDiscountPlans: "discounts/allDiscountsPlan",
           discountPlanByPlanId: "discounts/discountPlanId",
           updateDiscountPlanByPlanId: "discounts/updateDiscountPlan",
+          getActiveDiscountPlans: "discounts/activeDiscountPlans",
         },
       },
     };

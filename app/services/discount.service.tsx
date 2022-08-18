@@ -34,6 +34,13 @@ class DiscountService {
     });
   }
 
+  getActiveDiscountPlans() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.discountConfig.url}/${this.discountConfig.path.ahllEmployer.getActiveDiscountPlans}`,
+    });
+  }
+
   getDiscountPlanByPlanId(planId: any) {
     return axios({
       method: HTTP_METHODS.GET,

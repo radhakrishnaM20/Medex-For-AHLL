@@ -6,19 +6,26 @@ import { useState, useEffect } from "react";
 import { DiscountType } from "../../models/MedexOrder";
 import { CheckIcon } from "@heroicons/react/solid";
 import Fuse from "fuse.js";
+import { nanoid } from "nanoid";
+import blobService from "../../services/blob.service";
 
 function ApplyDiscount({ discountInfo, applyDiscount }: any) {
   const [getAllDiscountPlans, setGetAllDiscountPlans] = useState([]);
   const [filterDiscountPlans, setFilterDiscountPlans] = useState([]);
+  const [showDocuments, setShowDocuments] = useState(false);
+  const [employeeDocuments, setEmployeeDocuments] = useState({});
+  const [blobUrl, setBlobUrl] = useState({});
 
   function classNames(...classes: (string | boolean)[]) {
     return classes.filter(Boolean).join(" ");
   }
   const callDiscountPlans = async () => {
-    const discountPlans = await discountsService.getAllDiscountPlan();
-    console.log(discountPlans?.data?.getAllDiscounts, "discount plans");
-    setGetAllDiscountPlans(discountPlans?.data?.getAllDiscounts);
+    const discountPlans = await discountsService.getActiveDiscountPlans();
+    console.log(discountPlans?.data?.getActiveDiscounts, "discount plans");
+    setGetAllDiscountPlans(discountPlans?.data?.getActiveDiscounts);
   };
+
+  console.log(getAllDiscountPlans, "discount getting");
 
   const filterDiscount = (e: any) => {
     const usingFuse = new Fuse(getAllDiscountPlans, {
@@ -32,6 +39,29 @@ function ApplyDiscount({ discountInfo, applyDiscount }: any) {
   useEffect(() => {
     callDiscountPlans();
   }, []);
+  const uploadDocuments = async (event: any) => {
+    const file = event.target.files;
+    let reader = new FileReader();
+    reader.readAsDataURL(file[0]);
+    reader.onload = (e) => {
+      const imageData = { file: e.target?.result };
+      setEmployeeDocuments(imageData);
+    };
+    const formData = new FormData();
+    formData.append("file", file[0]);
+    const photoid = nanoid();
+    const data = {
+      photoid: photoid,
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: formData,
+    };
+    const uploadResult = await blobService.uploadBlob(data);
+    const result = JSON.parse(JSON.stringify(uploadResult));
+    console.log(result.data.data.blobUrl, `blobyrll`);
+    setBlobUrl(result.data.data.blobUrl);
+  };
+  console.log(employeeDocuments, "employe documents");
   return (
     <div className="border-t bg-white">
       <div className="p-4">
@@ -119,24 +149,61 @@ function ApplyDiscount({ discountInfo, applyDiscount }: any) {
               </ul>
             </div>
           </Combobox>
-          {discountInfo?.planName ? (
-            <div className="flex ">
-              <div className="sm:col-span-1">
-                <dt className="text-md mt-2 mr-1 font-bold text-gray-900">
-                  Applied Discount
-                </dt>
+          <div className="flex">
+            {discountInfo?.planName ? (
+              <div className="flex">
+                <div className="flex ml-8">
+                  <div className="sm:col-span-1">
+                    <dt className="text-md mt-2 mr-1 font-bold text-gray-900">
+                      Applied Discount
+                    </dt>
+                  </div>
+                  <div className=" bg-indigo-100 text-indigo-800 h-10 rounded-full tems-center px-4 py-2 ">
+                    {discountInfo?.planName}
+                  </div>
+                </div>
+                <div className="ml-3 bg-blue-100 text-blue-800 h-10  rounded-full tems-center px-4 py-2 ">
+                  {discountInfo?.discountStatus}
+                </div>
               </div>
-              <div className=" bg-indigo-100 text-indigo-800 rounded-full tems-center px-4 py-2 ">
-                {discountInfo?.planName}
+            ) : null}
+
+            {/* {
+              <div className="flex mt-3">
+                <div className="sm:col-span-1">
+                  <dt className="text-md mt-2 mr-1 font-bold text-gray-900">
+                    Discount Status
+                  </dt>
+                </div>
+                <div className="ml-3 bg-blue-100 text-blue-800 rounded-full tems-center px-4 py-2 ">
+                  {apiSchemaData?.discountStatus}
+                </div>
               </div>
-            </div>
-          ) : null}
+            } */}
+          </div>
 
           {discountInfo?.documentsRequired ? (
-            <div>
-              <button className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-                Upload Documents
-              </button>
+            <div
+              // className="sm:col-span-1 mt-3  w-44"
+              onMouseEnter={() => setShowDocuments(true)}
+              onMouseLeave={() => setShowDocuments(false)}
+            >
+              <label className=" flex flex-col items-center  bg-blue-500 hover:bg-blue-700 text-white  rounded-lg shadow-lg tracking-wide uppercase border border-blue cursor-pointer ">
+                {/* <svg
+                  className="w-6 h-6"
+                  fill="currentColor"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 20 20"
+                >
+                  <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                </svg> */}
+                <p className="px-3 py-3">Upload Documents</p>
+                <input
+                  type="file"
+                  className="hidden"
+                  onChange={(e) => uploadDocuments(e)}
+                />
+              </label>
             </div>
           ) : null}
         </div>

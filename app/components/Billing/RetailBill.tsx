@@ -124,7 +124,6 @@ const RetailBill = () => {
         apiSchemaFormat.lineItems = medexOrder?.lineItems;
 
         apiSchemaData.discountInfo = medexOrder?.discountInfo;
-        apiSchemaData.discountStatus = medexOrder?.discountStatus;
 
         apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
         apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
@@ -610,24 +609,40 @@ const RetailBill = () => {
       }
     });
     apiSchemaData.discountInfo = {
-      planId: discountInfo?.planId,
-      planCategory: discountInfo?.planCatagory,
-      planName: discountInfo?.planName,
+      planId: item?.planId,
+      planCategory: item?.planCatagory,
+      planName: item?.planName,
       discountInfo: {
-        discountType: discountInfo?.discountInfo?.discountType,
-        discountValue: discountInfo?.discountInfo?.discountValue,
+        discountType: item?.discountInfo?.discountType,
+        discountValue: item?.discountInfo?.discountValue,
       },
-      approvalRequiered: discountInfo?.approvalRequiered,
-      documentsRequired: discountInfo?.documentsRequired,
+      approvalRequiered: item?.approvalRequiered,
+      documentsRequired: item?.documentsRequired,
     };
-    if (discountInfo?.approvalRequiered) {
-      apiSchemaData.discountStatus = DiscountStatus.pending;
+    console.log(item, "discount info in apply discount");
+    if (item?.approvalRequiered === true) {
+      item.discountStatus = DiscountStatus.pending;
+      apiSchemaData.discountInfo.discountStatus = DiscountStatus.pending;
+    } else {
+      item.discountStatus = DiscountStatus.canProceed;
+      apiSchemaData.discountInfo.discountStatus = DiscountStatus.canProceed;
     }
+    setDiscountInfo(item);
     setApiSchemaData(apiSchemaData);
+
+    let currentDate = new Date();
+    let toDate = new Date(item.endDate);
+    console.log(
+      currentDate,
+      toDate,
+      currentDate < toDate,
+      item.endDate,
+      "date comparing"
+    );
   };
 
   const approveDiscount = () => {
-    apiSchemaData.discountStatus = DiscountStatus.approved;
+    apiSchemaData.discountInfo.discountStatus = DiscountStatus.approved;
     setApiSchemaData(apiSchemaData);
     updateHandler();
   };

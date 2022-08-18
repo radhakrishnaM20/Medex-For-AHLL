@@ -306,29 +306,6 @@ const ViewCustomPage = () => {
     }
   };
 
-  const applyDiscount = (item: any) => {
-    console.log("selected discount", item);
-    let tempTableItemData = [...tableItemData];
-    tempTableItemData = tableItemData?.map((res) => {
-      if (res?.discountInfo?.isDiscountApplicable) {
-        res.discountApliedIn = item?.discountInfo?.discountType;
-        res.discount = item?.discountInfo?.discountValue;
-        if (item?.discountInfo?.discountType === DiscountType.percentage) {
-          res.priceAfterDiscount =
-            res.unitPrice * res.quantity -
-            (res.unitPrice * res.quantity * item?.discountInfo?.discountValue) /
-              100;
-          console.log(tempTableItemData, "temp table item data");
-          setTableItemData(tempTableItemData);
-        } else {
-          res.priceAfterDiscount =
-            res.unitPrice * res.quantity - item?.discountInfo?.discountValue;
-          setTableItemData(tempTableItemData);
-        }
-      }
-    });
-  };
-
   console.log(apiSchemaData, "api schema data first");
   console.log(getDiscountStatus, "is discount enabled");
   //====================================Create order ===============================
@@ -871,7 +848,6 @@ const ViewCustomPage = () => {
             searchItemFrom={SearchItemFrom.SKU}
             rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
             onItemSelected={onItemSelected}
-            applyDiscount={applyDiscount}
           />
         ) : null}
       </div>
@@ -892,7 +868,7 @@ const ViewCustomPage = () => {
           hidecancel={hidecancel}
           mappedItems={mappedItems}
           setMappedItems={setMappedItems}
-          isDiscountEnabled={getDiscountStatus}
+          // isDiscountEnabled={getDiscountStatus}
         />
       </div>
       <div>
