@@ -57,7 +57,8 @@ const CancelRemarksDialogBox = ({ openCancelRemarks, setOpenCancelRemarks ,ApiDa
                   setApiSchemaData={setApiSchemaData}
                   creditAt={creditAt}
                   setCreditAt={setCreditAt}
-                  reason={reason} setReason={setReason}
+                  reason={reason} 
+                  setReason={setReason}
                 />
               ) : null}
             </div>

@@ -12,6 +12,8 @@ import moment from "moment";
 import DailogBox from "./DailogBox";
 import CancelRemarksDialogBox from "./CancelRemarks";
 import ahllbillingService from "../../services/ahllbilling.service";
+import { ordersSchema } from "../../schemaFiles/orders";
+
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -64,6 +66,21 @@ const BillActionCenter = ({
   const [showPrintInvoice, setPrintInvoice] = useState(true);
   const [openCancelRemarks, setOpenCancelRemarks] = useState(false);
   const [reason, setReason] = useState();
+
+  console.log("ordersschemaaa", ordersSchema?.refundInfo)
+
+  // ordersSchema.refundInfo = {
+  //   refundTo:{
+  //     refundTo:"",
+  //     refundToId:""
+  //   },
+  //   refundTypes:{
+
+  //   }
+  // }
+  // const dataSet = {
+   
+  // }
 
   const cancelbillHandler = () => {
     MedexOrderStatus.HIDDEN = true;
@@ -152,7 +169,23 @@ const BillActionCenter = ({
 
 
   const cancelPackage = (e: any) => {
-    console.log(reason,"reason")
+
+    // console.log(reason,"reason");
+    // console.log(creditAt,"reason");
+    // const refundSchema = {
+     
+    // };
+    if(creditAt?.refundMode === "bank_transfer"){
+      const bankTransferSchema = {
+        accountName : creditAt?.accountName,
+        accountNo : creditAt?.accountNo,
+        ifsc : creditAt?.ifsc
+      }
+      console.log("bank transfer schema", bankTransferSchema);
+    }
+
+
+
     if (reason === undefined || reason === null || reason === "") {
       setTitleDatavalue("Please Enter Cancel Remarks");
       setOpen(true);
@@ -255,7 +288,10 @@ const BillActionCenter = ({
       pathname:"/print/invoicePdf",
       query:{ orderId: orderId, authToken: exchangeToken }
      })
+
   }
+
+  
 
   //console.log(ApiData.lineItems.filter((items:any)=>{items.isCancelled===true}).length,"length")
   return (
