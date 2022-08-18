@@ -39,4 +39,5 @@ export class DiscountStatus {
   static pending = "Discount_Pending";
   static approved = "Approved";
   static canProceed = "Can_Proceed";
+  static rejected = "Discount_Rejected";
 }

@@ -649,6 +649,7 @@ const RetailBill = () => {
 
   const rejectDiscount = () => {
     apiSchemaData.discountInfo.discount = 0;
+    apiSchemaData.discountInfo.discountStatus = DiscountStatus.rejected;
 
     apiSchemaData.totalAfterDiscount = apiSchemaData?.totalAmount;
 
