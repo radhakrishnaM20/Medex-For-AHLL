@@ -353,10 +353,12 @@ const RetailBill = () => {
     webhookUrl: "",
     customerInfo: {
       customerId: apiSchemaData?.customerInfo?.appUserId,
+      firstName:apiSchemaData?.customerInfo?.fullName?.split(' ').length>0?apiSchemaData?.customerInfo?.fullName?.split(' ')[0]:apiSchemaData?.customerInfo?.fullName,
+      lastName:apiSchemaData?.customerInfo?.fullName?.split(' ').length>1?apiSchemaData?.customerInfo?.fullName?.split(' ')[1]:apiSchemaData?.customerInfo?.fullName,
       email: apiSchemaData?.customerInfo?.email,
       phoneNumber: apiSchemaData?.customerInfo?.phone
     },
-    checkoutAmount:apiSchemaData?.totalAmount, 
+    checkoutAmount:partialAmount?Math.round(partialAmount*100): Math.round(apiSchemaData?.totalAmount)*100, 
     checkoutStatus: "initiated"
   };
 
@@ -421,17 +423,18 @@ const RetailBill = () => {
       apiSchemaData.lineItems = tableItemData;
       setApiSchemaData(apiSchemaData);
       AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
-        tableItemData?.map((items: any) => {
-          const packageschema = {
-            itemId: items?.itemId,
-            itemName: items?.itemName,
-            unitPrice: items?.unitPrice,
-            quantity: items?.quantity
-          };
-          objPackageList.push(packageschema);
-        })
+        // tableItemData?.map((items: any) => {
+        //   const packageschema = {
+        //     itemId: items?.itemId,
+        //     itemName: items?.itemName,
+        //     unitPrice: items?.unitPrice,
+        //     quantity: items?.quantity
+        //   };
+        //   objPackageList.push(packageschema);
+        // })
         paymentOrderCreate.orderRefId = res?.data?.orderId;
-        paymentOrderCreate.lineItems=objPackageList;
+        paymentOrderCreate.checkoutAmount = partialAmount?partialAmount*100:apiSchemaData?.totalAmount*100;
+       // paymentOrderCreate.lineItems=objPackageList;
 
         AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
           if (res?.data?.checkoutId) {
