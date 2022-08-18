@@ -12,6 +12,7 @@ import configService from "../../config";
 import MedeXLoadingOverlay from "../medex_loading_overlay";
 import LoginPage from "../../pages/login";
 import { useRouter } from "next/router";
+import { storeLoggedInUserPreferencesInfo } from "../../redux/slices/preferences";
 
 export default function withAuthHoc(WrappedComponent: any) {
   console.log("Auth hoc rendered");
@@ -48,6 +49,9 @@ export default function withAuthHoc(WrappedComponent: any) {
         dispatch(storeLoggedInUserInfo(response.data?.medexResource));
         dispatch(storeDecodedTokenInfo(decodedTokenInfo));
         localStorage.setItem("exchangeToken", `${response.data?.token}`);
+
+        const prefRes = await iamService.getPreferences();
+        dispatch(storeLoggedInUserPreferencesInfo(prefRes.data?.preferences));
       },
       []
     );
