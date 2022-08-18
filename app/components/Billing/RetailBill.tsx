@@ -854,6 +854,8 @@ const RetailBill = () => {
         <ApplyDiscount
           applyDiscount={applyDiscount}
           discountInfo={discountInfo}
+          apiSchemaData={apiSchemaData}
+          setApiSchemaData={setApiSchemaData}
         />
       </div>
 

@@ -17,6 +17,7 @@ import DailogBox from "./DailogBox";
 import Message from "../billsupportDashboard/Message";
 import CancelRemarksDialogBox from "./CancelRemarks";
 import ahllbillingService from "../../services/ahllbilling.service";
+import AlertMesseages from "./AlertMesseages";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -69,6 +70,8 @@ const BillActionCenter = ({
   const [showPrintInvoice, setPrintInvoice] = useState(true);
   const [openCancelRemarks, setOpenCancelRemarks] = useState(false);
   const [reason, setReason] = useState();
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
 
   const cancelbillHandler = () => {
     MedexOrderStatus.HIDDEN = true;
@@ -260,6 +263,19 @@ const BillActionCenter = ({
     });
   };
 
+  const goToApprove = () => {
+    if (
+      (ApiData?.discountInfo?.documentsRequired &&
+        ApiData?.discountInfo?.documentsForDiscount == null) ||
+      ApiData?.discountInfo?.documentsForDiscount == undefined
+    ) {
+      setAlertMessageStatus(true);
+      setAlertMessage("Please Upload The Documents");
+    } else {
+      updateHandler();
+    }
+  };
+
   //console.log(ApiData.lineItems.filter((items:any)=>{items.isCancelled===true}).length,"length")
   return (
     <>
@@ -267,6 +283,11 @@ const BillActionCenter = ({
         open={open}
         setOpen={setOpen}
         titleDataValue={titleDataValue}
+      />
+      <AlertMesseages
+        open={alertMessageStatus}
+        setOpen={setAlertMessageStatus}
+        message={alertMessage}
       />
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
       <Modal
@@ -558,9 +579,11 @@ const BillActionCenter = ({
                   Approve
                 </button>
               ) : ApiData?.discountInfo?.discountStatus ===
-                DiscountStatus.pending ? (
+                  DiscountStatus.pending &&
+                (ApiData?.status === MedexOrderStatus.OPEN ||
+                  ApiData?.status === MedexOrderStatus.NEW) ? (
                 <button
-                  onClick={updateHandler}
+                  onClick={goToApprove}
                   type="submit"
                   className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >
