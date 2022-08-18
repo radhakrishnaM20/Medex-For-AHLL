@@ -484,7 +484,7 @@ const ViewCustomPage = () => {
         paymentOrderCreate.medexOrderId = res?.data?.orderId;
         let paymetOrder = paymentOrderCreate;
         paymetOrder.medexOrderId = res?.data?.orderId;
-        AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
+        AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
           if (res?.data?.checkoutId) {
             let razorpayLink = AHLLBilling.connectRazorpaygateway(
               res?.data?.checkoutId,
@@ -497,7 +497,7 @@ const ViewCustomPage = () => {
         });
       });
     } else {
-      AHLLBilling.paymentOrderCreate(paymentOrderCreate).then((res) => {
+      AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
         if (res?.data?.checkoutId) {
           let razorpayLink = AHLLBilling.connectRazorpaygateway(
             res?.data?.checkoutId,
@@ -839,7 +839,7 @@ const ViewCustomPage = () => {
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
 
-      <div>
+      <div style={{marginTop:"10%"}}>
         {/* {apiSchemaData?.orderType === MedexOrderType.RETAIL || apiSchemaData?.rateCardInfo?.rateCardId ? ( */}
         {apiSchemaData.status === MedexOrderStatus.OPEN ||
         apiSchemaData.status === MedexOrderStatus.NEW ? (
@@ -857,7 +857,7 @@ const ViewCustomPage = () => {
               creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
       </div> */}
 
-      <div>
+      <div >
         <ItemsList
           ApiData={apiSchemaData}
           setApiSchemaData={setApiSchemaData}

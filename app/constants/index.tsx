@@ -5,3 +5,7 @@ export enum HTTP_METHODS {
   PATCH='patch',
   DELETE = "delete",
 }
+
+export enum PREFERENCE_TYPES {
+  BILLING = "BILLING"
+}

@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from "react";
+import EmrStudioConfig from "../config/medexAppsConfig";
 import {
   Dialog,
   Disclosure,
@@ -15,6 +16,20 @@ import {
   XIcon,
   MenuIcon,
   BellIcon,
+  ScaleIcon,
+  CreditCardIcon,
+  UserGroupIcon,
+  DocumentReportIcon,
+  CogIcon,
+  QuestionMarkCircleIcon,
+  ShoppingCartIcon,
+  AcademicCapIcon,
+  BadgeCheckIcon,
+  ReceiptRefundIcon,
+  ExclamationCircleIcon,
+  CalendarIcon,
+  CashIcon,
+  ShieldCheckIcon,
 } from "@heroicons/react/outline";
 import { SearchIcon, SelectorIcon } from "@heroicons/react/solid";
 import { useRouter } from "next/router";
@@ -39,6 +54,73 @@ const userNavigation = [
   { name: "Settings", href: "/resource/settings" },
 ];
 
+const navigation = [
+  { name: "Home", href: "/home", icon: HomeIcon, current: true },
+  {
+    name: "Billing",
+    href: "/billing/openBill",
+    icon: ShoppingCartIcon,
+    current: false,
+  },
+  {
+    name: "Fulfillment",
+    href: "/fulfillments/dashboard",
+    icon: CashIcon,
+    current: false,
+  },
+  {
+    name: "Emr Studio",
+    href: EmrStudioConfig.getEmrStudioUrl(),
+    icon: CalendarIcon,
+    current: false,
+  },
+  {
+    name: "Scm",
+    href: EmrStudioConfig.getScmUrl(),
+    icon: ReceiptRefundIcon,
+    current: false,
+  },
+  {
+    name: "Masters",
+    href: "http://localhost:1337/admin",
+    icon: AcademicCapIcon,
+    current: false,
+  },
+  {
+    name: "Approval Desk",
+    href: "/cancellation/cancellationDashboard",
+    icon: ExclamationCircleIcon,
+    current: false,
+  },
+];
+const secondaryNavigation = [
+  { name: "Settings", href: "#", icon: CogIcon },
+  { name: "Help", href: "#", icon: QuestionMarkCircleIcon },
+  { name: "Privacy", href: "#", icon: ShieldCheckIcon },
+];
+const cards = [
+  { name: "Account balance", href: "#", icon: ScaleIcon, amount: "$30,659.45" },
+  // More items...
+];
+const transactions = [
+  {
+    id: 1,
+    name: "Payment to Molly Sanders",
+    href: "#",
+    amount: "$20,000",
+    currency: "USD",
+    status: "success",
+    date: "July 11, 2020",
+    datetime: "2020-07-11",
+  },
+  // More transactions...
+];
+const statusStyles = {
+  success: "bg-green-100 text-green-800",
+  processing: "bg-yellow-100 text-yellow-800",
+  failed: "bg-gray-100 text-gray-800",
+};
+
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
@@ -48,7 +130,7 @@ function MedeXAppShell({
   localLogin,
   localLogout,
   clearLocalStorage,
-  removeAppshellHtml
+  removeAppshellHtml,
 }: any) {
   const router = useRouter();
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
@@ -117,208 +199,316 @@ function MedeXAppShell({
   // alert("hi");
   window.addEventListener("chatwoot:ready", supportHandler);
 
-  // (function (d, t) {
-  //   var BASE_URL = "http://0.0.0.0:3000";
-  //   var g = d.createElement(t),
-  //     s = d.getElementsByTagName(t)[0];
-
-  //   console.log("gggggggggggg", g);
-  //   // g.src=BASE_URL+"/packs/js/sdk.js";
-  //   // g.defer = true;
-  //   // g.async = true;
-  //   // s.parentNode.insertBefore(g,s);
-  //   g.onload = function () {
-  //     // window.chatwootSDK.run({
-  //     //   websiteToken: '2Ww88XZJwMm79T99oy2mhyq1',
-  //     //   baseUrl: BASE_URL
-  //     // })
-  //   };
-  // })(document, "script");
-
-  // const supportHandler = () => {
-  //   // alert("hi");
-  //   window.addEventListener("chatwoot:ready", function () {
-  //     (function (d, t) {
-  //       var BASE_URL = "http://0.0.0.0:3000";
-  //       var g = d.createElement(t),
-  //         s = d.getElementsByTagName(t)[0];
-
-  //       console.log("gggggggggggg", g);
-  //       // g.src=BASE_URL+"/packs/js/sdk.js";
-  //       // g.defer = true;
-  //       // g.async = true;
-  //       // s.parentNode.insertBefore(g,s);
-  //       g.onload = function () {
-  //         // window.chatwootSDK.run({
-  //         //   websiteToken: '2Ww88XZJwMm79T99oy2mhyq1',
-  //         //   baseUrl: BASE_URL
-  //         // })
-  //       };
-  //     })(document, "script");
-  //   });
-  // };
-
   return !removeAppshellHtml ? (
-    <div className="min-h-full">
+    <div className="min-h-full bg-white">
       <SearchCommandPalette
         show={show}
         setShow={setShow}
         setSearchField={setSearchField}
       />
 
-      {/* When the mobile menu is open, add `overflow-hidden` to the `body` element to prevent double scrollbars */}
-      <Popover
-        as="header"
-        className={({ open }) =>
-          classNames(
-            open ? "fixed inset-0 z-40 overflow-y-auto" : "",
-            "bg-white shadow-sm lg:static lg:overflow-y-visible"
-          )
-        }
-      >
-        <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 border-b">
-          <div className="relative flex justify-between xl:grid xl:grid-cols-12 lg:gap-8">
-            <div className="flex md:absolute md:left-0 md:inset-y-0 lg:static xl:col-span-2">
-              <div className="flex-shrink-0 flex items-center">
-                <Link href="/">
-                  <a>
-                    <img
-                      className="block h-12 w-auto"
-                      src="/hng_logo.png"
-                      alt="Workflow"
-                    />
-                  </a>
-                </Link>
-              </div>
-            </div>
-            <div
-              className="min-w-0 flex-1 md:px-8 lg:px-0 xl:col-span-6"
-              onClick={() => SearchModalViewHandler()}
+      <div className="min-h-full">
+        <Transition.Root show={sidebarOpen} as={Fragment}>
+          <Dialog
+            as="div"
+            className="relative z-40 lg:hidden"
+            onClose={setSidebarOpen}
+          >
+            <Transition.Child
+              as={Fragment}
+              enter="transition-opacity ease-linear duration-300"
+              enterFrom="opacity-0"
+              enterTo="opacity-100"
+              leave="transition-opacity ease-linear duration-300"
+              leaveFrom="opacity-100"
+              leaveTo="opacity-0"
             >
-              <div className="flex items-center px-6 py-4 md:max-w-3xl md:mx-auto lg:max-w-none lg:mx-0 xl:px-0">
-                <div className="w-full">
-                  <label htmlFor="search" className="sr-only">
-                    Search for Customer by Mobile Number
-                  </label>
-                  <div className="relative">
-                    <div className="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center">
-                      <SearchIcon
-                        className="h-5 w-5 text-gray-400"
-                        aria-hidden="true"
-                      />
+              <div className="fixed inset-0 bg-gray-600 bg-opacity-75" />
+            </Transition.Child>
+
+            <div className="fixed inset-0 flex z-40">
+              <Transition.Child
+                as={Fragment}
+                enter="transition ease-in-out duration-300 transform"
+                enterFrom="-translate-x-full"
+                enterTo="translate-x-0"
+                leave="transition ease-in-out duration-300 transform"
+                leaveFrom="translate-x-0"
+                leaveTo="-translate-x-full"
+              >
+                <Dialog.Panel className="relative flex-1 flex flex-col max-w-xs w-full pt-5 pb-4 bg-primary-700">
+                  <Transition.Child
+                    as={Fragment}
+                    enter="ease-in-out duration-300"
+                    enterFrom="opacity-0"
+                    enterTo="opacity-100"
+                    leave="ease-in-out duration-300"
+                    leaveFrom="opacity-100"
+                    leaveTo="opacity-0"
+                  >
+                    <div className="absolute top-0 right-0 -mr-12 pt-2">
+                      <button
+                        type="button"
+                        className="ml-1 flex items-center justify-center h-10 w-10 rounded-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"
+                        onClick={() => setSidebarOpen(false)}
+                      >
+                        <span className="sr-only">Close sidebar</span>
+                        <XIcon
+                          className="h-6 w-6 text-white"
+                          aria-hidden="true"
+                        />
+                      </button>
                     </div>
-                    <input
-                      disabled={true}
-                      id="search"
-                      name="search"
-                      className="block w-full bg-white border border-gray-300 rounded-md py-2 pl-10 pr-3 text-sm placeholder-gray-500 focus:outline-none focus:text-gray-900 focus:placeholder-gray-400 focus:ring-1 focus:ring-rose-500 focus:border-rose-500 sm:text-sm"
-                      placeholder="Search for Customer by Mobile Number"
-                      type="search"
+                  </Transition.Child>
+                  <div className="flex-shrink-0 flex items-center px-4">
+                    <img
+                      className="h-8 w-auto"
+                      src="/ahll_logo.png"
+                      alt="AHLL"
                     />
                   </div>
+                  <nav
+                    className="mt-5 flex-shrink-0 h-full divide-y divide-primary-800 overflow-y-auto"
+                    aria-label="Sidebar"
+                  >
+                    <div className="px-2 space-y-1">
+                      {navigation.map((item) => (
+                        <a
+                          key={item.name}
+                          href={item.href}
+                          className={classNames(
+                            item.current
+                              ? "bg-primary-800 text-white"
+                              : "text-primary-100 hover:text-white hover:bg-primary-600",
+                            "group flex items-center px-2 py-2 text-base font-medium rounded-md"
+                          )}
+                          aria-current={item.current ? "page" : undefined}
+                        >
+                          <item.icon
+                            className="mr-4 flex-shrink-0 h-6 w-6 text-primary-200"
+                            aria-hidden="true"
+                          />
+                          {item.name}
+                        </a>
+                      ))}
+                    </div>
+                    <div className="mt-6 pt-6">
+                      <div className="px-2 space-y-1">
+                        {secondaryNavigation.map((item) => (
+                          <a
+                            key={item.name}
+                            href={item.href}
+                            className="group flex items-center px-2 py-2 text-base font-medium rounded-md text-primary-100 hover:text-white hover:bg-primary-600"
+                          >
+                            <item.icon
+                              className="mr-4 h-6 w-6 text-primary-200"
+                              aria-hidden="true"
+                            />
+                            {item.name}
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  </nav>
+                </Dialog.Panel>
+              </Transition.Child>
+              <div className="flex-shrink-0 w-14" aria-hidden="true">
+                {/* Dummy element to force sidebar to shrink to fit close icon */}
+              </div>
+            </div>
+          </Dialog>
+        </Transition.Root>
+
+        {/* Static sidebar for desktop */}
+        <div className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r">
+          {/* Sidebar component, swap this element with another sidebar if you like */}
+          <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-auto divide-y divide-primary-800">
+            <div className="flex items-center flex-shrink-0 p-4 bg-primary-800">
+              <img
+                onClick={() => (window.location.href = "/")}
+                className="h-20 w-auto cursor-pointer mb-4"
+                src="/ahll_logo_white.png"
+                alt="AHLL"
+              />
+            </div>
+            <nav
+              className="pt-8 flex-1 flex flex-col divide-y divide-primary-800 overflow-y-auto"
+              aria-label="Sidebar"
+            >
+              <div className="px-2 space-y-1">
+                {navigation.map((item) => (
+                  <a
+                    key={item.name}
+                    href={item.href}
+                    className={classNames(
+                      item.current
+                        ? "bg-primary-800 text-primary-50 shadow"
+                        : "text-primary-800 hover:text-primary-50 hover:bg-primary-800",
+                      "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
+                    )}
+                    aria-current={item.current ? "page" : undefined}
+                  >
+                    <item.icon
+                      className="mr-4 flex-shrink-0 h-6 w-6"
+                      aria-hidden="true"
+                    />
+                    {item.name}
+                  </a>
+                ))}
+              </div>
+              <div className="mt-6 pt-6">
+                <div className="px-2 space-y-1">
+                  {secondaryNavigation.map((item) => (
+                    <a
+                      key={item.name}
+                      href={item.href}
+                      className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-primary-800 hover:text-primary-50 hover:bg-primary-800"
+                    >
+                      <item.icon className="mr-4 h-6 w-6" aria-hidden="true" />
+                      {item.name}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </nav>
+          </div>
+        </div>
+
+        <div className="lg:pl-64 flex flex-col flex-1">
+          {/* When the mobile menu is open, add `overflow-hidden` to the `body` element to prevent double scrollbars */}
+          <Popover
+            as="header"
+            className={({ open }) =>
+              classNames(
+                open ? "fixed inset-0 z-40 overflow-y-auto" : "",
+                "bg-white shadow-sm lg:static lg:overflow-y-visible"
+              )
+            }
+          >
+            <div className="w-full mx-auto px-4 py-2 sm:px-6 lg:px-8 border-b">
+              <div className="relative flex justify-between xl:grid xl:grid-cols-12 lg:gap-8">
+                <div
+                  className="min-w-0 flex-1 md:px-8 lg:px-0 xl:col-span-8"
+                  onClick={() => SearchModalViewHandler()}
+                >
+                  <div className="flex-1 flex cursor-pointer">
+                    <form
+                      className="w-full flex md:ml-0"
+                      action="#"
+                      method="GET"
+                    >
+                      <label htmlFor="search-field" className="sr-only">
+                        Search for Customer by Mobile Number
+                      </label>
+                      <div className="relative w-full text-gray-400 focus-within:text-gray-600">
+                        <div className="absolute inset-y-0 left-0 flex items-center pointer-events-none">
+                          <SearchIcon className="h-5 w-5" aria-hidden="true" />
+                        </div>
+                        <input
+                          disabled={true}
+                          id="search-field"
+                          className="block w-full h-full pl-8 pr-3 py-2 border-transparent text-gray-900 placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-0 focus:border-transparent sm:text-sm"
+                          placeholder="Search for Customer by Mobile Number"
+                          type="search"
+                          name="search"
+                        />
+                      </div>
+                    </form>
+                  </div>
+                </div>
+                <div className="flex items-center md:absolute md:right-0 md:inset-y-0 lg:hidden">
+                  {/* Mobile menu button */}
+                  <Popover.Button className="-mx-2 rounded-md p-2 inline-flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-rose-500">
+                    <span className="sr-only">Open menu</span>
+                    {open ? (
+                      <XIcon className="block h-6 w-6" aria-hidden="true" />
+                    ) : (
+                      <MenuIcon className="block h-6 w-6" aria-hidden="true" />
+                    )}
+                  </Popover.Button>
+                </div>
+                <div className="hidden lg:flex lg:items-center lg:justify-end xl:col-span-4">
+                  <button
+                    onClick={supportHandler}
+                    className="text-sm font-medium text-gray-900 hover:underline"
+                  >
+                    Get Support
+                  </button>
+
+                  {/*<a*/}
+                  {/*    href="#"*/}
+                  {/*    className="ml-5 flex-shrink-0 bg-white rounded-full p-1 text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500"*/}
+                  {/*>*/}
+                  {/*  <span className="sr-only">View notifications</span>*/}
+                  {/*  <BellIcon className="h-6 w-6" aria-hidden="true" />*/}
+                  {/*</a>*/}
+
+                  {/* Profile dropdown */}
+                  <Menu as="div" className="flex-shrink-0 relative ml-5">
+                    <div>
+                      <Menu.Button className="bg-white rounded-full flex focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500">
+                        <span className="sr-only">Open user menu</span>
+                        <img
+                          className="h-8 w-8 rounded-full"
+                          src={user.imageUrl}
+                          alt=""
+                        />
+                      </Menu.Button>
+                    </div>
+                    <Transition
+                      as={Fragment}
+                      enter="transition ease-out duration-100"
+                      enterFrom="transform opacity-0 scale-95"
+                      enterTo="transform opacity-100 scale-100"
+                      leave="transition ease-in duration-75"
+                      leaveFrom="transform opacity-100 scale-100"
+                      leaveTo="transform opacity-0 scale-95"
+                    >
+                      <Menu.Items className="origin-top-right absolute z-10 right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 py-1 focus:outline-none">
+                        {userNavigation.map((item) => (
+                          <Menu.Item key={item.name}>
+                            {({ active }) => (
+                              <a
+                                href={item.href}
+                                className={classNames(
+                                  active ? "bg-gray-100" : "",
+                                  "block py-2 px-4 text-sm text-gray-700"
+                                )}
+                              >
+                                {item.name}
+                              </a>
+                            )}
+                          </Menu.Item>
+                        ))}
+
+                        <Menu.Item>
+                          {({ active }) => (
+                            <a
+                              onClick={localLogout}
+                              className={classNames(
+                                active ? "bg-gray-100" : "",
+                                "block py-2 px-4 text-sm text-gray-700"
+                              )}
+                            >
+                              Logout
+                            </a>
+                          )}
+                        </Menu.Item>
+                      </Menu.Items>
+                    </Transition>
+                  </Menu>
                 </div>
               </div>
             </div>
-            <div className="flex items-center md:absolute md:right-0 md:inset-y-0 lg:hidden">
-              {/* Mobile menu button */}
-              <Popover.Button className="-mx-2 rounded-md p-2 inline-flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-rose-500">
-                <span className="sr-only">Open menu</span>
-                {open ? (
-                  <XIcon className="block h-6 w-6" aria-hidden="true" />
-                ) : (
-                  <MenuIcon className="block h-6 w-6" aria-hidden="true" />
-                )}
-              </Popover.Button>
-            </div>
-            <div className="hidden lg:flex lg:items-center lg:justify-end xl:col-span-4">
-              <button
-                onClick={supportHandler}
-                className="text-sm font-medium text-gray-900 hover:underline"
-              >
-                Get Support
-              </button>
 
-              {/*<a*/}
-              {/*    href="#"*/}
-              {/*    className="ml-5 flex-shrink-0 bg-white rounded-full p-1 text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500"*/}
-              {/*>*/}
-              {/*  <span className="sr-only">View notifications</span>*/}
-              {/*  <BellIcon className="h-6 w-6" aria-hidden="true" />*/}
-              {/*</a>*/}
-
-              {/* Profile dropdown */}
-              <Menu as="div" className="flex-shrink-0 relative ml-5">
-                <div>
-                  <Menu.Button className="bg-white rounded-full flex focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500">
-                    <span className="sr-only">Open user menu</span>
-                    <img
-                      className="h-8 w-8 rounded-full"
-                      src={user.imageUrl}
-                      alt=""
-                    />
-                  </Menu.Button>
-                </div>
-                <Transition
-                  as={Fragment}
-                  enter="transition ease-out duration-100"
-                  enterFrom="transform opacity-0 scale-95"
-                  enterTo="transform opacity-100 scale-100"
-                  leave="transition ease-in duration-75"
-                  leaveFrom="transform opacity-100 scale-100"
-                  leaveTo="transform opacity-0 scale-95"
-                >
-                  <Menu.Items className="origin-top-right absolute z-10 right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 py-1 focus:outline-none">
-                    {userNavigation.map((item) => (
-                      <Menu.Item key={item.name}>
-                        {({ active }) => (
-                          <a
-                            href={item.href}
-                            className={classNames(
-                              active ? "bg-gray-100" : "",
-                              "block py-2 px-4 text-sm text-gray-700"
-                            )}
-                          >
-                            {item.name}
-                          </a>
-                        )}
-                      </Menu.Item>
-                    ))}
-
-                    <Menu.Item>
-                      {({ active }) => (
-                        <a
-                          onClick={localLogout}
-                          className={classNames(
-                            active ? "bg-gray-100" : "",
-                            "block py-2 px-4 text-sm text-gray-700"
-                          )}
-                        >
-                          Logout
-                        </a>
-                      )}
-                    </Menu.Item>
-                  </Menu.Items>
-                </Transition>
-              </Menu>
-            </div>
-          </div>
+            <main className="flex-1">{children}</main>
+          </Popover>
         </div>
-
-        <main className="flex-1">{children}</main>
-      </Popover>
-
-      {/* <footer>
-        <div className="border-t w-full mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="border-t border-gray-200 py-8 text-sm text-gray-500 text-center sm:text-left">
-            <span className="block sm:inline">Developed by, </span>
-            <span className="block sm:inline">
-              &copy; HealthNet Global Pvt. Ltd.
-            </span>{" "}
-          </div>
-        </div>
-      </footer> */}
+      </div>
     </div>
-  ) : <main className="flex-1">{children}</main> ;
+  ) : (
+    <main className="flex-1">{children}</main>
+  );
 }
 
 export default withAuthHoc(MedeXAppShell);

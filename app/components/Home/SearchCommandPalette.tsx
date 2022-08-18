@@ -229,7 +229,7 @@ export const SearchCommandPalette = ({
                                       clipRule="evenodd"
                                     ></path>
                                   </svg>
-                                  Add New Patient
+                                  Register New Customer
                                 </button>
                               </div>
                             ) : (
@@ -263,7 +263,7 @@ export const SearchCommandPalette = ({
                                             clipRule="evenodd"
                                           ></path>
                                         </svg>
-                                        Add New Patient
+                                        Register New Customer
                                       </button>
                                     </div>
                                   </div>
@@ -415,7 +415,7 @@ export const SearchCommandPalette = ({
                         }});
                       }}
                     >
-                      Add New Patient
+                      Register New Customer
                     </button>
                   </div>
                 </Dialog.Panel>

@@ -56,6 +56,9 @@ class CONFIG {
                     //deletecorporate: "",
                     getFacilityByFacilityId: "facilities/get",
                 },
+                preferences: {
+                    getPreferences: "preferences"
+                }
             },
         };
         switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
