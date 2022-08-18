@@ -38,14 +38,14 @@ function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
 
-const 
-initialValues = {
-  clientType: "customer",
-  refundMode: "bank_transfer",
-  accountName: "",
-  accountNo: "",
-  ifsc: "",
-};
+// const 
+// initialValues = {
+//   clientType: "customer",
+//   refundMode: "bank_transfer",
+//   accountName: "",
+//   accountNo: "",
+//   ifsc: "",
+// };
 
 const BillActionCenter = ({
   ApiData,
@@ -59,7 +59,7 @@ const BillActionCenter = ({
   setHideCancel,
   setApiSchemaData,tableItemData
 }: any) => {
-  const [creditAt, setCreditAt] = useState(initialValues);
+  // const [creditAt, setCreditAt] = useState(initialValues);
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
@@ -175,14 +175,14 @@ const BillActionCenter = ({
     // const refundSchema = {
      
     // };
-    if(creditAt?.refundMode === "bank_transfer"){
-      const bankTransferSchema = {
-        accountName : creditAt?.accountName,
-        accountNo : creditAt?.accountNo,
-        ifsc : creditAt?.ifsc
-      }
-      console.log("bank transfer schema", bankTransferSchema);
-    }
+    // if(creditAt?.refundMode === "bank_transfer"){
+    //   const bankTransferSchema = {
+    //     accountName : creditAt?.accountName,
+    //     accountNo : creditAt?.accountNo,
+    //     ifsc : creditAt?.ifsc
+    //   }
+    //   console.log("bank transfer schema", bankTransferSchema);
+    // }
 
 
 
@@ -274,14 +274,16 @@ const BillActionCenter = ({
       //   creditNote: creditNoteShema,
     };
     console.log(orderSchema, "api data on console");
+    
 
-    AHLLBilling.createOrdersData(ApiData).then((res) => {
-      if (res?.data?.status === "Success") {
-        setTitleDatavalue("Updated Successfully");
-        setOpen(true);
-        setOpenCancelRemarks(false);
-      }
-    });
+    // AHLLBilling.createOrdersData(ApiData).then((res) => {
+    //   if (res?.data?.status === "Success") {
+    //     setTitleDatavalue("Updated Successfully");
+    //     setOpen(true);
+    //     setOpenCancelRemarks(false);
+    //   }
+    // });
+
   };
   const sendWindowUrl = () => {
     router.push({
@@ -661,8 +663,8 @@ const BillActionCenter = ({
           openCancelRemarks={openCancelRemarks}
           setOpenCancelRemarks={setOpenCancelRemarks}
           ApiData={ApiData}
-          creditAt={creditAt}
-          setCreditAt={setCreditAt}
+          // creditAt={creditAt}
+          // setCreditAt={setCreditAt}
           setApiSchemaData={setApiSchemaData}
           cancelPackage={cancelPackage}
           reason={reason}

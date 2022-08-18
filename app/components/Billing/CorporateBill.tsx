@@ -638,6 +638,7 @@ const CorporateBill = () => {
           hidecancel={hidecancel}
           setHideCancel={setHideCancel}
           tableItemData={tableItemData}
+          setApiSchemaData={setApiSchemaData}
         />
         {loading ? <Loader /> : null}
       </div>

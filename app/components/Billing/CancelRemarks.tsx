@@ -6,7 +6,9 @@ import { useRouter } from "next/router";
 import Message from "../Billing/Message";
 import { MedexOrderStatus } from "../../models/MedexOrder";
 
-const CancelRemarksDialogBox = ({ openCancelRemarks, setOpenCancelRemarks ,ApiData,creditAt,setCreditAt,setApiSchemaData,cancelPackage,reason,setReason}: any) => {
+const CancelRemarksDialogBox = ({ openCancelRemarks, setOpenCancelRemarks ,ApiData,
+  // creditAt,setCreditAt,
+  setApiSchemaData,cancelPackage,reason,setReason}: any) => {
   const router = useRouter();
   console.log(reason,"reasonnnn")
 
@@ -55,8 +57,8 @@ const CancelRemarksDialogBox = ({ openCancelRemarks, setOpenCancelRemarks ,ApiDa
                 <Message
                   apiSchemaData={ApiData}
                   setApiSchemaData={setApiSchemaData}
-                  creditAt={creditAt}
-                  setCreditAt={setCreditAt}
+                  // creditAt={creditAt}
+                  // setCreditAt={setCreditAt}
                   reason={reason} 
                   setReason={setReason}
                 />
