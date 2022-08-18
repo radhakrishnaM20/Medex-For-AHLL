@@ -397,6 +397,7 @@ const ItemsList = ({
                     <th></th>
                   </tr>
                 </thead>
+                
                 <tbody className="bg-white divide-y divide-gray-200">
                   {mappedItems ? (
                     mappedItems?.map((contest: any, idx: any) => {
@@ -442,7 +443,7 @@ const ItemsList = ({
                             {idx + 1}
                           </td>
                          
-
+                         
                          
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -682,8 +683,13 @@ const ItemsList = ({
                             ""
                           )}
                         </tr>
+
+                        
                       );
+                     
                     })
+
+                    
                   ) : (
                     <tr>
                       <td className="pl-5 pr-5 pb-5 text-end block text-md font-large text-gray-800 sm:mt-px sm:pt-4">
@@ -691,10 +697,129 @@ const ItemsList = ({
                       </td>
                     </tr>
                   )}
+                  
+
+                  
+                    
+
                 </tbody>
+
+
+                {/* <thead>
+                  <tr>INCLUSIONS</tr>
+                </thead>
+                <tbody>
+                {mappedItems ? (
+                    mappedItems?.map((contest: any, idx: any) => {
+                      <td> {contest?.inclusions?.[0]?.skuName}</td>
+
+                    }
+                    ) 
+                    ) : "hi" }
+                </tbody> */}
+
               </table>
             </div>
+
+
+
+
+            {/* <thead>
+                  <tr>INCLUSIONS</tr>
+                </thead>
+                <tbody>
+                {mappedItems ? (
+                    mappedItems?.map((contest: any, idx: any) => {
+                      <td> {contest?.inclusions?.[0]?.skuName}</td>
+
+                    }
+                    ) 
+                    ) : "hi" }
+                </tbody> */}
+
+
+
+{mappedItems?.[0]?.itemType === "package" ? 
+
+<div className="px-4 sm:px-6 lg:px-8">
+              {/* <div className="sm:flex sm:items-center">
+                <div className="sm:flex-auto">
+                  <h3 className="mt-4 mb-1 text-m font-semibold text-gray-900">INCLUSIONS</h3>
+                </div>
+              </div> */}
+              <div className="mt-4 flex flex-col">
+                <div className="-my-2 -mx-2 sm:-mx-6 lg:-mx-8">
+                  <div className="inline-block min-w-full py-2 align-middle">
+                    <div className="shadow-sm ring-1 ring-black ring-opacity-5">
+                      <table className="w-full border-separate" style={{ borderSpacing: 0 }}>
+                        <thead className="bg-gray-50">
+                          <tr>
+                            <th
+                              scope="col"
+                              className="sticky top-0 z-10 border-b border-gray-300 bg-gray-50 bg-opacity-75 py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 backdrop-blur backdrop-filter sm:pl-6 lg:pl-8"
+                            >
+                              Inclusion Item Name
+                            </th>
+                            <th
+                              scope="col"
+                              className="sticky top-0 z-10 hidden border-b border-gray-300 bg-gray-50 bg-opacity-75 px-3 py-3.5 text-left text-sm font-semibold text-gray-900 backdrop-blur backdrop-filter sm:table-cell"
+                            >
+                              Inclusion Item Price
+                            </th>
+                            <th
+                              scope="col"
+                              className="sticky top-0 z-10 hidden border-b border-gray-300 bg-gray-50 bg-opacity-75 px-3 py-3.5 text-left text-sm font-semibold text-gray-900 backdrop-blur backdrop-filter lg:table-cell"
+                            >
+                              Select Item
+                            </th>
+                            
+                          </tr>
+                        </thead>
+                        <tbody className="bg-white divide-y divide-gray-200">
+                        {mappedItems?.length>0 ? mappedItems?.map((contest : any)=>(
+                          contest?.inclusions?.map((inc:any)=> {
+                            return(
+                              <tr>
+                              <td className="  py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
+                                      {inc?.skuName}
+                                    </td>
+                                    {console.log(inc?.skuName, "inclusss")}
+                                    <td className="  py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
+                                    {inc?.skuPrice}
+                                    </td>
+                                    <td className=" py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
+                                    <input
+                                            type="checkbox"
+                                          />
+                                    </td>
+                                
+                              </tr>
+                            )
+                          })
+                          
+                        
+                        )): null }
+                            
+                </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+        </div>
+
+        : null }
+        
+
+
+
+
+
+
+
           </div>
+
+          
         </div>
       </div>
       <Slider

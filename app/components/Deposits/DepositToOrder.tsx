@@ -118,7 +118,7 @@ export default function Deposits() {
             itemCode: contest?.itemCode,
             itemType: contest?.itemType,
             itemDescription: contest?.itemDescription,
-            inclusions: [],
+            inclusions: contest?.inclusions,
             unitPrice: contest?.unitPrice,
 
             price: Number(contest?.unitPrice),
@@ -150,7 +150,7 @@ export default function Deposits() {
       }
     });
   };
-  console.log(getDiscountStatus, `discountStatus`);
+  console.log(tableItemData, `discountStatus`);
   const createOrder = () => {
     console.log(apiSchemaData);
     // if(apiSchemaData.serviceAmount>apiSchemaData?.amount){
