@@ -647,6 +647,21 @@ const RetailBill = () => {
     updateHandler();
   };
 
+  const rejectDiscount = () => {
+    apiSchemaData.discountInfo.discount = 0;
+
+    apiSchemaData.totalAfterDiscount = apiSchemaData?.totalAmount;
+
+    apiSchemaData?.lineItems?.map((item: any) => {
+      (item.priceAfterDiscount = item?.price),
+        (item.taxAfterDiscount = item?.taxAmount),
+        (item.totalAfterDiscount = item?.netValue),
+        (item.discount = 0);
+    });
+    setApiSchemaData(apiSchemaData);
+    updateHandler();
+  };
+
   const onItemSelected = async (items: any) => {
     items.skuPrice = 0;
     let compareId: any;
@@ -824,6 +839,7 @@ const RetailBill = () => {
           tableItemData={tableItemData}
           discountInfo={discountInfo}
           approveDiscount={approveDiscount}
+          rejectDiscount={rejectDiscount}
         />
         {loading ? <Loader /> : null}
       </div>

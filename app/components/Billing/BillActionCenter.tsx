@@ -62,6 +62,7 @@ const BillActionCenter = ({
   setApiSchemaData,
   tableItemData,
   approveDiscount,
+  rejectDiscount,
 }: any) => {
   const [creditAt, setCreditAt] = useState(initialValues);
   const [showModal, setShowModal] = useState(false);
@@ -464,7 +465,8 @@ const BillActionCenter = ({
               ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
               ApiData?.discountInfo?.discountStatus ===
                 DiscountStatus.pending ||
-              router?.query?.toApprove ||
+              (router?.query?.toApprove &&
+                ApiData?.orderType === MedexOrderType.RETAIL) ||
               hidecancel ? null : (
                 <Listbox
                   value={selectedCheckout}
@@ -571,13 +573,22 @@ const BillActionCenter = ({
               )}
               {console.log(router?.query?.toApprove, "router approve")}
               {router?.query?.toApprove ? (
-                <button
-                  onClick={approveDiscount}
-                  type="submit"
-                  className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                >
-                  Approve
-                </button>
+                <div className="mx-4">
+                  <button
+                    onClick={approveDiscount}
+                    type="submit"
+                    className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  >
+                    Approve
+                  </button>
+                  <button
+                    onClick={rejectDiscount}
+                    type="submit"
+                    className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  >
+                    Reject
+                  </button>
+                </div>
               ) : ApiData?.discountInfo?.discountStatus ===
                   DiscountStatus.pending &&
                 (ApiData?.status === MedexOrderStatus.OPEN ||

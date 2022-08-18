@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/router";
 import discountsService from "../../services/discount.service";
 import { DiscountApplyingAs } from "../../models/MedexOrder";
+import moment from "moment";
 
 function Discount() {
   const router = useRouter();
@@ -142,8 +143,8 @@ function Discount() {
       isActive: isActive,
       planCatogory: e.planType,
       planName: e.planName,
-      startDate: e.fromDate,
-      endDate: e.toDate,
+      startDate: new Date(e.fromDate).getTime(),
+      endDate: new Date(e.toDate).getTime(),
       discountInfo: { discountType: e.discType, discountValue: e.discValue },
       approvalRequiered: isApprovalRequired,
       documentsRequired: isDocumentsRequiered,

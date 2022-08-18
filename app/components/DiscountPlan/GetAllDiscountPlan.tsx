@@ -17,6 +17,16 @@ function GetAllDiscountPlan() {
     getRateCardData();
   }, []);
 
+  const getDate = (unix: any) => {
+    return (
+      new Date(unix).getFullYear() +
+      "-" +
+      new Date(unix).getMonth() +
+      "-" +
+      new Date(unix).getDate()
+    );
+  };
+
   const exportToCsv = (e) => {
     e.preventDefault();
 
@@ -94,7 +104,7 @@ function GetAllDiscountPlan() {
                         From Date
                       </p>
                       <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                        {contest?.startDate}
+                        {getDate(contest?.startDate)}
                       </span>
                     </div>
 
@@ -103,7 +113,7 @@ function GetAllDiscountPlan() {
                         To Date
                       </p>
                       <span className="px-2 py-1 text-indigo-800 text-xs font-medium bg-indigo-100 rounded-full">
-                        {contest?.endDate}
+                        {getDate(contest?.endDate)}
                       </span>
                     </div>
                     <div className="flex justify-between items-center mb-2">
