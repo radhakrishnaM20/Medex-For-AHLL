@@ -21,7 +21,10 @@ const Message = ({
       ifsc: "",
     },
   );
-  const [upiId, setUpiId] = useState("");
+  const [refundDetailsUpi, setRefundDetailsUpi] = useState({
+    upiId: "",
+  },
+  );
 
   const loggedInUserPreferences: any = useAppSelector(
     (state) => state.preferences
@@ -36,11 +39,6 @@ const Message = ({
     setReason(e.target.value);
     // setApiSchemaData(apiSchemaData);
   };
-  console.log(
-    "refund modes",
-    preference?.preferenceInfo?.refundConfig?.refundModes
-  );
-  console.log("dataaaaaa", apiSchemaData);
 
   if (
     apiSchemaData?.cancelInfo === undefined ||
@@ -54,16 +52,15 @@ const Message = ({
     // apiSchemaData["refundInfo"] = refundInfo;
   }
 
+  const handleRefundModeChange = (e: any) => {
     e.preventDefault();
-    setRefundTo(e.target.value);
     setRefundMode(e.target.value);
-
-    
-    // let tempapiSchemaData = {...apiSchemaData};
-    // tempapiSchemaData.refundInfo.refundTypes.refundDetails = refundDetailsBank;
-    // setApiSchemaData(tempapiSchemaData);
-    // setTimeout(()=>{console.log('apiSchemaData',apiSchemaData)},1000)
   };
+
+  const handleRefundToChange = (e: any) => {
+    setRefundTo(e.target.value);
+
+  }
 
   const getBankDetails = (e: any) => {
     const { name, value } = e.target;
@@ -74,13 +71,21 @@ const Message = ({
   }
 
   const getUpiDetails = (e: any) => {
-    setUpiId(e.target.value);
-
+    const { name, value } = e.target;
+    setRefundDetailsUpi({
+      ...refundDetailsUpi,
+      [name]: value,
+    });
   }
- 
 
-  // console.log("refund To", refundTo)
-  console.log("upiid", refundDetailsBank);
+  apiSchemaData.refundInfo.refundTo = refundTo;
+  apiSchemaData.refundInfo.refundTypes.refundType = refundMode;
+  if(refundMode === "bank_transfer"){
+    apiSchemaData.refundInfo.refundTypes.refundDetails = refundDetailsBank;
+  }
+  if(refundMode === "upi" ){
+    apiSchemaData.refundInfo.refundTypes.refundDetails = refundDetailsUpi;
+   }
 
   return (
     <div className="w-full  px-5 py-3 border-t border-grey-200 space-y-3">
@@ -91,7 +96,7 @@ const Message = ({
           name="clientType"
           autoComplete="clientType"
           value={refundTo}
-          onChange={(e) => handleChange(e)}
+          onChange={(e) => handleRefundToChange(e)}
           // disabled={apiData.status == MedexOrderStatus.CLOSED}
 
           className=" block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm  sm:text-sm border-gray-300 rounded-md"
@@ -109,7 +114,7 @@ const Message = ({
           name="refundMode"
           autoComplete="refundMode"
           value={refundMode}
-          onChange={(e) => handleChange(e)}
+          onChange={(e) => handleRefundModeChange(e)}
           // disabled={apiData.status == MedexOrderStatus.CLOSED}
           className="block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
         >
@@ -171,7 +176,7 @@ const Message = ({
               name="upiId"
               id="upiId"
               onChange={(e) => getUpiDetails(e)}
-              value={upiId}
+              value={refundDetailsUpi.upiId}
               // {creditAt.details.upiId}
               className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
               placeholder="UPI ID"

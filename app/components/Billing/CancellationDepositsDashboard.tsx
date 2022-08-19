@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { DepositStatus } from "../../models/MedexOrder";
 import depositservice from "../../services/deposit.service";
 import { useAppSelector } from "../../redux/hooks";
@@ -11,6 +11,8 @@ export const CancellationDepositsDashboard = () => {
   );
 
   console.log("logged in user info", loggedInUser)
+  
+  // const [depositData, setDepositData] = useState([]) ;
 
   useEffect(() => {
     getDepositsData();
@@ -18,11 +20,11 @@ export const CancellationDepositsDashboard = () => {
 
   const getDepositsData = async () => {
     const depositsToBeCancelled = await depositservice.getDepositsByStatus(DepositStatus.CANCELLATION_IN_PROGRESS, loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+    // setDepositData(depositsToBeCancelled);
     console.log("deposistsdataa",depositsToBeCancelled);
   }
 
-
-
+  
   return (
     <div>
       {/* <div className="flex justify-between m-4">
@@ -126,6 +128,8 @@ export const CancellationDepositsDashboard = () => {
               </thead>
 
               <tbody className="bg-white divide-y divide-gray-200">
+                {/* {depositsToBeCancelled?.data?.depositData?.map((deposists : any, idx : any)) => ( */}
+                {/* {} */}
                 <tr>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     1{" "}
@@ -182,6 +186,9 @@ export const CancellationDepositsDashboard = () => {
                     </a>{" "}
                   </td>
                 </tr>
+
+                 
+                
               </tbody>
             </table>
           </div>

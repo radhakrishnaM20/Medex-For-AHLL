@@ -154,6 +154,7 @@ const BillCancelProgress = () => {
           medexOrder?.cancelInfo?.cancelReason;
         apiSchemaFormat.cancelInfo.description =
           medexOrder?.cancelInfo?.description;
+          apiSchemaFormat.refundInfo = medexOrder?.refundInfo;
 
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
@@ -259,7 +260,7 @@ const BillCancelProgress = () => {
 
       <div className="mb-24">
         <AdditionalCancellationInfo 
-        cancelInfo={apiSchemaData} 
+        apiSchemaData={apiSchemaData} 
         />
       </div>
 

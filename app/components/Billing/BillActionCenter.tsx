@@ -276,15 +276,16 @@ const BillActionCenter = ({
     console.log(orderSchema, "api data on console");
     
 
-    // AHLLBilling.createOrdersData(ApiData).then((res) => {
-    //   if (res?.data?.status === "Success") {
-    //     setTitleDatavalue("Updated Successfully");
-    //     setOpen(true);
-    //     setOpenCancelRemarks(false);
-    //   }
-    // });
+    AHLLBilling.createOrdersData(ApiData).then((res) => {
+      if (res?.data?.status === "Success") {
+        setTitleDatavalue("Updated Successfully");
+        setOpen(true);
+        setOpenCancelRemarks(false);
+      }
+    });
 
   };
+
   const sendWindowUrl = () => {
     router.push({
       pathname:"/print/invoicePdf",

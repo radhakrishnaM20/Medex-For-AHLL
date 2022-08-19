@@ -17,8 +17,8 @@ class CONFIG {
       const configObj = {
         // url:"https://orders.play.medeintegra.dev",
      //   url:"https://a513-183-82-123-63.in.ngrok.io",
-        // url: "https://orders.play.medeintegra.dev",
-        url: "https://7782-2409-4070-2cc8-20f9-3901-5616-28ae-15dc.in.ngrok.io",
+         url: "https://orders.play.medeintegra.dev",
+      
      // url: "http://localhost:3002",
        
         path: {
@@ -33,7 +33,7 @@ class CONFIG {
             depositToOrder: "deposits/depositToOrder",
             depositHistoryByDepositId:"deposits/depositHistoryByDepositId",
             update:"deposits/update",
-            getDepositsByStatus: "deposits/getOrdersByStatus"
+            getDepositsByStatus: "deposits/getDepositByStatus"
             // getDeposistsByStatus: "https://7782-2409-4070-2cc8-20f9-3901-5616-28ae-15dc.in.ngrok.io/deposits/getOrdersByStatus"
           },
         },
