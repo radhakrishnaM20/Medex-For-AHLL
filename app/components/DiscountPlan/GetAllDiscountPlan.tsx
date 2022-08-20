@@ -71,10 +71,20 @@ function GetAllDiscountPlan() {
   return (
     <div>
       <div className="sm:flex sm:items-center justify-between">
-        <div className="sm:flex-auto ml-2">
-          <h1 className="text-xl font-semibold text-gray-900">
+        <div className="sm:flex-auto ml-2 flex justify-between">
+          <h1 className="text-xl font-semibold mt-2 text-gray-900">
             Discount Plans
           </h1>
+          <button
+            onClick={() =>
+              Router.push({
+                pathname: "createDiscountPlan",
+              })
+            }
+            className=" flex m-2  py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+          >
+            Create New
+          </button>
         </div>
         {/* <div>
           <button

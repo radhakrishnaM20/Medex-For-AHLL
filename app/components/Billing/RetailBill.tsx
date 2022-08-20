@@ -465,6 +465,8 @@ const RetailBill = () => {
     }
   };
 
+  console.log(paymentOrderCreate, "paymentOrderCreate");
+
   //=====================================update order ===================
   const updateOrderDetails = () => {
     if (apiSchemaData?.status === MedexOrderStatus.NEW) {
@@ -650,13 +652,13 @@ const RetailBill = () => {
   const rejectDiscount = () => {
     apiSchemaData.discountInfo.discount = 0;
     apiSchemaData.discountInfo.discountStatus = DiscountStatus.rejected;
-
     apiSchemaData.totalAfterDiscount = apiSchemaData?.totalAmount;
 
     apiSchemaData?.lineItems?.map((item: any) => {
       (item.priceAfterDiscount = item?.price),
         (item.taxAfterDiscount = item?.taxAmount),
         (item.totalAfterDiscount = item?.netValue),
+        (item.priceAfterDiscount = item?.netValue),
         (item.discount = 0);
     });
     setApiSchemaData(apiSchemaData);
