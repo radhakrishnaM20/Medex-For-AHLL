@@ -14,20 +14,19 @@ const Message = ({
   // setCreditAt,
   reason,
   setReason,
+  blobUrl,
+  setBlobUrl,
+  refundDetailsBank,
+  setRefundDetailsBank,
+  refundDetailsUpi,
+  setRefundDetailsUpi,
+  refundMode,
+  setRefundMode
 }: any) => {
-  const [blobUrl, setBlobUrl] = useState();
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [showDocuments, setShowDocuments] = useState(false);
   const [refundTo, setRefundTo] = useState("");
-  const [refundMode, setRefundMode] = useState("");
-  const [refundDetailsBank, setRefundDetailsBank] = useState({
-    accountName: "",
-    accountNo: "",
-    ifsc: "",
-  });
-  const [refundDetailsUpi, setRefundDetailsUpi] = useState({
-    upiId: "",
-  });
+ 
 
   const loggedInUserPreferences: any = useAppSelector(
     (state) => state.preferences
@@ -70,7 +69,11 @@ const Message = ({
       ...refundDetailsBank,
       [name]: value,
     });
+    
+
+   
   };
+
 
   const getUpiDetails = (e: any) => {
     const { name, value } = e.target;
@@ -78,6 +81,7 @@ const Message = ({
       ...refundDetailsUpi,
       [name]: value,
     });
+
   };
 
   const fileHandler = async (event: any) => {
@@ -115,6 +119,8 @@ const Message = ({
   if (refundMode === "upi") {
     apiSchemaData.refundInfo.refundTypes.refundDetails = refundDetailsUpi;
   }
+
+  console.log(refundDetailsBank,"bank details for state")
 
   return (
     <div className="w-full  px-5 py-3 border-t border-grey-200 space-y-3">
@@ -167,7 +173,7 @@ const Message = ({
               type="text"
               name="accountName"
               id="accountName"
-              value={refundDetailsBank.accountName}
+              value={refundDetailsBank?.accountName}
               onChange={(e) => getBankDetails(e)}
               className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
               placeholder="Account Name"
@@ -186,7 +192,7 @@ const Message = ({
               type="text"
               name="ifsc"
               onChange={(e) => getBankDetails(e)}
-              value={refundDetailsBank.ifsc}
+              value={refundDetailsBank?.ifsc}
               //{creditAt?.ifsc}
               id="ifsc"
               className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
@@ -234,7 +240,7 @@ const Message = ({
               name="upiId"
               id="upiId"
               onChange={(e) => getUpiDetails(e)}
-              value={refundDetailsUpi.upiId}
+              value={refundDetailsUpi?.upiId}
               // {creditAt.details.upiId}
               className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
               placeholder="UPI ID"

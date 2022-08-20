@@ -58,14 +58,27 @@ const BillActionCenter = ({
   hidecancel,
   setHideCancel,
   setApiSchemaData,tableItemData
-}: any) => {
+}: any) => { 
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [showPrintInvoice, setPrintInvoice] = useState(true);
   const [openCancelRemarks, setOpenCancelRemarks] = useState(false);
-  const [reason, setReason] = useState();
+  const [reason, setReason] = useState(null);
+  const [blobUrl, setBlobUrl] = useState(null);
+  const [refundDetailsBank, setRefundDetailsBank] = useState({
+    accountName: null,
+    accountNo: null,
+    ifsc: null,
+  });
+  const [refundDetailsUpi, setRefundDetailsUpi] = useState({
+    upiId: null,
+  });
+  const [refundMode, setRefundMode] = useState("");
+
+
+
 
   console.log("ordersschemaaa", ordersSchema?.refundInfo)
 
@@ -170,27 +183,29 @@ const BillActionCenter = ({
 
   const cancelPackage = (e: any) => {
 
-    // console.log(reason,"reason");
-    // console.log(creditAt,"reason");
-    // const refundSchema = {
-     
-    // };
-    // if(creditAt?.refundMode === "bank_transfer"){
-    //   const bankTransferSchema = {
-    //     accountName : creditAt?.accountName,
-    //     accountNo : creditAt?.accountNo,
-    //     ifsc : creditAt?.ifsc
-    //   }
-    //   console.log("bank transfer schema", bankTransferSchema);
-    // }
+    if(refundMode=== "bank_transfer"){ 
+      if ( reason === null 
+      || blobUrl === null 
+      || refundDetailsBank.accountName === null 
+      || refundDetailsBank.accountNo === null 
+      || refundDetailsBank.ifsc === null
+      // || refundDetailsUpi.upiId=== null 
+      ) {
+        setTitleDatavalue("Please Fill All the Details");
+        setOpen(true);
+        return;
+      }}
+    if(refundMode === "upi") {
+      if ( reason === null 
+|| refundDetailsUpi.upiId=== null 
+        ) {
+          setTitleDatavalue("Please Fill All the Details");
+          setOpen(true);
+          return; 
+    }}
+   
 
-
-
-    if (reason === undefined || reason === null || reason === "") {
-      setTitleDatavalue("Please Enter Cancel Remarks");
-      setOpen(true);
-      return;
-    }
+    
     if (
       ApiData?.lineItems.filter((items: any) => items.isCancelled === true)
         .length <= 0 &&
@@ -200,6 +215,8 @@ const BillActionCenter = ({
       setOpen(true);
       return;
     }
+
+    
     const creditNoteShema = {
       invoiceId: "",
       orderId: ApiData?.orderId,
@@ -273,7 +290,7 @@ const BillActionCenter = ({
       ApiData,
       //   creditNote: creditNoteShema,
     };
-    console.log(orderSchema, "api data on console");
+    // console.log(orderSchema, "api data on console");
     
 
     AHLLBilling.createOrdersData(ApiData).then((res) => {
@@ -295,6 +312,17 @@ const BillActionCenter = ({
   }
 
   
+
+  // console.log(reason === null 
+  //   || blobUrl === null 
+  //   || refundDetailsBank.accountName === null 
+  //   || refundDetailsBank.accountNo === null 
+  //   || refundDetailsBank.ifsc === null
+  //   || refundDetailsUpi.upiId=== null 
+  //   ,"validation")
+
+  //   console.log(reason,blobUrl,refundDetailsBank.accountName,refundDetailsBank.accountNo,refundDetailsBank.ifsc,refundDetailsUpi.upiId,"validatioin 2")
+
 
   //console.log(ApiData.lineItems.filter((items:any)=>{items.isCancelled===true}).length,"length")
   return (
@@ -670,6 +698,14 @@ const BillActionCenter = ({
           cancelPackage={cancelPackage}
           reason={reason}
           setReason={setReason}
+          blobUrl={blobUrl}
+          setBlobUrl = {setBlobUrl}
+          refundDetailsBank={refundDetailsBank}
+          setRefundDetailsBank={setRefundDetailsBank}
+          refundDetailsUpi={refundDetailsUpi}
+          setRefundDetailsUpi={setRefundDetailsUpi}
+          refundMode={refundMode}
+          setRefundMode={setRefundMode}
         />
       </div>
     </>

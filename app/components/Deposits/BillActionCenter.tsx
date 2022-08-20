@@ -41,13 +41,13 @@ function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
 
-const initialValues = {
-  clientType: "customer",
-  refundTo: "bank_transfer",
-  accountName: "",
-  accountNo: "",
-  ifsc: "",
-};
+// const initialValues = {
+//   clientType: "customer",
+//   refundTo: "bank_transfer",
+//   accountName: "",
+//   accountNo: "",
+//   ifsc: "",
+// };
 
 const BillActionCenter = ({
   ApiData,
@@ -60,13 +60,16 @@ const BillActionCenter = ({
   setApiSchemaData,
   tableItemData,
 }: any) => {
-  const [creditAt, setCreditAt] = useState(initialValues);
+  // const [creditAt, setCreditAt] = useState(initialValues);
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [showPrintInvoice, setPrintInvoice] = useState(true);
   const [openCancelRemarks, setOpenCancelRemarks] = useState(false);
   const [reason, setReason] = useState();
+
+
+
 
   const cancelbillHandler = () => {
     // MedexOrderStatus.HIDDEN = true;
@@ -86,9 +89,10 @@ const BillActionCenter = ({
   let refund: any;
 
   // const { deposiId } = useRouter().query.deposiId;
-
   const cancelPackage = (e: any) => {
-    if (reason === undefined || reason === null || reason === "") {
+    if (reason === undefined || reason === null || reason === "" 
+   
+    ) {
       setTitleDatavalue("Please Enter Cancel Remarks");
       setOpen(true);
       return;
@@ -100,8 +104,8 @@ const BillActionCenter = ({
       cancelReason: reason,
       description: "",
     };
-    (ApiData.depositStatus = DepositStatus.CANCELLATION_IN_PROGRESS),
-      (ApiData.refundInfo = creditAt);
+    // (ApiData.depositStatus = DepositStatus.CANCELLATION_IN_PROGRESS),
+    //   (ApiData.refundInfo = creditAt);
 
     depositservice.createDeposit(ApiData).then((res) => {
       console.log(ApiData, "ApiData while cancelled");
@@ -214,6 +218,8 @@ const BillActionCenter = ({
               </button>
             ) : null}
 
+        
+
             {hidecancel && (
               <button
                 type="submit"
@@ -239,12 +245,13 @@ const BillActionCenter = ({
           openCancelRemarks={openCancelRemarks}
           setOpenCancelRemarks={setOpenCancelRemarks}
           ApiData={ApiData}
-          creditAt={creditAt}
-          setCreditAt={setCreditAt}
+          // creditAt={creditAt}
+          // setCreditAt={setCreditAt}
           setApiSchemaData={setApiSchemaData}
           cancelPackage={cancelPackage}
           reason={reason}
           setReason={setReason}
+         
         />
       </div>
     </>
