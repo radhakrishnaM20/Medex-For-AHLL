@@ -64,6 +64,7 @@ const RetailBill = () => {
         amountPaid = Number(medexOrder?.amountPaid);
         //localStorage.setItem("orderId", objOrderId);
         apiSchemaFormat.orderId = objOrderId;
+        apiSchemaFormat.checkoutId = medexOrder?.checkoutId;
         paymentOrderCreate.orderRefId = objOrderId;
         console.log(medexOrder, "apiSchemaFormat1");
         (apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId),
@@ -423,19 +424,10 @@ const RetailBill = () => {
       apiSchemaData.lineItems = tableItemData;
       setApiSchemaData(apiSchemaData);
       AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
-        // tableItemData?.map((items: any) => {
-        //   const packageschema = {
-        //     itemId: items?.itemId,
-        //     itemName: items?.itemName,
-        //     unitPrice: items?.unitPrice,
-        //     quantity: items?.quantity
-        //   };
-        //   objPackageList.push(packageschema);
-        // })
+        
         paymentOrderCreate.orderRefId = res?.data?.orderId;
         paymentOrderCreate.checkoutAmount = partialAmount?partialAmount*100:apiSchemaData?.totalAmount*100;
-       // paymentOrderCreate.lineItems=objPackageList;
-
+       
         AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
           if (res?.data?.checkoutId) {
             let razorpayLink = AHLLBilling.connectRazorpaygateway(
@@ -449,17 +441,31 @@ const RetailBill = () => {
         });
       });
     } else {
-      AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
-        if (res?.data?.checkoutId) {
-          let razorpayLink = AHLLBilling.connectRazorpaygateway(
-            res?.data?.checkoutId,
-            apiSchemaData?.customerInfo?.phone,
-            apiSchemaData?.customerInfo?.email,
-            apiSchemaData?.customerInfo?.appUserId
-          );
-          router.push(razorpayLink);
-        }
-      });
+      if(apiSchemaData?.checkoutId===undefined|| apiSchemaData?.checkoutId===null)
+      {
+        AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+          if (res?.data?.checkoutId) {
+            let razorpayLink = AHLLBilling.connectRazorpaygateway(
+              res?.data?.checkoutId,
+              apiSchemaData?.customerInfo?.phone,
+              apiSchemaData?.customerInfo?.email,
+              apiSchemaData?.customerInfo?.appUserId
+            );
+            router.push(razorpayLink);
+          }
+        });
+      }
+      else
+      {
+        let razorpayLink = AHLLBilling.connectRazorpaygateway(
+         apiSchemaData?.checkoutId,
+          apiSchemaData?.customerInfo?.phone,
+          apiSchemaData?.customerInfo?.email,
+          apiSchemaData?.customerInfo?.appUserId
+        );
+        router.push(razorpayLink);
+      }
+     
     }
   };
 

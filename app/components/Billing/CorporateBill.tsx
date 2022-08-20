@@ -99,6 +99,7 @@ const CorporateBill = () => {
         (apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId),
           (apiSchemaFormat.orderId = medexOrder?.orderId);
         apiSchemaFormat.status = medexOrder?.status;
+        apiSchemaData?.checkoutId = medexOrder?.checkoutId;
         apiSchemaFormat.customerInfo.medexUid =
           medexOrder?.customerInfo.medexUid;
         apiSchemaFormat.customerInfo.appUserId =
@@ -321,7 +322,7 @@ const CorporateBill = () => {
   ) {
     return Number(accumulator) + Number(item?.paymentAmount);
   },
-  0);
+    0);
 
   // let dueAmount =
   //   apiSchemaData?.totalAmount -
@@ -353,19 +354,19 @@ const CorporateBill = () => {
       ? Number(accumulator) + Number(item?.netValue)
       : Number(accumulator) + Number(0);
   },
-  0);
+    0);
 
   let sponshipAmount =
     apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT
       ? selectedAgreement?.sponsorshipPercent
         ? (Number(selectedAgreement?.sponsorshipPercent) *
-            tableItemData?.reduce(function (accumulator: any, item: any) {
-              return Number(accumulator) + Number(item?.netValue);
-            }, 0)) /
-          100
+          tableItemData?.reduce(function (accumulator: any, item: any) {
+            return Number(accumulator) + Number(item?.netValue);
+          }, 0)) /
+        100
         : apiSchemaData?.employerToPay
-        ? apiSchemaData?.employerToPay
-        : 0
+          ? apiSchemaData?.employerToPay
+          : 0
       : 0;
 
   const dueAmount =
@@ -389,13 +390,13 @@ const CorporateBill = () => {
     extraInfo: partialAmount
       ? partialAmount * 100
       : dueAmount > 0
-      ? Math.round(dueAmount) * 100
-      : 0,
+        ? Math.round(dueAmount) * 100
+        : 0,
     finalAmount: partialAmount
       ? partialAmount * 100
       : dueAmount > 0
-      ? Math.round(dueAmount) * 100
-      : 0,
+        ? Math.round(dueAmount) * 100
+        : 0,
   };
   const updateOpenOrder = () => {
     apiSchemaData.lineItems = tableItemData;
@@ -477,17 +478,28 @@ const CorporateBill = () => {
         });
       });
     } else {
-      AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
-        if (res?.data?.checkoutId) {
-          let razorpayLink = AHLLBilling.connectRazorpaygateway(
-            res?.data?.checkoutId,
-            apiSchemaData?.customerInfo?.phone,
-            apiSchemaData?.customerInfo?.email,
-            apiSchemaData?.customerInfo?.appUserId
-          );
-          router.push(razorpayLink);
-        }
-      });
+      if (apiSchemaData?.checkoutId === null || apiSchemaData?.checkoutId === undefined) {
+        AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+          if (res?.data?.checkoutId) {
+            let razorpayLink = AHLLBilling.connectRazorpaygateway(
+              res?.data?.checkoutId,
+              apiSchemaData?.customerInfo?.phone,
+              apiSchemaData?.customerInfo?.email,
+              apiSchemaData?.customerInfo?.appUserId
+            );
+            router.push(razorpayLink);
+          }
+        });
+      }
+      else {
+        let razorpayLink = AHLLBilling.connectRazorpaygateway(
+          apiSchemaData?.checkoutId,
+          apiSchemaData?.customerInfo?.phone,
+          apiSchemaData?.customerInfo?.email,
+          apiSchemaData?.customerInfo?.appUserId
+        );
+        router.push(razorpayLink);
+      }
     }
   };
 
@@ -648,7 +660,7 @@ const CorporateBill = () => {
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
 
-      <div style={{marginTop:"10%"}}>
+      <div style={{ marginTop: "10%" }}>
         <BillCoorporate
           apiData={apiSchemaData}
           setTableItemData={setTableItemData}
@@ -658,35 +670,35 @@ const CorporateBill = () => {
           setApiSchemaData={setApiSchemaData}
         />
       </div>
-      <div style={{marginTop:"140px"}}>
-      {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
-      tableItemData.length > 0 ? (
-        <div>
+      <div style={{ marginTop: "140px" }}>
+        {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
+          tableItemData.length > 0 ? (
           <div>
-            <ItemsList
-              ApiData={apiSchemaData}
-              setApiSchemaData={setApiSchemaData}
-              setTableItemData={setTableItemData}
-              tableItemData={tableItemData}
-              setHideCancel={setHideCancel}
-              hidecancel={hidecancel}
-              mappedItems={mappedItems}
-              setMappedItems={setMappedItems}
-            />
-            
+            <div>
+              <ItemsList
+                ApiData={apiSchemaData}
+                setApiSchemaData={setApiSchemaData}
+                setTableItemData={setTableItemData}
+                tableItemData={tableItemData}
+                setHideCancel={setHideCancel}
+                hidecancel={hidecancel}
+                mappedItems={mappedItems}
+                setMappedItems={setMappedItems}
+              />
+
+            </div>
+            <div>
+              <BillTotal
+                apiSchemaData={apiSchemaData}
+                setApiSchemaData={setApiSchemaData}
+                tableItemData={tableItemData}
+                hidecancel={hidecancel}
+                selectedAgreement={selectedAgreement}
+                mappedItems={mappedItems}
+              />
+            </div>
           </div>
-          <div>
-            <BillTotal
-              apiSchemaData={apiSchemaData}
-              setApiSchemaData={setApiSchemaData}
-              tableItemData={tableItemData}
-              hidecancel={hidecancel}
-              selectedAgreement={selectedAgreement}
-              mappedItems={mappedItems}
-            />
-          </div>
-        </div>
-      ) : null}
+        ) : null}
       </div>
     </>
   );

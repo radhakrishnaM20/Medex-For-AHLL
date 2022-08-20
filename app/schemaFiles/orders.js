@@ -67,5 +67,6 @@ export const ordersSchema={
     payments: [],
     supportedDocuments: [],
     orderType: '',
-    medexorderId:""
+    medexorderId:"",
+    checkoutId:""
   };
