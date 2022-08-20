@@ -203,9 +203,7 @@ const BillActionCenter = ({
           setOpen(true);
           return; 
     }}
-   
 
-    
     if (
       ApiData?.lineItems.filter((items: any) => items.isCancelled === true)
         .length <= 0 &&
@@ -301,6 +299,7 @@ const BillActionCenter = ({
       }
     });
 
+    
   };
 
   const sendWindowUrl = () => {
