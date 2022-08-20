@@ -2,29 +2,30 @@ import { useEffect, useState } from "react";
 import { DepositStatus } from "../../models/MedexOrder";
 import depositservice from "../../services/deposit.service";
 import { useAppSelector } from "../../redux/hooks";
-
+import { MedexOrderStatus } from "../../models/MedexOrder";
 
 export const CancellationDepositsDashboard = () => {
-
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log("logged in user info", loggedInUser)
-  
-  // const [depositData, setDepositData] = useState([]) ;
+  console.log("logged in user info", loggedInUser);
+
+  const [depositData, setDepositData] = useState([]);
 
   useEffect(() => {
     getDepositsData();
-  },[loggedInUser?.decodedTokenInfo?.facility?.facilityId])
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   const getDepositsData = async () => {
-    const depositsToBeCancelled = await depositservice.getDepositsByStatus(DepositStatus.CANCELLATION_IN_PROGRESS, loggedInUser?.decodedTokenInfo?.facility?.facilityId);
-    // setDepositData(depositsToBeCancelled);
-    console.log("deposistsdataa",depositsToBeCancelled);
-  }
+    const depositsToBeCancelled = await depositservice.getDepositsByStatus(
+      DepositStatus.CANCELLATION_IN_PROGRESS,
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    );
+    setDepositData(depositsToBeCancelled?.data?.depositData);
+  };
+  console.log("deposistsdataa", depositData);
 
-  
   return (
     <div>
       {/* <div className="flex justify-between m-4">
@@ -78,44 +79,32 @@ export const CancellationDepositsDashboard = () => {
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
-                    OrderId
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    OPEN DATE
-                  </th>
-
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
                     Customer Name
                   </th>
                   <th
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
-                    Mobile NO
+                    Mobile Number
+                  </th>
+
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Service Amount
                   </th>
                   <th
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
-                    OrderPrice
+                    Balance Deposit Amount
                   </th>
                   <th
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
-                    Type
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-center  text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Order Status
+                    Deposit Status
                   </th>
 
                   <th
@@ -129,66 +118,60 @@ export const CancellationDepositsDashboard = () => {
 
               <tbody className="bg-white divide-y divide-gray-200">
                 {/* {depositsToBeCancelled?.data?.depositData?.map((deposists : any, idx : any)) => ( */}
-                {/* {} */}
-                <tr>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    1{" "}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    order display id{" "}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    order opened at
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    name{" "}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    phone{" "}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    total amount{" "}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    order type{" "}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    <p
-                    // className={
-                    //   order?.status ===
-                    //   MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                    //     ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
-                    //     : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
-                    // }
-                    >
-                      order status{" "}
-                    </p>{" "}
-                  </td>
-                  <td
-                    className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
-                    //   onClick={() => {
-                    //     routeHandler(order);
-                    //   }}
-                  >
-                    <a
-                      href="#"
-                      className="text-indigo-600 hover:text-indigo-900"
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="h-6 w-6"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    </a>{" "}
-                  </td>
-                </tr>
+                {depositData.map((deposit: any, idx: any) => (
+                  <tr>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {idx + 1}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {deposit?.customerInfo?.fullName}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {deposit?.customerInfo?.phone}
+                    </td>
 
-                 
-                
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {deposit?.serviceAmount}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {deposit?.amount}
+                    </td>
+
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <p
+                        className={
+                          deposit?.depositStatus ===
+                          MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                            ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
+                            : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
+                        }
+                      >
+                        {deposit?.depositStatus}
+                      </p>{" "}
+                    </td>
+                    <td
+                      className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
+                      //   onClick={() => {
+                      //     routeHandler(order);
+                      //   }}
+                    >
+                      <a
+                        href="#"
+                        className="text-indigo-600 hover:text-indigo-900"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="h-6 w-6"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                      </a>{" "}
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>

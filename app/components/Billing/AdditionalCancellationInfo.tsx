@@ -6,14 +6,14 @@ export const AdditionalCancellationInfo = (apiSchemaData: any) => {
   // console.log("cancelled at", cancelledAt)
 
   return (
-    <div >
+    <div>
       <div className="w-full h-10" style={{ backgroundColor: "#f3f4f6" }}>
         <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
           <p className="text-lg mb-8 -mt-3" style={{ fontWeight: "300" }}>
-            Additional Info:{" "}
+            Additional Info:
           </p>
 
-          <dl className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
+          <dl className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-6">
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-gray-500">
                 Reason for cancellation
@@ -42,7 +42,6 @@ export const AdditionalCancellationInfo = (apiSchemaData: any) => {
 
             {apiSchemaData?.apiSchemaData?.refundInfo?.refundTypes?.refundType ===
             "bank_transfer" ? (
-              <div>
                  <div className="sm:col-span-1">
                 <dt className="text-sm font-medium text-gray-500">
                   Account Name
@@ -50,25 +49,42 @@ export const AdditionalCancellationInfo = (apiSchemaData: any) => {
                 <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
                   <p>{apiSchemaData?.apiSchemaData?.refundInfo?.refundTypes?.refundDetails?.accountName}</p>
                 </dd>
-              </div>
-              <div className="sm:col-span-1">
-                <dt className="text-sm font-medium text-gray-500">
-                  Account Number
-                </dt>
-                <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
-                  <p>{apiSchemaData?.apiSchemaData?.refundInfo?.refundTypes?.refundDetails?.accountNo}</p>
-                </dd>
-              </div>
-              <div className="sm:col-span-1">
-                <dt className="text-sm font-medium text-gray-500">
-                  IFSC
-                </dt>
-                <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
-                  <p>{apiSchemaData?.apiSchemaData?.refundInfo?.refundTypes?.refundDetails?.ifsc}</p>
-                </dd>
-              </div>
-              </div>
+              </div>             
             ) : null}
+            {apiSchemaData?.apiSchemaData?.refundInfo?.refundTypes?.refundType ===
+            "bank_transfer" ? ( 
+            <div className="sm:col-span-1">
+            <dt className="text-sm font-medium text-gray-500">
+              Account Number
+            </dt>
+            <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
+              <p>{apiSchemaData?.apiSchemaData?.refundInfo?.refundTypes?.refundDetails?.accountNo}</p>
+            </dd>
+          </div>
+          ) : null}
+            {apiSchemaData?.apiSchemaData?.refundInfo?.refundTypes?.refundType ===
+              "bank_transfer" ? (
+              <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-gray-500">
+                IFSC
+              </dt>
+              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
+                <p>{apiSchemaData?.apiSchemaData?.refundInfo?.refundTypes?.refundDetails?.ifsc}</p>
+              </dd>
+            </div>) : null}
+              {apiSchemaData?.apiSchemaData?.refundInfo?.refundTypes?.refundType ===
+                "bank_transfer" ? (<div className="sm:col-span-1">
+                <dt className="text-sm font-medium text-gray-500">
+                  Supporting Documents
+                </dt>
+                <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
+                  <p className="underline text-blue-600">
+                  <a href={apiSchemaData?.apiSchemaData?.refundInfo?.refundTypes.supportDocument} className="text-blue" target="_blank" >
+                    View Document</a>
+                  </p>
+                </dd>
+              </div>) : null}
+
 
             {apiSchemaData?.apiSchemaData?.refundInfo?.refundTypes?.refundType ==
             "upi" ? (

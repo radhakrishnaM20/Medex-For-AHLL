@@ -117,13 +117,13 @@ function OpenBill() {
     let dateg = year + "-" + month + "-" + date;
     return dateg;
   };
-
+  
   useEffect(() => {
-    if (fromDateFilter && toDateFilter) {
+    if (fromDateFilter && toDateFilter && loggedInUser?.decodedTokenInfo?.facility?.facilityId?loggedInUser?.user_metadata?.facilityId:loggedInUser?.decodedTokenInfo?.facility?.facilityId) {
       getData(fromDateFilter, toDateFilter);
     }
   }, [
-    loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    loggedInUser?.decodedTokenInfo?.facility?.facilityId?loggedInUser?.user_metadata?.facilityId:loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     fromDateFilter,
     toDateFilter,
   ]);
