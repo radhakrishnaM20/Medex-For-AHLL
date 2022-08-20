@@ -656,9 +656,8 @@ const RetailBill = () => {
 
     apiSchemaData?.lineItems?.map((item: any) => {
       (item.priceAfterDiscount = item?.price),
-        (item.taxAfterDiscount = item?.taxAmount),
         (item.totalAfterDiscount = item?.netValue),
-        (item.priceAfterDiscount = item?.netValue),
+        (item.taxAfterDiscount = item?.taxAmount),
         (item.discount = 0);
     });
     setApiSchemaData(apiSchemaData);

@@ -545,24 +545,7 @@ const ItemsList = ({
                               {contest?.discountInfo?.isDiscountApplicable ? (
                                 <div className="flex">
                                   <p>{contest?.discount}</p>
-                                  {/* <input
-                                    defaultValue={0}
-                                    onChange={(e) =>
-                                      applyDiscount(contest, e, idx)
-                                    }
-                                    type="text"
-                                    value={contest?.discount}
-                                    disabled={
-                                      contest?.discountApliedIn && isEditable
-                                        ? false
-                                        : true
-                                    }
-                                    className={
-                                      contest?.discountApliedIn && isEditable
-                                        ? "w-24 py-1 px-2 rounded-lg"
-                                        : "w-24 py-1 px-2 rounded-lg bg-gray-200"
-                                    }
-                                  /> */}
+
                                   <div>
                                     <p>
                                       {contest?.discountApliedIn ===
@@ -574,41 +557,6 @@ const ItemsList = ({
                                         : "--"}
                                     </p>
                                   </div>
-
-                                  {/* <select
-                                    className="w-14 py-1 px-2 rounded-lg ml-1 "
-                                    onChange={(e) =>
-                                      discountMode(e, contest, idx)
-                                    }
-                                    value={
-                                      contest?.discountApliedIn ===
-                                      DiscountType.percentage
-                                        ? "%"
-                                        : "₹"
-                                    }
-
-                                  >
-                                    {" "}
-                                    {}
-                                    <option
-                                      value={
-                                        contest?.discountApliedIn ===
-                                        DiscountType.percentage
-                                          ? "%"
-                                          : "₹"
-                                      }
-                                    >
-                                      {console.log(
-                                        DiscountType,
-                                        "discount in option"
-                                      )}
-                                      {contest?.discountApliedIn ===
-                                      DiscountType.percentage
-                                        ? "%"
-                                        : "₹"}
-                                    </option>
-                                  
-                                  </select> */}
                                 </div>
                               ) : (
                                 "Not Applicable"
