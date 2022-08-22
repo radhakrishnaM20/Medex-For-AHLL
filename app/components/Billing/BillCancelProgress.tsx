@@ -34,6 +34,7 @@ import DailogBox from "./DailogBox";
 import { ordersSchema } from "../../schemaFiles/orders";
 import { parse } from "node:path/win32";
 import moment from "moment";
+import { AdditionalCancellationInfo } from "./AdditionalCancellationInfo";
 
 const initialValues = {
   clientType: "",
@@ -153,6 +154,7 @@ const BillCancelProgress = () => {
           medexOrder?.cancelInfo?.cancelReason;
         apiSchemaFormat.cancelInfo.description =
           medexOrder?.cancelInfo?.description;
+          apiSchemaFormat.refundInfo = medexOrder?.refundInfo;
 
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
@@ -206,10 +208,12 @@ const BillCancelProgress = () => {
       <div>
         <BillCustomerInfo customerDetails={apiSchemaData} />
       </div>
+
       <div>
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
-      <div style={{marginTop:"10%"}}>
+
+      <div style={{ marginTop: "10%" }}>
         {apiSchemaData?.orderType === MedexOrderType.RETAIL ? (
           <BillRetail
             apiData={apiSchemaData}
@@ -253,6 +257,13 @@ const BillCancelProgress = () => {
           />
         ) : null}
       </div>
+
+      <div className="mb-24">
+        <AdditionalCancellationInfo 
+        apiSchemaData={apiSchemaData} 
+        />
+      </div>
+
       <div>
         <ItemsList
           ApiData={apiSchemaData}
