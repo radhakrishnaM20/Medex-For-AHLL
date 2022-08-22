@@ -5,25 +5,39 @@ export class MedexOrderType {
 }
 
 export class MedexOrderStatus {
-  static NEW = 'New Visit';
-  static OPEN = 'open';
-  static CLOSED = 'closed';
-  static PARTIALLY_CANCELLED = 'partially_cancelled';
-  static CANCELLED = 'cancelled';
+  static NEW = "New Visit";
+  static OPEN = "open";
+  static CLOSED = "closed";
+  static PARTIALLY_CANCELLED = "partially_cancelled";
+  static CANCELLED = "cancelled";
   static HIDDEN = false;
-  static PENDING = 'pending';
-  static CANCELLATION_IN_PROGRESS = 'cancellation_in_progress';
+  static PENDING = "pending";
+  static CANCELLATION_IN_PROGRESS = "cancellation_in_progress";
 }
-
 
 export class DepositStatus {
-  static DEPOSITED = 'deposited'; 
-  static CONVERTED = 'converted';
-  static CANCELLED = 'cancelled';
-  static CANCELLATION_IN_PROGRESS = 'cancellation_in_progress';
-  static CLOSED = 'closed';
-
-
-  
+  static DEPOSITED = "deposited";
+  static CONVERTED = "converted";
+  static CANCELLED = "cancelled";
+  static CANCELLATION_IN_PROGRESS = "cancellation_in_progress";
+  static CLOSED = "closed";
 }
 
+export class DiscountType {
+  static percentage = "PERCENTAGE";
+  static rupee = "RUPEE";
+}
+
+export class DiscountApplyingAs {
+  static Promotional = "PROMOTIONAL_DISCOUNT";
+  static Referral = "REFERAL_DISCOUNT";
+  static Employee = "EMPLOYEE_DISCOUNT";
+  static EmployeeDependent = "EMPLOYEE_DEPENDANT_DISCOUNT";
+}
+
+export class DiscountStatus {
+  static pending = "Discount_Pending";
+  static approved = "Approved";
+  static canProceed = "Can_Proceed";
+  static rejected = "Discount_Rejected";
+}
