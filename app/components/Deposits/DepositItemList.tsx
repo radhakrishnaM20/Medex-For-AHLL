@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
+//@ts-nocheck
+import { useState, useEffect, useCallback, useRef } from "react";
 import { log, table } from "console";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import AlertMesseages from "../Billing/AlertMesseages";
@@ -13,6 +14,7 @@ const ItemsList = ({
   tableItemData,
   setTableItemData,
   ApiData,
+  apiSchemaData,
   setApiSchemaData,
   setHideCancel,
   hidecancel,
@@ -28,6 +30,88 @@ const ItemsList = ({
   const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
   const [getDiscountMode, setDiscountMode] = useState(null);
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
+  const [isChecked, setIsChecked] = useState(false);
+  const [totalAmt,setTotalAmt]=useState(0)
+  
+  let depositSku:any = []
+  const handleChange = (e, inc, idx) => { 
+    mappedItems.map((items: any, idx: any) => {
+      // if (event.target.checked) {
+    //   console.log("Checkbox is checked");
+    // } else {
+    //   console.log("Checkbox is NOT checked");
+    // }
+    // setIsChecked((current) => !current);
+      
+        if (e.target.checked) {
+          items?.inclusions?.map((check:any)=>{
+            console.log(check,inc, `itminc`)
+            if (check.skuId == inc.skuId) {
+             // depoistSku[idx].isCancelled = true;
+              depositSku.push(inc)
+              if(tableItemData.length) {
+                let tempTableItemData=[...tableItemData]
+               const updateInclusion= tempTableItemData[0].inclusions?.map((item:any)=>{
+                  if(item.skuId===inc.skuId ){
+                    item.selected=true;
+                    return item;
+
+
+                  }else if(!item.selected){ 
+                    item.selected=false
+                    return item
+                  }else{
+                    return item
+                  }
+                })
+                console.log(updateInclusion,"update inclusions")
+
+
+              }
+              
+             //setTableItemData([...tableItemData]);
+            }
+          });
+        } else {
+          items?.inclusions?.map((check:any)=>{
+            console.log(check,inc, `itminc`)
+            if (check.skuId == inc.skuId) {
+             // depoistSku[idx].isCancelled = false;
+             
+             //var index = depositSku.indexOf(s);
+            // if (index > -1) {
+              depositSku.splice(inc?.itemId,1)
+            }
+            //setTableItemData([...tableItemData]);
+            // }    
+           
+          });
+        }
+        calculateAmount(items?.inclusions)
+        //setTableItemData(depositSku)
+        console.log(depositSku, `oncheck`)
+       
+       
+    });
+    
+  };
+  console.log(tableItemData,depositSku, "tableitemdata after checking")
+ // console.log(apiSchemaData, `apischemadata for inclusions`);
+  const calculateAmount =(data:any)=>{
+    let x;
+    data.map((item)=>{
+      if(item?.selected==true){
+         x =totalAmt+item?.skuPrice
+        setTotalAmt(x)
+        console.log('amt',x)
+        
+      }
+      x=0;
+    })
+   // console.log(totalAmt,'final price')
+  
+  }
+
 
   const openTaxModal = () => {
     setopen(true);
@@ -136,7 +220,7 @@ const ItemsList = ({
     }
   };
 
-  console.log(isDiscountEnabled,"discount satatus in ")
+  console.log(isDiscountEnabled, "discount satatus in ");
 
   const applyDiscount = (contest: any, e: any, idx: any) => {
     let tempTableItemData: any = [...tableItemData];
@@ -265,22 +349,25 @@ const ItemsList = ({
     setTableItemData(tableData);
   };
 
-  const checkBoxHandler = (e: any, context: any, idx: any) => {
+  const checkBoxHandler = (e: any, context: any) => {
     if (e.target.checked) {
-      tableItemData.map((items: any, idx: any) => {
-        if (items.itemId === context.itemId) {
-          tableItemData[idx].isCancelled = true;
-          setTableItemData([...tableItemData]);
-        }
-      });
-    } else {
-      tableItemData.map((items: any, idx: any) => {
-        if (items.itemId === context.itemId) {
-          tableItemData[idx].isCancelled = false;
-          setTableItemData([...tableItemData]);
-        }
+      tableItemData.map((items: any) => {
+        // if (items.itemId === context.itemId) {
+        //   tableItemData[idx].isCancelled = true;
+        //   setTableItemData([...tableItemData]);
+        // }
+        setTableItemData([...tableItemData]);
+        console.log(setTableItemData, "checkeddata");
       });
     }
+    // else {
+    //   tableItemData.map((items: any, idx: any) => {
+    //     if (items.itemId === context.itemId) {
+    //       tableItemData[idx].isCancelled = false;
+    //       setTableItemData([...tableItemData]);
+    //     }
+    //   });
+    // }
   };
 
   console.log(tableItemData, "table item data out func");
@@ -330,7 +417,7 @@ const ItemsList = ({
                     >
                       SL. NO
                     </th>
-                   
+
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
@@ -397,7 +484,7 @@ const ItemsList = ({
                     <th></th>
                   </tr>
                 </thead>
-                
+
                 <tbody className="bg-white divide-y divide-gray-200">
                   {mappedItems ? (
                     mappedItems?.map((contest: any, idx: any) => {
@@ -442,9 +529,6 @@ const ItemsList = ({
                           <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
                           </td>
-                         
-                         
-                         
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             <div>
@@ -500,7 +584,10 @@ const ItemsList = ({
                               </button>
                             )}
                           </td>
-                          {console.log(contest?.discountApliedIn,"contest data in item list")}
+                          {console.log(
+                            contest?.discountApliedIn,
+                            "contest data in item list"
+                          )}
                           {isDiscountEnabled ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.discountInfo?.isDiscountApplicable ? (
@@ -513,12 +600,12 @@ const ItemsList = ({
                                     type="text"
                                     value={contest?.discount}
                                     // disabled={
-                                    //   contest?.discountApliedIn 
+                                    //   contest?.discountApliedIn
                                     //     ? false
                                     //     : true
                                     // }
                                     className={
-                                      contest?.discountApliedIn 
+                                      contest?.discountApliedIn
                                         ? "w-24 py-1 px-2 rounded-lg"
                                         : "w-24 py-1 px-2 rounded-lg bg-gray-200"
                                     }
@@ -662,9 +749,7 @@ const ItemsList = ({
                                   type="checkbox"
                                   disabled={contest?.isCancelled}
                                   checked={contest?.isCancelled}
-                                  onClick={(e) =>
-                                    checkBoxHandler(e, contest, idx)
-                                  }
+                                  onClick={(e) => checkBoxHandler(e, contest)}
                                 />
                               </td>
                             ) : (
@@ -672,10 +757,8 @@ const ItemsList = ({
                                 <input
                                   type="checkbox"
                                   // disabled={contest?.isCancelled}
-                                  checked={contest?.isCancelled}
-                                  onClick={(e) =>
-                                    checkBoxHandler(e, contest, idx)
-                                  }
+                                  // checked={contest?.isCancelled}
+                                  onClick={(e) => checkBoxHandler(e, contest)}
                                 />
                               </td>
                             )
@@ -683,13 +766,8 @@ const ItemsList = ({
                             ""
                           )}
                         </tr>
-
-                        
                       );
-                     
                     })
-
-                    
                   ) : (
                     <tr>
                       <td className="pl-5 pr-5 pb-5 text-end block text-md font-large text-gray-800 sm:mt-px sm:pt-4">
@@ -697,13 +775,7 @@ const ItemsList = ({
                       </td>
                     </tr>
                   )}
-                  
-
-                  
-                    
-
                 </tbody>
-
 
                 {/* <thead>
                   <tr>INCLUSIONS</tr>
@@ -717,12 +789,8 @@ const ItemsList = ({
                     ) 
                     ) : "hi" }
                 </tbody> */}
-
               </table>
             </div>
-
-
-
 
             {/* <thead>
                   <tr>INCLUSIONS</tr>
@@ -737,89 +805,83 @@ const ItemsList = ({
                     ) : "hi" }
                 </tbody> */}
 
-
-
-{mappedItems?.[0]?.itemType === "package" ? 
-
-<div className="px-4 sm:px-6 lg:px-8">
-              {/* <div className="sm:flex sm:items-center">
+            {mappedItems?.[0]?.itemType === "package" ? (
+              <div className="px-4 sm:px-6 lg:px-8">
+                {/* <div className="sm:flex sm:items-center">
                 <div className="sm:flex-auto">
                   <h3 className="mt-4 mb-1 text-m font-semibold text-gray-900">INCLUSIONS</h3>
                 </div>
               </div> */}
-              <div className="mt-4 flex flex-col">
-                <div className="-my-2 -mx-2 sm:-mx-6 lg:-mx-8">
-                  <div className="inline-block min-w-full py-2 align-middle">
-                    <div className="shadow-sm ring-1 ring-black ring-opacity-5">
-                      <table className="w-full border-separate" style={{ borderSpacing: 0 }}>
-                        <thead className="bg-gray-50">
-                          <tr>
-                            <th
-                              scope="col"
-                              className="sticky top-0 z-10 border-b border-gray-300 bg-gray-50 bg-opacity-75 py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 backdrop-blur backdrop-filter sm:pl-6 lg:pl-8"
-                            >
-                              Inclusion Item Name
-                            </th>
-                            <th
-                              scope="col"
-                              className="sticky top-0 z-10 hidden border-b border-gray-300 bg-gray-50 bg-opacity-75 px-3 py-3.5 text-left text-sm font-semibold text-gray-900 backdrop-blur backdrop-filter sm:table-cell"
-                            >
-                              Inclusion Item Price
-                            </th>
-                            <th
-                              scope="col"
-                              className="sticky top-0 z-10 hidden border-b border-gray-300 bg-gray-50 bg-opacity-75 px-3 py-3.5 text-left text-sm font-semibold text-gray-900 backdrop-blur backdrop-filter lg:table-cell"
-                            >
-                              Select Item
-                            </th>
-                            
-                          </tr>
-                        </thead>
-                        <tbody className="bg-white divide-y divide-gray-200">
-                        {mappedItems?.length>0 ? mappedItems?.map((contest : any)=>(
-                          contest?.inclusions?.map((inc:any)=> {
-                            return(
-                              <tr>
-                              <td className="  py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
-                                      {inc?.skuName}
-                                    </td>
-                                    {console.log(inc?.skuName, "inclusss")}
-                                    <td className="  py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
-                                    {inc?.skuPrice}
-                                    </td>
-                                    <td className=" py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
-                                    <input
+                <div className="mt-4 flex flex-col">
+                  <div className="-my-2 -mx-2 sm:-mx-6 lg:-mx-8">
+                    <div className="inline-block min-w-full py-2 align-middle">
+                      <div className="shadow-sm ring-1 ring-black ring-opacity-5">
+                        <table
+                          className="w-full  border-separate"
+                          style={{ borderSpacing: 0 }}
+                        >
+                          <thead className="bg-gray-50">
+                            <tr>
+                              <th
+                                scope="col"
+                                className="sticky top-0 z-10  border-b border-gray-300 bg-gray-50 bg-opacity-75 py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 backdrop-blur backdrop-filter sm:pl-6 lg:pl-8"
+                              >
+                                Inclusion Item Name
+                              </th>
+                              <th
+                                scope="col"
+                                className="sticky top-0 z-10  border-b border-gray-300 bg-gray-50 bg-opacity-75 px-3 py-3.5 text-left text-sm font-semibold text-gray-900 backdrop-blur backdrop-filter sm:table-cell"
+                              >
+                                Inclusion Item Price
+                              </th>
+                              <th
+                                scope="col"
+                                className="sticky top-0 z-10  border-b border-gray-300 bg-gray-50 bg-opacity-75 px-3 py-3.5 text-left text-sm font-semibold text-gray-900 backdrop-blur backdrop-filter lg:table-cell"
+                              >
+                                Select Item
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody className="bg-white divide-y divide-gray-200">
+                            {mappedItems?.length > 0
+                              ? mappedItems?.map((contest: any) =>
+                                  contest?.inclusions?.map((inc: any,idx:any) => {
+                                   
+                                    return (
+                                      <tr key={idx}>
+                                        <td className="  py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
+                                          {inc?.skuName}
+                                        </td>
+                                        {console.log(inc?.skuName, "inclusss")}
+                                        <td className="  py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
+                                          {inc?.skuPrice}
+                                        </td>
+                                        <td className=" py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
+                                          <input
+                                          
                                             type="checkbox"
+                                           // checked={inc?.isCancelled}
+                                            //  value={isSubscribed}
+                                            onChange={(e)=>handleChange(e, inc, idx)}
+                                            checked = {inc?.selected}
+                                            id="selectItem"
+                                            name="selectItem"
                                           />
-                                    </td>
-                                
-                              </tr>
-                            )
-                          })
-                          
-                        
-                        )): null }
-                            
-                </tbody>
-                      </table>
+                                        </td>
+                                      </tr>
+                                    );
+                                  })
+                                )
+                              : null}
+                          </tbody>
+                        </table>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-        </div>
-
-        : null }
-        
-
-
-
-
-
-
-
+            ) : null}
           </div>
-
-          
         </div>
       </div>
       <Slider
@@ -837,6 +899,14 @@ const ItemsList = ({
           message={alertMessage}
         />
       ) : null}
+
+      {/* <button
+        type="button"
+        //  onClick={}
+        className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+      >
+        Get checked values
+      </button> */}
     </>
   );
 };

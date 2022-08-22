@@ -59,7 +59,30 @@ export default function BillTotal(
   
     },
     0);
-    console.log()
+
+    let inclusionAmount
+    const getToalaAmount=()=>{
+
+      if(tableItemData?.[0]?.inclusions?.length){
+
+        let totalAmount=0;
+        tableItemData?.[0]?.inclusions?.map((item:any)=>{
+          
+          
+            if(item.selected){
+              
+              totalAmount=totalAmount+item?.skuPrice
+              console.log(item?.skuPrice,"total amount for inclusions")
+             
+            }
+           
+            return totalAmount
+          })
+          console.log(totalAmount,"getting total amoiunt")
+        
+      }
+    }
+    console.log( getToalaAmount(),"calling total amount")
   
     totalPaidAmount = apiSchemaData?.payments
       ? apiSchemaData?.payments?.reduce(function (accumulator: any, item: any) {

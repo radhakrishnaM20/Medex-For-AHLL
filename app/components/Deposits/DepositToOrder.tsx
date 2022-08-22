@@ -137,7 +137,9 @@ export default function Deposits() {
           (depositSchemaFormat.lineItems = depositSku),
           setTableItemData(depositSku);
         setApiSchemaData(depositSchemaFormat);
+     
       });
+      //console.log(tableItemData, `discountStatus`);
     const callingPreference =
       await ahllbillingPrefernceService.getPreferences();
     console.log(callingPreference, `callingPreference`);
@@ -151,14 +153,13 @@ export default function Deposits() {
     });
   };
   console.log(tableItemData, `discountStatus`);
+  //console.log(apiSchemaData, `apischemadata for inclusions`);
   const createOrder = () => {
     console.log(apiSchemaData);
     // if(apiSchemaData.serviceAmount>apiSchemaData?.amount){
     //   apiSchemaData.status="pending"
     //   setApiSchemaData(apiSchemaData)
-
     // }
-
     let convertToOrder = {
       depositId: depositId,
 
@@ -166,8 +167,9 @@ export default function Deposits() {
         convertedAt: "",
         convertedBy: "",
         orderId: "res?.data?.orderId",
-        convertedOrder: tableItemData,
+        convertedOrder: tableItemData,   
       },
+      
       createOrder: apiSchemaData,
     };
     console.log(apiSchemaData, "while creating order");
@@ -183,6 +185,7 @@ export default function Deposits() {
       }
     });
   };
+  console.log(tableItemData, "dataaa");
 
   const proceedToCheckOut = async () => {
     let comOrderSchema = {
