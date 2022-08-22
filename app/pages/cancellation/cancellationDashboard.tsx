@@ -3,6 +3,7 @@ import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
 import "react-tabs/style/react-tabs.css";
 import { Dialog, Transition, Listbox } from "@headlessui/react";
 import { CancellationDepositsDashboard } from "../../components/Billing/CancellationDepositsDashboard";
+import CustomOrdersApproval from "../../components/Billing/CustomOrdersApproval";
 
 
 const cancellationDashboard = () => {
@@ -13,8 +14,10 @@ const cancellationDashboard = () => {
           <Tabs>
             <div className="flex justify-between items-center">
               <TabList>
-                <Tab> Orders</Tab>
-                <Tab> Deposits</Tab>
+                <Tab> Orders </Tab>
+                <Tab> Deposits </Tab>
+                <Tab> Custom Orders </Tab>
+
               </TabList>
             </div>
 
@@ -24,6 +27,10 @@ const cancellationDashboard = () => {
             <TabPanel>
               <CancellationDepositsDashboard/>
             </TabPanel>
+            <TabPanel>
+              <CustomOrdersApproval/>
+            </TabPanel>
+
           </Tabs>
         </div>
       </div>

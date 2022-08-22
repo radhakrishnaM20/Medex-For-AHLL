@@ -312,7 +312,7 @@ const ViewCustomPage = () => {
     let openDate = moment(new Date()).unix();
     apiSchemaData.openInfo.openedAt = openDate;
     apiSchemaData.orderType = MedexOrderType.CUSTOM;
-    apiSchemaData.status = MedexOrderStatus.OPEN;
+    apiSchemaData.status = MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS;
     apiSchemaData.lineItems = tableItemData;
     setApiSchemaData(apiSchemaData);
 
@@ -484,30 +484,30 @@ const ViewCustomPage = () => {
         paymentOrderCreate.medexOrderId = res?.data?.orderId;
         let paymetOrder = paymentOrderCreate;
         paymetOrder.medexOrderId = res?.data?.orderId;
-        AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
-          if (res?.data?.checkoutId) {
-            let razorpayLink = AHLLBilling.connectRazorpaygateway(
-              res?.data?.checkoutId,
-              apiSchemaData?.customerInfo?.phone,
-              apiSchemaData?.customerInfo?.email,
-              apiSchemaData?.customerInfo?.appUserId
-            );
-            router.push(razorpayLink);
-          }
-        });
+        // AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+        //   if (res?.data?.checkoutId) {
+        //     let razorpayLink = AHLLBilling.connectRazorpaygateway(
+        //       res?.data?.checkoutId,
+        //       apiSchemaData?.customerInfo?.phone,
+        //       apiSchemaData?.customerInfo?.email,
+        //       apiSchemaData?.customerInfo?.appUserId
+        //     );
+        //     router.push(razorpayLink);
+        //   }
+        // });
       });
     } else {
-      AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
-        if (res?.data?.checkoutId) {
-          let razorpayLink = AHLLBilling.connectRazorpaygateway(
-            res?.data?.checkoutId,
-            apiSchemaData?.customerInfo?.phone,
-            apiSchemaData?.customerInfo?.email,
-            apiSchemaData?.customerInfo?.appUserId
-          );
-          router.push(razorpayLink);
-        }
-      });
+      // AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+      //   if (res?.data?.checkoutId) {
+      //     let razorpayLink = AHLLBilling.connectRazorpaygateway(
+      //       res?.data?.checkoutId,
+      //       apiSchemaData?.customerInfo?.phone,
+      //       apiSchemaData?.customerInfo?.email,
+      //       apiSchemaData?.customerInfo?.appUserId
+      //     );
+      //     router.push(razorpayLink);
+      //   }
+      // });
     }
   };
 
