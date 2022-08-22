@@ -41,6 +41,15 @@ import withAuthHoc from "./hoc/authHoc";
 import { toast } from "react-toastify";
 import jwt_decode from "jwt-decode";
 import { SearchCommandPalette } from "./Home/SearchCommandPalette";
+import {
+  BsExclamationDiamond,
+  BsFillExclamationOctagonFill,
+} from "react-icons/bs";
+import {
+  CollectionOutline,
+  Exclamation,
+  ExclamationOutline,
+} from "heroicons-react";
 
 const user = {
   name: "Chelsea Hagon",
@@ -87,8 +96,20 @@ const navigation = [
     current: false,
   },
   {
-    name: "Approval Desk",
+    name: "Cancel Approval Desk",
     href: "/cancellation/cancellationDashboard",
+    icon: ExclamationCircleIcon,
+    current: false,
+  },
+  {
+    name: "Discount Plans",
+    href: "/discountPlan/getAllDiscountPlans",
+    icon: CollectionOutline,
+    current: false,
+  },
+  {
+    name: "Discount Approval Desk",
+    href: "/billing/pendingDiscountOrders",
     icon: ExclamationCircleIcon,
     current: false,
   },

@@ -13,6 +13,7 @@ import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import { dateHandlerfunction } from "./ReUsableFunctions";
 import ahllbillingPrefernceService from "../../services/preferenceService";
+import { DiscountType } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
 import Router from "next/router";
 
@@ -839,7 +840,7 @@ const ViewCustomPage = () => {
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
 
-      <div style={{marginTop:"10%"}}>
+      <div style={{ marginTop: "10%" }}>
         {/* {apiSchemaData?.orderType === MedexOrderType.RETAIL || apiSchemaData?.rateCardInfo?.rateCardId ? ( */}
         {apiSchemaData.status === MedexOrderStatus.OPEN ||
         apiSchemaData.status === MedexOrderStatus.NEW ? (
@@ -857,7 +858,7 @@ const ViewCustomPage = () => {
               creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
       </div> */}
 
-      <div >
+      <div>
         <ItemsList
           ApiData={apiSchemaData}
           setApiSchemaData={setApiSchemaData}
@@ -867,7 +868,7 @@ const ViewCustomPage = () => {
           hidecancel={hidecancel}
           mappedItems={mappedItems}
           setMappedItems={setMappedItems}
-          isDiscountEnabled={getDiscountStatus}
+          // isDiscountEnabled={getDiscountStatus}
         />
       </div>
       <div>
