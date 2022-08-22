@@ -21,6 +21,7 @@ import { ordersSchema } from "../../schemaFiles/orders";
 import AlertMesseages from "./AlertMesseages";
 
 class CheckoutType {
+    
   static CHECKOUT = "Checkout";
   static PARTIAL_CHECKOUT = "Partial Checkout";
 }
