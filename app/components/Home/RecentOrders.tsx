@@ -50,7 +50,7 @@ const RecentOrders = () => {
 
   useEffect(() => {
     callAPI();
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId?loggedInUser?.user_metadata?.facilityId:loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   const routeHandler = (contest) => {
     //console.log(JSON.stringify(contest));
