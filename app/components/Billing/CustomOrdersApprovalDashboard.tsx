@@ -18,7 +18,7 @@ const CustomOrdersApproval = () => {
 
   const routeHandler = (order: any) => {
     Router.push({
-      pathname: "../billing/BillCancelProgressPage",
+      pathname: "../billing/customApproval",
       query: { orderId: order?.orderId },
     });
   };

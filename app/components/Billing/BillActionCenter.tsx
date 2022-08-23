@@ -448,6 +448,7 @@ const BillActionCenter = ({
                 : ApiData?.status
               : `New Visit`}
           </div>
+          
           {ApiData?.orderId ? (
             <a
               className="mt-1 max-w-2xl text-sm underline text-gray-500 cursor-pointer"
@@ -643,13 +644,13 @@ const BillActionCenter = ({
                 </Listbox>
               )}
 
-              {ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS && ApiData?.orderType === MedexOrderType.CUSTOM  ?  <button
+              {/* {ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS && ApiData?.orderType === MedexOrderType.CUSTOM  ?  <button
                     onClick={approveCustomOrder}
                     type="submit"
                     className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                   >
                     Approve Custom Order
-                  </button> : null }
+                  </button> : null } */}
               
              
 

@@ -204,6 +204,7 @@ const BillCancelProgress = () => {
         <BillCancelAction
           ApiData={apiSchemaData}
           tableItemData={tableItemData}
+          setApiSchemaData={setApiSchemaData}
         />
       </div>
       <div>

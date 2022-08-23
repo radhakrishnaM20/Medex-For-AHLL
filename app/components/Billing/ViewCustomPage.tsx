@@ -496,30 +496,30 @@ const ViewCustomPage = () => {
         paymentOrderCreate.medexOrderId = res?.data?.orderId;
         let paymetOrder = paymentOrderCreate;
         paymetOrder.medexOrderId = res?.data?.orderId;
-        // AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
-        //   if (res?.data?.checkoutId) {
-        //     let razorpayLink = AHLLBilling.connectRazorpaygateway(
-        //       res?.data?.checkoutId,
-        //       apiSchemaData?.customerInfo?.phone,
-        //       apiSchemaData?.customerInfo?.email,
-        //       apiSchemaData?.customerInfo?.appUserId
-        //     );
-        //     router.push(razorpayLink);
-        //   }
-        // });
+        AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+          if (res?.data?.checkoutId) {
+            let razorpayLink = AHLLBilling.connectRazorpaygateway(
+              res?.data?.checkoutId,
+              apiSchemaData?.customerInfo?.phone,
+              apiSchemaData?.customerInfo?.email,
+              apiSchemaData?.customerInfo?.appUserId
+            );
+            router.push(razorpayLink);
+          }
+        });
       });
     } else {
-      // AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
-      //   if (res?.data?.checkoutId) {
-      //     let razorpayLink = AHLLBilling.connectRazorpaygateway(
-      //       res?.data?.checkoutId,
-      //       apiSchemaData?.customerInfo?.phone,
-      //       apiSchemaData?.customerInfo?.email,
-      //       apiSchemaData?.customerInfo?.appUserId
-      //     );
-      //     router.push(razorpayLink);
-      //   }
-      // });
+      AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+        if (res?.data?.checkoutId) {
+          let razorpayLink = AHLLBilling.connectRazorpaygateway(
+            res?.data?.checkoutId,
+            apiSchemaData?.customerInfo?.phone,
+            apiSchemaData?.customerInfo?.email,
+            apiSchemaData?.customerInfo?.appUserId
+          );
+          router.push(razorpayLink);
+        }
+      });
     }
   };
 
@@ -854,8 +854,7 @@ const ViewCustomPage = () => {
 
       <div style={{ marginTop: "10%" }}>
         {/* {apiSchemaData?.orderType === MedexOrderType.RETAIL || apiSchemaData?.rateCardInfo?.rateCardId ? ( */}
-        {apiSchemaData.status === MedexOrderStatus.OPEN ||
-        apiSchemaData.status === MedexOrderStatus.NEW ? (
+        {apiSchemaData.status === MedexOrderStatus.NEW ? (
           <BillAddItem
             searchItemFrom={SearchItemFrom.SKU}
             rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
