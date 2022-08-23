@@ -397,6 +397,7 @@ const CorporateBill = () => {
       ? Math.round(dueAmount) * 100
       : 0,
   };
+  console.log(paymentOrderCreate,`paymentOrderCreate`)
   const updateOpenOrder = () => {
     apiSchemaData.lineItems = tableItemData;
     apiSchemaData.agreementInfo = selectedAgreement;
@@ -460,6 +461,7 @@ const CorporateBill = () => {
       apiSchemaData.orderType = MedexOrderType.CORPORATE_AGREEMENT;
       apiSchemaData.lineItems = tableItemData;
       setApiSchemaData(apiSchemaData);
+      console.log(paymentOrderCreate,`paymentOrderCreate`)
       AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
         paymentOrderCreate.medexOrderId = res?.data?.orderId;
         let paymetOrder = paymentOrderCreate;
@@ -477,6 +479,7 @@ const CorporateBill = () => {
         });
       });
     } else {
+     
       AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
         if (res?.data?.checkoutId) {
           let razorpayLink = AHLLBilling.connectRazorpaygateway(

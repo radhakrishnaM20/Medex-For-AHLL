@@ -39,17 +39,17 @@ class EmployerSettings {
             url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.getEmployerByAgrementid}/${data}`
         });
     }
-    updateEmployerByAgrementId(data: any , agrementId:any) {
+    updateEmployerByAgrementId(data: any, agrementId: any) {
         return axios({
             method: HTTP_METHODS.PATCH,
             url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.updateEmployerByAgrementId}/${agrementId}`,
             data
         });
     }
-    getEmployerByEmployerId(employerid:any){
+    getEmployerByEmployerId(employerid: any) {
         return axios({
-            method:HTTP_METHODS.GET,
-            url:`${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.getEmployerByEmployerId}/${employerid}`
+            method: HTTP_METHODS.GET,
+            url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.getEmployerByEmployerId}/${employerid}`
         })
     }
     deleteEmployerByAgrementId(data: any) {
@@ -63,6 +63,31 @@ class EmployerSettings {
             method: HTTP_METHODS.GET,
             url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.getEmployerSettings}/${employerId}`
         });
+    }
+    createPackage(data: any) {
+        return axios({
+            method: HTTP_METHODS.POST,
+            url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.createPackage}`,
+            data,
+        });
+    }
+    getPackages() {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.getPackages}`
+        })
+    }
+    getPackageByPackageId(packageId:any) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.getPackageById}?PackageId=${packageId}`
+        })
+    }
+    getPackageByText(Text:any){
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.employerConfig.url}/${this.employerConfig.path.ahllEmployer.packageByText}?Text=${Text}`
+        })
     }
     // getAllRateCards(){
     //     return axios({
