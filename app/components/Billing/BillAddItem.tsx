@@ -1,12 +1,15 @@
 import { useState, useEffect } from "react";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { DiscountType } from "../../models/MedexOrder";
 import content from "../../services/content.service";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { Combobox } from "@headlessui/react";
 import configService from "../../config/index";
 import skuservice from "../../services/sku.service";
 import Slider from "./slider";
-import {debounceTime, Subject} from "rxjs";
+import { debounceTime, Subject } from "rxjs";
+import discountsService from "../../services/discount.service";
+import Fuse from "fuse.js";
+
 import { Sku_Type } from "../../models/MedexSku";
 
 function classNames(...classes: (string | boolean)[]) {
@@ -48,6 +51,7 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
   const [itemsOfAllRateCards, setItemsOfAllRateCards] = useState([]);
   const [selectedItem, setSelectedItem] = useState();
   const [viewAllItems, setViewAllItems] = useState<any[]>([]);
+
   const serviceGroupHandler = async (e: any) => {
     console.log(e.target.value, "all value from group");
     let cardTypeText: any =
@@ -55,41 +59,45 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
     setServiceGroup(cardTypeText);
     setServiceSubGroups1([]);
     console.log("subgroup", serviceSubGroup);
-    if(searchItemFrom === SearchItemFrom.SKU){
-      const res = await skuservice.getSkuSeriveSubGroupdata( e.target.options[e.target.options.selectedIndex].text)
-      console.log(res?.data?.serviceSubGroup?.[0]?.subGroupName,`getSkuSeriveSubGroupdata`)
-      setServiceSubGroups1(res?.data?.serviceSubGroup?.[0]?.subGroupName)
+    if (searchItemFrom === SearchItemFrom.SKU) {
+      const res = await skuservice.getSkuSeriveSubGroupdata(
+        e.target.options[e.target.options.selectedIndex].text
+      );
+      console.log(
+        res?.data?.serviceSubGroup?.[0]?.subGroupName,
+        `getSkuSeriveSubGroupdata`
+      );
+      setServiceSubGroups1(res?.data?.serviceSubGroup?.[0]?.subGroupName);
     }
-  
   };
   const skuList = async (e: any) => {
     setFilterData([]);
-   // const list = await skuservice.skuDataByTextOrCode(e);
-    
+    // const list = await skuservice.skuDataByTextOrCode(e);
+
     // setSkuListItems(list?.data?.skus);
-    console.log('event happend',e)
-    let data:any={}
-    if(serviceGroup){
-      data['group']=serviceGroup
+    console.log("event happend", e);
+    let data: any = {};
+    if (serviceGroup) {
+      data["group"] = serviceGroup;
     }
-    if(serviceSubGroup){
-       data['subGroup']=serviceSubGroup
+    if (serviceSubGroup) {
+      data["subGroup"] = serviceSubGroup;
     }
-    if(e.length>0){
-      data["textOrCode"]=e
+    if (e.length > 0) {
+      data["textOrCode"] = e;
     }
-    console.log('body for sku',data)
-   
-    if(serviceGroup || serviceSubGroup){
-      const list = await skuservice.skuDataByGroupAndSubGroup(data)
+    console.log("body for sku", data);
+
+    if (serviceGroup || serviceSubGroup) {
+      const list = await skuservice.skuDataByGroupAndSubGroup(data);
       console.log(list?.data, "data from text and dropdowns");
       setFilterData(list?.data?.skus);
-    } else{
-      const list =  await skuservice.skuDataByTextOrCode(e);
+    } else {
+      const list = await skuservice.skuDataByTextOrCode(e);
       console.log(list?.data, "data from text");
       setFilterData(list?.data?.skus);
     }
-};
+  };
   useEffect(() => {
     subGroupService(rateCardId, serviceGroup);
   }, [serviceGroup]);
@@ -117,51 +125,53 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
   console.log(collectRateCardId, " get rate card id");
   //================================getting group and subGroup====================================
   const groupService = async (rateCardId: any) => {
-    if(searchItemFrom === SearchItemFrom.RATE_CARD){
-     
-     let contentData: any = {
-         rateCardId: rateCardId,
-     };
+    if (searchItemFrom === SearchItemFrom.RATE_CARD) {
+      let contentData: any = {
+        rateCardId: rateCardId,
+      };
 
-     const filter = {$and: [{rateCardId: {$in: collectRateCardId}}]};
+      const filter = { $and: [{ rateCardId: { $in: collectRateCardId } }] };
 
-     console.log(contentData, "rate card id in filter");
+      console.log(contentData, "rate card id in filter");
 
-     const searchResult: any = await content.getRateCardServiceGroupFilter(
-         filter
-     );
-     // .then((res) => {
-     //   console.log(res?.data?.rateCard, "response from servicegroupfilter");
-     // });
-     console.log(
-         searchResult?.data?.rateCard,
-         "response from servicegroupfilter"
-     );
-     const groupNames = searchResult?.data?.rateCard.map((res: any) => {
-         // setServiceGroups1(res?.groupName);
-         // groupNames = [...res.groupName];
-         return res.groupName;
-     });
-     let passingGroupNames = groupNames.reduce(
-         (r: any, e: any) => (r.push(...e), r),
-         []
-     );
-     console.log(passingGroupNames, "group names spread");
-     let removigDuplicateDataFromGroupName: any = Array.from(
-         new Set(passingGroupNames)
-     );
-     setServiceGroups1(removigDuplicateDataFromGroupName);
-     console.log(
-         removigDuplicateDataFromGroupName,
-         "removigDuplicateDataFromGroupName"
-       );
-     }
-     if(searchItemFrom === SearchItemFrom.SKU){
-       const res = await skuservice.getSkuSeriveGroupdata()
-       console.log(res?.data?.ServiceGroup?.[0]?.groupName, `getSkuSeriveGroupdata`)
-       setServiceGroups1(res?.data?.ServiceGroup?.[0]?.groupName)
-     }
- };
+      const searchResult: any = await content.getRateCardServiceGroupFilter(
+        filter
+      );
+      // .then((res) => {
+      //   console.log(res?.data?.rateCard, "response from servicegroupfilter");
+      // });
+      console.log(
+        searchResult?.data?.rateCard,
+        "response from servicegroupfilter"
+      );
+      const groupNames = searchResult?.data?.rateCard.map((res: any) => {
+        // setServiceGroups1(res?.groupName);
+        // groupNames = [...res.groupName];
+        return res.groupName;
+      });
+      let passingGroupNames = groupNames.reduce(
+        (r: any, e: any) => (r.push(...e), r),
+        []
+      );
+      console.log(passingGroupNames, "group names spread");
+      let removigDuplicateDataFromGroupName: any = Array.from(
+        new Set(passingGroupNames)
+      );
+      setServiceGroups1(removigDuplicateDataFromGroupName);
+      console.log(
+        removigDuplicateDataFromGroupName,
+        "removigDuplicateDataFromGroupName"
+      );
+    }
+    if (searchItemFrom === SearchItemFrom.SKU) {
+      const res = await skuservice.getSkuSeriveGroupdata();
+      console.log(
+        res?.data?.ServiceGroup?.[0]?.groupName,
+        `getSkuSeriveGroupdata`
+      );
+      setServiceGroups1(res?.data?.ServiceGroup?.[0]?.groupName);
+    }
+  };
 
   console.log(serviceGroups1, `servicegroups1`);
   //api call for service sub Group dropdown
@@ -418,18 +428,18 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
         <h3 className="text-lg leading-6 font-medium text-gray-900">
           Search and Add an Item
         </h3>
-        <div className="w-full items-center flex justify-between sm:grid-cols-3 py-5 ">
+        <div className="w-full items-center flex justify-between sm:grid-cols-3 py-5 shadow-md">
           <Combobox
             as="div"
             value={selectedItem}
             onChange={(item: any) => {
               //alert("hi")
               onItemSelected(item);
-              //setSelectedItem(item);
+              // setSelectedItem(item);
             }}
           >
             {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
-            <div className="relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
+            <div className="relative mt-1 sm:col-span-1 max-w-sm ml-4 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
               <Combobox.Input
                 placeholder="Search Item......"
                 className="w-96 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
@@ -556,6 +566,7 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
           ) : (
             " "
           )}
+
           <div className="px-4 ">
             <button
               onClick={(e) => showSlider(e)}

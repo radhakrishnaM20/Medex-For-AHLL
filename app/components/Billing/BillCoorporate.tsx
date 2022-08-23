@@ -198,7 +198,6 @@ const BillInfo = ({
     console.log(result.data.data.blobUrl, `blobyrll`);
     setBlobUrl(result.data.data.blobUrl);
   };
-  //console.log(employeeDocuments, `tableitemdata`);
 
   const isCorporateNamesHandler = (skuInclusion: any) => {
     console.log(tableItemData, skuInclusion, "skuInclusion");

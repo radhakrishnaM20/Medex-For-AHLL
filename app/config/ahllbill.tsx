@@ -30,6 +30,7 @@ class CONFIG {
 
           getOrderByorderId: "orders/order",
           getOrderByStatus: "orders/getOrdersByStatus",
+          getOrderByDiscountStatus: "orders/getPendingDiscountOrders",
 
           getPDetailsByVisitId: "orders/getVisitsByVisitId",
           comOrderCreate: "com/orders/create",
@@ -50,6 +51,7 @@ class CONFIG {
         configObj.url = "http://localhost:3002";
         break;
       case "play":
+        // configObj.url = "http://localhost:3002";
         configObj.url = "https://orders.play.medeintegra.dev";
 
         break;
@@ -74,7 +76,7 @@ class CONFIG {
           paymentCheckoutCreate: "orders/create",
           createReferenceId:
             "orders/ahll/UpdateOrderIdWithCOMReferrenceIdByFilter",
-          
+
           updateMedexOrderByOrderId: "orders/updateMedexOrderByOrderId",
           checkoutByOrderId: "orders/checkoutByOrderId",
           updateTransactionInfoByOrderId:
