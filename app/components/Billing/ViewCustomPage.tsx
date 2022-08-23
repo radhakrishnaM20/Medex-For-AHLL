@@ -498,17 +498,17 @@ const ViewCustomPage = () => {
         // });
       });
     } else {
-      // AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
-      //   if (res?.data?.checkoutId) {
-      //     let razorpayLink = AHLLBilling.connectRazorpaygateway(
-      //       res?.data?.checkoutId,
-      //       apiSchemaData?.customerInfo?.phone,
-      //       apiSchemaData?.customerInfo?.email,
-      //       apiSchemaData?.customerInfo?.appUserId
-      //     );
-      //     router.push(razorpayLink);
-      //   }
-      // });
+      AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+        if (res?.data?.checkoutId) {
+          let razorpayLink = AHLLBilling.connectRazorpaygateway(
+            res?.data?.checkoutId,
+            apiSchemaData?.customerInfo?.phone,
+            apiSchemaData?.customerInfo?.email,
+            apiSchemaData?.customerInfo?.appUserId
+          );
+          router.push(razorpayLink);
+        }
+      });
     }
   };
 
