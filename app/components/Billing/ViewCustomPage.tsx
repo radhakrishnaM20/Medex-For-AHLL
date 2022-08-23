@@ -87,6 +87,17 @@ const ViewCustomPage = () => {
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
+  const approveCustomOrder = () => {
+    // apiSchemaData.status = MedexOrderStatus.CUSTOM_APPROVED
+    apiSchemaData.status = MedexOrderStatus.OPEN;
+    // setApiSchemaData(apiSchemaData);
+    console.log(apiSchemaData, "api datain approve custom");
+    updateOpenOrder();
+    setTimeout(() => {
+      getData();
+    }, 2000);
+  };
+
   const getData = async () => {
     let amountPaid = 0;
     try {
@@ -569,7 +580,6 @@ const ViewCustomPage = () => {
     if (apiSchemaData?.status == "cancelled" && cancelReason == "") {
       setAlertMessageStatus(true);
       setAlertMessage("Please say the reason for cancel");
-
       return;
     }
 
@@ -830,6 +840,8 @@ const ViewCustomPage = () => {
           hidecancel={hidecancel}
           setHideCancel={setHideCancel}
           tableItemData={tableItemData}
+          setApiSchemaData={setApiSchemaData}
+          approveCustomOrder={approveCustomOrder}
         />
         {loading ? <Loader loading={loading} /> : null}
       </div>

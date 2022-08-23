@@ -113,6 +113,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
 
   const approvalAmountChange = (e: any) => {
     setApprovalAmount(e.target.value);
+    // ApiData.refundInfo.refundAmount = approvalAmount;
     if (Number(e.target.value) > Math.round(refund) / 100) {
       setTitleDatavalue(
         "Refunded amount excedeed more then refundable amount "
@@ -121,6 +122,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
       return;
     }
   };
+// console.log("refund amount check", ApiData.refundInfo.refundAmount)
   const rejectRemarksChange = (e: any) => {
     setRejectRemarks(e.target.value);
   };
@@ -210,6 +212,9 @@ console.log(e,"targetValue")
         creditNote: creditNoteShema,
       };
       console.log("datatata", orderSchema);
+
+
+      console.log("api data bill cancel progress", ApiData);
 
       AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId).then(
         (res) => {
