@@ -339,7 +339,8 @@ const RetailBill = () => {
       itemId: items?.itemId,
       itemName: items?.itemName,
       unitPrice: items?.unitPrice,
-      quantity: items?.quantity
+      quantity: items?.quantity,
+      netValue:items?.netValue
     };
     objPackageList.push(packageschema);
   })
