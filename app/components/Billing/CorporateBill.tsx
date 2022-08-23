@@ -375,7 +375,16 @@ const CorporateBill = () => {
     Number(sponshipAmount) -
     (paidAmount ? paidAmount / 100 : 0) -
     (cancelledAmount ? cancelledAmount : 0);
-
+    const objPackageList: any = [];
+    tableItemData?.map((items: any) => {
+      const packageschema = {
+        itemId: items?.itemId,
+        itemName: items?.itemName,
+        unitPrice: items?.unitPrice,
+        quantity: items?.quantity
+      };
+      objPackageList.push(packageschema);
+    })
   console.log(sponshipAmount, dueAmount, Number(paidAmount), "sponshipAmount");
 console.log(apiSchemaData,`apiSchemaDataapiSchemaData`)
   const paymentOrderCreate = {
@@ -393,7 +402,7 @@ console.log(apiSchemaData,`apiSchemaDataapiSchemaData`)
       email: apiSchemaData?.customerInfo?.email,
       phoneNumber: apiSchemaData?.customerInfo?.phone
     },
-    checkoutAmount: partialAmount ? Math.round(partialAmount * 100) : Math.round(apiSchemaData?.totalAmount) * 100,
+    checkoutAmount: partialAmount ? Math.round(partialAmount * 100) : Math.round(dueAmount) * 100,
     checkoutStatus: "initiated"
   };
   console.log(paymentOrderCreate,`paymentOrderCreate`)
