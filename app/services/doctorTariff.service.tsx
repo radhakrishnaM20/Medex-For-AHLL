@@ -51,6 +51,17 @@ class DoctorTariffService {
       data: doctorTariffBody,
     });
   }
+
+  deleteDoctorTariffByDoctorTariffId(
+    doctorTariffBody: any,
+    doctorTariffId: any
+  ) {
+    return axios({
+      method: HTTP_METHODS.DELETE,
+      url: `${this.doctorTarrif.url}/${this.doctorTarrif.path.ahllEmployer.deleteDoctorTariffByDoctorTariffId}/${doctorTariffId}`,
+      data: doctorTariffBody,
+    });
+  }
 }
 
 const doctorTariffServices = new DoctorTariffService();

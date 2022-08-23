@@ -7,13 +7,13 @@ import doctorTariffServices from "../../services/doctorTariff.service";
 import { compose } from "@reduxjs/toolkit";
 function GetAllDoctorTariffs() {
   const [doctorTariff, setDoctorTariff] = useState([]);
-  const getRateCardData = async () => {
+  const getDoctorTariffData = async () => {
     const tariffData = await doctorTariffServices.getAllDoctorTariff();
     console.log(tariffData?.data?.getAllDoctorTariff, "api dataa in list");
     setDoctorTariff(tariffData?.data?.getAllDoctorTariff);
   };
   useEffect(() => {
-    getRateCardData();
+    getDoctorTariffData();
   }, []);
 
   const getDate = (unix: any) => {
@@ -66,6 +66,17 @@ function GetAllDoctorTariffs() {
     });
     a.dispatchEvent(clickEvt);
     a.remove();
+  };
+
+  const deleteDoctorTariff = async (contest) => {
+    console.log(contest, "delete func");
+    await doctorTariffServices
+      .deleteDoctorTariffByDoctorTariffId(contest, contest?.doctorTariffId)
+      .then((res) => {
+        if (res.data.status === "Success" && res.data.message === "OK") {
+          getDoctorTariffData();
+        }
+      });
   };
   return (
     <div>
@@ -216,6 +227,27 @@ function GetAllDoctorTariffs() {
                             strokeLinecap="round"
                             strokeLinejoin="round"
                             d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                          />
+                        </svg>
+                      </button>
+
+                      <button
+                        type="button"
+                        className="bg-indigo-50 ml-28 text-indigo-400 hover:bg-indigo-100 py-1 px-1 border border-transparent rounded-md text-center font-medium"
+                        onClick={() => {
+                          deleteDoctorTariff(contest);
+                        }}
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="h-6 w-6"
+                          viewBox="0 0 20 20"
+                          fill="#E83A14"
+                        >
+                          <path
+                            fillRule="evenodd"
+                            d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                            clipRule="evenodd"
                           />
                         </svg>
                       </button>
