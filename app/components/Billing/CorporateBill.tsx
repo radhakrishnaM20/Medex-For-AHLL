@@ -461,36 +461,76 @@ const CorporateBill = () => {
       apiSchemaData.orderType = MedexOrderType.CORPORATE_AGREEMENT;
       apiSchemaData.lineItems = tableItemData;
       setApiSchemaData(apiSchemaData);
-      console.log(paymentOrderCreate,`paymentOrderCreate`)
       AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
-        paymentOrderCreate.medexOrderId = res?.data?.orderId;
-        let paymetOrder = paymentOrderCreate;
-        paymetOrder.medexOrderId = res?.data?.orderId;
-        AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
-          if (res?.data?.checkoutId) {
-            let razorpayLink = AHLLBilling.connectRazorpaygateway(
-              res?.data?.checkoutId,
-              apiSchemaData?.customerInfo?.phone,
-              apiSchemaData?.customerInfo?.email,
-              apiSchemaData?.customerInfo?.appUserId
-            );
-            router.push(razorpayLink);
-          }
-        });
+        let orderId = res?.data?.orderId;
+        paymentOrderCreate.orderRefId = orderId;
+        paymentOrderCreate.checkoutAmount = partialAmount ? partialAmount * 100 : apiSchemaData?.totalAmount * 100;
+        console.log(apiSchemaData?.checkoutId, "checkoutId ")
+        if (!apiSchemaData?.checkoutId) {
+          AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+            if (res?.data?.status === "Success") {
+              console.log(res, "OrderCreate res")
+              apiSchemaData.checkoutId = res?.data?.checkoutId;
+
+              AHLLBilling.updateCheckoutIdByOrderId(orderId, apiSchemaData.checkoutId).then((res) => {
+                if (res?.data?.status === "Success") {
+                  //apiSchemaData.checkoutId = res?.data?.checkoutId;
+                  let razorpayLink = AHLLBilling.connectRazorpaygateway(
+                    apiSchemaData?.checkoutId,
+                    apiSchemaData?.customerInfo?.phone,
+                    apiSchemaData?.customerInfo?.email,
+                    apiSchemaData?.customerInfo?.appUserId
+                  );
+                  router.push(razorpayLink);
+                }
+              }).catch((err) => {
+                console.log(err)
+              })
+            }
+
+
+          });
+
+        }
+
       });
     } else {
-     
-      AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
-        if (res?.data?.checkoutId) {
-          let razorpayLink = AHLLBilling.connectRazorpaygateway(
-            res?.data?.checkoutId,
-            apiSchemaData?.customerInfo?.phone,
-            apiSchemaData?.customerInfo?.email,
-            apiSchemaData?.customerInfo?.appUserId
-          );
-          router.push(razorpayLink);
-        }
-      });
+      if (!apiSchemaData?.checkoutId) {
+        AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+          if (res?.data?.status === "Success") {
+            console.log(res, "OrderCreate res")
+            apiSchemaData.checkoutId = res?.data?.checkoutId;
+
+            AHLLBilling.updateCheckoutIdByOrderId(apiSchemaData?.orderId, apiSchemaData?.checkoutId).then((res) => {
+              if (res?.data?.status === "Success") {
+                //apiSchemaData.checkoutId = res?.data?.checkoutId;
+                let razorpayLink = AHLLBilling.connectRazorpaygateway(
+                  apiSchemaData?.checkoutId,
+                  apiSchemaData?.customerInfo?.phone,
+                  apiSchemaData?.customerInfo?.email,
+                  apiSchemaData?.customerInfo?.appUserId
+                );
+                router.push(razorpayLink);
+              }
+            }).catch((err) => {
+              console.log(err)
+            })
+          }
+
+
+        });
+
+      }
+      else {
+        let razorpayLink = AHLLBilling.connectRazorpaygateway(
+          apiSchemaData?.checkoutId,
+          apiSchemaData?.customerInfo?.phone,
+          apiSchemaData?.customerInfo?.email,
+          apiSchemaData?.customerInfo?.appUserId
+        );
+        router.push(razorpayLink);
+      }
+
     }
   };
 
