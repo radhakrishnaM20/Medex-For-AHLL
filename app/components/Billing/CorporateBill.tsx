@@ -321,7 +321,7 @@ const CorporateBill = () => {
   ) {
     return Number(accumulator) + Number(item?.paymentAmount);
   },
-  0);
+    0);
 
   // let dueAmount =
   //   apiSchemaData?.totalAmount -
@@ -353,19 +353,19 @@ const CorporateBill = () => {
       ? Number(accumulator) + Number(item?.netValue)
       : Number(accumulator) + Number(0);
   },
-  0);
+    0);
 
   let sponshipAmount =
     apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT
       ? selectedAgreement?.sponsorshipPercent
         ? (Number(selectedAgreement?.sponsorshipPercent) *
-            tableItemData?.reduce(function (accumulator: any, item: any) {
-              return Number(accumulator) + Number(item?.netValue);
-            }, 0)) /
-          100
+          tableItemData?.reduce(function (accumulator: any, item: any) {
+            return Number(accumulator) + Number(item?.netValue);
+          }, 0)) /
+        100
         : apiSchemaData?.employerToPay
-        ? apiSchemaData?.employerToPay
-        : 0
+          ? apiSchemaData?.employerToPay
+          : 0
       : 0;
 
   const dueAmount =
@@ -375,18 +375,20 @@ const CorporateBill = () => {
     Number(sponshipAmount) -
     (paidAmount ? paidAmount / 100 : 0) -
     (cancelledAmount ? cancelledAmount : 0);
-    const objPackageList: any = [];
-    tableItemData?.map((items: any) => {
-      const packageschema = {
-        itemId: items?.itemId,
-        itemName: items?.itemName,
-        unitPrice: items?.unitPrice,
-        quantity: items?.quantity
-      };
-      objPackageList.push(packageschema);
-    })
+  const objPackageList: any = [];
+  tableItemData?.map((items: any) => {
+    const packageschema = {
+      itemId: items?.itemId,
+      itemName: items?.itemName,
+      unitPrice: items?.unitPrice,
+      quantity: items?.quantity
+    };
+    objPackageList.push(packageschema);
+  })
   console.log(sponshipAmount, dueAmount, Number(paidAmount), "sponshipAmount");
-console.log(apiSchemaData,`apiSchemaDataapiSchemaData`)
+  console.log(apiSchemaData, `apiSchemaDataapiSchemaData`)
+
+
   const paymentOrderCreate = {
     clientId: apiSchemaData?.clientId,
     facilityInfo: apiSchemaData?.facilityInfo,
@@ -405,7 +407,10 @@ console.log(apiSchemaData,`apiSchemaDataapiSchemaData`)
     checkoutAmount: partialAmount ? Math.round(partialAmount * 100) : Math.round(dueAmount) * 100,
     checkoutStatus: "initiated"
   };
-  console.log(paymentOrderCreate,`paymentOrderCreate`)
+
+
+  
+  console.log(apiSchemaData, `paymentOrderCreate`)
   const updateOpenOrder = () => {
     apiSchemaData.lineItems = tableItemData;
     apiSchemaData.agreementInfo = selectedAgreement;
@@ -468,14 +473,18 @@ console.log(apiSchemaData,`apiSchemaDataapiSchemaData`)
       apiSchemaData.status = MedexOrderStatus.OPEN;
       apiSchemaData.orderType = MedexOrderType.CORPORATE_AGREEMENT;
       apiSchemaData.lineItems = tableItemData;
+      apiSchemaData.customerToPay = apiSchemaData?.totalAmount - apiSchemaData?.employerToPay
       setApiSchemaData(apiSchemaData);
+
       AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
-        paymentOrderCreate.checkoutAmount = partialAmount ? partialAmount * 100 : apiSchemaData?.totalAmount * 100;
+
+        paymentOrderCreate.checkoutAmount = partialAmount ? partialAmount * 100 : apiSchemaData.customerToPay * 100;
         console.log(apiSchemaData?.checkoutId, "checkoutId ")
         if (!apiSchemaData?.checkoutId) {
           AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+
             if (res?.data?.status === "Success") {
               console.log(res, "OrderCreate res")
               apiSchemaData.checkoutId = res?.data?.checkoutId;
@@ -495,8 +504,6 @@ console.log(apiSchemaData,`apiSchemaDataapiSchemaData`)
                 console.log(err)
               })
             }
-
-
           });
 
         }
@@ -505,6 +512,7 @@ console.log(apiSchemaData,`apiSchemaDataapiSchemaData`)
     } else {
       if (!apiSchemaData?.checkoutId) {
         AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+
           if (res?.data?.status === "Success") {
             console.log(res, "OrderCreate res")
             apiSchemaData.checkoutId = res?.data?.checkoutId;
@@ -700,7 +708,7 @@ console.log(apiSchemaData,`apiSchemaDataapiSchemaData`)
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
 
-      <div style={{marginTop:"10%"}}>
+      <div style={{ marginTop: "10%" }}>
         <BillCoorporate
           apiData={apiSchemaData}
           setTableItemData={setTableItemData}
@@ -710,35 +718,35 @@ console.log(apiSchemaData,`apiSchemaDataapiSchemaData`)
           setApiSchemaData={setApiSchemaData}
         />
       </div>
-      <div style={{marginTop:"140px"}}>
-      {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
-      tableItemData.length > 0 ? (
-        <div>
+      <div style={{ marginTop: "140px" }}>
+        {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
+          tableItemData.length > 0 ? (
           <div>
-            <ItemsList
-              ApiData={apiSchemaData}
-              setApiSchemaData={setApiSchemaData}
-              setTableItemData={setTableItemData}
-              tableItemData={tableItemData}
-              setHideCancel={setHideCancel}
-              hidecancel={hidecancel}
-              mappedItems={mappedItems}
-              setMappedItems={setMappedItems}
-            />
-            
+            <div>
+              <ItemsList
+                ApiData={apiSchemaData}
+                setApiSchemaData={setApiSchemaData}
+                setTableItemData={setTableItemData}
+                tableItemData={tableItemData}
+                setHideCancel={setHideCancel}
+                hidecancel={hidecancel}
+                mappedItems={mappedItems}
+                setMappedItems={setMappedItems}
+              />
+
+            </div>
+            <div>
+              <BillTotal
+                apiSchemaData={apiSchemaData}
+                setApiSchemaData={setApiSchemaData}
+                tableItemData={tableItemData}
+                hidecancel={hidecancel}
+                selectedAgreement={selectedAgreement}
+                mappedItems={mappedItems}
+              />
+            </div>
           </div>
-          <div>
-            <BillTotal
-              apiSchemaData={apiSchemaData}
-              setApiSchemaData={setApiSchemaData}
-              tableItemData={tableItemData}
-              hidecancel={hidecancel}
-              selectedAgreement={selectedAgreement}
-              mappedItems={mappedItems}
-            />
-          </div>
-        </div>
-      ) : null}
+        ) : null}
       </div>
     </>
   );
