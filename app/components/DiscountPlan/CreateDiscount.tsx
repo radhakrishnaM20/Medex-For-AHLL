@@ -5,7 +5,8 @@ import { useState } from "react";
 import { useRouter } from "next/router";
 import discountsService from "../../services/discount.service";
 import { DiscountApplyingAs } from "../../models/MedexOrder";
-import moment from "moment";
+import DailogBox from "../Billing/DailogBox";
+import Router from "next/router";
 
 function Discount() {
   const router = useRouter();
@@ -21,6 +22,8 @@ function Discount() {
   const [isViewMode, setIsViewMode] = useState(false);
   const [effectiveDateFrom, setEffectiveDateFrom] = useState("");
   const [isActive, setIsActive] = useState(true);
+  const [titleDataValue, setTitleDatavalue] = useState("");
+  const [open, setOpen] = useState(false);
   const [isApprovalRequired, setIsApprovalRequiered] = useState(false);
   const [isDocumentsRequiered, setIsDocumentsRequired] = useState(false);
 
@@ -31,6 +34,14 @@ function Discount() {
   let currentMonth = ("0" + (current.getMonth() + 1)).slice(-2);
   const currentDate = `${current.getFullYear()}-${currentMonth}-${currentDate1}`;
 
+  const getDate = (unix: any) => {
+    const currentDate = new Date(unix);
+    let currentDate1 = ("0" + currentDate.getDate()).slice(-2);
+    let currentMonth = ("0" + (currentDate.getMonth() + 1)).slice(-2);
+    let tempDate = `${currentDate.getFullYear()}-${currentMonth}-${currentDate1}`;
+    return tempDate;
+  };
+
   const getDiscountData = async () => {
     setLoading(false);
 
@@ -40,7 +51,6 @@ function Discount() {
       );
 
       setDiscountPlan(getDisocuntPlan?.data?.rateCard);
-      console.log(getDisocuntPlan?.data?.getDiscountByPlanId, "discount plan ");
       setEffectiveDateFrom(
         editStatus === "true"
           ? getDisocuntPlan?.data?.getDiscountByPlanId?.startDate
@@ -60,16 +70,15 @@ function Discount() {
             : null,
         planName:
           editStatus === "true" || isViewMode === "true"
-            ? getDisocuntPlan?.data?.getDiscountByPlanId?.planName
+            ? getDate(getDisocuntPlan?.data?.getDiscountByPlanId?.planName)
             : null,
-
         fromDate:
           editStatus === "true" || isViewMode === "true"
-            ? getDisocuntPlan?.data?.getDiscountByPlanId?.startDate
+            ? getDate(getDisocuntPlan?.data?.getDiscountByPlanId?.startDate)
             : currentDate,
         toDate:
           editStatus === "true" || isViewMode === "true"
-            ? getDisocuntPlan?.data?.getDiscountByPlanId?.endDate
+            ? getDate(getDisocuntPlan?.data?.getDiscountByPlanId?.endDate)
             : currentDate,
         discValue:
           editStatus === "true" || isViewMode === "true"
@@ -153,25 +162,27 @@ function Discount() {
     console.log(passValues, "passvalies");
     try {
       if (editStatus === "true") {
-        discountsService.updateDiscountPlanByPlanId(
-          passValues,
-          router.query?.planId
-        );
-        // .then((res) => {
-        //   if (res.data.status === "Success" && res.data.message === "ok") {
-        //     setTimeout(() => {
-        //       Router.push("../billing/rateCardList");
-        //     });
-        //   }
-        // });
+        discountsService
+          .updateDiscountPlanByPlanId(passValues, router.query?.planId)
+          .then((res) => {
+            if (res.data.status === "Success" && res.data.message === "OK") {
+              setTitleDatavalue("Updated Successfully");
+              setOpen(true);
+              setTimeout(() => {
+                Router.push("getAllDiscountPlans");
+              }, 100);
+            }
+          });
 
         console.log(passValues, router.query?.planId, "passing values");
       } else {
         discountsService.createDiscountPlan(passValues).then((res) => {
           if (res.data.status === "Success" && res.data.message === "ok") {
-            // setTimeout(() => {
-            //   Router.push("../billing/rateCardList");
-            // });
+            setTitleDatavalue("Created Successfully");
+            setOpen(true);
+            setTimeout(() => {
+              Router.push("getAllDiscountPlans");
+            }, 100);
             console.log("created", passValues);
           }
         });
@@ -197,6 +208,7 @@ function Discount() {
     { value: "PERCENTAGE", label: "Percentage (%)" },
     { value: "RUPEE", label: "Rupee (₹)" },
   ];
+
   return (
     <>
       <div>
@@ -516,6 +528,11 @@ function Discount() {
           </form>
         )}
       </div>
+      {/* <DailogBox
+        open={open}
+        setOpen={setOpen}
+        titleDataValue={titleDataValue}
+      /> */}
     </>
   );
 }

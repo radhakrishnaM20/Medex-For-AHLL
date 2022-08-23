@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/router";
 import doctorTariffServices from "../../services/doctorTariff.service";
 import { useAppSelector } from "../../redux/hooks";
-import DailogBox from "../Billing/TaxModal";
+import DailogBox from "../Billing/DailogBox";
 import Router from "next/router";
 
 function CreateDoctorTariff() {
@@ -439,11 +439,11 @@ function CreateDoctorTariff() {
         )}
       </div>
       <div>
-        <DailogBox
+        {/* <DailogBox
           open={open}
           setOpen={setOpen}
           titleDataValue={titleDataValue}
-        />
+        /> */}
       </div>
     </>
   );
