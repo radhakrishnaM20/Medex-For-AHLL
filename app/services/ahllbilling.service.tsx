@@ -174,6 +174,12 @@ class AHLLBilling {
       data,
     });
   }
+  updateCheckoutIdByOrderId(orderId: any, checkoutId: any) {
+    return axios({
+      method: HTTP_METHODS.PATCH,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateCheckoutIdByOrderId}/${orderId}?checkoutId=${checkoutId}`
+    })
+  }
 }
 
 const ahllbillingService = new AHLLBilling();
