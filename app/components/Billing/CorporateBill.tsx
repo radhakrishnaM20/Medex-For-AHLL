@@ -377,25 +377,24 @@ const CorporateBill = () => {
     (cancelledAmount ? cancelledAmount : 0);
 
   console.log(sponshipAmount, dueAmount, Number(paidAmount), "sponshipAmount");
-
+console.log(apiSchemaData,`apiSchemaDataapiSchemaData`)
   const paymentOrderCreate = {
     clientId: apiSchemaData?.clientId,
     facilityInfo: apiSchemaData?.facilityInfo,
-    medexOrderId: apiSchemaData?.orderId,
-    merchantId: process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
-    lineItems: apiSchemaData.lineItems,
-    redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-    referenceId: apiSchemaData?.customerInfo?.appUserId,
-    extraInfo: partialAmount
-      ? partialAmount * 100
-      : dueAmount > 0
-      ? Math.round(dueAmount) * 100
-      : 0,
-    finalAmount: partialAmount
-      ? partialAmount * 100
-      : dueAmount > 0
-      ? Math.round(dueAmount) * 100
-      : 0,
+    orderRefId: apiSchemaData?.orderId ? apiSchemaData?.orderId : "",
+    lineItems: objPackageList,
+    successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
+    failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
+    webhookUrl: "http://localhost:3002/ordersWebhook/ordersCallback",
+    customerInfo: {
+      customerId: apiSchemaData?.customerInfo?.appUserId,
+      firstName: apiSchemaData?.customerInfo?.fullName?.split(' ').length > 0 ? apiSchemaData?.customerInfo?.fullName?.split(' ')[0] : apiSchemaData?.customerInfo?.fullName,
+      lastName: apiSchemaData?.customerInfo?.fullName?.split(' ').length > 1 ? apiSchemaData?.customerInfo?.fullName?.split(' ')[1] : apiSchemaData?.customerInfo?.fullName,
+      email: apiSchemaData?.customerInfo?.email,
+      phoneNumber: apiSchemaData?.customerInfo?.phone
+    },
+    checkoutAmount: partialAmount ? Math.round(partialAmount * 100) : Math.round(apiSchemaData?.totalAmount) * 100,
+    checkoutStatus: "initiated"
   };
   console.log(paymentOrderCreate,`paymentOrderCreate`)
   const updateOpenOrder = () => {
