@@ -1,5 +1,5 @@
 class CONFIG {
-  constructor() {}
+  constructor() { }
 
   ahllbilling() {
     const configObj: any = {
@@ -9,9 +9,9 @@ class CONFIG {
         ahllOrders: {
           // createOrder: "orders/ahll/paymentsV2",
           // getOrder: "orders/ahll/getPaymentsV2ByPaymentV2Id",
-          // getOrderByorderId: "orders/ahll/getOrdersByOrderId",
-          // getOrderByStatus: "orders/ahll/getPaymentsV2ByStatus",
-          // getPDetailsByVisitId: "orders/ahll/getVisitsByVisitId",
+          //getOrderByorderId: "orders/ahll/getOrdersByOrderId",
+          //getOrderByStatus: "orders/ahll/getPaymentsV2ByStatus",
+          //getPDetailsByVisitId: "orders/ahll/getVisitsByVisitId",
           //createOrder: "orders/ahll/order",
           //getOrder: "orders/ahll/getOrder",
           //getOrderByorderId: "orders/ahll/getOrdersByOrderId",
@@ -42,7 +42,8 @@ class CONFIG {
           getSpecificOrderByMedexOrderId: "orders/medexorder",
           updateTransactionInfoByOrderId:
             "orders/updateTransactionInfoByOrderId",
-            updateCheckoutIdByOrderId: "orders/updateCheckoutIdByOrderId",
+          updateCheckoutIdByOrderId: "orders/updateCheckoutIdByOrderId",
+          ordersWebhook: "ordersWebhook/ordersCallback"
         },
       },
     };

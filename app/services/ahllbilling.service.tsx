@@ -159,6 +159,10 @@ class AHLLBilling {
     )}&theme=dark-theme&phone=${mobileNo}&email=${emailId}&paymentvialink=true&userReferenceId=medexUID|${medexUID}`;
   }
 
+  ordersWebhookURL() {
+    return `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.ordersWebhook}`;
+  }
+
   updateMedexOrderByOrderId(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
