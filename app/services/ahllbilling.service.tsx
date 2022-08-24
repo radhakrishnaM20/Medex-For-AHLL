@@ -159,6 +159,10 @@ class AHLLBilling {
     )}&theme=dark-theme&phone=${mobileNo}&email=${emailId}&paymentvialink=true&userReferenceId=medexUID|${medexUID}`;
   }
 
+  ordersWebhookURL() {
+    return `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.ordersWebhook}`;
+  }
+
   updateMedexOrderByOrderId(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
@@ -174,6 +178,13 @@ class AHLLBilling {
       data,
     });
   }
+  updateCheckoutIdByOrderId(orderId: any, checkoutId: any) {
+    return axios({
+      method: HTTP_METHODS.PATCH,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateCheckoutIdByOrderId}/${orderId}?checkoutId=${checkoutId}`
+    })
+  }
+
 }
 
 const ahllbillingService = new AHLLBilling();
