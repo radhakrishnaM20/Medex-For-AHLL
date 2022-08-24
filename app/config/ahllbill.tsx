@@ -1,5 +1,5 @@
 class CONFIG {
-  constructor() {}
+  constructor() { }
 
   ahllbilling() {
     const configObj: any = {
@@ -42,7 +42,8 @@ class CONFIG {
           getSpecificOrderByMedexOrderId: "orders/medexorder",
           updateTransactionInfoByOrderId:
             "orders/updateTransactionInfoByOrderId",
-            updateCheckoutIdByOrderId: "orders/updateCheckoutIdByOrderId",
+          updateCheckoutIdByOrderId: "orders/updateCheckoutIdByOrderId",
+          ordersWebhook: "ordersWebhook/ordersCallback"
         },
       },
     };
