@@ -15,9 +15,12 @@ import blobService from "../../services/blob.service";
 
 function ApplyDiscount({
   discountInfo,
+  setDiscountInfo,
   applyDiscount,
   apiSchemaData,
   setApiSchemaData,
+  tableItemData,
+  setTableItemData,
 }: any) {
   const [getAllDiscountPlans, setGetAllDiscountPlans] = useState([]);
   const [filterDiscountPlans, setFilterDiscountPlans] = useState([]);
@@ -72,7 +75,23 @@ function ApplyDiscount({
     apiSchemaData.discountInfo.documentsForDiscount = result.data.data.blobUrl;
     setApiSchemaData(apiSchemaData);
   };
-  console.log(employeeDocuments, "employe documents");
+
+  const clearDiscount = () => {
+    apiSchemaData.discountInfo = {};
+    setApiSchemaData(apiSchemaData);
+    discountInfo = [];
+    setDiscountInfo(discountInfo);
+    tableItemData?.map((item: any) => {
+      if (Number(item?.discount) > 0) {
+        item.discount = 0;
+        item.priceAfterDiscount = item.price;
+        item.totalAfterDiscount = item.netValue;
+      }
+    });
+    apiSchemaData.totalAfterDiscount = apiSchemaData.totalAmount;
+    setApiSchemaData(apiSchemaData);
+  };
+  console.log(discountInfo, "employe documents");
   return (
     <div className="border-t bg-white">
       <div className="p-4">
@@ -80,9 +99,14 @@ function ApplyDiscount({
           apiSchemaData?.status === MedexOrderStatus.NEW) &&
         apiSchemaData?.discountInfo?.discountStatus !==
           DiscountStatus.approved ? (
-          <h3 className="text-lg leading-6 font-medium text-gray-900">
-            Add discount
-          </h3>
+          <div className="flex justify-between">
+            <h3 className="text-lg leading-6 font-medium text-gray-900">
+              Add discount
+            </h3>
+            <p onClick={clearDiscount} className="cursor-pointer">
+              Clear Discount
+            </p>
+          </div>
         ) : null}
 
         <div className="shadow-md">
@@ -191,19 +215,6 @@ function ApplyDiscount({
                   </div>
                 </div>
               ) : null}
-
-              {/* {
-              <div className="flex mt-3">
-                <div className="sm:col-span-1">
-                  <dt className="text-md mt-2 mr-1 font-bold text-gray-900">
-                    Discount Status
-                  </dt>
-                </div>
-                <div className="ml-3 bg-blue-100 text-blue-800 rounded-full tems-center px-4 py-2 ">
-                  {apiSchemaData?.discountStatus}
-                </div>
-              </div>
-            } */}
             </div>
 
             {discountInfo?.documentsRequired &&
@@ -212,19 +223,10 @@ function ApplyDiscount({
             (apiSchemaData?.status === MedexOrderStatus.OPEN ||
               apiSchemaData?.status === MedexOrderStatus.NEW) ? (
               <div
-                // className="sm:col-span-1 mt-3  w-44"
                 onMouseEnter={() => setShowDocuments(true)}
                 onMouseLeave={() => setShowDocuments(false)}
               >
                 <label className=" flex flex-col items-center  bg-blue-500 hover:bg-blue-700 text-white  rounded-lg shadow-lg tracking-wide uppercase border border-blue cursor-pointer ">
-                  {/* <svg
-                  className="w-6 h-6"
-                  fill="currentColor"
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 20 20"
-                >
-                  <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
-                </svg> */}
                   <p className="px-3 py-3">Upload Documents</p>
                   <input
                     type="file"
