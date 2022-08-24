@@ -16,6 +16,7 @@ import { MailIcon, PhoneIcon } from "@heroicons/react/outline";
 import { Combobox, Transition } from "@headlessui/react";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { on } from "node:events";
+import { countReset } from "node:console";
 // import Docsinfo from "./docsInfo";
 
 function classNames(...classes: any) {
@@ -35,7 +36,7 @@ const BillInfo = ({
   const [billInstructions, setBillInstructions] = useState("");
   const [corporateAgreements, setCorporateAgreements] = useState();
   const [filteredData, setFilteredData] = useState([]);
-  const [margin,setMargin] = useState(0);
+  const [margin, setMargin] = useState(0);
   // const [chooseAgreement, setChooseAgreement] = useState({});
 
   const [agreementPackages, setAgreementPackages] = useState();
@@ -46,8 +47,8 @@ const BillInfo = ({
   });
 
   // setState to show the list of documents required.
-  const [showDocuments,setShowDocuments] = useState(false);
-  const [hieght,setHeight] = useState();
+  const [showDocuments, setShowDocuments] = useState(false);
+  const [hieght, setHeight] = useState();
   var setAllagreements = [];
 
   let employerName = apiData?.employerInfo?.employerName;
@@ -107,7 +108,7 @@ const BillInfo = ({
     "logged in user id in billInfo"
   );
 
-  const agreementSearchHandler = (e: any,f:any) => {
+  const agreementSearchHandler = (e: any, f: any) => {
     console.log(f)
     if (e.target.value.length == 0) {
       setFilteredData([]);
@@ -121,23 +122,22 @@ const BillInfo = ({
   };
 
   const agreementSelectionhandler = (context: any) => {
-   
-    
-    tableItemData = [];
-    setTableItemData([...tableItemData]);
+
+
+    // tableItemData = [];
+    // setTableItemData([...tableItemData]);
     setSelectedAgreement({
       agreementId: context?.agreementId,
       agreementName: context?.agreementName,
-      sponsorshipPercent: context?.sponsorshipPercent,
     });
     let filterPackages = corporateAgreements
       ?.filter(
         (agreements: any) => agreements?.agreementId === context?.agreementId
-      )?.[0]
-      ?.skus?.filter((skuitems: any) => skuitems.skuType === Sku_Type.PACKAGE);
+      )
     setBillInstructions(
       context?.instructionsForBilling ? context?.instructionsForBilling : ""
     );
+    console.log(corporateAgreements, `contextcontext`)
     setAgreementPackages(filterPackages);
     setChoosePackage({ skuId: "", skuName: "" });
     setFilteredData([]);
@@ -148,13 +148,24 @@ const BillInfo = ({
       setFilteredPackageData([]);
       return;
     }
-    const result: any = agreementPackages?.filter((res: any) =>
-      res?.skuName?.toLowerCase().includes(e.target.value.toLowerCase())
-    );
-    console.log(result, "result");
-    setFilteredPackageData(result);
-  };
+    const result: any = agreementPackages?.filter((res: any) => {
 
+      const packageData = res?.skus?.filter((contest: any) =>
+
+        contest?.packageName?.toLowerCase().includes(e.target.value.toLowerCase())
+        // let filteredArray = agreementPackages.filter((item) => item.skus?.some((subElement) => subElement.packageAmount === 11));
+        //   let filteredArray = agreementPackages.filter(x => x.skus?.every(y => y.packageName.includes("new2")))
+
+      )
+      console.log(packageData, `packageData`)
+      setFilteredPackageData(packageData);
+      return packageData
+    });
+    console.log(result, `filteredArray`)
+
+
+  };
+  console.log(filteredPackageData, `agreementPackages`)
   const packageSelectionhandler = (context: any) => {
     console.log(
       context, `packageSelectionhandler`
@@ -189,51 +200,57 @@ const BillInfo = ({
   };
 
   const isCorporateNamesHandler = (skuInclusion: any) => {
-    console.log(skuInclusion?.inclusions, "skuInclusion");
-    tableItemData = [];
-    setTableItemData([...tableItemData]);
+    console.log(tableItemData, skuInclusion, "skuInclusion");
+
+    const item = tableItemData.find((res: any) => res?.itemId === skuInclusion?.packageId);
+    if (item) {
+      confirm("Item already Exists ...!");
+      return
+    }
+
     let objlineItemsSchema = {};
-    objlineItemsSchema.itemId = skuInclusion?.skuId;
-    objlineItemsSchema.itemName = skuInclusion?.skuName;
+    objlineItemsSchema.itemId = skuInclusion?.packageId;
+    objlineItemsSchema.itemName = skuInclusion?.packageName;
     objlineItemsSchema.itemCode = skuInclusion?.skuCode;
     objlineItemsSchema.itemDescription = skuInclusion?.skuDescription;
-    objlineItemsSchema.itemType = skuInclusion?.skuType;
+    objlineItemsSchema.sponsorshipPercent= skuInclusion?.sponsorshipPercent
+    objlineItemsSchema.itemType = skuInclusion?.skuType ?skuInclusion?.skuType : "package";
     let inclusions: any = [];
     for (let j = 0; j < skuInclusion?.inclusions?.length; j++) {
       let objInclusionsSchema = {};
-      objInclusionsSchema.itemId = skuInclusion?.inclusions?.[j]?.skuId;
-      objInclusionsSchema.itemName = skuInclusion?.inclusions?.[j]?.skuName;
-      objInclusionsSchema.itemCode = skuInclusion?.inclusions?.[j]?.skuCode;
+      objInclusionsSchema.itemId = skuInclusion?.inclusions?.[j]?.itemId;
+      objInclusionsSchema.itemName = skuInclusion?.inclusions?.[j]?.itemName;
+      objInclusionsSchema.itemCode = skuInclusion?.inclusions?.[j]?.itemCode;
       objInclusionsSchema.itemDescription =
-        skuInclusion?.inclusions?.[j]?.skuDescription;
-      objInclusionsSchema.itemType = skuInclusion?.inclusions?.[j]?.skuType;
+        skuInclusion?.inclusions?.[j]?.itemDescription;
+      objInclusionsSchema.itemType = skuInclusion?.inclusions?.[j]?.itemType;
       objInclusionsSchema.status = "";
       objInclusionsSchema.statusLog = [];
-      objInclusionsSchema.unitPrice = skuInclusion?.inclusions?.[j]?.skuPrice;
+      objInclusionsSchema.unitPrice = skuInclusion?.inclusions?.[j]?.itemPrice;
       objInclusionsSchema.quantity = skuInclusion?.inclusions?.[j]?.quantity
         ? skuInclusion?.inclusions?.[j]?.quantity
         : 1;
-      objInclusionsSchema.price = skuInclusion?.inclusions?.[j]?.skuPrice * 1;
+      objInclusionsSchema.price = skuInclusion?.inclusions?.[j]?.price * 1;
       objInclusionsSchema.group = {
-        groupId: skuInclusion?.inclusions?.[j]?.skuGroup?.skuGroupId,
-        groupName: skuInclusion?.inclusions?.[j]?.skuGroup?.skuGroupName,
+        groupId: skuInclusion?.inclusions?.[j]?.group?.groupId,
+        groupName: skuInclusion?.inclusions?.[j]?.group?.groupName,
       };
       objInclusionsSchema.subGroup = {
-        subGroupId: skuInclusion?.inclusions?.[j]?.skuSubGroup?.skuSubGroupId,
-        subGroupName: skuInclusion?.inclusions?.[j]?.skuSubGroup?.skuSubGroupName,
+        subGroupId: skuInclusion?.inclusions?.[j]?.subGroup?.subGroupId,
+        subGroupName: skuInclusion?.inclusions?.[j]?.subGroup?.subGroupName,
       }
-      objInclusionsSchema.taxInfo = skuInclusion?.inclusions?.[j].taxGroup?.taxGroupId;
+      objInclusionsSchema.taxInfo = skuInclusion?.inclusions?.[j].taxInfo;
       inclusions.push(objInclusionsSchema);
 
     }
     objlineItemsSchema.inclusions = inclusions;
     objlineItemsSchema.status = "";
     objlineItemsSchema.statusLog = [];
-    objlineItemsSchema.unitPrice = skuInclusion?.skuPrice;
+    objlineItemsSchema.unitPrice = skuInclusion?.packageAmount;
     objlineItemsSchema.quantity = skuInclusion?.quantity
       ? skuInclusion?.quantity
       : 1;
-    objlineItemsSchema.price = skuInclusion?.skuPrice * 1;
+    objlineItemsSchema.price = skuInclusion?.packageAmount * 1;
     objlineItemsSchema.group = {
       groupId: skuInclusion?.skuGroup?.skuGroupId,
       groupName: skuInclusion?.skuGroup?.skuGroupName,
@@ -243,52 +260,55 @@ const BillInfo = ({
       subGroupName: skuInclusion?.skuSubGroup?.skuSubGroupName,
     };
     tableItemData.push(objlineItemsSchema);
-    console.log(tableItemData, `lineItems`);
-    setTableItemData(tableItemData);
+
+    setTableItemData([...tableItemData]);
+
   };
+  console.log(tableItemData, `tableItemDat`);
+
   const showSlider = (e) => {
     setShow(true);
   };
 
 
-  console.log(apiData?.employerInfo?.employerName,"Full data set")
+  console.log(apiData?.employerInfo?.employerName, "Full data set")
 
   return (
     <>
-     <div className="w-full mt-28 " style={{backgroundColor:"#f3f4f6",height:"40px"}}>
-      <div className="border-t  px-1 py-2 sm:px-6">
-      <div>
-      <p className="text-lg  ml-1 mb-24 " style={{fontWeight:"300"}}>{`${apiData?.employerInfo?.employerName} Package Details:`}</p>
-        <dl className="grid grid-cols-1 gap-x-2 gap-y-2 sm:grid-cols-4  -mt-14">
-        
-          {/* <div className="sm:col-span-1">
+      <div className="w-full mt-28 " style={{ backgroundColor: "#f3f4f6", height: "40px" }}>
+        <div className="border-t  px-1 py-2 sm:px-6">
+          <div>
+            <p className="text-lg  ml-1 mb-24 " style={{ fontWeight: "300" }}>{`${apiData?.employerInfo?.employerName} Package Details:`}</p>
+            <dl className="grid grid-cols-1 gap-x-2 gap-y-2 sm:grid-cols-4  -mt-14">
+
+              {/* <div className="sm:col-span-1">
             <dt className="text-sm font-medium text-gray-500">Employer Name</dt>
             <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
               {employerName}
             </dd>
           </div> */}
-          <div className="sm:col-span-1 mt-3  w-44" onMouseEnter={()=>setShowDocuments(true)} onMouseLeave={()=>setShowDocuments(false)}>
-            <p className="text-sm font-medium text-gray-500 -mt-3">Upload Documents.</p>
-            <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
-              <label className="w-44 flex flex-col items-center  bg-white text-blue rounded-lg shadow-lg tracking-wide uppercase border border-blue cursor-pointer ">
-                <svg
-                  className="w-6 h-6"
-                  fill="currentColor"
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 20 20"
-                >
-                  <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
-                </svg>
-                <span className="mt-2 text-sm">Select a file</span>
-                <input
-                  type="file"
-                  className="hidden"
-                  onChange={(e) => fileHandler(e)}
-                />
-              </label>
-            </dd>
-          </div>
-          {/* <div style={showDocuments?{position:"absolute",
+              <div className="sm:col-span-1 mt-3  w-44" onMouseEnter={() => setShowDocuments(true)} onMouseLeave={() => setShowDocuments(false)}>
+                <p className="text-sm font-medium text-gray-500 -mt-3">Upload Documents.</p>
+                <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
+                  <label className="w-44 flex flex-col items-center  bg-white text-blue rounded-lg shadow-lg tracking-wide uppercase border border-blue cursor-pointer ">
+                    <svg
+                      className="w-6 h-6"
+                      fill="currentColor"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 20 20"
+                    >
+                      <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                    </svg>
+                    <span className="mt-2 text-sm">Select a file</span>
+                    <input
+                      type="file"
+                      className="hidden"
+                      onChange={(e) => fileHandler(e)}
+                    />
+                  </label>
+                </dd>
+              </div>
+              {/* <div style={showDocuments?{position:"absolute",
           zIndex:"100",
           marginLeft:"13%",
           marginTop:"-3%",
@@ -309,297 +329,299 @@ const BillInfo = ({
               <li>Document 6</li>
             </ul>
           </div> */}
-          <div className="sm:col-span-1 -ml-9">
-            <dt className="text-sm font-medium text-gray-500">Agreement(s)</dt>
-            <dd className=" mt-1 text-sm text-gray-900">
-              <Combobox
-                disabled={
-                  apiData?.status == MedexOrderStatus.OPEN ||
-                  apiData?.status == MedexOrderStatus.NEW
-                    ? false
-                    : true
-                }
-                // as="div"
-                value={selectedAgreement?.agreementName}
-                onChange={(e) => setSelectedAgreement}
-              >
-                <div className="relative mt-1">
-                  <div className="relative w-9/12 cursor-default overflow-hidden rounded-lg bg-white text-left shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-opacity-75 focus-visible:ring-offset-2 focus-visible:ring-offset-teal-300 sm:text-sm">
-                    <Combobox.Input
-                      placeholder="Choose Agreement"
-                      className="w-full h-12 border-none py-2 pl-3 pr-10 text-sm leading-5 text-gray-900 focus:ring-0"
-                      onChange={(e: any) => {agreementSearchHandler(e)}}
-                    />
-                    <Combobox.Button className="absolute inset-y-0 right-0 flex items-center pr-2">
-                      <SelectorIcon
-                        className="h-5 w-5 text-gray-400"
-                        aria-hidden="true"
-                        onClick={()=>{setFilteredData(corporateAgreements)}}
-                      />
-                    </Combobox.Button>
-                  </div>
-                 <div>
-                 </div>
-                  <Transition
-                    as={Fragment}
-                    leave="transition ease-in duration-100"
-                    leaveFrom="opacity-100"
-                    leaveTo="opacity-0"
-                    // afterLeave={() => setQuery("")}
+              <div className="sm:col-span-1 -ml-9">
+                <dt className="text-sm font-medium text-gray-500">Agreement(s)</dt>
+                <dd className=" mt-1 text-sm text-gray-900">
+                  <Combobox
+                    disabled={
+                      apiData?.status == MedexOrderStatus.OPEN ||
+                        apiData?.status == MedexOrderStatus.NEW
+                        ? false
+                        : true
+                    }
+                    // as="div"
+                    value={selectedAgreement?.agreementName}
+                    onChange={(e) => setSelectedAgreement}
                   >
-                    
-                    <Combobox.Options className="absolute mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                      {filteredData?.length > 0
-                        ? filteredData?.map((context: any, idx: any) => (
-                            <Combobox.Option
-                              key={idx}
-                              value={context?.agreementId}
-                              onChange={(e: any) =>{
-                                agreementSelectionhandler(context)
-                              }
-                              }
-                              className={({ active }) =>
-                                classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 ",
-                                  active
-                                    ? "bg-indigo-600 text-white "
-                                    : "text-gray-900 shadow-md"
-                                )
-                              }
-                            >
-                              {({ active, selected }) => (
-                                
-                                <>
-                                <li>
-                                  <span
-                                    className={classNames(
-                                      "block truncate",
-                                      selected && "font-semibold"
-                                    )}
-                                    onClick={(e) =>{
-                                      agreementSelectionhandler(context)
-                                    }
+                    <div className="relative mt-1">
+                      <div className="relative w-9/12 cursor-default overflow-hidden rounded-lg bg-white text-left shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-opacity-75 focus-visible:ring-offset-2 focus-visible:ring-offset-teal-300 sm:text-sm">
+                        <Combobox.Input
+                          placeholder="Choose Agreement"
+                          className="w-full h-12 border-none py-2 pl-3 pr-10 text-sm leading-5 text-gray-900 focus:ring-0"
+                          onChange={(e: any) => { agreementSearchHandler(e) }}
+                        />
+                        <Combobox.Button className="absolute inset-y-0 right-0 flex items-center pr-2">
+                          <SelectorIcon
+                            className="h-5 w-5 text-gray-400"
+                            aria-hidden="true"
+                            onClick={() => { setFilteredData(corporateAgreements) }}
+                          />
+                        </Combobox.Button>
+                      </div>
+                      <div>
+                      </div>
+                      <Transition
+                        as={Fragment}
+                        leave="transition ease-in duration-100"
+                        leaveFrom="opacity-100"
+                        leaveTo="opacity-0"
+                      // afterLeave={() => setQuery("")}
+                      >
 
-                                    }
-                                  >
-                                    {" "}
-                                    <p className="font-semibold">
-                                      {context?.employerInfo?.employerName}
-                                    </p>
-                                    <p className="font-light">
-                                      {context?.agreementName}
-                        
-                                    </p>
-                                    <div className="flex bg-slate-500">
-                                      <p className="font-light">
-                                        Sponsorship Percent
-                                      </p>
-                                      <p className="font-medium ml-2">
-                                        {context?.sponsorshipPercent}%
-                                      </p>
-                                    </div>
-                                  </span>
-                                  {selected && (
-                                    <span
-                                      className={classNames(
-                                        "absolute inset-y-0 right-0 flex items-center pr-4",
-                                        active
-                                          ? "text-white"
-                                          : "text-indigo-600"
+                        <Combobox.Options className="absolute mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                          {filteredData?.length > 0
+                            ? filteredData?.map((context: any, idx: any) => (
+                              <Combobox.Option
+                                key={idx}
+                                value={context?.agreementId}
+                                onChange={(e: any) => {
+                                  agreementSelectionhandler(context)
+                                }
+                                }
+                                className={({ active }) =>
+                                  classNames(
+                                    "relative cursor-default select-none py-2 pl-3 pr-9 ",
+                                    active
+                                      ? "bg-indigo-600 text-white "
+                                      : "text-gray-900 shadow-md"
+                                  )
+                                }
+                              >
+                                {({ active, selected }) => (
+
+                                  <>
+                                    <li>
+                                      <span
+                                        className={classNames(
+                                          "block truncate",
+                                          selected && "font-semibold"
+                                        )}
+                                        onClick={(e) => {
+                                          agreementSelectionhandler(context)
+                                        }
+
+                                        }
+                                      >
+                                        {" "}
+                                        <p className="font-semibold">
+                                          {context?.employerInfo?.employerName}
+                                        </p>
+                                        <p className="font-light">
+                                          {context?.agreementName}
+
+                                        </p>
+                                        <div className="flex bg-slate-500">
+                                          <p className="font-light">
+                                            Sponsorship Percent
+                                          </p>
+                                          <p className="font-medium ml-2">
+                                            {context?.sponsorshipPercent}%
+                                          </p>
+                                        </div>
+                                      </span>
+                                      {selected && (
+                                        <span
+                                          className={classNames(
+                                            "absolute inset-y-0 right-0 flex items-center pr-4",
+                                            active
+                                              ? "text-white"
+                                              : "text-indigo-600"
+                                          )}
+                                        ></span>
                                       )}
-                                    ></span>
+                                    </li>
+                                  </>
+
+                                )}
+                              </Combobox.Option>
+                            ))
+                            : corporateAgreements &&
+                              (selectedAgreement?.agreementName === undefined ||
+                                selectedAgreement?.agreementName === null)
+                              ? corporateAgreements?.map((context: any, idx: any) => (
+                                <Combobox.Option
+                                  key={idx}
+                                  value={context?.agreementId}
+                                  onClick={(e: any) => {
+                                    agreementSelectionhandler(context)
+                                  }
+                                  }
+                                  className={({ active }) =>
+                                    // classNames(
+                                    //   "relative cursor-default select-none py-2 pl-3 pr-9 ",
+                                    //   active
+                                    //     ? "bg-indigo-600 text-white "
+                                    //     : "text-gray-900 shadow-md"
+                                    // )
+                                    `relative cursor-default select-none py-2 pl-10 pr-4 ${active
+                                      ? "bg-teal-600 text-white"
+                                      : "text-gray-900"
+                                    }`
+                                  }
+                                >
+                                  {({ active, selected }) => (
+                                    <>
+                                      <li>
+                                        <span
+                                          // className={classNames(
+                                          //   "block truncate",
+                                          //   selected && "font-semibold"
+                                          // )}
+                                          onClick={(e) =>
+                                            agreementSelectionhandler(context)
+                                          }
+                                        >
+                                          {context?.agreementName}
+                                        </span>
+                                        {selected && (
+                                          <span
+                                            className={classNames(
+                                              "absolute inset-y-0 right-0 flex items-center pr-4",
+                                              active
+                                                ? "text-white"
+                                                : "text-indigo-600"
+                                            )}
+                                          ></span>
+
+                                        )}
+                                      </li>
+                                    </>
                                   )}
-                                   </li>
-                                </>
-                               
-                              )}
-                            </Combobox.Option>
-                          ))
-                        : corporateAgreements &&
-                          (selectedAgreement?.agreementName === undefined ||
-                            selectedAgreement?.agreementName === null)
-                        ? corporateAgreements?.map((context: any, idx: any) => (
-                            <Combobox.Option
-                              key={idx}
-                              value={context?.agreementId}
-                              onClick={(e: any) =>{
-                                agreementSelectionhandler(context)
-                              }
-                              }
-                              className={({ active }) =>
-                                // classNames(
-                                //   "relative cursor-default select-none py-2 pl-3 pr-9 ",
-                                //   active
-                                //     ? "bg-indigo-600 text-white "
-                                //     : "text-gray-900 shadow-md"
-                                // )
-                                `relative cursor-default select-none py-2 pl-10 pr-4 ${
-                                  active
-                                    ? "bg-teal-600 text-white"
-                                    : "text-gray-900"
-                                }`
-                              }
-                            >
-                              {({ active, selected }) => (
-                                <>
-                                <li>
-                                  <span
-                                    // className={classNames(
-                                    //   "block truncate",
-                                    //   selected && "font-semibold"
-                                    // )}
-                                    onClick={(e) =>
-                                      agreementSelectionhandler(context)
-                                    }
-                                  >
-                                    {context?.agreementName}
-                                  </span>
-                                  {selected && (
-                                    <span
-                                      className={classNames(
-                                        "absolute inset-y-0 right-0 flex items-center pr-4",
-                                        active
-                                          ? "text-white"
-                                          : "text-indigo-600"
-                                      )}
-                                    ></span>
-                                   
-                                  )}
-                                   </li>
-                                </>
-                              )}
-                            </Combobox.Option>
-                          ))
-                        : null}
-                    </Combobox.Options>
-                  </Transition>
-                </div>
-              </Combobox> 
-            </dd>
-          </div>
-          <div className="sm:col-span-1">
-            <dt className="text-sm font-medium text-gray-500">Package(s)</dt>
-            <dd className="absolute mt-1 text-sm text-gray-900">
-              <Combobox
-                disabled={
-                  apiData?.status == MedexOrderStatus.OPEN ||
-                  apiData?.status == MedexOrderStatus.NEW
-                    ? false
-                    : true
-                }
-                as="div"
-                value={choosePackage?.skuName}
-                onChange={() => setChoosePackage}
-              >
-                <div className="relative mt-1">
-                  <Combobox.Input
-                    placeholder="Choose Package"
-                    className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-                    onChange={(e: any) => packageSearchHandler(e)}
-                  />
-                  {/* <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
+                                </Combobox.Option>
+                              ))
+                              : null}
+                        </Combobox.Options>
+                      </Transition>
+                    </div>
+                  </Combobox>
+                </dd>
+              </div>
+              <div className="sm:col-span-1">
+                <dt className="text-sm font-medium text-gray-500">Package(s)</dt>
+                <dd className="absolute mt-1 text-sm text-gray-900">
+                  <Combobox
+                    disabled={
+                      apiData?.status == MedexOrderStatus.OPEN ||
+                        apiData?.status == MedexOrderStatus.NEW
+                        ? false
+                        : true
+                    }
+                    as="div"
+                    value={choosePackage?.packageName}
+                    onChange={() => setChoosePackage}
+                  >
+                    <div className="relative mt-1">
+                      <Combobox.Input
+                        placeholder="Choose Package"
+                        className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                        onChange={(e: any) => packageSearchHandler(e)}
+                      />
+                      {/* <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
                     <SelectorIcon
                       className="h-5 w-5 text-gray-400"
                       aria-hidden="true"
                     />
                   </Combobox.Button> */}
-                  {filteredPackageData?.length > 0
-                    ? filteredPackageData?.map((context: any, idx: any) => (
-                        <Combobox.Option
-                          key={idx}
-                          value={context?.skuId}
-                          onClick={(e) => packageSelectionhandler(context)}
-                          className={({ active }) =>
-                            classNames(
-                              "relative cursor-default select-none py-2 pl-3 pr-9 ",
-                              active
-                                ? "bg-indigo-600 text-white "
-                                : "text-gray-900 "
-                            )
-                          }
-                        >
-                          {({ active, selected }) => (
-                            <>
-                              <span
-                                className={classNames(
-                                  "block truncate",
-                                  selected && "font-semibold"
-                                )}
-                                onClick={(e) =>{
-                                  packageSelectionhandler(context)
-                                }
-                                }
-                              >
-                                {context?.skuName}
-                              </span>
-                              {selected && (
-                                <span
-                                  className={classNames(
-                                    "absolute inset-y-0 right-0 flex items-center pr-4",
-                                    active ? "text-white" : "text-indigo-600"
-                                  )}
-                                ></span>
-                              )}
-                            </>
-                          )}
-                        </Combobox.Option>
-                      ))
-                    : agreementPackages &&
-                      (choosePackage?.skuId === undefined ||
-                        choosePackage?.skuId === null ||
-                        choosePackage?.skuId === "")
-                    ? agreementPackages?.map((context: any, idx: any) => (
-                        <Combobox.Option
-                          key={idx}
-                          value={context?.skuId}
-                          onClick={(e) => {packageSelectionhandler(context),console.log(context)}}
-                          className={({ active }) =>
-                            classNames(
-                              "relative cursor-default select-none py-2 pl-3 pr-9 ",
-                              active
-                                ? "bg-indigo-600 text-white "
-                                : "text-gray-900 shadow-md"
-                            )
-                          }
-                        >
-                          {({ active, selected }) => (
-                            <>
-                              <span
-                                className={classNames(
-                                  "block truncate",
-                                  selected && "font-semibold"
-                                )}
-                                onClick={(e) =>{
-                                  packageSelectionhandler(context)
-                                }
-                                }
-                              >
-                                {console.log(context, "context data of items")}
-                                <div>
-                                  <p>{context?.skuName}</p>
-                                  <p>₹{context?.skuPrice}</p>
-                                </div>
-                              </span>
-                              {selected && (
-                                <span
-                                  className={classNames(
-                                    "absolute inset-y-0 right-0 flex items-center pr-4",
-                                    active ? "text-white" : "text-indigo-600"
-                                  )}
-                                ></span>
-                              )}
-                            </>
-                          )}
-                        </Combobox.Option>
-                      ))
-                    : null}
-                </div>
-              </Combobox>
-            </dd>
-          </div>
+                      {filteredPackageData?.length > 0
+                        ? filteredPackageData?.map((context: any, idx: any) => (
 
-          <div className="sm:col-span-1 flex">
-            {/* {billInstructions?.length > 0 ?(
+
+                          <Combobox.Option
+                            key={idx}
+                            // value={context?.skuId}
+                            onClick={(e) => packageSelectionhandler(context)}
+                            className={({ active }) =>
+                              classNames(
+                                "relative cursor-default select-none py-2 pl-3 pr-9 ",
+                                active
+                                  ? "bg-indigo-600 text-white "
+                                  : "text-gray-900 "
+                              )
+                            }
+                          >
+                            {({ active, selected }) => (
+                              <>
+                                <span
+                                  className={classNames(
+                                    "block truncate",
+                                    selected && "font-semibold"
+                                  )}
+                                // onClick={(e) => {
+                                //   packageSelectionhandler(context)
+                                // }
+                                // }
+                                >
+                                  {context?.packageName}
+                                </span>
+
+                                {selected && (
+                                  <span
+                                    className={classNames(
+                                      "absolute inset-y-0 right-0 flex items-center pr-4",
+                                      active ? "text-white" : "text-indigo-600"
+                                    )}
+                                  ></span>
+                                )}
+                              </>
+                            )}
+                          </Combobox.Option>
+                        ))
+                        // : agreementPackages &&
+                        //   (choosePackage?.skuId === undefined ||
+                        //     choosePackage?.skuId === null ||
+                        //     choosePackage?.skuId === "")
+                        //   ? agreementPackages?.map((context: any, idx: any) => (
+                        //     <Combobox.Option
+                        //       key={idx}
+                        //       value={context?.skuId}
+                        //       onClick={(e) => { packageSelectionhandler(context), console.log(context) }}
+                        //       className={({ active }) =>
+                        //         classNames(
+                        //           "relative cursor-default select-none py-2 pl-3 pr-9 ",
+                        //           active
+                        //             ? "bg-indigo-600 text-white "
+                        //             : "text-gray-900 shadow-md"
+                        //         )
+                        //       }
+                        //     >
+                        //       {({ active, selected }) => (
+                        //         <>
+                        //           <span
+                        //             className={classNames(
+                        //               "block truncate",
+                        //               selected && "font-semibold"
+                        //             )}
+                        //             onClick={(e) => {
+                        //               packageSelectionhandler(context)
+                        //             }
+                        //             }
+                        //           >
+                        //             {console.log(context, "context data of items")}
+                        //             <div>
+                        //               <p>{context?.packageName}</p>
+                        //               <p>₹{context?.packageAmount}</p>
+                        //             </div>
+                        //           </span>
+                        //           {selected && (
+                        //             <span
+                        //               className={classNames(
+                        //                 "absolute inset-y-0 right-0 flex items-center pr-4",
+                        //                 active ? "text-white" : "text-indigo-600"
+                        //               )}
+                        //             ></span>
+                        //           )}
+                        //         </>
+                        //       )}
+                        //     </Combobox.Option>
+                        //   ))
+                        : null}
+                    </div>
+                  </Combobox>
+                </dd>
+              </div>
+
+              <div className="sm:col-span-1 flex">
+                {/* {billInstructions?.length > 0 ?(
               <div className=" sm:col-span-1 flex flex-col mt-1">
                 <p className="text-medium text-gray-500">Instrucions</p>
                 <p className=" text-medium  text-gray-900">
@@ -607,41 +629,43 @@ const BillInfo = ({
                 </p>
               </div>
             ) : null} */}
-            <div className="flex flex-col">
-            <dt className="text-sm font-medium text-gray-500 ml-8 mt-1">
-              Sponsorship(%)
-            </dt>
-            <dd className=" text-sm text-gray-900 font-semibold mt-3 ml-9">
-              {selectedAgreement?.sponsorshipPercent}%
-              <span style={{fontSize:"8px",marginLeft:"7%",color:"darkgrey"}}>Of total amount</span>
-            </dd>
-            </div>
-          </div>
-        </dl>
-        {billInstructions?.length > 0 ? (
-          <div className="mb-12 w-full" style={{marginTop:"50px"}}>
-            <img src="https://p.kindpng.com/picc/s/195-1956756_caution-triangle-road-sign-clipart-black-and-white.png" 
-            alt="info" 
-            style={{position:"absolute",
-            marginTop:"19px",
-            marginLeft:"15px",
-            height:"20px"}}></img>
-              <div className=" sm:col-span-1 flex flex-col w-full pl-9 pt-1 pb-1 -mt-7" style={{backgroundColor:"#f3f4f6",borderRadius:"7px"}}>
-                <p className="text-md ml-7" style={{color:"#6d7583"}}>Please follow the following instructions.</p>
-                <p className=" text-sm ml-7" style={{color:"#6d7583"}}>
-                  "{billInstructions}"
-                </p>
+                <div className="flex flex-col">
+                  <dt className="text-sm font-medium text-gray-500 ml-8 mt-1">
+                    Sponsorship(%)
+                  </dt>
+                  <dd className=" text-sm text-gray-900 font-semibold mt-3 ml-9">
+                    {selectedAgreement?.sponsorshipPercent}%
+                    <span style={{ fontSize: "8px", marginLeft: "7%", color: "darkgrey" }}>Of total amount</span>
+                  </dd>
+                </div>
               </div>
+            </dl>
+            {billInstructions?.length > 0 ? (
+              <div className="mb-12 w-full" style={{ marginTop: "50px" }}>
+                <img src="https://p.kindpng.com/picc/s/195-1956756_caution-triangle-road-sign-clipart-black-and-white.png"
+                  alt="info"
+                  style={{
+                    position: "absolute",
+                    marginTop: "19px",
+                    marginLeft: "15px",
+                    height: "20px"
+                  }}></img>
+                <div className=" sm:col-span-1 flex flex-col w-full pl-9 pt-1 pb-1 -mt-7" style={{ backgroundColor: "#f3f4f6", borderRadius: "7px" }}>
+                  <p className="text-md ml-7" style={{ color: "#6d7583" }}>Please follow the following instructions.</p>
+                  <p className=" text-sm ml-7" style={{ color: "#6d7583" }}>
+                    "{billInstructions}"
+                  </p>
+                </div>
               </div>
             ) : null}
-        </div>
-        <dl className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4"></dl>
+          </div>
+          <dl className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4"></dl>
         </div>
         <Slider show={show} setShow={setShow} tableItemData={tableItemData} />
-        
+
         {/* {tableItemData[0]?.inclusions?<Slider show={show} setShow={setShow} title={tableItemData?.[0]?.itemName} inclusions={tableItemData[0].inclusions} />:""} */}
       </div>
-      {billInstructions&&billInstructions.length>0?<div style={{height:"90px"}}></div>:null}
+      {billInstructions && billInstructions.length > 0 ? <div style={{ height: "90px" }}></div> : null}
     </>
   );
 };

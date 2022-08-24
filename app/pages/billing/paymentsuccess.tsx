@@ -47,7 +47,7 @@ const PaymentSuccess = () => {
   };
 
   useEffect(() => {
-    if (router?.query?.medexOrderId) {
+    if (router?.query?.checkOutId) {
       getPaymentDetailsByMedexOrder(router?.query?.medexOrderId);
     } else {
       alert("Medex Order Id Not Found.Please Try Again....!");
