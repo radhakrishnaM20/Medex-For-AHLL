@@ -8,13 +8,13 @@ import Router from "next/router";
 import { DiscountType } from "../../models/MedexOrder";
 function GetAllDiscountPlan() {
   const [discountPlans, setDiscountPLans] = useState([]);
-  const getRateCardData = async () => {
+  const getAllDiscount = async () => {
     const apiData = await discountsService.getAllDiscountPlan();
     console.log(apiData?.data?.getAllDiscounts, "api dataa in list");
     setDiscountPLans(apiData?.data?.getAllDiscounts);
   };
   useEffect(() => {
-    getRateCardData();
+    getAllDiscount();
   }, []);
 
   const getDate = (unix: any) => {

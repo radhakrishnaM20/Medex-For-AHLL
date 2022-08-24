@@ -7,13 +7,11 @@ import Router from "next/router";
 import Pagination from "./Pagination";
 import { paginateIndex } from "./ReUsableFunctions";
 import Fuse from "fuse.js";
-import { DateRangePicker } from "react-date-range";
+// import { DateRangePicker } from "react-date-range";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import { addDays } from "date-fns";
 // import * as moment from "moment";
-
-
 
 function CancellationOrdersDashboard() {
   const [cancellationInProgress, setCancellationInProgress] = useState([]);
@@ -89,8 +87,6 @@ function CancellationOrdersDashboard() {
     console.log(fromDate, toDate, item, "setting to-date");
   };
 
-  
-
   useEffect(() => {
     getOrdersData();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
@@ -122,7 +118,7 @@ function CancellationOrdersDashboard() {
   //   ){
   //     console.log("running",res)
   //     getFilteredByDate.push(res)
-    
+
   //   }
   // })
   // console.log(getFilteredByDate,"getFilterd")
@@ -135,7 +131,7 @@ function CancellationOrdersDashboard() {
     setOrderDataByFilter(ordersToBeCancelled.data.ahllOrder);
     setCancellationInProgress(ordersToBeCancelled.data.ahllOrder);
   };
-  
+
   console.log("cancellation in progress", cancellationInProgress);
 
   // const getData = async (fromDateFilter: any, toDateFilter: any) => {
@@ -183,8 +179,6 @@ function CancellationOrdersDashboard() {
   };
   return (
     <div>
-     
-
       {/* <div className="flex items-center justify-center">
         <div className="mb-3">
           <h5 className="font-medium leading-tight text-xl mt-0  text-gray-600">
