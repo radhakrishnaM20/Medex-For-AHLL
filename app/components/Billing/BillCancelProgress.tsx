@@ -63,7 +63,7 @@ const BillCancelProgress = () => {
     });
 
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
-  const [creditAt, setCreditAt] = useState(initialValues);
+  // const [creditAt, setCreditAt] = useState(initialValues);
   const [tableItemData, setTableItemData] = useState([]);
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
@@ -154,7 +154,8 @@ const BillCancelProgress = () => {
           medexOrder?.cancelInfo?.cancelReason;
         apiSchemaFormat.cancelInfo.description =
           medexOrder?.cancelInfo?.description;
-          apiSchemaFormat.refundInfo = medexOrder?.refundInfo;
+
+        apiSchemaFormat.refundInfo = medexOrder?.refundInfo;
 
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
@@ -203,6 +204,7 @@ const BillCancelProgress = () => {
         <BillCancelAction
           ApiData={apiSchemaData}
           tableItemData={tableItemData}
+          setApiSchemaData={setApiSchemaData}
         />
       </div>
       <div>
@@ -252,16 +254,15 @@ const BillCancelProgress = () => {
           <Message
             apiSchemaData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
-            creditAt={creditAt}
-            setCreditAt={setCreditAt}
+            // creditAt={creditAt}
+            // setCreditAt={setCreditAt}
           />
         ) : null}
       </div>
 
       <div className="mb-24">
         <AdditionalCancellationInfo 
-        apiSchemaData={apiSchemaData} 
-        />
+        apiSchemaData={apiSchemaData} />
       </div>
 
       <div>

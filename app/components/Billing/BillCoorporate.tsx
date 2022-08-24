@@ -629,15 +629,7 @@ const BillInfo = ({
                 </p>
               </div>
             ) : null} */}
-                <div className="flex flex-col">
-                  <dt className="text-sm font-medium text-gray-500 ml-8 mt-1">
-                    Sponsorship(%)
-                  </dt>
-                  <dd className=" text-sm text-gray-900 font-semibold mt-3 ml-9">
-                    {selectedAgreement?.sponsorshipPercent}%
-                    <span style={{ fontSize: "8px", marginLeft: "7%", color: "darkgrey" }}>Of total amount</span>
-                  </dd>
-                </div>
+               
               </div>
             </dl>
             {billInstructions?.length > 0 ? (
