@@ -423,7 +423,7 @@ const ViewCustomPage = () => {
       lineItems: objPackageList,
       successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
       failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-      webhookUrl: "http://localhost:3002/ordersWebhook/ordersCallback",
+      webhookUrl: AHLLBilling.ordersWebhookURL(),
       customerInfo: {
         customerId: apiSchemaData?.customerInfo?.appUserId,
         firstName: apiSchemaData?.customerInfo?.fullName?.split(' ').length > 0 ? apiSchemaData?.customerInfo?.fullName?.split(' ')[0] : apiSchemaData?.customerInfo?.fullName,
@@ -431,7 +431,7 @@ const ViewCustomPage = () => {
         email: apiSchemaData?.customerInfo?.email,
         phoneNumber: apiSchemaData?.customerInfo?.phone
       },
-      checkoutAmount: partialAmount ? Math.round(partialAmount * 100) : Math.round(apiSchemaData.totalAfterDiscount) * 100,
+      checkoutAmount: partialAmount ? Math.round(partialAmount * 100) : Math.round(apiSchemaData.totalAmount) * 100,
       checkoutStatus: "initiated"
     };
     console.log(paymentOrderCreate,apiSchemaData, `paymentOrderCreate` )
@@ -508,7 +508,7 @@ const ViewCustomPage = () => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
 
-        paymentOrderCreate.checkoutAmount = partialAmount ? partialAmount * 100 : apiSchemaData.totalAfterDiscount * 100;
+        paymentOrderCreate.checkoutAmount = partialAmount ? partialAmount * 100 : apiSchemaData.totalAmount * 100;
         console.log(apiSchemaData?.checkoutId, "checkoutId ")
         if (!apiSchemaData?.checkoutId) {
           AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
