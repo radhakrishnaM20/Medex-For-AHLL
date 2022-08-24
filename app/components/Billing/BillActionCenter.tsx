@@ -19,11 +19,13 @@ import ahllbillingService from "../../services/ahllbilling.service";
 import { ordersSchema } from "../../schemaFiles/orders";
 
 import AlertMesseages from "./AlertMesseages";
+import EmiSupportDialogBox from "./EmiSupportDialogbox";
 
 class CheckoutType {
     
   static CHECKOUT = "Checkout";
   static PARTIAL_CHECKOUT = "Partial Checkout";
+  static EMI_APPROVAL = "EMI Approval"
 }
 
 const checkoutOptions = [
@@ -37,6 +39,11 @@ const checkoutOptions = [
     description: "Split payment for due amount into multiple transactions.",
     current: false,
   },
+  {
+    title: CheckoutType.EMI_APPROVAL,
+    description: "Payment for due amount through EMI.",
+    current: true,
+  }
 ];
 
 
@@ -69,6 +76,7 @@ const BillActionCenter = ({
   rejectDiscount,
 }: any) => {
   // const [creditAt, setCreditAt] = useState(initialValues);
+  const [openEmiDialog,setOpenEmiDialog] = useState(false)
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
@@ -314,6 +322,17 @@ const BillActionCenter = ({
     
   };
 
+  const handleChange = (e:any) =>{
+   setSelectedCheckout(e)
+    if(e.title === CheckoutType.EMI_APPROVAL){
+      setOpenEmiDialog(true)
+    }
+    if(e.title === CheckoutType.CHECKOUT){
+     partialPayHandler
+    }
+  }
+  console.log(selectedCheckout,`selectedCheckoutselectedCheckout`)
+
   const sendWindowUrl = () => {
     router.push({
       pathname: "/print/invoicePdf",
@@ -334,7 +353,9 @@ const BillActionCenter = ({
     }
   };
 
-  
+  const EmiDialog=()=>{
+    setOpenEmiDialog(true)
+  }
 
   // console.log(reason === null 
   //   || blobUrl === null 
@@ -529,6 +550,7 @@ const BillActionCenter = ({
                     </div>
                   </div>
                 )}
+                
 
               {ApiData?.status === MedexOrderStatus.CLOSED ||
               ApiData?.status === MedexOrderStatus.CANCELLED ||
@@ -540,7 +562,7 @@ const BillActionCenter = ({
               hidecancel ? null : (
                 <Listbox
                   value={selectedCheckout}
-                  onChange={setSelectedCheckout}
+                  onChange={(e)=>handleChange(e)}
                 >
                   {({ open }) => (
                     <>
@@ -551,7 +573,7 @@ const BillActionCenter = ({
                         <div className="inline-flex shadow-sm rounded-md divide-x divide-indigo-600">
                           <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-indigo-600">
                             <div
-                              onClick={partialPayHandler}
+                              onClick={handleChange}
                               className="relative inline-flex items-center bg-indigo-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white"
                             >
                               <CheckIcon
@@ -779,6 +801,8 @@ const BillActionCenter = ({
           setRefundMode={setRefundMode}
         />
       </div>
+      <div><EmiSupportDialogBox openEmiDialog={openEmiDialog}
+  setOpenEmiDialog={setOpenEmiDialog}/></div>
     </>
   );
 };
