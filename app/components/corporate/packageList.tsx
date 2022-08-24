@@ -23,6 +23,15 @@ const PackageList = () => {
               Packages Dashboard
             </h1>
           </div>
+          <div className='flex justify-end p-5 '>
+        <button
+          type="button"
+          onClick={(e) => router.push("/corporate/packages")}
+          className="relative inline-flex items-center bg-indigo-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white"
+
+        >{"Add Package"}
+          </button>
+      </div>
 
           <div className="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
             {/* <button

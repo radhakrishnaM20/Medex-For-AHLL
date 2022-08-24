@@ -539,7 +539,7 @@ const Packages = () => {
 
       <div className='flex justify-end p-5 '>
         <button
-          type="submit"
+          type="button"
           onClick={(e) => packageSubmit()}
           className="relative inline-flex items-center bg-indigo-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white"
 

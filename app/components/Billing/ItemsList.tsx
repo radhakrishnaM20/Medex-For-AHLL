@@ -25,6 +25,7 @@ const ItemsList = ({
   isDiscountEnabled,
 }: any) => {
   const [show, setShow] = useState(false);
+  const [sliderInclusions, setSliderInclusions] = useState([])
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
   const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();
@@ -323,8 +324,9 @@ const ItemsList = ({
   };
   console.log(ApiData, "api data in setting total amount");
 
-  const showSlider = (contest:any) => {
+  const showSlider = (contest: any) => {
     setShow(true);
+    setSliderInclusions(contest?.inclusions)
   };
   return (
     <>
@@ -367,15 +369,15 @@ const ItemsList = ({
                         Package Name
                       </th>
                     ) : null}
-{ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? null :
-  <th
-                      scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      ITEM Details
-                    </th>
-}
-                    
+                    {ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? null :
+                      <th
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                      >
+                        ITEM Details
+                      </th>
+                    }
+
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
@@ -512,22 +514,22 @@ const ItemsList = ({
                               </div>
                             </td>
                           ) : null}
-                          {ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? null : 
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                          <div>
-                            {contest?.item?.itemName
-                              ? contest?.item?.itemName
-                              : contest?.itemName}
-                          </div>
-                          <div>{contest?.group?.groupName}(Group )</div>
+                          {ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? null :
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              <div>
+                                {contest?.item?.itemName
+                                  ? contest?.item?.itemName
+                                  : contest?.itemName}
+                              </div>
+                              <div>{contest?.group?.groupName}(Group )</div>
 
-                          <div>
-                            {contest?.subGroup?.subGroupName}(Sub-Group )
-                          </div>
-                        </td>
-                          
+                              <div>
+                                {contest?.subGroup?.subGroupName}(Sub-Group )
+                              </div>
+                            </td>
+
                           }
-                          
+
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {MedexOrderType.CUSTOM === ApiData?.orderType ? (
@@ -579,12 +581,12 @@ const ItemsList = ({
                                   <div>
                                     <p>
                                       {contest?.discountApliedIn ===
-                                      DiscountType.percentage
+                                        DiscountType.percentage
                                         ? "%"
                                         : contest?.discountApliedIn ===
                                           DiscountType.rupee
-                                        ? "₹"
-                                        : "--"}
+                                          ? "₹"
+                                          : "--"}
                                     </p>
                                   </div>
                                 </div>
@@ -759,7 +761,7 @@ const ItemsList = ({
       <Slider
         show={show}
         setShow={setShow}
-        inclusions={tableItemData?.[0]?.inclusions}
+        inclusions={sliderInclusions}
         tableItemData={tableItemData}
         apiData={ApiData}
       ></Slider>
