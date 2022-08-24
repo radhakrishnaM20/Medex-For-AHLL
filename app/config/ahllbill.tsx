@@ -9,9 +9,9 @@ class CONFIG {
         ahllOrders: {
           // createOrder: "orders/ahll/paymentsV2",
           // getOrder: "orders/ahll/getPaymentsV2ByPaymentV2Id",
-          // getOrderByorderId: "orders/ahll/getOrdersByOrderId",
-          // getOrderByStatus: "orders/ahll/getPaymentsV2ByStatus",
-          // getPDetailsByVisitId: "orders/ahll/getVisitsByVisitId",
+          //getOrderByorderId: "orders/ahll/getOrdersByOrderId",
+          //getOrderByStatus: "orders/ahll/getPaymentsV2ByStatus",
+          //getPDetailsByVisitId: "orders/ahll/getVisitsByVisitId",
           //createOrder: "orders/ahll/order",
           //getOrder: "orders/ahll/getOrder",
           //getOrderByorderId: "orders/ahll/getOrdersByOrderId",
@@ -92,7 +92,7 @@ class CONFIG {
         configObj.url = "http://localhost:3001";
         break;
       case "play":
-        configObj.url = "https://checkout.play.medeintegra.app";
+        configObj.url = "https://checkout.play.medeintegra.dev";
         break;
       case "test":
         configObj.url = "https://checkout.play.medeintegra.dev";

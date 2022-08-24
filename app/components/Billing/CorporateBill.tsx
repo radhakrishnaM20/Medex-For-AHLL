@@ -396,7 +396,7 @@ const CorporateBill = () => {
     lineItems: objPackageList,
     successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
     failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-    webhookUrl: "http://localhost:3002/ordersWebhook/ordersCallback",
+    webhookUrl: AHLLBilling.ordersWebhookURL(),
     customerInfo: {
       customerId: apiSchemaData?.customerInfo?.appUserId,
       firstName: apiSchemaData?.customerInfo?.fullName?.split(' ').length > 0 ? apiSchemaData?.customerInfo?.fullName?.split(' ')[0] : apiSchemaData?.customerInfo?.fullName,
@@ -473,14 +473,14 @@ const CorporateBill = () => {
       apiSchemaData.status = MedexOrderStatus.OPEN;
       apiSchemaData.orderType = MedexOrderType.CORPORATE_AGREEMENT;
       apiSchemaData.lineItems = tableItemData;
-      apiSchemaData.customerToPay = apiSchemaData?.totalAmount - apiSchemaData?.employerToPay
+      apiSchemaData.customerToPay = Math.round(apiSchemaData?.totalAmount) - Math.round(apiSchemaData?.employerToPay)
       setApiSchemaData(apiSchemaData);
 
       AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
 
-        paymentOrderCreate.checkoutAmount = partialAmount ? partialAmount * 100 : apiSchemaData.customerToPay * 100;
+        paymentOrderCreate.checkoutAmount = partialAmount ? partialAmount * 100 : Math.round(apiSchemaData.customerToPay) * 100;
         console.log(apiSchemaData?.checkoutId, "checkoutId ")
         if (!apiSchemaData?.checkoutId) {
           AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
