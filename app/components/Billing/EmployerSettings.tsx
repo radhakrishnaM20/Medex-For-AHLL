@@ -56,6 +56,51 @@ const EmployerSettings = () => {
     //==============getting Agrement Id From The Employer List Through aggrementId Router Function Starts================//
     const router = useRouter();
     const employerQueryId = router.query.employerId;
+    const agreementId = router.query.agreementId;
+    const agreementData = async()=>{
+        const response = await employerSettings.getEmployerByAgrementId(agreementId)
+        console.log(response?.data?.agreement, `employerSettings1111`)
+        for (var i = 0; i < response?.data?.agreement[i]?.skus.length; i++) {
+            console.log(response?.data?.agreement[i]?.agreementId, "response?.data?.aggrementName");
+            setAgrimentName(response?.data?.agreement[i]?.agreementName)
+            setEffectiveTo(response?.data?.agreement[i]?.effectiveTo)
+            setEffectiveFrom(response?.data?.agreement[i]?.effectiveFrom)
+            setSingleRateCard(response?.data?.agreement[i]?.skus)
+            setSkuSchemaData(response?.data?.agreement[i]?.skus)
+            setAggrementId(response?.data?.agreement[i]?.agreementId);
+            setEmployerId(response?.data?.agreement[i]?.employerInfo?.employerId)
+            setEmployerName(response?.data?.agreement[i]?.employerInfo?.employerName)
+            const rateCardSchema = {
+                checked: false,
+                effectiveFrom: response?.data?.agreement?.[i]?.effectiveFrom,
+                effectiveTo: response?.data?.agreement?.[i]?.effectiveTo,
+                itemInfo: {
+                    skuId: response?.data?.agreement[i]?.skus[i]?.packageId,
+                    skuName: response?.data?.agreement[i]?.skus[i]?.packageName,
+                    skuPrice: response?.data?.agreement[i]?.skus[i]?.packageAmount,
+                    skuCode: response?.data?.agreement[i]?.skus[i]?.skuCode,
+                    inclusions: response?.data?.agreement[i]?.skus[i]?.inclusions,
+                    skuType: response?.data?.agreement[i]?.skus[i]?.skuType,
+                    skuDescription: response?.data?.agreement[i]?.skus[i]?.skuDescription,
+                    skuQuantity: response?.data?.agreement[i]?.skus[i]?.skuQuantity
+                    // skuGroup: {
+                    //     skuGroupId: response?.data?.agreement[i]?.skus[i]?.skuGroup?.skuGroupId,
+                    //     skuGroupName: response?.data?.agreement[i]?.skus[i]?.skuGroup?.skuGroupName
+                    // },
+                    // skuSubGroup: {
+                    //     skuSubGroupId: response?.data?.agreement[i]?.skus[i]?.skuSubGroup?.skuSubGroupId,
+                    //     skuSubGroupName: response?.data?.agreement[i]?.skus[i]?.skuSubGroup?.skuSubGroupName,
+                    // }
+                },
+                // rateCardId: response?.data?.agreement[i]?.rateCardId,
+                // rateCardName: response?.data?.agreement[i]?.rateCardName,
+            }
+            console.log(rateCardSchema, `rateCardSchemarateCardSchema`)
+
+           // testArray.push(rateCardSchema);
+        }
+    }
+    console.log(employerId, `employerId`)
     let isFlag: boolean = router.query.flagStatus;
     //==============getting Agrement Id From The Employer List Through aggrementId Router Function Ends================//
 
@@ -120,7 +165,6 @@ const EmployerSettings = () => {
 
     const getEmployerByEmployerId = async (employerQueryId) => {
         const employerDataByAgrementId = await conetnt.getEmployerByEmployerId(employerQueryId).then((res: any) => {
-console.log(res ,`employerDataByAgrementId`)
             uploadDocumentArray.push(doucmentUploadFileURL);
             let skuLoopArray: any = [];
             if (res?.data?.agreement.length > 0) {
@@ -301,6 +345,7 @@ console.log(res ,`employerDataByAgrementId`)
         setEmployerName(employerOptions[0]);
         testRateCardsFromEmployer(event.target.value);
         getEmployerByEmployerId(employerOptions[1]);
+        
     }
     console.log(employerId,employerName, `1123333`)
     //=============RateCard Options Data {getting reusable Function from ReusableFunctions Component } Ends=====================//
@@ -598,15 +643,17 @@ console.log(res ,`employerDataByAgrementId`)
     //==================Table Item Delete Handler Function Starts============//
     useEffect(() => {
         // skus()
+        
         getAllRateCardsData();
         gettingemployerData();
         setAppId(loggedInUser?.appId);
         setSingleRateCard([])
-        
-        if(employerQueryId){
-            getEmployerByEmployerId(employerQueryId);
+       
+        if(agreementId){
+            agreementData()
+           ;
         }
-    }, [employerQueryId])
+    }, [agreementId])
 
     
 
@@ -653,7 +700,7 @@ console.log(res ,`employerDataByAgrementId`)
                                     <select
                                         id="empName"
                                         onChange={(e: any) => onChangeEmployerNameHandler(e)}
-                                        value={aggrementData ? aggrementData?.[0]?.employerInfo?.employerId : employerId}
+                                        value={employerId ? employerId : employerId}
                                         defaultValue={employerId ? employerId : aggrementData?.[0]?.employerInfo?.employerId}
                                         name="employerName"
                                         placeholder='Employer Name'
@@ -863,7 +910,7 @@ console.log(res ,`employerDataByAgrementId`)
                                 type="button" onClick={createEmployerHandler}
                                 className={isFlag ? " pointer-events-none rounded-md border border-transparent  bg-indigo-400 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto" : "inline-flex items-center justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto"}
                             >
-                                {trail > 0 ? "Update" : "Add"}
+                                {employerId ? "Update" : "Add"}
                             </button>
                         </div>
                     </div>

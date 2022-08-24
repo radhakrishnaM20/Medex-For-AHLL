@@ -239,6 +239,8 @@ const Packages = () => {
                 onChange={(e: any) => setPackageName(e.target.value)}
                 //  className={`${isFlag ? "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md pointer-events-none" : "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"}`}
                 placeholder="Package Name"
+                className="rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+
               />
             </div>
           </div>
@@ -258,6 +260,8 @@ const Packages = () => {
                 onChange={(e: any) => SetSponsorShipPercent(e.target.value)}
                 // className={`${isFlag ? "shadow-sm  focus:ring-indigo-500 focus:border-indigo-500 block sm:text-sm border-gray-300 rounded-md pointer-events-none" : "shadow-sm  focus:ring-indigo-500 focus:border-indigo-500 block sm:text-sm border-gray-300 rounded-md"}`}
                 placeholder="Percentage"
+                className="rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+
               />
             </div>
           </div>
@@ -273,21 +277,29 @@ const Packages = () => {
                 value={totalPackageAmount}
                 defaultValue={totalPackageAmount}
                 onChange={(e: any) => SetSponsorShipPercent(e.target.value)}
+                className="rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+
                 // className={`${isFlag ? "shadow-sm  focus:ring-indigo-500 focus:border-indigo-500 block sm:text-sm border-gray-300 rounded-md pointer-events-none" : "shadow-sm  focus:ring-indigo-500 focus:border-indigo-500 block sm:text-sm border-gray-300 rounded-md"}`}
                 placeholder="Package Price"
               />
             </div>
           </div>
-          <div className=' grid grid-cols-2 mx-8 my-5'>
+          <div className=' my-4'>
+            <div>
+          <div>
+                <label htmlFor="percentage" className='block text-sm font-medium self-center text-gray-700 my-3'>Instructions for Billing : </label>
+              </div>
             <div>
               <textarea
                 defaultValue={instructions}
                 onChange={(e) => setInstructions(e.target.value)}
                 id="instructionsForBilling"
                 placeholder="Instructions For Billing"
+                className="rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+
               ></textarea>
             </div>
-
+</div>
           </div>
         </div>
       </div>
@@ -305,12 +317,12 @@ const Packages = () => {
             }}
           >
             {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
-            <div className="relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer  focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
+            <div className="ml-12 mb-12 relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer  focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
 
               <Combobox.Input
 
                 placeholder="Search Item......"
-                className="w-96 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                className="rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                 onChange={(e) => {
                   SkuList(e);
                 }}
@@ -529,9 +541,10 @@ const Packages = () => {
         <button
           type="submit"
           onClick={(e) => packageSubmit()}
+          className="relative inline-flex items-center bg-indigo-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white"
 
-        >
-          Review</button>
+        >{packageId ? "update package" : "Add Package"}
+          </button>
       </div>
 
     </form>
