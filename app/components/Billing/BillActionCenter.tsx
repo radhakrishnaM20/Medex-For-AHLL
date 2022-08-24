@@ -104,7 +104,7 @@ const BillActionCenter = ({
 
   const exchangeToken = localStorage.getItem("exchangeToken");
 
-  console.log(ApiData, "ApidDataBillActionCenter");
+  console.log(ApiData, "Api Data Bill Action Center");
 
   const [selectedCheckout, setSelectedCheckout] = useState(checkoutOptions[0]);
 
@@ -448,7 +448,7 @@ const BillActionCenter = ({
                 : ApiData?.status
               : `New Visit`}
           </div>
-          
+
           {ApiData?.orderId ? (
             <a
               className="mt-1 max-w-2xl text-sm underline text-gray-500 cursor-pointer"
