@@ -11,6 +11,7 @@ import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
 import DailogBox from "./DailogBox";
 
+
 class ApprovalType {
   static APPROVED = "Approved";
   static REJECTED = "Rejected";
@@ -125,6 +126,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
   };
 
   const cancelPackage = (e: any) => {
+console.log(e,"targetValue")
     if (selectedApproval.title === ApprovalType.REJECTED) {
       if (
         rejectRemarks === undefined ||

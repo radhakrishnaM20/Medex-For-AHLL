@@ -117,7 +117,7 @@ function OpenBill() {
     let dateg = year + "-" + month + "-" + date;
     return dateg;
   };
-
+  
   useEffect(() => {
     if (fromDateFilter && toDateFilter && loggedInUser?.decodedTokenInfo?.facility?.facilityId?loggedInUser?.user_metadata?.facilityId:loggedInUser?.decodedTokenInfo?.facility?.facilityId) {
       getData(fromDateFilter, toDateFilter);
@@ -275,6 +275,7 @@ function OpenBill() {
             ) : null}
           </div>
         </div>
+        
         {displayDatePicker ? (
           <div className="flex justify-center ">
             <DateRangePicker
