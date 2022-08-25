@@ -199,7 +199,7 @@ const BillActionCenter = ({
   };
 
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
- 
+
 
   const cancelPackage = (e: any) => {
 
@@ -355,9 +355,9 @@ const BillActionCenter = ({
     }
   };
   const sponsorApprove = () => {
-    
+    ApiData.lineItems = tableItemData
     ApiData.status = MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS
-    console.log(ApiData, `ApiDataApiData`)
+    //  console.log(ApiData, `ApiDataApiData`)
     AHLLBilling.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status === "Success") {
         setTitleDatavalue("Updated Successfully");
@@ -367,9 +367,7 @@ const BillActionCenter = ({
     });
 
   }
-  const EmiDialog = () => {
-    setOpenEmiDialog(true)
-  }
+
 
   // console.log(reason === null 
   //   || blobUrl === null 
@@ -587,7 +585,7 @@ const BillActionCenter = ({
                         <div className="inline-flex shadow-sm rounded-md divide-x divide-indigo-600">
                           <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-indigo-600">
                             <div
-                              onClick={(e)=>handleChange(e)}
+                              onClick={(e) => handleChange(e)}
                               className="relative inline-flex items-center bg-indigo-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white"
                             >
                               <CheckIcon
@@ -817,7 +815,7 @@ const BillActionCenter = ({
       </div>
       <div><EmiSupportDialogBox openEmiDialog={openEmiDialog}
         setOpenEmiDialog={setOpenEmiDialog}
-       
+
         ApiData={ApiData}
         sponsorApprove={sponsorApprove}
       /></div>

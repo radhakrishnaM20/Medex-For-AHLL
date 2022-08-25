@@ -1,17 +1,13 @@
-import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useState } from "react";
+
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
 import blobService from "../../services/blob.service";
 import { nanoid } from "nanoid";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
-
 
 const EmiDialog = ({
     sponsorName,
     setSponsorName,
-    sponsorAmount,
-    setSponsorAmount,
     emiDocuments,
     setEmiDocuments,
     instructions,
@@ -19,9 +15,8 @@ const EmiDialog = ({
     ApiData
 
 }: any) => {
-   
+
     const [showDocuments, setShowDocuments] = useState(false);
-    const [refundTo, setRefundTo] = useState("");
 
 
     const loggedInUserPreferences: any = useAppSelector(
@@ -41,7 +36,7 @@ const EmiDialog = ({
         reader.readAsDataURL(file[0]);
         reader.onload = (e) => {
             const imageData = { file: e.target?.result };
-          //  setEmiDocuments(imageData);
+            //  setEmiDocuments(imageData);
         };
         const formData = new FormData();
         formData.append("file", file[0]);
@@ -81,7 +76,7 @@ const EmiDialog = ({
                 <label className="text-sm font-medium text-gray-500 ">sponsor Amount:</label>
                 <input
                     placeholder="Sponsor Amount"
-                   // onChange={(e) => setSponsorAmount(ApiData?.customerToPay)}
+                    // onChange={(e) => setSponsorAmount(ApiData?.customerToPay)}
                     value={ApiData?.customerToPay}
                     defaultValue={ApiData?.customerToPay}
                     className="block focus:ring-indigo-500 p-3 focus:border-indigo-500 pl-2  w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
@@ -89,29 +84,7 @@ const EmiDialog = ({
                 >
 
                 </input>
-
-
-                {/* <select
-          id="refundMode"
-          name="refundMode"
-          autoComplete="refundMode"
-        //  value={refundMode}
-        //  onChange={(e) => handleRefundModeChange(e)}
-          // disabled={apiData.status == MedexOrderStatus.CLOSED}
-          className="block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
-        >
-          <option value="" disabled={true}>
-            Select Refund Mode{" "}
-          </option>
-
-          {preference?.preferenceInfo?.refundConfig?.refundModes?.map(
-            (refundType: any) => (
-              <option value={refundType?.type}>{refundType?.type}</option>
-            )
-          )}
-        </select> */}
             </div>
-
             <div
                 className=" mt-8 p-4  w-full"
                 onMouseEnter={() => setShowDocuments(true)}
@@ -134,6 +107,7 @@ const EmiDialog = ({
                         <input
                             type="file"
                             className="hidden"
+                            //defaultValue={emiDocuments}
                             onChange={(e) => fileHandler(e)}
                         />
                     </label>
@@ -147,7 +121,7 @@ const EmiDialog = ({
                 <textarea
                     cols={50}
                     rows={2}
-                     value={instructions}
+                    value={instructions}
                     placeholder="Enter Instructions"
                     onChange={(e) => setInstructions(e.target.value)}
                     className="rounded-md w-full"

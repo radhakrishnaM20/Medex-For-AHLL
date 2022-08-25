@@ -5,41 +5,29 @@ import { useRouter } from "next/router";
 import { MedexOrderStatus } from "../../models/MedexOrder";
 import EmiDialog from "./EmiDialog";
 import AHLLBilling from "../../services/ahllbilling.service";
+import moment from "moment";
 
 
 const EmiSupportDialogBox = ({
     openEmiDialog,
     setOpenEmiDialog,
-
     ApiData,
     sponsorApprove
-
-
-
-
 }: any) => {
-    const [sponsorName, setSponsorName] = useState("")
-    const [sponsorAmount, setSponsorAmount] = useState('')
-    const [emiDocuments, setEmiDocuments] = useState({});
-    const [instructions, setInstructions] = useState("")
-
-
-
-    const router = useRouter();
+    const [sponsorName, setSponsorName] = useState()
+    const [sponsorAmount, setSponsorAmount] = useState()
+    const [emiDocuments, setEmiDocuments] = useState();
+    const [instructions, setInstructions] = useState()
+    let date = moment(new Date()).unix()
     // console.log(reason, "reasonnnn");
     let sponsorSchema = {
-        "sponsorName": sponsorName,
+        "sponsorName": sponsorName, 
         "sponsorAmount": ApiData?.customerToPay,
         "emiDocuments": emiDocuments,
-        "instructions": instructions
-
+        "instructions": instructions,
+        "raisedAt":date
     }
     ApiData.sponsorInfo = sponsorSchema
-
-    console.log(sponsorSchema, `sponsorSchema`)
-    const disableModule = () => {
-        setOpenEmiDialog(false);
-    };
 
     return (
         <Transition.Root show={openEmiDialog} as={Fragment}>
