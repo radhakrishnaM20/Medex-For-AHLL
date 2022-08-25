@@ -43,7 +43,9 @@ class CONFIG {
           updateTransactionInfoByOrderId:
             "orders/updateTransactionInfoByOrderId",
           updateCheckoutIdByOrderId: "orders/updateCheckoutIdByOrderId",
-          ordersWebhook: "ordersWebhook/ordersCallback"
+          ordersWebhook: "ordersWebhook/ordersCallback",
+          updateTransactionInfoBycheckoutId:
+          "orders/updateTransactionInfoByCheckoutId",
         },
       },
     };
@@ -53,8 +55,8 @@ class CONFIG {
         configObj.url = "http://localhost:3002";
         break;
       case "play":
-        // configObj.url = "http://localhost:3002";
-        configObj.url = "https://orders.play.medeintegra.dev";
+         configObj.url = "http://localhost:3002";
+       // configObj.url = "https://orders.play.medeintegra.dev";
 
         break;
       case "test":
@@ -80,7 +82,8 @@ class CONFIG {
             "orders/ahll/UpdateOrderIdWithCOMReferrenceIdByFilter",
           // createPaymentsOrder: "orders/create",
           updateMedexOrderByOrderId: "orders/updateMedexOrderByOrderId",
-          checkoutByOrderId: "orders/checkoutByOrderId",
+          checkoutByCheckoutId: "orders/checkoutByCheckoutId",
+          //checkoutByOrderId",
           updateTransactionInfoByOrderId:
             "orders/updateTransactionInfoByOrderId",
         },
