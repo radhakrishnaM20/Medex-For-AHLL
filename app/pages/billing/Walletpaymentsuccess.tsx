@@ -11,7 +11,10 @@ const WalletPaymentSuccess = () => {
 
     let paymentsArray: any = [];
     const router = useRouter();
-    const medexOrderIdQuery = router?.query?.medexOrderId;
+    const pathname = router?.query?.medexOrderId;
+    const medexOrderIdQuery = pathname?.toString()?.split('?')
+    const walletId = router?.query?.walletId;
+    const walleID = walletId?.toString()?.split('?')[0];
 
     const getPaymentDetailsByMedexOrder = async (medexOrderId: any) => {
         const GettingAxios = await AHLLBilling.checkoutByOrderId(
@@ -22,13 +25,13 @@ const WalletPaymentSuccess = () => {
         walletUpdateHandler(GettingAxios?.data?.checkout)
     }
 
-
-
     const walletUpdateHandler = async (gatewayResponse: any) => {
         try {
 
+            console.log(gatewayResponse, "gatewayResponse")
             paymentsArray = [];
             gatewayResponse.map((payment: any) => {
+
                 console.log(payment, "ressss wallet")
                 const paymentSchema = {
                     "paymentId": payment?.checkoutId,
@@ -41,20 +44,22 @@ const WalletPaymentSuccess = () => {
                 paymentsArray.push(paymentSchema);
             })
 
+            console.log(router.query?.medexOrderId, "QyeryObj")
             const walletObj = {
-                "walletId": router?.query?.medexOrderId,
+                "walletId": walleID,
                 "transactionType": 'credit',
                 "paymentInfo": paymentsArray
             }
             console.log(walletObj, "Response Data2");
             ahllWalletService.createWallet(walletObj);
-
-            const SingleWallet: any = await ahllWalletService.getWalletByWalletId(router?.query?.medexOrderId);
+            const SingleWallet: any = await ahllWalletService.getWalletByWalletId(walleID);
+            console.log(SingleWallet, "SingleWallet")
             router.push(`/customer/${SingleWallet?.data?.order?.customerInfo?.medexUid}`);
 
         } catch (error) {
             console.log(error);
         }
+
     }
 
     useEffect(() => {

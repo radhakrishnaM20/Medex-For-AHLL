@@ -6,7 +6,7 @@ import { Dialog, Transition } from '@headlessui/react'
 import { CheckIcon } from '@heroicons/react/outline'
 import { useAppSelector } from "../../redux/hooks";
 import AHLLBilling from "../../services/ahllbilling.service";
-import Loader from "../Billing/Loader";
+
 
 
 
@@ -34,6 +34,7 @@ const Wallet = ({ getPatientData }: any) => {
         (state: any) => state.loggedInUserInfo
     );
 
+    console.log(walletData, "WalletData")
     //===============getting Wallet data and patient Data  Handler Fucntion Starts {Running in UseEffect} ==================//
     const walletHandler = async (getPatientData: any) => {
         const patientNumber = Number(getPatientData?.data?.user?.appUserInfo?.mobileNumber);
@@ -103,23 +104,34 @@ const Wallet = ({ getPatientData }: any) => {
         quantity: 1
     }];
 
-    const paymentOrderCreate: any = {
-        clientId: getPatientData?.appId,
-        facilityInfo: loggedInUser?.decodedTokenInfo?.facility,
-        medexOrderId: walletData?.data?.singleWalletData?.walletId,
-        merchantId: process.env.NEXT_PUBLIC_MERCHANT_ID, //"Fgo0iDPgJGABaR",
-        lineItems: WalletDetails,
-        redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/Walletpaymentsuccess`,
-        referenceId: getPatientData?.data?.user?.appUserId,
-        extraInfo: walletTransferAmount * 100,
-        finalAmount: walletTransferAmount * 100
-    };
 
+    console.log(getPatientData, "patientData")
+    const paymentOrderCreate = {
+        clientId: getPatientData?.data?.user?.appUserId,
+        facilityInfo: loggedInUser?.decodedTokenInfo?.facility,
+        orderRefId: walletData?.data?.singleWalletData?.walletId,
+        lineItems: WalletDetails,
+        successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/Walletpaymentsuccess?medexOrderId=${getPatientData?.data?.user?.medexUID}&&walletId=${walletData?.data?.singleWalletData?.walletId}`,
+        failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/Walletpaymentsuccess?medexOrderId=${getPatientData?.data?.user?.medexUID}&&walletId=${walletData?.data?.singleWalletData?.walletId}`,
+        webhookUrl: "http://localhost:3002/ordersWebhook/ordersCallback",
+        customerInfo: {
+            customerId: getPatientData?.data?.user?.appUserId,
+            firstName: getPatientData?.data?.user?.appUserInfo?.firstName,
+            lastName: getPatientData?.data?.user?.appUserInfo?.lastName,
+            email: getPatientData?.data?.user?.appUserInfo?.email,
+            phoneNumber: getPatientData?.appUserInfo?.mobileNumber
+        },
+        checkoutAmount: walletTransferAmount * 100,
+        checkoutStatus: "initiated"
+    };
+    console.log(paymentOrderCreate, "OrderCreate")
 
     const createPaymentOrder = async () => {
 
         setLoading(true);
         AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+            console.log(res, "responseAAAAA")
+
             if (res?.data?.checkoutId) {
                 if (res?.data?.checkoutId) {
                     let razorpayLink = AHLLBilling.connectRazorpaygateway(
