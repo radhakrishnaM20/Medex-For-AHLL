@@ -47,7 +47,7 @@ const BillCancelAction = ({
   const [rejectRemarks, setRejectRemarks] = useState("");
   const [selectedApproval, setSelectedApproval] = useState(ApprovalOptions[0]);
   const [emiRejectRemarks, setEmiRejectRemarks] = useState("");
-  const [emiOrderData, setEmiOrderData]= useState([]);
+  const [emiOrderData, setEmiOrderData] = useState([]);
 
   let refund: any;
   let paidAmount: any;
@@ -285,31 +285,42 @@ const BillCancelAction = ({
     console.log(ApiData, "ApiData while cancelled");
   };
 
-  const emiApprovalHandler = async() => {
+  // const handleEmiButtonChange = (e: any) => {
+  //   if(e.target.value === "approveEmi"){
+  //     emiApprovalHandler();
+  //   }
+  //   if(e.target.value === "rejectEmi"){
+  //     emiRejectionHandler(e);
+  //   }
+  // }
+
+  const emiApprovalHandler = async () => {
     ApiData.status = MedexOrderStatus.CLOSED;
-    const emiOrderData: any = await AHLLBilling.emiApprovalByOrderId(ApiData.orderId, ApiData);
-    
-  }
+    const emiOrderData: any = await AHLLBilling.emiApprovalByOrderId(
+      ApiData.orderId,
+      ApiData
+    );
+  };
 
-
-  const emiRejectionHandler = async (e: any) => {
-    if (
-      emiRejectRemarks === undefined ||
-      emiRejectRemarks === null ||
-      emiRejectRemarks.length <= 0
-    ) {
-      setTitleDatavalue("Please Enter Reject Remarks");
-      setOpen(true);
-      return;
-    }
-    else{
-      setEmiRejectRemarks(e.target.value)
-      ApiData.rejectedEmiRemarks = emiRejectRemarks;
-      ApiData.status = MedexOrderStatus.REJECTED;
-    }
-    const emiOrderData: any = await AHLLBilling.emiApprovalByOrderId(ApiData.orderId, ApiData)
-  }
-
+  // const emiRejectionHandler = async (e: any) => {
+  //   if (
+  //     emiRejectRemarks === undefined ||
+  //     emiRejectRemarks === null ||
+  //     emiRejectRemarks.length <= 0
+  //   ) {
+  //     setTitleDatavalue("Please Enter Reject Remarks");
+  //     setOpen(true);
+  //     return;
+  //   } else {
+  //     setEmiRejectRemarks(e.target.value);
+  //     ApiData.rejectedEmiRemarks = emiRejectRemarks;
+  //     ApiData.status = MedexOrderStatus.REJECTED;
+  //   }
+  //   const emiOrderData: any = await AHLLBilling.emiApprovalByOrderId(
+  //     ApiData.orderId,
+  //     ApiData
+  //   );
+  // };
 
   return (
     <>
@@ -353,25 +364,36 @@ const BillCancelAction = ({
           <div className="flex-auto flex gap-x-4 items-center justify-end">
             {ApiData?.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ? (
               <div>
-                <button 
-                onClick={emiApprovalHandler}
-                className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                <button
+                  onClick={emiApprovalHandler}
+                  className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
                   Approve EMI
                 </button>
-                <input
-                      onChange={(e) => setEmiRejectRemarks(e.target.value)}
-                      type="text"
-                      name="remarks"
-                      placeholder="Remarks for rejection"
-                      className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                    />
-                <button 
-                onClick= {emiRejectionHandler}
-                className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                {/* <input
+                  onChange={(e) => setEmiRejectRemarks(e.target.value)}
+                  type="text"
+                  name="remarks"
+                  placeholder="Remarks for rejection"
+                  className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                />
+                <button
+                  onClick={emiRejectionHandler}
+                  className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
                   Reject EMI
-                </button>
+                </button> */}
               </div>
             ) : null}
+
+            {/* {ApiData?.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ? (
+              <select onChange={(e) => handleEmiButtonChange(e)}>
+                <option value="approveEmi"> Approve EMI </option>
+                <option value="rejectEmi"> Reject EMI </option>
+              </select>
+            ) : null} */}
+
+
 
             {selectedApproval.title === ApprovalType.APPROVED &&
               ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS && (

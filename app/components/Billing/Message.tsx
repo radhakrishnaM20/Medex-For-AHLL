@@ -31,6 +31,7 @@ const Message = ({
   const loggedInUserPreferences: any = useAppSelector(
     (state) => state.preferences
   );
+
   console.log("loggedInUserPreferences", loggedInUserPreferences);
   const preference = loggedInUserPreferences.find(
     (pref: any) => pref.preferenceType === PREFERENCE_TYPES.BILLING
