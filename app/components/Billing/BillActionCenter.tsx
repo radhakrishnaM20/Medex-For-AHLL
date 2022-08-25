@@ -65,7 +65,7 @@ const BillActionCenter = ({
   tableItemData,
   approveDiscount,
   rejectDiscount,
-  approveCustomOrder
+  approveCustomOrder,
 }: any) => {
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [showModal, setShowModal] = useState(false);
@@ -194,8 +194,12 @@ const BillActionCenter = ({
       }
     }
     if (refundMode === "upi") {
-      if (reason === null || refundDetailsUpi.upiId === null 
-        || reason === "" || refundDetailsUpi.upiId === "" ) {
+      if (
+        reason === null ||
+        refundDetailsUpi.upiId === null ||
+        reason === "" ||
+        refundDetailsUpi.upiId === ""
+      ) {
         setTitleDatavalue("Please Fill All the Details");
         setOpen(true);
         return;
@@ -295,13 +299,14 @@ const BillActionCenter = ({
     });
   };
 
-  console.log("conditioncheck", reason === null ||
-  blobUrl === null ||
-  refundDetailsBank.accountName === null ||
-  refundDetailsBank.accountNo === null ||
-  refundDetailsBank.ifsc === null)
-
-
+  console.log(
+    "conditioncheck",
+    reason === null ||
+      blobUrl === null ||
+      refundDetailsBank.accountName === null ||
+      refundDetailsBank.accountNo === null ||
+      refundDetailsBank.ifsc === null
+  );
 
   const sendWindowUrl = () => {
     router.push({
@@ -326,8 +331,8 @@ const BillActionCenter = ({
   const customApproveHandler = () => {
     // ApiData.status = MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS
     // setApiSchemaData(ApiData);
-    updateHandler()
-  }
+    updateHandler();
+  };
   // console.log("check status for custom")
 
   return (
@@ -426,7 +431,6 @@ const BillActionCenter = ({
 
           <div
             className={
-
               ApiData?.status === MedexOrderStatus.OPEN
                 ? "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
                 : ApiData?.status === MedexOrderStatus.PENDING
@@ -437,7 +441,8 @@ const BillActionCenter = ({
                 ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
                 : ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
                 ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
-                : ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS
+                : ApiData?.status ===
+                  MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS
                 ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-100 rounded-full"
                 : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
             }
@@ -494,12 +499,16 @@ const BillActionCenter = ({
                 </div>
               )}
 
-              {ApiData?.orderType === MedexOrderType.CUSTOM && ApiData?.status === MedexOrderStatus.NEW  ? (
+              {ApiData?.orderType === MedexOrderType.CUSTOM &&
+              ApiData?.status === MedexOrderStatus.NEW ? (
                 <div>
                   <button
-                  onClick={customApproveHandler}
-                  className="relative inline-flex items-center bg-indigo-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white"
-                  > Proceed For Approval </button>
+                    onClick={customApproveHandler}
+                    className="relative inline-flex items-center bg-indigo-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white"
+                  >
+                    {" "}
+                    Proceed For Approval{" "}
+                  </button>
                 </div>
               ) : null}
 
@@ -515,6 +524,7 @@ const BillActionCenter = ({
                 //   selectedCheckout.title,
                 "amount to pay partial"
               )}
+
               {netAmountToPay > 0 &&
                 selectedCheckout.title === CheckoutType.PARTIAL_CHECKOUT && (
                   <div>
@@ -533,8 +543,11 @@ const BillActionCenter = ({
 
               {ApiData?.status === MedexOrderStatus.CLOSED ||
               ApiData?.status === MedexOrderStatus.CANCELLED ||
-              ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS || 
-              ((ApiData?.status === MedexOrderStatus.NEW && ApiData?.orderType === MedexOrderType.CUSTOM) || ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS )||
+              ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
+              (ApiData?.status === MedexOrderStatus.NEW &&
+                ApiData?.orderType === MedexOrderType.CUSTOM) ||
+              ApiData?.status ===
+                MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
               ApiData?.discountInfo?.discountStatus ===
                 DiscountStatus.pending ||
               (router?.query?.toApprove &&
@@ -651,8 +664,6 @@ const BillActionCenter = ({
                   >
                     Approve Custom Order
                   </button> : null } */}
-              
-             
 
               {router?.query?.toApprove ? (
                 <div className="mx-4">
@@ -742,7 +753,7 @@ const BillActionCenter = ({
               //       : "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
               //   }
               // >
-              //   Review & Submit
+              //   Review & Submitg
               // </button>
               null}
               {ApiData?.status === MedexOrderStatus.CANCELLED ? (

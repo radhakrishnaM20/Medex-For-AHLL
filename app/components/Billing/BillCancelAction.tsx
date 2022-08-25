@@ -11,7 +11,6 @@ import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
 import DailogBox from "./DailogBox";
 
-
 class ApprovalType {
   static APPROVED = "Approved";
   static REJECTED = "Rejected";
@@ -36,16 +35,18 @@ function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
 
-const BillCancelAction = ({ ApiData, tableItemData, setApiSchemaData }: any) => {
+const BillCancelAction = ({
+  ApiData,
+  tableItemData,
+  setApiSchemaData,
+}: any) => {
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [approvalAmount, setApprovalAmount] = useState(0);
   const [rejectRemarks, setRejectRemarks] = useState("");
-
-  console.log(ApiData, "ApiDataBillActionCenter");
-
   const [selectedApproval, setSelectedApproval] = useState(ApprovalOptions[0]);
+  const [emiRejectRemarks, setEmiRejectRemarks] = useState("");
 
   let refund: any;
   let paidAmount: any;
@@ -113,7 +114,10 @@ const BillCancelAction = ({ ApiData, tableItemData, setApiSchemaData }: any) => 
 
   const approvalAmountChange = (e: any) => {
     setApprovalAmount(e.target.value);
-    ApiData.refundInfo.refundAmount = e.target.value;
+
+    ApiData["refundAmount"] = e.target.value;
+
+    console.log(ApiData, "Apidata Adding Field");
     setApiSchemaData(ApiData);
     if (Number(e.target.value) > Math.round(refund) / 100) {
       setTitleDatavalue(
@@ -123,13 +127,13 @@ const BillCancelAction = ({ ApiData, tableItemData, setApiSchemaData }: any) => 
       return;
     }
   };
-console.log("refund amount check", ApiData)
+  console.log("refund amount check", ApiData);
   const rejectRemarksChange = (e: any) => {
     setRejectRemarks(e.target.value);
   };
 
   const cancelPackage = (e: any) => {
-console.log(e,"targetValue")
+    console.log(e, "targetValue");
     if (selectedApproval.title === ApprovalType.REJECTED) {
       if (
         rejectRemarks === undefined ||
@@ -141,7 +145,9 @@ console.log(e,"targetValue")
         return;
       }
     }
+
     if (selectedApproval.title === ApprovalType.APPROVED) {
+      console.log(ApiData, "hellop");
       if (approvalAmount <= 0 || approvalAmount > Math.round(refund) / 100) {
         setTitleDatavalue("Please Enter Approval Amount");
         setOpen(true);
@@ -214,7 +220,6 @@ console.log(e,"targetValue")
       };
       console.log("datatata", orderSchema);
 
-
       console.log("api data bill cancel progress", ApiData);
 
       AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId).then(
@@ -278,6 +283,28 @@ console.log(e,"targetValue")
 
     console.log(ApiData, "ApiData while cancelled");
   };
+
+  const emiApprovalHandler = () => {
+    ApiData.status = MedexOrderStatus.CLOSED;
+
+  }
+
+  const emiRejectionHandler = (e: any) => {
+    if (
+      rejectRemarks === undefined ||
+      rejectRemarks === null ||
+      rejectRemarks.length <= 0
+    ) {
+      setTitleDatavalue("Please Enter Remarks While Rejecting");
+      setOpen(true);
+      return;
+    }
+    else{
+      setEmiRejectRemarks(e.target.value)
+      ApiData.rejectedEmiRemarks = emiRejectRemarks;
+    }
+  }
+
   return (
     <>
       <DailogBox
@@ -318,6 +345,28 @@ console.log(e,"targetValue")
           ) : null}
 
           <div className="flex-auto flex gap-x-4 items-center justify-end">
+            {ApiData?.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ? (
+              <div>
+                <button 
+                onClick={emiApprovalHandler}
+                className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                  Approve EMI
+                </button>
+                <input
+                      onChange={(e) => emiRejectionHandler(e)}
+                      type="text"
+                      name="remarks"
+                      placeholder="Remarks for rejection"
+                      className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                    />
+                <button 
+                onClick= {emiRejectionHandler}
+                className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                  Reject EMI
+                </button>
+              </div>
+            ) : null}
+
             {selectedApproval.title === ApprovalType.APPROVED &&
               ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS && (
                 <div>
@@ -347,6 +396,7 @@ console.log(e,"targetValue")
                   </div>
                 </div>
               )}
+
             {ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
               <Listbox value={selectedApproval} onChange={setSelectedApproval}>
                 {({ open }) => (

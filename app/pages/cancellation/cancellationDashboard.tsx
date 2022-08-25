@@ -4,6 +4,7 @@ import "react-tabs/style/react-tabs.css";
 import { Dialog, Transition, Listbox } from "@headlessui/react";
 import { CancellationDepositsDashboard } from "../../components/Billing/CancellationDepositsDashboard";
 import CustomOrdersApproval from "../../components/Billing/CustomOrdersApprovalDashboard";
+import EmiApprovalDashboard from "../../components/Billing/EmiApprovalDashboard";
 
 
 const cancellationDashboard = () => {
@@ -17,7 +18,7 @@ const cancellationDashboard = () => {
                 <Tab> Orders </Tab>
                 <Tab> Deposits </Tab>
                 <Tab> Custom Orders </Tab>
-
+                <Tab> EMI </Tab>
               </TabList>
             </div>
 
@@ -29,6 +30,9 @@ const cancellationDashboard = () => {
             </TabPanel>
             <TabPanel>
               <CustomOrdersApproval/>
+            </TabPanel>
+            <TabPanel>
+              <EmiApprovalDashboard/>
             </TabPanel>
 
           </Tabs>
