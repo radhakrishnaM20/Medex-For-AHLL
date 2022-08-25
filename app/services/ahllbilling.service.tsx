@@ -193,7 +193,6 @@ class AHLLBilling {
       url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateCheckoutIdByOrderId}/${orderId}?checkoutId=${checkoutId}`
     })
   }
-
 }
 
 const ahllbillingService = new AHLLBilling();

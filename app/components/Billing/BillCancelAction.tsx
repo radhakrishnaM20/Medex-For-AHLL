@@ -36,7 +36,7 @@ function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
 
-const BillCancelAction = ({ ApiData, tableItemData }: any) => {
+const BillCancelAction = ({ ApiData, tableItemData, setApiSchemaData }: any) => {
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
@@ -113,6 +113,8 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
 
   const approvalAmountChange = (e: any) => {
     setApprovalAmount(e.target.value);
+    ApiData.refundInfo.refundAmount = e.target.value;
+    setApiSchemaData(ApiData);
     if (Number(e.target.value) > Math.round(refund) / 100) {
       setTitleDatavalue(
         "Refunded amount excedeed more then refundable amount "
@@ -121,6 +123,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
       return;
     }
   };
+console.log("refund amount check", ApiData)
   const rejectRemarksChange = (e: any) => {
     setRejectRemarks(e.target.value);
   };
@@ -210,6 +213,9 @@ console.log(e,"targetValue")
         creditNote: creditNoteShema,
       };
       console.log("datatata", orderSchema);
+
+
+      console.log("api data bill cancel progress", ApiData);
 
       AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId).then(
         (res) => {
