@@ -1,3 +1,5 @@
+import emiApproval from "../pages/billing/emiApproval";
+
 class CONFIG {
   constructor() { }
 
@@ -43,7 +45,8 @@ class CONFIG {
           updateTransactionInfoByOrderId:
             "orders/updateTransactionInfoByOrderId",
           updateCheckoutIdByOrderId: "orders/updateCheckoutIdByOrderId",
-          ordersWebhook: "ordersWebhook/ordersCallback"
+          ordersWebhook: "ordersWebhook/ordersCallback",
+          emiApprovalByOrderId: "orders/emiAprovalByOrderId"
         },
       },
     };
@@ -53,8 +56,8 @@ class CONFIG {
         configObj.url = "http://localhost:3002";
         break;
       case "play":
-        // configObj.url = "http://localhost:3002";
-        configObj.url = "https://orders.play.medeintegra.dev";
+        configObj.url = "http://localhost:3002";
+        //configObj.url = "https://orders.play.medeintegra.dev";
         break;
       case "test":
         configObj.url = "https://orders.play.medeintegra.dev";

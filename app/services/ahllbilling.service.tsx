@@ -184,6 +184,14 @@ class AHLLBilling {
       url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateCheckoutIdByOrderId}/${orderId}?checkoutId=${checkoutId}`
     })
   }
+  emiApprovalByOrderId(orderId: any, data: any ){
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.emiApprovalByOrderId}?orderId=${orderId}`,
+      data
+    })
+
+  }
 }
 
 const ahllbillingService = new AHLLBilling();

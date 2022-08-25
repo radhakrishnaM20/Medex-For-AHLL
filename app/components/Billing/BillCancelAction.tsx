@@ -47,6 +47,7 @@ const BillCancelAction = ({
   const [rejectRemarks, setRejectRemarks] = useState("");
   const [selectedApproval, setSelectedApproval] = useState(ApprovalOptions[0]);
   const [emiRejectRemarks, setEmiRejectRemarks] = useState("");
+  const [emiOrderData, setEmiOrderData]= useState([]);
 
   let refund: any;
   let paidAmount: any;
@@ -284,26 +285,31 @@ const BillCancelAction = ({
     console.log(ApiData, "ApiData while cancelled");
   };
 
-  const emiApprovalHandler = () => {
+  const emiApprovalHandler = async() => {
     ApiData.status = MedexOrderStatus.CLOSED;
-
+    const emiOrderData: any = await AHLLBilling.emiApprovalByOrderId(ApiData.orderId, ApiData);
+    
   }
 
-  const emiRejectionHandler = (e: any) => {
+
+  const emiRejectionHandler = async (e: any) => {
     if (
-      rejectRemarks === undefined ||
-      rejectRemarks === null ||
-      rejectRemarks.length <= 0
+      emiRejectRemarks === undefined ||
+      emiRejectRemarks === null ||
+      emiRejectRemarks.length <= 0
     ) {
-      setTitleDatavalue("Please Enter Remarks While Rejecting");
+      setTitleDatavalue("Please Enter Reject Remarks");
       setOpen(true);
       return;
     }
     else{
       setEmiRejectRemarks(e.target.value)
       ApiData.rejectedEmiRemarks = emiRejectRemarks;
+      ApiData.status = MedexOrderStatus.REJECTED;
     }
+    const emiOrderData: any = await AHLLBilling.emiApprovalByOrderId(ApiData.orderId, ApiData)
   }
+
 
   return (
     <>
@@ -353,7 +359,7 @@ const BillCancelAction = ({
                   Approve EMI
                 </button>
                 <input
-                      onChange={(e) => emiRejectionHandler(e)}
+                      onChange={(e) => setEmiRejectRemarks(e.target.value)}
                       type="text"
                       name="remarks"
                       placeholder="Remarks for rejection"
