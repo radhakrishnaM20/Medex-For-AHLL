@@ -187,9 +187,10 @@ function DepositPanel(Mnumber: any) {
                                   contest?.depositStatus ===
                                     DepositStatus.CANCELLATION_IN_PROGRESS ||
                                   contest?.depositStatus ===
-                                    DepositStatus.CANCELLED ||
-                                  contest?.depositStatus ===
-                                    DepositStatus.CLOSED
+                                    DepositStatus.CANCELLED 
+                                    //||
+                                  // contest?.depositStatus ===
+                                  //   DepositStatus.CLOSED
                                 }
                                 onClick={() =>
                                   router.push({

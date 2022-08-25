@@ -183,62 +183,114 @@ export default function CreateDeposit() {
 
   
 
-  const comOrderSchema = {
-    clientId:loggedInUser?.appId,
-    facilityInfo:apiSchemaData?.facilityInfo,
-    medexOrderId:apiSchemaData?.depositId,
-    merchantId:process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
-    lineItems:tableItemData,
-    redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/paymentsuccess`,
-    referenceId: apiSchemaData?.customerInfo?.appUserId,
-      extraInfo: partialAmount?partialAmount*100:0,
-      finalAmount:partialAmount?partialAmount*100:0
+ 
+  const paymentOrderCreate = {
+    clientId: apiSchemaData?.clientId,
+    facilityInfo: apiSchemaData?.facilityInfo,
+    orderRefId: apiSchemaData?.depositId ? apiSchemaData?.depositId : "",
+    lineItems: tableItemData,
+    successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/paymentsuccess?depositId=${apiSchemaData?.depositId}`,
+    failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/paymentsuccess?depositId=${apiSchemaData?.depositId}`,
+    webhookUrl: AHLLBilling.ordersWebhookURL(),
+
+    customerInfo: {
+      customerId: apiSchemaData?.customerInfo?.appUserId,
+      firstName: apiSchemaData?.customerInfo?.fullName?.split(' ').length > 0 ? apiSchemaData?.customerInfo?.fullName?.split(' ')[0] : apiSchemaData?.customerInfo?.fullName,
+      lastName: apiSchemaData?.customerInfo?.fullName?.split(' ').length > 1 ? apiSchemaData?.customerInfo?.fullName?.split(' ')[1] : apiSchemaData?.customerInfo?.fullName,
+      email: apiSchemaData?.customerInfo?.email,
+      phoneNumber: apiSchemaData?.customerInfo?.phone
+    },
+    checkoutAmount: partialAmount ? Math.round(partialAmount * 100) : 0,
+    checkoutStatus: "initiated"
   };
-  
+
+
+console.log(paymentOrderCreate,apiSchemaData,`paymentOrderCreate`)
+
+
+
+
   const createPaymentOrder = async () => {
     if(partialAmount>0){
       if(visitId){
 
     depositservice.createDeposit(apiSchemaData).then((res) => {
-      if (res?.data?.status == "Success") {
-        apiSchemaData.depositId = res?.data?.depositId;
-      
-        
-        let paymentOrder= comOrderSchema
-        paymentOrder.medexOrderId = res?.data?.depositId
-     
+      let orderId = res?.data?.depositId;
+      paymentOrderCreate.orderRefId = depositId;
+      apiSchemaData.depositId= res?.data?.depositId
+
+      paymentOrderCreate.checkoutAmount = partialAmount ? partialAmount * 100 :partialAmount * 100;
+      console.log(apiSchemaData?.checkoutId, "checkoutId ")
+      if (!apiSchemaData?.checkoutId) {
+        AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+
+          if (res?.data?.status === "Success") {
+            console.log(res, "OrderCreate res")
+            apiSchemaData.checkoutId = res?.data?.checkoutId;
+setApiSchemaData(apiSchemaData)
+            AHLLBilling.updateCheckoutIdByOrderId(depositId, apiSchemaData.checkoutId).then((res) => {
+              if (res?.data?.status === "Success") {
+                //apiSchemaData.checkoutId = res?.data?.checkoutId;
+                let razorpayLink = AHLLBilling.connectRazorpaygateway(
+                  apiSchemaData?.checkoutId,
+                  apiSchemaData?.customerInfo?.phone,
+                  apiSchemaData?.customerInfo?.email,
+                  apiSchemaData?.customerInfo?.appUserId
+                );
+                router.push(razorpayLink);
+              }
+            }).catch((err) => {
+              console.log(err)
+            })
+          }
+        });
+
+      }
+
+    });
+
+  }else {
+    if (!apiSchemaData?.checkoutId) {
+      AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+
+        if (res?.data?.status === "Success") {
+          console.log(res, "OrderCreate res")
+          apiSchemaData.checkoutId = res?.data?.checkoutId;
+
+          AHLLBilling.updateCheckoutIdByOrderId(apiSchemaData?.orderId, apiSchemaData?.checkoutId).then((res) => {
+            if (res?.data?.status === "Success") {
+              //apiSchemaData.checkoutId = res?.data?.checkoutId;
+              let razorpayLink = AHLLBilling.connectRazorpaygateway(
+                apiSchemaData?.checkoutId,
+                apiSchemaData?.customerInfo?.phone,
+                apiSchemaData?.customerInfo?.email,
+                apiSchemaData?.customerInfo?.appUserId
+              );
+              router.push(razorpayLink);
+            }
+          }).catch((err) => {
+            console.log(err)
+          })
+        }
 
 
-    AHLLBilling.paymentCheckoutCreate(paymentOrder).then((res) => {    
-      if (res?.data?.checkoutId) {
-        let razorpayLink = AHLLBilling.connectRazorpaygateway(
-          res?.data?.checkoutId,
-          apiSchemaData?.customerInfo?.phone,
-          apiSchemaData?.customerInfo?.email,
-          apiSchemaData?.customerInfo?.appUserId
-        );
-        // console.log(razorpayLink, "razorpayLink");
-        router.push(razorpayLink);
-      }   
-  });  }});
+      });
 
-  }else{
-    await AHLLBilling.paymentCheckoutCreate(comOrderSchema).then((res) => {    
-      if (res?.data?.checkoutId) {
-        let razorpayLink = AHLLBilling.connectRazorpaygateway(
-          res?.data?.checkoutId,
-          apiSchemaData?.customerInfo?.phone,
-          apiSchemaData?.customerInfo?.email,
-          apiSchemaData?.customerInfo?.appUserId
-        );
-        // console.log(razorpayLink, "razorpayLink");
-        router.push(razorpayLink);
-      }   
-  });
+    }
+    else {
+      let razorpayLink = AHLLBilling.connectRazorpaygateway(
+        apiSchemaData?.checkoutId,
+        apiSchemaData?.customerInfo?.phone,
+        apiSchemaData?.customerInfo?.email,
+        apiSchemaData?.customerInfo?.appUserId
+      );
+      router.push(razorpayLink);
+    }
+
   }
   
 
-console.log(comOrderSchema, "api schema in create order")
+
    }
     else{
       setAlertMessage("please enter deposit amount ");

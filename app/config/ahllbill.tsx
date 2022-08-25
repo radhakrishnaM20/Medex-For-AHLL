@@ -41,6 +41,8 @@ class CONFIG {
           getSpecificOrderByMedexOrderId: "orders/medexorder",
           updateTransactionInfoByOrderId:
             "orders/updateTransactionInfoByOrderId",
+            updateCheckoutIdByOrderId: "orders/updateCheckoutIdByOrderId",
+          ordersWebhook: "ordersWebhook/ordersCallback",
         },
       },
     };
@@ -71,7 +73,7 @@ class CONFIG {
       path: {
         exchangeToken: "ahll/token/exchange",
         payments: {
-          paymentCheckoutCreate: "orders/create",
+          paymentCheckoutCreate: "checkout/create",
           createReferenceId:
             "orders/ahll/UpdateOrderIdWithCOMReferrenceIdByFilter",
           

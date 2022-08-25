@@ -24,8 +24,9 @@ export default function Deposits() {
   const [apiData, setApiData] = useState();
   const [mappedItems, setMappedItems] = useState<any>();
   const [getDiscountStatus, setGetDiscountStatus] = useState(false);
-
+  const [incAmt, setIncAmt] = useState(0);
   const [open, setOpen] = useState(false);
+  const [incLineitems, setIncLineitems] = useState([]);
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -105,41 +106,79 @@ export default function Deposits() {
           res?.data?.depositData?.availableDeposit;
 
         console.log(res?.data?.depositData, "depositschema format");
-
+        
         res?.data?.depositData?.skus.map((contest: any) => {
-          let lineItems = {
-            itemId: contest?.itemId,
-            quantity: 1,
-            rateCardId: contest?.rateCardId,
-            rateCardName: contest?.rateCardName,
+          // if (incLineitems.length > 0) {
+          //   let duplicateArray = [];
+          //   incLineitems.map((contest: any, idx: any) => {
+              
+          //     let lineItems = {
+          //       itemId: contest?.skuId,
+          //       quantity: 1,
+          //       rateCardId: contest?.rateCardId,
+          //       rateCardName: contest?.rateCardName,
 
-            itemId: contest?.itemId,
-            itemName: contest?.itemName,
-            itemCode: contest?.itemCode,
-            itemType: contest?.itemType,
-            itemDescription: contest?.itemDescription,
-            inclusions: contest?.inclusions,
-            unitPrice: contest?.unitPrice,
+          //       itemId: contest?.skuId,
+          //       itemName: contest?.skuName,
+          //       itemCode: contest?.skuCode,
+          //       itemType: contest?.skuType,
+          //       itemDescription: contest?.skuDescription,
+          //       inclusions: contest?.inclusions,
+          //       unitPrice: contest?.skuPrice,
 
-            price: Number(contest?.unitPrice),
-            group: contest?.group,
-            subGroup: contest?.subGroup,
-            // targetFacilityInfo: targetFacilityInfo,
-            remarks: "",
-            isCancelled: false,
-            status: "", // will be added in fulfillments
-            statusLog: [],
-            taxInfo: contest?.taxInfo,
-            discountInfo: contest?.discountInfo,
-          };
+          //       price: Number(contest?.skuPrice),
+          //       group: contest?.skugroup,
+          //       subGroup: contest?.skuSubGroup,
+          //       // targetFacilityInfo: targetFacilityInfo,
+          //       remarks: "",
+          //       isCancelled: false,
+          //       status: "", // will be added in fulfillments
+          //       statusLog: [],
+          //       taxInfo: contest?.taxInfo,
+          //       discountInfo: contest?.discountInfo,
+          //     };
+          //     duplicateArray.push(lineItems);
+          //     //depositSku.push(lineItems);
+          //   });
+          //   console.log('dups',duplicateArray)
+          // } else {
+            let lineItems = {
+              itemId: contest?.itemId,
+              quantity: 1,
+              rateCardId: contest?.rateCardId,
+              rateCardName: contest?.rateCardName,
+
+              itemId: contest?.itemId,
+              itemName: contest?.itemName,
+              itemCode: contest?.itemCode,
+              itemType: contest?.itemType,
+              itemDescription: contest?.itemDescription,
+              inclusions: contest?.inclusions,
+              unitPrice: contest?.unitPrice,
+
+              price: Number(contest?.unitPrice),
+              group: contest?.group,
+              subGroup: contest?.subGroup,
+              // targetFacilityInfo: targetFacilityInfo,
+              remarks: "",
+              isCancelled: false,
+              status: "", // will be added in fulfillments
+              statusLog: [],
+              taxInfo: contest?.taxInfo,
+              discountInfo: contest?.discountInfo,
+            };
+          
           depositSku.push(lineItems);
-        }),
-          (depositSchemaFormat.lineItems = depositSku),
-          setTableItemData(depositSku);
+       }
+        ),
+          // (depositSchemaFormat.lineItems = incLineitems),
+          (depositSchemaFormat["lineItems"] = incLineitems);
+          
+        setTableItemData(depositSku);
         setApiSchemaData(depositSchemaFormat);
-     
       });
-      //console.log(tableItemData, `discountStatus`);
+    console.log(incLineitems, `depositSchemaFormat`);
+    //console.log(tableItemData, `discountStatus`);
     const callingPreference =
       await ahllbillingPrefernceService.getPreferences();
     console.log(callingPreference, `callingPreference`);
@@ -152,14 +191,16 @@ export default function Deposits() {
       }
     });
   };
+  
   console.log(tableItemData, `discountStatus`);
   //console.log(apiSchemaData, `apischemadata for inclusions`);
   const createOrder = () => {
-    console.log(apiSchemaData);
+    console.log("lineitems", apiSchemaData, incLineitems);
     // if(apiSchemaData.serviceAmount>apiSchemaData?.amount){
     //   apiSchemaData.status="pending"
     //   setApiSchemaData(apiSchemaData)
     // }
+    apiSchemaData.lineItems = incLineitems;
     let convertToOrder = {
       depositId: depositId,
 
@@ -167,9 +208,9 @@ export default function Deposits() {
         convertedAt: "",
         convertedBy: "",
         orderId: "res?.data?.orderId",
-        convertedOrder: tableItemData,   
+        convertedOrder: incLineitems,
       },
-      
+
       createOrder: apiSchemaData,
     };
     console.log(apiSchemaData, "while creating order");
@@ -214,7 +255,16 @@ export default function Deposits() {
       }
     });
   };
-
+  const getInclusionsAmount = (amt, exists) => {
+    if (exists) setIncAmt(amt);
+    console.log("amount from incl", amt);
+  };
+  const getLineItems = (data) => {
+    if (data.length > 0) {
+      setIncLineitems(data);
+    }
+    console.log("lineitems of inc", data);
+  };
   console.log(apiSchemaData?.customerToPay, `customerToPay`);
   useEffect(() => {
     getDeposit();
@@ -249,9 +299,12 @@ export default function Deposits() {
         mappedItems={mappedItems}
         setMappedItems={setMappedItems}
         isDiscountEnabled={getDiscountStatus}
+        getInclusionsAmount={getInclusionsAmount}
+        getLineItems={getLineItems}
       />
 
       <DepositBillTotal
+        inclAmt={incAmt}
         apiSchemaData={apiSchemaData}
         setApiSchemaData={setApiSchemaData}
         tableItemData={tableItemData}

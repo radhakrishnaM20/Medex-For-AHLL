@@ -192,9 +192,14 @@ function DepositDashboard() {
                                 className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-violet-500 hover:bg-violet-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                                 type="button"
                                 disabled={contest?.skus?.[0]?.quantity <= contest?.convertedInfo?.length || 
+                                  
                                   (contest?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS ||
-                                  contest?.depositStatus === DepositStatus.CANCELLED ||
-                                  contest?.depositStatus === DepositStatus.CLOSED)}
+                                  contest?.depositStatus === DepositStatus.CANCELLED 
+                                //   ||
+                                // contest?.skus?.itemType!=="package" && contest?.depositStatus === DepositStatus.CLOSED)
+                                  )
+                                }
+                    
                                 onClick={() =>
                                   router.push({
                                     pathname: "/Deposits/depositToOrder",

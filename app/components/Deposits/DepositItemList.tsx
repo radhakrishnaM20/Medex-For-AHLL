@@ -21,6 +21,8 @@ const ItemsList = ({
   mappedItems,
   setMappedItems,
   isDiscountEnabled,
+  getInclusionsAmount,
+  getLineItems
 }: any) => {
   const [show, setShow] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
@@ -32,9 +34,62 @@ const ItemsList = ({
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
   const [isChecked, setIsChecked] = useState(false);
   const [totalAmt,setTotalAmt]=useState(0)
-  
+  const [incLineitems, setIncLineitems] = useState([])
+
+
   let depositSku:any = []
+  let tempTotalAmount=totalAmt
+  let incDuplicates:any = incLineitems
+
   const handleChange = (e, inc, idx) => { 
+
+    console.log(e.target.checked,inc,"calling function")
+
+
+
+    if(e.target.checked){
+      tempTotalAmount=tempTotalAmount+inc?.skuPrice
+      let lineItems = {
+        itemId: inc?.skuId,
+        quantity: 1,
+        // rateCardId: inc?.rateCardId,
+        // rateCardName: inc?.rateCardName,
+
+       
+        itemName: inc?.skuName,
+        itemCode: inc?.skuCode,
+        itemType: inc?.skuType,
+        itemDescription: inc?.skuDescription,
+        inclusions: inc?.inclusions,
+        unitPrice: inc?.skuPrice,
+
+        price: Number(inc?.skuPrice),
+        group: {groupName:inc?.skuGroup?.skuGroupName},
+       subGroup:{ subGroupName: inc?.skuSubGroup?.skuSubGroupName},
+        // targetFacilityInfo: targetFacilityInfo,
+        remarks: "",
+        isCancelled: false,
+        status: "", // will be added in fulfillments
+        statusLog: [],
+        taxInfo: inc?.taxGroup?.taxGroupId,
+        discountInfo: inc?.discountInfo,
+      };
+      incDuplicates.push(lineItems)
+      console.log(incDuplicates , "duplicate inc")
+
+      setIncLineitems(incDuplicates)
+    
+
+    }else if(!e.target.checked){
+      tempTotalAmount=tempTotalAmount-inc?.skuPrice
+      incDuplicates.splice(inc?.clientId,1)
+      console.log(incDuplicates , "duplicate inc")
+      setIncLineitems(incDuplicates)
+    }
+    setTotalAmt(tempTotalAmount)
+    getInclusionsAmount(tempTotalAmount,true)
+    getLineItems(incDuplicates)
+    console.log(tempTotalAmount,totalAmt, "calculation of total amount")
     mappedItems.map((items: any, idx: any) => {
       // if (event.target.checked) {
     //   console.log("Checkbox is checked");
@@ -43,51 +98,55 @@ const ItemsList = ({
     // }
     // setIsChecked((current) => !current);
       
-        if (e.target.checked) {
-          items?.inclusions?.map((check:any)=>{
-            console.log(check,inc, `itminc`)
-            if (check.skuId == inc.skuId) {
-             // depoistSku[idx].isCancelled = true;
-              depositSku.push(inc)
-              if(tableItemData.length) {
-                let tempTableItemData=[...tableItemData]
-               const updateInclusion= tempTableItemData[0].inclusions?.map((item:any)=>{
-                  if(item.skuId===inc.skuId ){
-                    item.selected=true;
-                    return item;
+        // if (e.target.checked)   {
+        //   items?.inclusions?.map((check:any)=>{
+        //     console.log(check,inc, `itminc`)
+        //     if (check.skuId == inc.skuId) {
+        //      // depoistSku[idx].isCancelled = true;
+        //      console.log(depositSku,`depositSkudepositSku`)
+        //       depositSku.push(inc)
+        //       if(tableItemData.length) {
+        //         let tempTableItemData=[...tableItemData]
+        //        const updateInclusion= tempTableItemData[0].inclusions?.map((item:any)=>{
+        //           if(item.skuId===inc.skuId ){
+        //             item.selected=true;
+        //             return item;
 
 
-                  }else if(!item.selected){ 
-                    item.selected=false
-                    return item
-                  }else{
-                    return item
-                  }
-                })
-                console.log(updateInclusion,"update inclusions")
-
-
-              }
+        //           }else if(!item.selected){ 
+        //             item.selected=false
+        //             return item
+        //           }else{
+        //             return item
+        //           }
+        //         })
+        //         console.log(updateInclusion,"update inclusions")
               
-             //setTableItemData([...tableItemData]);
-            }
-          });
-        } else {
-          items?.inclusions?.map((check:any)=>{
-            console.log(check,inc, `itminc`)
-            if (check.skuId == inc.skuId) {
-             // depoistSku[idx].isCancelled = false;
+        //         //setTableItemData(depositSku)
+        //         console.log(depositSku, `oncheck`)
+
+        //       }
+              
+        //      //setTableItemData([...tableItemData]);
+        //     }
+        //   });
+        // } else {
+        //   items?.inclusions?.map((check:any)=>{
+        //     console.log(check,inc, `itminc`)
+        //     if (check.skuId == inc.skuId) {
+        //      // depoistSku[idx].isCancelled = false;
              
-             //var index = depositSku.indexOf(s);
-            // if (index > -1) {
-              depositSku.splice(inc?.itemId,1)
-            }
-            //setTableItemData([...tableItemData]);
-            // }    
+        //      //var index = depositSku.indexOf(s);
+        //     // if (index > -1) {
+        //       depositSku.splice(inc?.itemId,1)
+        //     }
+        //     //setTableItemData([...tableItemData]);
+        //     // }  
            
-          });
-        }
-        calculateAmount(items?.inclusions)
+           
+        //   });
+        // }
+        // calculateAmount(items?.inclusions)
         //setTableItemData(depositSku)
         console.log(depositSku, `oncheck`)
        
@@ -97,20 +156,26 @@ const ItemsList = ({
   };
   console.log(tableItemData,depositSku, "tableitemdata after checking")
  // console.log(apiSchemaData, `apischemadata for inclusions`);
-  const calculateAmount =(data:any)=>{
+  const calculateAmount =(data:any,e)=>{
     let x;
-    data.map((item)=>{
-      if(item?.selected==true){
-         x =totalAmt+item?.skuPrice
-        setTotalAmt(x)
-        console.log('amt',x)
+alert("calling")
+console.log(data,e,"calling funciton")
+
+    // data.map((item)=>{
+    //   if( item?.selected==true){
+    //     setTotalAmt(totalAmt+item?.skuPrice)
+    //     //  x =totalAmt+item?.skuPrice
+    //     // setTotalAmt(x)
+    //      console.log('amt',totalAmt+item?.skuPrice)
         
-      }
-      x=0;
-    })
-   // console.log(totalAmt,'final price')
-  
+    //   }  
+    //   else if(item?.selected==false){
+    //     let tempTotalAmount=totalAmt-item?.skuPrice
+    //  console.log(totalAmt,item?.skuPrice,"calculations")
+    //   }  
+    // })  
   }
+  
 
 
   const openTaxModal = () => {
@@ -858,12 +923,15 @@ const ItemsList = ({
                                         </td>
                                         <td className=" py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
                                           <input
+
+                                          // onChange={ (e) =>calculateAmount(inc?.skuPrice,e)}
                                           
                                             type="checkbox"
                                            // checked={inc?.isCancelled}
                                             //  value={isSubscribed}
                                             onChange={(e)=>handleChange(e, inc, idx)}
-                                            checked = {inc?.selected}
+                                            disabled={inc?.selected === "true"}
+                                            //checked = {inc?.selected == "true"}
                                             id="selectItem"
                                             name="selectItem"
                                           />
