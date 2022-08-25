@@ -15,7 +15,8 @@ const EmiDialog = ({
     emiDocuments,
     setEmiDocuments,
     instructions,
-    setInstructions
+    setInstructions,
+    ApiData
 
 }: any) => {
    
@@ -34,23 +35,13 @@ const EmiDialog = ({
 
 
 
-   
-
-
-    
-
-
-
-
-
-
     const fileHandler = async (event: any) => {
         const file = event.target.files;
         let reader = new FileReader();
         reader.readAsDataURL(file[0]);
         reader.onload = (e) => {
             const imageData = { file: e.target?.result };
-            setEmiDocuments(imageData);
+          //  setEmiDocuments(imageData);
         };
         const formData = new FormData();
         formData.append("file", file[0]);
@@ -64,7 +55,7 @@ const EmiDialog = ({
         const uploadResult = await blobService.uploadBlob(data);
         const result = JSON.parse(JSON.stringify(uploadResult));
         // console.log(result.data.data.blobUrl, `blobyrll`);
-        // setBlobUrl(result.data.data.blobUrl);
+        setEmiDocuments(result.data.data.blobUrl);
     };
 
     // console.log("blobbb", blobUrl);
@@ -76,7 +67,7 @@ const EmiDialog = ({
         <div className="w-full  px-5 py-3 border-t border-grey-200 space-y-3">
             {/* <form onSubmit={handleSubmit(reasonHandler)}> */}
             <div className="md:flex md:flex-row w-full flex-col md:space-x-10 md:space-y-0 space-x-0 space-y-2">
-
+                <label className="text-sm mt2 font-medium text-gray-500 mt-3">sponsor name :</label>
                 <input
                     placeholder="Sponsor Name"
                     onChange={(e) => setSponsorName(e.target.value)}
@@ -87,11 +78,12 @@ const EmiDialog = ({
                 >
 
                 </input>
+                <label className="text-sm font-medium text-gray-500 ">sponsor Amount:</label>
                 <input
                     placeholder="Sponsor Amount"
-                    onChange={(e) => setSponsorAmount(e.target.value)}
-                    value={sponsorAmount}
-                    defaultValue={sponsorAmount}
+                   // onChange={(e) => setSponsorAmount(ApiData?.customerToPay)}
+                    value={ApiData?.customerToPay}
+                    defaultValue={ApiData?.customerToPay}
                     className="block focus:ring-indigo-500 p-3 focus:border-indigo-500 pl-2  w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
 
                 >
