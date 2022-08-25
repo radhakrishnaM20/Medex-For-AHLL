@@ -338,7 +338,8 @@ class CONFIG {
 
     GetSku() {
         const configObj = {
-            url: "https://orders.play.medeintegra.dev",
+           // url: "https://orders.play.medeintegra.dev",
+            url:"http://localhost:3002",
            
             path: {
                 exchangeToken: "ahll/token/exchange",
@@ -355,7 +356,7 @@ class CONFIG {
         };
         switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
             case "play":
-                configObj.url = "https://orders.play.medeintegra.dev";
+                configObj.url = "http://localhost:3002";
                 break;
             case "test":
                 configObj.url = "https://orders.test.medeintegra.dev";

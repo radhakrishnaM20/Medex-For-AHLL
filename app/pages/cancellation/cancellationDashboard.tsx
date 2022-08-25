@@ -3,7 +3,7 @@ import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
 import "react-tabs/style/react-tabs.css";
 import { Dialog, Transition, Listbox } from "@headlessui/react";
 import { CancellationDepositsDashboard } from "../../components/Billing/CancellationDepositsDashboard";
-import CustomOrdersApproval from "../../components/Billing/CustomOrdersApproval";
+import CustomOrdersApproval from "../../components/Billing/CustomOrdersApprovalDashboard";
 
 
 const cancellationDashboard = () => {
