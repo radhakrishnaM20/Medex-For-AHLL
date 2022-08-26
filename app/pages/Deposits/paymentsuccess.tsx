@@ -18,7 +18,7 @@ const PaymentSuccess = () => {
   const [userInfo, setUserInfo] = useState({});
   const [transactionData, settransactionData] = useState([]);
   const patientDetails = localStorage.getItem("pdetails");
- const depositId = router?.query?.medexOrderId
+ const checkoutId = router?.query?.checkoutId
   let pineLabsData: any = [];
   console.log(`patientDetails :${patientDetails}`);
   let gatewayName = "";
@@ -141,10 +141,10 @@ console.log(medexPaymentDetails?.checkout,`router?.query?.depositId`)
     };
     //depositId: router?.query?.depositId,
     console.log(apiSchema, loggedInUser, "apischema");
-    depositservice.updateTransactionInfoByDepositId(apiSchema).then((res) => {
-      //console.log(res, "<=======Response from post");
-      router.push("/Deposits/depositDashboard")
-    });
+    // depositservice.updateTransactionInfoByDepositId(apiSchema).then((res) => {
+    //   //console.log(res, "<=======Response from post");
+    //   router.push("/Deposits/depositDashboard")
+    // });
 
   };
 
