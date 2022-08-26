@@ -3,6 +3,7 @@ import { DepositStatus } from "../../models/MedexOrder";
 import depositservice from "../../services/deposit.service";
 import { useAppSelector } from "../../redux/hooks";
 import { MedexOrderStatus } from "../../models/MedexOrder";
+import Router from "next/router";
 
 export const CancellationDepositsDashboard = () => {
   const loggedInUser: any = useAppSelector(
@@ -10,9 +11,13 @@ export const CancellationDepositsDashboard = () => {
   );
 
   console.log("logged in user info", loggedInUser);
-
   const [depositData, setDepositData] = useState([]);
-
+  const routeHandler = (deposit: any) => {
+    Router.push({
+      pathname: "../Deposits/depositCancelProgress/",
+      query: { depositId: deposit?.depositId },
+    });
+  }
   useEffect(() => {
     getDepositsData();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
@@ -141,7 +146,7 @@ export const CancellationDepositsDashboard = () => {
                       <p
                         className={
                           deposit?.depositStatus ===
-                          MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                            MedexOrderStatus.CANCELLATION_IN_PROGRESS
                             ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
                             : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
                         }
@@ -151,9 +156,9 @@ export const CancellationDepositsDashboard = () => {
                     </td>
                     <td
                       className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
-                      //   onClick={() => {
-                      //     routeHandler(order);
-                      //   }}
+                      onClick={() => {
+                        routeHandler(deposit)
+                      }}
                     >
                       <a
                         href="#"
