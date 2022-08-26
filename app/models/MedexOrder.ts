@@ -14,7 +14,7 @@ export class MedexOrderStatus {
   static PENDING = 'pending';
   static CANCELLATION_IN_PROGRESS = 'cancellation_in_progress';
   static CUSTOM_APPROVAL_IN_PROGRESS = 'custom_approval_in_progress';
-  // static CUSTOM_APPROVED = 'custom_approved';
+  static EMI_APPROVAL_IN_PROGRESS = 'emi_approval_in_progress'
 }
 
 export class DepositStatus {
