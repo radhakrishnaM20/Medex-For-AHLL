@@ -73,7 +73,7 @@ const Wallet = ({ getPatientData }: any) => {
                         "prismUHID": getPatientData?.prismUHID,
                     },
                     "transactionType": "credit",
-                    "transactionAmount": 0
+                    "transactionAmount": 0 
                 }
                 await ahllWalletService.createWallet(createWalletObj);
                 setSuccessMessage("Wallet Created Succesfully")
