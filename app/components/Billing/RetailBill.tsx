@@ -72,7 +72,8 @@ const RetailBill = () => {
         amountPaid = Number(medexOrder?.amountPaid);
         //localStorage.setItem("orderId", objOrderId);
         apiSchemaFormat.orderId = objOrderId;
-        paymentOrderCreate.medexOrderId = objOrderId;
+        apiSchemaFormat.checkoutId = medexOrder?.checkoutId;
+        paymentOrderCreate.orderRefId = objOrderId;
         console.log(medexOrder, "apiSchemaFormat1");
         (apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId),
           (apiSchemaFormat.orderId = medexOrder?.orderId);
@@ -291,7 +292,7 @@ const RetailBill = () => {
       if (res?.data?.status == "Success") {
         //alert(res?.data?.orderId);
         apiSchemaData.orderId = res?.data?.orderId;
-        paymentOrderCreate.medexOrderId = res?.data?.orderId;
+        paymentOrderCreate.orderRefId = res?.data?.orderId;
         //localStorage.setItem("orderId", res?.data?.orderId);
         if (estimateRoutingStatus) {
           router.push({
@@ -346,21 +347,23 @@ const RetailBill = () => {
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {
     const packageschema = {
-      packageId: items?.itemId,
-      packageName: items?.itemName,
-      amountInPaise: items?.netValue * 100,
+      itemId: items?.itemId,
+      itemName: items?.itemName,
+      unitPrice: items?.unitPrice,
+      quantity: items?.quantity,
+      netValue:items?.netValue
     };
     objPackageList.push(packageschema);
-  });
+  })
 
   const paymentOrderCreate = {
     clientId: apiSchemaData?.clientId,
     facilityInfo: apiSchemaData?.facilityInfo,
     orderRefId: apiSchemaData?.orderId ? apiSchemaData?.orderId : "",
     lineItems: tableItemData,
-    successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/openBill`,
+    successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
     failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-    webhookUrl: AHLLBilling.ordersWebhookURL(),
+    webhookUrl: "",//AHLLBilling.ordersWebhookURL(),
     customerInfo: {
       customerId: apiSchemaData?.customerInfo?.appUserId,
       firstName: apiSchemaData?.customerInfo?.fullName?.split(' ').length > 0 ? apiSchemaData?.customerInfo?.fullName?.split(' ')[0] : apiSchemaData?.customerInfo?.fullName,
@@ -538,7 +541,7 @@ const RetailBill = () => {
         );
         router.push(razorpayLink);
       }
-
+     
     }
   };
 
