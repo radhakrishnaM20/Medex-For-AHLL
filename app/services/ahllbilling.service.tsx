@@ -134,10 +134,16 @@ class AHLLBilling {
   checkoutByOrderId(orderId: string) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.payments.checkoutByOrderId}?medexOrderId=${orderId}`,
+      url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.payments.checkoutByOrderId}?checkoutId=${orderId}`,
     });
   }
 
+  checkoutByCheckoutId(orderId: string) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.paymentsConfig.url}/${this.paymentsConfig.path.payments.checkoutByCheckoutId}?checkoutId=${orderId}`,
+    });
+  }
   // createPaymentsOrder(data: any) {
   //   return axios({
   //     method: HTTP_METHODS.POST,
@@ -171,10 +177,13 @@ class AHLLBilling {
     });
   }
 
-  updateTransactionInfoByOrderId(data: any) {
+  updateTransactionInfoBycheckoutId(data: any,token:any) {
     return axios({
       method: HTTP_METHODS.POST,
-      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateTransactionInfoByOrderId}`,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateTransactionInfoBycheckoutId}`,
+      headers: {
+        Authorization: `Bearer ${token}`,
+    },
       data,
     });
   }
