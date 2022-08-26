@@ -1,3 +1,5 @@
+import emiApproval from "../pages/billing/emiApproval";
+
 class CONFIG {
   constructor() { }
 
@@ -43,7 +45,10 @@ class CONFIG {
           updateTransactionInfoByOrderId:
             "orders/updateTransactionInfoByOrderId",
           updateCheckoutIdByOrderId: "orders/updateCheckoutIdByOrderId",
-          ordersWebhook: "ordersWebhook/ordersCallback"
+          ordersWebhook: "ordersWebhook/ordersCallback",
+          updateTransactionInfoBycheckoutId:
+          "orders/updateTransactionInfoByCheckoutId",
+          emiApprovalByOrderId: "orders/emiAprovalByOrderId"
         },
       },
     };
@@ -54,7 +59,7 @@ class CONFIG {
         break;
       case "play":
         // configObj.url = "http://localhost:3002";
-       configObj.url = "https://orders.play.medeintegra.dev";
+        configObj.url = "https://orders.play.medeintegra.dev";
 
         break;
       case "test":
@@ -78,9 +83,10 @@ class CONFIG {
           paymentCheckoutCreate: "checkout/create",
           createReferenceId:
             "orders/ahll/UpdateOrderIdWithCOMReferrenceIdByFilter",
-
+          // createPaymentsOrder: "orders/create",
           updateMedexOrderByOrderId: "orders/updateMedexOrderByOrderId",
-          checkoutByOrderId: "orders/checkoutByOrderId",
+          checkoutByCheckoutId: "orders/checkoutByCheckoutId",
+          //checkoutByOrderId",
           updateTransactionInfoByOrderId:
             "orders/updateTransactionInfoByOrderId",
         },
@@ -92,7 +98,7 @@ class CONFIG {
         configObj.url = "http://localhost:3001";
         break;
       case "play":
-        configObj.url = "https://checkout.play.medeintegra.dev";
+        configObj.url = "http://localhost:3001";
         break;
       case "test":
         configObj.url = "https://checkout.play.medeintegra.dev";

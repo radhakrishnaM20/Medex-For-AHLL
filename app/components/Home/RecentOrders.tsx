@@ -18,7 +18,7 @@ const RecentOrders = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-
+console.log(loggedInUser?.user_metadata?.facilityId,"loggedInUser");
   const callAPI = async () => {
     let dt: any = [];
     // const res = await axios.get(

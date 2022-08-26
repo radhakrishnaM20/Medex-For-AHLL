@@ -96,7 +96,7 @@ const navigation = [
     current: false,
   },
   {
-    name: "Cancel Approval Desk",
+    name: "Approval Desk",
     href: "/cancellation/cancellationDashboard",
     icon: ExclamationCircleIcon,
     current: false,

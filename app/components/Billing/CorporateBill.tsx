@@ -99,6 +99,7 @@ const CorporateBill = () => {
         (apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId),
           (apiSchemaFormat.orderId = medexOrder?.orderId);
         apiSchemaFormat.status = medexOrder?.status;
+        apiSchemaData.checkoutId = medexOrder?.checkoutId;
         apiSchemaFormat.customerInfo.medexUid =
           medexOrder?.customerInfo.medexUid;
         apiSchemaFormat.customerInfo.appUserId =
@@ -409,7 +410,7 @@ const CorporateBill = () => {
   };
 
 
-  
+
   console.log(apiSchemaData, `paymentOrderCreate`)
   const updateOpenOrder = () => {
     apiSchemaData.lineItems = tableItemData;
@@ -546,7 +547,6 @@ const CorporateBill = () => {
         );
         router.push(razorpayLink);
       }
-
     }
   };
 

@@ -21,181 +21,73 @@ const PaymentSuccess = () => {
   let pineLabsData: any = [];
   console.log(`patientDetails :${patientDetails}`);
   let gatewayName = "";
-  const getPaymentDetailsByMedexOrder = async (medexOrderId: any) => {
-    const GettingAxios = await AHLLBilling.checkoutByOrderId(medexOrderId);
+
+  const getPaymentDetailsByMedexOrder = async (checkoutId: any) => {
+    const GettingAxios = await AHLLBilling.checkoutByCheckoutId(checkoutId,router?.query?.authToken);
     //console.log(`paymentdetails :${JSON.stringify(GettingAxios?.data)}`);
     setpaymentDetails(GettingAxios?.data);
-    GettingAxios?.data?.checkout.map((checkouts: any) => {
-      if (checkouts.paymentGateway === "Pine Labs") {
-        gatewayName = checkouts.paymentGateway;
-        settransactionData(checkouts?.paymentDetails?.TransactionData);
-        pineLabsData = checkouts?.paymentDetails?.TransactionData;
-        //console.log(checkouts?.paymentDetails,pineLabsData,"paymentDetails");
-      }
-    });
+    // GettingAxios?.data?.checkout?.map((checkouts: any) => {
+    //   if (checkouts.paymentGateway === "Pine Labs") {
+    //     gatewayName = checkouts.paymentGateway;
+    //     settransactionData(checkouts?.paymentDetails?.TransactionData);
+    //     pineLabsData = checkouts?.paymentDetails?.TransactionData;
+    //     //console.log(checkouts?.paymentDetails,pineLabsData,"paymentDetails");
+    //   }
+    // });
     getAppUserId(
       GettingAxios?.data.checkout?.[0]?.referenceId,
       GettingAxios?.data
     );
   };
 
-  const getAppUserId = async (patientId: any, medexOrderData: any) => {
+  const getAppUserId = async (patientId: any, checkoutData: any) => {
     const getUserData = await AppUserId.getAppUserInfo(patientId);
     setUserInfo(getUserData?.data?.user);
     console.log(getUserData?.data?.user, "getUserData from appUserId");
-    updateHandler(medexOrderData, getUserData?.data?.user);
+    updateHandler(checkoutData, getUserData?.data?.user);
   };
 
   useEffect(() => {
-    if (router?.query?.checkOutId) {
-      getPaymentDetailsByMedexOrder(router?.query?.medexOrderId);
+    if (router?.query?.checkoutId) {
+      getPaymentDetailsByMedexOrder(router?.query?.checkoutId);
     } else {
       alert("Medex Order Id Not Found.Please Try Again....!");
     }
-  }, [router?.query?.medexOrderId]);
+  }, [router?.query?.checkoutId]);
 
   const updateHandler = (responseData: any, userData: any) => {
     let payDetails = [];
 
     //console.log(responseData?.checkout, "payments");
 
-    responseData?.checkout?.map((payments: any, idx: any) => {
+    responseData?.checkout?.transactions?.map((payments: any, idx: any) => {
       let transactionInfo: any;
-      if (payments.paymentGateway === "Pine Labs") {
-        var transactionDate = payments?.paymentDetails?.TransactionData?.filter(
-          (data) => data.Tag === "Transaction Date"
-        ).map((filteredData) => filteredData.Value)[0];
 
-        var transactionTime = new Date(
-          payments?.paymentDetails?.TransactionData?.filter(
-            (data) => data.Tag === "Transaction Time"
-          ).map((filteredData) => filteredData.Value)
-        ).toLocaleDateString("en-US");
-
-        let paymentMode = payments?.paymentDetails?.TransactionData?.filter(
-          (data) => data.Tag === "PaymentMode"
-        ).map((filteredData) => filteredData.Value)[0];
-
-        let amount = payments?.paymentDetails?.TransactionData?.filter(
-          (data) => data.Tag === "FinalAmount"
-        ).map((filteredData) => filteredData.Value);
-
-        if (
-          payments?.paymentDetails?.ResponseMessage !== null ||
-          payments?.paymentDetails?.ResponseMessage !== undefined
-        ) {
-          transactionInfo = {
-            paymentId: payments?.checkoutId,
-            paymentMode: paymentMode,
-            paymentAmount: Math.round(amount),
-            paymentStatus: payments?.paymentDetails?.ResponseMessage,
-            paymentDate: transactionDate,
-            gateWay: payments?.paymentGateway,
-          };
-          payDetails.push(transactionInfo);
-          console.log(transactionInfo, "payments");
-        }
-      }
-      if (payments.paymentGateway === "Razor Pay") {
-        if (
-          payments?.paymentDetails?.method !== null ||
-          payments?.paymentDetails?.method !== undefined
-        ) {
-          transactionInfo = {
-            paymentId: payments?.checkoutId,
-            paymentMode: payments?.paymentDetails?.method,
-            paymentAmount: payments?.paymentDetails?.amount,
-            paymentStatus: payments?.paymentDetails?.status,
-            created_at: payments?.paymentDetails?.created_at,
-            gateWay: payments?.paymentGateway,
-          };
-          payDetails.push(transactionInfo);
-          console.log(transactionInfo, "razor pay");
-        }
-      } else {
-        if (
-          payments?.paymentDetails?.method === undefined ||
-          payments?.paymentDetails?.method === null
-        ) {
-        } else {
-          transactionInfo = {
-            paymentId: payments?.checkoutId,
-            paymentMode: payments?.paymentDetails?.method,
-            paymentAmount: payments?.paymentDetails?.amount,
-            paymentStatus: payments?.paymentDetails?.status,
-            created_at: payments?.paymentDetails?.created_at,
-            gateWay: payments?.paymentGateway,
-          };
-          payDetails.push(transactionInfo);
-          console.log(transactionInfo, "payments1");
-        }
-      }
+      transactionInfo = {
+        paymentId: payments?.gatewayReferenceNo,
+        paymentMode: payments?.paymentMethod,
+        paymentAmount: Math.round(payments?.paymentAmount),
+        paymentStatus: payments?.paymentStatus,
+        paymentDate: payments?.paymentData,
+        gateWay: payments?.paymentGateway,
+      };
+      payDetails.push(transactionInfo);
+      console.log(transactionInfo, "payments");
     });
 
-    // if (gatewayName === "Pine Labs") {
-    //   var transactionDate = pineLabsData.filter(data => data.Tag === "Transaction Date").map(filteredData => (
-    //     filteredData.Value
-    //   ))[0];
-
-    //   var transactionTime = new Date(pineLabsData.filter(data => data.Tag === "Transaction Time").map(filteredData => (
-    //     filteredData.Value
-    //   ))).toLocaleDateString("en-US");
-
-    //   let paymentMode = pineLabsData.filter(data => data.Tag === "PaymentMode").map(filteredData => (
-    //     filteredData.Value
-    //   ))[0];
-
-    //   let amount = pineLabsData.filter(data => data.Tag === "FinalAmount").map(filteredData => (
-    //     filteredData.Value
-    //   ));
-
-    //   console.log(responseData, "paymentMode");
-
-    // }
-    // else if (responseData?.checkout?.paymentGateway === "Razor Pay") {
-    //   //alert(responseData?.paymentDetails);
-    //   responseData?.checkout?.map((payments: any, idx: any) => {
-    //     if (payments?.paymentDetails?.method !== null || payments?.paymentDetails?.method !== undefined) {
-    //       transactionInfo = {
-    //         paymentId: payments?.checkoutId,
-    //         paymentMode: payments?.paymentDetails?.method,
-    //         paymentAmount: payments?.paymentDetails?.amount,
-    //         paymentStatus: payments?.paymentDetails?.status,
-    //         created_at: payments?.paymentDetails?.created_at,
-    //         gateWay: payments?.paymentGateway
-    //       }
-    //       payDetails.push(transactionInfo);
-    //       console.log(transactionInfo, "razor pay");
-    //     }
-    //   });
-    // }
-    // else {
-    //   responseData?.checkout?.map((payments: any, idx: any) => {
-    //     if (payments?.paymentDetails?.method !== undefined || payments?.paymentDetails?.method !== null) {
-    //       transactionInfo = {
-    //         paymentId: payments?.checkoutId,
-    //         paymentMode: payments?.paymentDetails?.method,
-    //         paymentAmount: payments?.paymentDetails?.amount,
-    //         paymentStatus: payments?.paymentDetails?.status,
-    //         created_at: payments?.paymentDetails?.created_at,
-    //         gateWay: payments?.paymentGateway
-    //       }
-    //       payDetails.push(transactionInfo);
-    //     }
-    //   })
-    // }
-
     const apiSchema = {
-      orderId: router?.query?.medexOrderId,
-      facilityId: responseData?.checkout?.[0]?.facilityInfo?.facilityId, //userData?.facilities?.[0]?.facilityId, //loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      checkoutId: router?.query?.checkoutId,
+      facilityId: responseData?.checkout?.facilityInfo?.facilityId, 
       transactionInfo: payDetails,
+      //userData?.facilities?.[0]?.facilityId, //loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     };
     //medexOrderId: router?.query?.medexOrderId,
     console.log(apiSchema, loggedInUser, "apischema");
-    AHLLBilling.updateTransactionInfoByOrderId(apiSchema).then((res) => {
+    AHLLBilling.updateTransactionInfoBycheckoutId(apiSchema,router?.query?.authToken).then((res) => {
       console.log(res, "<=======Response from post");
       router.push("openBill");
     });
+   
   };
 
   return (

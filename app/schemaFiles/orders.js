@@ -79,4 +79,5 @@ export const ordersSchema = {
   supportedDocuments: [],
   orderType: "",
   medexorderId: "",
+  checkoutId:""
 };
