@@ -31,11 +31,12 @@ const Message = ({
   const loggedInUserPreferences: any = useAppSelector(
     (state) => state.preferences
   );
-  console.log("loggedInUserPreferences", loggedInUserPreferences);
+
+  //console.log("loggedInUserPreferences", loggedInUserPreferences);
   const preference = loggedInUserPreferences.find(
     (pref: any) => pref.preferenceType === PREFERENCE_TYPES.BILLING
   );
-  console.log("billing preference", preference);
+
 
   const handler = (e: any) => {
     setReason(e.target.value);
