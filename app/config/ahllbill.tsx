@@ -1,3 +1,5 @@
+import emiApproval from "../pages/billing/emiApproval";
+
 class CONFIG {
   constructor() { }
 
@@ -46,6 +48,7 @@ class CONFIG {
           ordersWebhook: "ordersWebhook/ordersCallback",
           updateTransactionInfoBycheckoutId:
           "orders/updateTransactionInfoByCheckoutId",
+          emiApprovalByOrderId: "orders/emiAprovalByOrderId"
         },
       },
     };

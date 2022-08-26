@@ -57,7 +57,7 @@ const secondaryActions = [
   },
   {
     icon: ExclamationCircleIcon,
-    name: "Cancel Approval Desk",
+    name: "Approval Desk",
     href: "/cancellation/cancellationDashboard",
     iconForeground: "text-red-700",
     iconBackground: "bg-red-50",
