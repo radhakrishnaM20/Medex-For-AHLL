@@ -15,8 +15,8 @@ class CONFIG {
 
   doctorTariffService() {
     const configObj = {
-      url: "https://orders.play.medeintegra.dev",
-      //   url: "http://localhost:3002",
+      // url: "https://orders.play.medeintegra.dev",
+      url: "http://localhost:3002",
 
       path: {
         exchangeToken: "ahll/token/exchange",
@@ -24,6 +24,8 @@ class CONFIG {
           createDoctorTariff: "doctorTariffs/createDoctorTariff",
           getAllDoctorTariff: "doctorTariffs/getAllDoctorTariff",
           doctorTariffByDoctorTariffId: "doctorTariffs/doctorTariffId",
+          getDoctorTariffBySearchText:
+            "doctorTariffs/getDoctorTariffBySearchText",
           updateDoctorTariffByDoctorTariffId:
             "doctorTariffs/updateDoctorTariffByDoctorTariffId",
           deleteDoctorTariffByDoctorTariffId:

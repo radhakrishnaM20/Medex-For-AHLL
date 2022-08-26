@@ -222,7 +222,7 @@ const BillTotal = ({
             {isDiscountEnabled ? (
               <div className="">
                 <dt className="text-base font-normal text-gray-900">
-                  Discounted Amount
+                  After Discount
                 </dt>
                 <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
                   <div className="flex items-baseline text-2xl font-semibold">
