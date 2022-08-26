@@ -637,6 +637,7 @@ const RetailBill = () => {
       setAlertMessage("Please add services against the order ...!");
     } else {
       setLoading(true);
+     
       createPaymentOrder();
     }
   };
