@@ -87,6 +87,7 @@ export default function CreateDeposit() {
         (depositSchemaFormat.cancelInfo.cancelledAt = ""),
         (depositSchemaFormat.cancelInfo.cancelledBy = ""),
         (depositSchemaFormat.cancelInfo.description = "");
+       // (depositSchemaFormat.convertedInfo = []);
         (depositSchemaFormat.facilityInfo = {
           facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,

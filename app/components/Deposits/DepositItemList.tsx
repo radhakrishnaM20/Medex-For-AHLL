@@ -14,6 +14,7 @@ const ItemsList = ({
   tableItemData,
   setTableItemData,
   ApiData,
+  defaultCheck,
   apiSchemaData,
   setApiSchemaData,
   setHideCancel,
@@ -36,21 +37,61 @@ const ItemsList = ({
   const [totalAmt,setTotalAmt]=useState(0)
   const [incLineitems, setIncLineitems] = useState([])
 
-
+  
   let depositSku:any = []
   let tempTotalAmount=totalAmt
   let incDuplicates:any = incLineitems
-
+console.log(defaultCheck,"suresh")
+  const checkObj=(id:any)=>{
+    console.log(id,'checkbox')
+    //console.log(defaultCheck?.convertedInfo?.[0]?.convertedOrder?.[0]?.itemId, "hiiii")
+     defaultCheck?.convertedInfo.map((item,idx)=>{
+       item?.convertedOrder.map((nestedItem,idx)=>{
+        if(nestedItem?.itemId===id){
+          console.log(true,'boolean')
+          return true
+        }
+        else {
+          console.log(true,'boolean')
+          return false
+        }
+       })
+     })
+  }
   const handleChange = (e, inc, idx) => { 
 
-    console.log(e.target.checked,inc,"calling function")
+
 
 
 
     if(e.target.checked){
       tempTotalAmount=tempTotalAmount+inc?.skuPrice
+
+      console.log(mappedItems[0]?.inclusions,inc,"mapped items for check")
+      let tempMappedItemsInclusions=[...mappedItems[0]?.inclusions]
+
+
+      tempMappedItemsInclusions=mappedItems[0]?.inclusions?.map((item)=>{
+        if(item?.skuId===inc?.skuId){
+          item.checked=true
+          return item
+        }else{
+          item.chekced=false
+          return
+        }
+      })
+      // tempMappedItems.includes=mappedItems?.inclusions?.map((item:any)=>{
+      //   if(inc?.skuId===item?.skuIkd){
+      //     item.chekced=true
+      // }else{
+      //     item.checked=false
+      //   }
+      // })
+      console.log(tempMappedItemsInclusions,"updated items")
+
       let lineItems = {
         itemId: inc?.skuId,
+        isChecked:true,
         quantity: 1,
         // rateCardId: inc?.rateCardId,
         // rateCardName: inc?.rateCardName,
@@ -76,7 +117,7 @@ const ItemsList = ({
       };
       incDuplicates.push(lineItems)
       console.log(incDuplicates , "duplicate inc")
-
+console.log(defaultCheck,incDuplicates, "default check")
       setIncLineitems(incDuplicates)
     
 
@@ -96,6 +137,7 @@ const ItemsList = ({
     // } else {
     //   console.log("Checkbox is NOT checked");
     // }
+
     // setIsChecked((current) => !current);
       
         // if (e.target.checked)   {
@@ -154,7 +196,17 @@ const ItemsList = ({
     });
     
   };
-  console.log(tableItemData,depositSku, "tableitemdata after checking")
+  console.log(tableItemData,defaultCheck, "tableitemdata after checking")
+
+  console.log(defaultCheck?.convertedInfo?.[0]?.convertedOrder?.[0]?.itemId, "hiiii")
+  console.log(tableItemData?.[0]?.inclusions?.[0]?.skuId, " hello")
+
+// if(defaultCheck?.convertedInfo?.[0]?.convertedOrder?.[0]?.itemId === tableItemData?.[0]?.inclusions?.[0]?.skuId){
+//   //  alert("hii");
+// }
+
+
+  console.log("deposit sku checking",depositSku)
  // console.log(apiSchemaData, `apischemadata for inclusions`);
   const calculateAmount =(data:any,e)=>{
     let x;
@@ -196,6 +248,23 @@ console.log(data,e,"calling funciton")
           ?.taxGroups;
         console.log("taxGroups: ", taxGroups);
         tableItemData.map((data: any) => {
+          console.log(defaultCheck?.convertedInfo?.[0]?.convertedOrder,"default check data",data?.inclusions,"table data")
+data?.inclusions?.map((item:amy)=>{
+  defaultCheck?.convertedInfo?.[0]?.convertedOrder?.map((inclusions:any)=>{
+    if(item?.skuId==inclusions?.itemId){
+
+      item.checked=true;
+      console.log(item,"inclusions data")
+    }else{
+      item.checked=false
+    }
+  })
+})
+
+
+
+
+
           if (data.itemType == "package") {
             let totalPackageTaxAmount = 0,
               totalPackageNetAmount = 0;
@@ -452,9 +521,17 @@ console.log(data,e,"calling funciton")
     });
 
     setTableItemData([...tableItemData]);
-    console.log(ApiData?.lineItems, "api data in setting total amount");
+    console.log(ApiData?.lineItems, "apii data in setting total amount");
   };
   console.log(ApiData, "api data in setting total amount");
+
+
+  const defaultChecked = (e: any, contest: any, idx: any) => {
+    if (e.target.value) {
+      ch
+    }
+  };
+
 
   const showSlider = () => {
     setShow(true);
@@ -914,6 +991,7 @@ console.log(data,e,"calling funciton")
                                    
                                     return (
                                       <tr key={idx}>
+                                        {console.log(mappedItems,"mapped items for ")}
                                         <td className="  py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
                                           {inc?.skuName}
                                         </td>
@@ -927,8 +1005,9 @@ console.log(data,e,"calling funciton")
                                           // onChange={ (e) =>calculateAmount(inc?.skuPrice,e)}
                                           
                                             type="checkbox"
-                                           // checked={inc?.isCancelled}
-                                            //  value={isSubscribed}
+                                            // checked={inc===defaultCheck?.convertedInfo?.[0]?.convertedOrder.find((e)=>e.itemId===inc?.skuId)}
+                                           checked={inc?.checked}
+                                           // value={isSubscribed}
                                             onChange={(e)=>handleChange(e, inc, idx)}
                                             disabled={inc?.selected === "true"}
                                             //checked = {inc?.selected == "true"}

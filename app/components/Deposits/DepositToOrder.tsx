@@ -27,6 +27,7 @@ export default function Deposits() {
   const [incAmt, setIncAmt] = useState(0);
   const [open, setOpen] = useState(false);
   const [incLineitems, setIncLineitems] = useState([]);
+  const [defaultCheck, setDefaultCheck] = useState();
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -106,12 +107,19 @@ export default function Deposits() {
           res?.data?.depositData?.availableDeposit;
 
         console.log(res?.data?.depositData, "depositschema format");
-        
+        setDefaultCheck(res?.data?.depositData)
+
+        console.log(
+          res?.data?.depositData?.convertedInfo?.[0]?.convertedOrder?.[0]
+            ?.itemId,
+          "shreya"
+        );
+
         res?.data?.depositData?.skus.map((contest: any) => {
           // if (incLineitems.length > 0) {
           //   let duplicateArray = [];
           //   incLineitems.map((contest: any, idx: any) => {
-              
+
           //     let lineItems = {
           //       itemId: contest?.skuId,
           //       quantity: 1,
@@ -142,43 +150,47 @@ export default function Deposits() {
           //   });
           //   console.log('dups',duplicateArray)
           // } else {
-            let lineItems = {
-              itemId: contest?.itemId,
-              quantity: 1,
-              rateCardId: contest?.rateCardId,
-              rateCardName: contest?.rateCardName,
+          let lineItems = {
+            itemId: contest?.itemId,
+            quantity: 1,
+            rateCardId: contest?.rateCardId,
+            rateCardName: contest?.rateCardName,
 
-              itemId: contest?.itemId,
-              itemName: contest?.itemName,
-              itemCode: contest?.itemCode,
-              itemType: contest?.itemType,
-              itemDescription: contest?.itemDescription,
-              inclusions: contest?.inclusions,
-              unitPrice: contest?.unitPrice,
+            itemId: contest?.itemId,
+            itemName: contest?.itemName,
+            itemCode: contest?.itemCode,
+            itemType: contest?.itemType,
+            itemDescription: contest?.itemDescription,
+            inclusions: contest?.inclusions,
+            unitPrice: contest?.unitPrice,
 
-              price: Number(contest?.unitPrice),
-              group: contest?.group,
-              subGroup: contest?.subGroup,
-              // targetFacilityInfo: targetFacilityInfo,
-              remarks: "",
-              isCancelled: false,
-              status: "", // will be added in fulfillments
-              statusLog: [],
-              taxInfo: contest?.taxInfo,
-              discountInfo: contest?.discountInfo,
-            };
-          
+            price: Number(contest?.unitPrice),
+            group: contest?.group,
+            subGroup: contest?.subGroup,
+            // targetFacilityInfo: targetFacilityInfo,
+            remarks: "",
+            isCancelled: false,
+            status: "", // will be added in fulfillments
+            statusLog: [],
+            taxInfo: contest?.taxInfo,
+            discountInfo: contest?.discountInfo,
+          };
+
           depositSku.push(lineItems);
-       }
-        ),
+        }),
           // (depositSchemaFormat.lineItems = incLineitems),
           (depositSchemaFormat["lineItems"] = incLineitems);
-          
+
         setTableItemData(depositSku);
         setApiSchemaData(depositSchemaFormat);
       });
+
     console.log(incLineitems, `depositSchemaFormat`);
-    //console.log(tableItemData, `discountStatus`);
+
+  
+   // console.log(medexDeposit?.depositData, `medex-deposit`);
+
+
     const callingPreference =
       await ahllbillingPrefernceService.getPreferences();
     console.log(callingPreference, `callingPreference`);
@@ -191,7 +203,7 @@ export default function Deposits() {
       }
     });
   };
-  
+
   console.log(tableItemData, `discountStatus`);
   //console.log(apiSchemaData, `apischemadata for inclusions`);
   const createOrder = () => {
@@ -301,6 +313,7 @@ export default function Deposits() {
         isDiscountEnabled={getDiscountStatus}
         getInclusionsAmount={getInclusionsAmount}
         getLineItems={getLineItems}
+        defaultCheck={defaultCheck}
       />
 
       <DepositBillTotal
