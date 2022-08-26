@@ -87,6 +87,7 @@ function RateCard() {
   const passingPrice = (e: any, context: any) => {
     let tempAllSku = [...allSku];
     tempAllSku.forEach((list: any) => {
+      console.log(list, "list of rate card");
       if (
         ((list?.skuId || list?.itemInfo?.itemId) &&
           (list?.skuId || list?.itemInfo?.itemId)) ===
