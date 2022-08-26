@@ -1,0 +1,105 @@
+import { Dialog, Transition } from "@headlessui/react";
+
+import { Fragment, useState } from "react";
+import { useRouter } from "next/router";
+import { MedexOrderStatus } from "../../models/MedexOrder";
+import EmiDialog from "./EmiDialog";
+import AHLLBilling from "../../services/ahllbilling.service";
+import moment from "moment";
+
+
+const EmiSupportDialogBox = ({
+    openEmiDialog,
+    setOpenEmiDialog,
+    ApiData,
+    sponsorApprove
+}: any) => {
+    const [sponsorName, setSponsorName] = useState()
+    const [sponsorAmount, setSponsorAmount] = useState()
+    const [emiDocuments, setEmiDocuments] = useState();
+    const [instructions, setInstructions] = useState()
+    let date = moment(new Date()).unix()
+    // console.log(reason, "reasonnnn");
+    let sponsorSchema = {
+        "sponsorName": sponsorName, 
+        "sponsorAmount": ApiData?.customerToPay,
+        "emiDocuments": emiDocuments,
+        "instructions": instructions,
+        "raisedAt":date
+    }
+    ApiData.sponsorInfo = sponsorSchema
+
+    return (
+        <Transition.Root show={openEmiDialog} as={Fragment}>
+            <Dialog as="div" className="relative z-10" onClose={setOpenEmiDialog}>
+                <Transition.Child
+                    as={Fragment}
+                    enter="ease-out duration-300"
+                    enterFrom="opacity-0"
+                    enterTo="opacity-100"
+                    leave="ease-in duration-200"
+                    leaveFrom="opacity-100"
+                    leaveTo="opacity-0"
+                >
+                    <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+                </Transition.Child>
+
+                <div className="fixed z-10 inset-0 overflow-y-auto">
+                    <div className="flex items-end sm:items-center justify-center min-h-full p-4 text-center sm:p-0">
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                            enterTo="opacity-100 translate-y-0 sm:scale-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100 translate-y-0 sm:scale-100"
+                            leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                        >
+                            <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 max-w-full sm:p-6">
+                                <div>
+                                    <div className="mt-3 text-center sm:mt-5">
+                                        <Dialog.Title
+                                            as="h3"
+                                            className="text-lg leading-6 font-medium text-gray-900"
+                                        >
+                                            <div>
+                                                <EmiDialog
+                                                    sponsorName={sponsorName}
+                                                    setSponsorName={setSponsorName}
+                                                    sponsorAmount={sponsorAmount}
+                                                    setSponsorAmount={setSponsorAmount}
+                                                    emiDocuments={emiDocuments}
+                                                    setEmiDocuments={setEmiDocuments}
+                                                    instructions={instructions}
+                                                    setInstructions={setInstructions}
+                                                    ApiData={ApiData}
+                                                />
+                                                {/* <Message
+                           
+                          /> */}
+
+                                            </div>
+                                        </Dialog.Title>
+                                    </div>
+                                </div>
+                                <div className="mt-5 ml-5 sm:mt-6">
+                                    <button
+                                        type="button"
+                                        className={
+                                            "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
+                                            //  : "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                        }
+                                        onClick={sponsorApprove}
+                                    >
+                                        Submit
+                                    </button>
+                                </div>
+                            </Dialog.Panel>
+                        </Transition.Child>
+                    </div>
+                </div>
+            </Dialog>
+        </Transition.Root>
+    );
+};
+export default EmiSupportDialogBox;
