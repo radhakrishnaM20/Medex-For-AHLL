@@ -21,6 +21,8 @@ function ApplyDiscount({
   setApiSchemaData,
   tableItemData,
   setTableItemData,
+  mappedItems,
+  setMappedItems,
 }: any) {
   const [getAllDiscountPlans, setGetAllDiscountPlans] = useState([]);
   const [filterDiscountPlans, setFilterDiscountPlans] = useState([]);
@@ -78,20 +80,34 @@ function ApplyDiscount({
 
   const clearDiscount = () => {
     apiSchemaData.discountInfo = {};
+    let tempTableItemData = [...tableItemData];
+    let tempMappedItemData = [...mappedItems];
     setApiSchemaData(apiSchemaData);
-    discountInfo = [];
-    setDiscountInfo(discountInfo);
-    tableItemData?.map((item: any) => {
+    setDiscountInfo([]);
+    tempTableItemData?.map((item: any) => {
       if (Number(item?.discount) > 0) {
         item.discount = 0;
         item.priceAfterDiscount = item.price;
         item.totalAfterDiscount = item.netValue;
+        item.taxAfterDiscount = item.taxAmount;
+      }
+    });
+
+    tempMappedItemData?.map((item: any) => {
+      if (Number(item?.discount) > 0) {
+        item.discount = 0;
+        item.priceAfterDiscount = item.price;
+        item.totalAfterDiscount = item.netValue;
+        item.taxAfterDiscount = item.taxAmount;
       }
     });
     apiSchemaData.totalAfterDiscount = apiSchemaData.totalAmount;
+    setTableItemData(tempTableItemData);
+    setMappedItems(tempMappedItemData);
     setApiSchemaData(apiSchemaData);
   };
   console.log(discountInfo, "employe documents");
+
   return (
     <div className="border-t bg-white">
       <div className="p-4">
@@ -103,9 +119,16 @@ function ApplyDiscount({
             <h3 className="text-lg leading-6 font-medium text-gray-900">
               Add discount
             </h3>
-            <p onClick={clearDiscount} className="cursor-pointer">
-              Clear Discount
-            </p>
+            {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
+              apiSchemaData?.status === MedexOrderStatus.NEW) &&
+            tableItemData?.length &&
+            discountInfo?.isActive &&
+            apiSchemaData?.discountInfo?.discountStatus !==
+              DiscountStatus.approved ? (
+              <p onClick={clearDiscount} className="cursor-pointer">
+                Clear Discount
+              </p>
+            ) : null}
           </div>
         ) : null}
 

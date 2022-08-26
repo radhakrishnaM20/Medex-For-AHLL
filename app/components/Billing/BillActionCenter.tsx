@@ -21,7 +21,6 @@ import { ordersSchema } from "../../schemaFiles/orders";
 import AlertMesseages from "./AlertMesseages";
 
 class CheckoutType {
-    
   static CHECKOUT = "Checkout";
   static PARTIAL_CHECKOUT = "Partial Checkout";
 }
@@ -32,19 +31,18 @@ const checkoutOptions = [
     description: "Pay due amount at in single transaction.",
     current: true,
   },
-  {
-    title: CheckoutType.PARTIAL_CHECKOUT,
-    description: "Split payment for due amount into multiple transactions.",
-    current: false,
-  },
+  // {
+  //   title: CheckoutType.PARTIAL_CHECKOUT,
+  //   description: "Split payment for due amount into multiple transactions.",
+  //   current: false,
+  // },
 ];
-
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
 
-// const 
+// const
 // initialValues = {
 //   clientType: "customer",
 //   refundMode: "bank_transfer",
@@ -86,10 +84,7 @@ const BillActionCenter = ({
   });
   const [refundMode, setRefundMode] = useState("");
 
-
-
-
-  console.log("ordersschemaaa", ordersSchema?.refundInfo)
+  console.log("ordersschemaaa", ordersSchema?.refundInfo);
 
   // ordersSchema.refundInfo = {
   //   refundTo:{
@@ -101,9 +96,9 @@ const BillActionCenter = ({
   //   }
   // }
   // const dataSet = {
-   
+
   // }
-  
+
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
 
@@ -192,29 +187,28 @@ const BillActionCenter = ({
 
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
-
   const cancelPackage = (e: any) => {
-
-    if(refundMode=== "bank_transfer"){ 
-      if ( reason === null 
-      || blobUrl === null 
-      || refundDetailsBank.accountName === null 
-      || refundDetailsBank.accountNo === null 
-      || refundDetailsBank.ifsc === null
-      // || refundDetailsUpi.upiId=== null 
+    if (refundMode === "bank_transfer") {
+      if (
+        reason === null ||
+        blobUrl === null ||
+        refundDetailsBank.accountName === null ||
+        refundDetailsBank.accountNo === null ||
+        refundDetailsBank.ifsc === null
+        // || refundDetailsUpi.upiId=== null
       ) {
         setTitleDatavalue("Please Fill All the Details");
         setOpen(true);
         return;
-      }}
-    if(refundMode === "upi") {
-      if ( reason === null 
-|| refundDetailsUpi.upiId=== null 
-        ) {
-          setTitleDatavalue("Please Fill All the Details");
-          setOpen(true);
-          return; 
-    }}
+      }
+    }
+    if (refundMode === "upi") {
+      if (reason === null || refundDetailsUpi.upiId === null) {
+        setTitleDatavalue("Please Fill All the Details");
+        setOpen(true);
+        return;
+      }
+    }
 
     if (
       ApiData?.lineItems.filter((items: any) => items.isCancelled === true)
@@ -226,7 +220,6 @@ const BillActionCenter = ({
       return;
     }
 
-    
     const creditNoteShema = {
       invoiceId: "",
       orderId: ApiData?.orderId,
@@ -301,7 +294,6 @@ const BillActionCenter = ({
       //   creditNote: creditNoteShema,
     };
     // console.log(orderSchema, "api data on console");
-    
 
     AHLLBilling.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status === "Success") {
@@ -310,8 +302,6 @@ const BillActionCenter = ({
         setOpenCancelRemarks(false);
       }
     });
-
-    
   };
 
   const sendWindowUrl = () => {
@@ -334,18 +324,15 @@ const BillActionCenter = ({
     }
   };
 
-  
-
-  // console.log(reason === null 
-  //   || blobUrl === null 
-  //   || refundDetailsBank.accountName === null 
-  //   || refundDetailsBank.accountNo === null 
+  // console.log(reason === null
+  //   || blobUrl === null
+  //   || refundDetailsBank.accountName === null
+  //   || refundDetailsBank.accountNo === null
   //   || refundDetailsBank.ifsc === null
-  //   || refundDetailsUpi.upiId=== null 
+  //   || refundDetailsUpi.upiId=== null
   //   ,"validation")
 
   //   console.log(reason,blobUrl,refundDetailsBank.accountName,refundDetailsBank.accountNo,refundDetailsBank.ifsc,refundDetailsUpi.upiId,"validatioin 2")
-
 
   //console.log(ApiData.lineItems.filter((items:any)=>{items.isCancelled===true}).length,"length")
   return (
@@ -770,7 +757,7 @@ const BillActionCenter = ({
           reason={reason}
           setReason={setReason}
           blobUrl={blobUrl}
-          setBlobUrl = {setBlobUrl}
+          setBlobUrl={setBlobUrl}
           refundDetailsBank={refundDetailsBank}
           setRefundDetailsBank={setRefundDetailsBank}
           refundDetailsUpi={refundDetailsUpi}

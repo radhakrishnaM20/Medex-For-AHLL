@@ -7,7 +7,7 @@ import configService from "../../config/index";
 import skuservice from "../../services/sku.service";
 import Slider from "./slider";
 import { debounceTime, Subject } from "rxjs";
-import discountsService from "../../services/discount.service";
+
 import Fuse from "fuse.js";
 
 import { Sku_Type } from "../../models/MedexSku";

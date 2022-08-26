@@ -967,6 +967,8 @@ const RetailBill = () => {
           setApiSchemaData={setApiSchemaData}
           tableItemData={tableItemData}
           setTableItemData={setTableItemData}
+          mappedItems={mappedItems}
+          setMappedItems={setMappedItems}
         />
       </div>
 

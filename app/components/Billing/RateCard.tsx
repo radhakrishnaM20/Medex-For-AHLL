@@ -93,7 +93,7 @@ function RateCard() {
           (list?.skuId || list?.itemInfo?.itemId)) ===
         (context?.itemInfo?.itemId || context?.skuId)
       ) {
-        if (list?.skuPrice || list?.skuPrice === "") {
+        if (list?.skuPrice) {
           list.skuPrice = e.target.value;
         } else {
           list.itemInfo.itemPrice = e.target.value;
