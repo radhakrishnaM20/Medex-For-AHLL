@@ -5,7 +5,7 @@ import { Fragment, useCallback, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
 import { dateNew } from "./ReUsableFunctions";
 import Modal from "./Modal";
-import { useRouter } from "next/router";
+import Router, { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
@@ -300,6 +300,7 @@ const BillCancelAction = ({
       ApiData.orderId,
       ApiData
     );
+    Router.push("/billing/openBill")
   };
 
   // const emiRejectionHandler = async (e: any) => {
