@@ -406,7 +406,14 @@ const CorporateBill = () => {
       phoneNumber: apiSchemaData?.customerInfo?.phone
     },
     checkoutAmount: partialAmount ? Math.round(partialAmount * 100) : Math.round(dueAmount) * 100,
-    checkoutStatus: "initiated"
+    checkoutStatus: "initiated",
+    isAllowPartialPayment: true,
+    totalDisocuntAmount: tableItemData?.reduce(function (accumulator: any, item: any) {
+      return Number(accumulator) + Number(item?.priceAfterDiscount);
+    }, 0),
+    totalGstAmount: tableItemData?.reduce(function (accumulator: any, item: any) {
+      return Number(accumulator) + Number(item?.taxAmount);
+    }, 0)
   };
 
 

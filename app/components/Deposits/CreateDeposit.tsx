@@ -207,7 +207,10 @@ export default function CreateDeposit() {
       phoneNumber: apiSchemaData?.customerInfo?.phone
     },
     checkoutAmount: partialAmount ? Math.round(partialAmount * 100) : Math.round(partialAmount) * 100,
-    checkoutStatus: "initiated"
+    checkoutStatus: "initiated",
+    isAllowPartialPayment:false,
+    totalDisocuntAmount: 0,
+    totalGstAmount: 0
   };
   console.log(paymentOrderCreate, `paymentOrderCreate`)
   const createPaymentOrder = async () => {

@@ -372,7 +372,14 @@ const RetailBill = () => {
       phoneNumber: apiSchemaData?.customerInfo?.phone
     },
     checkoutAmount: partialAmount ? Math.round(partialAmount * 100) : Math.round(apiSchemaData?.totalAmount) * 100,
-    checkoutStatus: "initiated"
+    checkoutStatus: "initiated",
+    isAllowPartialPayment:true,
+    totalDisocuntAmount:tableItemData?.reduce(function (accumulator: any, item: any) {
+      return Number(accumulator) + Number(item?.priceAfterDiscount);
+    }, 0),
+    totalGstAmount:tableItemData?.reduce(function (accumulator: any, item: any) {
+      return Number(accumulator) + Number(item?.taxAmount);
+    }, 0)
   };
 
   console.log(dueAmount, "dueAmount");
