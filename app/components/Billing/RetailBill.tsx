@@ -26,6 +26,7 @@ import AlertMesseages from "./AlertMesseages";
 import ahllbillingPrefernceService from "../../services/preferenceService";
 import SkeletonInput from "antd/lib/skeleton/Input";
 import ApplyDiscount from "./ApplyDiscount";
+import ConsultationForm from "./ConsultationForm";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -56,6 +57,8 @@ const RetailBill = () => {
   const [mappedItems, setMappedItems] = useState<any>();
   const [getDiscountStatus, setGetDiscountStatus] = useState(false);
   const [discountInfo, setDiscountInfo] = useState([]);
+  const [openConsultation, setOpenConsultation] = useState(false);
+  const [consultationData, setConsultationData] = useState({});
 
   let estimateRoutingStatus = false;
   // let getDiscountStatus;
@@ -737,6 +740,9 @@ const RetailBill = () => {
     apiSchemaData.discountInfo.discountStatus = DiscountStatus.approved;
     setApiSchemaData(apiSchemaData);
     updateHandler();
+    Router.push({
+      pathname: "../billing/pendingDiscountOrders",
+    });
   };
 
   const rejectDiscount = () => {
@@ -752,12 +758,20 @@ const RetailBill = () => {
     });
     setApiSchemaData(apiSchemaData);
     updateHandler();
+    Router.push({
+      pathname: "../billing/pendingDiscountOrders",
+    });
   };
 
   const onItemSelected = async (items: any) => {
     items.skuPrice = 0;
     let compareId: any;
     console.log("items1223", items);
+    if (items?.itemInfo?.itemName === "Consultation") {
+      setOpenConsultation(true);
+      setConsultationData(items);
+      return;
+    }
     console.log("items in addfilter", items);
     let indx = 0;
     let itemStatus: boolean = false;
@@ -800,7 +814,9 @@ const RetailBill = () => {
           : items?.itemInfo?.group?.groupId,
         groupName: items?.skuGroup?.skuGroupName
           ? items?.skuGroup?.skuGroupName
-          : items?.itemInfo?.group?.groupName,
+          : items?.itemInfo?.group?.groupName
+          ? items?.itemInfo?.group?.groupName
+          : "Consultation",
       };
 
       const subGroup = {
@@ -809,7 +825,9 @@ const RetailBill = () => {
           : items?.itemInfo?.subGroup?.subGroupId,
         subGroupName: items?.skuSubGroup?.skuSubGroupName
           ? items?.skuSubGroup?.skuSubGroupName
-          : items?.itemInfo?.subGroup?.subGroupName,
+          : items?.itemInfo?.subGroup?.subGroupName
+          ? items?.itemInfo?.subGroup?.subGroupName
+          : items?.specialityInfo?.specialityName,
       };
 
       const discountInfo = {
@@ -823,11 +841,18 @@ const RetailBill = () => {
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
       };
+
       let lineItem = {
-        rateCardId: items?.rateCardId,
-        rateCardName: items?.rateCardName,
+        rateCardId: items?.rateCardId ? items?.rateCardId : items?.planId,
+        rateCardName: items?.rateCardName
+          ? items?.rateCardName
+          : items?.planName,
         itemId: items?.skuId ? items?.skuId : items?.itemInfo?.itemId,
-        itemName: items?.skuName ? items?.skuName : items?.itemInfo?.itemName,
+        itemName: items?.skuName
+          ? items?.skuName
+          : items?.itemInfo?.itemName
+          ? items?.itemInfo?.itemName
+          : items?.doctorInfo?.doctorName,
         itemCode: items?.skuCode ? items?.skuCode : items?.itemInfo?.itemCode,
         itemDescription: items?.skuDescription
           ? items?.skuDescription
@@ -838,16 +863,21 @@ const RetailBill = () => {
           // items?.skuPrice === 0 || items?.skuPrice
           //   ? items?.skuPrice
           //   : items?.itemInfo?.itemPrice,
-          items?.itemInfo?.itemPrice &&
-          apiSchemaData?.orderType !== MedexOrderType.CUSTOM
+          items?.itemInfo?.itemPrice ||
+          (items?.newVisitTariff &&
+            apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
             ? items?.itemInfo?.itemPrice
+              ? items?.itemInfo?.itemPrice
+              : items?.newVisitTariff
             : items?.skuPrice,
         quantity: items?.skuQuantity ? items?.itemInfo?.itemQuantity : 1,
         price:
           items?.skuPrice * (items?.quantity ? items?.quantity : 1)
             ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
-            : items?.itemInfo?.itemPrice *
-              (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1),
+            : items?.itemInfo?.itemPrice
+            ? items?.itemInfo?.itemPrice *
+              (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1)
+            : items?.newVisitTariff * 1,
         taxInfo: items?.itemInfo?.taxGroup?.taxGroupId
           ? items?.itemInfo?.taxGroup?.taxGroupId
           : items?.taxGroup?.taxGroupId,
@@ -944,12 +974,6 @@ const RetailBill = () => {
       <div style={{ marginTop: "10%" }}>
         {apiSchemaData.status === MedexOrderStatus.OPEN ||
         apiSchemaData.status === MedexOrderStatus.NEW ? (
-          // <BillAddItem
-          //   apiData={apiSchemaData}
-          //   setApiSchemaData={setApiSchemaData}
-          //   tableItemData={tableItemData}
-          //   setTableItemData={setTableItemData}
-          // />
           <BillAddItem
             searchItemFrom={SearchItemFrom.RATE_CARD}
             rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
@@ -994,6 +1018,14 @@ const RetailBill = () => {
           setTotalAmount={setTotalAmount}
           mappedItems={mappedItems}
           isDiscountEnabled={getDiscountStatus}
+        />
+      </div>
+      <div>
+        <ConsultationForm
+          open={openConsultation}
+          setOpen={setOpenConsultation}
+          consultationData={consultationData}
+          onItemSelected={onItemSelected}
         />
       </div>
     </>
