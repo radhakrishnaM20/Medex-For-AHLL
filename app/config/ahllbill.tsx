@@ -1,3 +1,5 @@
+import emiApproval from "../pages/billing/emiApproval";
+
 class CONFIG {
   constructor() { }
 
@@ -9,9 +11,9 @@ class CONFIG {
         ahllOrders: {
           // createOrder: "orders/ahll/paymentsV2",
           // getOrder: "orders/ahll/getPaymentsV2ByPaymentV2Id",
-          // getOrderByorderId: "orders/ahll/getOrdersByOrderId",
-          // getOrderByStatus: "orders/ahll/getPaymentsV2ByStatus",
-          // getPDetailsByVisitId: "orders/ahll/getVisitsByVisitId",
+          //getOrderByorderId: "orders/ahll/getOrdersByOrderId",
+          //getOrderByStatus: "orders/ahll/getPaymentsV2ByStatus",
+          //getPDetailsByVisitId: "orders/ahll/getVisitsByVisitId",
           //createOrder: "orders/ahll/order",
           //getOrder: "orders/ahll/getOrder",
           //getOrderByorderId: "orders/ahll/getOrdersByOrderId",
@@ -43,7 +45,10 @@ class CONFIG {
           updateTransactionInfoByOrderId:
             "orders/updateTransactionInfoByOrderId",
           updateCheckoutIdByOrderId: "orders/updateCheckoutIdByOrderId",
-          ordersWebhook: "ordersWebhook/ordersCallback"
+          ordersWebhook: "ordersWebhook/ordersCallback",
+          updateTransactionInfoBycheckoutId:
+          "orders/updateTransactionInfoByCheckoutId",
+          emiApprovalByOrderId: "orders/emiAprovalByOrderId"
         },
       },
     };
@@ -53,7 +58,7 @@ class CONFIG {
         configObj.url = "http://localhost:3002";
         break;
       case "play":
-        // configObj.url = "http://localhost:3002";
+         //configObj.url = "http://localhost:3002";
         configObj.url = "https://orders.play.medeintegra.dev";
 
         break;
@@ -78,9 +83,10 @@ class CONFIG {
           paymentCheckoutCreate: "checkout/create",
           createReferenceId:
             "orders/ahll/UpdateOrderIdWithCOMReferrenceIdByFilter",
-
+          // createPaymentsOrder: "orders/create",
           updateMedexOrderByOrderId: "orders/updateMedexOrderByOrderId",
-          checkoutByOrderId: "orders/checkoutByOrderId",
+          checkoutByCheckoutId: "orders/checkoutByCheckoutId",
+          //checkoutByOrderId",
           updateTransactionInfoByOrderId:
             "orders/updateTransactionInfoByOrderId",
         },

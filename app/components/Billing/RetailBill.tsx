@@ -75,7 +75,8 @@ const RetailBill = () => {
         amountPaid = Number(medexOrder?.amountPaid);
         //localStorage.setItem("orderId", objOrderId);
         apiSchemaFormat.orderId = objOrderId;
-        paymentOrderCreate.medexOrderId = objOrderId;
+        apiSchemaFormat.checkoutId = medexOrder?.checkoutId;
+        paymentOrderCreate.orderRefId = objOrderId;
         console.log(medexOrder, "apiSchemaFormat1");
         (apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId),
           (apiSchemaFormat.orderId = medexOrder?.orderId);
@@ -294,7 +295,7 @@ const RetailBill = () => {
       if (res?.data?.status == "Success") {
         //alert(res?.data?.orderId);
         apiSchemaData.orderId = res?.data?.orderId;
-        paymentOrderCreate.medexOrderId = res?.data?.orderId;
+        paymentOrderCreate.orderRefId = res?.data?.orderId;
         //localStorage.setItem("orderId", res?.data?.orderId);
         if (estimateRoutingStatus) {
           router.push({
@@ -349,9 +350,11 @@ const RetailBill = () => {
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {
     const packageschema = {
-      packageId: items?.itemId,
-      packageName: items?.itemName,
-      amountInPaise: items?.netValue * 100,
+      itemId: items?.itemId,
+      itemName: items?.itemName,
+      unitPrice: items?.unitPrice,
+      quantity: items?.quantity,
+      netValue: items?.netValue,
     };
     objPackageList.push(packageschema);
   });
@@ -361,9 +364,9 @@ const RetailBill = () => {
     facilityInfo: apiSchemaData?.facilityInfo,
     orderRefId: apiSchemaData?.orderId ? apiSchemaData?.orderId : "",
     lineItems: tableItemData,
-    successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/openBill`,
+    successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
     failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-    webhookUrl: AHLLBilling.ordersWebhookURL(),
+    webhookUrl: "", //AHLLBilling.ordersWebhookURL(),
     customerInfo: {
       customerId: apiSchemaData?.customerInfo?.appUserId,
       firstName:
@@ -379,8 +382,23 @@ const RetailBill = () => {
     },
     checkoutAmount: partialAmount
       ? Math.round(partialAmount * 100)
-      : Math.round(apiSchemaData?.totalAfterDiscount) * 100,
+      : Math.round(apiSchemaData?.totalAmount) * 100,
     checkoutStatus: "initiated",
+    isAllowPartialPayment: true,
+    totalDisocuntAmount: tableItemData?.reduce(function (
+      accumulator: any,
+      item: any
+    ) {
+      return Number(accumulator) + Number(item?.priceAfterDiscount);
+    },
+    0),
+    totalGstAmount: tableItemData?.reduce(function (
+      accumulator: any,
+      item: any
+    ) {
+      return Number(accumulator) + Number(item?.taxAmount);
+    },
+    0),
   };
 
   console.log(dueAmount, "dueAmount");
@@ -653,6 +671,7 @@ const RetailBill = () => {
       setAlertMessage("Please add services against the order ...!");
     } else {
       setLoading(true);
+
       createPaymentOrder();
     }
   };

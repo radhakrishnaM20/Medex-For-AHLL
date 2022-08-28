@@ -96,7 +96,7 @@ function TransactionHistory({ apiSchemaData }: any) {
                           {contest?.paymentAmount / 100}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {contest?.paymentMode}
+                          {contest?.gateWay} / {contest?.paymentMode}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           {contest?.paymentStatus}
