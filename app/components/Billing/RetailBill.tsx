@@ -363,7 +363,7 @@ const RetailBill = () => {
     lineItems: tableItemData,
     successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
     failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-    webhookUrl: "",//AHLLBilling.ordersWebhookURL(),
+    webhookUrl: AHLLBilling.ordersWebhookURL(),
     customerInfo: {
       customerId: apiSchemaData?.customerInfo?.appUserId,
       firstName: apiSchemaData?.customerInfo?.fullName?.split(' ').length > 0 ? apiSchemaData?.customerInfo?.fullName?.split(' ')[0] : apiSchemaData?.customerInfo?.fullName,
@@ -371,14 +371,14 @@ const RetailBill = () => {
       email: apiSchemaData?.customerInfo?.email,
       phoneNumber: apiSchemaData?.customerInfo?.phone
     },
-    checkoutAmount: partialAmount ? Math.round(partialAmount * 100) : Math.round(apiSchemaData?.totalAmount) * 100,
+    checkoutAmount: partialAmount ? Math.round(partialAmount * 100) : Math.round(apiSchemaData?.totalAfterDiscount) * 100,
     checkoutStatus: "initiated",
     isAllowPartialPayment:true,
     totalDisocuntAmount:tableItemData?.reduce(function (accumulator: any, item: any) {
       return Number(accumulator) + Number(item?.priceAfterDiscount);
     }, 0),
     totalGstAmount:tableItemData?.reduce(function (accumulator: any, item: any) {
-      return Number(accumulator) + Number(item?.taxAmount);
+      return Number(accumulator) + Number(item?.taxAfterDiscount);
     }, 0)
   };
 
@@ -484,7 +484,7 @@ const RetailBill = () => {
       AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
-        paymentOrderCreate.checkoutAmount = partialAmount ? partialAmount * 100 : apiSchemaData?.totalAmount * 100;
+        paymentOrderCreate.checkoutAmount = partialAmount ? partialAmount * 100 : apiSchemaData?.totalAfterDiscount * 100;
         console.log(apiSchemaData?.checkoutId, "checkoutId ")
         if (!apiSchemaData?.checkoutId) {
           AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
