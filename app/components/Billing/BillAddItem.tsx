@@ -1,16 +1,12 @@
 import { useState, useEffect } from "react";
-import { DiscountType } from "../../models/MedexOrder";
 import content from "../../services/content.service";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { Combobox } from "@headlessui/react";
-import configService from "../../config/index";
 import skuservice from "../../services/sku.service";
 import Slider from "./slider";
 import { debounceTime, Subject } from "rxjs";
-import discountsService from "../../services/discount.service";
-import Fuse from "fuse.js";
-
-import { Sku_Type } from "../../models/MedexSku";
+import { useAppSelector } from "../../redux/hooks";
+import conetnt from "../../services/facility.service";
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
@@ -111,11 +107,16 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
     settingAllRateCard();
   }, [allRateCardForFilter]);
   //===================================getting rate card list ===================================
+  
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+  console.log(loggedInUser,`loggedInUserloggedInUser`)
   const gettingRateCardList = async () => {
-    const rateCardId = await content.getRateCardList();
-    setRateCardIds(rateCardId.data.rateCards);
-    setAllRateCardForFilter(rateCardId.data.rateCards.rateCardId);
-    console.log(rateCardId, "rate card id");
+    const rateCardId = await conetnt.getFacilityRateCardList(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+    setRateCardIds(rateCardId?.data?.facility?.[0]?.rateCardInfo);
+    setAllRateCardForFilter(rateCardId?.data?.facility?.[0]?.rateCardInfo);
+    console.log(rateCardId?.data?.facility?.[0]?.rateCardInfo, "rate card id");
   };
   console.log(getRateCardIds, "all rate card ids");
   let collectRateCardId: any = [];
@@ -137,16 +138,12 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
       const searchResult: any = await content.getRateCardServiceGroupFilter(
         filter
       );
-      // .then((res) => {
-      //   console.log(res?.data?.rateCard, "response from servicegroupfilter");
-      // });
+    
       console.log(
         searchResult?.data?.rateCard,
         "response from servicegroupfilter"
       );
       const groupNames = searchResult?.data?.rateCard.map((res: any) => {
-        // setServiceGroups1(res?.groupName);
-        // groupNames = [...res.groupName];
         return res.groupName;
       });
       let passingGroupNames = groupNames.reduce(
@@ -372,7 +369,6 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
       (items: any) => items.itemInfo
     );
     setItemsOfAllRateCards(itemInfo);
-    console.log(itemInfo, "items details");
     setFilterData(searchResult?.data?.rateCard);
     // setSkuListItems(searchResult?.data?.rateCard);
     for (let r = 0; r < searchResult?.data?.rateCard.length; r++) {
@@ -394,12 +390,12 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
       });
       if (objexist === false) viewAllItems.push(objRateCardSchema);
 
-      console.log(objRateCardSchema, "objRateCardSchema");
+     
     }
     setViewAllItems([...viewAllItems]);
-    console.log(viewAllItems, "viewAllItems");
+   
   };
-  console.log(itemsOfAllRateCards, "items of all rate cards");
+  
   const showSlider = (e: any) => {
     console.log("showSlider", "retailRateCard");
     setShow(true);
