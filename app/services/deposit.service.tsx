@@ -90,6 +90,15 @@ getDepositsByStatus(status: any, facilityId: any){
 
     // url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.getDepositsByStatus}/${status}`,
 });
+
+}
+successCallback(){
+  return axios({
+    method: HTTP_METHODS.GET,
+    url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.successCallBack}`,
+
+    // url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.getDepositsByStatus}/${status}`,
+});
 }
 }
 
