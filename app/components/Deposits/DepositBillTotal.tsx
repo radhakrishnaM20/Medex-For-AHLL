@@ -81,7 +81,7 @@ export default function BillTotal({
     totalDueAmount = Math.round(checkAmt) - apiSchemaData?.amount;
   }
   console.log(apiSchemaData, `totalBillAmounttotalBillAmount`);
-  apiSchemaData.customerToPay = totalDueAmount;
+  apiSchemaData.customerToPay = Math.round(checkAmt);
   apiSchemaData.totalAfterDiscount = Math.round(checkAmt);
   setApiSchemaData(apiSchemaData);
   return (

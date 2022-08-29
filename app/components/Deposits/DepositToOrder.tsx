@@ -223,13 +223,14 @@ export default function Deposits() {
         orderId: "res?.data?.orderId",
         convertedOrder: incLineitems,
       },
+      tableItemData:tableItemData,
 
       // depositOrder: 
 
       createOrder: apiSchemaData,
     };
 
-    console.log(apiSchemaData, "while creating order");
+    //console.log(convertToOrders, "while creating order");
     console.log(apiSchemaData.customerToPay, `apiSchemaData`);
 
     depositservice.depositToOrder(convertToOrder).then((res) => {
