@@ -1,4 +1,4 @@
-import emiApproval from "../pages/billing/emiApproval";
+// import emiApproval from "../pages/billing/emiApproval";
 
 class CONFIG {
   constructor() { }
