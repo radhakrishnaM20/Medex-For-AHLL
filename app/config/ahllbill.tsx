@@ -45,7 +45,7 @@ class CONFIG {
           updateTransactionInfoByOrderId:
             "orders/updateTransactionInfoByOrderId",
           updateCheckoutIdByOrderId: "orders/updateCheckoutIdByOrderId",
-          ordersWebhook: "ordersWebhook/ordersCallback",
+          ordersWebhook: "ordersWebhook/successCallBackByCheckoutId",
           updateTransactionInfoBycheckoutId:
           "orders/updateTransactionInfoByCheckoutId",
           emiApprovalByOrderId: "orders/emiAprovalByOrderId"
