@@ -24,18 +24,7 @@ export default function BillTotal({
     setShowModel(true);
   };
 
-  const totalAmountFromTable = () => {
-    totalBillAmount = tableItemData?.reduce(function (
-      accumulator: any,
-      item: any
-    ) {
-      return (
-        Number(accumulator) +
-        Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-      );
-    },
-    0);
-  };
+  
   // const checkPackageAmt=()=>{
   //   if(inclAmt>)
   // }
@@ -47,7 +36,7 @@ export default function BillTotal({
   ) {
     // setTotalAmount(totalBillAmount)
 
-    console.log("totalBillAmount2", totalBillAmount);
+   
 
     return (
       Number(accumulator) +
@@ -55,9 +44,9 @@ export default function BillTotal({
     );
   },
   0);
-
+  console.log("totalBillAmount2", totalBillAmount);
   let inclusionAmount;
-  const getToalaAmount = () => {
+  const getTotalAmount = () => {
     if (tableItemData?.[0]?.inclusions?.length) {
       let totalAmount = 0;
       tableItemData?.[0]?.inclusions?.map((item: any) => {
@@ -71,7 +60,7 @@ export default function BillTotal({
       console.log(totalAmount, "getting total amoiunt");
     }
   };
-  console.log(getToalaAmount(), "calling total amount");
+  console.log(getTotalAmount(), "calling total amount");
 
   totalPaidAmount = apiSchemaData?.payments
     ? apiSchemaData?.payments?.reduce(function (accumulator: any, item: any) {

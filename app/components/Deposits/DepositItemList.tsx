@@ -11,19 +11,18 @@ import { useAppSelector } from "../../redux/hooks";
 let corpTaxAmountSum = 0;
 
 const ItemsList = ({
-  tableItemData,
-  setTableItemData,
   ApiData,
-  defaultCheck,
-  apiSchemaData,
   setApiSchemaData,
+  setTableItemData,
+  tableItemData,
   setHideCancel,
   hidecancel,
   mappedItems,
   setMappedItems,
   isDiscountEnabled,
   getInclusionsAmount,
-  getLineItems
+  getLineItems,
+  defaultCheck,
 }: any) => {
   const [show, setShow] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
@@ -34,79 +33,71 @@ const ItemsList = ({
   const [getDiscountMode, setDiscountMode] = useState(null);
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
   const [isChecked, setIsChecked] = useState(false);
-  const [totalAmt,setTotalAmt]=useState(0)
-  const [incLineitems, setIncLineitems] = useState([])
+  const [totalAmt, setTotalAmt] = useState(0);
+  const [incLineitems, setIncLineitems] = useState([]);
 
-  
-  let depositSku:any = []
-  let tempTotalAmount=totalAmt
-  let incDuplicates:any = incLineitems
-console.log(defaultCheck,"suresh")
-  const checkObj=(id:any)=>{
-    console.log(id,'checkbox')
+  let depositSku: any = [];
+  let tempTotalAmount = totalAmt;
+  let incDuplicates: any = incLineitems;
+
+  // console.log(defaultCheck, "suresh");
+
+  const checkObj = (id: any) => {
+    // console.log(id, "checkbox");
     //console.log(defaultCheck?.convertedInfo?.[0]?.convertedOrder?.[0]?.itemId, "hiiii")
-     defaultCheck?.convertedInfo.map((item,idx)=>{
-       item?.convertedOrder.map((nestedItem,idx)=>{
-        if(nestedItem?.itemId===id){
-          console.log(true,'boolean')
-          return true
+
+    defaultCheck?.convertedInfo.map((item, idx) => {
+      item?.convertedOrder.map((nestedItem, idx) => {
+        if (nestedItem?.itemId === id) {
+          console.log(true, "boolean");
+          return true;
+        } else {
+          console.log(flase, "boolean");
+          return false;
         }
-        else {
-          console.log(true,'boolean')
-          return false
+      });
+    });
+  };
+
+  const handleChange = async (e, inc, idx) => {
+    let taxPercentValue = 0;
+    const taxGroups: any = await taxGroupService.getTaxGroups();
+    taxGroups?.data?.taxGroups.map((tax: any) => {
+      if (tax?.taxGroupId === inc?.taxGroup?.taxGroupId) {
+        tax?.taxes.map((res) => {
+          taxPercentValue = taxPercentValue + res?.taxPercentage;
+        });
+        return taxPercentValue;
+      }
+    });
+
+    if (e.target.checked) {
+      console.log("chekcheck", inc);
+      tempTotalAmount =
+        tempTotalAmount +
+        inc?.skuPrice +
+        (inc?.skuPrice * taxPercentValue) / 100;
+      let tempMappedItemsInclusions = [...mappedItems[0]?.inclusions];
+      tempMappedItemsInclusions = mappedItems[0]?.inclusions?.map((item) => {
+        if (item?.skuId === inc?.skuId) {
+          item.checked = true;
+          return item;
         }
-       })
-     })
-  }
-  const handleChange = (e, inc, idx) => { 
-
-
-
-
-
-    if(e.target.checked){
-      tempTotalAmount=tempTotalAmount+inc?.skuPrice
-
-      console.log(mappedItems[0]?.inclusions,inc,"mapped items for check")
-      let tempMappedItemsInclusions=[...mappedItems[0]?.inclusions]
-
-
-      tempMappedItemsInclusions=mappedItems[0]?.inclusions?.map((item)=>{
-        if(item?.skuId===inc?.skuId){
-          item.checked=true
-          return item
-        }else{
-          item.chekced=false
-          return
-        }
-      })
-      // tempMappedItems.includes=mappedItems?.inclusions?.map((item:any)=>{
-      //   if(inc?.skuId===item?.skuIkd){
-      //     item.chekced=true
-      // }else{
-      //     item.checked=false
-      //   }
-      // })
-      console.log(tempMappedItemsInclusions,"updated items")
+      });
 
       let lineItems = {
         itemId: inc?.skuId,
-        isChecked:true,
+        isChecked: true,
         quantity: 1,
-        // rateCardId: inc?.rateCardId,
-        // rateCardName: inc?.rateCardName,
-
-       
         itemName: inc?.skuName,
         itemCode: inc?.skuCode,
         itemType: inc?.skuType,
         itemDescription: inc?.skuDescription,
         inclusions: inc?.inclusions,
         unitPrice: inc?.skuPrice,
-
         price: Number(inc?.skuPrice),
-        group: {groupName:inc?.skuGroup?.skuGroupName},
-       subGroup:{ subGroupName: inc?.skuSubGroup?.skuSubGroupName},
+        group: { groupName: inc?.skuGroup?.skuGroupName },
+        subGroup: { subGroupName: inc?.skuSubGroup?.skuSubGroupName },
         // targetFacilityInfo: targetFacilityInfo,
         remarks: "",
         isCancelled: false,
@@ -115,103 +106,103 @@ console.log(defaultCheck,"suresh")
         taxInfo: inc?.taxGroup?.taxGroupId,
         discountInfo: inc?.discountInfo,
       };
-      incDuplicates.push(lineItems)
-      console.log(incDuplicates , "duplicate inc")
-console.log(defaultCheck,incDuplicates, "default check")
-      setIncLineitems(incDuplicates)
-    
+      incDuplicates.push(lineItems);
+      setIncLineitems(incDuplicates);
+    } else if (!e.target.checked) {
+      let tempMappedItemsInclusions = [...mappedItems[0]?.inclusions];
+      tempMappedItemsInclusions = mappedItems[0]?.inclusions?.map((item) => {
+        if (item?.skuId === inc?.skuId) {
+          item.checked = false;
+          return item;
+        }
+      });
 
-    }else if(!e.target.checked){
-      tempTotalAmount=tempTotalAmount-inc?.skuPrice
-      incDuplicates.splice(inc?.clientId,1)
-      console.log(incDuplicates , "duplicate inc")
-      setIncLineitems(incDuplicates)
+      tempTotalAmount =
+        tempTotalAmount -
+        inc?.skuPrice -
+        (inc?.skuPrice * taxPercentValue) / 100;
+      incDuplicates.splice(inc?.clientId, 1);
+
+      setIncLineitems(incDuplicates);
     }
-    setTotalAmt(tempTotalAmount)
-    getInclusionsAmount(tempTotalAmount,true)
-    getLineItems(incDuplicates)
-    console.log(tempTotalAmount,totalAmt, "calculation of total amount")
-    mappedItems.map((items: any, idx: any) => {
-      // if (event.target.checked) {
-    //   console.log("Checkbox is checked");
-    // } else {
-    //   console.log("Checkbox is NOT checked");
-    // }
+    setTotalAmt(tempTotalAmount);
+    getInclusionsAmount(tempTotalAmount, true);
+    getLineItems(incDuplicates);
+    console.log(tempTotalAmount, "duplicate inc");
 
-    // setIsChecked((current) => !current);
-      
-        // if (e.target.checked)   {
-        //   items?.inclusions?.map((check:any)=>{
-        //     console.log(check,inc, `itminc`)
-        //     if (check.skuId == inc.skuId) {
-        //      // depoistSku[idx].isCancelled = true;
-        //      console.log(depositSku,`depositSkudepositSku`)
-        //       depositSku.push(inc)
-        //       if(tableItemData.length) {
-        //         let tempTableItemData=[...tableItemData]
-        //        const updateInclusion= tempTableItemData[0].inclusions?.map((item:any)=>{
-        //           if(item.skuId===inc.skuId ){
-        //             item.selected=true;
-        //             return item;
+    // mappedItems.map((items: any, idx: any) => {
+    //   // if (event.target.checked) {
+    //   //   console.log("Checkbox is checked");
+    //   // } else {
+    //   //   console.log("Checkbox is NOT checked");
+    //   // }
 
+    //   // setIsChecked((current) => !current);
 
-        //           }else if(!item.selected){ 
-        //             item.selected=false
-        //             return item
-        //           }else{
-        //             return item
-        //           }
-        //         })
-        //         console.log(updateInclusion,"update inclusions")
-              
-        //         //setTableItemData(depositSku)
-        //         console.log(depositSku, `oncheck`)
+    //   // if (e.target.checked)   {
+    //   //   items?.inclusions?.map((check:any)=>{
+    //   //     console.log(check,inc, `itminc`)
+    //   //     if (check.skuId == inc.skuId) {
+    //   //      // depoistSku[idx].isCancelled = true;
+    //   //      console.log(depositSku,`depositSkudepositSku`)
+    //   //       depositSku.push(inc)
+    //   //       if(tableItemData.length) {
+    //   //         let tempTableItemData=[...tableItemData]
+    //   //        const updateInclusion= tempTableItemData[0].inclusions?.map((item:any)=>{
+    //   //           if(item.skuId===inc.skuId ){
+    //   //             item.selected=true;
+    //   //             return item;
 
-        //       }
-              
-        //      //setTableItemData([...tableItemData]);
-        //     }
-        //   });
-        // } else {
-        //   items?.inclusions?.map((check:any)=>{
-        //     console.log(check,inc, `itminc`)
-        //     if (check.skuId == inc.skuId) {
-        //      // depoistSku[idx].isCancelled = false;
-             
-        //      //var index = depositSku.indexOf(s);
-        //     // if (index > -1) {
-        //       depositSku.splice(inc?.itemId,1)
-        //     }
-        //     //setTableItemData([...tableItemData]);
-        //     // }  
-           
-           
-        //   });
-        // }
-        // calculateAmount(items?.inclusions)
-        //setTableItemData(depositSku)
-        console.log(depositSku, `oncheck`)
-       
-       
-    });
-    
+    //   //           }else if(!item.selected){
+    //   //             item.selected=false
+    //   //             return item
+    //   //           }else{
+    //   //             return item
+    //   //           }
+    //   //         })
+    //   //         console.log(updateInclusion,"update inclusions")
+
+    //   //         //setTableItemData(depositSku)
+    //   //         console.log(depositSku, `oncheck`)
+
+    //   //       }
+
+    //   //      //setTableItemData([...tableItemData]);
+    //   //     }
+    //   //   });
+    //   // } else {
+    //   //   items?.inclusions?.map((check:any)=>{
+    //   //     console.log(check,inc, `itminc`)
+    //   //     if (check.skuId == inc.skuId) {
+    //   //      // depoistSku[idx].isCancelled = false;
+
+    //   //      //var index = depositSku.indexOf(s);
+    //   //     // if (index > -1) {
+    //   //       depositSku.splice(inc?.itemId,1)
+    //   //     }
+    //   //     //setTableItemData([...tableItemData]);
+    //   //     // }
+
+    //   //   });
+    //   // }
+    //   // calculateAmount(items?.inclusions)
+    //   //setTableItemData(depositSku)
+    //   console.log(depositSku, `oncheck`);
+    // });
   };
-  console.log(tableItemData,defaultCheck, "tableitemdata after checking")
+  console.log(tableItemData, "tableitemdata after checking");
 
-  console.log(defaultCheck?.convertedInfo?.[0]?.convertedOrder?.[0]?.itemId, "hiiii")
-  console.log(tableItemData?.[0]?.inclusions?.[0]?.skuId, " hello")
+  // if(defaultCheck?.convertedInfo?.[0]?.convertedOrder?.[0]?.itemId === tableItemData?.[0]?.inclusions?.[0]?.skuId){
+  //   //  alert("hii");
+  // }
 
-// if(defaultCheck?.convertedInfo?.[0]?.convertedOrder?.[0]?.itemId === tableItemData?.[0]?.inclusions?.[0]?.skuId){
-//   //  alert("hii");
-// }
+  // console.log("deposit sku checking", depositSku);
+  // console.log(apiSchemaData, `apischemadata for inclusions`);
 
-
-  console.log("deposit sku checking",depositSku)
- // console.log(apiSchemaData, `apischemadata for inclusions`);
-  const calculateAmount =(data:any,e)=>{
+  const calculateAmount = (data: any, e) => {
     let x;
-alert("calling")
-console.log(data,e,"calling funciton")
+    alert("calling");
+    console.log(data, e, "calling funciton");
 
     // data.map((item)=>{
     //   if( item?.selected==true){
@@ -219,16 +210,14 @@ console.log(data,e,"calling funciton")
     //     //  x =totalAmt+item?.skuPrice
     //     // setTotalAmt(x)
     //      console.log('amt',totalAmt+item?.skuPrice)
-        
-    //   }  
+
+    //   }
     //   else if(item?.selected==false){
     //     let tempTotalAmount=totalAmt-item?.skuPrice
     //  console.log(totalAmt,item?.skuPrice,"calculations")
-    //   }  
-    // })  
-  }
-  
-
+    //   }
+    // })
+  };
 
   const openTaxModal = () => {
     setopen(true);
@@ -248,22 +237,24 @@ console.log(data,e,"calling funciton")
           ?.taxGroups;
         console.log("taxGroups: ", taxGroups);
         tableItemData.map((data: any) => {
-          console.log(defaultCheck?.convertedInfo?.[0]?.convertedOrder,"default check data",data?.inclusions,"table data")
-data?.inclusions?.map((item:amy)=>{
-  defaultCheck?.convertedInfo?.[0]?.convertedOrder?.map((inclusions:any)=>{
-    if(item?.skuId==inclusions?.itemId){
-
-      item.checked=true;
-      console.log(item,"inclusions data")
-    }else{
-      item.checked=false
-    }
-  })
-})
-
-
-
-
+          console.log(
+            defaultCheck?.convertedInfo?.[0]?.convertedOrder,
+            "default check data",
+            data?.inclusions,
+            "table data"
+          );
+          data?.inclusions?.map((item: amy) => {
+            defaultCheck?.convertedInfo?.[0]?.convertedOrder?.map(
+              (inclusions: any) => {
+                if (item?.skuId == inclusions?.itemId) {
+                  item.checked = true;
+                  console.log(item, "inclusions data");
+                } else {
+                  item.checked = false;
+                }
+              }
+            );
+          });
 
           if (data.itemType == "package") {
             let totalPackageTaxAmount = 0,
@@ -525,13 +516,11 @@ data?.inclusions?.map((item:amy)=>{
   };
   console.log(ApiData, "api data in setting total amount");
 
-
   const defaultChecked = (e: any, contest: any, idx: any) => {
     if (e.target.value) {
-      ch
+      ch;
     }
   };
-
 
   const showSlider = () => {
     setShow(true);
@@ -987,37 +976,47 @@ data?.inclusions?.map((item:amy)=>{
                           <tbody className="bg-white divide-y divide-gray-200">
                             {mappedItems?.length > 0
                               ? mappedItems?.map((contest: any) =>
-                                  contest?.inclusions?.map((inc: any,idx:any) => {
-                                   
-                                    return (
-                                      <tr key={idx}>
-                                        {console.log(mappedItems,"mapped items for ")}
-                                        <td className="  py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
-                                          {inc?.skuName}
-                                        </td>
-                                        {console.log(inc?.skuName, "inclusss")}
-                                        <td className="  py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
-                                          {inc?.skuPrice}
-                                        </td>
-                                        <td className=" py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
-                                          <input
+                                  contest?.inclusions?.map(
+                                    (inc: any, idx: any) => {
+                                      return (
+                                        <tr key={idx}>
+                                          {console.log(
+                                            mappedItems,
+                                            "mapped items for "
+                                          )}
+                                          <td className="  py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
+                                            {inc?.skuName}
+                                          </td>
+                                          {console.log(
+                                            inc?.skuName,
+                                            "inclusss"
+                                          )}
+                                          <td className="  py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
+                                            {inc?.skuPrice}
+                                          </td>
+                                          <td className=" py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
+                                            <input
+                                              // onChange={ (e) =>calculateAmount(inc?.skuPrice,e)}
 
-                                          // onChange={ (e) =>calculateAmount(inc?.skuPrice,e)}
-                                          
-                                            type="checkbox"
-                                            // checked={inc===defaultCheck?.convertedInfo?.[0]?.convertedOrder.find((e)=>e.itemId===inc?.skuId)}
-                                           checked={inc?.checked}
-                                           // value={isSubscribed}
-                                            onChange={(e)=>handleChange(e, inc, idx)}
-                                            disabled={inc?.selected === "true"}
-                                            //checked = {inc?.selected == "true"}
-                                            id="selectItem"
-                                            name="selectItem"
-                                          />
-                                        </td>
-                                      </tr>
-                                    );
-                                  })
+                                              type="checkbox"
+                                              // checked={inc===defaultCheck?.convertedInfo?.[0]?.convertedOrder.find((e)=>e.itemId===inc?.skuId)}
+                                              // checked={inc?.checked}
+                                              // value={isSubscribed}
+                                              onChange={(e) =>
+                                                handleChange(e, inc, idx)
+                                              }
+                                              disabled={
+                                                inc?.selected === "true"
+                                              }
+                                              //checked = {inc?.selected == "true"}
+                                              id="selectItem"
+                                              name="selectItem"
+                                            />
+                                          </td>
+                                        </tr>
+                                      );
+                                    }
+                                  )
                                 )
                               : null}
                           </tbody>

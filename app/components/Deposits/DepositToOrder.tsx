@@ -207,6 +207,7 @@ export default function Deposits() {
   console.log(tableItemData, `discountStatus`);
   //console.log(apiSchemaData, `apischemadata for inclusions`);
   const createOrder = () => {
+    
     console.log("lineitems", apiSchemaData, incLineitems);
     // if(apiSchemaData.serviceAmount>apiSchemaData?.amount){
     //   apiSchemaData.status="pending"
@@ -223,8 +224,11 @@ export default function Deposits() {
         convertedOrder: incLineitems,
       },
 
+      // depositOrder: 
+
       createOrder: apiSchemaData,
     };
+
     console.log(apiSchemaData, "while creating order");
     console.log(apiSchemaData.customerToPay, `apiSchemaData`);
 
