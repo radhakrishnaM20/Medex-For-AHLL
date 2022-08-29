@@ -100,7 +100,7 @@ const Wallet = ({ getPatientData }: any) => {
         itemName: "recharge",
         amountInPaise: walletTransferAmount * 100,
         price: walletTransferAmount,
-        unitPrice: walletTransferAmount,
+        netValue: walletTransferAmount,
         quantity: 1
     }];
 
@@ -111,9 +111,9 @@ const Wallet = ({ getPatientData }: any) => {
         facilityInfo: loggedInUser?.decodedTokenInfo?.facility,
         orderRefId: walletData?.data?.singleWalletData?.walletId,
         lineItems: WalletDetails,
-        successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/Walletpaymentsuccess?medexOrderId=${getPatientData?.data?.user?.medexUID}&&walletId=${walletData?.data?.singleWalletData?.walletId}`,
-        failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/Walletpaymentsuccess?medexOrderId=${getPatientData?.data?.user?.medexUID}&&walletId=${walletData?.data?.singleWalletData?.walletId}`,
-        webhookUrl: "http://localhost:3002/ordersWebhook/ordersCallback",
+        successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/Walletpaymentsuccess`,
+        failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/Walletpaymentsuccess`,
+        webhookUrl: "localhost:3002/webhook/wallet-credit/create",
         customerInfo: {
             customerId: getPatientData?.data?.user?.appUserId,
             firstName: getPatientData?.data?.user?.appUserInfo?.firstName,
@@ -124,15 +124,16 @@ const Wallet = ({ getPatientData }: any) => {
         checkoutAmount: walletTransferAmount * 100,
         checkoutStatus: "initiated"
     };
-    console.log(paymentOrderCreate, "OrderCreate")
+
+
 
     const createPaymentOrder = async () => {
 
         setLoading(true);
         AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
             console.log(res, "responseAAAAA")
-
             if (res?.data?.checkoutId) {
+
                 if (res?.data?.checkoutId) {
                     let razorpayLink = AHLLBilling.connectRazorpaygateway(
                         res?.data?.checkoutId,

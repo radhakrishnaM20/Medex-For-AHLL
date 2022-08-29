@@ -3,6 +3,7 @@ import { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
 import ahllWalletService from "../../services/walletService.service";
 import moment from "moment";
+import AppUserId from "../../services/getAppUserId.service";
 
 const WalletPaymentSuccess = () => {
 
@@ -11,50 +12,66 @@ const WalletPaymentSuccess = () => {
 
     let paymentsArray: any = [];
     const router = useRouter();
-    const pathname = router?.query?.medexOrderId;
-    const medexOrderIdQuery = pathname?.toString()?.split('?')
-    const walletId = router?.query?.walletId;
-    const walleID = walletId?.toString()?.split('?')[0];
+    const checkoutId = router?.query?.checkoutId;
 
-    const getPaymentDetailsByMedexOrder = async (medexOrderId: any) => {
-        const GettingAxios = await AHLLBilling.checkoutByOrderId(
-            medexOrderId
+    const [gateWatResponse, setGateWayResponse] = useState<any>();
+    const [appUser, setAppUser] = useState<any>();
+
+    const getPaymentDetailsByMedexOrder = async (checkoutId: any) => {
+        const GettingAxios = await AHLLBilling.checkoutByCheckoutId(
+            checkoutId
         );
 
-        console.log(GettingAxios?.data?.checkout, "Response Data1");
+        setGateWayResponse(GettingAxios?.data?.checkout);
         walletUpdateHandler(GettingAxios?.data?.checkout)
+        getAppUserId(
+            GettingAxios?.data.checkout?.customerInfo?.customerId
+
+        );
     }
+
+    const getAppUserId = async (patientId: any) => {
+        const getUserData = await AppUserId.getAppUserInfo(patientId);
+        setAppUser(getUserData?.data?.user?.medexUID)
+        console.log(getUserData?.data?.user?.medexUID)
+    };
 
     const walletUpdateHandler = async (gatewayResponse: any) => {
         try {
 
-            console.log(gatewayResponse, "gatewayResponse")
+            console.log(gateWatResponse, "gatewayResponse")
             paymentsArray = [];
-            gatewayResponse.map((payment: any) => {
+            gatewayResponse?.transactions?.map((payment: any) => {
+
 
                 console.log(payment, "ressss wallet")
                 const paymentSchema = {
-                    "paymentId": payment?.checkoutId,
-                    "paymentMode": payment?.paymentDetails?.method,
-                    "paymentAmount": payment?.paymentDetails?.amount,
-                    "paymentStatus": payment?.paymentDetails?.status,
-                    "created_at": moment(new Date()).unix(),
+                    "paymentId": payment?.gatewayReferenceNo,
+                    "paymentMode": payment?.paymentMethod,
+                    "paymentAmount": payment?.paymentAmount,
+                    "paymentStatus": payment?.paymentStatus,
+                    "created_at": payment?.paymentDate,
+                    "checkoutId": checkoutId,
                     "gateWay": payment?.paymentGateway
                 }
                 paymentsArray.push(paymentSchema);
             })
 
-            console.log(router.query?.medexOrderId, "QyeryObj")
+
             const walletObj = {
-                "walletId": walleID,
+                "walletId": gateWatResponse?.orderRefId,
+                "checkoutId": checkoutId,
                 "transactionType": 'credit',
                 "paymentInfo": paymentsArray
             }
-            console.log(walletObj, "Response Data2");
-            ahllWalletService.createWallet(walletObj);
-            const SingleWallet: any = await ahllWalletService.getWalletByWalletId(walleID);
-            console.log(SingleWallet, "SingleWallet")
-            router.push(`/customer/${SingleWallet?.data?.order?.customerInfo?.medexUid}`);
+
+            // ahllWalletService.createWallet(walletObj);
+            ahllWalletService.creditWalletWebhookHandler(walletObj)
+            console.log(appUser, "AppUSerData")
+            if (appUser) {
+                router.push(`/customer/${appUser}`);
+
+            }
 
         } catch (error) {
             console.log(error);
@@ -63,8 +80,8 @@ const WalletPaymentSuccess = () => {
     }
 
     useEffect(() => {
-        getPaymentDetailsByMedexOrder(medexOrderIdQuery);
-    }, [medexOrderIdQuery])
+        getPaymentDetailsByMedexOrder(router?.query?.checkoutId);
+    }, [router?.query?.checkoutId, appUser])
 
 
     return (

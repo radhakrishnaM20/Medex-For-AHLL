@@ -14,7 +14,8 @@ class CONFIG {
           getAllWalletHistory: 'wallet-history/history',
           refundwallet: 'refundwallet/refundwalletnew',
           getWalletByPhone: 'wallet/getWalletByPhoneNumber',
-          getWalletHistoryByNumber: 'wallet/getWalletHistoryByNumber'
+          getWalletHistoryByNumber: 'wallet/getWalletHistoryByNumber',
+          walletCreditWebhook: 'webhook/wallet-credit/create'
         }
       }
     };
