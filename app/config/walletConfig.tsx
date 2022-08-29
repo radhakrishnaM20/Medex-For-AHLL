@@ -15,7 +15,8 @@ class CONFIG {
           refundwallet: 'refundwallet/refundwalletnew',
           getWalletByPhone: 'wallet/getWalletByPhoneNumber',
           getWalletHistoryByNumber: 'wallet/getWalletHistoryByNumber',
-          walletCreditWebhook: 'webhook/wallet-credit/create'
+          walletCreditWebhook: 'webhook/wallet-credit/create',
+          successCallBackWebHook: 'webhook/wallet-credit/successCallBackByCheckoutId'
         }
       }
     };

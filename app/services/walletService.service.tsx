@@ -90,6 +90,9 @@ class AHLLBillingWallet {
             url: `${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.walletApi.walletCreditWebhook}`, data
         })
     }
+    successCallBackWebHook() {
+        return `${this.ahllWalletConfig.url}/${this.ahllWalletConfig.path.walletApi.successCallBackWebHook}`
+    }
 }
 const ahllWalletService = new AHLLBillingWallet();
 export default ahllWalletService;

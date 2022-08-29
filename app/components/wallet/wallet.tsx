@@ -105,7 +105,6 @@ const Wallet = ({ getPatientData }: any) => {
     }];
 
 
-    console.log(getPatientData, "patientData")
     const paymentOrderCreate = {
         clientId: getPatientData?.data?.user?.appUserId,
         facilityInfo: loggedInUser?.decodedTokenInfo?.facility,
@@ -113,7 +112,7 @@ const Wallet = ({ getPatientData }: any) => {
         lineItems: WalletDetails,
         successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/Walletpaymentsuccess`,
         failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/Walletpaymentsuccess`,
-        webhookUrl: "localhost:3002/webhook/wallet-credit/create",
+        webhookUrl: ahllWalletService.successCallBackWebHook(),
         customerInfo: {
             customerId: getPatientData?.data?.user?.appUserId,
             firstName: getPatientData?.data?.user?.appUserInfo?.firstName,
@@ -128,6 +127,7 @@ const Wallet = ({ getPatientData }: any) => {
         totalGstAmount: 0
     };
 
+    console.log(paymentOrderCreate, "patientData")
 
 
     const createPaymentOrder = async () => {
@@ -136,7 +136,6 @@ const Wallet = ({ getPatientData }: any) => {
         AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
             console.log(res, "responseAAAAA")
             if (res?.data?.checkoutId) {
-
                 if (res?.data?.checkoutId) {
                     let razorpayLink = AHLLBilling.connectRazorpaygateway(
                         res?.data?.checkoutId,
