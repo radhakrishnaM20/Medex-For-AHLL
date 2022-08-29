@@ -307,7 +307,7 @@ const ConsultationForm = ({
                     />
                   </div>
                 </div>
-                <div className="flex mt-3">
+                {/* <div className="flex mt-3">
                   <div>
                     <label htmlFor="">Select Consult Date</label>
                     <input
@@ -322,7 +322,7 @@ const ConsultationForm = ({
                       className="border w-64 rounded-md mt-1  border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                     />
                   </div>
-                </div>
+                </div> */}
 
                 <div className="mt-5 sm:mt-6">
                   <button

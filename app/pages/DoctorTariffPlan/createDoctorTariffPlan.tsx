@@ -1,5 +1,5 @@
 import React from "react";
-import CreateDoctorTariffPlan from "../../components/DoctorTariffPlan/createDoctorTariffPlan";
+import CreateDoctorTariffPlan from "../../components/DoctorTariffPlan/CreateDoctorTariffPlan";
 
 function createDoctorTariffPlan() {
   return (
