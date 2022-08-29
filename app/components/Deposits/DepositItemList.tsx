@@ -35,11 +35,13 @@ const ItemsList = ({
   const [isChecked, setIsChecked] = useState(false);
   const [totalAmt, setTotalAmt] = useState(0);
   const [incLineitems, setIncLineitems] = useState([]);
+  const [checkedVal, setCheckedVal] = useState(false);
 
   let depositSku: any = [];
   let tempTotalAmount = totalAmt;
   let incDuplicates: any = incLineitems;
 
+  console.log(tableItemData,"select Item tableItemData");
   // console.log(defaultCheck, "suresh");
 
   const checkObj = (id: any) => {
@@ -80,7 +82,9 @@ const ItemsList = ({
       let tempMappedItemsInclusions = [...mappedItems[0]?.inclusions];
       tempMappedItemsInclusions = mappedItems[0]?.inclusions?.map((item) => {
         if (item?.skuId === inc?.skuId) {
-          item.checked = true;
+          //item.checked = true;
+          mappedItems[0].inclusions[idx].checked=true;
+          console.log(mappedItems,"select Item");
           return item;
         }
       });
@@ -112,7 +116,8 @@ const ItemsList = ({
       let tempMappedItemsInclusions = [...mappedItems[0]?.inclusions];
       tempMappedItemsInclusions = mappedItems[0]?.inclusions?.map((item) => {
         if (item?.skuId === inc?.skuId) {
-          item.checked = false;
+         // item.checked = false;
+         mappedItems[0].inclusions[idx].checked=false;
           return item;
         }
       });
@@ -125,6 +130,7 @@ const ItemsList = ({
 
       setIncLineitems(incDuplicates);
     }
+    setMappedItems([...mappedItems]);
     setTotalAmt(tempTotalAmount);
     getInclusionsAmount(tempTotalAmount, true);
     getLineItems(incDuplicates);
@@ -525,6 +531,8 @@ const ItemsList = ({
   const showSlider = () => {
     setShow(true);
   };
+
+console.log("tableitemdataa1111", mappedItems)
   return (
     <>
       <div className="flex flex-col border ">
@@ -978,19 +986,14 @@ const ItemsList = ({
                               ? mappedItems?.map((contest: any) =>
                                   contest?.inclusions?.map(
                                     (inc: any, idx: any) => {
+                                    console.log(inc,`incincinc`)
                                       return (
                                         <tr key={idx}>
-                                          {console.log(
-                                            mappedItems,
-                                            "mapped items for "
-                                          )}
+                                          
                                           <td className="  py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
                                             {inc?.skuName}
                                           </td>
-                                          {console.log(
-                                            inc?.skuName,
-                                            "inclusss"
-                                          )}
+                                          
                                           <td className="  py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
                                             {inc?.skuPrice}
                                           </td>
@@ -1008,7 +1011,10 @@ const ItemsList = ({
                                               disabled={
                                                 inc?.selected === "true"
                                               }
-                                              //checked = {inc?.selected == "true"}
+                                            //  defaultValue={inc?.checked === true ? "checked" : "unChecked"}
+                                              // defaultValue={inc?.checked === true ? "checked" : ""}
+                                              defaultChecked = {inc?.checked === true ? "checked" : ""}
+                                              value = {inc?.checked === true ? "checked" : ""}
                                               id="selectItem"
                                               name="selectItem"
                                             />

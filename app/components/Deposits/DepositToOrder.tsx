@@ -151,6 +151,7 @@ export default function Deposits() {
           //   console.log('dups',duplicateArray)
           // } else {
           let lineItems = {
+            checked: contest?.checked,
             itemId: contest?.itemId,
             quantity: 1,
             rateCardId: contest?.rateCardId,
@@ -183,9 +184,10 @@ export default function Deposits() {
 
         setTableItemData(depositSku);
         setApiSchemaData(depositSchemaFormat);
+        console.log(res?.data?.depositData, `depositSchemaFormat`);
       });
 
-    console.log(incLineitems, `depositSchemaFormat`);
+    
 
   
    // console.log(medexDeposit?.depositData, `medex-deposit`);
@@ -230,7 +232,7 @@ export default function Deposits() {
       createOrder: apiSchemaData,
     };
 
-    //console.log(convertToOrders, "while creating order");
+    console.log(convertToOrder, "while creating order");
     console.log(apiSchemaData.customerToPay, `apiSchemaData`);
 
     depositservice.depositToOrder(convertToOrder).then((res) => {
