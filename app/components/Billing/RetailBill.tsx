@@ -382,7 +382,7 @@ const RetailBill = () => {
     },
     checkoutAmount: partialAmount
       ? Math.round(partialAmount * 100)
-      : Math.round(apiSchemaData?.totalAmount) * 100,
+      : Math.round(apiSchemaData?.totalAfterDiscount) * 100,
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
     totalDisocuntAmount: tableItemData?.reduce(function (
@@ -396,7 +396,7 @@ const RetailBill = () => {
       accumulator: any,
       item: any
     ) {
-      return Number(accumulator) + Number(item?.taxAmount);
+      return Number(accumulator) + Number(item?.taxAfterDiscount);
     },
     0),
   };
