@@ -66,7 +66,7 @@ const WalletPaymentSuccess = () => {
             }
 
             // ahllWalletService.createWallet(walletObj);
-            ahllWalletService.creditWalletWebhookHandler(walletObj)
+            // ahllWalletService.creditWalletWebhookHandler(walletObj)
             console.log(appUser, "AppUSerData")
             if (appUser) {
                 router.push(`/customer/${appUser}`);
