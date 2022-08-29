@@ -119,12 +119,12 @@ const EmployersList = () => {
                                         <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                                             Agrement Name
                                         </th>
-                                        <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                                        {/* <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                                             RateCard Name
                                         </th>
                                         <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                                             SponserShipPercentage
-                                        </th>
+                                        </th> */}
                                         <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                                             Effective From
                                         </th>
@@ -148,8 +148,8 @@ const EmployersList = () => {
                                             </td>
                                             <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.employerInfo?.employerName}</td>
                                             <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.agreementName}</td>
-                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.rateCardInfo?.rateCardName}</td>
-                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.sponsorshipPercent}</td>
+                                            {/* <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.rateCardInfo?.rateCardName}</td>
+                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.sponsorshipPercent}</td> */}
                                             <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.effectiveFrom}</td>
                                             <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.effectiveTo}</td>
                                             <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.isActive.toString()}</td>
@@ -158,7 +158,7 @@ const EmployersList = () => {
                                                 onClick={() => {
                                                     router.push({
                                                         pathname: "/billing/employerAgreements",
-                                                        query: { employerId: context?.employerInfo?.employerId, flagStatus: true },
+                                                        query: { agreementId: context?.agreementId, flagStatus: true },
                                                     });
                                                 }}
                                             >
@@ -174,7 +174,7 @@ const EmployersList = () => {
                                                 onClick={() => {
                                                     router.push({
                                                         pathname: "/billing/employerAgreements",
-                                                        query: { employerId: context?.employerInfo?.employerId },
+                                                        query: { agreementId: context?.agreementId },
 
                                                     });
                                                 }}

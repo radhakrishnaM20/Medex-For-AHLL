@@ -2,8 +2,7 @@ import { MedexOrderType } from "../../models/MedexOrder";
 import content from "../../services/content.service";
 
 function ViewCorporatePackageItems({ inclusions }: any) {
-
-  console.log(inclusions, "checking inclusions")
+  console.log(inclusions,`inclusions`)
   return (
     <div>
       <div className="w-52">

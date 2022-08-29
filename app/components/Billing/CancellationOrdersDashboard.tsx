@@ -8,11 +8,12 @@ import Pagination from "./Pagination";
 import { paginateIndex } from "./ReUsableFunctions";
 import Fuse from "fuse.js";
 // import { DateRangePicker } from "react-date-range";
-
+import "react-date-range/dist/styles.css";
+import "react-date-range/dist/theme/default.css";
 import { addDays } from "date-fns";
-// import { DateRangePicker } from "react-date-range";
+// import * as moment from "moment";
 
-function CancellationDashboard() {
+function CancellationOrdersDashboard() {
   const [cancellationInProgress, setCancellationInProgress] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [disablePrevious, setDisablePrevious] = useState(false);
@@ -21,19 +22,21 @@ function CancellationDashboard() {
   const [displayDatePicker, setDisplayDatePicker] = useState(false);
   const [patientName, setPatientName] = useState("");
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
-  const [state, setState] = useState([
+  const [ordersDataByDate, setordersDataByDate] = useState([]);
+  const [date, setDate] = useState([
     {
       startDate: new Date(),
       endDate: addDays(new Date(), 0),
       key: "selection",
     },
   ]);
-  const [fromDateFilter, setFromDateFilter] = useState(
-    state?.[0]?.startDate.toLocaleDateString()
-  );
-  const [toDateFilter, setToDateFilter] = useState(
-    addDays(state?.[0]?.endDate, 0).toLocaleDateString()
-  );
+  // console.log('datessss', date[0]?.startDate.toLocaleString())
+  // const [fromDateFilter, setFromDateFilter] = useState(
+  //   date?.[0]?.startDate.toLocaleDateString()
+  // );
+  // const [toDateFilter, setToDateFilter] = useState(
+  //   addDays(date?.[0]?.endDate, 0).toLocaleDateString()
+  // );
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -46,10 +49,10 @@ function CancellationDashboard() {
     });
   };
 
-  const paginationOrder = (e: any) => {
-    let val = e.target.value;
-    setPostPerPage(val);
-  };
+  // const paginationOrder = (e: any) => {
+  //   let val = e.target.value;
+  //   setPostPerPage(val);
+  // };
   const currentPost = paginateIndex(
     currentPage,
     postPerPage,
@@ -73,12 +76,24 @@ function CancellationDashboard() {
     indexOfLastPost
   );
 
+  const getFromDate = (item: any) => {
+    setDate([item.selection]);
+    let fromDate = item?.selection?.startDate.toLocaleDateString();
+    let toDate = item?.selection?.endDate.toLocaleDateString();
+
+    // setFromDateFilter(fromDate);
+    // setToDateFilter(toDate);
+    setDisplayDatePicker(false);
+    console.log(fromDate, toDate, item, "setting to-date");
+  };
+
   useEffect(() => {
     getOrdersData();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+
   // useEffect(() => {
   //   if (fromDateFilter && toDateFilter) {
-  //     getOrdersData(fromDateFilter, toDateFilter);
+  //     getData(fromDateFilter, toDateFilter);
   //   }
   // }, [
   //   loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -91,16 +106,22 @@ function CancellationDashboard() {
     loggedInUser?.decodedTokenInfo?.facility?.facilityId
   );
 
-  // const getFromDate = (item: any) => {
-  //   setState([item.selection]);
-  //   let fromDate = item?.selection?.startDate.toLocaleDateString();
-  //   let toDate = item?.selection?.endDate.toLocaleDateString();
+  // moment(state[0]?.startDate, "llll").unix()
+  // let getFilteredByDate:any=[]
+  // let tempOrderData:any=[...orderDataByFilter]
+  // tempOrderData?.map((res:any)=>{
 
-  //   setFromDateFilter(fromDate);
-  //   setToDateFilter(toDate);
-  //   setDisplayDatePicker(false);
-  //   console.log(fromDate, toDate, item, "setting to date");
-  // };
+  //   console.log(moment(state[0]?.startDate,"llll").unix(),res?.cancelInfo?.cancelledAt,"get date")
+
+  //   if(moment(state[0]?.startDate,"llll").unix()<=res?.cancelInfo?.cancelledAt
+  //   && moment(state[0]?.endDate,"llll").unix()>=res?.cancelInfo?.cancelledAt
+  //   ){
+  //     console.log("running",res)
+  //     getFilteredByDate.push(res)
+
+  //   }
+  // })
+  // console.log(getFilteredByDate,"getFilterd")
 
   const getOrdersData = async () => {
     const ordersToBeCancelled: any = await AHLLBilling.getOrderByStatus(
@@ -110,7 +131,22 @@ function CancellationDashboard() {
     setOrderDataByFilter(ordersToBeCancelled.data.ahllOrder);
     setCancellationInProgress(ordersToBeCancelled.data.ahllOrder);
   };
+
   console.log("cancellation in progress", cancellationInProgress);
+
+  // const getData = async (fromDateFilter: any, toDateFilter: any) => {
+  //   let fromUnix = moment(fromDateFilter, "DD/MM/YYYY").unix();
+  //   let passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
+  //   let toUnix = passingToDate + 86399;
+
+  //   console.log(fromUnix, toUnix, "from and to passing in unixs");
+  //   const ordersByDate: any = await AHLLBilling.getOrderList(
+  //     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+  //     fromUnix,
+  //     toUnix
+  //   );
+  //   console.log("orders data by date", ordersByDate);
+  // };
 
   const filterOrderByName = (e: any) => {
     setPatientName(e.target.value);
@@ -129,8 +165,8 @@ function CancellationDashboard() {
       result.length
         ? result
         : cancellationInProgress.length
-        ? cancellationInProgress
-        : null
+          ? cancellationInProgress
+          : null
     );
   };
 
@@ -141,7 +177,6 @@ function CancellationDashboard() {
 
     setCurrentPage(1);
   };
-  console.log(currentPost.length, currentPostInPage?.length, "current post");
   return (
     <div>
       {/* <div className="flex items-center justify-center">
@@ -155,38 +190,22 @@ function CancellationDashboard() {
           <input
             type="text"
             onClick={() => setDisplayDatePicker(true)}
-            value={fromDateFilter + "  " + toDateFilter}
+
             readOnly
             className=" form-control block ml-2 px-3 py-1.5 w-52 text-base font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
             placeholder="Select a date"
           />
-          {loading ? (
-              <div className="mb-8 ml-4">
-                <Loader />
-              </div>
-            ) : null}
-          {displayDatePicker ? (
-            <svg
-              onClick={() => setDisplayDatePicker(false)}
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-6 w-6 mt-1 ml-1 hover:cursor-pointer "
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          ) : null}
         </div>
-      </div> */}
-      {/* {displayDatePicker ? (
+      </div>
+
+      {displayDatePicker ? (
         <div className="flex justify-center ">
           <DateRangePicker
             onChange={(item) => getFromDate(item)}
-            showSelectionPreview={true}
+            // showSelectionPreview={true}
             moveRangeOnFirstSelection={false}
             months={2}
-            ranges={state}
+            ranges={date}
             direction="horizontal"
           />
         </div>
@@ -295,127 +314,127 @@ function CancellationDashboard() {
               <tbody className="bg-white divide-y divide-gray-200">
                 {currentPostInPage.length > 0
                   ? currentPostInPage.map((order: any, idx: any) => (
-                      <tr>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {(currentPage - 1) * postPerPage + (idx + 1)}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {order?.orderDisplayId}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {order?.openInfo?.openedAt
-                            ? // mapOrderDate(contest?.openInfo?.openedAt)
-                              dateNew(order?.openInfo?.openedAt)
-                            : ""}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {order?.customerInfo?.fullName}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {order?.customerInfo?.phone}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {order?.totalAmount}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {order?.orderType}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          <p
-                            className={
-                              order?.status ===
+                    <tr>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {(currentPage - 1) * postPerPage + (idx + 1)}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {order?.orderDisplayId}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {order?.openInfo?.openedAt
+                          ? // mapOrderDate(contest?.openInfo?.openedAt)
+                          dateNew(order?.openInfo?.openedAt)
+                          : ""}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {order?.customerInfo?.fullName}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {order?.customerInfo?.phone}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {order?.totalAmount}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {order?.orderType}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <p
+                          className={
+                            order?.status ===
                               MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                                ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
-                                : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
-                            }
-                          >
-                            {order?.status ? order?.status : `New Visit`}
-                          </p>{" "}
-                        </td>
-                        <td
-                          className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
-                          onClick={() => {
-                            routeHandler(order);
-                          }}
+                              ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
+                              : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
+                          }
                         >
-                          <a
-                            href="#"
-                            className="text-indigo-600 hover:text-indigo-900"
+                          {order?.status ? order?.status : `New Visit`}
+                        </p>{" "}
+                      </td>
+                      <td
+                        className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
+                        onClick={() => {
+                          routeHandler(order);
+                        }}
+                      >
+                        <a
+                          href="#"
+                          className="text-indigo-600 hover:text-indigo-900"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-6 w-6"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
                           >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-6 w-6"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                            >
-                              <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                          </a>{" "}
-                        </td>
-                      </tr>
-                    ))
+                            <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                        </a>{" "}
+                      </td>
+                    </tr>
+                  ))
                   : currentPost.map((order: any, idx: any) => (
-                      <tr>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {(currentPage - 1) * postPerPage + (idx + 1)}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {order?.orderDisplayId}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {order?.openInfo?.openedAt
-                            ? // mapOrderDate(contest?.openInfo?.openedAt)
-                              dateNew(order?.openInfo?.openedAt)
-                            : ""}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {order?.customerInfo?.fullName}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {order?.customerInfo?.phone}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {order?.totalAmount}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {order?.orderType}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          <p
-                            className={
-                              order?.status ===
+                    <tr>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {(currentPage - 1) * postPerPage + (idx + 1)}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {order?.orderDisplayId}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {order?.openInfo?.openedAt
+                          ? // mapOrderDate(contest?.openInfo?.openedAt)
+                          dateNew(order?.openInfo?.openedAt)
+                          : ""}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {order?.customerInfo?.fullName}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {order?.customerInfo?.phone}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {order?.totalAmount}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {order?.orderType}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <p
+                          className={
+                            order?.status ===
                               MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                                ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
-                                : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
-                            }
-                          >
-                            {order?.status ? order?.status : `New Visit`}
-                          </p>{" "}
-                        </td>
-                        <td
-                          className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
-                          onClick={() => {
-                            routeHandler(order);
-                          }}
+                              ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
+                              : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
+                          }
                         >
-                          <a
-                            href="#"
-                            className="text-indigo-600 hover:text-indigo-900"
+                          {order?.status ? order?.status : `New Visit`}
+                        </p>{" "}
+                      </td>
+                      <td
+                        className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
+                        onClick={() => {
+                          routeHandler(order);
+                        }}
+                      >
+                        <a
+                          href="#"
+                          className="text-indigo-600 hover:text-indigo-900"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-6 w-6"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
                           >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-6 w-6"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                            >
-                              <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                          </a>{" "}
-                        </td>
-                      </tr>
-                    ))}
+                            <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                        </a>{" "}
+                      </td>
+                    </tr>
+                  ))}
               </tbody>
             </table>
           </div>
@@ -425,4 +444,4 @@ function CancellationDashboard() {
   );
 }
 
-export default CancellationDashboard;
+export default CancellationOrdersDashboard;

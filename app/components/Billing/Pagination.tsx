@@ -65,7 +65,7 @@ function Pagination({
       }
     });
   };
-  console.log(getPaginationNumber, "getting pagintai0n number");
+  // console.log(getPaginationNumber, "getting pagintai0n number");
   function classNames(...classes: any) {
     return classes.filter(Boolean).join(" ");
   }
@@ -138,7 +138,7 @@ function Pagination({
                         : "bg-white border-gray-300 text-gray-500 hover:bg-gray-50 hidden md:inline-flex relative items-center px-4 py-2 border text-sm font-medium"
                     }
                   >
-                    {console.log(number, getPaginationNumber, "details")}
+                    {/* {console.log(number, getPaginationNumber, "details")} */}
                     {number + getPaginationNumber}
                   </a>
                 ) : null
@@ -148,7 +148,7 @@ function Pagination({
                 {" "}
                 ...{" "}
               </span>]" */}
-              {console.log(disableNext, "disable next")}
+              {/* {console.log(disableNext, "disable next")} */}
               <a
                 href="#"
                 onClick={goNext}

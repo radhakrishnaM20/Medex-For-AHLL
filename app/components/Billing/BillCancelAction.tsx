@@ -5,7 +5,7 @@ import { Fragment, useCallback, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
 import { dateNew } from "./ReUsableFunctions";
 import Modal from "./Modal";
-import { useRouter } from "next/router";
+import Router, { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
@@ -35,16 +35,19 @@ function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
 
-const BillCancelAction = ({ ApiData, tableItemData }: any) => {
+const BillCancelAction = ({
+  ApiData,
+  tableItemData,
+  setApiSchemaData,
+}: any) => {
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [approvalAmount, setApprovalAmount] = useState(0);
   const [rejectRemarks, setRejectRemarks] = useState("");
-
-  console.log(ApiData, "ApiDataBillActionCenter");
-
   const [selectedApproval, setSelectedApproval] = useState(ApprovalOptions[0]);
+  const [emiRejectRemarks, setEmiRejectRemarks] = useState("");
+  const [emiOrderData, setEmiOrderData] = useState([]);
 
   let refund: any;
   let paidAmount: any;
@@ -112,6 +115,11 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
 
   const approvalAmountChange = (e: any) => {
     setApprovalAmount(e.target.value);
+
+    ApiData["refundAmount"] = e.target.value;
+
+    console.log(ApiData, "Apidata Adding Field");
+    setApiSchemaData(ApiData);
     if (Number(e.target.value) > Math.round(refund) / 100) {
       setTitleDatavalue(
         "Refunded amount excedeed more then refundable amount "
@@ -120,11 +128,13 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
       return;
     }
   };
+  console.log("refund amount check", ApiData);
   const rejectRemarksChange = (e: any) => {
     setRejectRemarks(e.target.value);
   };
 
   const cancelPackage = (e: any) => {
+    console.log(e, "targetValue");
     if (selectedApproval.title === ApprovalType.REJECTED) {
       if (
         rejectRemarks === undefined ||
@@ -136,7 +146,9 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
         return;
       }
     }
+
     if (selectedApproval.title === ApprovalType.APPROVED) {
+      console.log(ApiData, "hellop");
       if (approvalAmount <= 0 || approvalAmount > Math.round(refund) / 100) {
         setTitleDatavalue("Please Enter Approval Amount");
         setOpen(true);
@@ -209,6 +221,8 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
       };
       console.log("datatata", orderSchema);
 
+      console.log("api data bill cancel progress", ApiData);
+
       AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId).then(
         (res) => {
           if (res?.data?.status == "Success") {
@@ -270,6 +284,45 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
 
     console.log(ApiData, "ApiData while cancelled");
   };
+
+  // const handleEmiButtonChange = (e: any) => {
+  //   if(e.target.value === "approveEmi"){
+  //     emiApprovalHandler();
+  //   }
+  //   if(e.target.value === "rejectEmi"){
+  //     emiRejectionHandler(e);
+  //   }
+  // }
+
+  const emiApprovalHandler = async () => {
+    ApiData.status = MedexOrderStatus.CLOSED;
+    const emiOrderData: any = await AHLLBilling.emiApprovalByOrderId(
+      ApiData.orderId,
+      ApiData
+    );
+    Router.push("/billing/openBill")
+  };
+
+  // const emiRejectionHandler = async (e: any) => {
+  //   if (
+  //     emiRejectRemarks === undefined ||
+  //     emiRejectRemarks === null ||
+  //     emiRejectRemarks.length <= 0
+  //   ) {
+  //     setTitleDatavalue("Please Enter Reject Remarks");
+  //     setOpen(true);
+  //     return;
+  //   } else {
+  //     setEmiRejectRemarks(e.target.value);
+  //     ApiData.rejectedEmiRemarks = emiRejectRemarks;
+  //     ApiData.status = MedexOrderStatus.REJECTED;
+  //   }
+  //   const emiOrderData: any = await AHLLBilling.emiApprovalByOrderId(
+  //     ApiData.orderId,
+  //     ApiData
+  //   );
+  // };
+
   return (
     <>
       <DailogBox
@@ -310,6 +363,39 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
           ) : null}
 
           <div className="flex-auto flex gap-x-4 items-center justify-end">
+            {ApiData?.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ? (
+              <div>
+                <button
+                  onClick={emiApprovalHandler}
+                  className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
+                  Approve EMI
+                </button>
+                {/* <input
+                  onChange={(e) => setEmiRejectRemarks(e.target.value)}
+                  type="text"
+                  name="remarks"
+                  placeholder="Remarks for rejection"
+                  className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                />
+                <button
+                  onClick={emiRejectionHandler}
+                  className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
+                  Reject EMI
+                </button> */}
+              </div>
+            ) : null}
+
+            {/* {ApiData?.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ? (
+              <select onChange={(e) => handleEmiButtonChange(e)}>
+                <option value="approveEmi"> Approve EMI </option>
+                <option value="rejectEmi"> Reject EMI </option>
+              </select>
+            ) : null} */}
+
+
+
             {selectedApproval.title === ApprovalType.APPROVED &&
               ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS && (
                 <div>
@@ -339,6 +425,7 @@ const BillCancelAction = ({ ApiData, tableItemData }: any) => {
                   </div>
                 </div>
               )}
+
             {ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
               <Listbox value={selectedApproval} onChange={setSelectedApproval}>
                 {({ open }) => (
