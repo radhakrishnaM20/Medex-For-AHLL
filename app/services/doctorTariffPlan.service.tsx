@@ -40,6 +40,12 @@ class DoctorTariffPlanService {
       url: `${this.doctorTariffPlan.url}/${this.doctorTariffPlan.path.ahllEmployer.getDoctorTariffPlanById}/${doctorTariffPlanId}`,
     });
   }
+  getActiveDoctorTariffPlan() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.doctorTariffPlan.url}/${this.doctorTariffPlan.path.ahllEmployer.getActiveTariffPlan}`,
+    });
+  }
   updateDoctorTariffPlanById(
     doctorTariffPlanBody: any,
     doctorTariffPlanId: any

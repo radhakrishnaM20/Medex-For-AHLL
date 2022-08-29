@@ -24,6 +24,7 @@ class CONFIG {
           createDoctorTariffPlan: "doctorTariffPlan/createDoctorTariffPlan",
           getAllDoctorTariffPlan: "doctorTariffPlan/getAllDoctorTariffPlan",
           getDoctorTariffPlanById: "doctorTariffPlan/doctorTariffPlanById",
+          getActiveTariffPlan: "doctorTariffPlan/getActiveDoctorTariffPlan",
           updateDoctorTariffPlanById:
             "doctorTariffPlan/updateDoctorTariffPlanById",
           deleteDoctorTariffPlanById:

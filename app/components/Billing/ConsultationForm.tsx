@@ -24,6 +24,7 @@ const ConsultationForm = ({
   const [selectPlan, setSelectPlan] = useState([]);
   const [planName, setPlanName] = useState("");
   const [specialityName, setSpecialityName] = useState("");
+  const [activeDoctorTariffPlan, setActiveDoctorTariffPlan] = useState([]);
 
   const getDate = (unix: any) => {
     return (
@@ -38,9 +39,27 @@ const ConsultationForm = ({
   const getPlanDetails = async () => {
     const getData: any =
       await doctorTariffPlanServices.getAllDoctorTariffPlan();
+    const getAcitveTariffPlan =
+      await doctorTariffPlanServices.getActiveDoctorTariffPlan();
     setSelectPlan(getData?.data?.getPlans);
     setTempPlan(getData?.data?.getPlans);
-    console.log(getData?.data?.getPlans, "doctor plans");
+    console.log(
+      getAcitveTariffPlan?.data?.getActiveDoctorTariffPlan?.[0],
+      "doctor plans"
+    );
+
+    let activePlanDoctors =
+      getAcitveTariffPlan?.data?.getActiveDoctorTariffPlan?.[0]?.doctorInfo?.map(
+        (doc: any) => {
+          (doc.planId =
+            getAcitveTariffPlan?.data?.getActiveDoctorTariffPlan?.[0]?.doctorTariffPlanId),
+            (doc.planName =
+              getAcitveTariffPlan?.data?.getActiveDoctorTariffPlan?.[0]?.doctorTariffPlanName);
+          return doc;
+        }
+      );
+    console.log(activePlanDoctors, "activePlanDoctors");
+    setActiveDoctorTariffPlan(activePlanDoctors);
   };
 
   useEffect(() => {
@@ -112,7 +131,7 @@ const ConsultationForm = ({
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
               <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 max-w-xl sm:w-full sm:p-6">
-                <div>
+                {/* <div>
                   <div>
                     <label>Select Plan</label>
                   </div>
@@ -124,7 +143,6 @@ const ConsultationForm = ({
                         getDoctorsFromPlan(planData);
                       }}
                     >
-                      {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
                       <div className="relative mt-1 sm:col-span-1 w-full  focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm  sm:text-sm border-gray-300 rounded-md ">
                         <Combobox.Input
                           placeholder="Search Item......"
@@ -216,7 +234,7 @@ const ConsultationForm = ({
                       </div>
                     </Combobox>
                   </div>
-                </div>
+                </div> */}
                 <div className="flex mt-3">
                   <div>
                     <label htmlFor="">Select Doctor</label>
@@ -238,9 +256,9 @@ const ConsultationForm = ({
                         />
                         <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none"></Combobox.Button>
                         <ul>
-                          {doctorsList && (
+                          {activeDoctorTariffPlan && (
                             <Combobox.Options className="w-96 absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                              {doctorsList?.map((item: any, idx) => (
+                              {activeDoctorTariffPlan?.map((item: any, idx) => (
                                 <Combobox.Option
                                   key={idx}
                                   value={item}
