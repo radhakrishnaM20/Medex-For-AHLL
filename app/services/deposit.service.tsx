@@ -93,12 +93,9 @@ getDepositsByStatus(status: any, facilityId: any){
 
 }
 successCallback(){
-  return axios({
-    method: HTTP_METHODS.GET,
-    url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.successCallBack}`,
+  return `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.successCallBackByCheckoutId}`
 
-    // url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.getDepositsByStatus}/${status}`,
-});
+
 }
 }
 

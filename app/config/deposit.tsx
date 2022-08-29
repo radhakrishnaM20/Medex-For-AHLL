@@ -33,7 +33,7 @@ class CONFIG {
           depositHistoryByDepositId: "deposits/depositHistoryByDepositId",
           update: "deposits/update",
           getDepositsByStatus: "deposits/getDepositByStatus",
-          successCallBack:"deposits/successCallBackByCheckoutId"
+          successCallBackByCheckoutId:"deposit-webhook/successCallBackByCheckoutId"
           // getDeposistsByStatus: "https://7782-2409-4070-2cc8-20f9-3901-5616-28ae-15dc.in.ngrok.io/deposits/getOrdersByStatus"
         },
       },
