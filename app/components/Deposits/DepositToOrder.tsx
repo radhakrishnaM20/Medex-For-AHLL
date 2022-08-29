@@ -106,50 +106,9 @@ export default function Deposits() {
         depositSchemaFormat.availableDeposit =
           res?.data?.depositData?.availableDeposit;
 
-        console.log(res?.data?.depositData, "depositschema format");
         setDefaultCheck(res?.data?.depositData)
 
-        console.log(
-          res?.data?.depositData?.convertedInfo?.[0]?.convertedOrder?.[0]
-            ?.itemId,
-          "shreya"
-        );
-
-        res?.data?.depositData?.skus.map((contest: any) => {
-          // if (incLineitems.length > 0) {
-          //   let duplicateArray = [];
-          //   incLineitems.map((contest: any, idx: any) => {
-
-          //     let lineItems = {
-          //       itemId: contest?.skuId,
-          //       quantity: 1,
-          //       rateCardId: contest?.rateCardId,
-          //       rateCardName: contest?.rateCardName,
-
-          //       itemId: contest?.skuId,
-          //       itemName: contest?.skuName,
-          //       itemCode: contest?.skuCode,
-          //       itemType: contest?.skuType,
-          //       itemDescription: contest?.skuDescription,
-          //       inclusions: contest?.inclusions,
-          //       unitPrice: contest?.skuPrice,
-
-          //       price: Number(contest?.skuPrice),
-          //       group: contest?.skugroup,
-          //       subGroup: contest?.skuSubGroup,
-          //       // targetFacilityInfo: targetFacilityInfo,
-          //       remarks: "",
-          //       isCancelled: false,
-          //       status: "", // will be added in fulfillments
-          //       statusLog: [],
-          //       taxInfo: contest?.taxInfo,
-          //       discountInfo: contest?.discountInfo,
-          //     };
-          //     duplicateArray.push(lineItems);
-          //     //depositSku.push(lineItems);
-          //   });
-          //   console.log('dups',duplicateArray)
-          // } else {
+        res?.data?.depositData?.skus.map((contest: any) => {    
           let lineItems = {
             checked: contest?.checked,
             itemId: contest?.itemId,
@@ -184,18 +143,17 @@ export default function Deposits() {
 
         setTableItemData(depositSku);
         setApiSchemaData(depositSchemaFormat);
-        console.log(res?.data?.depositData, `depositSchemaFormat`);
+        
       });
 
-    
 
-  
-   // console.log(medexDeposit?.depositData, `medex-deposit`);
+
+
+   
 
 
     const callingPreference =
       await ahllbillingPrefernceService.getPreferences();
-    console.log(callingPreference, `callingPreference`);
     callingPreference?.data?.preferences?.map((res) => {
       if (res?.preferenceType === "BILLING") {
         let getDiscStatus = res?.preferenceInfo?.isDiscountEnabled
@@ -206,15 +164,9 @@ export default function Deposits() {
     });
   };
 
-  console.log(tableItemData, `discountStatus`);
-  //console.log(apiSchemaData, `apischemadata for inclusions`);
+
   const createOrder = () => {
-    
-    console.log("lineitems", apiSchemaData, incLineitems);
-    // if(apiSchemaData.serviceAmount>apiSchemaData?.amount){
-    //   apiSchemaData.status="pending"
-    //   setApiSchemaData(apiSchemaData)
-    // }
+
     apiSchemaData.lineItems = incLineitems;
     let convertToOrder = {
       depositId: depositId,
@@ -225,54 +177,79 @@ export default function Deposits() {
         orderId: "res?.data?.orderId",
         convertedOrder: incLineitems,
       },
-      tableItemData:tableItemData,
-
-      // depositOrder: 
-
+      tableItemData: tableItemData,
       createOrder: apiSchemaData,
     };
 
-    console.log(convertToOrder, "while creating order");
-    console.log(apiSchemaData.customerToPay, `apiSchemaData`);
-
     depositservice.depositToOrder(convertToOrder).then((res) => {
-      console.log(res, `ressssssssss`);
-      if (res?.data?.data?.status == "Unsuccessfull") {
-        setTitleDatavalue(res?.data?.data?.message);
-        setOpen(true);
-      } else {
-        router.push("../billing/openBill");
-      }
+    console.log(res, `ressssssssss`);
+    if (res?.data?.data?.status == "Unsuccessfull") {
+      setTitleDatavalue(res?.data?.data?.message);
+      setOpen(true);
+    } else {
+      router.push("../billing/openBill");
+    }
     });
   };
-  console.log(tableItemData, "dataaa");
+  const objPackageList: any = [];
+  tableItemData?.map((items: any) => {
+    const packageschema = {
+      itemId: items?.itemId,
+      itemName: items?.itemName,
+      netValue: items?.unitPrice,
+      quantity: items?.quantity
+    };
+    objPackageList.push(packageschema);
+  })
+ 
+  const paymentOrderCreate = {
+    clientId: apiSchemaData?.clientId,
+    facilityInfo: apiSchemaData?.facilityInfo,
+    orderRefId: apiSchemaData?.depositId ? apiSchemaData?.depositId : depositId,
+    lineItems: objPackageList,
+    successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/paymentsuccess`,
+    failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/paymentsuccess`,
+    webhookUrl: AHLLBilling.ordersWebhookURL(),
+    customerInfo: {
+      customerId: apiSchemaData?.customerInfo?.appUserId,
+      firstName: apiSchemaData?.customerInfo?.fullName?.split(' ').length > 0 ? apiSchemaData?.customerInfo?.fullName?.split(' ')[0] : apiSchemaData?.customerInfo?.fullName,
+      lastName: apiSchemaData?.customerInfo?.fullName?.split(' ').length > 1 ? apiSchemaData?.customerInfo?.fullName?.split(' ')[1] : apiSchemaData?.customerInfo?.fullName,
+      email: apiSchemaData?.customerInfo?.email,
+      phoneNumber: apiSchemaData?.customerInfo?.phone
+    },
+    //checkoutAmount: partialAmount ? Math.round(partialAmount * 100) : Math.round(partialAmount) * 100,
+    checkoutStatus: "initiated",
+    isAllowPartialPayment:false,
+    totalDisocuntAmount: 0,
+    totalGstAmount: 0
+  };
 
   const proceedToCheckOut = async () => {
-    let comOrderSchema = {
-      clientId: loggedInUser?.appId,
-      facilityInfo: apiSchemaData?.facilityInfo,
-      medexOrderId: depositId,
-      merchantId: process.env.NEXT_PUBLIC_MERCHANT_ID, //"GPuff1BvjdrgN8",
-      lineItems: tableItemData,
-      redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/paymentsuccess`,
-      referenceId: apiSchemaData?.customerInfo?.appUserId,
-      extraInfo: apiSchemaData?.customerToPay * 100,
-      finalAmount: apiSchemaData?.customerToPay * 100,
-    };
-    console.log(comOrderSchema, `comOrderSchema`);
+    if (!apiSchemaData?.checkoutId) {
+      AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
 
-    AHLLBilling.createPaymentsOrder(comOrderSchema).then((res) => {
-      if (res?.data?.checkoutId) {
-        let razorpayLink = AHLLBilling.connectRazorpaygateway(
-          res?.data?.checkoutId,
-          apiSchemaData?.customerInfo?.phone,
-          apiSchemaData?.customerInfo?.email,
-          apiSchemaData?.customerInfo?.appUserId
-        );
-        // console.log(razorpayLink, "razorpayLink");
-        router.push(razorpayLink);
-      }
-    });
+        if (res?.data?.status === "Success") {
+          console.log(res, "OrderCreate res")
+          apiSchemaData.checkoutId = res?.data?.checkoutId;
+
+          AHLLBilling.updateCheckoutIdByOrderId(depositId, apiSchemaData.checkoutId).then((res) => {
+            if (res?.data?.status === "Success") {
+              //apiSchemaData.checkoutId = res?.data?.checkoutId;
+              let razorpayLink = AHLLBilling.connectRazorpaygateway(
+                apiSchemaData?.checkoutId,
+                apiSchemaData?.customerInfo?.phone,
+                apiSchemaData?.customerInfo?.email,
+                apiSchemaData?.customerInfo?.appUserId
+              );
+              router.push(razorpayLink);
+            }
+          }).catch((err) => {
+            console.log(err)
+          })
+        }
+      });
+
+    }
   };
   const getInclusionsAmount = (amt, exists) => {
     if (exists) setIncAmt(amt);

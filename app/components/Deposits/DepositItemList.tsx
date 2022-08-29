@@ -243,24 +243,6 @@ const ItemsList = ({
           ?.taxGroups;
         console.log("taxGroups: ", taxGroups);
         tableItemData.map((data: any) => {
-          console.log(
-            defaultCheck?.convertedInfo?.[0]?.convertedOrder,
-            "default check data",
-            data?.inclusions,
-            "table data"
-          );
-          data?.inclusions?.map((item: amy) => {
-            defaultCheck?.convertedInfo?.[0]?.convertedOrder?.map(
-              (inclusions: any) => {
-                if (item?.skuId == inclusions?.itemId) {
-                  item.checked = true;
-                  console.log(item, "inclusions data");
-                } else {
-                  item.checked = false;
-                }
-              }
-            );
-          });
 
           if (data.itemType == "package") {
             let totalPackageTaxAmount = 0,
@@ -302,7 +284,6 @@ const ItemsList = ({
     })();
   }, [tableItemData]);
 
-  console.log(mappedItems, "mapped items");
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
     const taxGroup = taxGroups.find(
@@ -312,12 +293,6 @@ const ItemsList = ({
     let totalTaxPer = 0;
     taxGroup?.taxes?.forEach(
       (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
-    );
-    console.log({ taxGroup });
-    console.log(contest, "checking discount");
-    console.log(
-      contest?.priceAfterDiscount * (totalTaxPer / 100),
-      "getting tax amount"
     );
     return {
       taxAfterDiscount:
@@ -331,11 +306,6 @@ const ItemsList = ({
     };
   };
 
-  let isEditable =
-    (ApiData?.orderType === MedexOrderType.RETAIL ||
-      ApiData?.orderType === MedexOrderType.CUSTOM) &&
-    (ApiData?.status === MedexOrderStatus.OPEN ||
-      ApiData?.status === MedexOrderStatus.NEW);
 
   const deleteItems = async (itemId: any, e: any) => {
     e.preventDefault();
@@ -351,7 +321,6 @@ const ItemsList = ({
     }
   };
 
-  console.log(isDiscountEnabled, "discount satatus in ");
 
   const applyDiscount = (contest: any, e: any, idx: any) => {
     let tempTableItemData: any = [...tableItemData];
@@ -501,7 +470,6 @@ const ItemsList = ({
     // }
   };
 
-  console.log(tableItemData, "table item data out func");
 
   const settingTotalAmount = (e: any, contest: any, idx: any) => {
     setPriceOfItemForCustom(e.target.value);
@@ -518,21 +486,9 @@ const ItemsList = ({
     });
 
     setTableItemData([...tableItemData]);
-    console.log(ApiData?.lineItems, "apii data in setting total amount");
-  };
-  console.log(ApiData, "api data in setting total amount");
-
-  const defaultChecked = (e: any, contest: any, idx: any) => {
-    if (e.target.value) {
-      ch;
-    }
+   
   };
 
-  const showSlider = () => {
-    setShow(true);
-  };
-
-console.log("tableitemdataa1111", mappedItems)
   return (
     <>
       <div className="flex flex-col border ">
@@ -611,15 +567,7 @@ console.log("tableitemdataa1111", mappedItems)
                     >
                       NET VALUE
                     </th>
-                    {isEditable && (
-                      <th
-                        colSpan={2}
-                        scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                      >
-                        Actions
-                      </th>
-                    )}
+                    
                     <th></th>
                   </tr>
                 </thead>
@@ -701,32 +649,11 @@ console.log("tableitemdataa1111", mappedItems)
                             )}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {isEditable && (
-                              <button
-                                type="button"
-                                onClick={() => quantityDecrementhanler(idx)}
-                                className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                              >
-                                -
-                              </button>
-                            )}
+                           
                             {tableItemData[idx]?.quantity}
-                            {isEditable && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  quantityIncrementhanler(idx, contest?.itemId)
-                                }
-                                className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                              >
-                                +
-                              </button>
-                            )}
+                            
                           </td>
-                          {console.log(
-                            contest?.discountApliedIn,
-                            "contest data in item list"
-                          )}
+                          
                           {isDiscountEnabled ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.discountInfo?.isDiscountApplicable ? (
@@ -831,48 +758,7 @@ console.log("tableitemdataa1111", mappedItems)
                               ? Math.round(contest?.netValue)
                               : "---"}
                           </td>
-                          {isEditable && (
-                            <td
-                              className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
-                              colSpan={3}
-                            >
-                              {(ApiData?.status === MedexOrderStatus.OPEN ||
-                                ApiData?.status === MedexOrderStatus.NEW) &&
-                              ApiData?.orderType !==
-                                MedexOrderType?.CORPORATE_AGREEMENT ? (
-                                <button
-                                  onClick={(e) =>
-                                    deleteItems(
-                                      contest?.item?.itemId
-                                        ? contest?.item?.itemId
-                                        : contest?.itemId,
-                                      e
-                                    )
-                                  }
-                                  style={{
-                                    pointerEvents: "initial",
-                                  }}
-                                >
-                                  <a href="#">
-                                    <svg
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      className="h-6 w-6"
-                                      viewBox="0 0 20 20"
-                                      fill="#E83A14"
-                                    >
-                                      <path
-                                        fillRule="evenodd"
-                                        d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                        clipRule="evenodd"
-                                      />
-                                    </svg>
-                                  </a>
-                                </button>
-                              ) : (
-                                ""
-                              )}
-                            </td>
-                          )}
+                         
 
                           {ApiData?.status === MedexOrderStatus.PENDING ||
                           ApiData?.status === MedexOrderStatus.CLOSED ||
@@ -986,7 +872,7 @@ console.log("tableitemdataa1111", mappedItems)
                               ? mappedItems?.map((contest: any) =>
                                   contest?.inclusions?.map(
                                     (inc: any, idx: any) => {
-                                    console.log(inc,`incincinc`)
+                                  //  console.log(inc,`incincinc`)
                                       return (
                                         <tr key={idx}>
                                           
@@ -997,28 +883,53 @@ console.log("tableitemdataa1111", mappedItems)
                                           <td className="  py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
                                             {inc?.skuPrice}
                                           </td>
-                                          <td className=" py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
-                                            <input
-                                              // onChange={ (e) =>calculateAmount(inc?.skuPrice,e)}
+                                          {/* {inc?.checked ===true ? "service Used" :
+                                           <td className=" py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
+                                           <input
+                                             // onChange={ (e) =>calculateAmount(inc?.skuPrice,e)}
 
-                                              type="checkbox"
-                                              // checked={inc===defaultCheck?.convertedInfo?.[0]?.convertedOrder.find((e)=>e.itemId===inc?.skuId)}
-                                              // checked={inc?.checked}
-                                              // value={isSubscribed}
-                                              onChange={(e) =>
-                                                handleChange(e, inc, idx)
-                                              }
-                                              disabled={
-                                                inc?.selected === "true"
-                                              }
-                                            //  defaultValue={inc?.checked === true ? "checked" : "unChecked"}
-                                              // defaultValue={inc?.checked === true ? "checked" : ""}
-                                              defaultChecked = {inc?.checked === true ? "checked" : ""}
-                                              value = {inc?.checked === true ? "checked" : ""}
-                                              id="selectItem"
-                                              name="selectItem"
-                                            />
-                                          </td>
+                                             type="checkbox"
+                                             // checked={inc===defaultCheck?.convertedInfo?.[0]?.convertedOrder.find((e)=>e.itemId===inc?.skuId)}
+                                             // checked={inc?.checked}
+                                             // value={isSubscribed}
+                                             onChange={(e) =>
+                                               handleChange(e, inc, idx)
+                                             }
+                                             disabled={
+                                               inc?.selected === "true"
+                                             }
+                                           //  defaultValue={inc?.checked === true ? "checked" : "unChecked"}
+                                             // defaultValue={inc?.checked === true ? "checked" : ""}
+                                             defaultChecked = {inc?.checked === true ? "checked" : ""}
+                                             value = {inc?.checked === true ? "checked" : ""}
+                                             id="selectItem"
+                                             name="selectItem"
+                                           />
+                                         </td>
+                                          } */}
+                                          <td className=" py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
+                                           <input
+                                             // onChange={ (e) =>calculateAmount(inc?.skuPrice,e)}
+
+                                             type="checkbox"
+                                             // checked={inc===defaultCheck?.convertedInfo?.[0]?.convertedOrder.find((e)=>e.itemId===inc?.skuId)}
+                                             // checked={inc?.checked}
+                                             // value={isSubscribed}
+                                             onChange={(e) =>
+                                               handleChange(e, inc, idx)
+                                             }
+                                             disabled={
+                                               inc?.selected === "true"
+                                             }
+                                           //  defaultValue={inc?.checked === true ? "checked" : "unChecked"}
+                                             // defaultValue={inc?.checked === true ? "checked" : ""}
+                                             defaultChecked = {inc?.checked === true ? "checked" : ""}
+                                             value = {inc?.checked === true ? "checked" : ""}
+                                             id="selectItem"
+                                             name="selectItem"
+                                           />
+                                         </td>
+                                         
                                         </tr>
                                       );
                                     }
