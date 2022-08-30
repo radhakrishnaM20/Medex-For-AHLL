@@ -5,6 +5,10 @@ import { Combobox } from "@headlessui/react";
 import skuservice from "../../services/sku.service";
 import Slider from "./slider";
 import { debounceTime, Subject } from "rxjs";
+
+import Fuse from "fuse.js";
+
+import { Sku_Type } from "../../models/MedexSku";
 import { useAppSelector } from "../../redux/hooks";
 import conetnt from "../../services/facility.service";
 

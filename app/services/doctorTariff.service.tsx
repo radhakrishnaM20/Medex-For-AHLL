@@ -41,6 +41,13 @@ class DoctorTariffService {
     });
   }
 
+  getDoctorTariffBySearchText(searchText: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.doctorTarrif.url}/${this.doctorTarrif.path.ahllEmployer.getDoctorTariffBySearchText}?searchText=${searchText}`,
+    });
+  }
+
   updateDoctorTariffByDoctorTariffId(
     doctorTariffBody: any,
     doctorTariffId: any
