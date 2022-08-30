@@ -218,10 +218,12 @@ apiSchemaData.employerToPay= localSponshipAmount
                 </div>
               </dd>
             </div>
-            {isDiscountEnabled ? (
-              <div className="">
+           
+          </div>
+          {isDiscountEnabled ? (
+              <div className="px-4 py-5 sm:p-6">
                 <dt className="text-base font-normal text-gray-900">
-                  After Discount
+                  After Discount Amount
                 </dt>
                 <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
                   <div className="flex items-baseline text-2xl font-semibold">
@@ -235,7 +237,6 @@ apiSchemaData.employerToPay= localSponshipAmount
                 </dd>
               </div>
             ) : null}
-          </div>
           {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
             <div className="px-4 py-5 sm:p-6">
               <dt className="text-base font-normal text-gray-900">

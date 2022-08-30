@@ -198,7 +198,7 @@ export default function CreateDeposit() {
     lineItems: objPackageList,
     successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/paymentsuccess`,
     failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/paymentsuccess`,
-    webhookUrl: AHLLBilling.ordersWebhookURL(),
+    webhookUrl: depositservice.successCallback(),
     customerInfo: {
       customerId: apiSchemaData?.customerInfo?.appUserId,
       firstName: apiSchemaData?.customerInfo?.fullName?.split(' ').length > 0 ? apiSchemaData?.customerInfo?.fullName?.split(' ')[0] : apiSchemaData?.customerInfo?.fullName,

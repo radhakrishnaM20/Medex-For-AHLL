@@ -90,6 +90,12 @@ getDepositsByStatus(status: any, facilityId: any){
 
     // url: `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.getDepositsByStatus}/${status}`,
 });
+
+}
+successCallback(){
+  return `${this.depositConfig.url}/${this.depositConfig.path.ahllEmployer.successCallBackByCheckoutId}`
+
+
 }
 }
 
