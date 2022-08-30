@@ -106,7 +106,8 @@ export default function MedexUid({ color }: any, e: any) {
   const router = useRouter();
   console.log(router, "router");
 
-  const patientNumber = getPatientData?.data?.user?.appUserInfo?.mobileNumber;
+  const patientNumber = Number(getPatientData?.data?.user?.appUserInfo?.mobileNumber);
+  console.log(patientNumber, "PatientNumber in dynamic")
 
   const displayuserDetails = async () => {
     const { medexUid } = router.query;
@@ -399,7 +400,7 @@ export default function MedexUid({ color }: any, e: any) {
     displayuserDetails();
     getCorporateInfo();
 
-  }, [router]);
+  }, [router, getPatientData?.data?.user?.appUserInfo?.mobileNumber]);
 
   const Placeorder = async (e: any) => {
 
@@ -913,8 +914,8 @@ export default function MedexUid({ color }: any, e: any) {
                       <TabPanel><DepositPanel Mnumber={Mnumber} /></TabPanel>
 
                       {/****************** Customer Wallet History Component *******************/}
-                      <TabPanel className="pt-2 ">
-                        <div>
+                      <TabPanel className="pt-2">
+                        <div className="overflow-auto">
                           <CustomerWalletHistory patientNumber={patientNumber} />
                         </div>
                       </TabPanel>
@@ -923,7 +924,7 @@ export default function MedexUid({ color }: any, e: any) {
                     </Tabs>
                   </div>
                 </div>
-                
+
               </div>
             </div>
             <div className="col-span-12 sm:col-span-12 lg:col-span-3">
