@@ -104,7 +104,7 @@ apiSchemaData.employerToPay= localSponshipAmount
          (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
         (localTotalPaidAmount ? localTotalPaidAmount : 0) -
         tableItemData?.reduce(function (accumulator: any, item: any) {
-          return item?.isCancelled
+          return item?.isCancelled ===true
             ? Number(accumulator) +
                 Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
             : Number(accumulator) + Number(0);
@@ -124,7 +124,7 @@ apiSchemaData.employerToPay= localSponshipAmount
          (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
           (localTotalPaidAmount ? localTotalPaidAmount : 0) -
           tableItemData?.reduce(function (accumulator: any, item: any) {
-            return item?.isCancelled
+            return item?.isCancelled===true
               ? Number(accumulator) +
                   Number(item?.unitPrice) *
                     (item?.quantity ? item?.quantity : 1)
@@ -140,7 +140,7 @@ apiSchemaData.employerToPay= localSponshipAmount
         localTotalAfterDiscount -
           (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
           tableItemData?.reduce(function (accumulator: any, item: any) {
-            return item?.isCancelled
+            return item?.isCancelled ===true
               ? Number(accumulator) + Number(item?.totalAfterDiscount)
               : Number(accumulator) + Number(0);
           }, 0) <
@@ -158,7 +158,7 @@ apiSchemaData.employerToPay= localSponshipAmount
                 : 0) -
               (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
               tableItemData?.reduce(function (accumulator: any, item: any) {
-                return item?.isCancelled
+                return item?.isCancelled ===true
                   ? Number(accumulator) + Number(item?.totalAfterDiscount)
                   : Number(accumulator) + Number(0);
               }, 0)
