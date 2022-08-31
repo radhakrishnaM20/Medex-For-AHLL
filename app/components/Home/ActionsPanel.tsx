@@ -69,13 +69,6 @@ const secondaryActions = [
     iconForeground: "text-orange-700",
     iconBackground: "bg-orange-50",
   },
-  {
-    icon: ExclamationCircleIcon,
-    name: "Discount Approval Desk",
-    href: "/billing/pendingDiscountOrders",
-    iconForeground: "text-red-700",
-    iconBackground: "bg-red-50",
-  },
 ];
 
 function classNames(...classes: any) {
