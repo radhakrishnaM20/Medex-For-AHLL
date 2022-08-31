@@ -8,6 +8,7 @@ import {
   ExclamationCircleIcon,
   ReceiptRefundIcon,
   ShoppingCartIcon,
+  ViewListIcon,
   UsersIcon,
 } from "@heroicons/react/outline";
 import EmrStudioConfig from "../../config/medexAppsConfig";
@@ -68,6 +69,26 @@ const secondaryActions = [
     href: "/discountPlan/getAllDiscountPlans",
     iconForeground: "text-orange-700",
     iconBackground: "bg-orange-50",
+  },
+  {
+    icon: ExclamationCircleIcon,
+    name: "Discount Approval Desk",
+    href: "/billing/pendingDiscountOrders",
+    iconForeground: "text-red-700",
+    iconBackground: "bg-red-50",
+  },
+  {
+    name: "Doctor Tariff Plan",
+    href: "/DoctorTariffPlan/createDoctorTariffPlan",
+    icon: CollectionOutline,
+    current: false,
+  },
+  {
+    icon: ViewListIcon,
+    name: "Doctor Tariff List",
+    href: "/DoctorTariffPlan/getAllDoctorTariffPlan",
+    iconForeground: "text-red-700",
+    iconBackground: "bg-red-50",
   },
 ];
 

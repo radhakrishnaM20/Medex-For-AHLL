@@ -6,7 +6,7 @@ import { Dialog, Transition } from '@headlessui/react'
 import { CheckIcon } from '@heroicons/react/outline'
 import { useAppSelector } from "../../redux/hooks";
 import AHLLBilling from "../../services/ahllbilling.service";
-import Loader from "../Billing/Loader";
+
 
 
 
@@ -34,6 +34,7 @@ const Wallet = ({ getPatientData }: any) => {
         (state: any) => state.loggedInUserInfo
     );
 
+    console.log(walletData, "WalletData")
     //===============getting Wallet data and patient Data  Handler Fucntion Starts {Running in UseEffect} ==================//
     const walletHandler = async (getPatientData: any) => {
         const patientNumber = Number(getPatientData?.data?.user?.appUserInfo?.mobileNumber);
@@ -73,7 +74,7 @@ const Wallet = ({ getPatientData }: any) => {
                         "prismUHID": getPatientData?.prismUHID,
                     },
                     "transactionType": "credit",
-                    "transactionAmount": 0 
+                    "transactionAmount": 0
                 }
                 await ahllWalletService.createWallet(createWalletObj);
                 setSuccessMessage("Wallet Created Succesfully")
@@ -99,27 +100,41 @@ const Wallet = ({ getPatientData }: any) => {
         itemName: "recharge",
         amountInPaise: walletTransferAmount * 100,
         price: walletTransferAmount,
-        unitPrice: walletTransferAmount,
+        netValue: walletTransferAmount,
         quantity: 1
     }];
 
-    const paymentOrderCreate: any = {
-        clientId: getPatientData?.appId,
+
+    const paymentOrderCreate = {
+        clientId: getPatientData?.data?.user?.appUserId,
         facilityInfo: loggedInUser?.decodedTokenInfo?.facility,
-        medexOrderId: walletData?.data?.singleWalletData?.walletId,
-        merchantId: process.env.NEXT_PUBLIC_MERCHANT_ID, //"Fgo0iDPgJGABaR",
+        orderRefId: walletData?.data?.singleWalletData?.walletId,
         lineItems: WalletDetails,
-        redirectUrl: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/Walletpaymentsuccess`,
-        referenceId: getPatientData?.data?.user?.appUserId,
-        extraInfo: walletTransferAmount * 100,
-        finalAmount: walletTransferAmount * 100
+        successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/Walletpaymentsuccess`,
+        failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/Walletpaymentsuccess`,
+        webhookUrl: ahllWalletService.successCallBackWebHook(),
+        customerInfo: {
+            customerId: getPatientData?.data?.user?.appUserId,
+            firstName: getPatientData?.data?.user?.appUserInfo?.firstName,
+            lastName: getPatientData?.data?.user?.appUserInfo?.lastName,
+            email: getPatientData?.data?.user?.appUserInfo?.email,
+            phoneNumber: getPatientData?.appUserInfo?.mobileNumber
+        },
+        checkoutAmount: walletTransferAmount * 100,
+        checkoutStatus: "initiated",
+        isAllowPartialPayment: false,
+        totalDisocuntAmount: 0,
+        totalGstAmount: 0
     };
+
+    console.log(paymentOrderCreate, "patientData")
 
 
     const createPaymentOrder = async () => {
 
         setLoading(true);
         AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+            console.log(res, "responseAAAAA")
             if (res?.data?.checkoutId) {
                 if (res?.data?.checkoutId) {
                     let razorpayLink = AHLLBilling.connectRazorpaygateway(
@@ -183,7 +198,7 @@ const Wallet = ({ getPatientData }: any) => {
                                 <div className="grid grid-cols-1">
                                     <div className="flex text-center">
                                         <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3 mr-2" onClick={(e) => setFalgForAmount(true)}> Amount Deposit</button>
-                                        <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3" onClick={() => routerNew.push({ pathname: '../billing/wallethistory', query: { customerNumber: getPatientData?.appUserInfo?.mobileNumber } })}>View History</button>
+                                        <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3" onClick={() => routerNew.push({ pathname: '../billing/wallethistory', query: { customerNumber: getPatientData?.data?.user?.appUserInfo?.mobileNumber } })}>View History</button>
                                     </div>
                                 </div>
                             </section> : ""

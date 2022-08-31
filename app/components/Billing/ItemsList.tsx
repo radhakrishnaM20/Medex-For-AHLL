@@ -378,6 +378,16 @@ const ItemsList = ({
                       </th>
                     }
 
+                    {/* {ApiData?.orderType ===
+                    MedexOrderType.RETAIL ? (
+                      <th
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                      >
+                        Inclusion Details
+                      </th>
+                    ) : null} */}
+
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
@@ -506,7 +516,7 @@ const ItemsList = ({
                                     onClick={(e) => showSlider(contest)}
                                     className="underline text-grey-700 mt-2 mr-2 cursor-pointer"
                                   >
-                                    {contest?.itemName}
+                                    {contest?.itemName }
                                   </a>
                                 ) : (
                                   contest?.itemName
