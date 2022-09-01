@@ -71,13 +71,6 @@ const secondaryActions = [
     iconBackground: "bg-orange-50",
   },
   {
-    icon: ExclamationCircleIcon,
-    name: "Discount Approval Desk",
-    href: "/billing/pendingDiscountOrders",
-    iconForeground: "text-red-700",
-    iconBackground: "bg-red-50",
-  },
-  {
     name: "Doctor Tariff Plan",
     href: "/DoctorTariffPlan/createDoctorTariffPlan",
     icon: CollectionOutline,
