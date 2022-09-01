@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import ahllWalletService from "../../services/walletService.service";
 import { SearchIcon } from '@heroicons/react/solid'
 import { useRouter } from "next/router";
+
 import Fuse from "fuse.js";
 import { dateNew } from "./ReUsableFunctions";
 const CustomerWalletHistory = ({ patientNumber }: any) => {
@@ -11,12 +12,10 @@ const CustomerWalletHistory = ({ patientNumber }: any) => {
     const [filterData, setFilterData] = useState([]);
     const [transationTypeFilter, setTransationTypeFilter] = useState([]);
 
-    console.log(patientNumber, "Props Coming From Another ")
-    const router = useRouter();
-
-
+    const customerNumber = Number(patientNumber);
+const router = useRouter();
     const getHistory = async () => {
-        const walletHistoryData = await ahllWalletService.getWalletHistoryByNumber(patientNumber ? patientNumber : router?.query?.customerNumber);
+        const walletHistoryData = await ahllWalletService.getWalletHistoryByNumber(patientNumber?patientNumber:router?.query?.customerNumber);
         setWalletHistory(walletHistoryData?.data?.getHistory);
         setTransationTypeFilter(walletHistoryData?.data?.getHistory)
         setFilterData(walletHistoryData?.data?.getHistory);
@@ -86,11 +85,11 @@ const CustomerWalletHistory = ({ patientNumber }: any) => {
                     <div className="flex mt-2 mb-5 ml-1">
                         <small className="self-end">You can search by transaction type , Name , Email and Mobile Number</small>
                     </div>
-                    <div className="-my-2 -mx-4 sm:-mx-6 lg:-mx-8" >
+                    <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
                         <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
                             <div className="pb-5 "> <h2 className="text-2xl font-bold">Transaction History</h2></div>
-                            <div className="overflow-auto  shadow ring-1 ring-black ring-opacity-5 md:rounded-lg mb-2">
-                                <table className="min-w-full divide-y divide-gray-300 ">
+                            <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg mb-2">
+                                <table className="min-w-full divide-y divide-gray-300">
                                     <thead className="bg-gray-50">
                                         <tr>
                                             <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
