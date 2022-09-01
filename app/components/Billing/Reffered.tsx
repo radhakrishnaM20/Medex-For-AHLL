@@ -105,15 +105,13 @@ function Reffered({ ApiData, setApiSchemaData }: any) {
           Referred By
         </label>
         <div className="mt-1 sm:mt-0 sm:col-span-2 items-center">
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-            <select
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5" >
+            <select  
               onChange={(e) => {
                 getRefferdBy(e);
               }}
               disabled={
-                ApiData?.status === MedexOrderStatus.PENDING ||
-                ApiData?.status === MedexOrderStatus.CLOSED ||
-                ApiData?.status === MedexOrderStatus.CANCELLED
+                (ApiData?.status == MedexOrderStatus.OPEN||ApiData?.status == MedexOrderStatus.NEW)?false:true
               }
               id="payment"
               name="payment"

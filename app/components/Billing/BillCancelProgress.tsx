@@ -215,20 +215,20 @@ const BillCancelProgress = () => {
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
 
-      <div style={{ marginTop: "10%" }}>
-        {apiSchemaData?.orderType === MedexOrderType.RETAIL ? (
+      <div style={{ marginTop: "10%" }} >
+        {/* {apiSchemaData?.orderType === MedexOrderType.RETAIL ? (
           <BillRetail
             apiData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
             setTableItemData={setTableItemData}
             tableItemData={tableItemData}
           />
-        ) : null}
+        ) : null} */}
       </div>
 
       {router?.route ===
-      "/billing/BillCancelProgressPage" ? null : apiSchemaData?.orderType ===
-        MedexOrderType.CORPORATE_AGREEMENT ? (
+        "/billing/BillCancelProgressPage" ? null : apiSchemaData?.orderType ===
+          MedexOrderType.CORPORATE_AGREEMENT ? (
         <BillCoorporate
           apiData={apiSchemaData}
           setTableItemData={setTableItemData}
@@ -237,7 +237,7 @@ const BillCancelProgress = () => {
         />
       ) : null}
 
-      <div>
+      {/* <div>
         {apiSchemaData?.orderType === MedexOrderType.RETAIL ||
         apiSchemaData?.rateCardInfo?.rateCardId ? (
           <BillAddItem
@@ -247,22 +247,25 @@ const BillCancelProgress = () => {
             setTableItemData={setTableItemData}
           />
         ) : null}
-      </div>
+      </div> */}
       <div>
         {apiSchemaData?.status === MedexOrderStatus.PENDING ||
-        apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
+          apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
           <Message
             apiSchemaData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
-            // creditAt={creditAt}
-            // setCreditAt={setCreditAt}
+          // creditAt={creditAt}
+          // setCreditAt={setCreditAt}
           />
         ) : null}
       </div>
 
       <div className="mb-24">
-        <AdditionalCancellationInfo 
-        apiSchemaData={apiSchemaData} />
+        {
+          apiSchemaData?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? <AdditionalCancellationInfo
+            apiSchemaData={apiSchemaData} /> : null
+        }
+
       </div>
 
       <div>
