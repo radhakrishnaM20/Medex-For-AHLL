@@ -107,12 +107,6 @@ const navigation = [
     icon: CollectionOutline,
     current: false,
   },
-  {
-    name: "Discount Approval Desk",
-    href: "/billing/pendingDiscountOrders",
-    icon: ExclamationCircleIcon,
-    current: false,
-  },
 ];
 const secondaryNavigation = [
   { name: "Settings", href: "#", icon: CogIcon },
