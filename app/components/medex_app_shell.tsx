@@ -344,10 +344,10 @@ function MedeXAppShell({
         <div className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r">
           {/* Sidebar component, swap this element with another sidebar if you like */}
           <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-auto divide-y divide-primary-800">
-            <div className="flex items-center flex-shrink-0 p-4 bg-primary-800">
+            <div className="flex items-center flex-shrink-0 p-4 bg-primary-800 border-b-white">
               <img
                 onClick={() => (window.location.href = "/")}
-                className="h-20 w-auto cursor-pointer mb-4"
+                className="h-12 w-auto cursor-pointer mb-4"
                 src="/ahll_logo_white.png"
                 alt="AHLL"
               />
@@ -395,14 +395,14 @@ function MedeXAppShell({
           </div>
         </div>
 
-        <div className="lg:pl-64 flex flex-col flex-1">
+        <div className="lg:pl-64 flex flex-col flex-1 overflow-hidden">
           {/* When the mobile menu is open, add `overflow-hidden` to the `body` element to prevent double scrollbars */}
           <Popover
             as="header"
             className={({ open }) =>
               classNames(
-                open ? "fixed inset-0 z-40 overflow-y-auto" : "",
-                "bg-white shadow-sm lg:static lg:overflow-y-visible"
+                open ? "fixed inset-0 z-40 overflow-y-hidden" : "",
+                "bg-white shadow-sm lg:static lg:overflow-y-hidden"
               )
             }
           >
