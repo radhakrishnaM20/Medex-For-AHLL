@@ -124,7 +124,7 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
   };
   console.log(getRateCardIds, "all rate card ids");
   let collectRateCardId: any = [];
-  getRateCardIds.map((rateCardIds: any) => {
+  getRateCardIds?.map((rateCardIds: any) => {
     collectRateCardId.push(rateCardIds.rateCardId);
   });
   console.log(collectRateCardId, " get rate card id");

@@ -5,7 +5,7 @@ import { optionHandler } from "./ReUsableFunctions";
 import itemMaster from "../../services/content.service";
 import { Combobox } from "@headlessui/react";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
-import { MedexOrderStatus } from "../../models/MedexOrder";
+import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 
 import refferalsservice from "../../services/referrals.service";
 import { stringify } from "querystring";
@@ -111,6 +111,7 @@ function Reffered({ ApiData, setApiSchemaData }: any) {
                 getRefferdBy(e);
               }}
               disabled={
+                (ApiData?.orderType===MedexOrderType?.CUSTOM && ApiData?.status == MedexOrderStatus.OPEN)?true:
                 (ApiData?.status == MedexOrderStatus.OPEN||ApiData?.status == MedexOrderStatus.NEW)?false:true
               }
               id="payment"

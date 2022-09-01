@@ -513,7 +513,7 @@ const RetailBill = () => {
             if (res?.data?.status === "Success") {
               console.log(res, "OrderCreate res");
               apiSchemaData.checkoutId = res?.data?.checkoutId;
-
+            //  router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
               AHLLBilling.updateCheckoutIdByOrderId(
                 orderId,
                 apiSchemaData.checkoutId
@@ -543,7 +543,7 @@ const RetailBill = () => {
           if (res?.data?.status === "Success") {
             console.log(res, "OrderCreate res");
             apiSchemaData.checkoutId = res?.data?.checkoutId;
-
+           // router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
             AHLLBilling.updateCheckoutIdByOrderId(
               apiSchemaData?.orderId,
               apiSchemaData?.checkoutId
@@ -566,6 +566,7 @@ const RetailBill = () => {
           }
         });
       } else {
+       // router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
         let razorpayLink = AHLLBilling.connectRazorpaygateway(
           apiSchemaData?.checkoutId,
           apiSchemaData?.customerInfo?.phone,

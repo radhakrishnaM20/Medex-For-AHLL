@@ -39,6 +39,7 @@ import { parse } from "node:path/win32";
 import moment from "moment";
 import AlertMesseages from "./AlertMesseages";
 import Loader from "./Loader";
+import { CustomCancelApprovalInfo } from "./CustomCancelApprovalInfo";
 
 const initialValues = {
   clientType: "",
@@ -892,6 +893,12 @@ const ViewCustomPage = () => {
       <div>
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
+      {
+        apiSchemaData?.rejectInfo?.rejectedReason ?
+          <div style={{ marginTop: "10%" }}>
+            <CustomCancelApprovalInfo ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
+          </div> : null
+      }
 
       <div style={{ marginTop: "10%" }}>
         {/* {apiSchemaData?.orderType === MedexOrderType.RETAIL || apiSchemaData?.rateCardInfo?.rateCardId ? ( */}
