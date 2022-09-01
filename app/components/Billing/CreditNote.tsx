@@ -60,7 +60,7 @@ function CreditNote() {
       orderIdFromCreditNote = getCreditNoteData?.data?.CreditNote?.orderId;
       // setOrderIdFromCreditNote(orderIdFromCreditNote);
     }
-
+    alert("hjh")
     //==================================Credit Note Data By OrderId==================================
     const getDataFromOrderId =
       await AHLLBilling.getOrderByOrderId(
@@ -201,7 +201,7 @@ function CreditNote() {
     setCancelItems(selectedRateCardList);
   };
 
-  
+
   useEffect(() => {
     getOrderIdDetails();
 

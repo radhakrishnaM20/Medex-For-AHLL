@@ -1,5 +1,5 @@
 class CONFIG {
-  constructor() {}
+  constructor() { }
   getAudience() {
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
       case "play":
@@ -23,6 +23,7 @@ class CONFIG {
           createCreditNote: "credit-notes/create",
           crditNoteList: "credit-notes/list",
           getCreditNoteByCrditNoteId: "credit-notes/creditnote",
+          getCreditNoteByPatientId: "credit-notes/creditnoteBypatientId"
         },
       },
     };
