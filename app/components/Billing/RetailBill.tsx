@@ -60,6 +60,49 @@ const RetailBill = () => {
   const [openConsultation, setOpenConsultation] = useState(false);
   const [consultationData, setConsultationData] = useState({});
 
+  const paymentOrderCreate = {
+    clientId: apiSchemaData?.clientId,
+    facilityInfo: apiSchemaData?.facilityInfo,
+    orderRefId: apiSchemaData?.orderId ? apiSchemaData?.orderId : "",
+    lineItems: tableItemData,
+    successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
+    failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
+    webhookUrl: AHLLBilling.ordersWebhookURL(),
+    customerInfo: {
+      customerId: apiSchemaData?.customerInfo?.appUserId,
+      firstName:
+        apiSchemaData?.customerInfo?.fullName?.split(" ").length > 0
+          ? apiSchemaData?.customerInfo?.fullName?.split(" ")[0]
+          : apiSchemaData?.customerInfo?.fullName,
+      lastName:
+        apiSchemaData?.customerInfo?.fullName?.split(" ").length > 1
+          ? apiSchemaData?.customerInfo?.fullName?.split(" ")[1]
+          : apiSchemaData?.customerInfo?.fullName,
+      email: apiSchemaData?.customerInfo?.email,
+      phoneNumber: apiSchemaData?.customerInfo?.phone,
+    },
+    checkoutAmount:
+      partialAmount > 0
+        ? Math.round(partialAmount * 100)
+        : Math.round(apiSchemaData?.totalAfterDiscount) * 100,
+    checkoutStatus: "initiated",
+    isAllowPartialPayment: true,
+    totalDisocuntAmount: tableItemData?.reduce(function (
+      accumulator: any,
+      item: any
+    ) {
+      return Number(accumulator) + Math.round(Number(item?.totalAfterDiscount));
+    },
+    0),
+    totalGstAmount: tableItemData?.reduce(function (
+      accumulator: any,
+      item: any
+    ) {
+      return Number(accumulator) + Number(item?.taxAfterDiscount);
+    },
+    0),
+  };
+
   let estimateRoutingStatus = false;
   // let getDiscountStatus;
   const getData = async () => {
@@ -359,48 +402,7 @@ const RetailBill = () => {
     objPackageList.push(packageschema);
   });
 
-  const paymentOrderCreate = {
-    clientId: apiSchemaData?.clientId,
-    facilityInfo: apiSchemaData?.facilityInfo,
-    orderRefId: apiSchemaData?.orderId ? apiSchemaData?.orderId : "",
-    lineItems: tableItemData,
-    successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-    failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-    webhookUrl: AHLLBilling.ordersWebhookURL(),
-    customerInfo: {
-      customerId: apiSchemaData?.customerInfo?.appUserId,
-      firstName:
-        apiSchemaData?.customerInfo?.fullName?.split(" ").length > 0
-          ? apiSchemaData?.customerInfo?.fullName?.split(" ")[0]
-          : apiSchemaData?.customerInfo?.fullName,
-      lastName:
-        apiSchemaData?.customerInfo?.fullName?.split(" ").length > 1
-          ? apiSchemaData?.customerInfo?.fullName?.split(" ")[1]
-          : apiSchemaData?.customerInfo?.fullName,
-      email: apiSchemaData?.customerInfo?.email,
-      phoneNumber: apiSchemaData?.customerInfo?.phone,
-    },
-    checkoutAmount: partialAmount
-      ? Math.round(partialAmount * 100)
-      : Math.round(apiSchemaData?.totalAfterDiscount) * 100,
-    checkoutStatus: "initiated",
-    isAllowPartialPayment: true,
-    totalDisocuntAmount: tableItemData?.reduce(function (
-      accumulator: any,
-      item: any
-    ) {
-      return Number(accumulator) + Number(item?.totalAfterDiscount);
-    },
-    0),
-    totalGstAmount: tableItemData?.reduce(function (
-      accumulator: any,
-      item: any
-    ) {
-      return Number(accumulator) + Number(item?.taxAfterDiscount);
-    },
-    0),
-  };
-
+  console.log(paymentOrderCreate, "partial amount passing");
   console.log(dueAmount, "dueAmount");
 
   const exchangeToken = localStorage.getItem("exchangeToken");
@@ -492,9 +494,10 @@ const RetailBill = () => {
   //   }
   // };
 
-  const createPaymentOrder = async () => {
+  const createPaymentOrder = () => {
     let openDate = moment(new Date()).unix();
-    if (queryId) {
+    console.log(router.query?.visitId, "router.query?.visitId");
+    if (router.query?.visitId) {
       apiSchemaData.openInfo.openedAt = openDate;
       apiSchemaData.status = MedexOrderStatus.OPEN;
       apiSchemaData.orderType = MedexOrderType.RETAIL;
@@ -503,15 +506,44 @@ const RetailBill = () => {
       AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
-        paymentOrderCreate.checkoutAmount = partialAmount
-          ? partialAmount * 100
-          : apiSchemaData?.totalAfterDiscount * 100;
-        console.log(
-          apiSchemaData?.checkoutId,
-          paymentOrderCreate,
-          "checkoutId "
-        );
+        (paymentOrderCreate.checkoutAmount =
+          partialAmount > 0
+            ? Math.round(partialAmount * 100)
+            : Math.round(apiSchemaData?.totalAfterDiscount) * 100),
+          console.log(
+            apiSchemaData?.checkoutId,
+            paymentOrderCreate,
+            "schema passing in !checkoutId checkoutId "
+          );
         if (!apiSchemaData?.checkoutId) {
+          AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+            if (res?.data?.status === "Success") {
+              console.log(res, "OrderCreate res");
+              apiSchemaData.checkoutId = res?.data?.checkoutId;
+
+              AHLLBilling.updateCheckoutIdByOrderId(
+                orderId,
+                apiSchemaData.checkoutId
+              )
+                .then((res) => {
+                  if (res?.data?.status === "Success") {
+                    //apiSchemaData.checkoutId = res?.data?.checkoutId;
+                    let razorpayLink = AHLLBilling.connectRazorpaygateway(
+                      apiSchemaData?.checkoutId,
+                      apiSchemaData?.customerInfo?.phone,
+                      apiSchemaData?.customerInfo?.email,
+                      apiSchemaData?.customerInfo?.appUserId
+                    );
+                    router.push(razorpayLink);
+                    console.log(razorpayLink, "razor pay link from visit id");
+                  }
+                })
+                .catch((err) => {
+                  console.log(err);
+                });
+            }
+          });
+        } else {
           AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
             if (res?.data?.status === "Success") {
               console.log(res, "OrderCreate res");
@@ -542,6 +574,10 @@ const RetailBill = () => {
       });
     } else {
       if (!apiSchemaData?.checkoutId) {
+        paymentOrderCreate.checkoutAmount =
+          partialAmount > 0
+            ? Math.round(partialAmount * 100)
+            : Math.round(apiSchemaData?.totalAfterDiscount) * 100;
         console.log(paymentOrderCreate, "schema passing in !checkoutId");
         AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
           if (res?.data?.status === "Success") {
@@ -584,7 +620,6 @@ const RetailBill = () => {
   };
 
   console.log(paymentOrderCreate, "paymentOrderCreate");
-
   //=====================================update order ===================
   const updateOrderDetails = () => {
     if (apiSchemaData?.status === MedexOrderStatus.NEW) {
@@ -686,8 +721,8 @@ const RetailBill = () => {
     if (e.target.value > apiSchemaData?.customerToPay) {
       setAlertMessageStatus(true);
       setAlertMessage("You are paying more than net amount to pay!!!");
-      e.target.value = apiSchemaData?.customerToPay;
-      setpartialAmount(apiSchemaData?.customerToPay);
+      e.target.value = apiSchemaData?.totalAfterDiscount;
+      setpartialAmount(apiSchemaData?.totalAfterDiscount);
     } else {
       setpartialAmount(e.target.value);
     }
