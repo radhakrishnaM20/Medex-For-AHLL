@@ -196,7 +196,7 @@ const BillInfo = ({
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
     console.log(result.data.data.blobUrl, `blobyrll`);
-    setBlobUrl(result.data.data.blobUrl);
+    //setBlobUrl(result.data.data.blobUrl);
   };
 
   const isCorporateNamesHandler = (skuInclusion: any) => {

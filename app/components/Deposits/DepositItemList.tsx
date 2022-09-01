@@ -617,6 +617,8 @@ const ItemsList = ({
                             {idx + 1}
                           </td>
 
+                          
+
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             <div>
                               {contest?.item?.itemName
@@ -629,6 +631,7 @@ const ItemsList = ({
                               {contest?.subGroup?.subGroupName}(Sub-Group )
                             </div>
                           </td>
+
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {MedexOrderType.CUSTOM === ApiData?.orderType ? (
