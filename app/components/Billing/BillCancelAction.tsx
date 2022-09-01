@@ -148,7 +148,6 @@ const BillCancelAction = ({
     }
 
     if (selectedApproval.title === ApprovalType.APPROVED) {
-      // console.log(ApiData, "hellop");
       if (approvalAmount <= 0 || approvalAmount > Math.round(refund) / 100) {
         setTitleDatavalue("Please Enter Approval Amount");
         setOpen(true);
@@ -156,6 +155,7 @@ const BillCancelAction = ({
         return;
       }
     }
+
     if (selectedApproval.title === ApprovalType.APPROVED) {
       const creditNoteShema = {
         invoiceId: "",

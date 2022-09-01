@@ -32,7 +32,7 @@ const Message = ({
     (state) => state.preferences
   );
 
-  //console.log("loggedInUserPreferences", loggedInUserPreferences);
+  console.log("loggedInUserPreferences", loggedInUserPreferences);
   const preference = loggedInUserPreferences.find(
     (pref: any) => pref.preferenceType === PREFERENCE_TYPES.BILLING
   );
@@ -158,7 +158,8 @@ const Message = ({
             Select Refund Mode{" "}
           </option>
 
-          {preference?.preferenceInfo?.refundConfig?.refundModes?.map(
+          {(preference=== undefined|| preference=== null)?null:
+          preference?.preferenceInfo?.refundConfig?.refundModes?.map(
             (refundType: any) => (
               <option value={refundType?.type}>{refundType?.type}</option>
             )

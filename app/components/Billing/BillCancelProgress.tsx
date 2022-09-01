@@ -75,7 +75,7 @@ const BillCancelProgress = () => {
   const getData = async () => {
     let amountPaid = 0;
     try {
-      if (router.query.orderId) {
+      if (router?.query?.orderId) {
         const medexOrder = await AHLLBilling.getOrderByOrderId(
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -186,7 +186,7 @@ const BillCancelProgress = () => {
 
   useEffect(() => {
     getData();
-    setApiSchemaData(apiSchemaFormat);
+   // setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   console.log("router", router);
@@ -207,16 +207,16 @@ const BillCancelProgress = () => {
           setApiSchemaData={setApiSchemaData}
         />
       </div>
-      <div>
+      <div className="mb-28">
         <BillCustomerInfo customerDetails={apiSchemaData} />
       </div>
 
-      <div>
+      {/* <div>
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
-      </div>
+      </div> */}
 
-      <div style={{ marginTop: "10%" }}>
-        {apiSchemaData?.orderType === MedexOrderType.RETAIL ? (
+      {/* <div style={{ marginTop: "10%" }}>
+        {apiSchemaData?.orderType === MedexOrderType.RETAIL && apiSchemaData?.status !== MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? (
           <BillRetail
             apiData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
@@ -224,7 +224,7 @@ const BillCancelProgress = () => {
             tableItemData={tableItemData}
           />
         ) : null}
-      </div>
+      </div> */}
 
       {router?.route ===
       "/billing/BillCancelProgressPage" ? null : apiSchemaData?.orderType ===
@@ -237,7 +237,7 @@ const BillCancelProgress = () => {
         />
       ) : null}
 
-      <div>
+      {/* <div>
         {apiSchemaData?.orderType === MedexOrderType.RETAIL ||
         apiSchemaData?.rateCardInfo?.rateCardId ? (
           <BillAddItem
@@ -247,7 +247,8 @@ const BillCancelProgress = () => {
             setTableItemData={setTableItemData}
           />
         ) : null}
-      </div>
+      </div> */}
+      
       <div>
         {apiSchemaData?.status === MedexOrderStatus.PENDING ||
         apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
