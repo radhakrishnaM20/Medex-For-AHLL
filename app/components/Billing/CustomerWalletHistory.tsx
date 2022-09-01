@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import ahllWalletService from "../../services/walletService.service";
 import { SearchIcon } from '@heroicons/react/solid'
+import { useRouter } from "next/router";
 
 import Fuse from "fuse.js";
 import { dateNew } from "./ReUsableFunctions";
@@ -12,9 +13,9 @@ const CustomerWalletHistory = ({ patientNumber }: any) => {
     const [transationTypeFilter, setTransationTypeFilter] = useState([]);
 
     const customerNumber = Number(patientNumber);
-
+const router = useRouter();
     const getHistory = async () => {
-        const walletHistoryData = await ahllWalletService.getWalletHistoryByNumber(customerNumber);
+        const walletHistoryData = await ahllWalletService.getWalletHistoryByNumber(patientNumber?patientNumber:router?.query?.customerNumber);
         setWalletHistory(walletHistoryData?.data?.getHistory);
         setTransationTypeFilter(walletHistoryData?.data?.getHistory)
         setFilterData(walletHistoryData?.data?.getHistory);
