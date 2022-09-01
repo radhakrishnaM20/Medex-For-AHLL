@@ -35,6 +35,7 @@ import { ordersSchema } from "../../schemaFiles/orders";
 import { parse } from "node:path/win32";
 import moment from "moment";
 import { AdditionalCancellationInfo } from "./AdditionalCancellationInfo";
+import { AdditionalEMIInProgressInfo } from "./AdditionalEMIInProgressInfo";
 
 const initialValues = {
   clientType: "",
@@ -75,7 +76,7 @@ const BillCancelProgress = () => {
   const getData = async () => {
     let amountPaid = 0;
     try {
-      if (router.query.orderId) {
+      if (router?.query?.orderId) {
         const medexOrder = await AHLLBilling.getOrderByOrderId(
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -160,6 +161,7 @@ const BillCancelProgress = () => {
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
+        apiSchemaFormat.sponsorInfo = medexOrder?.sponsorInfo;
 
         setTableItemData(medexOrder?.lineItems);
         setApiSchemaData(apiSchemaFormat);
@@ -262,8 +264,14 @@ const BillCancelProgress = () => {
 
       <div className="mb-24">
         {
-          apiSchemaData?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? <AdditionalCancellationInfo
+          apiSchemaData?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? 
+          <AdditionalCancellationInfo
             apiSchemaData={apiSchemaData} /> : null
+        }
+        {
+           apiSchemaData?.status === MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS ? 
+           <AdditionalEMIInProgressInfo
+             apiSchemaData={apiSchemaData} /> : null
         }
 
       </div>

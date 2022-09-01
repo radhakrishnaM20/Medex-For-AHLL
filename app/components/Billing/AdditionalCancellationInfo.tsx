@@ -1,6 +1,6 @@
 import moment from "moment";
 
-export const AdditionalCancellationInfo = (apiSchemaData: any) => {
+export const AdditionalCancellationInfo = ({apiSchemaData}: any) => {
   console.log("1234", apiSchemaData);
   // var cancelledAt = new Date(cancelInfo?.cancelInfo?.cancelledAt * 1000)
   // console.log("cancelled at", cancelledAt)
@@ -19,7 +19,7 @@ export const AdditionalCancellationInfo = (apiSchemaData: any) => {
                 Reason for cancellation
               </dt>
               <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
-                <p>{apiSchemaData?.apiSchemaData?.cancelInfo?.cancelReason}</p>
+                <p>{apiSchemaData?.cancelInfo?.cancelReason}</p>
               </dd>
             </div>
 
@@ -30,70 +30,70 @@ export const AdditionalCancellationInfo = (apiSchemaData: any) => {
               <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
                 <p>
                   {moment(
-                    apiSchemaData?.apiSchemaData?.cancelInfo?.cancelledAt
+                    apiSchemaData?.cancelInfo?.cancelledAt
                   ).format("lll")
                     ? moment(
-                        apiSchemaData?.apiSchemaData?.cancelInfo?.cancelledAt
+                        apiSchemaData?.cancelInfo?.cancelledAt
                       ).format("lll")
                     : "---"}
                 </p>
               </dd>
             </div>
 
-            {apiSchemaData?.apiSchemaData?.refundInfo?.refundTypes?.refundType ===
+            {apiSchemaData?.refundInfo?.refundTypes?.refundType ===
             "bank_transfer" ? (
                  <div className="sm:col-span-1">
                 <dt className="text-sm font-medium text-gray-500">
                   Account Name
                 </dt>
                 <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
-                  <p>{apiSchemaData?.apiSchemaData?.refundInfo?.refundTypes?.refundDetails?.accountName}</p>
+                  <p>{apiSchemaData?.refundInfo?.refundTypes?.refundDetails?.accountName}</p>
                 </dd>
               </div>             
             ) : null}
-            {apiSchemaData?.apiSchemaData?.refundInfo?.refundTypes?.refundType ===
+            {apiSchemaData?.refundInfo?.refundTypes?.refundType ===
             "bank_transfer" ? ( 
             <div className="sm:col-span-1">
             <dt className="text-sm font-medium text-gray-500">
               Account Number
             </dt>
             <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
-              <p>{apiSchemaData?.apiSchemaData?.refundInfo?.refundTypes?.refundDetails?.accountNo}</p>
+              <p>{apiSchemaData?.refundInfo?.refundTypes?.refundDetails?.accountNo}</p>
             </dd>
           </div>
           ) : null}
-            {apiSchemaData?.apiSchemaData?.refundInfo?.refundTypes?.refundType ===
+            {apiSchemaData?.refundInfo?.refundTypes?.refundType ===
               "bank_transfer" ? (
               <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-gray-500">
                 IFSC
               </dt>
               <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
-                <p>{apiSchemaData?.apiSchemaData?.refundInfo?.refundTypes?.refundDetails?.ifsc}</p>
+                <p>{apiSchemaData?.refundInfo?.refundTypes?.refundDetails?.ifsc}</p>
               </dd>
             </div>) : null}
-              {apiSchemaData?.apiSchemaData?.refundInfo?.refundTypes?.refundType ===
+              {apiSchemaData?.refundInfo?.refundTypes?.refundType ===
                 "bank_transfer" ? (<div className="sm:col-span-1">
                 <dt className="text-sm font-medium text-gray-500">
                   Supporting Documents
                 </dt>
                 <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
                   <p className="underline text-blue-600">
-                  <a href={apiSchemaData?.apiSchemaData?.refundInfo?.refundTypes.supportDocument} className="text-blue" target="_blank" >
+                  <a href={apiSchemaData?.refundInfo?.refundTypes.supportDocument} className="text-blue" target="_blank" >
                     View Document</a>
                   </p>
                 </dd>
               </div>) : null}
 
 
-            {apiSchemaData?.apiSchemaData?.refundInfo?.refundTypes?.refundType ==
+            {apiSchemaData?.refundInfo?.refundTypes?.refundType ==
             "upi" ? (
               <div className="sm:col-span-1">
                 <dt className="text-sm font-medium text-gray-500">
                   UPI ID
                 </dt>
                 <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
-                  <p>{apiSchemaData?.apiSchemaData?.refundInfo?.refundTypes?.refundDetails?.upiId}</p>
+                  <p>{apiSchemaData?.refundInfo?.refundTypes?.refundDetails?.upiId}</p>
                 </dd>
               </div>
 
