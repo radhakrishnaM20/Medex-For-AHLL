@@ -389,7 +389,7 @@ const RetailBill = () => {
       accumulator: any,
       item: any
     ) {
-      return Number(accumulator) + Number(item?.priceAfterDiscount);
+      return Number(accumulator) + Number(item?.totalAfterDiscount);
     },
     0),
     totalGstAmount: tableItemData?.reduce(function (
@@ -506,7 +506,11 @@ const RetailBill = () => {
         paymentOrderCreate.checkoutAmount = partialAmount
           ? partialAmount * 100
           : apiSchemaData?.totalAfterDiscount * 100;
-        console.log(apiSchemaData?.checkoutId, "checkoutId ");
+        console.log(
+          apiSchemaData?.checkoutId,
+          paymentOrderCreate,
+          "checkoutId "
+        );
         if (!apiSchemaData?.checkoutId) {
           AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
             if (res?.data?.status === "Success") {
@@ -538,6 +542,7 @@ const RetailBill = () => {
       });
     } else {
       if (!apiSchemaData?.checkoutId) {
+        console.log(paymentOrderCreate, "schema passing in !checkoutId");
         AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
           if (res?.data?.status === "Success") {
             console.log(res, "OrderCreate res");
@@ -565,6 +570,8 @@ const RetailBill = () => {
           }
         });
       } else {
+        console.log(paymentOrderCreate, "schema passing in !checkoutId else");
+
         let razorpayLink = AHLLBilling.connectRazorpaygateway(
           apiSchemaData?.checkoutId,
           apiSchemaData?.customerInfo?.phone,
@@ -883,11 +890,11 @@ const RetailBill = () => {
           //   ? items?.skuPrice
           //   : items?.itemInfo?.itemPrice,
           items?.itemInfo?.itemPrice ||
-          (items?.newVisitTariff &&
+          (items?.visitCharge &&
             apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
             ? items?.itemInfo?.itemPrice
               ? items?.itemInfo?.itemPrice
-              : items?.newVisitTariff
+              : items?.visitCharge
             : items?.skuPrice,
         quantity: items?.skuQuantity ? items?.itemInfo?.itemQuantity : 1,
         price:
@@ -896,7 +903,7 @@ const RetailBill = () => {
             : items?.itemInfo?.itemPrice
             ? items?.itemInfo?.itemPrice *
               (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1)
-            : items?.newVisitTariff * 1,
+            : items?.visitCharge * 1,
         taxInfo: items?.itemInfo?.taxGroup?.taxGroupId
           ? items?.itemInfo?.taxGroup?.taxGroupId
           : items?.taxGroup?.taxGroupId,

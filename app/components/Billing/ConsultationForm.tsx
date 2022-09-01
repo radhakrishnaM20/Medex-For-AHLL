@@ -6,6 +6,7 @@ import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { Combobox } from "@headlessui/react";
 import Fuse from "fuse.js";
 import doctorTariffPlanServices from "../../services/doctorTariffPlan.service";
+import { el } from "date-fns/locale";
 
 const ConsultationForm = ({
   open,
@@ -14,9 +15,7 @@ const ConsultationForm = ({
   onItemSelected,
 }: any) => {
   const router = useRouter();
-  const disableModule = () => {
-    setOpen(false);
-  };
+  const disableModule = () => {};
   const [filterData, setFilterData] = useState([]);
   const [selectedPerson, setSelectedPerson] = useState();
   const [doctorsList, setDoctorsList] = useState([]);
@@ -25,6 +24,8 @@ const ConsultationForm = ({
   const [planName, setPlanName] = useState("");
   const [specialityName, setSpecialityName] = useState("");
   const [activeDoctorTariffPlan, setActiveDoctorTariffPlan] = useState([]);
+  const [getVisitType, setGetVisitType] = useState("");
+  const [selectedDoctorDetails, setSelectedDoctorDetails] = useState({});
 
   const getDate = (unix: any) => {
     return (
@@ -98,12 +99,24 @@ const ConsultationForm = ({
     setDoctorsList(doctorsListData);
   };
 
-  const addAsItem = (item: any) => {
-    console.log(item, "item data for ");
-    onItemSelected(item);
+  const addAsItem = () => {
+    let tempItem: any = { ...selectedDoctorDetails };
+    tempItem.typeOfVisit = getVisitType;
+    if (getVisitType === "reviewvisit") {
+      tempItem.visitCharge = tempItem?.reviewVisitTariff;
+    } else {
+      tempItem.visitCharge = tempItem?.newVisitTariff;
+    }
+    onItemSelected(tempItem);
+    console.log(tempItem, "item in add");
+    setOpen(false);
+  };
+  const addDoctorDetails = (item: any) => {
     setSpecialityName(item?.specialityInfo?.specialityName);
+    setSelectedDoctorDetails(item);
   };
   console.log(planName, "consultation data in form");
+  console.log(getVisitType, selectedDoctorDetails, "consultation details");
   return (
     <Transition.Root show={open} as={Fragment}>
       <Dialog as="div" className="relative z-10" onClose={setOpen}>
@@ -242,7 +255,7 @@ const ConsultationForm = ({
                       as="div"
                       value={doctorsList}
                       onChange={(item: any) => {
-                        addAsItem(item);
+                        addDoctorDetails(item);
                       }}
                     >
                       {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
@@ -325,6 +338,25 @@ const ConsultationForm = ({
                     />
                   </div>
                 </div>
+                <div>
+                  <div className="mt-3">
+                    <label htmlFor="">Select Visit Type</label>
+                  </div>
+                  <div>
+                    <select
+                      onChange={(e) => setGetVisitType(e.target.value)}
+                      name=""
+                      id=""
+                      className="border w-full rounded-md mt-1  border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                    >
+                      <option value="" hidden>
+                        Select One
+                      </option>
+                      <option value="newvisit">New Visit</option>
+                      <option value="reviewvisit">Review visit</option>
+                    </select>
+                  </div>
+                </div>
                 {/* <div className="flex mt-3">
                   <div>
                     <label htmlFor="">Select Consult Date</label>
@@ -346,7 +378,7 @@ const ConsultationForm = ({
                   <button
                     type="button"
                     className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                    onClick={disableModule}
+                    onClick={addAsItem}
                   >
                     OK
                   </button>

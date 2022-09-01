@@ -73,6 +73,8 @@ const BillActionCenter = ({
   tableItemData,
   approveDiscount,
   rejectDiscount,
+  discountAdmin,
+  setOpenCommentBox,
   approveCustomOrder,
 }: any) => {
   // const [creditAt, setCreditAt] = useState(initialValues);
@@ -94,7 +96,7 @@ const BillActionCenter = ({
   });
   const [refundMode, setRefundMode] = useState("");
 
-  console.log("ordersschemaaa", ordersSchema?.refundInfo);
+  console.log("ordersschemaaa", discountAdmin);
 
   // ordersSchema.refundInfo = {
   //   refundTo:{
@@ -340,6 +342,8 @@ const BillActionCenter = ({
     });
   };
 
+  console.log(discountAdmin, "discountAdmindiscountAdmindiscountAdmin");
+
   const goToApprove = () => {
     if (
       (ApiData?.discountInfo?.documentsRequired &&
@@ -505,7 +509,7 @@ const BillActionCenter = ({
               {ApiData?.status === MedexOrderStatus.CLOSED ||
               ApiData?.status === MedexOrderStatus.CANCELLED ||
               ApiData?.status === MedexOrderStatus.PENDING ||
-              router?.query?.toApprove ||
+              discountAdmin ||
               ApiData?.status ===
                 MedexOrderStatus.CANCELLATION_IN_PROGRESS ? null : (
                 //  {tableItemData : ""}
@@ -587,8 +591,7 @@ const BillActionCenter = ({
                 MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
               ApiData?.discountInfo?.discountStatus ===
                 DiscountStatus.pending ||
-              (router?.query?.toApprove &&
-                ApiData?.orderType === MedexOrderType.RETAIL) ||
+              (discountAdmin && ApiData?.orderType === MedexOrderType.RETAIL) ||
               hidecancel ? null : (
                 <Listbox
                   value={selectedCheckout}
@@ -702,7 +705,7 @@ const BillActionCenter = ({
                     Approve Custom Order
                   </button> : null } */}
 
-              {router?.query?.toApprove ? (
+              {discountAdmin ? (
                 <div className="mx-4">
                   <button
                     onClick={approveDiscount}
@@ -712,7 +715,9 @@ const BillActionCenter = ({
                     Approve
                   </button>
                   <button
-                    onClick={rejectDiscount}
+                    onClick={() => {
+                      setOpenCommentBox(true);
+                    }}
                     type="submit"
                     className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                   >
