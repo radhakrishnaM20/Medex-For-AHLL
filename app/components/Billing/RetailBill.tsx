@@ -366,7 +366,7 @@ const RetailBill = () => {
     lineItems: tableItemData,
     successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
     failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-    webhookUrl: AHLLBilling.ordersWebhookURL(),
+    webhookUrl: 'https://orders.play.medeintegra.dev/ordersWebhook/successCallBackByCheckoutId',// AHLLBilling.ordersWebhookURL(),
     customerInfo: {
       customerId: apiSchemaData?.customerInfo?.appUserId,
       firstName:

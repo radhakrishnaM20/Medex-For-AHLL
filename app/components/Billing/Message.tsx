@@ -28,14 +28,19 @@ const Message = ({
   const [refundTo, setRefundTo] = useState("");
  
 
-  const loggedInUserPreferences: any = useAppSelector(
-    (state) => state.preferences
-  );
+  const loggedInUserPreferences : any = useAppSelector((state) => state.preferences);
 
   console.log("loggedInUserPreferences", loggedInUserPreferences);
-  const preference = loggedInUserPreferences.find(
-    (pref: any) => pref.preferenceType === PREFERENCE_TYPES.BILLING
-  );
+  if(loggedInUserPreferences===undefined|| loggedInUserPreferences===null|| loggedInUserPreferences==={}){
+
+  }
+  else
+  {
+    const preference = loggedInUserPreferences?.find(
+      (pref: any) => pref.preferenceType === PREFERENCE_TYPES.BILLING
+    );
+  }
+ 
 
 
   const handler = (e: any) => {
