@@ -1,3 +1,4 @@
+//@ts-noCheck
 import { Dialog, Transition } from "@headlessui/react";
 import { ExclamationIcon } from "@heroicons/react/outline";
 import { Fragment, useEffect, useState } from "react";
@@ -114,15 +115,16 @@ const ConsultationForm = ({
   };
 
   const addAsItem = () => {
-    let tempItem: any = { ...selectedDoctorDetails };
-    tempItem.typeOfVisit = getVisitType;
-    if (getVisitType === "reviewvisit") {
-      tempItem.visitCharge = tempItem?.reviewVisitTariff;
-    } else {
-      tempItem.visitCharge = tempItem?.newVisitTariff;
+    if (selectedDoctorDetails?.doctorInfo) {
+      let tempItem: any = { ...selectedDoctorDetails };
+      tempItem.typeOfVisit = getVisitType;
+      if (getVisitType === "reviewvisit") {
+        tempItem.visitCharge = tempItem?.reviewVisitTariff;
+      } else {
+        tempItem.visitCharge = tempItem?.newVisitTariff;
+      }
+      onItemSelected(tempItem);
     }
-    onItemSelected(tempItem);
-    console.log(tempItem, "item in add");
     setOpen(false);
   };
   const addDoctorDetails = (item: any) => {
