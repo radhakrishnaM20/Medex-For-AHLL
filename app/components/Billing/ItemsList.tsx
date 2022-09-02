@@ -625,9 +625,9 @@ const ItemsList = ({
                               {contest?.discountInfo?.isDiscountApplicable
                                 ? Number(
                                   contest?.priceAfterDiscount
-                                    ? contest?.priceAfterDiscount
+                                    ? Math.round(contest?.priceAfterDiscount)
                                     : contest?.price
-                                      ? contest?.price
+                                      ? Math.round(contest?.price)
                                       : 0
                                 )
                                 : "Not Aplicable"}
@@ -665,7 +665,7 @@ const ItemsList = ({
                               scope="col"
                               className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                             >
-                              {contest?.sponsorshipAmount}
+                              {Math.round(contest?.sponsorshipAmount)}
                               <span>
                                 ({(contest?.sponsorshipPercent)}%)</span>
                             </td>
