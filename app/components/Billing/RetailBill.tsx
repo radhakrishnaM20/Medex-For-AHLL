@@ -380,9 +380,7 @@ const RetailBill = () => {
       email: apiSchemaData?.customerInfo?.email,
       phoneNumber: apiSchemaData?.customerInfo?.phone,
     },
-    checkoutAmount: partialAmount
-      ? Math.round(partialAmount * 100)
-      : Math.round(apiSchemaData?.totalAfterDiscount) * 100,
+    checkoutAmount: Math.round(apiSchemaData?.totalAfterDiscount) * 100,
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
     totalDisocuntAmount: tableItemData?.reduce(function (
@@ -503,9 +501,7 @@ const RetailBill = () => {
       AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
-        paymentOrderCreate.checkoutAmount = partialAmount
-          ? partialAmount * 100
-          : apiSchemaData?.totalAfterDiscount * 100;
+        paymentOrderCreate.checkoutAmount =  apiSchemaData?.totalAfterDiscount * 100;
         console.log(apiSchemaData?.checkoutId, "checkoutId ");
         if (!apiSchemaData?.checkoutId) {
           AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {

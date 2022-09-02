@@ -495,7 +495,7 @@ const ViewCustomPage = () => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
 
-        paymentOrderCreate.checkoutAmount = partialAmount ? partialAmount * 100 : apiSchemaData.customerToPay * 100;
+        paymentOrderCreate.checkoutAmount = apiSchemaData.customerToPay * 100;
         console.log(apiSchemaData?.checkoutId, "checkoutId ")
         if (!apiSchemaData?.checkoutId) {
           AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {

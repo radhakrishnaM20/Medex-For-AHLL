@@ -119,9 +119,18 @@ const BillActionCenter = ({
   };
 
   const ReviewButtonHandler = () => {
-    MedexOrderStatus.HIDDEN = true;
-    setOpenCancelRemarks(true);
-    setPrintInvoice(false);
+    console.log(ApiData?.lineItems?.map((items:any)=>{items.isCancelled===true}).length,"Review Handler");
+    if(tableItemData.map((items:any)=>{items.isCancelled===true}).length>0){
+      MedexOrderStatus.HIDDEN = true;
+      setOpenCancelRemarks(true);
+      setPrintInvoice(false);
+    }
+    else{
+      setTitleDatavalue("Please Select Any Items For Cancelling ...!");
+      setOpen(true);
+      return;
+    }
+  
   };
 
   console.log(tableItemData.length, "ApidDataBillActionCenter");

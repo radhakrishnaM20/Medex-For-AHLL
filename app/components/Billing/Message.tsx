@@ -30,13 +30,14 @@ const Message = ({
 
   const loggedInUserPreferences : any = useAppSelector((state) => state.preferences);
 
+  let preference:any='';
   console.log("loggedInUserPreferences", loggedInUserPreferences);
-  if(loggedInUserPreferences===undefined|| loggedInUserPreferences===null|| loggedInUserPreferences==={}){
+  if(loggedInUserPreferences===undefined|| loggedInUserPreferences===null|| JSON.stringify(loggedInUserPreferences) === '{}'){
 
   }
   else
   {
-    const preference = loggedInUserPreferences?.find(
+     preference = loggedInUserPreferences?.find(
       (pref: any) => pref.preferenceType === PREFERENCE_TYPES.BILLING
     );
   }
@@ -163,7 +164,7 @@ const Message = ({
             Select Refund Mode{" "}
           </option>
 
-          {(preference=== undefined|| preference=== null)?null:
+          {(preference=== undefined|| preference=== null || preference=== '')?null:
           preference?.preferenceInfo?.refundConfig?.refundModes?.map(
             (refundType: any) => (
               <option value={refundType?.type}>{refundType?.type}</option>
