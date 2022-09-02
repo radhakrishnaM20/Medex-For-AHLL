@@ -41,7 +41,7 @@ const ItemsList = ({
   let tempTotalAmount = totalAmt;
   let incDuplicates: any = incLineitems;
 
-  console.log(tableItemData,"select Item tableItemData");
+  console.log(tableItemData, "select Item tableItemData");
   // console.log(defaultCheck, "suresh");
 
   const checkObj = (id: any) => {
@@ -69,6 +69,7 @@ const ItemsList = ({
         tax?.taxes.map((res) => {
           taxPercentValue = taxPercentValue + res?.taxPercentage;
         });
+        console.log(taxPercentValue, "checking totalamount with tax");
         return taxPercentValue;
       }
     });
@@ -83,8 +84,8 @@ const ItemsList = ({
       tempMappedItemsInclusions = mappedItems[0]?.inclusions?.map((item) => {
         if (item?.skuId === inc?.skuId) {
           //item.checked = true;
-          mappedItems[0].inclusions[idx].checked=true;
-          console.log(mappedItems,"select Item");
+          mappedItems[0].inclusions[idx].checked = true;
+          console.log(mappedItems, "select Item");
           return item;
         }
       });
@@ -116,8 +117,8 @@ const ItemsList = ({
       let tempMappedItemsInclusions = [...mappedItems[0]?.inclusions];
       tempMappedItemsInclusions = mappedItems[0]?.inclusions?.map((item) => {
         if (item?.skuId === inc?.skuId) {
-         // item.checked = false;
-         mappedItems[0].inclusions[idx].checked=false;
+          // item.checked = false;
+          mappedItems[0].inclusions[idx].checked = false;
           return item;
         }
       });
@@ -243,7 +244,6 @@ const ItemsList = ({
           ?.taxGroups;
         console.log("taxGroups: ", taxGroups);
         tableItemData.map((data: any) => {
-
           if (data.itemType == "package") {
             let totalPackageTaxAmount = 0,
               totalPackageNetAmount = 0;
@@ -284,7 +284,6 @@ const ItemsList = ({
     })();
   }, [tableItemData]);
 
-
   const getTaxAmount = (contest: any, taxGroups: any) => {
     const taxGroup = taxGroups.find(
       (group: any) => group.taxGroupId === contest.taxInfo
@@ -306,7 +305,6 @@ const ItemsList = ({
     };
   };
 
-
   const deleteItems = async (itemId: any, e: any) => {
     e.preventDefault();
 
@@ -320,7 +318,6 @@ const ItemsList = ({
       setAlertMessage("you cannot delete all items...!");
     }
   };
-
 
   const applyDiscount = (contest: any, e: any, idx: any) => {
     let tempTableItemData: any = [...tableItemData];
@@ -470,7 +467,6 @@ const ItemsList = ({
     // }
   };
 
-
   const settingTotalAmount = (e: any, contest: any, idx: any) => {
     setPriceOfItemForCustom(e.target.value);
     if (e.target.value < 0) {
@@ -486,7 +482,6 @@ const ItemsList = ({
     });
 
     setTableItemData([...tableItemData]);
-   
   };
 
   return (
@@ -567,7 +562,7 @@ const ItemsList = ({
                     >
                       NET VALUE
                     </th>
-                    
+
                     <th></th>
                   </tr>
                 </thead>
@@ -617,8 +612,6 @@ const ItemsList = ({
                             {idx + 1}
                           </td>
 
-                          
-
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             <div>
                               {contest?.item?.itemName
@@ -631,7 +624,6 @@ const ItemsList = ({
                               {contest?.subGroup?.subGroupName}(Sub-Group )
                             </div>
                           </td>
-
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {MedexOrderType.CUSTOM === ApiData?.orderType ? (
@@ -652,11 +644,9 @@ const ItemsList = ({
                             )}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                           
                             {tableItemData[idx]?.quantity}
-                            
                           </td>
-                          
+
                           {isDiscountEnabled ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.discountInfo?.isDiscountApplicable ? (
@@ -754,6 +744,7 @@ const ItemsList = ({
                               />
                             </svg>
                           </td>
+
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.totalAfterDiscount
                               ? Math.round(contest.totalAfterDiscount)
@@ -761,7 +752,6 @@ const ItemsList = ({
                               ? Math.round(contest?.netValue)
                               : "---"}
                           </td>
-                         
 
                           {ApiData?.status === MedexOrderStatus.PENDING ||
                           ApiData?.status === MedexOrderStatus.CLOSED ||
@@ -875,14 +865,13 @@ const ItemsList = ({
                               ? mappedItems?.map((contest: any) =>
                                   contest?.inclusions?.map(
                                     (inc: any, idx: any) => {
-                                  //  console.log(inc,`incincinc`)
+                                      console.log(inc, `incincinc`);
                                       return (
                                         <tr key={idx}>
-                                          
                                           <td className="  py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
                                             {inc?.skuName}
                                           </td>
-                                          
+
                                           <td className="  py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
                                             {inc?.skuPrice}
                                           </td>
@@ -910,29 +899,64 @@ const ItemsList = ({
                                            />
                                          </td>
                                           } */}
-                                          <td className=" py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
-                                           <input
-                                             // onChange={ (e) =>calculateAmount(inc?.skuPrice,e)}
 
-                                             type="checkbox"
-                                             // checked={inc===defaultCheck?.convertedInfo?.[0]?.convertedOrder.find((e)=>e.itemId===inc?.skuId)}
-                                             // checked={inc?.checked}
-                                             // value={isSubscribed}
-                                             onChange={(e) =>
-                                               handleChange(e, inc, idx)
-                                             }
-                                             disabled={
-                                               inc?.selected === "true"
-                                             }
-                                           //  defaultValue={inc?.checked === true ? "checked" : "unChecked"}
-                                             // defaultValue={inc?.checked === true ? "checked" : ""}
-                                             defaultChecked = {inc?.checked === true ? "checked" : ""}
-                                             value = {inc?.checked === true ? "checked" : ""}
-                                             id="selectItem"
-                                             name="selectItem"
-                                           />
-                                         </td>
-                                         
+                                          <td className=" py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
+                                            <input
+                                              // onChange={ (e) =>calculateAmount(inc?.skuPrice,e)}
+
+                                              type="checkbox"
+                                              // checked={inc===defaultCheck?.convertedInfo?.[0]?.convertedOrder.find((e)=>e.itemId===inc?.skuId)}
+                                              // checked={inc?.checked}
+                                              // value={isSubscribed}
+                                              onChange={(e) =>
+                                                handleChange(e, inc, idx)
+                                              }
+                                              disabled={inc?.checked === true}
+                                              //  defaultValue={inc?.checked === true ? "checked" : "unChecked"}
+                                              // defaultValue={inc?.checked === true ? "checked" : ""}
+                                              defaultChecked={
+                                                inc?.checked === true
+                                                  ? "checked"
+                                                  : ""
+                                              }
+                                              value={
+                                                inc?.checked === true
+                                                  ? "checked"
+                                                  : ""
+                                              }
+                                              id="selectItem"
+                                              name="selectItem"
+                                            />
+                                          </td>
+
+                                          {/* <td className=" py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8">
+                                            {inc?.checked === true ? (
+                                              <div>
+                                                <h1> Used</h1>
+                                              </div>
+                                            ) : (
+                                              <input
+                                                type="checkbox"
+                                                onChange={(e) =>
+                                                  handleChange(e, inc, idx)
+                                                }
+                                                disabled={inc?.checked === true}
+                                                defaultChecked={
+                                                  inc?.checked === true
+                                                    ? "checked"
+                                                    : ""
+                                                }
+                                                value={
+                                                  inc?.checked === true
+                                                    ? "checked"
+                                                    : ""
+                                                }
+                                                id="selectItem"
+                                                name="selectItem"
+                                              />
+                                            )}
+                                          </td> */}
+
                                         </tr>
                                       );
                                     }
@@ -950,6 +974,7 @@ const ItemsList = ({
           </div>
         </div>
       </div>
+
       <Slider
         show={show}
         setShow={setShow}

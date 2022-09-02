@@ -131,25 +131,31 @@ const ItemsList = ({
                     >
                       SL. NO
                     </th>
-                    {ApiData?.orderType === MedexOrderType.RETAIL ? (
+                    {/* {ApiData?.orderType === MedexOrderType.RETAIL ? (
                       <th
                         scope="col"
                         className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
                       >
                         Rate Card
                       </th>
-                    ) : null}
+                    ) : null} */}
 
-                    {ApiData?.orderType ===
-                    MedexOrderType.CORPORATE_AGREEMENT ? (
-                      <th
+                    {/* {ApiData?.orderType ===
+                    MedexOrderType.CORPORATE_AGREEMENT ? ( */}
+                      {/* <th
                         scope="col"
                         className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
                       >
                         Package Name
-                      </th>
-                    ) : null}
+                      </th> */}
+                    {/* ) : null} */}
                    <th
+                      scope="col"
+                      className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                    >
+                      Item Name
+                    </th>
+                    <th
                       scope="col"
                       className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
                     >
@@ -167,12 +173,12 @@ const ItemsList = ({
                     >
                       Sub Group
                     </th>
-                    <th
+                    {/* <th
                       scope="col"
                       className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
                     >
                       ITEM Details
-                    </th>
+                    </th> */}
                     <th
                       scope="col"
                       className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
@@ -290,13 +296,16 @@ const ItemsList = ({
                                   onClick={(e) => showSlider(contest)}
                                     className="underline text-center text-grey-700 mt-2 mr-2 cursor-pointer"
                                   >
-                                    {contest?.itemCode}
+                                    {contest?.itemName}
                                   </a>
                                 ) : (
-                                  contest?.itemCode
+                                  contest?.itemName
                                 )}
                               </div>
                          
+                          </td>
+                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                            {contest?.itemCode}
                           </td>
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
@@ -305,11 +314,11 @@ const ItemsList = ({
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {contest?.subGroup?.subGroupName}
                           </td>
-                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          {/* <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {contest?.item?.itemName
                               ? contest?.item?.itemName
                               : contest?.itemName}
-                          </td>
+                          </td> */}
 
                           <td className="px-2 py-4  text-center whitespace-nowrap text-sm text-gray-500">
                             
