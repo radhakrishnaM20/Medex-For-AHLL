@@ -412,7 +412,9 @@ const ViewCustomPage = () => {
       email: apiSchemaData?.customerInfo?.email,
       phoneNumber: apiSchemaData?.customerInfo?.phone
     },
-    checkoutAmount: partialAmount ? Math.round(partialAmount * 100) : Math.round(apiSchemaData.customerToPay) * 100,
+    checkoutAmount: tableItemData?.reduce(function (accumulator: any, item: any) {
+      return Number(accumulator) + Number(item?.totalAfterDiscount *100);
+    }, 0), 
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
     totalDisocuntAmount: tableItemData?.reduce(function (accumulator: any, item: any) {

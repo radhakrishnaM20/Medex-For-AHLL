@@ -596,7 +596,7 @@ const BillActionCenter = ({
                     </div>
                   </div>
                 )}
-              {ApiData?.employerToPay == ApiData?.totalAmount ?
+              {ApiData?.customerToPay !== 0 ?
                 <div>
                   {ApiData?.status === MedexOrderStatus.CLOSED ||
                     ApiData?.status === MedexOrderStatus.CANCELLED ||
@@ -714,16 +714,16 @@ const BillActionCenter = ({
                     </Listbox>
                   )}</div>
                 :
-
-                <div>
-                  <button
-                    onClick={createCorporateOrder}
-                    className="relative inline-flex items-center bg-indigo-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white"
-                  >
-                    {" "}
-                    create order{" "}
-                  </button>
-                </div>}
+              ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW && ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ?  <div>
+                <button
+                  onClick={createCorporateOrder}
+                  className="relative inline-flex items-center bg-indigo-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white"
+                >
+                  {" "}
+                  create order{" "}
+                </button>
+              </div>: null}
+               
 
 
               {/* {ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS && ApiData?.orderType === MedexOrderType.CUSTOM  ?  <button
