@@ -7,6 +7,7 @@ import { Combobox } from "@headlessui/react";
 import Fuse from "fuse.js";
 import doctorTariffPlanServices from "../../services/doctorTariffPlan.service";
 import { el } from "date-fns/locale";
+import Search from "antd/lib/transfer/search";
 
 const ConsultationForm = ({
   open,
@@ -17,7 +18,7 @@ const ConsultationForm = ({
   const router = useRouter();
   const disableModule = () => {};
   const [filterData, setFilterData] = useState([]);
-  const [selectedPerson, setSelectedPerson] = useState();
+  const [selectedDoctor, setSelectedDoctor] = useState();
   const [doctorsList, setDoctorsList] = useState([]);
   const [tempPlan, setTempPlan] = useState([]);
   const [selectPlan, setSelectPlan] = useState([]);
@@ -70,6 +71,19 @@ const ConsultationForm = ({
   function classNames(...classes: (string | boolean)[]) {
     return classes.filter(Boolean).join(" ");
   }
+
+  const filterDoctor = (e: any) => {
+    setSelectedDoctor(e.target.value);
+    let tempDoctorList = activeDoctorTariffPlan;
+    const usingFuse = new Fuse(tempDoctorList, {
+      keys: ["item.doctorInfo.doctorName"],
+      includeScore: false,
+    });
+    let result: any = usingFuse
+      .search(e.target.value)
+      .map((Search) => Search?.item);
+    console.log(result, "result for doctor fuse");
+  };
 
   const filterPlan = (e: any) => {
     console.log(e.target.value, "value of onchange");
@@ -264,10 +278,26 @@ const ConsultationForm = ({
                           placeholder="Search Item......"
                           className="w-64 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                           onChange={(e) => {
-                            // callingRateCardsAndSkuList(e);
+                            filterDoctor(e);
                           }}
                         />
-                        <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none"></Combobox.Button>
+                        <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
+                          <svg
+                            className="ml-2 w-4 h-4"
+                            aria-hidden="true"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M19 9l-7 7-7-7"
+                            ></path>
+                          </svg>
+                        </Combobox.Button>
                         <ul>
                           {activeDoctorTariffPlan && (
                             <Combobox.Options className="w-96 absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
