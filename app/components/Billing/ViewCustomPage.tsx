@@ -412,9 +412,9 @@ const ViewCustomPage = () => {
       email: apiSchemaData?.customerInfo?.email,
       phoneNumber: apiSchemaData?.customerInfo?.phone
     },
-    checkoutAmount: tableItemData?.reduce(function (accumulator: any, item: any) {
+    checkoutAmount:tableItemData?.reduce(function (accumulator: any, item: any) {
       return Number(accumulator) + Number(item?.totalAfterDiscount *100);
-    }, 0), 
+    }, 0),
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
     totalDisocuntAmount: tableItemData?.reduce(function (accumulator: any, item: any) {
@@ -506,10 +506,13 @@ const ViewCustomPage = () => {
 
             if (res?.data?.status === "Success") {
               console.log(res, "OrderCreate res")
+
               apiSchemaData.checkoutId = res?.data?.checkoutId;
 
               AHLLBilling.updateCheckoutIdByOrderId(orderId, apiSchemaData.checkoutId).then((res) => {
                 if (res?.data?.status === "Success") {
+
+                  
                   apiSchemaData.checkoutId = res?.data?.checkoutId;
                   let razorpayLink = AHLLBilling.connectRazorpaygateway(
                     apiSchemaData?.checkoutId,
@@ -539,7 +542,8 @@ const ViewCustomPage = () => {
 
             AHLLBilling.updateCheckoutIdByOrderId(apiSchemaData?.orderId, apiSchemaData?.checkoutId).then((res) => {
               if (res?.data?.status === "Success") {
-                apiSchemaData.checkoutId = res?.data?.checkoutId;
+                console.log(res,`updateCheckoutIdByOrderId`)
+                apiSchemaData.checkoutId = res?.data?.order?.checkoutId;
                 let razorpayLink = AHLLBilling.connectRazorpaygateway(
                   apiSchemaData?.checkoutId,
                   apiSchemaData?.customerInfo?.phone,
@@ -552,8 +556,6 @@ const ViewCustomPage = () => {
               console.log(err)
             })
           }
-
-
         });
 
       }
