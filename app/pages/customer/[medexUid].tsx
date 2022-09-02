@@ -104,18 +104,14 @@ export default function MedexUid({ color }: any, e: any) {
     setIsSelected1(true);
   };
   const router = useRouter();
-  console.log(router, "router");
-
 
   const patientNumber = Number(getPatientData?.data?.user?.appUserInfo?.mobileNumber);
-  console.log(patientNumber, "PatientNumber in dynamic")
 
-
-  const patientNumber = getPatientData?.data?.user?.appUserInfo?.mobileNumber;
+  // const patientNumber = getPatientData?.data?.user?.appUserInfo?.mobileNumber;
   const { medexUid } = router.query;
 
   const displayuserDetails = async () => {
-    
+
     const userInfo = await userinfo.getMedexUser(medexUid);
     // const userInfo = await userinfo.getAppUserInfo(router.query.appuserid);
     const patientData = JSON.parse(JSON.stringify(userInfo));
@@ -186,7 +182,7 @@ export default function MedexUid({ color }: any, e: any) {
     //   .toString()
     //   .split(",");
     // alert(patage);
-   // SetAge(patage[0]);
+    // SetAge(patage[0]);
     console.log("age:" + Age);
     SetMonths("Years" || patage[1]);
     // setUserData
@@ -682,13 +678,13 @@ export default function MedexUid({ color }: any, e: any) {
                         Supporting Documents
                       </dt>
                       <dd className="mt-1 text-sm text-gray-900">
-                        {Corpempupload.map((doc:any, idx:any) => (
+                        {Corpempupload.map((doc: any, idx: any) => (
                           <ul
-                          key={idx}
+                            key={idx}
                             role="list"
                             className="border border-gray-200 rounded-md divide-y divide-gray-200"
                           >
-                            <li  className="pl-3 pr-4 py-3 flex items-center justify-between text-sm">
+                            <li className="pl-3 pr-4 py-3 flex items-center justify-between text-sm">
                               <div className="w-0 flex-1 flex items-center">
                                 <PaperClipIcon
                                   className="flex-shrink-0 h-5 w-5 text-gray-400"
@@ -702,7 +698,7 @@ export default function MedexUid({ color }: any, e: any) {
                                 <a
                                   href={doc.url}
                                   target="_blank"
-                                  
+
                                   className="font-medium text-indigo-600 hover:text-indigo-500"
                                 >
                                   Open
