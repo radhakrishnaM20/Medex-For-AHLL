@@ -35,6 +35,7 @@ import { ordersSchema } from "../../schemaFiles/orders";
 import { parse } from "node:path/win32";
 import moment from "moment";
 import { AdditionalCancellationInfo } from "./AdditionalCancellationInfo";
+import { AdditionalEMIInProgressInfo } from "./AdditionalEMIInProgressInfo";
 
 const initialValues = {
   clientType: "",
@@ -75,7 +76,7 @@ const BillCancelProgress = () => {
   const getData = async () => {
     let amountPaid = 0;
     try {
-      if (router.query.orderId) {
+      if (router?.query?.orderId) {
         const medexOrder = await AHLLBilling.getOrderByOrderId(
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -160,6 +161,7 @@ const BillCancelProgress = () => {
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
+        apiSchemaFormat.sponsorInfo = medexOrder?.sponsorInfo;
 
         setTableItemData(medexOrder?.lineItems);
         setApiSchemaData(apiSchemaFormat);
@@ -215,20 +217,20 @@ const BillCancelProgress = () => {
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
 
-      <div style={{ marginTop: "10%" }}>
-        {apiSchemaData?.orderType === MedexOrderType.RETAIL ? (
+      <div style={{ marginTop: "10%" }} >
+        {/* {apiSchemaData?.orderType === MedexOrderType.RETAIL ? (
           <BillRetail
             apiData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
             setTableItemData={setTableItemData}
             tableItemData={tableItemData}
           />
-        ) : null}
+        ) : null} */}
       </div>
 
       {router?.route ===
-      "/billing/BillCancelProgressPage" ? null : apiSchemaData?.orderType ===
-        MedexOrderType.CORPORATE_AGREEMENT ? (
+        "/billing/BillCancelProgressPage" ? null : apiSchemaData?.orderType ===
+          MedexOrderType.CORPORATE_AGREEMENT ? (
         <BillCoorporate
           apiData={apiSchemaData}
           setTableItemData={setTableItemData}
@@ -237,7 +239,7 @@ const BillCancelProgress = () => {
         />
       ) : null}
 
-      <div>
+      {/* <div>
         {apiSchemaData?.orderType === MedexOrderType.RETAIL ||
         apiSchemaData?.rateCardInfo?.rateCardId ? (
           <BillAddItem
@@ -247,22 +249,31 @@ const BillCancelProgress = () => {
             setTableItemData={setTableItemData}
           />
         ) : null}
-      </div>
+      </div> */}
       <div>
         {apiSchemaData?.status === MedexOrderStatus.PENDING ||
-        apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
+          apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
           <Message
             apiSchemaData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
-            // creditAt={creditAt}
-            // setCreditAt={setCreditAt}
+          // creditAt={creditAt}
+          // setCreditAt={setCreditAt}
           />
         ) : null}
       </div>
 
       <div className="mb-24">
-        <AdditionalCancellationInfo 
-        apiSchemaData={apiSchemaData} />
+        {
+          apiSchemaData?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? 
+          <AdditionalCancellationInfo
+            apiSchemaData={apiSchemaData} /> : null
+        }
+        {
+           apiSchemaData?.status === MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS ? 
+           <AdditionalEMIInProgressInfo
+             apiSchemaData={apiSchemaData} /> : null
+        }
+
       </div>
 
       <div>

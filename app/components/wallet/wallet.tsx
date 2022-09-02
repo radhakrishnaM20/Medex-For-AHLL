@@ -112,7 +112,7 @@ const Wallet = ({ getPatientData }: any) => {
         lineItems: WalletDetails,
         successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/Walletpaymentsuccess`,
         failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/Walletpaymentsuccess`,
-        webhookUrl: ahllWalletService.successCallBackWebHook(),
+        webhookUrl:'',// ahllWalletService.successCallBackWebHook(),
         customerInfo: {
             customerId: getPatientData?.data?.user?.appUserId,
             firstName: getPatientData?.data?.user?.appUserInfo?.firstName,
@@ -198,7 +198,7 @@ const Wallet = ({ getPatientData }: any) => {
                                 <div className="grid grid-cols-1">
                                     <div className="flex text-center">
                                         <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3 mr-2" onClick={(e) => setFalgForAmount(true)}> Amount Deposit</button>
-                                        <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3" onClick={() => routerNew.push({ pathname: '../billing/wallethistory', query: { customerNumber: getPatientData?.appUserInfo?.mobileNumber } })}>View History</button>
+                                        <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3" onClick={() => routerNew.push({ pathname: '../billing/wallethistory', query: { customerNumber: getPatientData?.data?.user?.appUserInfo?.mobileNumber } })}>View History</button>
                                     </div>
                                 </div>
                             </section> : ""

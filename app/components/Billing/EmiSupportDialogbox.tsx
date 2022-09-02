@@ -19,16 +19,16 @@ const EmiSupportDialogBox = ({
     const [emiDocuments, setEmiDocuments] = useState();
     const [instructions, setInstructions] = useState()
     let date = moment(new Date()).unix()
-    // console.log(reason, "reasonnnn");
+
     let sponsorSchema = {
-        "sponsorName": sponsorName, 
+        "sponsorName": sponsorName,
         "sponsorAmount": ApiData?.customerToPay,
         "emiDocuments": emiDocuments,
         "instructions": instructions,
-        "raisedAt":date
+        "raisedAt": date
     }
     ApiData.sponsorInfo = sponsorSchema
-
+    console.log(sponsorSchema, ApiData, "EMI Approval status");
     return (
         <Transition.Root show={openEmiDialog} as={Fragment}>
             <Dialog as="div" className="relative z-10" onClose={setOpenEmiDialog}>
@@ -85,9 +85,9 @@ const EmiSupportDialogBox = ({
                                 <div className="mt-5 ml-5 sm:mt-6">
                                     <button
                                         type="button"
-                                        className={
-                                            "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
-                                            //  : "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                        className={instructions ?
+                                            "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                            : "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
                                         }
                                         onClick={sponsorApprove}
                                     >

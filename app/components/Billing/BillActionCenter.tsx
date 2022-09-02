@@ -355,12 +355,13 @@ const BillActionCenter = ({
   const sponsorApprove = () => {
     ApiData.lineItems = tableItemData;
     ApiData.status = MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS;
-    //  console.log(ApiData, `ApiDataApiData`)
+    console.log(ApiData, `ApiDataApiData`)
     AHLLBilling.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status === "Success") {
         setTitleDatavalue("Updated Successfully");
         setOpen(true);
         setOpenCancelRemarks(false);
+        setOpenEmiDialog(false);
       }
 
     });
