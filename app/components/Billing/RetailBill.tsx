@@ -156,6 +156,8 @@ const RetailBill = () => {
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
+        apiSchemaFormat.sponsorInfo = medexOrder?.sponsorInfo;
+
 
         setTableItemData(medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
