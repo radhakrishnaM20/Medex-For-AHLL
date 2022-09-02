@@ -5,6 +5,7 @@ import { Dialog, Transition, Listbox } from "@headlessui/react";
 import { CancellationDepositsDashboard } from "../../components/Billing/CancellationDepositsDashboard";
 import CustomOrdersApproval from "../../components/Billing/CustomOrdersApprovalDashboard";
 import EmiApprovalDashboard from "../../components/Billing/EmiApprovalDashboard";
+import PendingDiscountOrders from "../../components/Billing/PendingDiscountOrders";
 
 
 const cancellationDashboard = () => {
@@ -19,6 +20,7 @@ const cancellationDashboard = () => {
                 <Tab> Deposits </Tab>
                 <Tab> Custom Orders </Tab>
                 <Tab> EMI </Tab>
+                <Tab> Pending Discounts </Tab>
               </TabList>
             </div>
 
@@ -33,6 +35,9 @@ const cancellationDashboard = () => {
             </TabPanel>
             <TabPanel>
               <EmiApprovalDashboard/>
+            </TabPanel>
+            <TabPanel>
+              <PendingDiscountOrders/>
             </TabPanel>
 
           </Tabs>

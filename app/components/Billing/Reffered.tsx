@@ -5,7 +5,7 @@ import { optionHandler } from "./ReUsableFunctions";
 import itemMaster from "../../services/content.service";
 import { Combobox } from "@headlessui/react";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
-import { MedexOrderStatus } from "../../models/MedexOrder";
+import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 
 import refferalsservice from "../../services/referrals.service";
 import { stringify } from "querystring";
@@ -105,15 +105,14 @@ function Reffered({ ApiData, setApiSchemaData }: any) {
           Referred By
         </label>
         <div className="mt-1 sm:mt-0 sm:col-span-2 items-center">
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-            <select
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5" >
+            <select  
               onChange={(e) => {
                 getRefferdBy(e);
               }}
               disabled={
-                ApiData?.status === MedexOrderStatus.PENDING ||
-                ApiData?.status === MedexOrderStatus.CLOSED ||
-                ApiData?.status === MedexOrderStatus.CANCELLED
+                (ApiData?.orderType===MedexOrderType?.CUSTOM && ApiData?.status == MedexOrderStatus.OPEN)?true:
+                (ApiData?.status == MedexOrderStatus.OPEN||ApiData?.status == MedexOrderStatus.NEW)?false:true
               }
               id="payment"
               name="payment"
