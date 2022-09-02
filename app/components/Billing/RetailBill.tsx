@@ -66,7 +66,7 @@ const RetailBill = () => {
     let amountPaid = 0;
 
     try {
-      if (router.query.orderId) {
+      if (router?.query?.orderId) {
         const medexOrder = await AHLLBilling.getOrderByOrderId(
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -156,6 +156,7 @@ const RetailBill = () => {
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
+        apiSchemaFormat.sponsorInfo = medexOrder?.sponsorInfo;
 
         setTableItemData(medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
@@ -508,7 +509,7 @@ const RetailBill = () => {
             if (res?.data?.status === "Success") {
               console.log(res, "OrderCreate res");
               apiSchemaData.checkoutId = res?.data?.checkoutId;
-
+            //  router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
               AHLLBilling.updateCheckoutIdByOrderId(
                 orderId,
                 apiSchemaData.checkoutId
@@ -538,7 +539,7 @@ const RetailBill = () => {
           if (res?.data?.status === "Success") {
             console.log(res, "OrderCreate res");
             apiSchemaData.checkoutId = res?.data?.checkoutId;
-
+           // router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
             AHLLBilling.updateCheckoutIdByOrderId(
               apiSchemaData?.orderId,
               apiSchemaData?.checkoutId
@@ -561,6 +562,7 @@ const RetailBill = () => {
           }
         });
       } else {
+       // router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
         let razorpayLink = AHLLBilling.connectRazorpaygateway(
           apiSchemaData?.checkoutId,
           apiSchemaData?.customerInfo?.phone,

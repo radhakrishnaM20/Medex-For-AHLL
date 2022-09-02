@@ -39,6 +39,7 @@ import { parse } from "node:path/win32";
 import moment from "moment";
 import AlertMesseages from "./AlertMesseages";
 import Loader from "./Loader";
+import { CustomCancelApprovalInfo } from "./CustomCancelApprovalInfo";
 
 const initialValues = {
   clientType: "",
@@ -411,7 +412,9 @@ const ViewCustomPage = () => {
       email: apiSchemaData?.customerInfo?.email,
       phoneNumber: apiSchemaData?.customerInfo?.phone
     },
-    checkoutAmount:  Math.round(apiSchemaData.totalAfterDiscount) * 100,
+    checkoutAmount: tableItemData?.reduce(function (accumulator: any, item: any) {
+      return Number(accumulator) + Number(item?.totalAfterDiscount *100);
+    }, 0), 
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
     totalDisocuntAmount: tableItemData?.reduce(function (accumulator: any, item: any) {
@@ -894,6 +897,12 @@ const ViewCustomPage = () => {
       <div>
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
+      {
+        apiSchemaData?.rejectInfo?.rejectedReason ?
+          <div style={{ marginTop: "10%" }}>
+            <CustomCancelApprovalInfo ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
+          </div> : null
+      }
 
       <div style={{ marginTop: "10%" }}>
         {/* {apiSchemaData?.orderType === MedexOrderType.RETAIL || apiSchemaData?.rateCardInfo?.rateCardId ? ( */}

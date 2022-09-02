@@ -172,15 +172,15 @@ const BillTotal = ({
 
     console.log(totalRefundableAmount, "totalRefundableAmount");
 
-    apiSchemaData.totalAmount = localTotalBillAmount;
+    apiSchemaData.totalAmount = Math.round(localTotalBillAmount);
     apiSchemaData.totalPaidAmount = localTotalPaidAmount;
     apiSchemaData.totalAfterDiscount = Math.round(localTotalAfterDiscount);
     apiSchemaData.customerToPay =
-      localTotalBillAmount;
+    localTotalDueAmount;
     apiSchemaData.employerToPay = localSponshipAmount;
     setApiSchemaData(apiSchemaData);
 
-    setTotalBillAmount(localTotalBillAmount);
+    setTotalBillAmount(Math.round(localTotalBillAmount));
     setTotalPaidAmount(localTotalPaidAmount);
     setSponsorshipTotalAmount(localSponshipAmount);
     setTotalDueAmount(localTotalDueAmount);

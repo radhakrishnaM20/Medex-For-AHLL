@@ -178,8 +178,7 @@ const CorporateBill = () => {
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
         console.log(
-          apiSchemaFormat,
-          medexOrder,
+          apiSchemaFormat.supportedDocuments,
           "apiSchemaFormat order in order id func"
         );
       }
@@ -387,7 +386,7 @@ const CorporateBill = () => {
     objPackageList.push(packageschema);
   })
   console.log(sponshipAmount, dueAmount, Number(paidAmount), "sponshipAmount");
-  console.log(apiSchemaData, `apiSchemaDataapiSchemaData`)
+  //console.log(apiSchemaData, `apiSchemaDataapiSchemaData`)
 
 
   const paymentOrderCreate = {
@@ -418,7 +417,8 @@ const CorporateBill = () => {
 
 
 
-  console.log(apiSchemaData, `paymentOrderCreate`)
+
+  console.log(paymentOrderCreate?.checkoutAmount, `paymentOrderCreate`)
   const updateOpenOrder = () => {
     apiSchemaData.lineItems = tableItemData;
     apiSchemaData.agreementInfo = selectedAgreement;
@@ -430,11 +430,11 @@ const CorporateBill = () => {
         } else if (apiSchemaData?.status == "cancelled") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
-          router.push("./openBill");
+          location.reload()
         } else if (apiSchemaData?.status == "finalized") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
-          router.push("./openBill");
+          location.reload()
         }
         if (estimateRoutingStatus) {
           router.push({

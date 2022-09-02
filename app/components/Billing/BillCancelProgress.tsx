@@ -35,6 +35,7 @@ import { ordersSchema } from "../../schemaFiles/orders";
 import { parse } from "node:path/win32";
 import moment from "moment";
 import { AdditionalCancellationInfo } from "./AdditionalCancellationInfo";
+import { AdditionalEMIInProgressInfo } from "./AdditionalEMIInProgressInfo";
 
 const initialValues = {
   clientType: "",
@@ -160,6 +161,7 @@ const BillCancelProgress = () => {
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
+        apiSchemaFormat.sponsorInfo = medexOrder?.sponsorInfo;
 
         setTableItemData(medexOrder?.lineItems);
         setApiSchemaData(apiSchemaFormat);
@@ -227,8 +229,8 @@ const BillCancelProgress = () => {
       </div> */}
 
       {router?.route ===
-      "/billing/BillCancelProgressPage" ? null : apiSchemaData?.orderType ===
-        MedexOrderType.CORPORATE_AGREEMENT ? (
+        "/billing/BillCancelProgressPage" ? null : apiSchemaData?.orderType ===
+          MedexOrderType.CORPORATE_AGREEMENT ? (
         <BillCoorporate
           apiData={apiSchemaData}
           setTableItemData={setTableItemData}
@@ -251,19 +253,28 @@ const BillCancelProgress = () => {
       
       <div>
         {apiSchemaData?.status === MedexOrderStatus.PENDING ||
-        apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
+          apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
           <Message
             apiSchemaData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
-            // creditAt={creditAt}
-            // setCreditAt={setCreditAt}
+          // creditAt={creditAt}
+          // setCreditAt={setCreditAt}
           />
         ) : null}
       </div>
 
       <div className="mb-24">
-        <AdditionalCancellationInfo 
-        apiSchemaData={apiSchemaData} />
+        {
+          apiSchemaData?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? 
+          <AdditionalCancellationInfo
+            apiSchemaData={apiSchemaData} /> : null
+        }
+        {
+           apiSchemaData?.status === MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS ? 
+           <AdditionalEMIInProgressInfo
+             apiSchemaData={apiSchemaData} /> : null
+        }
+
       </div>
 
       <div>
