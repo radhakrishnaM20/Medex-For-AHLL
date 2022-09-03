@@ -112,7 +112,7 @@ const Wallet = ({ getPatientData }: any) => {
         lineItems: WalletDetails,
         successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/Walletpaymentsuccess`,
         failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/Walletpaymentsuccess`,
-        webhookUrl: ahllWalletService.successCallBackWebHook(),
+        webhookUrl:'',// ahllWalletService.successCallBackWebHook(),
         customerInfo: {
             customerId: getPatientData?.data?.user?.appUserId,
             firstName: getPatientData?.data?.user?.appUserInfo?.firstName,

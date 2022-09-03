@@ -48,7 +48,7 @@ class CONFIG {
           ordersWebhook: "ordersWebhook/successCallBackByCheckoutId",
           updateTransactionInfoBycheckoutId:
             "orders/updateTransactionInfoByCheckoutId",
-          emiApprovalByOrderId: "orders/emiAprovalByOrderId"
+          emiApprovalByOrderId: "orders/emiAprovalByOrderId",
         },
       },
     };
@@ -58,9 +58,9 @@ class CONFIG {
         configObj.url = "http://localhost:3002";
         break;
       case "play":
-        //configObj.url = "http://localhost:3002";
-        configObj.url = "https://orders.play.medeintegra.dev";
+        // configObj.url = "http://localhost:3002";
 
+        configObj.url = "https://orders.play.medeintegra.dev";
         break;
       case "test":
         configObj.url = "https://orders.play.medeintegra.dev";
