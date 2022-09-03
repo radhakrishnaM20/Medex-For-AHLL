@@ -28,6 +28,8 @@ const ConsultationForm = ({
   const [activeDoctorTariffPlan, setActiveDoctorTariffPlan] = useState([]);
   const [getVisitType, setGetVisitType] = useState("");
   const [selectedDoctorDetails, setSelectedDoctorDetails] = useState({});
+  const [storeActiveDoctorTariffPlan, setStoreActiveDoctorTariffPlan] =
+    useState([]);
 
   const getDate = (unix: any) => {
     return (
@@ -63,6 +65,7 @@ const ConsultationForm = ({
       );
     console.log(activePlanDoctors, "activePlanDoctors");
     setActiveDoctorTariffPlan(activePlanDoctors);
+    setStoreActiveDoctorTariffPlan(activePlanDoctors);
   };
 
   useEffect(() => {
@@ -74,16 +77,23 @@ const ConsultationForm = ({
   }
 
   const filterDoctor = (e: any) => {
+    e.preventDefault();
     setSelectedDoctor(e.target.value);
     let tempDoctorList = activeDoctorTariffPlan;
     const usingFuse = new Fuse(tempDoctorList, {
-      keys: ["item.doctorInfo.doctorName"],
+      keys: ["doctorInfo.doctorName"],
       includeScore: false,
     });
+    console.log(tempDoctorList, "using fuse in doc");
     let result: any = usingFuse
       .search(e.target.value)
       .map((Search) => Search?.item);
     console.log(result, "result for doctor fuse");
+    if (result?.length) {
+      setActiveDoctorTariffPlan(result);
+    } else {
+      setActiveDoctorTariffPlan(storeActiveDoctorTariffPlan);
+    }
   };
 
   const filterPlan = (e: any) => {
