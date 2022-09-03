@@ -54,7 +54,7 @@ export const ordersSchema = {
   },
   closedInfo: {
     closedAt: 0,
-    closedBy: "",
+    closedBy: "", 
     description: "",
   },
   cancelInfo: {

@@ -18,8 +18,10 @@ const EmployerSettings = () => {
 
     const { reset } = useForm();
     //=============State Setting Starts=====================//\
+    const [instructions, setInstructions] = useState("")
     const [skuData, setSkuData] = useState([])
     const [employerApiData, setEmployerApiData] = useState([]);
+    const [active, setActive] = useState(false)
     const [rateCardData, setRateCardData] = useState([]);
     const [allRateCards, setAllRateCards] = useState([]);
     const [rateCardValue, setRateCardValue] = useState();
@@ -57,7 +59,7 @@ const EmployerSettings = () => {
     const router = useRouter();
     const employerQueryId = router.query.employerId;
     const agreementId = router.query.agreementId;
-    const agreementData = async()=>{
+    const agreementData = async () => {
         const response = await employerSettings.getEmployerByAgrementId(agreementId)
         console.log(response?.data?.agreement, `employerSettings1111`)
         for (var i = 0; i < response?.data?.agreement[i]?.skus.length; i++) {
@@ -70,6 +72,8 @@ const EmployerSettings = () => {
             setAggrementId(response?.data?.agreement[i]?.agreementId);
             setEmployerId(response?.data?.agreement[i]?.employerInfo?.employerId)
             setEmployerName(response?.data?.agreement[i]?.employerInfo?.employerName)
+            setInstructions(response?.data?.agreement[i]?.instructionsForBilling)
+            setActive(response?.data?.agreement[i]?.supportingDocumentsRequired)
             const rateCardSchema = {
                 checked: false,
                 effectiveFrom: response?.data?.agreement?.[i]?.effectiveFrom,
@@ -97,13 +101,13 @@ const EmployerSettings = () => {
             }
             console.log(rateCardSchema, `rateCardSchemarateCardSchema`)
 
-           // testArray.push(rateCardSchema);
+            // testArray.push(rateCardSchema);
         }
     }
     console.log(employerId, `employerId`)
     let isFlag: boolean = router.query.flagStatus;
     //==============getting Agrement Id From The Employer List Through aggrementId Router Function Ends================//
-
+//console.log(active,`employerIdemployerId`)
 
     //=============Logged in User for AppUser id (appID) section  Starts=====================//
     const loggedInUser: any = useAppSelector(
@@ -198,6 +202,7 @@ const EmployerSettings = () => {
                         agreementName: context?.agreementName,
                         effectiveFrom: context?.effectiveFrom,
                         effectiveTo: context?.effectiveTo,
+                        instructionsForBilling: context?.instructionsForBilling,
                         rateCardInfo: {
                             rateCardId: context?.rateCardInfo?.rateCardId,//rateCardValue,
                             rateCardName: context?.rateCardInfo?.rateCardName,
@@ -216,16 +221,18 @@ const EmployerSettings = () => {
                     aggrementData.push(agreementtableData);
                     setaggrementData([...aggrementData]);
                 })
+
                 setAgrimentName(res?.data?.agreement?.agreementName);
                 setRateCardValue(res?.data?.agreement?.rateCardInfo?.rateCardId);
                 setRateCardText(res?.data?.agreement?.rateCardInfo?.rateCardName);
                 SetSponsorShipPercent(res?.data?.agreement?.sponsorShipPercent);
                 setEffectiveFrom(res?.data?.agreement?.effectiveFrom);
                 setEffectiveTo(res?.data?.agreement?.effectiveTo);
+                setActive(res?.data?.agreement?.supportingDocumentsRequired)
                 // setEmployerId(res?.data?.agreement?.employerInfo?.employerId);
                 // setEmployerName(res?.data?.agreement?.employerInfo?.employerName);
-               // setIsActive(res?.data?.agreement?.isActive);
-               // setAggrementId(res?.data?.agreement?.agreementId);
+                // setIsActive(res?.data?.agreement?.isActive);
+                // setAggrementId(res?.data?.agreement?.agreementId);
                 setDocumentuploadFileURL(doucmentUploadFileURL);
             }
 
@@ -240,8 +247,8 @@ const EmployerSettings = () => {
         let agreementId = context?.aggrementId
         let testArray: any = []
         const singleRateCardData = await conetnt.getEmployerByAgrementId(agreementId).then((response: any) => {
-          
-            
+
+
 
             for (var i = 0; i < response?.data?.agreement[i]?.skus.length; i++) {
                 console.log(response?.data?.agreement[i]?.agreementId, "response?.data?.aggrementName");
@@ -251,6 +258,7 @@ const EmployerSettings = () => {
                 setSingleRateCard(response?.data?.agreement[i]?.skus)
                 setSkuSchemaData(response?.data?.agreement[i]?.skus)
                 setAggrementId(response?.data?.agreement[i]?.agreementId);
+                setActive(response?.data?.agreement[i]?.supportingDocumentsRequired)
                 const rateCardSchema = {
                     checked: false,
                     effectiveFrom: response?.data?.agreement?.[i]?.effectiveFrom,
@@ -292,7 +300,7 @@ const EmployerSettings = () => {
                 }
             }
         }
-     //   setSingleRateCard(testArray);
+        //   setSingleRateCard(testArray);
     }
     console.log(aggrementId, "response?.data?.aggrementName1");
 
@@ -336,7 +344,7 @@ const EmployerSettings = () => {
         return singleRateCard;
     }
     //=============Aggrement Check Book Function adn updated schema  Ends=====================//
-    
+
 
     //=============Employer Options Data {getting reusable Function from ReusableFunctions Component } Starts=====================//
     const onChangeEmployerNameHandler = async (event: any) => {
@@ -345,9 +353,9 @@ const EmployerSettings = () => {
         setEmployerName(employerOptions[0]);
         testRateCardsFromEmployer(event.target.value);
         getEmployerByEmployerId(employerOptions[1]);
-        
+
     }
-    console.log(employerId,employerName, `1123333`)
+    console.log(employerId, employerName, `1123333`)
     //=============RateCard Options Data {getting reusable Function from ReusableFunctions Component } Ends=====================//
 
 
@@ -374,16 +382,6 @@ const EmployerSettings = () => {
     //=============RateCard Data From Eployer ID Function  Ends=====================//
 
 
-    //=============Insturactions Billing Function  Starts=====================//
-
-    const insturactionsHandler = (e: any) => {
-        setInstructionsBilling(e.target.value);
-    }
-    //=============Insturactions Billing Function  Ends=====================//
-
-
-
-
     //=============== get All Rate Cards Call From Conetent Service Fro Conent Starts ===============//
     const getAllRateCardsData = async () => {
         const rateCardList = await contentService.getRateCard().then((response: any) => {
@@ -400,24 +398,26 @@ const EmployerSettings = () => {
     }
     //=============isActive Check box Functions Ends=====================//
 
-    
-    
+
+
     //=============Create Employer Functions Starts=====================//
     const createEmployerHandler = async () => {
         console.log(aggrementData, `aggrementData`)
         const aggrementSchema = {
-            "agreementId":aggrementId,
+            "agreementId": aggrementId,
             "clientId": appId,
             "agreementName": agrementName,
-           
+
             "effectiveFrom": effectiveFrom,
             "effectiveTo": effectiveTo,
             "skus": singleRateCard,
             "employerInfo": {
                 "employerId": employerId,
-                "employerName":employerName
+                "employerName": employerName
             },
-        
+            "instructionsForBilling": instructions,
+            "supportingDocumentsRequired":active,
+
             "isActive": isActive,
             "documents": [
                 {
@@ -426,24 +426,24 @@ const EmployerSettings = () => {
                 }
             ]
         }
-        console.log(aggrementSchema,aggrementSchema.agreementId,`aggrementSchema`)
-            if (!aggrementId) {
-                const newEmployer = await conetnt.createEmployer([aggrementSchema]).then((response: any) => {
-                    if (response.status === 201) {
-                        alert('Data Created Successfully...!');
-                        router.push('/billing/employerAgreementsList');
-                    }
-                })
-            }
-            else {
-          
-               // console.log(aggrementData[k], aggrementData[k]?.aggrementId,`aggrementData[k], aggrementData[k]?.aggrementId`)
-                const updateEmployer = await conetnt.updateEmployerByAgrementId(aggrementSchema,aggrementSchema.agreementId).then((response: any) => {
-                   alert('Data Updated Successfully...!');
+        console.log(aggrementSchema, aggrementSchema.agreementId, `aggrementSchema`)
+        if (!aggrementId) {
+            const newEmployer = await conetnt.createEmployer([aggrementSchema]).then((response: any) => {
+                if (response.status === 201) {
+                    alert('Data Created Successfully...!');
                     router.push('/billing/employerAgreementsList');
-                })
-            }
-        
+                }
+            })
+        }
+        else {
+
+            // console.log(aggrementData[k], aggrementData[k]?.aggrementId,`aggrementData[k], aggrementData[k]?.aggrementId`)
+            const updateEmployer = await conetnt.updateEmployerByAgrementId(aggrementSchema, aggrementSchema.agreementId).then((response: any) => {
+                alert('Data Updated Successfully...!');
+                router.push('/billing/employerAgreementsList');
+            })
+        }
+
     }
 
     //================== Add data In table Handler starts ================//
@@ -481,7 +481,7 @@ const EmployerSettings = () => {
             effectiveFrom: effectiveFrom ? effectiveFrom : aggrementData?.[0]?.effectiveFrom,
             effectiveTo: effectiveTo ? effectiveTo : aggrementData?.[0]?.effectiveTo,
             agreementName: agrementName,
-            aggrementId:aggrementId,
+            aggrementId: aggrementId,
 
             skus: singleRateCard,
             employerInfo: {
@@ -550,7 +550,10 @@ const EmployerSettings = () => {
 
     }
 
-
+//     const activehandler = (e:any) => {
+//         console.log(e.target.checked)
+// setIsActive(e.target.checked)
+//     }
     //==================Table Edit  Function Ends============//
 
     //==================Add Data in table Handler Function Ends============//
@@ -643,19 +646,19 @@ const EmployerSettings = () => {
     //==================Table Item Delete Handler Function Starts============//
     useEffect(() => {
         // skus()
-        
+
         getAllRateCardsData();
         gettingemployerData();
         setAppId(loggedInUser?.appId);
         setSingleRateCard([])
-       
-        if(agreementId){
+
+        if (agreementId) {
             agreementData()
-           ;
+                ;
         }
     }, [agreementId])
 
-    
+
 
 
     const searchItem = (e) => {
@@ -775,11 +778,45 @@ const EmployerSettings = () => {
                                 />
                             </div>
                         </div>
+                        <div className=' my-4'>
+                            <div>
+                                <div>
+                                    <label htmlFor="percentage" className='block text-sm font-medium self-center text-gray-700 my-3'>Instructions for Billing : </label>
+                                </div>
+                                <div>
+                                    <textarea
+                                        defaultValue={instructions}
+                                        onChange={(e) => setInstructions(e.target.value)}
+                                        id="instructionsForBilling"
+                                        placeholder="Instructions For Billing"
+                                        className="rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
 
-                        <div className='flex justify-start align-middle'>
+                                    ></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div className="flex items-center">
+                                <input
+                                    id="remember-me"
+                                    type="checkbox"
+                                    defaultChecked={active == true ? "checked" : ""}
+                                     value={active == true ? "checked" : ""}
+                                    onChange={(e) => setActive(e.target.checked)}
+                                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                                />
+                                <label
+                                    htmlFor="remember-me"
+                                    className="ml-2 block text-sm text-gray-900"
+                                >
+                                    Suporting Documents Required
+                                </label>
+                            </div>
+                        </div>
+                        {/* <div className='flex justify-start align-middle'>
                             <input type="file" className='self-center' disabled={isFlag} onChange={(e) => handleChangeFiles(e)} />
 
-                        </div>
+                        </div> */}
                     </div>
                 </div>
                 {/*==============Test Design Agreement  Ends=============== */}
@@ -910,87 +947,88 @@ const EmployerSettings = () => {
                                 type="button" onClick={createEmployerHandler}
                                 className={isFlag ? " pointer-events-none rounded-md border border-transparent  bg-indigo-400 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto" : "inline-flex items-center justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto"}
                             >
-                                {employerId ? "Update" : "Add"}
+                                {agreementId ? "Update" : "Add"}
                             </button>
                         </div>
                     </div>
                 </div>
 
                 {/*================Add Agrement Table starts======================= */}
-
-                <div className="px-4 sm:px-6 lg:px-8 my-3">
-                    <div className="sm:flex sm:items-center">
-                        <div className="sm:flex-auto">
-                            <h1 className="text-xl font-semibold text-gray-700 ml-6">Agrement Details</h1>
+                {aggrementData.length > 0 ? (
+                    <div className="px-4 sm:px-6 lg:px-8 my-3">
+                        <div className="sm:flex sm:items-center">
+                            <div className="sm:flex-auto">
+                                <h1 className="text-xl font-semibold text-gray-700 ml-6">Agrement Details</h1>
+                            </div>
                         </div>
-                    </div>
-                    <div className="mt-8 flex flex-col">
-                        <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
-                            <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
-                                <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
-                                    <table className="min-w-full divide-y divide-gray-100" >
-                                        <thead className="bg-gray-50">
-                                            <tr>
-                                                <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                    S.No
-                                                </th>
-                                                <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
-                                                    Agrement Name
-                                                </th>
-                                                <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                    RateCard Name
-                                                </th>
-                                                <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                    SponsorShipPercent
-                                                </th>
-                                                {/* <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                        <div className="mt-8 flex flex-col">
+                            <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
+                                <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+                                    <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                                        <table className="min-w-full divide-y divide-gray-100" >
+                                            <thead className="bg-gray-50">
+                                                <tr>
+                                                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                                                        S.No
+                                                    </th>
+                                                    <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
+                                                        Agrement Name
+                                                    </th>
+                                                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                                                        RateCard Name
+                                                    </th>
+                                                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                                                        SponsorShipPercent
+                                                    </th>
+                                                    {/* <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                                                     Documents
                                                 </th> */}
 
-                                                <th scope="col" colSpan={2} className="relative py-3.5 pl-3 pr-4 sm:pr-6">
-                                                    Actions
-                                                </th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-gray-200 bg-white">
-                                            {aggrementData.length > 0 ? aggrementData.map((context: any, idx: any) => (
-                                                <tr key={idx}>
-                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{idx + 1}</td>
-                                                    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                                                        {context?.agreementName}
-                                                    </td>
-                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.effectiveFrom}</td>
-                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.effectiveTo}</td>
-                                                    {/* <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                                    <th scope="col" colSpan={2} className="relative py-3.5 pl-3 pr-4 sm:pr-6">
+                                                        Actions
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-gray-200 bg-white">
+                                                {aggrementData.map((context: any, idx: any) => (
+                                                    <tr key={idx}>
+                                                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{idx + 1}</td>
+                                                        <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                                            {context?.agreementName}
+                                                        </td>
+                                                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.effectiveFrom}</td>
+                                                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.effectiveTo}</td>
+                                                        {/* <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                                         Test
                                                     </td> */}
-                                                    <td className="relative whitespace-nowrap  py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6" disabled={isFlag}>
+                                                        <td className="relative whitespace-nowrap  py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6" disabled={isFlag}>
 
-                                                        <div className='flex justify-center'>
-                                                            <a href="#" className={isFlag ? "pointer-events-none text-indigo-400 hover:text-indigo-900 mx-2" : "text-indigo-600 hover:text-indigo-900  mx-2"} onClick={() => tableDeleteHandler(context, idx)}>
-                                                                Delete
-                                                            </a>
-                                                            <a href="#" className={isFlag ? "pointer-events-none text-indigo-400 hover:text-indigo-900 mx-2" : "text-indigo-600 hover:text-indigo-900 mx-2"} onClick={(e) => getSingleRateCardByFilter(context)}>
-                                                                Edit
-                                                            </a>
-                                                        </div>
+                                                            <div className='flex justify-center'>
+                                                                <a href="#" className={isFlag ? "pointer-events-none text-indigo-400 hover:text-indigo-900 mx-2" : "text-indigo-600 hover:text-indigo-900  mx-2"} onClick={() => tableDeleteHandler(context, idx)}>
+                                                                    Delete
+                                                                </a>
+                                                                <a href="#" className={isFlag ? "pointer-events-none text-indigo-400 hover:text-indigo-900 mx-2" : "text-indigo-600 hover:text-indigo-900 mx-2"} onClick={(e) => getSingleRateCardByFilter(context)}>
+                                                                    Edit
+                                                                </a>
+                                                            </div>
 
-                                                    </td>
-                                                </tr>
-                                            )) : <div className='grid grid-cols-1 text-center my-5 '><p>No Data Found</p></div>}
-                                        </tbody>
-                                    </table>
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                ) : null}
                 {/*==============Add Agrement table Ends=============== */}
-
-                <div className='flex justify-end p-5 '>
-                    <button onClick={createEmployerHandler} type="button" className={isFlag ? "pointer-events-none text-white w-40 bg-blue-400 hover:bg-blue-400 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 mr-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800" : "text-white w-40 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 mr-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"} >Submit</button>
-                </div>
-
+                {aggrementData.length > 0 ?
+                    <div className='flex justify-end p-5 '>
+                        <button onClick={createEmployerHandler} type="button" className={isFlag ? "pointer-events-none text-white w-40 bg-blue-400 hover:bg-blue-400 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 mr-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800" : "text-white w-40 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 mr-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"} >Submit</button>
+                    </div>
+                    : null}
             </form>
         </Fragment>
     )
