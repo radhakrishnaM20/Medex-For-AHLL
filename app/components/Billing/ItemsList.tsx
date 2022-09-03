@@ -313,6 +313,7 @@ const ItemsList = ({
       if (items.itemId === contest.itemId) {
         items.unitPrice = Number(e.target.value) ? Number(e.target.value) : 0;
         items.price = items.quantity * items.unitPrice;
+        items.netValue = items.quantity * items.unitPrice
         console.log(items, "item of changed price");
       }
     });
