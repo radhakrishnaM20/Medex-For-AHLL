@@ -412,7 +412,7 @@ const ViewCustomPage = () => {
       email: apiSchemaData?.customerInfo?.email,
       phoneNumber: apiSchemaData?.customerInfo?.phone
     },
-    checkoutAmount: partialAmount ? Math.round(partialAmount * 100) : Math.round(apiSchemaData.customerToPay) * 100,
+    checkoutAmount:  Math.round(apiSchemaData.customerToPay) * 100,
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
     totalDisocuntAmount: tableItemData?.reduce(function (accumulator: any, item: any) {
@@ -496,7 +496,7 @@ const ViewCustomPage = () => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
 
-        paymentOrderCreate.checkoutAmount = partialAmount ? partialAmount * 100 : apiSchemaData.customerToPay * 100;
+        paymentOrderCreate.checkoutAmount =  apiSchemaData.customerToPay * 100;
         console.log(apiSchemaData?.checkoutId, "checkoutId ")
         if (!apiSchemaData?.checkoutId) {
           AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {

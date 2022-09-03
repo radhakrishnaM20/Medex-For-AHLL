@@ -220,7 +220,7 @@ console.log(paymentOrderCreate,apiSchemaData,`paymentOrderCreate`)
       paymentOrderCreate.orderRefId = depositId;
       apiSchemaData.depositId= res?.data?.depositId
 
-      paymentOrderCreate.checkoutAmount = partialAmount ? partialAmount * 100 :partialAmount * 100;
+      paymentOrderCreate.checkoutAmount =partialAmount ? Math.round(partialAmount * 100) : 0;
       console.log(apiSchemaData?.checkoutId, "checkoutId ")
       if (!apiSchemaData?.checkoutId) {
         AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {

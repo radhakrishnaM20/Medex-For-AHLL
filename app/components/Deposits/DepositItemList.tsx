@@ -41,8 +41,8 @@ const ItemsList = ({
   let tempTotalAmount = totalAmt;
   let incDuplicates: any = incLineitems;
 
-  console.log(tableItemData, "select Item tableItemData");
-  // console.log(defaultCheck, "suresh");
+  console.log(tableItemData,mappedItems, "select Item tableItemData");
+ 
 
   const checkObj = (id: any) => {
     // console.log(id, "checkbox");
@@ -63,31 +63,21 @@ const ItemsList = ({
 
   const handleChange = async (e, inc, idx) => {
     let taxPercentValue = 0;
-    const taxGroups: any = await taxGroupService.getTaxGroups();
-    taxGroups?.data?.taxGroups.map((tax: any) => {
-      if (tax?.taxGroupId === inc?.taxGroup?.taxGroupId) {
-        tax?.taxes.map((res) => {
-          taxPercentValue = taxPercentValue + res?.taxPercentage;
-        });
-        console.log(taxPercentValue, "checking totalamount with tax");
-        return taxPercentValue;
-      }
-    });
+    alert(e.target.checked);
 
     if (e.target.checked) {
-      console.log("chekcheck", inc);
       tempTotalAmount =
         tempTotalAmount +
         inc?.skuPrice +
         (inc?.skuPrice * taxPercentValue) / 100;
       let tempMappedItemsInclusions = [...mappedItems[0]?.inclusions];
       tempMappedItemsInclusions = mappedItems[0]?.inclusions?.map((item) => {
-        if (item?.skuId === inc?.skuId) {
-          //item.checked = true;
-          mappedItems[0].inclusions[idx].checked = true;
-          console.log(mappedItems, "select Item");
-          return item;
-        }
+        // if (item?.skuId === inc?.skuId) {
+        //   //item.checked = true;
+        //   mappedItems[0].inclusions[idx].checked = true;
+        //   console.log(mappedItems, "select Item");
+        //   return item;
+        // }
       });
 
       let lineItems = {
@@ -111,32 +101,114 @@ const ItemsList = ({
         taxInfo: inc?.taxGroup?.taxGroupId,
         discountInfo: inc?.discountInfo,
       };
-      incDuplicates.push(lineItems);
-      setIncLineitems(incDuplicates);
-    } else if (!e.target.checked) {
-      let tempMappedItemsInclusions = [...mappedItems[0]?.inclusions];
-      tempMappedItemsInclusions = mappedItems[0]?.inclusions?.map((item) => {
-        if (item?.skuId === inc?.skuId) {
-          // item.checked = false;
-          mappedItems[0].inclusions[idx].checked = false;
-          return item;
+      incLineitems.push(lineItems);
+      setIncLineitems([...incLineitems]);
+    } else {
+      //alert("hi...");
+      for (let i = 0; i < incLineitems.length; i++) {
+        if (incLineitems[i].itemId === inc?.skuId) {
+          incLineitems[i].isChecked = e.target.checked;
+          setIncLineitems([...incLineitems]);
+          break;
         }
-      });
-
+      }
       tempTotalAmount =
         tempTotalAmount -
         inc?.skuPrice -
         (inc?.skuPrice * taxPercentValue) / 100;
-      incDuplicates.splice(inc?.clientId, 1);
-
-      setIncLineitems(incDuplicates);
+      // incDuplicates.splice(inc?.clientId, 1);
+     // incDuplicates[idx].isChecked = false;
+     // setIncLineitems(incDuplicates);
     }
-    setMappedItems([...mappedItems]);
+   // setMappedItems([...mappedItems]);
     setTotalAmt(tempTotalAmount);
     getInclusionsAmount(tempTotalAmount, true);
-    getLineItems(incDuplicates);
+   // getLineItems(incDuplicates);
     console.log(tempTotalAmount, "duplicate inc");
 
+    
+    console.log(incLineitems, e.target.checked, "handleChange");
+
+    const taxGroups: any = await taxGroupService.getTaxGroups();
+    taxGroups?.data?.taxGroups.map((tax: any) => {
+      if (tax?.taxGroupId === inc?.taxGroup?.taxGroupId) {
+        tax?.taxes.map((res) => {
+          taxPercentValue = taxPercentValue + res?.taxPercentage;
+        });
+        console.log(taxPercentValue, "checking totalamount with tax");
+        return taxPercentValue;
+      }
+    });
+
+    // if (e.target.checked) {
+    //   console.log("chekcheck", inc);
+    //   tempTotalAmount =
+    //     tempTotalAmount +
+    //     inc?.skuPrice +
+    //     (inc?.skuPrice * taxPercentValue) / 100;
+    //   let tempMappedItemsInclusions = [...mappedItems[0]?.inclusions];
+    //   tempMappedItemsInclusions = mappedItems[0]?.inclusions?.map((item) => {
+    //     if (item?.skuId === inc?.skuId) {
+    //       //item.checked = true;
+    //       mappedItems[0].inclusions[idx].checked = true;
+    //       console.log(mappedItems, "select Item");
+    //       return item;
+    //     }
+    //   });
+
+    //   let lineItems = {
+    //     itemId: inc?.skuId,
+    //     isChecked: true,
+    //     quantity: 1,
+    //     itemName: inc?.skuName,
+    //     itemCode: inc?.skuCode,
+    //     itemType: inc?.skuType,
+    //     itemDescription: inc?.skuDescription,
+    //     inclusions: inc?.inclusions,
+    //     unitPrice: inc?.skuPrice,
+    //     price: Number(inc?.skuPrice),
+    //     group: { groupName: inc?.skuGroup?.skuGroupName },
+    //     subGroup: { subGroupName: inc?.skuSubGroup?.skuSubGroupName },
+    //     // targetFacilityInfo: targetFacilityInfo,
+    //     remarks: "",
+    //     isCancelled: false,
+    //     status: "", // will be added in fulfillments
+    //     statusLog: [],
+    //     taxInfo: inc?.taxGroup?.taxGroupId,
+    //     discountInfo: inc?.discountInfo,
+    //   };
+    //   incDuplicates.push(lineItems);
+    //   setIncLineitems(incDuplicates);
+    // } else if (!e.target.checked) {
+    //   let tempMappedItemsInclusions = [...mappedItems[0]?.inclusions];
+    //   tempMappedItemsInclusions = mappedItems[0]?.inclusions?.map((item) => {
+    //     if (item?.skuId === inc?.skuId) {
+    //       // item.checked = false;
+    //       mappedItems[0].inclusions[idx].checked = false;
+    //       return item;
+    //     }
+    //   });
+
+    //   tempTotalAmount =
+    //     tempTotalAmount -
+    //     inc?.skuPrice -
+    //     (inc?.skuPrice * taxPercentValue) / 100;
+    //   // incDuplicates.splice(inc?.clientId, 1);
+    //   incDuplicates[idx].isChecked = false;
+    //   setIncLineitems(incDuplicates);
+    // }
+    // setMappedItems([...mappedItems]);
+    // setTotalAmt(tempTotalAmount);
+    // getInclusionsAmount(tempTotalAmount, true);
+    // getLineItems(incDuplicates);
+    // console.log(tempTotalAmount, "duplicate inc");
+
+    console.log(
+      incLineitems?.filter((items: any) => items?.itemId === inc.skuId)?.[0]
+        ?.isChecked,
+      mappedItems,
+      "checkbox onchange"
+    );
     // mappedItems.map((items: any, idx: any) => {
     //   // if (event.target.checked) {
     //   //   console.log("Checkbox is checked");
@@ -493,7 +565,7 @@ const ItemsList = ({
           </h3>
         </div> */}
         <div>
-          <h1></h1>
+          {/* <h1>table data</h1> */}
         </div>
         <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -914,16 +986,26 @@ const ItemsList = ({
                                               disabled={inc?.checked === true}
                                               //  defaultValue={inc?.checked === true ? "checked" : "unChecked"}
                                               // defaultValue={inc?.checked === true ? "checked" : ""}
-                                              defaultChecked={
-                                                inc?.checked === true
-                                                  ? "checked"
-                                                  : ""
+                                              checked={
+                                                incLineitems?.filter(
+                                                  (items: any) =>
+                                                    items?.itemId === inc.skuId
+                                                )?.[0]?.isChecked
+                                                  ? incLineitems?.filter(
+                                                      (items: any) =>
+                                                        items?.itemId ===
+                                                        inc.skuId
+                                                    )?.[0]?.isChecked
+                                                  : inc?.checked
+                                                // inc?.checked === true
+                                                //   ? "checked"
+                                                //   : ""
                                               }
-                                              value={
-                                                inc?.checked === true
-                                                  ? "checked"
-                                                  : ""
-                                              }
+                                              // value={
+                                              //   inc?.checked === true
+                                              //     ? "checked"
+                                              //     : ""
+                                              // }
                                               id="selectItem"
                                               name="selectItem"
                                             />
@@ -956,7 +1038,6 @@ const ItemsList = ({
                                               />
                                             )}
                                           </td> */}
-
                                         </tr>
                                       );
                                     }
