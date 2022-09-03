@@ -3,7 +3,7 @@ const colors = require('tailwindcss/colors')
 
 module.exports = {
   purge: ['./pages/**/*.{js,ts,jsx,tsx}', './components/**/*.{js,ts,jsx,tsx}'],
-  darkMode: 'media', // or 'media' or 'class'
+  darkMode: 'class', // or 'media' or 'class'
   theme: {
     extend: {
       fontFamily: {
@@ -12,10 +12,10 @@ module.exports = {
       colors: {
         sky: colors.sky,
         teal: colors.teal,
-        cyan: colors.cyan,
+        cyan: colors.sky,
         rose: colors.rose,
-        indigo: colors.cyan,
-        primary: colors.cyan,
+        indigo: colors.sky,
+        primary: colors.sky,
         background: '#fafbfc',
       },
     },
