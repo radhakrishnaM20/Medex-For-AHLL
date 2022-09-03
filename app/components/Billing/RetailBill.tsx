@@ -367,7 +367,7 @@ const RetailBill = () => {
     lineItems: tableItemData,
     successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
     failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-    webhookUrl: AHLLBilling.ordersWebhookURL(),
+    webhookUrl: 'https://orders.play.medeintegra.dev/ordersWebhook/successCallBackByCheckoutId',// AHLLBilling.ordersWebhookURL(),
     customerInfo: {
       customerId: apiSchemaData?.customerInfo?.appUserId,
       firstName:
@@ -381,9 +381,7 @@ const RetailBill = () => {
       email: apiSchemaData?.customerInfo?.email,
       phoneNumber: apiSchemaData?.customerInfo?.phone,
     },
-    checkoutAmount: partialAmount
-      ? Math.round(partialAmount * 100)
-      : Math.round(apiSchemaData?.totalAfterDiscount) * 100,
+    checkoutAmount: Math.round(apiSchemaData?.totalAfterDiscount) * 100,
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
     totalDisocuntAmount: tableItemData?.reduce(function (
@@ -504,9 +502,7 @@ const RetailBill = () => {
       AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
-        paymentOrderCreate.checkoutAmount = partialAmount
-          ? partialAmount * 100
-          : apiSchemaData?.totalAfterDiscount * 100;
+        paymentOrderCreate.checkoutAmount =  apiSchemaData?.totalAfterDiscount * 100;
         console.log(apiSchemaData?.checkoutId, "checkoutId ");
         if (!apiSchemaData?.checkoutId) {
           AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {

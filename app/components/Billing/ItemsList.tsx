@@ -74,7 +74,7 @@ const ItemsList = ({
 
                     : 0;
 
-              data.sponsorshipAmount = localSponshipAmount
+              data.sponsorshipAmount = Math.round(localSponshipAmount)
               //setCorporateTaxAmount(localSponshipAmount)
               console.log(localSponshipAmount, `localSponshipAmount`)
             });
@@ -445,6 +445,12 @@ const ItemsList = ({
                     >
                       NET VALUE
                     </th>
+                    {(ApiData?.status === MedexOrderStatus.OPEN ||
+                      ApiData?.status === MedexOrderStatus.NEW) 
+                       ?
+                      <th scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider">
+                        To Pay</th> : null}
                     {isEditable && (
                       <th
                         colSpan={2}
@@ -516,7 +522,7 @@ const ItemsList = ({
                                     onClick={(e) => showSlider(contest)}
                                     className="underline text-grey-700 mt-2 mr-2 cursor-pointer"
                                   >
-                                    {contest?.itemName }
+                                    {contest?.itemName}
                                   </a>
                                 ) : (
                                   contest?.itemName
@@ -665,7 +671,7 @@ const ItemsList = ({
                               scope="col"
                               className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                             >
-                              {contest?.sponsorshipAmount}
+                              {Math.round(contest?.sponsorshipAmount)}
                               <span>
                                 ({(contest?.sponsorshipPercent)}%)</span>
                             </td>
@@ -677,6 +683,13 @@ const ItemsList = ({
                                 ? Math.round(contest?.netValue)
                                 : "---"}
                           </td>
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {(ApiData?.status === MedexOrderStatus.OPEN ||
+                            ApiData?.status === MedexOrderStatus.NEW) &&
+                            ApiData?.orderType ===
+                            MedexOrderType?.CORPORATE_AGREEMENT ?
+                           
+                              (Math.round(contest?.netValue) - Math.round(contest?.sponsorshipAmount)): null}</td> 
                           {isEditable && (
                             <td
                               className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "

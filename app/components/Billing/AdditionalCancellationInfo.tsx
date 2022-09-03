@@ -1,6 +1,7 @@
 import moment from "moment";
+import { dateNew } from "./ReUsableFunctions";
 
-export const AdditionalCancellationInfo = ({apiSchemaData}: any) => {
+export const AdditionalCancellationInfo = ({apiSchemaData}:any) => {
   console.log("1234", apiSchemaData);
   // var cancelledAt = new Date(cancelInfo?.cancelInfo?.cancelledAt * 1000)
   // console.log("cancelled at", cancelledAt)
@@ -29,13 +30,34 @@ export const AdditionalCancellationInfo = ({apiSchemaData}: any) => {
               </dt>
               <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
                 <p>
-                  {moment(
-                    apiSchemaData?.cancelInfo?.cancelledAt
-                  ).format("lll")
-                    ? moment(
-                        apiSchemaData?.cancelInfo?.cancelledAt
-                      ).format("lll")
-                    : "---"}
+                  {
+                    apiSchemaData?.cancelInfo?.cancelledAt?(
+                      dateNew(apiSchemaData?.cancelInfo?.cancelledAt)
+                      // moment(new Date(apiSchemaData?.cancelInfo?.cancelledAt * 1000)).utc(true).format("hh:mm:ss A")
+                    ):""
+                  // apiSchemaData?.cancelInfo?.cancelledAt=== undefined|| apiSchemaData?.cancelInfo?.cancelledAt===null?null:(
+                    
+                  //   dateNew(apiSchemaData?.cancelInfo?.cancelledAt)
+                  //   <br />
+                  //   {moment(new Date(apiSchemaData?.cancelInfo?.cancelledAt * 1000))
+                  //     .utc(true)
+                  //     .format("hh:mm:ss A")}
+                  // moment(
+                  //   apiSchemaData?.cancelInfo?.cancelledAt
+                  // ).format("lll")
+                  //   ? moment(
+                  //       apiSchemaData?.cancelInfo?.cancelledAt
+                  //     ).format("lll")
+                  //   : "---"
+                  //  )
+                  }
+                  {" "}
+                  {
+                    apiSchemaData?.cancelInfo?.cancelledAt?(
+                      // dateNew(apiSchemaData?.cancelInfo?.cancelledAt)
+                      moment(new Date(apiSchemaData?.cancelInfo?.cancelledAt * 1000)).utc(true).format("hh:mm:ss A")
+                    ):""
+                  }
                 </p>
               </dd>
             </div>
