@@ -95,6 +95,7 @@ const BillInfo = ({
 
   useEffect(() => {
     getItemsOfRateCard(apiData?.employerInfo?.employerId);
+    setDocumentsRequired(false)
   }, [apiData?.employerInfo?.employerId]);
 
   const loggedInUser: any = useAppSelector(
@@ -124,7 +125,7 @@ const BillInfo = ({
   };
 
   const agreementSelectionhandler = (context: any) => {
-
+    setDocumentsRequired(false)
 
     tableItemData = [];
     setTableItemData([...tableItemData]);
@@ -223,7 +224,7 @@ const BillInfo = ({
       url: result?.data?.data?.blobUrl,
       documentName: result?.data?.data?.extraInfo?.fileOriginalName
     }]
-    //setApiSchemaData(apiData)
+    setApiSchemaData(apiData)
     setLoading(false);
   };
 
@@ -517,8 +518,6 @@ const BillInfo = ({
                     </Combobox.Button> */}
                     {filteredPackageData?.length > 0
                       ? filteredPackageData?.map((context: any, idx: any) => (
-
-
                         <Combobox.Option
                           key={idx}
                           // value={context?.skuId}

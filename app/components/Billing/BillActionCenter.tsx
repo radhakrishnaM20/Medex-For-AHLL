@@ -142,21 +142,8 @@ const BillActionCenter = ({
     }
   };
 
-  console.log(tableItemData.length, "ApidDataBillActionCenter");
-
   const exchangeToken = localStorage.getItem("exchangeToken");
-
-  console.log(typeof ApiData?.customerToPay, "Api Data Bill Action Center");
-  // useEffect(()=>{
-  //   if(ApiData?.customerToPay === 0){
-  //     alert(ApiData?.customerToPay);
-  //     setHide(false)
-  //   }else
-  //   alert(`false  ${ApiData?.customerToPay}`);
-  //     setHide(true)
-
-  // },[ApiData?.customerToPay])
-  //console.log(hide,ApiData?.customerToPay,`111111111`)
+  
   const [selectedCheckout, setSelectedCheckout] = useState(checkoutOptions[0]);
 
   let refund: any;
