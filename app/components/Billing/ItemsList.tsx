@@ -71,7 +71,7 @@ const ItemsList = ({
                 ? data?.employerToPay
                 : 0;
 
-              data.sponsorshipAmount = localSponshipAmount;
+              data.sponsorshipAmount = Math.round(localSponshipAmount);
               //setCorporateTaxAmount(localSponshipAmount)
               console.log(localSponshipAmount, `localSponshipAmount`);
             });
@@ -445,6 +445,15 @@ const ItemsList = ({
                     >
                       NET VALUE
                     </th>
+                    {ApiData?.status === MedexOrderStatus.OPEN ||
+                    ApiData?.status === MedexOrderStatus.NEW ? (
+                      <th
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                      >
+                        To Pay
+                      </th>
+                    ) : null}
                     {isEditable && (
                       <th
                         colSpan={2}
@@ -546,7 +555,13 @@ const ItemsList = ({
                                 type="text"
                                 defaultValue={0}
                                 value={contest?.unitPrice}
-                                disabled={!isEditable}
+                                disabled={
+                                  ApiData?.orderType ===
+                                    MedexOrderType?.CUSTOM &&
+                                  ApiData?.status == MedexOrderStatus.OPEN
+                                    ? true
+                                    : !isEditable
+                                }
                                 className="w-24 py-1 px-2 rounded-lg"
                                 onChange={(e) => {
                                   settingTotalAmount(e, contest, idx);
@@ -562,6 +577,13 @@ const ItemsList = ({
                             {isEditable && (
                               <button
                                 type="button"
+                                disabled={
+                                  ApiData?.orderType ===
+                                    MedexOrderType?.CUSTOM &&
+                                  ApiData?.status == MedexOrderStatus.OPEN
+                                    ? true
+                                    : false
+                                }
                                 onClick={() => quantityDecrementhanler(idx)}
                                 className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                               >
@@ -572,6 +594,13 @@ const ItemsList = ({
                             {isEditable && (
                               <button
                                 type="button"
+                                disabled={
+                                  ApiData?.orderType ===
+                                    MedexOrderType?.CUSTOM &&
+                                  ApiData?.status == MedexOrderStatus.OPEN
+                                    ? true
+                                    : false
+                                }
                                 onClick={() =>
                                   quantityIncrementhanler(idx, contest?.itemId)
                                 }
@@ -662,7 +691,7 @@ const ItemsList = ({
                               scope="col"
                               className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                             >
-                              {contest?.sponsorshipAmount}
+                              {Math.round(contest?.sponsorshipAmount)}
                               <span>({contest?.sponsorshipPercent}%)</span>
                             </td>
                           ) : null}
@@ -673,15 +702,27 @@ const ItemsList = ({
                               ? Math.round(contest?.netValue)
                               : "---"}
                           </td>
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {(ApiData?.status === MedexOrderStatus.OPEN ||
+                              ApiData?.status === MedexOrderStatus.NEW) &&
+                            ApiData?.orderType ===
+                              MedexOrderType?.CORPORATE_AGREEMENT
+                              ? Math.round(contest?.netValue) -
+                                Math.round(contest?.sponsorshipAmount)
+                              : null}
+                          </td>
                           {isEditable && (
                             <td
                               className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
                               colSpan={3}
                             >
-                              {(ApiData?.status === MedexOrderStatus.OPEN ||
-                                ApiData?.status === MedexOrderStatus.NEW) &&
-                              ApiData?.orderType !==
-                                MedexOrderType?.CORPORATE_AGREEMENT ? (
+                              {ApiData?.orderType === MedexOrderType?.CUSTOM &&
+                              ApiData?.status ==
+                                MedexOrderStatus.OPEN ? null : (ApiData?.status ===
+                                  MedexOrderStatus.OPEN ||
+                                  ApiData?.status === MedexOrderStatus.NEW) &&
+                                ApiData?.orderType !==
+                                  MedexOrderType?.CORPORATE_AGREEMENT ? (
                                 <button
                                   onClick={(e) =>
                                     deleteItems(

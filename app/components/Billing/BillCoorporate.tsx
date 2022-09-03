@@ -1,5 +1,8 @@
 //@ts-nocheck
 import style from "./Billing.module.css";
+import {
+  PaperClipIcon,
+} from "@heroicons/react/outline";
 // import AppUserId from "../../services/getAppUserId.service";
 import { useRouter } from "next/router";
 import { useAppSelector } from "../../redux/hooks";
@@ -9,15 +12,10 @@ import employerSettings from "../../services/employer.service";
 import Slider from "./slider";
 import { nanoid } from "nanoid";
 import { MedexOrderStatus } from "../../models/MedexOrder";
-import { CheckCircleIcon, ChevronRightIcon } from "@heroicons/react/solid";
-import Link from "next/link";
 import { Sku_Type } from "../../models/MedexSku";
-import { MailIcon, PhoneIcon } from "@heroicons/react/outline";
 import { Combobox, Transition } from "@headlessui/react";
-import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
-import { on } from "node:events";
-import { countReset } from "node:console";
-// import Docsinfo from "./docsInfo";
+import { SelectorIcon } from "@heroicons/react/solid";
+
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
@@ -36,7 +34,9 @@ const BillInfo = ({
   const [billInstructions, setBillInstructions] = useState("");
   const [corporateAgreements, setCorporateAgreements] = useState();
   const [filteredData, setFilteredData] = useState([]);
-  const [margin, setMargin] = useState(0);
+  const [blobUrl, setBlobUrl] = useState()
+
+  console.log(corporateAgreements, `corporateAgreements123`)
   // const [chooseAgreement, setChooseAgreement] = useState({});
 
   const [agreementPackages, setAgreementPackages] = useState();
@@ -53,7 +53,6 @@ const BillInfo = ({
 
   let employerName = apiData?.employerInfo?.employerName;
 
-  console.log(tableItemData, `apiData Coarporate Component`);
 
   const getItemsOfRateCard = async (employerId: any) => {
     setBillInstructions();
@@ -70,7 +69,6 @@ const BillInfo = ({
       setSelectedAgreement({
         agreementId: apiData?.agreementInfo?.agreementId,
         agreementName: apiData?.agreementInfo?.agreementName,
-        sponsorshipPercent: apiData?.agreementInfo?.sponsorshipPercent,
       });
       let filterPackages = corporateAgreements
         ?.filter(
@@ -89,7 +87,7 @@ const BillInfo = ({
     }
   };
 
-  console.log(selectedAgreement, choosePackage, "corporateAgreements");
+  console.log(selectedAgreement, "corporateAgreements");
 
   useEffect(() => {
     getItemsOfRateCard(apiData?.employerInfo?.employerId);
@@ -124,8 +122,8 @@ const BillInfo = ({
   const agreementSelectionhandler = (context: any) => {
 
 
-    // tableItemData = [];
-    // setTableItemData([...tableItemData]);
+    tableItemData = [];
+    setTableItemData([...tableItemData]);
     setSelectedAgreement({
       agreementId: context?.agreementId,
       agreementName: context?.agreementName,
@@ -195,9 +193,16 @@ const BillInfo = ({
     };
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
-    console.log(result.data.data.blobUrl, `blobyrll`);
+    console.log(result.data.data, `blobyrll`);
     setBlobUrl(result.data.data.blobUrl);
+    apiData.supportedDocuments = [{
+      url: result?.data?.data?.blobUrl,
+      documentName: result?.data?.data?.extraInfo?.fileOriginalName
+    }]
+    setApiSchemaData(apiData)
+
   };
+
 
   const isCorporateNamesHandler = (skuInclusion: any) => {
     console.log(tableItemData, skuInclusion, "skuInclusion");
@@ -213,8 +218,8 @@ const BillInfo = ({
     objlineItemsSchema.itemName = skuInclusion?.packageName;
     objlineItemsSchema.itemCode = skuInclusion?.skuCode;
     objlineItemsSchema.itemDescription = skuInclusion?.skuDescription;
-    objlineItemsSchema.sponsorshipPercent= skuInclusion?.sponsorshipPercent
-    objlineItemsSchema.itemType = skuInclusion?.skuType ?skuInclusion?.skuType : "package";
+    objlineItemsSchema.sponsorshipPercent = skuInclusion?.sponsorshipPercent
+    objlineItemsSchema.itemType = skuInclusion?.skuType ? skuInclusion?.skuType : "package";
     let inclusions: any = [];
     for (let j = 0; j < skuInclusion?.inclusions?.length; j++) {
       let objInclusionsSchema = {};
@@ -275,7 +280,7 @@ const BillInfo = ({
 
   return (
     <>
-      <div className="w-full mt-28 " style={{ backgroundColor: "#f3f4f6", height: "40px" }}>
+      <div className="w-full mt-28  " style={{ backgroundColor: "#f3f4f6", height: "40px" }}>
         <div className="border-t  px-1 py-2 sm:px-6">
           <div>
             <p className="text-lg  ml-1 mb-24 " style={{ fontWeight: "300" }}>{`${apiData?.employerInfo?.employerName} Package Details:`}</p>
@@ -303,11 +308,59 @@ const BillInfo = ({
                     <input
                       type="file"
                       className="hidden"
+                      defaultFile={blobUrl}
                       onChange={(e) => fileHandler(e)}
                     />
                   </label>
+
                 </dd>
+
               </div>
+              {apiData.supportedDocuments.length ? (
+                <div className="sm:col-span-1 -ml-9 w-48">
+                  {apiData.supportedDocuments.map((res: any) => (
+                    
+
+                    <div className="sm:col-span-2">
+                      <dt className="text-sm font-medium text-gray-500">
+                        uploaded Documents
+                      </dt>
+                      <dd className="mt-1 text-sm text-gray-900">
+
+                        <ul
+                          role="list"
+                          className="border border-gray-200 rounded-md divide-y divide-gray-200"
+                        >
+                          <li className="pl-3 pr-4 py-3 flex items-center justify-between text-sm">
+                            <div className="w-0 flex-1 flex items-center">
+                              <PaperClipIcon
+                                className="flex-shrink-0 h-5 w-5 text-gray-400"
+                                aria-hidden="true"
+                              />
+                              <span className="ml-2 flex-1 w-0 truncate">
+                                {res?.documentName}
+                              </span>
+                            </div>
+                            <div className=" flex-shrink-0">
+                              <a
+                                href={res?.url}
+                                target="_blank"
+                                className="font-medium text-indigo-600 hover:text-indigo-500"
+                              >
+                                Open
+                              </a>
+                            </div>
+                          </li>
+                        </ul>
+
+                      </dd>
+                    </div>
+                  ))}
+
+
+                </div>)
+                : ""}
+
               {/* <div style={showDocuments?{position:"absolute",
           zIndex:"100",
           marginLeft:"13%",
@@ -410,14 +463,7 @@ const BillInfo = ({
                                           {context?.agreementName}
 
                                         </p>
-                                        <div className="flex bg-slate-500">
-                                          <p className="font-light">
-                                            Sponsorship Percent
-                                          </p>
-                                          <p className="font-medium ml-2">
-                                            {context?.sponsorshipPercent}%
-                                          </p>
-                                        </div>
+
                                       </span>
                                       {selected && (
                                         <span
@@ -439,6 +485,7 @@ const BillInfo = ({
                               (selectedAgreement?.agreementName === undefined ||
                                 selectedAgreement?.agreementName === null)
                               ? corporateAgreements?.map((context: any, idx: any) => (
+
                                 <Combobox.Option
                                   key={idx}
                                   value={context?.agreementId}
@@ -473,6 +520,7 @@ const BillInfo = ({
                                         >
                                           {context?.agreementName}
                                         </span>
+
                                         {selected && (
                                           <span
                                             className={classNames(
@@ -553,7 +601,14 @@ const BillInfo = ({
                                 >
                                   {context?.packageName}
                                 </span>
-
+                                <div className="flex bg-slate-500">
+                                  <p className="font-light">
+                                    Sponsorship Percent
+                                  </p>
+                                  <p className="font-medium ml-2">
+                                    {context?.sponsorshipPercent}%
+                                  </p>
+                                </div>
                                 {selected && (
                                   <span
                                     className={classNames(
@@ -629,11 +684,11 @@ const BillInfo = ({
                 </p>
               </div>
             ) : null} */}
-               
+
               </div>
             </dl>
             {billInstructions?.length > 0 ? (
-              <div className="mb-12 w-full" style={{ marginTop: "50px" }}>
+              <div className="mb-12 w-full " style={{ marginTop: "50px" }}>
                 <img src="https://p.kindpng.com/picc/s/195-1956756_caution-triangle-road-sign-clipart-black-and-white.png"
                   alt="info"
                   style={{
@@ -642,9 +697,9 @@ const BillInfo = ({
                     marginLeft: "15px",
                     height: "20px"
                   }}></img>
-                <div className=" sm:col-span-1 flex flex-col w-full pl-9 pt-1 pb-1 -mt-7" style={{ backgroundColor: "#f3f4f6", borderRadius: "7px" }}>
+                <div className=" sm:col-span-1 flex flex-col w-full pl-9 pt-1 pb-1 -mt-7 bg-lime-200" style={{ borderRadius: "7px" }}>
                   <p className="text-md ml-7" style={{ color: "#6d7583" }}>Please follow the following instructions.</p>
-                  <p className=" text-sm ml-7" style={{ color: "#6d7583" }}>
+                  <p className=" text-sm ml-7 text-red-500 capitalize" >
                     "{billInstructions}"
                   </p>
                 </div>

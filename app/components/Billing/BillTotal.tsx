@@ -98,7 +98,7 @@ const BillTotal = ({
         : tableItemData?.reduce(function (accumulator: any, item: any) {
           return (
             Number(accumulator) +
-            Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+            Number(item?.netValue)
           );
         }, 0)) -
         (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
@@ -106,7 +106,7 @@ const BillTotal = ({
         tableItemData?.reduce(function (accumulator: any, item: any) {
           return item?.isCancelled === true
             ? Number(accumulator) +
-            Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+            Number(item?.netValue)
             : Number(accumulator) + Number(0);
         }, 0) >=
         0
@@ -117,8 +117,7 @@ const BillTotal = ({
           : tableItemData?.reduce(function (accumulator: any, item: any) {
             return (
               Number(accumulator) +
-              Number(item?.unitPrice) *
-              (item?.quantity ? item?.quantity : 1)
+              Number(item?.netValue)
             );
           }, 0)) -
         (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
@@ -126,8 +125,7 @@ const BillTotal = ({
         tableItemData?.reduce(function (accumulator: any, item: any) {
           return item?.isCancelled === true
             ? Number(accumulator) +
-            Number(item?.unitPrice) *
-            (item?.quantity ? item?.quantity : 1)
+            Number(item?.netValue)
             : Number(accumulator) + Number(0);
         }, 0)
         : 0;
@@ -174,15 +172,15 @@ const BillTotal = ({
 
     console.log(totalRefundableAmount, "totalRefundableAmount");
 
-    apiSchemaData.totalAmount = localTotalBillAmount;
+    apiSchemaData.totalAmount = Math.round(localTotalBillAmount);
     apiSchemaData.totalPaidAmount = localTotalPaidAmount;
     apiSchemaData.totalAfterDiscount = Math.round(localTotalAfterDiscount);
     apiSchemaData.customerToPay =
-      localTotalBillAmount;
+    localTotalDueAmount;
     apiSchemaData.employerToPay = localSponshipAmount;
     setApiSchemaData(apiSchemaData);
 
-    setTotalBillAmount(localTotalBillAmount);
+    setTotalBillAmount(Math.round(localTotalBillAmount));
     setTotalPaidAmount(localTotalPaidAmount);
     setSponsorshipTotalAmount(localSponshipAmount);
     setTotalDueAmount(localTotalDueAmount);

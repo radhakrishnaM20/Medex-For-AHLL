@@ -109,7 +109,7 @@ const RetailBill = () => {
     let amountPaid = 0;
 
     try {
-      if (router.query.orderId) {
+      if (router?.query?.orderId) {
         const medexOrder = await AHLLBilling.getOrderByOrderId(
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -199,6 +199,7 @@ const RetailBill = () => {
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
+        apiSchemaFormat.sponsorInfo = medexOrder?.sponsorInfo;
 
         setTableItemData(medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
@@ -402,7 +403,47 @@ const RetailBill = () => {
     objPackageList.push(packageschema);
   });
 
-  console.log(paymentOrderCreate, "partial amount passing");
+  const paymentOrderCreate = {
+    clientId: apiSchemaData?.clientId,
+    facilityInfo: apiSchemaData?.facilityInfo,
+    orderRefId: apiSchemaData?.orderId ? apiSchemaData?.orderId : "",
+    lineItems: tableItemData,
+    successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
+    failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
+    webhookUrl:
+      "https://orders.play.medeintegra.dev/ordersWebhook/successCallBackByCheckoutId", // AHLLBilling.ordersWebhookURL(),
+    customerInfo: {
+      customerId: apiSchemaData?.customerInfo?.appUserId,
+      firstName:
+        apiSchemaData?.customerInfo?.fullName?.split(" ").length > 0
+          ? apiSchemaData?.customerInfo?.fullName?.split(" ")[0]
+          : apiSchemaData?.customerInfo?.fullName,
+      lastName:
+        apiSchemaData?.customerInfo?.fullName?.split(" ").length > 1
+          ? apiSchemaData?.customerInfo?.fullName?.split(" ")[1]
+          : apiSchemaData?.customerInfo?.fullName,
+      email: apiSchemaData?.customerInfo?.email,
+      phoneNumber: apiSchemaData?.customerInfo?.phone,
+    },
+    checkoutAmount: Math.round(apiSchemaData?.totalAfterDiscount) * 100,
+    checkoutStatus: "initiated",
+    isAllowPartialPayment: true,
+    totalDisocuntAmount: tableItemData?.reduce(function (
+      accumulator: any,
+      item: any
+    ) {
+      return Number(accumulator) + Number(item?.priceAfterDiscount);
+    },
+    0),
+    totalGstAmount: tableItemData?.reduce(function (
+      accumulator: any,
+      item: any
+    ) {
+      return Number(accumulator) + Number(item?.taxAfterDiscount);
+    },
+    0),
+  };
+
   console.log(dueAmount, "dueAmount");
 
   const exchangeToken = localStorage.getItem("exchangeToken");
@@ -506,21 +547,17 @@ const RetailBill = () => {
       AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
-        (paymentOrderCreate.checkoutAmount =
+        paymentOrderCreate.checkoutAmount =
           partialAmount > 0
             ? Math.round(partialAmount * 100)
-            : Math.round(apiSchemaData?.totalAfterDiscount) * 100),
-          console.log(
-            apiSchemaData?.checkoutId,
-            paymentOrderCreate,
-            "schema passing in !checkoutId checkoutId "
-          );
+            : Math.round(apiSchemaData?.totalAfterDiscount) * 100;
+
         if (!apiSchemaData?.checkoutId) {
           AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
             if (res?.data?.status === "Success") {
               console.log(res, "OrderCreate res");
               apiSchemaData.checkoutId = res?.data?.checkoutId;
-
+              //  router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
               AHLLBilling.updateCheckoutIdByOrderId(
                 orderId,
                 apiSchemaData.checkoutId
@@ -583,7 +620,7 @@ const RetailBill = () => {
           if (res?.data?.status === "Success") {
             console.log(res, "OrderCreate res");
             apiSchemaData.checkoutId = res?.data?.checkoutId;
-
+            // router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
             AHLLBilling.updateCheckoutIdByOrderId(
               apiSchemaData?.orderId,
               apiSchemaData?.checkoutId
@@ -606,8 +643,7 @@ const RetailBill = () => {
           }
         });
       } else {
-        console.log(paymentOrderCreate, "schema passing in !checkoutId else");
-
+        // router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
         let razorpayLink = AHLLBilling.connectRazorpaygateway(
           apiSchemaData?.checkoutId,
           apiSchemaData?.customerInfo?.phone,
