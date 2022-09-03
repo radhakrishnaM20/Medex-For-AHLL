@@ -569,48 +569,50 @@ const RetailBill = () => {
         }
       });
     } else {
-      if (!apiSchemaData?.checkoutId) {
-        paymentOrderCreate.checkoutAmount =
-          partialAmount > 0
-            ? Math.round(partialAmount * 100)
-            : Math.round(apiSchemaData?.totalAfterDiscount) * 100;
-        console.log(paymentOrderCreate, "schema passing in !checkoutId");
-        AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
-          if (res?.data?.status === "Success") {
-            console.log(res, "OrderCreate res");
-            apiSchemaData.checkoutId = res?.data?.checkoutId;
-            // router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
-            AHLLBilling.updateCheckoutIdByOrderId(
-              apiSchemaData?.orderId,
-              apiSchemaData?.checkoutId
-            )
-              .then((res) => {
-                if (res?.data?.status === "Success") {
-                  //apiSchemaData.checkoutId = res?.data?.checkoutId;
-                  let razorpayLink = AHLLBilling.connectRazorpaygateway(
-                    apiSchemaData?.checkoutId,
-                    apiSchemaData?.customerInfo?.phone,
-                    apiSchemaData?.customerInfo?.email,
-                    apiSchemaData?.customerInfo?.appUserId
-                  );
-                  router.push(razorpayLink);
-                }
-              })
-              .catch((err) => {
-                console.log(err);
-              });
-          }
-        });
-      } else {
-        // router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
-        let razorpayLink = AHLLBilling.connectRazorpaygateway(
-          apiSchemaData?.checkoutId,
-          apiSchemaData?.customerInfo?.phone,
-          apiSchemaData?.customerInfo?.email,
-          apiSchemaData?.customerInfo?.appUserId
-        );
-        router.push(razorpayLink);
-      }
+      AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+        if (!apiSchemaData?.checkoutId) {
+          paymentOrderCreate.checkoutAmount =
+            partialAmount > 0
+              ? Math.round(partialAmount * 100)
+              : Math.round(apiSchemaData?.totalAfterDiscount) * 100;
+          console.log(paymentOrderCreate, "schema passing in !checkoutId");
+          AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+            if (res?.data?.status === "Success") {
+              console.log(res, "OrderCreate res");
+              apiSchemaData.checkoutId = res?.data?.checkoutId;
+              // router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
+              AHLLBilling.updateCheckoutIdByOrderId(
+                apiSchemaData?.orderId,
+                apiSchemaData?.checkoutId
+              )
+                .then((res) => {
+                  if (res?.data?.status === "Success") {
+                    //apiSchemaData.checkoutId = res?.data?.checkoutId;
+                    let razorpayLink = AHLLBilling.connectRazorpaygateway(
+                      apiSchemaData?.checkoutId,
+                      apiSchemaData?.customerInfo?.phone,
+                      apiSchemaData?.customerInfo?.email,
+                      apiSchemaData?.customerInfo?.appUserId
+                    );
+                    router.push(razorpayLink);
+                  }
+                })
+                .catch((err) => {
+                  console.log(err);
+                });
+            }
+          });
+        } else {
+          // router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
+          let razorpayLink = AHLLBilling.connectRazorpaygateway(
+            apiSchemaData?.checkoutId,
+            apiSchemaData?.customerInfo?.phone,
+            apiSchemaData?.customerInfo?.email,
+            apiSchemaData?.customerInfo?.appUserId
+          );
+          router.push(razorpayLink);
+        }
+      });
     }
   };
 
