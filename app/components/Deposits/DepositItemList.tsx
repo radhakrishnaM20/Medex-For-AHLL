@@ -23,6 +23,8 @@ const ItemsList = ({
   getInclusionsAmount,
   getLineItems,
   defaultCheck,
+  incLineitems,
+  setIncLineitems
 }: any) => {
   const [show, setShow] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
@@ -34,7 +36,7 @@ const ItemsList = ({
   const [corporateTaxAmount, setCorporateTaxAmount] = useState<number>(0);
   const [isChecked, setIsChecked] = useState(false);
   const [totalAmt, setTotalAmt] = useState(0);
-  const [incLineitems, setIncLineitems] = useState([]);
+  
   const [checkedVal, setCheckedVal] = useState(false);
 
   let depositSku: any = [];
@@ -72,12 +74,12 @@ const ItemsList = ({
         (inc?.skuPrice * taxPercentValue) / 100;
       let tempMappedItemsInclusions = [...mappedItems[0]?.inclusions];
       tempMappedItemsInclusions = mappedItems[0]?.inclusions?.map((item) => {
-        // if (item?.skuId === inc?.skuId) {
-        //   //item.checked = true;
-        //   mappedItems[0].inclusions[idx].checked = true;
-        //   console.log(mappedItems, "select Item");
-        //   return item;
-        // }
+        if (item?.skuId === inc?.skuId) {
+          //item.checked = true;
+          mappedItems[0].inclusions[idx].checked = true;
+          console.log(mappedItems, "select Item");
+          return item;
+        }
       });
 
       let lineItems = {
@@ -105,6 +107,15 @@ const ItemsList = ({
       setIncLineitems([...incLineitems]);
     } else {
       //alert("hi...");
+      let tempMappedItemsInclusions = [...mappedItems[0]?.inclusions];
+      tempMappedItemsInclusions = mappedItems[0]?.inclusions?.map((item) => {
+        if (item?.skuId === inc?.skuId) {
+          // item.checked = false;
+          mappedItems[0].inclusions[idx].checked = false;
+          return item;
+        }
+      });
+
       for (let i = 0; i < incLineitems.length; i++) {
         if (incLineitems[i].itemId === inc?.skuId) {
           incLineitems[i].isChecked = e.target.checked;
@@ -548,7 +559,8 @@ const ItemsList = ({
     tableItemData.forEach((items: any) => {
       if (items.itemId === contest.itemId) {
         items.unitPrice = Number(e.target.value) ? Number(e.target.value) : 0;
-        items.price = items.quantity * items.unitPrice;
+        items.price = items.quantity * Number(e.target.value) ? Number(e.target.value) : 0;
+        items.netValue = items.quantity * Number(e.target.value) ? Number(e.target.value) : 0
         console.log(items, "item of changed price");
       }
     });
@@ -983,7 +995,12 @@ const ItemsList = ({
                                               onChange={(e) =>
                                                 handleChange(e, inc, idx)
                                               }
-                                              disabled={inc?.checked === true}
+                                              disabled={ incLineitems?.filter(
+                                                (items: any) =>
+                                                  items?.itemId === inc.skuId
+                                              )?.[0]?.isChecked
+                                                ? false
+                                                : inc?.checked}
                                               //  defaultValue={inc?.checked === true ? "checked" : "unChecked"}
                                               // defaultValue={inc?.checked === true ? "checked" : ""}
                                               checked={
