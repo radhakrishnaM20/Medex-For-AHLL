@@ -3,10 +3,10 @@ import React, { useEffect } from "react";
 import CustomerInfo from "./CustomerInfo";
 import AHLLBilling from "../../services/ahllbilling.service";
 import fulfillmentService from "../../services/fulfillment.service";
-import creditNoteService from "../../services/creditNote.service";
 import { useAppSelector } from "../../redux/hooks";
 import { useState } from "react";
 import { useRouter } from "next/router";
+import creditNoteService from "../../services/creditNote.service";
 
 function CreditNote() {
   const [orderData, setOrderData] = useState();
@@ -60,17 +60,17 @@ function CreditNote() {
       orderIdFromCreditNote = getCreditNoteData?.data?.CreditNote?.orderId;
       // setOrderIdFromCreditNote(orderIdFromCreditNote);
     }
-    alert("hjh")
     //==================================Credit Note Data By OrderId==================================
-    const getDataFromOrderId =
-      await AHLLBilling.getOrderByOrderId(
-        orderId ? orderId : orderIdFromCreditNote,
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId
-      );
-    setOrderData(getDataFromOrderId?.data?.orders);
+    const getDataFromOrderId = await AHLLBilling.getOrderByOrderId(
+      orderId ? orderId : orderIdFromCreditNote,
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    );
+    console.log(getDataFromOrderId, "getDataFromOrderId")
+    console.log(getDataFromOrderId?.data?.order, "getDataFromOrderId")
+    setOrderData(getDataFromOrderId?.data?.order);
     let lineItems = []
 
-    getDataFromOrderId?.data?.orders?.lineItems?.map((contest) => {
+    getDataFromOrderId?.data?.order?.lineItems?.map((contest) => {
 
       let orderLineItems = {
         itemId: contest?.itemId,
@@ -95,10 +95,10 @@ function CreditNote() {
 
     setOrderLineItem(lineItems);
     console.log(orderLineItem, "order line item befor chec");
-    setPatientInfo(getDataFromOrderId?.data?.orders?.customerInfo);
+    setPatientInfo(getDataFromOrderId?.data?.order?.customerInfo);
 
-    let patientPaid = getDataFromOrderId?.data?.orders?.payments
-      ? getDataFromOrderId?.data?.orders?.payments?.reduce(function (
+    let patientPaid = getDataFromOrderId?.data?.order?.payments
+      ? getDataFromOrderId?.data?.order?.payments?.reduce(function (
         accumulator: any,
         item: any
       ) {
@@ -114,7 +114,7 @@ function CreditNote() {
 
     let cancelledItems = [];
     const selectedRateCardList: any =
-      getDataFromOrderId?.data?.orders?.lineItems.filter((item) =>
+      getDataFromOrderId?.data?.order?.lineItems.filter((item) =>
         creditNoteData?.lineItems?.some(
           (creditData: any) => creditData?.itemId === item?.itemId
         )
@@ -123,14 +123,14 @@ function CreditNote() {
     (selectedRateCardList || []).forEach((items: any) => {
       items.checked = true;
       let updateRefundAmountToPatient: any = Number(
-        getDataFromOrderId?.data?.orders?.employerInfo?.sponsorshipPercent
+        getDataFromOrderId?.data?.order?.employerInfo?.sponsorshipPercent
       )
         ? amountToRefundToPatient +
         Number(items?.price) * items?.quantity -
         (Number(items?.price) *
           items?.quantity *
           Number(
-            getDataFromOrderId?.data?.orders?.employerInfo?.sponsorshipPercent
+            getDataFromOrderId?.data?.order?.employerInfo?.sponsorshipPercent
           )) /
         100
         : //0+
@@ -146,7 +146,7 @@ function CreditNote() {
         (Number(items?.price) *
           items?.quantity *
           Number(
-            getDataFromOrderId?.data?.orders?.employerInfo?.sponsorshipPercent
+            getDataFromOrderId?.data?.order?.employerInfo?.sponsorshipPercent
           )) /
         100;
       setamountToRefundToEmployer(Math.round(updateRefundableAmountToEmployer));
@@ -173,19 +173,19 @@ function CreditNote() {
     });
 
     // const gettingCancelledItems =
-    //   getDataFromOrderId?.data?.orders?.lineItems.map((contes: any) => {
+    //   getDataFromOrderId?.data?.order?.lineItems.map((contes: any) => {
     //     creditNoteData?.lineItems.map((creditData: any) => {
     //       if (creditData?.itemId === contes?.itemId) {
     //         contes.checked = true;
     //         cancelledItems.push(contes);
     //         // let updateRefundAmountToPatient: any = getDataFromOrderId?.data
-    //         //   ?.orders?.employerInfo?.sponsorshipPercent
+    //         //   ?.order?.employerInfo?.sponsorshipPercent
     //         //   ? amountToRefundToPatient +
     //         //     Number(contes?.price) * contes?.quantity -
     //         //     (Number(contes?.price) *
     //         //       contes?.quantity *
     //         //       Number(
-    //         //         getDataFromOrderId?.data?.orders?.employerInfo
+    //         //         getDataFromOrderId?.data?.order?.employerInfo
     //         //           ?.sponsorshipPercent
     //         //       )) /
     //         //       100
@@ -448,14 +448,28 @@ function CreditNote() {
   //   router.push("creditNoteList");
   // };
 
-  const updateOrder = () => {
-    AHLLBilling.updateOrdersData(orderSchema, orderId);
-    alert("updated successfully");
-    // console.log(orderSchema,"order shema after call")
+  const [apiData, setApiData] = useState();
+  const [creditNote, setCreditNoteId] = useState();
+  const updateOrder = async () => {
+    const apiDataResponse = await AHLLBilling.updateOrdersData(orderSchema, orderId);
+    const order = await AHLLBilling.getOrderByOrderId(apiDataResponse?.data?.orderId);
+    console.log(order?.data, "adasdasd")
+    setApiData(order?.data);
+    getCreditNote();
   };
+  // console.log(apiData, "Dataaaaaa")
+  const getCreditNote = async () => {
+    const creditNote = await creditNoteService.getCreditnoteByPatientId(apiData?.order?.facilityInfo?.facilityId, apiData?.order?.customerInfo?.appUserId);
+    creditNote?.data?.CreditNote?.map((order: any) => {
+      if (order?.orderId === apiData?.order?.orderId) {
+        // setCreditNoteId(order?.creditNoteId);
+        window.open(`/print/creditNotePdf?creditNoteId=${order?.creditNoteId}`)
+        // console.log(order?.creditNoteId, "creditNoteId")
+      }
+    })
+    console.log(creditNote, "OrderSchema Data");
 
-  console.log(orderData, "order data");
-  console.log(creditNoteStatus, "status");
+  }
   console.log(amountToRefundToPatient, "amountToRefundToPatient");
   return (
     <div>

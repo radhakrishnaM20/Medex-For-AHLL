@@ -300,10 +300,11 @@ const RetailBill = () => {
         paymentOrderCreate.orderRefId = res?.data?.orderId;
         //localStorage.setItem("orderId", res?.data?.orderId);
         if (estimateRoutingStatus) {
-          router.push({
-            pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId, authToken: exchangeToken },
-          });
+          // router.push({
+          //   pathname: "/print/estimatePdf",
+          //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
+          // });
+          window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}`)
         }
         if (apiSchemaData?.status == "closed") {
         } else if (apiSchemaData?.status == "cancelled") {
@@ -419,10 +420,12 @@ const RetailBill = () => {
           router.push("./openBill");
         }
         if (estimateRoutingStatus) {
-          router.push({
-            pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId, authToken: exchangeToken },
-          });
+          // router.push({
+          //   pathname: "/print/estimatePdf",
+          //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
+          // });
+          window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}`)
+
         }
       } else {
         setTitleDatavalue("Something went wrong");
@@ -704,11 +707,7 @@ const RetailBill = () => {
     console.log(creditNoteId, "NoteIdcredit");
   }
   const canceRefund = () => {
-
-    router.push({
-      pathname: "../print/creditNotePdf",
-      query: { creditNoteId },
-    });
+    window.open(`../print/creditNotePdf?creditNoteId=${creditNoteId}`);
   };
   useEffect(() => {
     getData();

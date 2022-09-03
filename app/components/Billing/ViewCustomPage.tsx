@@ -442,10 +442,13 @@ const ViewCustomPage = () => {
           router.push("./openBill");
         }
         if (estimateRoutingStatus) {
-          router.push({
-            pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId, authToken: exchangeToken },
-          });
+          // router.push({
+          //   pathname: "/print/estimatePdf",
+          //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
+          // });
+          window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}`)
+          window.close();
+
         }
       } else {
         // alert("something went wrong");
@@ -648,6 +651,8 @@ const ViewCustomPage = () => {
       setAlertMessage("Please add price to item");
       return;
     }
+    // console.log(apiSchemaData, "ApischemaData");
+    // window.open(`localhost:3000/print/creditNote?${apiSchemaData?.orderId}`);
     updateOrderDetails();
   };
 

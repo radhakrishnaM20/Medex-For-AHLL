@@ -189,6 +189,9 @@ const BillActionCenter = ({
 
   const PrintEstimatePdf = () => {
     EstimateHandler();
+
+    window.open(`/print/estimatePdf?orderId=${ApiData?.orderId}`)
+    console.log(ApiData, "ApidataInCorporate")
     // router.push({
     //   pathname: "/print/estimatePdf",
     //   query: { orderId: orderId },
@@ -334,10 +337,11 @@ const BillActionCenter = ({
   console.log(selectedCheckout, `selectedCheckoutselectedCheckout`);
 
   const sendWindowUrl = () => {
-    router.push({
-      pathname: "/print/invoicePdf",
-      query: { orderId: orderId, authToken: exchangeToken },
-    });
+    // router.push({
+    //   pathname: "/print/invoicePdf",
+    //   query: { orderId: orderId, authToken: exchangeToken },
+    // });
+    window.open(`/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`)
   };
   console.log(ApiData, "ApiDataRetails")
   const goToApprove = () => {
@@ -364,7 +368,7 @@ const BillActionCenter = ({
       }
     });
   };
-
+  console.log(ApiData, "ApiDatainBillAction")
   const customApproveHandler = () => {
     // ApiData.status = MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS
     // setApiSchemaData(ApiData);

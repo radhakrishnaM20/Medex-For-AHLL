@@ -40,6 +40,9 @@ const Invoicepdf = () => {
       .then((response: any) => {
         console.log(response);
         saveAs(response.data);
+        if (response?.status === 201) {
+          window.close();
+        }
       })
       .catch((err) => console.log(err.message));
   };

@@ -32,11 +32,14 @@ const EstimatePdf = () => {
   }, []);
   console.log(estimateData, "EstimateData")
   const sendWindowUrl = () => {
-    let windowUrl = 'https://ahll.play.medeintegra.app' + window.location.pathname + window.location.search
+    let windowUrl = 'https://ahll.play.medeintegra.app' + window.location.pathname + window.location.search;
     ahllbillingService.sendWindowurl(windowUrl).then(
       (response: any) => {
-        console.log(response);
-        saveAs(response.data)
+        console.log(response, "responseData");
+        saveAs(response.data);
+        if (response?.status === 201) {
+          window.close();
+        }
       }
     ).catch(err => console.log(err.message))
   }
