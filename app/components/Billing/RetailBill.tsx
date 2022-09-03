@@ -28,6 +28,7 @@ import SkeletonInput from "antd/lib/skeleton/Input";
 import ApplyDiscount from "./ApplyDiscount";
 import ConsultationForm from "./ConsultationForm";
 import creditNoteService from "../../services/creditNote.service";
+import {Sku_Type} from "../../models/MedexSku";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -885,7 +886,7 @@ const RetailBill = () => {
     items.skuPrice = 0;
     let compareId: any;
     console.log("items1223", items);
-    if (items?.itemInfo?.itemName === "Consultation") {
+    if (items?.itemInfo?.skuType === Sku_Type.CONSULTATION) {
       setOpenConsultation(true);
       setConsultationData(items);
       return;
