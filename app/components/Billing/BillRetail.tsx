@@ -10,6 +10,7 @@ import Slider from "./slider";
 import content from "../../services/content.service";
 import { MedexOrderStatus } from "../../models/MedexOrder";
 import { Console } from "console";
+import { truncate } from "fs";
 
 const BillRetail = ({
   apiData,
@@ -158,7 +159,7 @@ const BillRetail = ({
 
   return (
     <>
-      <div className="p-4 sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 sm:pt-5">
+      <div className="p-4 sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 sm:pt-5" >
         <label
           htmlFor="country"
           className="block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2"

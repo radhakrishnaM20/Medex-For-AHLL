@@ -11,14 +11,9 @@ import { useAppSelector } from "../../redux/hooks";
 import Slider from "./slider";
 import AlertMesseages from "../Billing/AlertMesseages";
 
-
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
 }
-
-
-
-
 
 const BillAddItem = ({
   apiData,
@@ -30,7 +25,7 @@ const BillAddItem = ({
   const [skuFilterList, setSkuFilterList] = useState([]);
   const [show, setShow] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
-const [alertMessage, setAlertMessage] = useState("");
+  const [alertMessage, setAlertMessage] = useState("");
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -41,47 +36,51 @@ const [alertMessage, setAlertMessage] = useState("");
       apiData?.status === MedexOrderStatus.CANCELLED
     : false;
 
-  const SkuList =  async(e: any) => {  
+  const SkuList = async (e: any) => {
     const list = await skuservice.skuDataByTextOrCode(e.target.value);
-    console.log(list, e.target.value,"data from text");
+    console.log(list, e.target.value, "data from text");
     setSkuFilterList(list?.data?.skus);
   };
 
   const addFilteredItems = async (items: any) => {
-    console.log(items, `items123`)
+    console.log(items, `items123`);
     //items.skuPrice = 0;
-   
+
     let compareId: any;
     let indx = 0;
     let itemStatus: boolean = false;
-    if(tableItemData.length >= 1){
+    if (tableItemData.length >= 1) {
       setAlertMessageStatus(true);
       setAlertMessage("Only one service can be added to deposit");
-    }else{
+    } else {
       tableItemData
-      ? tableItemData.map((res: any, idx: any) => {
-          console.log(res?.itemId, items?.skuId, `add another`);
-          compareId = res?.itemId;
+        ? tableItemData.map((res: any, idx: any) => {
+            console.log(res?.itemId, items?.skuId, `add another`);
+            compareId = res?.itemId;
 
-          //console.log(res?.itemId === items?.itemInfo?.itemId , res?.rateCardId===items?.rateCardId , apiData?.orderType===MedexOrderType.RETAIL,"Retail");
-          if (
-            res?.itemId === items?.skuId &&
-            res?.rateCardId === items?.rateCardId
-          ) {
-            itemStatus = true;
-            const delconfirm = confirm("Are you sure want to Add Another ...!");
-            if (delconfirm) {
-              tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
+            //console.log(res?.itemId === items?.itemInfo?.itemId , res?.rateCardId===items?.rateCardId , apiData?.orderType===MedexOrderType.RETAIL,"Retail");
+            if (
+              res?.itemId === items?.skuId &&
+              res?.rateCardId === items?.rateCardId
+            ) {
+              itemStatus = true;
+              const delconfirm = confirm(
+                "Are you sure want to Add Another ...!"
+              );
+              if (delconfirm) {
+                tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
+              }
+            } else if (res?.itemId === items.skuId) {
+              itemStatus = true;
+              const delconfirm = confirm(
+                "Are you sure want to Add Another ...!"
+              );
+              if (delconfirm) {
+                tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
+              }
             }
-          } else if (res?.itemId === items.skuId) {
-            itemStatus = true;
-            const delconfirm = confirm("Are you sure want to Add Another ...!");
-            if (delconfirm) {
-              tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-            }
-          }
-        })
-      : null;
+          })
+        : null;
       if (!itemStatus) {
         const group: any = {
           groupId: items?.skuGroup?.skuGroupId
@@ -95,10 +94,8 @@ const [alertMessage, setAlertMessage] = useState("");
           isDiscountApplicable: items?.discountInfo?.isDiscountApplicable,
           discountType: items?.discountInfo?.discountType,
           maxDiscountCap: items?.discountInfo?.maxDiscountCap,
-        }; 
-  
-  
-  
+        };
+
         const subGroup = {
           subGroupId: items?.skuSubGroup?.skuSubGroupId
             ? items?.skuSubGroup?.skuSubGroupId
@@ -124,33 +121,26 @@ const [alertMessage, setAlertMessage] = useState("");
             // items?.skuPrice === 0 || items?.skuPrice
             //   ? items?.skuPrice
             //   : items?.itemInfo?.itemPrice,
-            items?.itemInfo?.itemPrice &&
-            apiData?.orderType !== MedexOrderType.CUSTOM
-              ? items?.itemInfo?.itemPrice
-              : items?.skuPrice,
+
+            items?.skuPrice ? Number(items?.skuPrice) : 0,
           quantity: items?.skuQuantity ? items?.itemInfo?.itemQuantity : 1,
-          price:
-            items?.skuPrice * (items?.quantity ? items?.quantity : 1)
-              ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
-              : items?.itemInfo?.itemPrice *
-                (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1),
+          price: items?.skuPrice * (items?.quantity ? items?.quantity : 1),
+          netValue: items?.skuPrice * (items?.quantity ? items?.quantity : 1),
           group: group,
           subGroup: subGroup,
-          discountInfo:discountInfo,
+          discountInfo: discountInfo,
           targetFacilityInfo: targetFacilityInfo,
           remarks: "",
           isCancelled: false,
           taxInfo: items?.taxGroup?.taxGroupId,
         };
-  
+
         setApiSchemaData(apiData);
         console.log(lineItem, "line items data in custom");
         tableItemData.push(lineItem);
       }
     }
-    
 
-    
     setTableItemData([...tableItemData]);
     console.log(tableItemData, "tableItemData while adding");
     return tableItemData;
@@ -181,7 +171,7 @@ const [alertMessage, setAlertMessage] = useState("");
             value={selectedItem}
             onChange={(item: any) => {
               addFilteredItems(item);
-               setSelectedItem(item);
+              setSelectedItem(item);
             }}
           >
             {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
@@ -270,40 +260,30 @@ const [alertMessage, setAlertMessage] = useState("");
               </ul>
             </div>
           </Combobox>
-          {apiData?.depositId ? 
-          <div className="px-4 ">
-          <button
-            onClick={(e) => showSlider(e)}
-           // disabled={apiData?.status == MedexOrderStatus?.CLOSED}
-            className={
-      
-               "underline text-blue-800 mt-2 mr-2 cursor-pointer"
-            }
-          >
-            View Transactions
-          </button>
-        </div>: null}
-          
+          {apiData?.depositId ? (
+            <div className="px-4 ">
+              <button
+                onClick={(e) => showSlider(e)}
+                // disabled={apiData?.status == MedexOrderStatus?.CLOSED}
+                className={"underline text-blue-800 mt-2 mr-2 cursor-pointer"}
+              >
+                View Transactions
+              </button>
+            </div>
+          ) : null}
         </div>
         <div>
-        {alertMessageStatus ? (
-          <AlertMesseages
-            open={alertMessageStatus}
-            setOpen={setAlertMessageStatus}
-            message={alertMessage}
-          />
-        ) : null}
+          {alertMessageStatus ? (
+            <AlertMesseages
+              open={alertMessageStatus}
+              setOpen={setAlertMessageStatus}
+              message={alertMessage}
+            />
+          ) : null}
+        </div>
       </div>
-
-        
-      </div>
-      <Slider
-        show={show}
-        setShow={setShow}      
-        depositId={apiData?.depositId}
-      />
+      <Slider show={show} setShow={setShow} depositId={apiData?.depositId} />
     </div>
-    
   );
 };
 export default BillAddItem;

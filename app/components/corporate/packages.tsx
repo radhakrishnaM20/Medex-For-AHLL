@@ -11,7 +11,6 @@ const Packages = () => {
   const [packageId, setPackageId] = useState()
   const [packageItems, setPackageItems] = useState([])
   const [packageName, setPackageName] = useState("")
-  const [instructions, setInstructions] = useState("")
   const [sponsorShipPercent, SetSponsorShipPercent] = useState(0);
   const [totalPackageAmount, setTotalPackageAmount] = useState(0)
   const loggedInUser: any = useAppSelector(
@@ -26,7 +25,7 @@ const Packages = () => {
       console.log(res?.data?.Packages?.inclusions, `packageData`)
       setPackageItems(res?.data?.Packages?.inclusions)
       setPackageName(res?.data?.Packages?.packageName)
-      setInstructions(res?.data?.Packages?.instructionsForBilling)
+    //  setInstructions(res?.data?.Packages?.instructionsForBilling)
       SetSponsorShipPercent(res?.data?.Packages?.sponsorshipPercent)
       setTotalPackageAmount(res?.data?.Packages?.packageAmount)
     }
@@ -200,7 +199,7 @@ const Packages = () => {
   const packageSchema = {
     packageId: packageId,
     packageName: packageName,
-    instructionsForBilling: instructions,
+   // instructionsForBilling: instructions,
     sponsorshipPercent: Number(sponsorShipPercent),
     packageAmount: totalPackageAmount,
     inclusions: packageItems
@@ -284,23 +283,7 @@ const Packages = () => {
               />
             </div>
           </div>
-          <div className=' my-4'>
-            <div>
-          <div>
-                <label htmlFor="percentage" className='block text-sm font-medium self-center text-gray-700 my-3'>Instructions for Billing : </label>
-              </div>
-            <div>
-              <textarea
-                defaultValue={instructions}
-                onChange={(e) => setInstructions(e.target.value)}
-                id="instructionsForBilling"
-                placeholder="Instructions For Billing"
-                className="rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-
-              ></textarea>
-            </div>
-</div>
-          </div>
+         
         </div>
       </div>
       {/*==============Test Design Agreement  Ends=============== */}

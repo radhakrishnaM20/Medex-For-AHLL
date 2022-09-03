@@ -111,20 +111,22 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
     settingAllRateCard();
   }, [allRateCardForFilter]);
   //===================================getting rate card list ===================================
-  
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(loggedInUser,`loggedInUserloggedInUser`)
+  console.log(loggedInUser, `loggedInUserloggedInUser`);
   const gettingRateCardList = async () => {
-    const rateCardId = await conetnt.getFacilityRateCardList(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+    const rateCardId = await conetnt.getFacilityRateCardList(
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    );
     setRateCardIds(rateCardId?.data?.facility?.[0]?.rateCardInfo);
     setAllRateCardForFilter(rateCardId?.data?.facility?.[0]?.rateCardInfo);
     console.log(rateCardId?.data?.facility?.[0]?.rateCardInfo, "rate card id");
   };
   console.log(getRateCardIds, "all rate card ids");
   let collectRateCardId: any = [];
-  getRateCardIds.map((rateCardIds: any) => {
+  getRateCardIds?.map((rateCardIds: any) => {
     collectRateCardId.push(rateCardIds.rateCardId);
   });
   console.log(collectRateCardId, " get rate card id");
@@ -142,7 +144,7 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
       const searchResult: any = await content.getRateCardServiceGroupFilter(
         filter
       );
-    
+
       console.log(
         searchResult?.data?.rateCard,
         "response from servicegroupfilter"
@@ -393,13 +395,10 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
         }
       });
       if (objexist === false) viewAllItems.push(objRateCardSchema);
-
-     
     }
     setViewAllItems([...viewAllItems]);
-   
   };
-  
+
   const showSlider = (e: any) => {
     console.log("showSlider", "retailRateCard");
     setShow(true);
