@@ -1,7 +1,7 @@
 // import emiApproval from "../pages/billing/emiApproval";
 
 class CONFIG {
-  constructor() { }
+  constructor() {}
 
   ahllbilling() {
     const configObj: any = {
@@ -47,8 +47,8 @@ class CONFIG {
           updateCheckoutIdByOrderId: "orders/updateCheckoutIdByOrderId",
           ordersWebhook: "ordersWebhook/successCallBackByCheckoutId",
           updateTransactionInfoBycheckoutId:
-          "orders/updateTransactionInfoByCheckoutId",
-          emiApprovalByOrderId: "orders/emiAprovalByOrderId"
+            "orders/updateTransactionInfoByCheckoutId",
+          emiApprovalByOrderId: "orders/emiAprovalByOrderId",
         },
       },
     };
@@ -58,7 +58,8 @@ class CONFIG {
         configObj.url = "http://localhost:3002";
         break;
       case "play":
-        //  configObj.url = "http://localhost:3002";
+        // configObj.url = "http://localhost:3002";
+
         configObj.url = "https://orders.play.medeintegra.dev";
         break;
       case "test":
