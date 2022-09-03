@@ -437,10 +437,11 @@ const CorporateBill = () => {
           location.reload()
         }
         if (estimateRoutingStatus) {
-          router.push({
-            pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId, authToken: exchangeToken },
-          });
+          // router.push({
+          //   pathname: "/print/estimatePdf",
+          //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
+          // });
+          window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}&authToken=${exchangeToken}}`)
         }
       } else {
         setTitleDatavalue("Something went wrong");
@@ -648,6 +649,7 @@ const CorporateBill = () => {
       }
     }
     */
+    window.close();
     updateHandler();
   };
 
@@ -664,12 +666,13 @@ const CorporateBill = () => {
     setpartialAmount(e.target.value);
   };
   const canceRefund = () => {
+    let orderId = apiSchemaData?.orderId
     Router.push({
       pathname: "creditNote",
       query: { orderId },
     });
   };
-
+  console.log(apiSchemaData, "ApidataInnnn")
   useEffect(() => {
     getData();
     setApiSchemaData(apiSchemaFormat);

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
 import ahllbillingService from "../../services/ahllbilling.service";
-import { saveAs } from 'file-saver' ;
+import { saveAs } from 'file-saver';
 
 const CashPdf = () => {
   const loggedInUser: any = useAppSelector(
@@ -32,14 +32,17 @@ const CashPdf = () => {
       });
   }, []);
 
-  const sendWindowUrl = ()=>{
+  const sendWindowUrl = () => {
     let windowUrl = 'https://ahll.play.medeintegra.app' + window.location.pathname + window.location.search
     ahllbillingService.sendWindowurl(windowUrl).then(
-      (response:any)=>{
+      (response: any) => {
         console.log(response);
-        saveAs(response.data)
+        saveAs(response.data);
+        if (response?.status === 201) {
+          window.close();
+        }
       }
-    ).catch(err=>console.log(err.message))
+    ).catch(err => console.log(err.message))
   }
   return (
     <>
@@ -113,30 +116,30 @@ const CashPdf = () => {
         <table className="min-w-full divide-y divide-gray-300 w-full">
           <thead className="bg-gray-50">
             <tr>
-            <th
-              scope="col"
-              className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
-            >
-              S.NO
-            </th>
-            <th
-              scope="col"
-              className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
-            >
-              Payment Date
-            </th>
-            <th
-              scope="col"
-              className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
-            >
-              Payment Mode
-            </th>
-            <th
-              scope="col"
-              className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
-            >
-              Paid Amount
-            </th>
+              <th
+                scope="col"
+                className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+              >
+                S.NO
+              </th>
+              <th
+                scope="col"
+                className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+              >
+                Payment Date
+              </th>
+              <th
+                scope="col"
+                className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+              >
+                Payment Mode
+              </th>
+              <th
+                scope="col"
+                className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+              >
+                Paid Amount
+              </th>
             </tr>
           </thead>
           <tr>
