@@ -1,12 +1,13 @@
 
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import ahllWalletService from "../../services/walletService.service";
 import { SearchIcon } from '@heroicons/react/solid'
 import { useRouter } from "next/router";
 
 import Fuse from "fuse.js";
 import { dateNew } from "./ReUsableFunctions";
-const CustomerWalletHistory = ({ patientNumber }: any) => {
+import Wallet from "../wallet/wallet";
+const CustomerWalletHistory = ({ patientData, patientNumber }: any) => {
 
     const [walletHistory, setWalletHistory] = useState([]);
     const [filterData, setFilterData] = useState([]);
@@ -55,6 +56,12 @@ const router = useRouter();
     return (
         <>
             <div className="px-4 sm:px-6 lg:px-8">
+                {/* =====================   Wallet Section Start ==================== */}
+                <div>
+                    <Wallet getPatientData={patientData}/>
+                </div>
+                {/* =====================   Wallet Section Ends ==================== */}
+
                 <div className="mt-8 flex flex-col">
                     <div className="flex mb-1 justify-start">
                         <div className="ml-1 mt-1">

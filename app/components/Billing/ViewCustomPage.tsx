@@ -445,10 +445,13 @@ const ViewCustomPage = () => {
           router.push("./openBill");
         }
         if (estimateRoutingStatus) {
-          router.push({
-            pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId, authToken: exchangeToken },
-          });
+          // router.push({
+          //   pathname: "/print/estimatePdf",
+          //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
+          // });
+          window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}`)
+          window.close();
+
         }
       } else {
         // alert("something went wrong");
@@ -498,18 +501,22 @@ const ViewCustomPage = () => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
 
-        paymentOrderCreate.checkoutAmount = partialAmount ? partialAmount * 100 : apiSchemaData.customerToPay * 100;
+        paymentOrderCreate.checkoutAmount = apiSchemaData.totalAfterDiscount * 100;
         console.log(apiSchemaData?.checkoutId, "checkoutId ")
+        console.log(paymentOrderCreate, "paymentOrderCreate");
         if (!apiSchemaData?.checkoutId) {
           AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
 
             if (res?.data?.status === "Success") {
               console.log(res, "OrderCreate res")
+
               apiSchemaData.checkoutId = res?.data?.checkoutId;
 
               AHLLBilling.updateCheckoutIdByOrderId(orderId, apiSchemaData.checkoutId).then((res) => {
                 if (res?.data?.status === "Success") {
-                  //apiSchemaData.checkoutId = res?.data?.checkoutId;
+
+
+                  apiSchemaData.checkoutId = res?.data?.checkoutId;
                   let razorpayLink = AHLLBilling.connectRazorpaygateway(
                     apiSchemaData?.checkoutId,
                     apiSchemaData?.customerInfo?.phone,
@@ -529,6 +536,7 @@ const ViewCustomPage = () => {
       });
     } else {
       if (!apiSchemaData?.checkoutId) {
+        console.log(paymentOrderCreate, "paymentOrderCreate123");
         AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
 
           if (res?.data?.status === "Success") {
@@ -537,7 +545,8 @@ const ViewCustomPage = () => {
 
             AHLLBilling.updateCheckoutIdByOrderId(apiSchemaData?.orderId, apiSchemaData?.checkoutId).then((res) => {
               if (res?.data?.status === "Success") {
-                //apiSchemaData.checkoutId = res?.data?.checkoutId;
+                console.log(res, `updateCheckoutIdByOrderId`)
+                apiSchemaData.checkoutId = res?.data?.order?.checkoutId;
                 let razorpayLink = AHLLBilling.connectRazorpaygateway(
                   apiSchemaData?.checkoutId,
                   apiSchemaData?.customerInfo?.phone,
@@ -550,8 +559,6 @@ const ViewCustomPage = () => {
               console.log(err)
             })
           }
-
-
         });
 
       }
@@ -651,6 +658,8 @@ const ViewCustomPage = () => {
       setAlertMessage("Please add price to item");
       return;
     }
+    // console.log(apiSchemaData, "ApischemaData");
+    // window.open(`localhost:3000/print/creditNote?${apiSchemaData?.orderId}`);
     updateOrderDetails();
   };
 
@@ -702,7 +711,9 @@ const ViewCustomPage = () => {
   const partialAmountChange = async (e: any) => {
     setpartialAmount(e.target.value);
   };
+  console.log(apiSchemaData, "SchemaData hakshkda")
   const canceRefund = () => {
+    let orderId = apiSchemaData?.orderId;
     Router.push({
       pathname: "creditNote",
       query: { orderId },

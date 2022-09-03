@@ -188,7 +188,7 @@ const BillCancelProgress = () => {
 
   useEffect(() => {
     getData();
-    setApiSchemaData(apiSchemaFormat);
+   // setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   console.log("router", router);
@@ -209,24 +209,24 @@ const BillCancelProgress = () => {
           setApiSchemaData={setApiSchemaData}
         />
       </div>
-      <div>
+      <div className="mb-28">
         <BillCustomerInfo customerDetails={apiSchemaData} />
       </div>
 
-      <div>
+      {/* <div>
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
-      </div>
+      </div> */}
 
-      <div style={{ marginTop: "10%" }} >
-        {/* {apiSchemaData?.orderType === MedexOrderType.RETAIL ? (
+      {/* <div style={{ marginTop: "10%" }}>
+        {apiSchemaData?.orderType === MedexOrderType.RETAIL && apiSchemaData?.status !== MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? (
           <BillRetail
             apiData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
             setTableItemData={setTableItemData}
             tableItemData={tableItemData}
           />
-        ) : null} */}
-      </div>
+        ) : null}
+      </div> */}
 
       {router?.route ===
         "/billing/BillCancelProgressPage" ? null : apiSchemaData?.orderType ===
@@ -250,6 +250,7 @@ const BillCancelProgress = () => {
           />
         ) : null}
       </div> */}
+      
       <div>
         {apiSchemaData?.status === MedexOrderStatus.PENDING ||
           apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (

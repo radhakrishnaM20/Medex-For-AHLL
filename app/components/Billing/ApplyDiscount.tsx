@@ -12,6 +12,7 @@ import { CheckIcon } from "@heroicons/react/solid";
 import Fuse from "fuse.js";
 import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
+import AlertMesseages from "./AlertMesseages";
 
 function ApplyDiscount({
   discountInfo,
@@ -23,9 +24,12 @@ function ApplyDiscount({
   setTableItemData,
   mappedItems,
   setMappedItems,
+  disable,
 }: any) {
   const [getAllDiscountPlans, setGetAllDiscountPlans] = useState([]);
   const [filterDiscountPlans, setFilterDiscountPlans] = useState([]);
+  const [alertMessage, setAlertMessage] = useState("");
+  const [open, setOpen] = useState(false);
   const [showDocuments, setShowDocuments] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [blobUrl, setBlobUrl] = useState({});
@@ -106,6 +110,11 @@ function ApplyDiscount({
     setMappedItems(tempMappedItemData);
     setApiSchemaData(apiSchemaData);
   };
+
+  const viewRejectReason = () => {
+    setOpen(true);
+    setAlertMessage(apiSchemaData?.discountInfo?.discountRejectReason);
+  };
   console.log(discountInfo, "employe documents");
 
   return (
@@ -137,7 +146,8 @@ function ApplyDiscount({
             {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
               apiSchemaData?.status === MedexOrderStatus.NEW) &&
             apiSchemaData?.discountInfo?.discountStatus !==
-              DiscountStatus.approved ? (
+              DiscountStatus.approved &&
+            !disable ? (
               <Combobox
                 as="div"
                 onChange={(item: any) => {
@@ -244,7 +254,8 @@ function ApplyDiscount({
             apiSchemaData?.discountInfo?.discountStatus !==
               DiscountStatus.approved &&
             (apiSchemaData?.status === MedexOrderStatus.OPEN ||
-              apiSchemaData?.status === MedexOrderStatus.NEW) ? (
+              apiSchemaData?.status === MedexOrderStatus.NEW) &&
+            !disable ? (
               <div
                 onMouseEnter={() => setShowDocuments(true)}
                 onMouseLeave={() => setShowDocuments(false)}
@@ -260,18 +271,47 @@ function ApplyDiscount({
               </div>
             ) : null}
           </div>
-          {apiSchemaData?.discountInfo?.documentsForDiscount ? (
-            <a
-              href={apiSchemaData?.discountInfo?.documentsForDiscount}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-md flex justify-end mr-12 "
-            >
-              View Document
-            </a>
-          ) : null}
+
+          <div className="flex justify-end  ">
+            {apiSchemaData?.discountInfo?.discountStatus ===
+            DiscountStatus?.rejected ? (
+              <div
+                className="mr-24 flex cursor-pointer"
+                onClick={() => viewRejectReason()}
+              >
+                <button className="text-md">View Reason</button>
+
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  class="w-6 h-6"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M4.848 2.771A49.144 49.144 0 0112 2.25c2.43 0 4.817.178 7.152.52 1.978.292 3.348 2.024 3.348 3.97v6.02c0 1.946-1.37 3.678-3.348 3.97a48.901 48.901 0 01-3.476.383.39.39 0 00-.297.17l-2.755 4.133a.75.75 0 01-1.248 0l-2.755-4.133a.39.39 0 00-.297-.17 48.9 48.9 0 01-3.476-.384c-1.978-.29-3.348-2.024-3.348-3.97V6.741c0-1.946 1.37-3.68 3.348-3.97zM6.75 8.25a.75.75 0 01.75-.75h9a.75.75 0 010 1.5h-9a.75.75 0 01-.75-.75zm.75 2.25a.75.75 0 000 1.5H12a.75.75 0 000-1.5H7.5z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </div>
+            ) : null}
+
+            <div>
+              {apiSchemaData?.discountInfo?.documentsForDiscount ? (
+                <a
+                  href={apiSchemaData?.discountInfo?.documentsForDiscount}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-md flex justify-end mr-12 "
+                >
+                  View Document
+                </a>
+              ) : null}
+            </div>
+          </div>
         </div>
       </div>
+      <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
     </div>
   );
 }

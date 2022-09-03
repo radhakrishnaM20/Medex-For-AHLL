@@ -99,7 +99,7 @@ const BillTotal = ({
         : tableItemData?.reduce(function (accumulator: any, item: any) {
           return (
             Number(accumulator) +
-            Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+            Number(item?.netValue)
           );
         }, 0)) -
         (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
@@ -107,7 +107,7 @@ const BillTotal = ({
         tableItemData?.reduce(function (accumulator: any, item: any) {
           return item?.isCancelled === true
             ? Number(accumulator) +
-            Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
+            Number(item?.netValue)
             : Number(accumulator) + Number(0);
         }, 0) >=
         0
@@ -118,8 +118,7 @@ const BillTotal = ({
           : tableItemData?.reduce(function (accumulator: any, item: any) {
             return (
               Number(accumulator) +
-              Number(item?.unitPrice) *
-              (item?.quantity ? item?.quantity : 1)
+              Number(item?.netValue)
             );
           }, 0)) -
         (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
@@ -127,8 +126,7 @@ const BillTotal = ({
         tableItemData?.reduce(function (accumulator: any, item: any) {
           return item?.isCancelled === true
             ? Number(accumulator) +
-            Number(item?.unitPrice) *
-            (item?.quantity ? item?.quantity : 1)
+            Number(item?.netValue)
             : Number(accumulator) + Number(0);
         }, 0)
         : 0;

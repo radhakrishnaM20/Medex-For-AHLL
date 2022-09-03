@@ -34,7 +34,7 @@ const Wallet = ({ getPatientData }: any) => {
         (state: any) => state.loggedInUserInfo
     );
 
-    console.log(walletData, "WalletData")
+    console.log(getPatientData?.data?.user?.appUserInfo?.mobileNumber, "WalletData")
     //===============getting Wallet data and patient Data  Handler Fucntion Starts {Running in UseEffect} ==================//
     const walletHandler = async (getPatientData: any) => {
         const patientNumber = Number(getPatientData?.data?.user?.appUserInfo?.mobileNumber);
@@ -127,7 +127,7 @@ const Wallet = ({ getPatientData }: any) => {
         totalGstAmount: 0
     };
 
-    console.log(paymentOrderCreate, "patientData")
+    console.log(getPatientData, "patientData")
 
 
     const createPaymentOrder = async () => {
