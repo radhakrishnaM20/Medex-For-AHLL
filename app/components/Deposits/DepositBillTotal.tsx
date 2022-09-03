@@ -28,16 +28,13 @@ export default function BillTotal({
   // const checkPackageAmt=()=>{
   //   if(inclAmt>)
   // }
-  console.log(selectedAgreement, "selectedAgreement");
+  console.log(tableItemData, "selectedAgreement");
 
   totalBillAmount = tableItemData?.reduce(function (
     accumulator: any,
     item: any
   ) {
-    // setTotalAmount(totalBillAmount)
-
-   
-
+    // setTotalAmount(totalBillAmount)  
     return (
       Number(accumulator) +
       Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : item?.price)
