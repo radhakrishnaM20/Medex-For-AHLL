@@ -141,7 +141,7 @@ const ConsultationForm = ({
     setSpecialityName(item?.specialityInfo?.specialityName);
     setSelectedDoctorDetails(item);
   };
-  console.log(planName, "consultation data in form");
+  console.log(selectedDoctorDetails, "consultation data in form");
   console.log(getVisitType, selectedDoctorDetails, "consultation details");
   return (
     <Transition.Root show={open} as={Fragment}>
@@ -394,8 +394,13 @@ const ConsultationForm = ({
                       <option value="" hidden>
                         Select One
                       </option>
-                      <option value="newvisit">New Visit</option>
-                      <option value="reviewvisit">Review visit</option>
+                      <option value="newvisit">
+                        New Visit - ₹{selectedDoctorDetails?.newVisitTariff}{" "}
+                      </option>
+                      <option value="reviewvisit">
+                        Review visit - ₹
+                        {selectedDoctorDetails?.reviewVisitTariff}
+                      </option>
                     </select>
                   </div>
                 </div>
