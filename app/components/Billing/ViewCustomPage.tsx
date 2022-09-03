@@ -68,7 +68,7 @@ const ViewCustomPage = () => {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
     });
-
+  const [checkoutHide, setCheckoutHide] = useState(false)
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [creditAt, setCreditAt] = useState(initialValues);
   const [showModal, setShowModal] = useState(false);
@@ -413,8 +413,8 @@ const ViewCustomPage = () => {
       phoneNumber: apiSchemaData?.customerInfo?.phone
     },
     checkoutAmount: tableItemData?.reduce(function (accumulator: any, item: any) {
-      return Number(accumulator) + Number(item?.totalAfterDiscount *100);
-    }, 0), 
+      return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
+    }, 0),
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
     totalDisocuntAmount: tableItemData?.reduce(function (accumulator: any, item: any) {
@@ -886,6 +886,7 @@ const ViewCustomPage = () => {
           tableItemData={tableItemData}
           setApiSchemaData={setApiSchemaData}
           approveCustomOrder={approveCustomOrder}
+          checkoutHide={checkoutHide}
         />
         {loading ? <Loader loading={loading} /> : null}
       </div>
@@ -941,6 +942,7 @@ const ViewCustomPage = () => {
           ApiData={apiSchemaData}
           mappedItems={mappedItems}
           isDiscountEnabled={getDiscountStatus}
+          setCheckoutHide={setCheckoutHide}
         />
       </div>
 

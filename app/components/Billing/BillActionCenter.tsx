@@ -5,19 +5,16 @@ import {
   MedexOrderType,
   DiscountStatus,
 } from "../../models/MedexOrder";
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
 import { dateNew } from "./ReUsableFunctions";
 import Modal from "./Modal";
 import router, { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
-import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
 import DailogBox from "./DailogBox";
 import CancelRemarksDialogBox from "./CancelRemarks";
-import ahllbillingService from "../../services/ahllbilling.service";
 import { ordersSchema } from "../../schemaFiles/orders";
-
 import AlertMesseages from "./AlertMesseages";
 import EmiSupportDialogBox from "./EmiSupportDialogbox";
 
@@ -74,6 +71,8 @@ const BillActionCenter = ({
   approveDiscount,
   rejectDiscount,
   approveCustomOrder,
+  checkoutHide,
+  documentsRequired
 }: any) => {
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [openEmiDialog, setOpenEmiDialog] = useState(false);
@@ -84,6 +83,7 @@ const BillActionCenter = ({
   const [openCancelRemarks, setOpenCancelRemarks] = useState(false);
   const [reason, setReason] = useState(null);
   const [blobUrl, setBlobUrl] = useState(null);
+
   const [refundDetailsBank, setRefundDetailsBank] = useState({
     accountName: null,
     accountNo: null,
@@ -94,7 +94,7 @@ const BillActionCenter = ({
   });
   const [refundMode, setRefundMode] = useState("");
 
-  console.log("ordersschemaaa", ordersSchema?.refundInfo);
+  console.log("ordersschemaaa", ApiData);
 
   // ordersSchema.refundInfo = {
   //   refundTo:{
@@ -128,8 +128,17 @@ const BillActionCenter = ({
 
   const exchangeToken = localStorage.getItem("exchangeToken");
 
-  console.log(ApiData, "Api Data Bill Action Center");
+  console.log(typeof ApiData?.customerToPay, "Api Data Bill Action Center");
+  // useEffect(()=>{
+  //   if(ApiData?.customerToPay === 0){
+  //     alert(ApiData?.customerToPay);
+  //     setHide(false)
+  //   }else
+  //   alert(`false  ${ApiData?.customerToPay}`);
+  //     setHide(true)
 
+  // },[ApiData?.customerToPay])
+  //console.log(hide,ApiData?.customerToPay,`111111111`)
   const [selectedCheckout, setSelectedCheckout] = useState(checkoutOptions[0]);
 
   let refund: any;
@@ -373,6 +382,7 @@ const BillActionCenter = ({
     updateHandler();
   };
   const createCorporateOrder = () => {
+    if(documentsRequired=== true && ApiData.supportedDocuments.length> 0){
     let openDate = moment(new Date()).unix();
     ApiData.openInfo.openedAt = openDate,
       ApiData.status = MedexOrderStatus.CLOSED,
@@ -387,7 +397,11 @@ const BillActionCenter = ({
         setOpen(true);
         router.push("./openBill ");
       }
-    })
+    })}
+    else{
+      setAlertMessage("documents required");
+      setAlertMessageStatus(true);
+    }
   }
   // console.log("check status for custom")
 
@@ -596,7 +610,7 @@ const BillActionCenter = ({
                     </div>
                   </div>
                 )}
-              {ApiData?.customerToPay !== 0 ?
+              {checkoutHide === true ?
                 <div>
                   {ApiData?.status === MedexOrderStatus.CLOSED ||
                     ApiData?.status === MedexOrderStatus.CANCELLED ||
@@ -714,16 +728,16 @@ const BillActionCenter = ({
                     </Listbox>
                   )}</div>
                 :
-              ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW && ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ?  <div>
-                <button
-                  onClick={createCorporateOrder}
-                  className="relative inline-flex items-center bg-indigo-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white"
-                >
-                  {" "}
-                  create order{" "}
-                </button>
-              </div>: null}
-               
+                ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW && ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ? <div>
+                  <button
+                    onClick={createCorporateOrder}
+                    className="relative inline-flex items-center bg-indigo-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white"
+                  >
+                    {" "}
+                    create order{" "}
+                  </button>
+                </div> : null}
+
 
 
               {/* {ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS && ApiData?.orderType === MedexOrderType.CUSTOM  ?  <button

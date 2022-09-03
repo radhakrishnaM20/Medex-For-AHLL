@@ -140,7 +140,7 @@ const ItemsList = ({
 
   let isEditable =
     (ApiData?.orderType === MedexOrderType.RETAIL ||
-      ApiData?.orderType === MedexOrderType.CUSTOM) &&
+      ApiData?.orderType === MedexOrderType.CUSTOM ||ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) &&
     (ApiData?.status === MedexOrderStatus.OPEN ||
       ApiData?.status === MedexOrderStatus.NEW);
 
@@ -698,9 +698,7 @@ const ItemsList = ({
                               {
                               (ApiData?.orderType===MedexOrderType?.CUSTOM && ApiData?.status == MedexOrderStatus.OPEN)?null:
                               ( ApiData?.status === MedexOrderStatus.OPEN ||
-                                ApiData?.status === MedexOrderStatus.NEW) &&
-                                ApiData?.orderType !==
-                                MedexOrderType?.CORPORATE_AGREEMENT ? (
+                                ApiData?.status === MedexOrderStatus.NEW)? (
                                 <button
                                   onClick={(e) =>
                                     deleteItems(

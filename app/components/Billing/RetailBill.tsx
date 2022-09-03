@@ -59,6 +59,7 @@ const RetailBill = () => {
   const [discountInfo, setDiscountInfo] = useState([]);
   const [openConsultation, setOpenConsultation] = useState(false);
   const [consultationData, setConsultationData] = useState({});
+  const [checkoutHide, setCheckoutHide] = useState(false)
 
   let estimateRoutingStatus = false;
   // let getDiscountStatus;
@@ -983,6 +984,7 @@ const RetailBill = () => {
           discountInfo={discountInfo}
           approveDiscount={approveDiscount}
           rejectDiscount={rejectDiscount}
+          checkoutHide={checkoutHide}
         />
         {loading ? <Loader /> : null}
       </div>
@@ -1039,6 +1041,7 @@ const RetailBill = () => {
           setTotalAmount={setTotalAmount}
           mappedItems={mappedItems}
           isDiscountEnabled={getDiscountStatus}
+          setCheckoutHide={setCheckoutHide}
         />
       </div>
       <div>

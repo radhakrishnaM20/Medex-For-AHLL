@@ -4,6 +4,7 @@ import { Dialog, Transition } from "@headlessui/react";
 import { ExclamationIcon } from "@heroicons/react/outline";
 
 export default function AlertMesseages({ open, setOpen, message }: any) {
+  console.log("message",message)
   const cancelButtonRef = useRef(null);
 
   return (
