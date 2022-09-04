@@ -366,7 +366,7 @@ function MedeXAppShell({
           </div>
         </div>
 
-        <div className="lg:pl-64 flex flex-col flex-1 overflow-hidden">
+        <div className="lg:pl-64 flex flex-col flex-1 h-screen">
           {/* When the mobile menu is open, add `overflow-hidden` to the `body` element to prevent double scrollbars */}
           <Popover
             as="header"
@@ -377,7 +377,7 @@ function MedeXAppShell({
               )
             }
           >
-            <div className="w-full mx-auto px-4 py-2 sm:px-6 lg:px-8 border-b">
+            <div className="w-full mx-auto px-4 py-2 sm:px-6 lg:px-8 border-b overflow-hidden">
               <div className="relative flex justify-between xl:grid xl:grid-cols-12 lg:gap-8">
                 <div
                   className="min-w-0 flex-1 md:px-8 lg:px-0 xl:col-span-8"
@@ -493,7 +493,7 @@ function MedeXAppShell({
               </div>
             </div>
 
-            <main className="flex-1">{children}</main>
+            <main className="flex-1 overflow-scroll">{children}</main>
           </Popover>
         </div>
       </div>

@@ -7,10 +7,7 @@ import { CheckIcon } from '@heroicons/react/outline'
 import { useAppSelector } from "../../redux/hooks";
 import AHLLBilling from "../../services/ahllbilling.service";
 
-
-
-
-const Wallet = ({ getPatientData }: any) => {
+const Wallet = ({ medexUser }: any) => {
 
     //===============State Declaration Starts ==================//
 
@@ -34,13 +31,13 @@ const Wallet = ({ getPatientData }: any) => {
         (state: any) => state.loggedInUserInfo
     );
 
-    console.log(getPatientData?.data?.user?.appUserInfo?.mobileNumber, "WalletData")
+    console.log(medexUser?.appUserInfo?.mobileNumber, "WalletData")
     //===============getting Wallet data and patient Data  Handler Fucntion Starts {Running in UseEffect} ==================//
     const walletHandler = async (getPatientData: any) => {
-        const patientNumber = Number(getPatientData?.data?.user?.appUserInfo?.mobileNumber);
+        const patientNumber = Number(medexUser?.appUserInfo?.mobileNumber);
         if (patientNumber) {
             const wallet: any = await ahllWalletService.getWalletByNumber(patientNumber);
-            setPatientNumber(getPatientData?.data?.user?.appUserInfo?.mobileNumber)
+            setPatientNumber(medexUser?.appUserInfo?.mobileNumber)
             setWalletData(wallet);
         }
     }
@@ -56,20 +53,20 @@ const Wallet = ({ getPatientData }: any) => {
         if (walletFilter?.data?.singleWalletData === null || walletFilter?.data?.singleWalletData === undefined) {
             try {
                 const patientAddress = {
-                    "address": getPatientData?.data?.user?.appUserInfo?.address ? getPatientData?.data?.user?.appUserInfo?.address : null,
+                    "address": medexUser?.appUserInfo?.address ? medexUser?.appUserInfo?.address : null,
                 }
 
                 const createWalletObj = {
                     "clientId": getPatientData?.appUserId,
                     "customerInfo": {
-                        "medexUid": getPatientData?.data?.user?.medexUID,
-                        "appUserId": getPatientData?.data?.user?.appUserId,
-                        "appUserDisplayId": getPatientData?.data?.user?.appUserDisplayId,
-                        "fullName": getPatientData?.data?.user?.appUserInfo?.fullName,
-                        "age": getPatientData?.data?.user?.appUserInfo?.age,
-                        "gender": getPatientData?.data?.user?.appUserInfo?.gender,
-                        "email": getPatientData?.data?.user?.appUserInfo?.email,
-                        "phone": Number(getPatientData?.data?.user?.appUserInfo?.mobileNumber),
+                        "medexUid": medexUser?.medexUID,
+                        "appUserId": medexUser?.appUserId,
+                        "appUserDisplayId": medexUser?.appUserDisplayId,
+                        "fullName": medexUser?.appUserInfo?.fullName,
+                        "age": medexUser?.appUserInfo?.age,
+                        "gender": medexUser?.appUserInfo?.gender,
+                        "email": medexUser?.appUserInfo?.email,
+                        "phone": Number(medexUser?.appUserInfo?.mobileNumber),
                         "address": patientAddress,
                         "prismUHID": getPatientData?.prismUHID,
                     },
@@ -106,7 +103,7 @@ const Wallet = ({ getPatientData }: any) => {
 
 
     const paymentOrderCreate = {
-        clientId: getPatientData?.data?.user?.appUserId,
+        clientId: medexUser?.appUserId,
         facilityInfo: loggedInUser?.decodedTokenInfo?.facility,
         orderRefId: walletData?.data?.singleWalletData?.walletId,
         lineItems: WalletDetails,
@@ -114,10 +111,10 @@ const Wallet = ({ getPatientData }: any) => {
         failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/Walletpaymentsuccess`,
         webhookUrl:'',// ahllWalletService.successCallBackWebHook(),
         customerInfo: {
-            customerId: getPatientData?.data?.user?.appUserId,
-            firstName: getPatientData?.data?.user?.appUserInfo?.firstName,
-            lastName: getPatientData?.data?.user?.appUserInfo?.lastName,
-            email: getPatientData?.data?.user?.appUserInfo?.email,
+            customerId: medexUser?.appUserId,
+            firstName: medexUser?.appUserInfo?.firstName,
+            lastName: medexUser?.appUserInfo?.lastName,
+            email: medexUser?.appUserInfo?.email,
             phoneNumber: getPatientData?.appUserInfo?.mobileNumber
         },
         checkoutAmount: walletTransferAmount * 100,
@@ -198,7 +195,7 @@ const Wallet = ({ getPatientData }: any) => {
                                 <div className="grid grid-cols-1">
                                     <div className="flex text-center">
                                         <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3 mr-2" onClick={(e) => setFalgForAmount(true)}> Amount Deposit</button>
-                                        <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3" onClick={() => routerNew.push({ pathname: '../billing/wallethistory', query: { customerNumber: getPatientData?.data?.user?.appUserInfo?.mobileNumber } })}>View History</button>
+                                        <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3" onClick={() => routerNew.push({ pathname: '../billing/wallethistory', query: { customerNumber: medexUser?.appUserInfo?.mobileNumber } })}>View History</button>
                                     </div>
                                 </div>
                             </section> : ""

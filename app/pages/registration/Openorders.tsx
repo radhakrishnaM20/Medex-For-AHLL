@@ -9,10 +9,10 @@ import { useAppSelector } from "../../redux/hooks";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import Loader from "../../components/Billing/Loader";
 import OrdersList from "../../components/Billing/OrdersList";
-const Openorders: NextPage = ({ patientData }: any) => {
+
+const Openorders: NextPage = ({ medexUserId }: any) => {
   const [Orderslist, setOrderslist] = useState<any>([]);
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -21,7 +21,7 @@ const Openorders: NextPage = ({ patientData }: any) => {
     setLoading(true);
 
     let data = {
-      patientId: patientData?.data?.user?.appUserId,
+      patientId: medexUserId,
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     };
     console.log(data, "data passing");
@@ -37,7 +37,7 @@ const Openorders: NextPage = ({ patientData }: any) => {
   // console.log(OrdersList,"api data in open order")
   useEffect(() => {
     Ordersbyid();
-  }, [patientData, loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  }, [medexUserId, loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
   const showVisitDetails = async (visitId: any) => {
     Router.push("../billing/AllComponentViewPage?orderId=" + visitId);
   };
@@ -77,7 +77,7 @@ const Openorders: NextPage = ({ patientData }: any) => {
             >
               <div className="inline-block min-w-full py-2 align-middle md:px-1">
                 <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
-                  <table className="min-w-full divide-y divide-gray-200">
+                  <table className="min-w-full divide-y divide-gray-200 bg-white">
                     <thead className="bg-white">
                       <tr>
                         <th

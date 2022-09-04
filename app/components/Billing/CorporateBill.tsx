@@ -38,6 +38,7 @@ import { parse } from "node:path/win32";
 import moment from "moment";
 import Loader from "./Loader";
 import Docsinfo from "./docsInfo";
+import BillSponsorInfo from "./BillSponsorInfo";
 
 const initialValues = {
   clientType: "",
@@ -131,14 +132,7 @@ const CorporateBill = () => {
         apiSchemaFormat.referralInfo.referrerNameId =
           medexOrder?.referralInfo?.referrerNameId;
 
-        apiSchemaFormat.employerInfo.employerId =
-          medexOrder?.employerInfo?.employerId;
-        apiSchemaFormat.employerInfo.employerName =
-          medexOrder?.employerInfo?.employerName;
-        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
-          medexOrder?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
-        apiSchemaFormat.employerInfo.employerAddress =
-          medexOrder?.employerInfo?.employerAddress;
+        apiSchemaFormat.employerInfo = medexOrder?.employerInfo;
 
         apiSchemaFormat.agreementInfo.agreementId =
           medexOrder?.agreementInfo?.agreementId;
@@ -223,14 +217,7 @@ const CorporateBill = () => {
         apiSchemaFormat.referralInfo.referrerName = "";
         apiSchemaFormat.referralInfo.referrerNameId = "";
 
-        apiSchemaFormat.employerInfo.employerId =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employerId; //medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
-        apiSchemaFormat.employerInfo.employerName =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employerName; //medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
-        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
-        apiSchemaFormat.employerInfo.employerAddress =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
+        apiSchemaFormat.employerInfo = medexOrder?.data?.ahllVisit?.employerInfo;
 
         apiSchemaFormat.agreementInfo.agreementId = "";
         apiSchemaFormat.agreementInfo.agreementName = "";
@@ -324,28 +311,6 @@ const CorporateBill = () => {
     return Number(accumulator) + Number(item?.paymentAmount);
   },
     0);
-
-  // let dueAmount =
-  //   apiSchemaData?.totalAmount -
-  //     apiSchemaData?.employerToPay -
-  //     (paidAmount ? paidAmount : 0) / 100 -
-  //     tableItemData?.reduce(function (accumulator: any, item: any) {
-  //       return item?.isCancelled
-  //         ? Number(accumulator) +
-  //         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-  //         : Number(accumulator) + Number(0);
-  //     }, 0) >
-  //     0
-  //     ? apiSchemaData?.totalAmount -
-  //     apiSchemaData?.employerToPay -
-  //     (paidAmount ? paidAmount : 0) / 100 -
-  //     tableItemData.reduce(function (accumulator: any, item: any) {
-  //       return item?.isCancelled
-  //         ? Number(accumulator) +
-  //         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-  //         : Number(accumulator) + Number(0);
-  //     }, 0)
-  //     : 0;
 
   let cancelledAmount = tableItemData?.reduce(function (
     accumulator: any,
@@ -705,72 +670,72 @@ const CorporateBill = () => {
           />
         ) : null}
       </div>
-      <div className="flex">
-        <BillActionCenter
-          ApiData={apiSchemaData}
-          updateHandler={updateHandler}
-          EstimateHandler={EstimateHandler}
-          partialAmountChange={partialAmountChange}
-          canceRefund={canceRefund}
-          partialPayHandler={partialPayHandler}
-          hidecancel={hidecancel}
-          setHideCancel={setHideCancel}
-          tableItemData={tableItemData}
-          setApiSchemaData={setApiSchemaData}
-          checkoutHide={checkoutHide}
-          documentsRequired={documentsRequired}
-        />
-        {loading ? <Loader /> : null}
-      </div>
-      <div>
-        <BillCustomerInfo customerDetails={apiSchemaData} />
-      </div>
-      <div>
-        <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
-      </div>
+      <div className="flex flex-col h-screen">
+        <div className="flex border-b">
+          <BillActionCenter
+              ApiData={apiSchemaData}
+              updateHandler={updateHandler}
+              EstimateHandler={EstimateHandler}
+              partialAmountChange={partialAmountChange}
+              canceRefund={canceRefund}
+              partialPayHandler={partialPayHandler}
+              hidecancel={hidecancel}
+              setHideCancel={setHideCancel}
+              tableItemData={tableItemData}
+              setApiSchemaData={setApiSchemaData}
+              checkoutHide={checkoutHide}
+              documentsRequired={documentsRequired}
+          />
+          {loading ? <Loader /> : null}
+        </div>
+        <div className="flex-1 overflow-y-auto overflow-x-hidden mb-12">
+          <BillCustomerInfo customerDetails={apiSchemaData} />
 
-      <div style={{ marginTop: "10%" }}>
-        <BillCoorporate
-          apiData={apiSchemaData}
-          setTableItemData={setTableItemData}
-          tableItemData={tableItemData}
-          setSelectedAgreement={setSelectedAgreement}
-          selectedAgreement={selectedAgreement}
-          setApiSchemaData={setApiSchemaData}
-          documentsRequired={documentsRequired}
-          setDocumentsRequired={setDocumentsRequired}
-        />
-      </div>
-      <div style={{ marginTop: "140px" }}>
-        {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
+          <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
+
+          <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
+
+          <BillCoorporate
+              apiData={apiSchemaData}
+              setTableItemData={setTableItemData}
+              tableItemData={tableItemData}
+              setSelectedAgreement={setSelectedAgreement}
+              selectedAgreement={selectedAgreement}
+              setApiSchemaData={setApiSchemaData}
+              documentsRequired={documentsRequired}
+              setDocumentsRequired={setDocumentsRequired}
+          />
+
+          {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
           tableItemData.length > 0 ? (
-          <div>
-            <div>
-              <ItemsList
-                ApiData={apiSchemaData}
-                setApiSchemaData={setApiSchemaData}
-                setTableItemData={setTableItemData}
-                tableItemData={tableItemData}
-                setHideCancel={setHideCancel}
-                hidecancel={hidecancel}
-                mappedItems={mappedItems}
-                setMappedItems={setMappedItems}
-              />
+              <div>
+                <div>
+                  <ItemsList
+                      ApiData={apiSchemaData}
+                      setApiSchemaData={setApiSchemaData}
+                      setTableItemData={setTableItemData}
+                      tableItemData={tableItemData}
+                      setHideCancel={setHideCancel}
+                      hidecancel={hidecancel}
+                      mappedItems={mappedItems}
+                      setMappedItems={setMappedItems}
+                  />
 
-            </div>
-            <div>
-              <BillTotal
-                apiSchemaData={apiSchemaData}
-                setApiSchemaData={setApiSchemaData}
-                tableItemData={tableItemData}
-                hidecancel={hidecancel}
-                selectedAgreement={selectedAgreement}
-                mappedItems={mappedItems}
-                setCheckoutHide={setCheckoutHide}
-              />
-            </div>
-          </div>
-        ) : null}
+                </div>
+                <div>
+                  <BillTotal
+                      apiSchemaData={apiSchemaData}
+                      setApiSchemaData={setApiSchemaData}
+                      tableItemData={tableItemData}
+                      hidecancel={hidecancel}
+                      selectedAgreement={selectedAgreement}
+                      mappedItems={mappedItems}
+                      setCheckoutHide={setCheckoutHide}
+                  />
+                </div>
+              </div>
+          ) : null}
+        </div>
       </div>
     </>
   );

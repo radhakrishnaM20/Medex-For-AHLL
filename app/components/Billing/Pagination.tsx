@@ -92,11 +92,11 @@ function Pagination({
           <div>
             <p className="text-sm text-gray-700">
               Showing {"  "}
-              <span className="font-bold text-blue-800">1</span>
+              <span className="font-bold text-primary-800">1</span>
               {"  "} to {"  "}
-              <span className="font-bold text-blue-800">10</span>
+              <span className="font-bold text-primary-800">10</span>
               {"  "} of {"  "}
-              <span className="font-bold text-blue-800">{totalPosts}</span>
+              <span className="font-bold text-primary-800">{totalPosts}</span>
               {"  "} results{"  "}
             </p>
           </div>
@@ -134,7 +134,7 @@ function Pagination({
                     href="#"
                     className={
                       currentPage === number + getPaginationNumber
-                        ? "bg-blue-500 border-gray-300 text-white  hidden md:inline-flex relative items-center px-4 py-2 border text-sm font-medium"
+                        ? "bg-primary-500 border-gray-300 text-white  hidden md:inline-flex relative items-center px-4 py-2 border text-sm font-medium"
                         : "bg-white border-gray-300 text-gray-500 hover:bg-gray-50 hidden md:inline-flex relative items-center px-4 py-2 border text-sm font-medium"
                     }
                   >
