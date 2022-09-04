@@ -59,6 +59,7 @@ const CorporateBill = () => {
 
   const apiSchemaFormat = ordersSchema;
   (apiSchemaFormat.clientId = loggedInUser?.appId),
+
     (apiSchemaFormat.orderId = objOrderId ? objOrderId : null),
     (apiSchemaFormat.facilityInfo = {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -74,12 +75,13 @@ const CorporateBill = () => {
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
   const [totalAmount, setTotalAmoiunt] = useState(0);
-  const [selectedAgreement, setSelectedAgreement] = useState();
+  const [selectedAgreement, setSelectedAgreement] = useState("");
   const [loading, setLoading] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
   const [mappedItems, setMappedItems] = useState<any>();
-
+  const [checkoutHide, setCheckoutHide] = useState(false)
+  const [documentsRequired, setDocumentsRequired] = useState(false)
   let estimateRoutingStatus = false;
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
@@ -484,40 +486,46 @@ const CorporateBill = () => {
       apiSchemaData.lineItems = tableItemData;
       apiSchemaData.customerToPay = Math.round(apiSchemaData?.totalAmount) - Math.round(apiSchemaData?.employerToPay)
       setApiSchemaData(apiSchemaData);
+      if (documentsRequired === true && apiSchemaData.supportedDocuments.length > 0) {
+        AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+          let orderId = res?.data?.orderId;
+          paymentOrderCreate.orderRefId = orderId;
 
-      AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
-        let orderId = res?.data?.orderId;
-        paymentOrderCreate.orderRefId = orderId;
+          paymentOrderCreate.checkoutAmount = partialAmount ? partialAmount * 100 : Math.round(apiSchemaData.customerToPay) * 100;
+          console.log(apiSchemaData?.checkoutId, "checkoutId ")
+          if (!apiSchemaData?.checkoutId) {
+            AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
 
-        paymentOrderCreate.checkoutAmount = partialAmount ? partialAmount * 100 : Math.round(apiSchemaData.customerToPay) * 100;
-        console.log(apiSchemaData?.checkoutId, "checkoutId ")
-        if (!apiSchemaData?.checkoutId) {
-          AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+              if (res?.data?.status === "Success") {
+                console.log(res, "OrderCreate res")
+                apiSchemaData.checkoutId = res?.data?.checkoutId;
 
-            if (res?.data?.status === "Success") {
-              console.log(res, "OrderCreate res")
-              apiSchemaData.checkoutId = res?.data?.checkoutId;
+                AHLLBilling.updateCheckoutIdByOrderId(orderId, apiSchemaData.checkoutId).then((res) => {
+                  if (res?.data?.status === "Success") {
+                    //apiSchemaData.checkoutId = res?.data?.checkoutId;
+                    let razorpayLink = AHLLBilling.connectRazorpaygateway(
+                      apiSchemaData?.checkoutId,
+                      apiSchemaData?.customerInfo?.phone,
+                      apiSchemaData?.customerInfo?.email,
+                      apiSchemaData?.customerInfo?.appUserId
+                    );
+                    router.push(razorpayLink);
+                  }
+                }).catch((err) => {
+                  console.log(err)
+                })
+              }
+            });
 
-              AHLLBilling.updateCheckoutIdByOrderId(orderId, apiSchemaData.checkoutId).then((res) => {
-                if (res?.data?.status === "Success") {
-                  //apiSchemaData.checkoutId = res?.data?.checkoutId;
-                  let razorpayLink = AHLLBilling.connectRazorpaygateway(
-                    apiSchemaData?.checkoutId,
-                    apiSchemaData?.customerInfo?.phone,
-                    apiSchemaData?.customerInfo?.email,
-                    apiSchemaData?.customerInfo?.appUserId
-                  );
-                  router.push(razorpayLink);
-                }
-              }).catch((err) => {
-                console.log(err)
-              })
-            }
-          });
+          }
 
-        }
+        });
+      } else {
 
-      });
+        setAlertMessage("documents required");
+        setAlertMessageStatus(true);
+
+      }
     } else {
       if (!apiSchemaData?.checkoutId) {
         AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
@@ -676,6 +684,7 @@ const CorporateBill = () => {
   useEffect(() => {
     getData();
     setApiSchemaData(apiSchemaFormat);
+
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   return (
@@ -708,6 +717,8 @@ const CorporateBill = () => {
           setHideCancel={setHideCancel}
           tableItemData={tableItemData}
           setApiSchemaData={setApiSchemaData}
+          checkoutHide={checkoutHide}
+          documentsRequired={documentsRequired}
         />
         {loading ? <Loader /> : null}
       </div>
@@ -726,6 +737,8 @@ const CorporateBill = () => {
           setSelectedAgreement={setSelectedAgreement}
           selectedAgreement={selectedAgreement}
           setApiSchemaData={setApiSchemaData}
+          documentsRequired={documentsRequired}
+          setDocumentsRequired={setDocumentsRequired}
         />
       </div>
       <div style={{ marginTop: "140px" }}>
@@ -753,6 +766,7 @@ const CorporateBill = () => {
                 hidecancel={hidecancel}
                 selectedAgreement={selectedAgreement}
                 mappedItems={mappedItems}
+                setCheckoutHide={setCheckoutHide}
               />
             </div>
           </div>
