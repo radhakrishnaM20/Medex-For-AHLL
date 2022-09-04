@@ -5,19 +5,16 @@ import {
   MedexOrderType,
   DiscountStatus,
 } from "../../models/MedexOrder";
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
 import { dateNew } from "./ReUsableFunctions";
 import Modal from "./Modal";
 import router, { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
-import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
 import DailogBox from "./DailogBox";
 import CancelRemarksDialogBox from "./CancelRemarks";
-import ahllbillingService from "../../services/ahllbilling.service";
 import { ordersSchema } from "../../schemaFiles/orders";
-
 import AlertMesseages from "./AlertMesseages";
 import EmiSupportDialogBox from "./EmiSupportDialogbox";
 
@@ -76,6 +73,8 @@ const BillActionCenter = ({
   discountAdmin,
   setOpenCommentBox,
   approveCustomOrder,
+  checkoutHide,
+  documentsRequired
 }: any) => {
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [openEmiDialog, setOpenEmiDialog] = useState(false);
@@ -86,6 +85,7 @@ const BillActionCenter = ({
   const [openCancelRemarks, setOpenCancelRemarks] = useState(false);
   const [reason, setReason] = useState(null);
   const [blobUrl, setBlobUrl] = useState(null);
+
   const [refundDetailsBank, setRefundDetailsBank] = useState({
     accountName: null,
     accountNo: null,
@@ -96,7 +96,7 @@ const BillActionCenter = ({
   });
   const [refundMode, setRefundMode] = useState("");
 
-  console.log("ordersschemaaa", discountAdmin);
+  console.log("ordersschemaaa", ApiData);
 
   // ordersSchema.refundInfo = {
   //   refundTo:{
@@ -142,12 +142,8 @@ const BillActionCenter = ({
     }
   };
 
-  console.log(tableItemData.length, "ApidDataBillActionCenter");
-
   const exchangeToken = localStorage.getItem("exchangeToken");
-
-  console.log(ApiData, "Api Data Bill Action Center");
-
+  
   const [selectedCheckout, setSelectedCheckout] = useState(checkoutOptions[0]);
 
   let refund: any;
@@ -207,6 +203,9 @@ const BillActionCenter = ({
 
   const PrintEstimatePdf = () => {
     EstimateHandler();
+
+    window.open(`/print/estimatePdf?orderId=${ApiData?.orderId}`);
+    console.log(ApiData, "ApidataInCorporate");
     // router.push({
     //   pathname: "/print/estimatePdf",
     //   query: { orderId: orderId },
@@ -352,10 +351,13 @@ const BillActionCenter = ({
   console.log(selectedCheckout, `selectedCheckoutselectedCheckout`);
 
   const sendWindowUrl = () => {
-    router.push({
-      pathname: "/print/invoicePdf",
-      query: { orderId: orderId, authToken: exchangeToken },
-    });
+    // router.push({
+    //   pathname: "/print/invoicePdf",
+    //   query: { orderId: orderId, authToken: exchangeToken },
+    // });
+    window.open(
+      `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
+    );
   };
 
   console.log(discountAdmin, "discountAdmindiscountAdmindiscountAdmin");
@@ -364,7 +366,8 @@ const BillActionCenter = ({
     if (
       (ApiData?.discountInfo?.documentsRequired &&
         ApiData?.discountInfo?.documentsForDiscount == null) ||
-      ApiData?.discountInfo?.documentsForDiscount == undefined
+      (ApiData?.discountInfo?.documentsRequired &&
+        ApiData?.discountInfo?.documentsForDiscount == undefined)
     ) {
       setAlertMessageStatus(true);
       setAlertMessage("Please Upload The Documents");
@@ -385,13 +388,14 @@ const BillActionCenter = ({
       }
     });
   };
-
+  console.log(ApiData, "ApiDatainBillAction");
   const customApproveHandler = () => {
     // ApiData.status = MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS
     // setApiSchemaData(ApiData);
     updateHandler();
   };
   const createCorporateOrder = () => {
+    if(documentsRequired=== true && ApiData.supportedDocuments.length> 0){
     let openDate = moment(new Date()).unix();
     (ApiData.openInfo.openedAt = openDate),
       (ApiData.status = MedexOrderStatus.CLOSED),
@@ -407,8 +411,12 @@ const BillActionCenter = ({
         setOpen(true);
         router.push("./openBill ");
       }
-    });
-  };
+    })}
+    else{
+      setAlertMessage("documents required");
+      setAlertMessageStatus(true);
+    }
+  }
   // console.log("check status for custom")
 
   return (
@@ -454,22 +462,7 @@ const BillActionCenter = ({
               ) : (
                 ""
               )}
-              {ApiData?.cancelInfo?.cancelledAt ? (
-                <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                  <dt className="text-sm font-medium text-gray-500">
-                    CancelledAt
-                  </dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                    {dateNew(ApiData?.cancelInfo?.cancelledAt)}
-                    <br />
-                    {moment(new Date(ApiData?.cancelInfo?.cancelledAt * 1000))
-                      .utc(true)
-                      .format("hh:mm:ss A")}
-                  </dd>
-                </div>
-              ) : (
-                ""
-              )}
+
               {ApiData?.closedInfo?.closedAt ? (
                 <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                   <dt className="text-sm font-medium text-gray-500">
@@ -479,6 +472,23 @@ const BillActionCenter = ({
                     {dateNew(ApiData?.closedInfo?.closedAt)}
                     <br />
                     {moment(new Date(ApiData?.closedInfo?.closedAt * 1000))
+                      .utc(true)
+                      .format("hh:mm:ss A")}
+                  </dd>
+                </div>
+              ) : (
+                ""
+              )}
+
+              {ApiData?.cancelInfo?.cancelledAt ? (
+                <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                  <dt className="text-sm font-medium text-gray-500">
+                    CancelledAt
+                  </dt>
+                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                    {dateNew(ApiData?.cancelInfo?.cancelledAt)}
+                    <br />
+                    {moment(new Date(ApiData?.cancelInfo?.cancelledAt * 1000))
                       .utc(true)
                       .format("hh:mm:ss A")}
                   </dd>
@@ -616,7 +626,7 @@ const BillActionCenter = ({
                     </div>
                   </div>
                 )}
-              {ApiData?.customerToPay !== 0 ? (
+              {checkoutHide === true ?
                 <div>
                   {ApiData?.status === MedexOrderStatus.CLOSED ||
                   ApiData?.status === MedexOrderStatus.CANCELLED ||
@@ -735,13 +745,9 @@ const BillActionCenter = ({
                         </>
                       )}
                     </Listbox>
-                  )}
-                </div>
-              ) : ApiData?.status === MedexOrderStatus.OPEN ||
-                (ApiData?.status === MedexOrderStatus.NEW &&
-                  ApiData?.orderType ===
-                    MedexOrderType?.CORPORATE_AGREEMENT) ? (
-                <div>
+                  )}</div>
+                :
+                ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW && ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ? <div>
                   <button
                     onClick={createCorporateOrder}
                     className="relative inline-flex items-center bg-indigo-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white"
@@ -749,8 +755,9 @@ const BillActionCenter = ({
                     {" "}
                     create order{" "}
                   </button>
-                </div>
-              ) : null}
+                </div> : null}
+
+
 
               {/* {ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS && ApiData?.orderType === MedexOrderType.CUSTOM  ?  <button
                     onClick={approveCustomOrder}

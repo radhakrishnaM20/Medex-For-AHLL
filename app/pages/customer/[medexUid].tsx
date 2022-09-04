@@ -1,34 +1,34 @@
 //@ts-nocheck
-import {Dialog, Transition, Listbox} from "@headlessui/react";
+import { Dialog, Transition, Listbox } from "@headlessui/react";
 import {
     CheckIcon,
     ChevronDownIcon,
     PaperClipIcon,
 } from "@heroicons/react/outline";
 
-import Router, {useRouter} from "next/router";
-import React, {Fragment, useEffect, useState} from "react";
+import Router, { useRouter } from "next/router";
+import React, { Fragment, useEffect, useState } from "react";
 import userinfo from "../../services/getAppUserId.service";
 import regdata from "../../public/data/registration_masters.json";
 import OPOrdersInfo from "../../services/OPordersinfo.service";
 import iamService from "../../services/iam.service";
 import moment from "moment";
-import {useForm} from "react-hook-form";
+import { useForm } from "react-hook-form";
 import searchloc from "../../services/locationsearch.service";
-import {Tab, Tabs, TabList, TabPanel} from "react-tabs";
+import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
 import "react-tabs/style/react-tabs.css";
 //import { route } from "next/dist/server/router";
 import blobservice from "../../services/blob.service";
-import {nanoid} from "nanoid";
-import {dateNew} from "../../components/Billing/ReUsableFunctions";
-import {MedexOrderType} from "../../models/MedexOrder";
+import { nanoid } from "nanoid";
+import { dateNew } from "../../components/Billing/ReUsableFunctions";
+import { MedexOrderType } from "../../models/MedexOrder";
 import Openorders from "../registration/Openorders";
-import {useAppSelector} from "../../redux/hooks";
+import { useAppSelector } from "../../redux/hooks";
 import Wallet from "../../components/wallet/wallet";
 import DepositPanel from "../../components/Deposits/DepositPanel";
 import CustomerWalletHistory from "../../components/Billing/CustomerWalletHistory";
-import {dobInEpochToAge} from "../../utilities/commons";
-import {email} from "@sideway/address";
+import { dobInEpochToAge } from "../../utilities/commons";
+import { email } from "@sideway/address";
 
 class TabNames {
     static CUSTOMER_DETAILS = "Customer Details";
@@ -38,11 +38,11 @@ class TabNames {
     static Appointments = "Appointments";
 }
 
-export default function MedexUid({color}: any, e: any) {
+export default function MedexUid({ color }: any, e: any) {
     let facilityId = localStorage.getItem("facilityId");
     //console.log(localStorage.getItem("facilityId"));
-    const {register, handleSubmit, formState, setValue} = useForm();
-    const {errors} = formState;
+    const { register, handleSubmit, formState, setValue } = useForm();
+    const { errors } = formState;
     const [Otype, SetOtype] = useState("");
     const [userdatafull, setUserData] = useState<any>("");
     const [AppUserId, SetAppUserId] = useState<string>();
@@ -91,11 +91,11 @@ export default function MedexUid({color}: any, e: any) {
 
     // Tabs
     const [tabs, setTabs] = useState<any>([
-        {name: TabNames.CUSTOMER_DETAILS, href: '#', current: true},
-        {name: TabNames.ORDERS, href: '#', current: false},
-        {name: TabNames.DEPOSITS, href: '#', current: false},
-        {name: TabNames.Wallet, href: '#', current: false},
-        {name: TabNames.Appointments, href: '#', current: false},
+        { name: TabNames.CUSTOMER_DETAILS, href: '#', current: true },
+        { name: TabNames.ORDERS, href: '#', current: false },
+        { name: TabNames.DEPOSITS, href: '#', current: false },
+        { name: TabNames.Wallet, href: '#', current: false },
+        { name: TabNames.Appointments, href: '#', current: false },
     ]);
 
 
@@ -127,7 +127,7 @@ export default function MedexUid({color}: any, e: any) {
     const patientNumber = patientData?.data?.user?.appUserInfo?.mobileNumber;
 
     const displayuserDetails = async () => {
-        const {medexUid} = router.query;
+        const { medexUid } = router.query;
         const userInfo = await userinfo.getMedexUser(medexUid);
         // const userInfo = await userinfo.getAppUserInfo(router.query.appuserid);
         const patientData = JSON.parse(JSON.stringify(userInfo));
@@ -473,7 +473,7 @@ export default function MedexUid({color}: any, e: any) {
         if (flowName === MedexOrderType.DEPOSIT) {
             Router.push({
                 pathname: "/Deposits/createDeposit",
-                query: {visitId: visitdetails.data.ahllVisitId},
+                query: { visitId: visitdetails.data.ahllVisitId },
 
             });
         }
@@ -515,7 +515,7 @@ export default function MedexUid({color}: any, e: any) {
 
     const renderSelectedTab = () => {
         const selectedTab = tabs.find(t => t.current)
-        switch (selectedTab.name){
+        switch (selectedTab.name) {
             case TabNames.CUSTOMER_DETAILS:
                 return <div className="p-2 grid grid-cols-4">
                     <div className="bg-white shadow overflow-hidden sm:rounded-lg mb-4 col-span-4 mx-2">
@@ -599,8 +599,8 @@ export default function MedexUid({color}: any, e: any) {
                                                                 aria-hidden="true"
                                                             />
                                                             <span className="ml-2 flex-1 w-0 truncate">
-                                  {doc.name}
-                                </span>
+                                                                {doc.name}
+                                                            </span>
                                                         </div>
                                                         <div className="ml-4 flex-shrink-0">
                                                             <a
@@ -627,9 +627,9 @@ export default function MedexUid({color}: any, e: any) {
                     getFlowType={setGetFlowType}
                 />
             case TabNames.DEPOSITS:
-                return <DepositPanel Mnumber={Mnumber}/>
+                return <DepositPanel Mnumber={Mnumber} />
             case TabNames.Wallet:
-                return <CustomerWalletHistory patientDatqa={patientData} patientNumber={patientNumber}/>
+                return <CustomerWalletHistory patientDatqa={patientData} patientNumber={patientNumber} />
             case TabNames.Appointments:
                 return <div></div>
         }
@@ -746,7 +746,7 @@ export default function MedexUid({color}: any, e: any) {
 
                 <div className="mx-auto h-full bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
                     <div className="col-span-8 sm:col-span-8 lg:col-span-8">
-                        <div className="text-left" style={{minHeight: "350px"}}>
+                        <div className="text-left" style={{ minHeight: "350px" }}>
                             <div>
                                 <div className="sm:hidden">
                                     <label htmlFor="tabs" className="sr-only">
@@ -799,7 +799,7 @@ export default function MedexUid({color}: any, e: any) {
                     </div>
                     <div className="h-full col-span-12 sm:col-span-12 lg:col-span-3">
                         <div className="bg-white shadow rounded-md">
-                            {routerNew.query?.showPackage === "hide" ? <div/> : null}
+                            {routerNew.query?.showPackage === "hide" ? <div /> : null}
                         </div>
                     </div>
                 </div>
@@ -822,15 +822,15 @@ export default function MedexUid({color}: any, e: any) {
                             leaveFrom="opacity-100"
                             leaveTo="opacity-0"
                         >
-                            <Dialog.Overlay className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"/>
+                            <Dialog.Overlay className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
                         </Transition.Child>
                         {/* This element is to trick the browser into centering the modal contents. */}
                         <span
                             className="hidden sm:inline-block sm:align-middle sm:h-screen"
                             aria-hidden="true"
                         >
-              &#8203;
-            </span>
+                            &#8203;
+                        </span>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -997,6 +997,7 @@ export default function MedexUid({color}: any, e: any) {
                                                             e.key === "Enter" && e.preventDefault();
                                                         }}
                                                         className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm${errors.dob ? "is-invalid" : ""
+
                                                             }`}
                                                     />
                                                     <div className="invalid-feedback text-red-500 text-sm">
@@ -1039,7 +1040,7 @@ export default function MedexUid({color}: any, e: any) {
                                                                 value={Months}
                                                                 // onChange={(e) => SetMonths(e.target.value)}
                                                                 onChange={(e) =>
-                                                                    CalculateDOB({Age}, e.target.value)
+                                                                    CalculateDOB({ Age }, e.target.value)
                                                                 }
                                                                 className="focus:ring-primary-500 focus:border-primary-500 h-full py-2 pl-3 pr-7 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                                                             >
@@ -1107,6 +1108,7 @@ export default function MedexUid({color}: any, e: any) {
                                                         maxLength={10}
                                                         onChange={(e) => SetMnumber(e.target.value)}
                                                         className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm${errors.mobilenumber ? "is-invalid" : ""
+
                                                             }`}
                                                     />
                                                     <div className="invalid-feedback text-red-500 text-sm">
@@ -1235,6 +1237,7 @@ export default function MedexUid({color}: any, e: any) {
                                                         })}
                                                         onChange={(e) => SetAddress(e.target.value)}
                                                         className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm${errors.location ? "is-invalid" : ""
+
                                                             }`}
                                                     ></textarea>
                                                     <div className="invalid-feedback text-red-500 text-sm">
@@ -1629,6 +1632,7 @@ export default function MedexUid({color}: any, e: any) {
                                                         }}
                                                         onChange={(e) => SetEmailid(e.target.value)}
                                                         className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm${errors.emailaddress ? "is-invalid" : ""
+
                                                             }`}
                                                     />
                                                     <div className="invalid-feedback text-red-500 text-sm">
@@ -1658,6 +1662,7 @@ export default function MedexUid({color}: any, e: any) {
                                                         })}
                                                         onChange={(e) => SetCorpempname(e.target.value)}
                                                         className={`mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm${errors.Corpempname ? "is-invalid" : ""
+
                                                             }`}
                                                     >
                                                         <option value="">Select</option>
@@ -1790,15 +1795,15 @@ export default function MedexUid({color}: any, e: any) {
                             leaveFrom="opacity-100"
                             leaveTo="opacity-0"
                         >
-                            <Dialog.Overlay className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"/>
+                            <Dialog.Overlay className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
                         </Transition.Child>
                         {/* This element is to trick the browser into centering the modal contents. */}
                         <span
                             className="hidden sm:inline-block sm:align-middle sm:h-screen"
                             aria-hidden="true"
                         >
-              &#8203;
-            </span>
+                            &#8203;
+                        </span>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -1839,30 +1844,30 @@ export default function MedexUid({color}: any, e: any) {
                                                 className="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
                                                 <table className="min-w-full divide-y divide-gray-200">
                                                     <thead className="bg-gray-50">
-                                                    <tr>
-                                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                            Communication
-                                                        </th>
-                                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                            <input type="checkbox"/> SMS
-                                                        </th>
-                                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                            <input type="checkbox"/> Email
-                                                        </th>
-                                                    </tr>
+                                                        <tr>
+                                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                                Communication
+                                                            </th>
+                                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                                <input type="checkbox" /> SMS
+                                                            </th>
+                                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                                <input type="checkbox" /> Email
+                                                            </th>
+                                                        </tr>
                                                     </thead>
                                                     <tbody>
-                                                    <tr>
-                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                            New IP Patient Welcome Message
-                                                        </td>
-                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                            <input type="checkbox"/>
-                                                        </td>
-                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                            <input type="checkbox"/>
-                                                        </td>
-                                                    </tr>
+                                                        <tr>
+                                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                                New IP Patient Welcome Message
+                                                            </td>
+                                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                                <input type="checkbox" />
+                                                            </td>
+                                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                                <input type="checkbox" />
+                                                            </td>
+                                                        </tr>
                                                     </tbody>
                                                 </table>
                                             </div>
@@ -1877,30 +1882,30 @@ export default function MedexUid({color}: any, e: any) {
                                                 className="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
                                                 <table className="min-w-full divide-y divide-gray-200">
                                                     <thead className="bg-gray-50">
-                                                    <tr>
-                                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                            Communication
-                                                        </th>
-                                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                            <input type="checkbox"/> SMS
-                                                        </th>
-                                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                            <input type="checkbox"/> Email
-                                                        </th>
-                                                    </tr>
+                                                        <tr>
+                                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                                Communication
+                                                            </th>
+                                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                                <input type="checkbox" /> SMS
+                                                            </th>
+                                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                                <input type="checkbox" /> Email
+                                                            </th>
+                                                        </tr>
                                                     </thead>
                                                     <tbody>
-                                                    <tr>
-                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                            Email Bills (Manually)
-                                                        </td>
-                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                            <input type="checkbox"/>
-                                                        </td>
-                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                            <input type="checkbox"/>
-                                                        </td>
-                                                    </tr>
+                                                        <tr>
+                                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                                Email Bills (Manually)
+                                                            </td>
+                                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                                <input type="checkbox" />
+                                                            </td>
+                                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                                <input type="checkbox" />
+                                                            </td>
+                                                        </tr>
                                                     </tbody>
                                                 </table>
                                             </div>
