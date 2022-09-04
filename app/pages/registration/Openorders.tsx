@@ -10,7 +10,7 @@ import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import Loader from "../../components/Billing/Loader";
 import OrdersList from "../../components/Billing/OrdersList";
 
-const Openorders: NextPage = ({ medexUserId }: any) => {
+const Openorders = ({ medexUserId }: any) => {
   const [Orderslist, setOrderslist] = useState<any>([]);
   const [loading, setLoading] = useState(false);
   const loggedInUser: any = useAppSelector(

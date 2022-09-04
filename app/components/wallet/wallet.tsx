@@ -57,7 +57,7 @@ const Wallet = ({ medexUser }: any) => {
                 }
 
                 const createWalletObj = {
-                    "clientId": getPatientData?.appUserId,
+                    "clientId": medexUser?.appUserId,
                     "customerInfo": {
                         "medexUid": medexUser?.medexUID,
                         "appUserId": medexUser?.appUserId,
@@ -68,7 +68,7 @@ const Wallet = ({ medexUser }: any) => {
                         "email": medexUser?.appUserInfo?.email,
                         "phone": Number(medexUser?.appUserInfo?.mobileNumber),
                         "address": patientAddress,
-                        "prismUHID": getPatientData?.prismUHID,
+                        "prismUHID": medexUser?.prismUHID,
                     },
                     "transactionType": "credit",
                     "transactionAmount": 0
@@ -92,8 +92,8 @@ const Wallet = ({ medexUser }: any) => {
     const WalletDetails = [{
         itemId: walletData?.data?.singleWalletData?.walletId,
         itemCode: walletData?.data?.singleWalletData?.walletId,
-        mobile: getPatientData?.appUserInfo?.mobileNumber,
-        email: getPatientData?.appUserInfo?.email,
+        mobile: medexUser?.appUserInfo?.mobileNumber,
+        email: medexUser?.appUserInfo?.email,
         itemName: "recharge",
         amountInPaise: walletTransferAmount * 100,
         price: walletTransferAmount,
@@ -115,7 +115,7 @@ const Wallet = ({ medexUser }: any) => {
             firstName: medexUser?.appUserInfo?.firstName,
             lastName: medexUser?.appUserInfo?.lastName,
             email: medexUser?.appUserInfo?.email,
-            phoneNumber: getPatientData?.appUserInfo?.mobileNumber
+            phoneNumber: medexUser?.appUserInfo?.mobileNumber
         },
         checkoutAmount: walletTransferAmount * 100,
         checkoutStatus: "initiated",
@@ -124,7 +124,7 @@ const Wallet = ({ medexUser }: any) => {
         totalGstAmount: 0
     };
 
-    console.log(getPatientData, "patientData")
+    console.log(medexUser, "patientData")
 
 
     const createPaymentOrder = async () => {
@@ -137,8 +137,8 @@ const Wallet = ({ medexUser }: any) => {
                     let razorpayLink = AHLLBilling.connectRazorpaygateway(
                         res?.data?.checkoutId,
                         String(patientNumber),
-                        getPatientData?.appUserInfo?.email,
-                        getPatientData?.appUserId
+                        medexUser?.appUserInfo?.email,
+                        medexUser?.appUserId
                     );
                     router.push(razorpayLink);
                 }
@@ -155,8 +155,8 @@ const Wallet = ({ medexUser }: any) => {
     }
     //===============Wallet Add Money Handler Fucntion Ends ==================//
     useEffect(() => {
-        walletHandler(getPatientData);
-    }, [getPatientData, open]);
+        walletHandler(medexUser);
+    }, [medexUser, open]);
 
     return (
         <>
@@ -177,8 +177,8 @@ const Wallet = ({ medexUser }: any) => {
                                     <div >
                                         <button onClick={() => setFalg(true)} className="text-white bg-cyan-500 hover:bg-cyan-800 focus:ring-4 focus:ring-cyan-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center  dark:bg-cyan-600 dark:hover:bg-cyan-700 dark:focus:ring-cyan-800"
                                         >
-                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 " fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 " fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                                <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                                             </svg>
                                         </button>
                                     </div>

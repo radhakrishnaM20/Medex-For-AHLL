@@ -76,7 +76,7 @@ export default function MedexUid() {
         { name: TabNames.Appointments, href: '#', current: false },
     ]);
 
-    const [medexUser, setMedexUser] = useState<MedexUser>(null);
+    const [medexUser, setMedexUser] = useState<MedexUser | null>(null);
     const patientNumber = medexUser?.appUserInfo?.mobileNumber;
 
     const router = useRouter();
@@ -294,7 +294,6 @@ export default function MedexUid() {
                                             Employee ID
                                         </dt>
                                         <dd className="mt-1 text-sm text-gray-900">
-                                            {" "}
                                             {medexUser?.employerInfo?.employeeId}
                                         </dd>
                                     </div>
@@ -303,8 +302,9 @@ export default function MedexUid() {
                                             Supporting Documents
                                         </dt>
                                         <dd className="mt-1 text-sm text-gray-900">
-                                            {medexUser?.employerInfo?.documents?.map((doc: any) => (
+                                            {medexUser?.employerInfo?.documents?.map((doc: any, idx: any) => (
                                                 <ul
+                                                    key={idx}
                                                     role="list"
                                                     className="border border-gray-200 rounded-md divide-y divide-gray-200"
                                                 >
@@ -322,7 +322,7 @@ export default function MedexUid() {
                                                             <a
                                                                 href={doc.url}
                                                                 target="_blank"
-                                                                className="font-medium text-primary-600 hover:text-primary-500"
+                                                                className="font-medium text-primary-600 hover:text-primary-500" rel="noreferrer"
                                                             >
                                                                 Open
                                                             </a>
@@ -470,9 +470,9 @@ export default function MedexUid() {
                                         id="tabs"
                                         name="tabs"
                                         className="block w-full rounded-md border-gray-300 focus:border-primary-500 focus:ring-primary-500"
-                                        defaultValue={tabs.find((tab) => tab.current).name}
+                                        defaultValue={tabs.find((tab: any) => tab.current).name}
                                     >
-                                        {tabs.map((tab) => (
+                                        {tabs.map((tab: any) => (
                                             <option key={tab.name}>{tab.name}</option>
                                         ))}
                                     </select>
@@ -481,7 +481,7 @@ export default function MedexUid() {
                                     <nav
                                         className="relative z-0 flex divide-x divide-gray-200 shadow"
                                         aria-label="Tabs">
-                                        {tabs.map((tab, tabIdx) => (
+                                        {tabs.map((tab: any, tabIdx: any) => (
                                             <a
                                                 key={tab.name}
                                                 onClick={() => onTabSelected(tab)}
