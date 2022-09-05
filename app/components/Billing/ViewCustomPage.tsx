@@ -884,7 +884,7 @@ const ViewCustomPage = () => {
           />
         ) : null}
       </div>
-      <div className="flex">
+      <div className="flex border-b">
         <BillActionCenter
           ApiData={apiSchemaData}
           updateHandler={updateHandler}
@@ -914,7 +914,7 @@ const ViewCustomPage = () => {
           </div> : null
       }
 
-      <div style={{ marginTop: "10%" }}>
+      <div>
         {/* {apiSchemaData?.orderType === MedexOrderType.RETAIL || apiSchemaData?.rateCardInfo?.rateCardId ? ( */}
         {apiSchemaData.status === MedexOrderStatus.NEW ? (
           <BillAddItem

@@ -63,7 +63,7 @@ const RetailBill = () => {
   const [consultationData, setConsultationData] = useState({});
   const [discountAdmin] = useState(true);
   const [rejectReason, setRejectReason] = useState("");
-  const [checkoutHide,setCheckoutHide] = useState(false)
+  const [checkoutHide, setCheckoutHide] = useState(false);
 
   let estimateRoutingStatus = false;
   // let getDiscountStatus;
@@ -770,6 +770,10 @@ const RetailBill = () => {
   };
 
   const rejectDiscount = () => {
+    if (!rejectReason.length) {
+      setAlertMessageStatus(true);
+      return setAlertMessage("Add reject reason");
+    }
     console.log(rejectReason, "reject reason in reject disocunt");
     apiSchemaData.discountInfo.discount = 0;
     apiSchemaData.discountInfo.discountStatus = DiscountStatus.rejected;
@@ -972,95 +976,74 @@ const RetailBill = () => {
           />
         ) : null}
       </div>
-      <div className="flex">
-        <BillActionCenter
-          ApiData={apiSchemaData}
-          EstimateHandler={EstimateHandler}
-          updateHandler={updateHandler}
-          partialAmountChange={partialAmountChange}
-          canceRefund={canceRefund}
-          partialPayHandler={partialPayHandler}
-          hidecancel={hidecancel}
-          setHideCancel={setHideCancel}
-          setApiSchemaData={setApiSchemaData}
-          tableItemData={tableItemData}
-          discountInfo={discountInfo}
-          approveDiscount={approveDiscount}
-          discountAdmin={discountAdmin}
-          setOpenCommentBox={setOpenCommentBox}
-        />
-        {loading ? <Loader /> : null}
-      </div>
-      <div>
-        <BillCustomerInfo customerDetails={apiSchemaData} />
-      </div>
-      <div>
-        <Reffered
-          ApiData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
-          disabled={discountAdmin}
-        />
-      </div>
-      <div style={{ marginTop: "10%" }}>
-        {/* {apiSchemaData.status === MedexOrderStatus.OPEN ||
-        apiSchemaData.status === MedexOrderStatus.NEW ? (
-          <BillAddItem
-            searchItemFrom={SearchItemFrom.RATE_CARD}
-            rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
-            onItemSelected={onItemSelected}
+      <div className="flex flex-col h-screen">
+        <div className="flex">
+          <BillActionCenter
+            ApiData={apiSchemaData}
+            EstimateHandler={EstimateHandler}
+            updateHandler={updateHandler}
+            partialAmountChange={partialAmountChange}
+            canceRefund={canceRefund}
+            partialPayHandler={partialPayHandler}
+            hidecancel={hidecancel}
+            setHideCancel={setHideCancel}
+            setApiSchemaData={setApiSchemaData}
+            tableItemData={tableItemData}
+            discountInfo={discountInfo}
+            approveDiscount={approveDiscount}
+            discountAdmin={discountAdmin}
+            setOpenCommentBox={setOpenCommentBox}
+            checkoutHide={checkoutHide}
           />
-        ) : null} */}
+          {loading ? <Loader /> : null}
+        </div>
+        <div className="flex-1 overflow-y-auto overflow-x-hidden mb-12">
+          <BillCustomerInfo customerDetails={apiSchemaData} />
+
+          <Reffered
+            ApiData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            disabled={discountAdmin}
+          />
+
+          <ApplyDiscount
+            applyDiscount={applyDiscount}
+            discountInfo={discountInfo}
+            setDiscountInfo={setDiscountInfo}
+            apiSchemaData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            tableItemData={tableItemData}
+            setTableItemData={setTableItemData}
+            mappedItems={mappedItems}
+            setMappedItems={setMappedItems}
+            disable={discountAdmin}
+          />
+
+          <ItemsList
+            ApiData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            setTableItemData={setTableItemData}
+            tableItemData={tableItemData}
+            setHideCancel={setHideCancel}
+            hidecancel={hidecancel}
+            mappedItems={mappedItems}
+            setMappedItems={setMappedItems}
+            isDiscountEnabled={getDiscountStatus}
+            disable={discountAdmin}
+          />
+          <BillTotal
+            apiSchemaData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            tableItemData={tableItemData}
+            hidecancel={hidecancel}
+            setTotalAmount={setTotalAmount}
+            mappedItems={mappedItems}
+            isDiscountEnabled={getDiscountStatus}
+            setCheckoutHide={setCheckoutHide}
+          />
+        </div>
       </div>
 
-      <div>
-        <ApplyDiscount
-          applyDiscount={applyDiscount}
-          discountInfo={discountInfo}
-          setDiscountInfo={setDiscountInfo}
-          apiSchemaData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
-          tableItemData={tableItemData}
-          setTableItemData={setTableItemData}
-          mappedItems={mappedItems}
-          setMappedItems={setMappedItems}
-          disable={discountAdmin}
-        />
-      </div>
-
-      <div>
-        <ItemsList
-          ApiData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
-          setTableItemData={setTableItemData}
-          tableItemData={tableItemData}
-          setHideCancel={setHideCancel}
-          hidecancel={hidecancel}
-          mappedItems={mappedItems}
-          setMappedItems={setMappedItems}
-          isDiscountEnabled={getDiscountStatus}
-          disable={discountAdmin}
-        />
-      </div>
-      <div>
-        <BillTotal
-          apiSchemaData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
-          tableItemData={tableItemData}
-          hidecancel={hidecancel}
-          setTotalAmount={setTotalAmount}
-          mappedItems={mappedItems}
-          isDiscountEnabled={getDiscountStatus}
-          setCheckoutHide={setCheckoutHide}
-        />
-      </div>
-      <div>
-        <ConsultationForm
-          open={openConsultation}
-          setOpen={setOpenConsultation}
-          consultationData={consultationData}
-          onItemSelected={onItemSelected}
-        />
-      </div>
       <div>
         <CommentBoxDiscountReject
           open={openCommentBox}
