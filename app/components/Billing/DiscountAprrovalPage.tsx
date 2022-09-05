@@ -972,70 +972,72 @@ const RetailBill = () => {
           />
         ) : null}
       </div>
-      <div className="flex">
-        <BillActionCenter
-          ApiData={apiSchemaData}
-          EstimateHandler={EstimateHandler}
-          updateHandler={updateHandler}
-          partialAmountChange={partialAmountChange}
-          canceRefund={canceRefund}
-          partialPayHandler={partialPayHandler}
-          hidecancel={hidecancel}
-          setHideCancel={setHideCancel}
-          setApiSchemaData={setApiSchemaData}
-          tableItemData={tableItemData}
-          discountInfo={discountInfo}
-          approveDiscount={approveDiscount}
-          discountAdmin={discountAdmin}
-          setOpenCommentBox={setOpenCommentBox}
-          checkoutHide={checkoutHide}
-        />
-        {loading ? <Loader /> : null}
-      </div>
-      <div className="flex-1 overflow-y-auto overflow-x-hidden mb-12">
-        <BillCustomerInfo customerDetails={apiSchemaData} />
+      <div className="flex flex-col h-screen">
+        <div className="flex">
+          <BillActionCenter
+            ApiData={apiSchemaData}
+            EstimateHandler={EstimateHandler}
+            updateHandler={updateHandler}
+            partialAmountChange={partialAmountChange}
+            canceRefund={canceRefund}
+            partialPayHandler={partialPayHandler}
+            hidecancel={hidecancel}
+            setHideCancel={setHideCancel}
+            setApiSchemaData={setApiSchemaData}
+            tableItemData={tableItemData}
+            discountInfo={discountInfo}
+            approveDiscount={approveDiscount}
+            discountAdmin={discountAdmin}
+            setOpenCommentBox={setOpenCommentBox}
+            checkoutHide={checkoutHide}
+          />
+          {loading ? <Loader /> : null}
+        </div>
+        <div className="flex-1 overflow-y-auto overflow-x-hidden mb-12">
+          <BillCustomerInfo customerDetails={apiSchemaData} />
 
-        <Reffered
-          ApiData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
-          disabled={discountAdmin}
-        />
+          <Reffered
+            ApiData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            disabled={discountAdmin}
+          />
 
-        <ApplyDiscount
-          applyDiscount={applyDiscount}
-          discountInfo={discountInfo}
-          setDiscountInfo={setDiscountInfo}
-          apiSchemaData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
-          tableItemData={tableItemData}
-          setTableItemData={setTableItemData}
-          mappedItems={mappedItems}
-          setMappedItems={setMappedItems}
-          disable={discountAdmin}
-        />
+          <ApplyDiscount
+            applyDiscount={applyDiscount}
+            discountInfo={discountInfo}
+            setDiscountInfo={setDiscountInfo}
+            apiSchemaData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            tableItemData={tableItemData}
+            setTableItemData={setTableItemData}
+            mappedItems={mappedItems}
+            setMappedItems={setMappedItems}
+            disable={discountAdmin}
+          />
 
-        <ItemsList
-          ApiData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
-          setTableItemData={setTableItemData}
-          tableItemData={tableItemData}
-          setHideCancel={setHideCancel}
-          hidecancel={hidecancel}
-          mappedItems={mappedItems}
-          setMappedItems={setMappedItems}
-          isDiscountEnabled={getDiscountStatus}
-          disable={discountAdmin}
-        />
-        <BillTotal
-          apiSchemaData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
-          tableItemData={tableItemData}
-          hidecancel={hidecancel}
-          setTotalAmount={setTotalAmount}
-          mappedItems={mappedItems}
-          isDiscountEnabled={getDiscountStatus}
-          setCheckoutHide={setCheckoutHide}
-        />
+          <ItemsList
+            ApiData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            setTableItemData={setTableItemData}
+            tableItemData={tableItemData}
+            setHideCancel={setHideCancel}
+            hidecancel={hidecancel}
+            mappedItems={mappedItems}
+            setMappedItems={setMappedItems}
+            isDiscountEnabled={getDiscountStatus}
+            disable={discountAdmin}
+          />
+          <BillTotal
+            apiSchemaData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            tableItemData={tableItemData}
+            hidecancel={hidecancel}
+            setTotalAmount={setTotalAmount}
+            mappedItems={mappedItems}
+            isDiscountEnabled={getDiscountStatus}
+            setCheckoutHide={setCheckoutHide}
+          />
+        </div>
       </div>
 
       <div>
