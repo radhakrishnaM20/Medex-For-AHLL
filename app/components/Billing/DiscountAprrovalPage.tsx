@@ -63,6 +63,7 @@ const RetailBill = () => {
   const [consultationData, setConsultationData] = useState({});
   const [discountAdmin] = useState(true);
   const [rejectReason, setRejectReason] = useState("");
+  const [checkoutHide, setCheckoutHide] = useState(false);
 
   let estimateRoutingStatus = false;
   // let getDiscountStatus;
@@ -987,31 +988,19 @@ const RetailBill = () => {
           approveDiscount={approveDiscount}
           discountAdmin={discountAdmin}
           setOpenCommentBox={setOpenCommentBox}
+          checkoutHide={checkoutHide}
         />
         {loading ? <Loader /> : null}
       </div>
-      <div>
+      <div className="flex-1 overflow-y-auto overflow-x-hidden mb-12">
         <BillCustomerInfo customerDetails={apiSchemaData} />
-      </div>
-      <div>
+
         <Reffered
           ApiData={apiSchemaData}
           setApiSchemaData={setApiSchemaData}
           disabled={discountAdmin}
         />
-      </div>
-      <div style={{ marginTop: "10%" }}>
-        {/* {apiSchemaData.status === MedexOrderStatus.OPEN ||
-        apiSchemaData.status === MedexOrderStatus.NEW ? (
-          <BillAddItem
-            searchItemFrom={SearchItemFrom.RATE_CARD}
-            rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
-            onItemSelected={onItemSelected}
-          />
-        ) : null} */}
-      </div>
 
-      <div>
         <ApplyDiscount
           applyDiscount={applyDiscount}
           discountInfo={discountInfo}
@@ -1024,9 +1013,7 @@ const RetailBill = () => {
           setMappedItems={setMappedItems}
           disable={discountAdmin}
         />
-      </div>
 
-      <div>
         <ItemsList
           ApiData={apiSchemaData}
           setApiSchemaData={setApiSchemaData}
@@ -1039,8 +1026,6 @@ const RetailBill = () => {
           isDiscountEnabled={getDiscountStatus}
           disable={discountAdmin}
         />
-      </div>
-      <div>
         <BillTotal
           apiSchemaData={apiSchemaData}
           setApiSchemaData={setApiSchemaData}
@@ -1049,16 +1034,10 @@ const RetailBill = () => {
           setTotalAmount={setTotalAmount}
           mappedItems={mappedItems}
           isDiscountEnabled={getDiscountStatus}
+          setCheckoutHide={setCheckoutHide}
         />
       </div>
-      <div>
-        <ConsultationForm
-          open={openConsultation}
-          setOpen={setOpenConsultation}
-          consultationData={consultationData}
-          onItemSelected={onItemSelected}
-        />
-      </div>
+
       <div>
         <CommentBoxDiscountReject
           open={openCommentBox}
