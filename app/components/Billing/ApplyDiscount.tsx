@@ -41,6 +41,7 @@ function ApplyDiscount({
     const discountPlans = await discountsService.getActiveDiscountPlans();
     console.log(discountPlans?.data?.getActiveDiscounts, "discount plans");
     setGetAllDiscountPlans(discountPlans?.data?.getActiveDiscounts);
+    setFilterDiscountPlans(discountPlans?.data?.getActiveDiscounts);
   };
 
   console.log(getAllDiscountPlans, "discount getting");
@@ -150,6 +151,7 @@ function ApplyDiscount({
             !disable ? (
               <Combobox
                 as="div"
+                value={getAllDiscountPlans}
                 onChange={(item: any) => {
                   applyDiscount(item);
                 }}
@@ -163,7 +165,23 @@ function ApplyDiscount({
                       filterDiscount(e);
                     }}
                   />
-                  <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none"></Combobox.Button>
+                  <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
+                    <svg
+                      className="ml-2 w-4 h-4"
+                      aria-hidden="true"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M19 9l-7 7-7-7"
+                      ></path>
+                    </svg>
+                  </Combobox.Button>
                   <ul>
                     {getAllDiscountPlans && (
                       <Combobox.Options className="w-96 absolute z-10 mt-1 max-h-60  overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
