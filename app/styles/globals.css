@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Open+Sans&family=Poppins:wght@500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans&family=Poppins:wght@300;400&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -13,6 +13,11 @@
         font-family: 'Poppins', sans-serif;
     }
 }
+
+
+/*-----------------Color Pallete------------------*/
+
+
 
 /*-------------------NProgress---------------------*/
 /* Make clicks pass-through */

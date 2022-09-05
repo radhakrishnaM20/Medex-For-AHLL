@@ -24,7 +24,6 @@ import moment from "moment";
 import Loader from "./Loader";
 import AlertMesseages from "./AlertMesseages";
 import ahllbillingPrefernceService from "../../services/preferenceService";
-import SkeletonInput from "antd/lib/skeleton/Input";
 import ApplyDiscount from "./ApplyDiscount";
 import ConsultationForm from "./ConsultationForm";
 import creditNoteService from "../../services/creditNote.service";
@@ -61,49 +60,7 @@ const RetailBill = () => {
   const [discountInfo, setDiscountInfo] = useState([]);
   const [openConsultation, setOpenConsultation] = useState(false);
   const [consultationData, setConsultationData] = useState({});
-
-  // const paymentOrderCreate = {
-  //   clientId: apiSchemaData?.clientId,
-  //   facilityInfo: apiSchemaData?.facilityInfo,
-  //   orderRefId: apiSchemaData?.orderId ? apiSchemaData?.orderId : "",
-  //   lineItems: tableItemData,
-  //   successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-  //   failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-  //   webhookUrl: AHLLBilling.ordersWebhookURL(),
-  //   customerInfo: {
-  //     customerId: apiSchemaData?.customerInfo?.appUserId,
-  //     firstName:
-  //       apiSchemaData?.customerInfo?.fullName?.split(" ").length > 0
-  //         ? apiSchemaData?.customerInfo?.fullName?.split(" ")[0]
-  //         : apiSchemaData?.customerInfo?.fullName,
-  //     lastName:
-  //       apiSchemaData?.customerInfo?.fullName?.split(" ").length > 1
-  //         ? apiSchemaData?.customerInfo?.fullName?.split(" ")[1]
-  //         : apiSchemaData?.customerInfo?.fullName,
-  //     email: apiSchemaData?.customerInfo?.email,
-  //     phoneNumber: apiSchemaData?.customerInfo?.phone,
-  //   },
-  //   checkoutAmount:
-  //     partialAmount > 0
-  //       ? Math.round(partialAmount * 100)
-  //       : Math.round(apiSchemaData?.totalAfterDiscount) * 100,
-  //   checkoutStatus: "initiated",
-  //   isAllowPartialPayment: true,
-  //   totalDisocuntAmount: tableItemData?.reduce(function (
-  //     accumulator: any,
-  //     item: any
-  //   ) {
-  //     return Number(accumulator) + Math.round(Number(item?.totalAfterDiscount));
-  //   },
-  //     0),
-  //   totalGstAmount: tableItemData?.reduce(function (
-  //     accumulator: any,
-  //     item: any
-  //   ) {
-  //     return Number(accumulator) + Number(item?.taxAfterDiscount);
-  //   },
-  //     0),
-  // };
+  const [checkoutHide, setCheckoutHide] = useState(false)
 
   let estimateRoutingStatus = false;
   // let getDiscountStatus;
@@ -1068,86 +1025,84 @@ const RetailBill = () => {
           />
         ) : null}
       </div>
-      <div className="flex">
-        <BillActionCenter
-          ApiData={apiSchemaData}
-          EstimateHandler={EstimateHandler}
-          updateHandler={updateHandler}
-          partialAmountChange={partialAmountChange}
-          canceRefund={canceRefund}
-          partialPayHandler={partialPayHandler}
-          hidecancel={hidecancel}
-          setHideCancel={setHideCancel}
-          setApiSchemaData={setApiSchemaData}
-          tableItemData={tableItemData}
-          discountInfo={discountInfo}
-          approveDiscount={approveDiscount}
-          rejectDiscount={rejectDiscount}
-        />
-        {loading ? <Loader /> : null}
-      </div>
-      <div>
-        <BillCustomerInfo customerDetails={apiSchemaData} />
-      </div>
-      <div>
-        <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
-      </div>
-      <div style={{ marginTop: "10%" }}>
-        {apiSchemaData.status === MedexOrderStatus.OPEN ||
-        apiSchemaData.status === MedexOrderStatus.NEW ? (
-          <BillAddItem
-            searchItemFrom={SearchItemFrom.RATE_CARD}
-            rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
-            onItemSelected={onItemSelected}
+      <div className="flex flex-col h-screen">
+        <div className="border-b">
+          <BillActionCenter
+              ApiData={apiSchemaData}
+              EstimateHandler={EstimateHandler}
+              updateHandler={updateHandler}
+              partialAmountChange={partialAmountChange}
+              canceRefund={canceRefund}
+              partialPayHandler={partialPayHandler}
+              hidecancel={hidecancel}
+              setHideCancel={setHideCancel}
+              setApiSchemaData={setApiSchemaData}
+              tableItemData={tableItemData}
+              discountInfo={discountInfo}
+              approveDiscount={approveDiscount}
+              rejectDiscount={rejectDiscount}
+              checkoutHide={checkoutHide}
           />
-        ) : null}
-      </div>
+          {loading ? <Loader /> : null}
+        </div>
+        <div className="flex-1 overflow-y-auto overflow-x-hidden mb-12">
+          <BillCustomerInfo customerDetails={apiSchemaData} />
 
-      <div>
-        <ApplyDiscount
-          applyDiscount={applyDiscount}
-          discountInfo={discountInfo}
-          setDiscountInfo={setDiscountInfo}
-          apiSchemaData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
-          tableItemData={tableItemData}
-          setTableItemData={setTableItemData}
-          mappedItems={mappedItems}
-          setMappedItems={setMappedItems}
-        />
-      </div>
+          <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
 
-      <div>
-        <ItemsList
-          ApiData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
-          setTableItemData={setTableItemData}
-          tableItemData={tableItemData}
-          setHideCancel={setHideCancel}
-          hidecancel={hidecancel}
-          mappedItems={mappedItems}
-          setMappedItems={setMappedItems}
-          isDiscountEnabled={getDiscountStatus}
-        />
-      </div>
-      <div>
-        <BillTotal
-          apiSchemaData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
-          tableItemData={tableItemData}
-          hidecancel={hidecancel}
-          setTotalAmount={setTotalAmount}
-          mappedItems={mappedItems}
-          isDiscountEnabled={getDiscountStatus}
-        />
-      </div>
-      <div>
-        <ConsultationForm
-          open={openConsultation}
-          setOpen={setOpenConsultation}
-          consultationData={consultationData}
-          onItemSelected={onItemSelected}
-        />
+          <div>
+            {apiSchemaData.status === MedexOrderStatus.OPEN ||
+            apiSchemaData.status === MedexOrderStatus.NEW ? (
+                <BillAddItem
+                    searchItemFrom={SearchItemFrom.RATE_CARD}
+                    rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
+                    onItemSelected={onItemSelected}
+                />
+            ) : null}
+          </div>
+
+          <ItemsList
+              ApiData={apiSchemaData}
+              setApiSchemaData={setApiSchemaData}
+              setTableItemData={setTableItemData}
+              tableItemData={tableItemData}
+              setHideCancel={setHideCancel}
+              hidecancel={hidecancel}
+              mappedItems={mappedItems}
+              setMappedItems={setMappedItems}
+              isDiscountEnabled={getDiscountStatus}
+          />
+
+          <ApplyDiscount
+              applyDiscount={applyDiscount}
+              discountInfo={discountInfo}
+              setDiscountInfo={setDiscountInfo}
+              apiSchemaData={apiSchemaData}
+              setApiSchemaData={setApiSchemaData}
+              tableItemData={tableItemData}
+              setTableItemData={setTableItemData}
+              mappedItems={mappedItems}
+              setMappedItems={setMappedItems}
+          />
+
+          <BillTotal
+              apiSchemaData={apiSchemaData}
+              setApiSchemaData={setApiSchemaData}
+              tableItemData={tableItemData}
+              hidecancel={hidecancel}
+              setTotalAmount={setTotalAmount}
+              mappedItems={mappedItems}
+              isDiscountEnabled={getDiscountStatus}
+              setCheckoutHide={setCheckoutHide}
+          />
+
+          <ConsultationForm
+              open={openConsultation}
+              setOpen={setOpenConsultation}
+              consultationData={consultationData}
+              onItemSelected={onItemSelected}
+          />
+        </div>
       </div>
     </>
   );
