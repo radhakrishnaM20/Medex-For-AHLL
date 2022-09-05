@@ -3,7 +3,7 @@ import { Listbox, Transition } from "@headlessui/react";
 import {
   MedexOrderStatus,
   MedexOrderType,
-  DiscountStatus,
+  DiscountStatus, medexOrderTypeDisplayName, medexOrderStatusDisplayName,
 } from "../../models/MedexOrder";
 import { Fragment, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
@@ -516,7 +516,7 @@ const BillActionCenter = ({
       <div className="w-full">
         <div className="px-4 py-5 sm:px-6 flex gap-x-8 items-center text-sm">
           <div className="sm:col-span-1">
-            <dt className="text-sm font-medium text-gray-500 capitalize"> {ApiData?.orderType} Order</dt>
+            <dt className="text-sm font-medium text-gray-500 capitalize"> {medexOrderTypeDisplayName(ApiData?.orderType)} Order</dt>
             <dd className="mt-1 w-full text-sm text-gray-900 inline-flex">
               <div
                 className={
@@ -536,11 +536,7 @@ const BillActionCenter = ({
                               : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full w-full text-center"
                 }
               >
-                {ApiData?.status
-                  ? ApiData?.status === ""
-                    ? "open"
-                    : ApiData?.status
-                  : `New Visit`}
+                {ApiData?.status ? ApiData?.status === "" ? "open" : medexOrderStatusDisplayName(ApiData?.status) : `New Visit`}
               </div>
             </dd>
           </div>
