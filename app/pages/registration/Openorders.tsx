@@ -75,8 +75,8 @@ const Openorders = ({ medexUserId }: any) => {
         <Loader open={loading} setOpen={setLoading} />
       ) : (
         <div className="h-screen overflow-y-scroll px-2 py-5 sm:px-3">
-          <div className="h-screen overflow-y-scroll shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
-            <table className="h-full min-w-full divide-y divide-gray-200 bg-white">
+          <div className="h-screen overflow-y-scroll md:rounded-lg ">
+            <table className="min-w-full divide-y divide-gray-200 bg-white shadow ring-1 ring-black ring-opacity-5">
               <thead className="bg-white">
               <tr>
                 <th
