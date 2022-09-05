@@ -487,7 +487,7 @@ const CorporateBill = () => {
         });
       } else {
 
-        setAlertMessage("documents required");
+        setAlertMessage("Documents Required");
         setAlertMessageStatus(true);
 
       }
