@@ -301,10 +301,13 @@ function MedeXAppShell({
                         ))}
                       </div>
                     </div>
+
                   </nav>
+
                 </Dialog.Panel>
               </Transition.Child>
               <div className="flex-shrink-0 w-14" aria-hidden="true">
+
                 {/* Dummy element to force sidebar to shrink to fit close icon */}
               </div>
             </div>
@@ -360,6 +363,25 @@ function MedeXAppShell({
                       {item.name}
                     </a>
                   ))}
+
+                  <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-auto divide-y divide-primary-800">
+
+                    <button
+                      onClick={localLogout}
+                      className={classNames(
+
+                        "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-800 pl-1"
+                      )}> <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6 mr-4 ml-1 flex-row">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+
+                      </svg>
+
+                      Logout
+
+
+                    </button></div>
+
+
                 </div>
               </div>
             </nav>
@@ -419,6 +441,7 @@ function MedeXAppShell({
                     )}
                   </Popover.Button>
                 </div>
+
                 <div className="hidden lg:flex lg:items-center lg:justify-end xl:col-span-4">
                   <button
                     onClick={supportHandler}
@@ -427,15 +450,16 @@ function MedeXAppShell({
                     Get Support
                   </button>
 
-                  {/*<a*/}
-                  {/*    href="#"*/}
-                  {/*    className="ml-5 flex-shrink-0 bg-white rounded-full p-1 text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500"*/}
-                  {/*>*/}
-                  {/*  <span className="sr-only">View notifications</span>*/}
-                  {/*  <BellIcon className="h-6 w-6" aria-hidden="true" />*/}
-                  {/*</a>*/}
+                  {/* <a
+                     href="#"
+                     className="ml-5 flex-shrink-0 bg-white rounded-full p-1 text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500"
+                  >
+                   <span className="sr-only">View notifications</span>
+                   <BellIcon className="h-6 w-6" aria-hidden="true" />
+                  </a> */}
 
                   {/* Profile dropdown */}
+
                   <Menu as="div" className="flex-shrink-0 relative ml-5">
                     <div>
                       <Menu.Button className="bg-white rounded-full flex focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500">
@@ -457,7 +481,7 @@ function MedeXAppShell({
                       leaveTo="transform opacity-0 scale-95"
                     >
                       <Menu.Items className="origin-top-right absolute z-10 right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 py-1 focus:outline-none">
-                        {userNavigation.map((item) => (
+                        {secondaryNavigation.map((item) => (
                           <Menu.Item key={item.name}>
                             {({ active }) => (
                               <a
@@ -490,6 +514,7 @@ function MedeXAppShell({
                     </Transition>
                   </Menu>
                 </div>
+
               </div>
             </div>
 
