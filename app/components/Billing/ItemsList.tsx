@@ -502,7 +502,7 @@ const ItemsList = ({
                                 {contest.inclusions ? (
                                   <a
                                     onClick={(e) => showSlider(contest)}
-                                    className="underline text-grey-700 mt-2 mr-2 cursor-pointer"
+                                    className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
                                   >
                                     {contest?.itemName}
                                   </a>
@@ -646,7 +646,7 @@ const ItemsList = ({
                             </td>
                           )}
 
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 mt-5 flex">
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500 flex">
                             {contest.taxAfterDiscount
                               ? Math.round(contest.taxAfterDiscount)
                               : contest.taxAmount
@@ -658,15 +658,15 @@ const ItemsList = ({
                               fill="none"
                               viewBox="0 0 24 24"
                               stroke="currentColor"
-                              stroke-width="2"
+                              strokeWidth="2"
                               onClick={() => {
                                 openTaxModal();
                                 setSelectedTaxGroup(contest?.taxGroup);
                               }}
                             >
                               <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
                                 d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                               />
                             </svg>
