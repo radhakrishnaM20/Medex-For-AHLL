@@ -70,55 +70,55 @@ const Openorders = ({ medexUserId }: any) => {
         <Loader open={loading} setOpen={setLoading} />
       ) : (
         <div className="overflow-hidden">
-          <div className="px-2 py-5 sm:px-3">
+          <div className="px-2 py-5 sm:px-3 h-screen">
             <div
               className="-my-2 overflow-x-auto"
-              style={{ maxHeight: "400px" }}
+              style={{ maxHeight: "500px" }}
             >
               <div className="inline-block min-w-full py-2 align-middle md:px-1">
-                <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
-                  <table className="min-w-full divide-y divide-gray-200 bg-white">
+                <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg ">
+                  <table className=" divide-y divide-gray-200 bg-white">
                     <thead className="bg-white">
                       <tr>
                         <th
                           scope="col"
-                          className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          className="px-5 py-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                         >
                           Sno
                         </th>
                         <th
                           scope="col"
-                          className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          className="px-5 py-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                         >
                           Date / Time
                         </th>
                         <th
                           scope="col"
-                          className="px-2 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
+                          className="px-5 py-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
                         >
                           Order ID 
                         </th>
                         <th
                           scope="col"
-                          className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          className="px-5 py-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                         >
                           Amount (in Rs.)
                         </th>
                         <th
                           scope="col"
-                          className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          className="px-5 py-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                         >
                           Order Type
                         </th>
                         <th
                           scope="col"
-                          className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          className="px-5 py-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                         >
                           Status
                         </th>
                         <th
                           scope="col"
-                          className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          className="px-5 py-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                         >
                           Actions
                         </th>
@@ -129,11 +129,11 @@ const Openorders = ({ medexUserId }: any) => {
                         (OpenOrdersData: any, idx: any) => (
                           <tr key={idx}>
                             <>
-                              <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                              <td className="px-5 py-4 text-sm text-center font-medium text-gray-900">
                                 {idx + 1}
                               </td>
                               
-                              <td className="px-2 py-4 w-2 ml-2 text-sm font-medium text-gray-900 whitespace-nowrap">
+                              <td className="px-5 py-4 w-2 ml-2 text-center text-sm font-medium text-gray-900 whitespace-nowrap">
                               <div className="flex space-x-4">
                               <div>
                                      
@@ -151,18 +151,18 @@ const Openorders = ({ medexUserId }: any) => {
                                   </div>
                                   </div> 
                               </td>
-                              <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                              <td className="px-5 py-4 text-sm text-center font-medium text-gray-900">
                                 {OpenOrdersData?.orderDisplayId}
                               </td>
 
-                              <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                              <td className="px-5 py-4 text-sm text-center font-medium text-gray-900">
                                 {OpenOrdersData?.totalAmount}
                               </td>
-                              <td className="px-6 py-4 text-sm font-medium text-gray-900 text-center">
+                              <td className="px-5 py-4 text-sm  font-medium text-gray-900 text-center">
                                 {OpenOrdersData.orderType}
                               </td>
 
-                              <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                              <td className="px-5 py-4 whitespace-nowrap text-center text-sm text-gray-500">
                                 <p
                                   className={
                                     OpenOrdersData.status ===
@@ -178,7 +178,7 @@ const Openorders = ({ medexUserId }: any) => {
                                 </p>
                               </td>
 
-                              <td className="px-6 py-4 text-sm font-medium text-cyan-500">
+                              <td className="px-5 py-4 text-sm text-center font-medium text-cyan-500">
                                 <button
                                   className="mr-2 text-indigo-600 "
                                   onClick={(e) => routeHandler(OpenOrdersData)}
@@ -207,7 +207,7 @@ const Openorders = ({ medexUserId }: any) => {
                         <tr>
                           {" "}
                           <td
-                            className="px-6 py-4 text-sm font-medium text-500 text-center"
+                            className="px-5 py-4 text-sm font-medium text-500 text-center"
                             colSpan={6}
                           >
                             No Orders Found
