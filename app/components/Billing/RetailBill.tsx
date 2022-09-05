@@ -188,6 +188,7 @@ const RetailBill = () => {
           queryId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
+
         //**************** Date Handler Function From reUsble Function Component starts  ******************/
         console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit");
         apiSchemaFormat.orderDisplayId = "";
@@ -209,6 +210,8 @@ const RetailBill = () => {
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address;
+
+        apiSchemaFormat.discountInfo = {};
 
         apiSchemaFormat.rateCardInfo.rateCardId = "";
         apiSchemaFormat.rateCardInfo.rateCardName = "";
