@@ -65,7 +65,7 @@ const ItemsList = ({
 
   const handleChange = async (e, inc, idx) => {
     let taxPercentValue = 0;
-    alert(e.target.checked);
+    //alert(e.target.checked);
 
     if (e.target.checked) {
       tempTotalAmount =
@@ -127,9 +127,11 @@ const ItemsList = ({
         tempTotalAmount -
         inc?.skuPrice -
         (inc?.skuPrice * taxPercentValue) / 100;
-      // incDuplicates.splice(inc?.clientId, 1);
+     
+       //incDuplicates.splice(inc?.clientId, 1);
+      incLineitems.splice(inc?.clientId, 1);
      // incDuplicates[idx].isChecked = false;
-     // setIncLineitems(incDuplicates);
+     setIncLineitems([...incLineitems]);
     }
    // setMappedItems([...mappedItems]);
     setTotalAmt(tempTotalAmount);
