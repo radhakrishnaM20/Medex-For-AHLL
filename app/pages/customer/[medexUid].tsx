@@ -169,17 +169,7 @@ export default function MedexUid() {
                     age: Age + "," + Months,
                     gender: Gender,
                     address:
-                        Address +
-                        ", " +
-                        Area +
-                        ", " +
-                        State +
-                        ", " +
-                        City +
-                        ", " +
-                        Country +
-                        ", " +
-                        Pincode,
+                    Address,
                     medexUid: MedexUid,
                     appUserId: AppUserId,
                     appUserDisplayId: AppUserDisplayId,
@@ -243,7 +233,7 @@ export default function MedexUid() {
                             <dl className="sm:divide-y sm:divide-gray-200">
                                 <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
                                     <dt className="text-sm font-medium text-gray-500">Full name</dt>
-                                    <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">{FName}</dd>
+                                    <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">{FName+ ' '+LName}</dd>
                                 </div>
                                 <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
                                     <dt className="text-sm font-medium text-gray-500">UHID</dt>

@@ -1073,17 +1073,20 @@ const RetailBill = () => {
               isDiscountEnabled={getDiscountStatus}
           />
 
-          <ApplyDiscount
-              applyDiscount={applyDiscount}
-              discountInfo={discountInfo}
-              setDiscountInfo={setDiscountInfo}
-              apiSchemaData={apiSchemaData}
-              setApiSchemaData={setApiSchemaData}
-              tableItemData={tableItemData}
-              setTableItemData={setTableItemData}
-              mappedItems={mappedItems}
-              setMappedItems={setMappedItems}
-          />
+          {apiSchemaData.status === MedexOrderStatus.OPEN ||
+          apiSchemaData.status === MedexOrderStatus.NEW ? (
+              <ApplyDiscount
+                  applyDiscount={applyDiscount}
+                  discountInfo={discountInfo}
+                  setDiscountInfo={setDiscountInfo}
+                  apiSchemaData={apiSchemaData}
+                  setApiSchemaData={setApiSchemaData}
+                  tableItemData={tableItemData}
+                  setTableItemData={setTableItemData}
+                  mappedItems={mappedItems}
+                  setMappedItems={setMappedItems}
+              />
+          ) : null}
 
           <BillTotal
               apiSchemaData={apiSchemaData}

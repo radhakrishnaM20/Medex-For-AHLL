@@ -27,7 +27,7 @@ function classNames(...classes: any) {
  * @param items
  * @constructor
  */
-export default function MedexCombobox({array, idKey, nameKey, onSelect, clearOnSelection = false}: any) {
+export default function MedexCombobox({array, idKey, nameKey, onSelect, subtextKey, clearOnSelection = false}: any) {
     const [items, setItems] = useState<any>([])
     const [query, setQuery] = useState('')
     const [selectedItem, setSelectedItem] = useState()
@@ -40,8 +40,17 @@ export default function MedexCombobox({array, idKey, nameKey, onSelect, clearOnS
             })
 
     useEffect(() => {
-        const items: { id: any; name: any; }[] = [];
-        array?.forEach((a: any) => items.push({id: a[idKey], name: a[nameKey]}));
+        const items: { id: any; name: any; subtext: any }[] = [];
+        array?.forEach((a: any) => {
+            const itemToAdd: any = {
+                id: a[idKey],
+                name: a[nameKey],
+            }
+            if(subtextKey){
+                itemToAdd.subtext = a[subtextKey]
+            }
+            items.push(itemToAdd)
+        });
         setItems(items)
     }, [array]);
 
@@ -82,8 +91,15 @@ export default function MedexCombobox({array, idKey, nameKey, onSelect, clearOnS
                             >
                                 {({active, selected}) => (
                                     <>
-                                        <span
-                                            className={classNames('block truncate capitalize', selected && 'font-semibold')}>{item.name}</span>
+                                        <span className={classNames('block truncate capitalize', selected && 'font-semibold')}>{item.name}</span>
+                                        {/*<span*/}
+                                        {/*    className={classNames(*/}
+                                        {/*        'ml-2 truncate text-gray-500',*/}
+                                        {/*        active ? 'text-indigo-200' : 'text-gray-500'*/}
+                                        {/*    )}*/}
+                                        {/*                    >*/}
+                                        {/*    {item.subtext}*/}
+                                        {/*  </span>*/}
 
                                         {selected && (
                                             <span

@@ -402,9 +402,25 @@ const BillActionCenter = ({
         setOpen(true);
         router.push("./openBill ");
       }
-    })}
+    })}else if(documentsRequired=== false || undefined ){
+      let openDate = moment(new Date()).unix();
+      (ApiData.openInfo.openedAt = openDate),
+        (ApiData.status = MedexOrderStatus.CLOSED),
+        (ApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
+      ApiData.lineItems = tableItemData;
+      ApiData.customerToPay =
+        Math.round(ApiData?.totalAmount) - Math.round(ApiData?.employerToPay);
+      //setApiSchemaData(ApiData);
+      console.log(ApiData);
+      AHLLBilling.createOrdersData(ApiData).then((res) => {
+        if (res?.data?.status == "Success") {
+          setTitleDatavalue("Updated Successfully");
+          setOpen(true);
+          router.push("./openBill ");
+        }
+      })}
     else{
-      setAlertMessage("documents required");
+      setAlertMessage("Documents Required");
       setAlertMessageStatus(true);
     }
   }
@@ -742,7 +758,7 @@ const BillActionCenter = ({
                 ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW && ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ? <div>
                   <button
                     onClick={createCorporateOrder}
-                    className="relative inline-flex items-center bg-primary-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white"
+                    className="relative inline-flex items-center bg-primary-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white capitalize"
                   >
                     {" "}
                     create order{" "}
