@@ -1102,8 +1102,7 @@ const RetailBill = () => {
             isDiscountEnabled={getDiscountStatus}
           />
 
-          {apiSchemaData.status === MedexOrderStatus.OPEN ||
-          apiSchemaData.status === MedexOrderStatus.NEW ? (
+          {getDiscountStatus ? (
             <ApplyDiscount
               applyDiscount={applyDiscount}
               discountInfo={discountInfo}
