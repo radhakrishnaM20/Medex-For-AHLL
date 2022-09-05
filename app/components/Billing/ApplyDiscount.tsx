@@ -7,12 +7,16 @@ import {
   DiscountType,
   MedexOrderStatus,
 } from "../../models/MedexOrder";
+import { InformationCircleIcon, PaperClipIcon } from "@heroicons/react/outline";
 import { CheckIcon } from "@heroicons/react/solid";
 import Fuse from "fuse.js";
 import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
 import AlertMesseages from "./AlertMesseages";
 import MedexCombobox from "../../utilities/combobox";
+import Loader from "./Loader";
+import MedexDocuments from "../../utilities/documents";
+import loggedInUser from "../../redux/slices/loggedInUser";
 
 function ApplyDiscount({
   discountInfo,
@@ -27,6 +31,10 @@ function ApplyDiscount({
   disable,
 }: any) {
   const [getAllDiscountPlans, setGetAllDiscountPlans] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [passUrlForMedex, setPassUrlForMedex] = useState(
+    apiSchemaData?.discountInfo?.documentsForDiscount
+  );
   const [filterDiscountPlans, setFilterDiscountPlans] = useState([]);
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
@@ -41,9 +49,8 @@ function ApplyDiscount({
     const discountPlans = await discountsService.getActiveDiscountPlans();
     console.log(discountPlans?.data?.getActiveDiscounts, "discount plans");
     setGetAllDiscountPlans(discountPlans?.data?.getActiveDiscounts);
+    setFilterDiscountPlans(discountPlans?.data?.getActiveDiscounts);
   };
-
-  console.log(getAllDiscountPlans, "discount getting");
 
   const filterDiscount = (e: any) => {
     const usingFuse = new Fuse(getAllDiscountPlans, {
@@ -58,6 +65,7 @@ function ApplyDiscount({
     callDiscountPlans();
   }, []);
   const uploadDocuments = async (event: any) => {
+    setLoading(true);
     const file = event.target.files;
     let reader = new FileReader();
     reader.readAsDataURL(file[0]);
@@ -76,11 +84,26 @@ function ApplyDiscount({
     };
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
-    console.log(result.data.data.blobUrl, `blobyrll`);
+    console.log(result, `blobyrll`);
     setBlobUrl(result.data.data.blobUrl);
-    apiSchemaData.discountInfo.documentsForDiscount = result.data.data.blobUrl;
+    let passUrlToMedex = [
+      {
+        documentName: result?.data?.data?.extraInfo?.fileOriginalName,
+        url: result?.data?.data?.blobUrl,
+      },
+    ];
+    setPassUrlForMedex(passUrlToMedex);
+
+    apiSchemaData.discountInfo.documentsForDiscount = passUrlToMedex;
     setApiSchemaData(apiSchemaData);
+    setLoading(false);
   };
+
+  useEffect(() => {
+    setPassUrlForMedex(apiSchemaData?.discountInfo?.documentsForDiscount);
+  }, [apiSchemaData?.discountInfo?.documentsForDiscount]);
+
+  console.log(passUrlForMedex, "pass url");
 
   const clearDiscount = () => {
     apiSchemaData.discountInfo = {};
@@ -119,7 +142,6 @@ function ApplyDiscount({
 
   return (
     <div className="border-t bg-white">
-
       <div className="p-4">
         {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
           apiSchemaData?.status === MedexOrderStatus.NEW) &&
@@ -143,22 +165,22 @@ function ApplyDiscount({
         ) : null}
 
         <div className="shadow-md">
-
-
-          <div className="flex justify-between  p-4">
+          <div className="flex   p-4">
             {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
               apiSchemaData?.status === MedexOrderStatus.NEW) &&
             apiSchemaData?.discountInfo?.discountStatus !==
               DiscountStatus.approved &&
             !disable ? (
-                <MedexCombobox
-                    array={getAllDiscountPlans}
-                    idKey='planId'
-                    nameKey='planName'
-                    onSelect={applyDiscount}
-                />
-            ) : null}
-            <div className="flex">
+              <MedexCombobox
+                array={getAllDiscountPlans}
+                idKey="planId"
+                nameKey="planName"
+                onSelect={applyDiscount}
+              />
+            ) : (
+              <div className="ml-48"></div>
+            )}
+            <div className="flex ml-20">
               {discountInfo?.planName ? (
                 <div className="flex">
                   <div className="flex ml-8">
@@ -174,57 +196,31 @@ function ApplyDiscount({
                   <div className="ml-3 bg-blue-100 text-blue-800 h-10  rounded-full tems-center px-4 py-2 ">
                     {discountInfo?.discountStatus}
                   </div>
-                </div>
-              ) : null}
-            </div>
+                  <div className="flex ml-3  ">
+                    {apiSchemaData?.discountInfo?.discountStatus ===
+                    DiscountStatus?.rejected ? (
+                      <div
+                        className="mr-24 flex cursor-pointer "
+                        onClick={() => viewRejectReason()}
+                      >
+                        <button className="text-md">View Reason</button>
 
-            {discountInfo?.documentsRequired &&
-            apiSchemaData?.discountInfo?.discountStatus !==
-              DiscountStatus.approved &&
-            (apiSchemaData?.status === MedexOrderStatus.OPEN ||
-              apiSchemaData?.status === MedexOrderStatus.NEW) &&
-            !disable ? (
-              <div
-                onMouseEnter={() => setShowDocuments(true)}
-                onMouseLeave={() => setShowDocuments(false)}
-              >
-                <label className=" flex flex-col items-center  bg-blue-500 hover:bg-blue-700 text-white  rounded-lg shadow-lg tracking-wide uppercase border border-blue cursor-pointer ">
-                  <p className="px-3 py-3">Upload Documents</p>
-                  <input
-                    type="file"
-                    className="hidden"
-                    onChange={(e) => uploadDocuments(e)}
-                  />
-                </label>
-              </div>
-            ) : null}
-          </div>
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                          className="w-6 h-6 mt-2 ml-1"
+                        >
+                          <path
+                            fill-rule="evenodd"
+                            d="M4.848 2.771A49.144 49.144 0 0112 2.25c2.43 0 4.817.178 7.152.52 1.978.292 3.348 2.024 3.348 3.97v6.02c0 1.946-1.37 3.678-3.348 3.97a48.901 48.901 0 01-3.476.383.39.39 0 00-.297.17l-2.755 4.133a.75.75 0 01-1.248 0l-2.755-4.133a.39.39 0 00-.297-.17 48.9 48.9 0 01-3.476-.384c-1.978-.29-3.348-2.024-3.348-3.97V6.741c0-1.946 1.37-3.68 3.348-3.97zM6.75 8.25a.75.75 0 01.75-.75h9a.75.75 0 010 1.5h-9a.75.75 0 01-.75-.75zm.75 2.25a.75.75 0 000 1.5H12a.75.75 0 000-1.5H7.5z"
+                            clip-rule="evenodd"
+                          />
+                        </svg>
+                      </div>
+                    ) : null}
 
-          <div className="flex justify-end  ">
-            {apiSchemaData?.discountInfo?.discountStatus ===
-            DiscountStatus?.rejected ? (
-              <div
-                className="mr-24 flex cursor-pointer"
-                onClick={() => viewRejectReason()}
-              >
-                <button className="text-md">View Reason</button>
-
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  class="w-6 h-6"
-                >
-                  <path
-                    fill-rule="evenodd"
-                    d="M4.848 2.771A49.144 49.144 0 0112 2.25c2.43 0 4.817.178 7.152.52 1.978.292 3.348 2.024 3.348 3.97v6.02c0 1.946-1.37 3.678-3.348 3.97a48.901 48.901 0 01-3.476.383.39.39 0 00-.297.17l-2.755 4.133a.75.75 0 01-1.248 0l-2.755-4.133a.39.39 0 00-.297-.17 48.9 48.9 0 01-3.476-.384c-1.978-.29-3.348-2.024-3.348-3.97V6.741c0-1.946 1.37-3.68 3.348-3.97zM6.75 8.25a.75.75 0 01.75-.75h9a.75.75 0 010 1.5h-9a.75.75 0 01-.75-.75zm.75 2.25a.75.75 0 000 1.5H12a.75.75 0 000-1.5H7.5z"
-                    clip-rule="evenodd"
-                  />
-                </svg>
-              </div>
-            ) : null}
-
-            <div>
+                    {/* <div>
               {apiSchemaData?.discountInfo?.documentsForDiscount ? (
                 <a
                   href={apiSchemaData?.discountInfo?.documentsForDiscount}
@@ -235,8 +231,111 @@ function ApplyDiscount({
                   View Document
                 </a>
               ) : null}
+            </div> */}
+                  </div>
+                </div>
+              ) : null}
             </div>
+
+            {/* {discountInfo?.documentsRequired &&
+              apiSchemaData?.discountInfo?.discountStatus !==
+                DiscountStatus.approved &&
+              (apiSchemaData?.status === MedexOrderStatus.OPEN ||
+                apiSchemaData?.status === MedexOrderStatus.NEW) &&
+              !disable ? (
+                <div
+                  onMouseEnter={() => setShowDocuments(true)}
+                  onMouseLeave={() => setShowDocuments(false)}
+                >
+                  <label className=" flex flex-col items-center  bg-blue-500 hover:bg-blue-700 text-white  rounded-lg shadow-lg tracking-wide uppercase border border-blue cursor-pointer ">
+                    <p className="px-3 py-3">Upload Documents</p>
+                    <input
+                      type="file"
+                      className="hidden"
+                      // onChange={(e) => uploadDocuments(e)}
+                    />
+                  </label>
+                </div>
+              ) : null} */}
           </div>
+
+          {discountInfo?.documentsRequired &&
+          apiSchemaData?.discountInfo?.discountStatus !==
+            DiscountStatus.approved &&
+          (apiSchemaData?.status === MedexOrderStatus.OPEN ||
+            apiSchemaData?.status === MedexOrderStatus.NEW) &&
+          !disable ? (
+            <div className="py-4 col-start-2 col-span-3 ml-80 mr-4">
+              <div className="sm:flex space-between sm:items-start bg-background p-4 rounded-lg">
+                <div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
+                  <InformationCircleIcon
+                    className="h-6 w-6 text-primary-900"
+                    aria-hidden="true"
+                  />
+                </div>
+                <div className="flex-1 mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
+                  {/* <div
+                    as="h3"
+                    className="text-lg font-medium leading-6 text-gray-900"
+                  >
+                    Instructions for Billing
+                  </div>
+                  <div className="mt-2">
+                    <p className="text-sm text-gray-500 capitalize">
+                      {}
+                    </p>
+                  </div> */}
+                </div>
+
+                <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
+                  <label className="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:mt-0 sm:w-auto sm:text-sm">
+                    <svg
+                      className="w-6 h-6"
+                      fill="currentColor"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 20 20"
+                    >
+                      <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                    </svg>
+                    <span className="px-4 text-sm">
+                      Add Supporting Documents
+                    </span>
+                    <input
+                      disabled={
+                        apiSchemaData?.status == MedexOrderStatus.OPEN ||
+                        apiSchemaData?.status == MedexOrderStatus.NEW
+                          ? false
+                          : true
+                      }
+                      type="file"
+                      className="hidden"
+                      defaultFile={blobUrl}
+                      onChange={(e) => uploadDocuments(e)}
+                    />
+                  </label>
+                </dd>
+              </div>
+
+              {loading ? (
+                <div className="mb-8 ml-4">
+                  <Loader />
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
+          {apiSchemaData?.discountInfo?.documentsForDiscount ? (
+            <div className="py-4 col-start-2 col-span-3 ml-80 mr-4">
+              <dt className="text-sm font-medium text-gray-500">
+                Selected Documents
+              </dt>
+              <MedexDocuments
+                array={passUrlForMedex}
+                nameKey={"documentName"}
+                urlKey={"url"}
+              />
+            </div>
+          ) : null}
         </div>
       </div>
       <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
