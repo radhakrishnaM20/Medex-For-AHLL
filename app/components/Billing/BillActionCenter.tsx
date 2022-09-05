@@ -21,6 +21,8 @@ import { ordersSchema } from "../../schemaFiles/orders";
 import AlertMesseages from "./AlertMesseages";
 import EmiSupportDialogBox from "./EmiSupportDialogbox";
 
+import DownloadPopup from "../Utility/DownloadPopup";
+
 class CheckoutType {
   static CHECKOUT = "Checkout";
   static PARTIAL_CHECKOUT = "Partial Checkout";
@@ -76,6 +78,7 @@ const BillActionCenter = ({
   approveCustomOrder,
 }: any) => {
   // const [creditAt, setCreditAt] = useState(initialValues);
+  const [showPopup, setShowPopup] = useState(false);
   const [openEmiDialog, setOpenEmiDialog] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
@@ -333,12 +336,12 @@ const BillActionCenter = ({
   };
   console.log(selectedCheckout, `selectedCheckoutselectedCheckout`);
 
-  const sendWindowUrl = () => {
-    router.push({
-      pathname: "/print/invoicePdf",
-      query: { orderId: orderId, authToken: exchangeToken },
-    });
-  };
+  // const sendWindowUrl = () => {
+  //   router.push({
+  //     pathname: "/print/invoicePdf",
+  //     query: { orderId: orderId, authToken: exchangeToken },
+  //   });
+  // };
 
   const goToApprove = () => {
     if (
@@ -372,6 +375,14 @@ const BillActionCenter = ({
   };
   // console.log("check status for custom")
 
+
+
+  const popupModel = () => {
+    console.log("Popup window");
+    setShowPopup(true);
+  }
+
+
   return (
     <>
       <DailogBox
@@ -379,6 +390,7 @@ const BillActionCenter = ({
         setOpen={setOpen}
         titleDataValue={titleDataValue}
       />
+
       <AlertMesseages
         open={alertMessageStatus}
         setOpen={setAlertMessageStatus}
@@ -758,7 +770,8 @@ const BillActionCenter = ({
                 ApiData?.status === MedexOrderStatus.CLOSED &&
                 showPrintInvoice ? (
                   <button
-                    onClick={sendWindowUrl}
+                    //onClick={sendWindowUrl}
+                    onClick={() => popupModel()}
                     type="submit"
                     className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                   >
@@ -816,6 +829,12 @@ const BillActionCenter = ({
           open={open}
           setOpen={setOpen}
           titleDataValue={titleDataValue}
+        />
+      </div>
+      <div>
+        <DownloadPopup
+        open={showPopup}
+        setOpen={setShowPopup}
         />
       </div>
       <div>
