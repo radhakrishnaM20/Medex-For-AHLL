@@ -770,6 +770,10 @@ const RetailBill = () => {
   };
 
   const rejectDiscount = () => {
+    if (!rejectReason.length) {
+      setAlertMessageStatus(true);
+      return setAlertMessage("Add reject reason");
+    }
     console.log(rejectReason, "reject reason in reject disocunt");
     apiSchemaData.discountInfo.discount = 0;
     apiSchemaData.discountInfo.discountStatus = DiscountStatus.rejected;
