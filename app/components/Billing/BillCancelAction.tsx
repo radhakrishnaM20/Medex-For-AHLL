@@ -148,7 +148,7 @@ const BillCancelAction = ({
     }
 
     if (selectedApproval.title === ApprovalType.APPROVED) {
-      if (approvalAmount <= 0 || approvalAmount > Math.round(refund) / 100) {
+      if (approvalAmount < 0 || approvalAmount > Math.round(refund) / 100) {
         setTitleDatavalue("Please Enter Approval Amount");
         setOpen(true);
        // ApiData.refundInfo.refundTo.refundAmount = approvalAmount

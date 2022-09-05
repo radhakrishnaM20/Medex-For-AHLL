@@ -29,16 +29,16 @@ function classNames(...classes: any) {
  */
 export default function MedexDocuments({array, nameKey, urlKey}: any) {
     const [items, setItems] = useState<any>([])
-    
+    console.log(items,`MedexDocuments   `)
     useEffect(() => {
         const items: { name: any; url: any; }[] = [];
-        array?.forEach((a: any) => items.push({name: a[nameKey], url: a[urlKey]}));
+        array?.map((a: any) => items.push({name: a[nameKey], url: a[urlKey]}));
         setItems(items)
     }, [array]);
 
     return (
         <>
-            {items.map((item: any, idx: number) => (
+            {array.map((item: any, idx: number) => (
                 <div key={idx} className="mt-1 text-sm text-gray-900">
 
                     <ul
@@ -52,7 +52,7 @@ export default function MedexDocuments({array, nameKey, urlKey}: any) {
                                     aria-hidden="true"
                                 />
                                 <span className="ml-2 flex-1 w-0 truncate">
-                                {item?.name}
+                                {item?.documentName}
                               </span>
                             </div>
                             <div className=" flex-shrink-0">

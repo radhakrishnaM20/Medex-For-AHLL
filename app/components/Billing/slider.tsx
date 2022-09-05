@@ -18,7 +18,7 @@ export default function Slider({
     setShow(false);
   };
   const [sortingData, setSortingData] = useState(retailRateCard);
-  console.log(inclusions, "", "sortBlogPostsByDate");
+  console.log(inclusions, title, "sortBlogPostsByDate");
   const onChangeSortingDataHandler = async (e: any) => {
     if (e.target.value === "A") {
       const sortDataByAscendingOrder = retailRateCard.sort(function (
@@ -74,8 +74,8 @@ export default function Slider({
                     <div className="px-1 sm:px-6">
                       <div className="flex items-start justify-between">
                         <Dialog.Title className="text-lg font-medium text-gray-900">
-                          {title}
-                          {inclusions && (
+                          {title ?  title : inclusions?.itemName}
+                          {inclusions ? "": (
                             <div className="px-6 py-4  text-left whitespace-nowrap text-sm text-gray-500">
                               Sort By
                               <select
@@ -122,7 +122,7 @@ export default function Slider({
                       {searchItemFrom == "sku" ? <ViewCustomItems /> : null}
 
                       {inclusions ? (
-                        <ViewCoorporatePackageItems inclusions={inclusions} />
+                        <ViewCoorporatePackageItems inclusions={inclusions?.inclusions} />
                       ) : null}
                     </div>
                   </div>

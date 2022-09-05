@@ -66,7 +66,7 @@ const Message = ({
   };
 
   const handleRefundToChange = (e: any) => {
-    setRefundTo(e.target.value);
+    setRefundTo("");
   };
 
   const getBankDetails = (e: any) => {
@@ -110,7 +110,7 @@ const Message = ({
 
   // console.log("blobbb", blobUrl);
 
-  apiSchemaData.refundInfo.refundTo = refundTo;
+  apiSchemaData.refundInfo.refundTo = "";
   apiSchemaData.refundInfo.refundTypes.refundType = refundMode;
   if (refundMode === "bank_transfer") {
     apiSchemaData.refundInfo.refundTypes.refundDetails = refundDetailsBank;
@@ -126,7 +126,7 @@ const Message = ({
     <div className="w-full  px-5 py-3 border-t border-grey-200 space-y-3">
       {/* <form onSubmit={handleSubmit(reasonHandler)}> */}
       <div className="md:flex md:flex-row w-full flex-col md:space-x-10 md:space-y-0 space-x-0 space-y-2">
-        <select
+        {/* <select
           id="clientType"
           name="clientType"
           autoComplete="clientType"
@@ -139,11 +139,11 @@ const Message = ({
           <option value="" disabled={true}>
             Select Client Type{" "}
           </option>
-          {apiSchemaData.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
+          {/* {apiSchemaData.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
             <option value="employer">Employer</option>
-          ) : null}
-          <option value="customer">Customer</option>
-        </select>
+          ) : null} */}
+          {/* <option value="customer">Customer</option>
+        </select> */} 
 
         <select
           id="refundMode"
