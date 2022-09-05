@@ -127,13 +127,14 @@ export default function Deposits() {
             price: Number(contest?.unitPrice),
             group: contest?.group,
             subGroup: contest?.subGroup,
+            // discountInfo: contest?.discountInfo,
             // targetFacilityInfo: targetFacilityInfo,
             remarks: "",
             isCancelled: false,
             status: "", // will be added in fulfillments
             statusLog: [],
             taxInfo: contest?.taxInfo,
-            discountInfo: contest?.discountInfo,
+            discountInfo: contest?.discountInfo
           };
 
           depositSku.push(lineItems);
