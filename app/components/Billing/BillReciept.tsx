@@ -7,7 +7,7 @@ import { useRouter } from "next/router";
 import style from "./Billing.module.css";
 import AHLLBilling from "../../services/ahllbilling.service";
 import { useAppSelector } from "../../redux/hooks";
-import * as commonSafeFn from "../../utilities/commonSafeFn";
+import * as commonSafeFn from "../../utilities/commons";
 
 function BillReciept() {
   const router = useRouter();

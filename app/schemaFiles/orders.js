@@ -40,6 +40,7 @@ export const ordersSchema = {
     agreementName: ",",
     sponsorshipPercent: "",
   },
+  changelog:[],
   lineItems: [],
 
   totalAmount: 0,
@@ -54,7 +55,7 @@ export const ordersSchema = {
   },
   closedInfo: {
     closedAt: 0,
-    closedBy: "",
+    closedBy: "", 
     description: "",
   },
   cancelInfo: {
@@ -79,5 +80,17 @@ export const ordersSchema = {
   supportedDocuments: [],
   orderType: "",
   medexorderId: "",
-  checkoutId:""
+  checkoutId:"",
+  rejectInfo: {
+    rejectedAt: 0,
+    rejectedBy: "",
+    rejectedReason: "",
+    description: "",
+  },
+  sponsorInfo: {
+    sponsorName: "",
+    sponsorAmount: 0,
+    emiDocuments: "",
+    instructions: ""
+  }
 };

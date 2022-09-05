@@ -1,5 +1,5 @@
 class CONFIG {
-  constructor() {}
+  constructor() { }
   getAudience() {
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
       case "play":
@@ -28,10 +28,10 @@ class CONFIG {
           deleteEmployerAgrementById: "employer-agreements/delete",
           getEmployerSettings: "employer-agreements/employer",
           getEmployerByEmployerId: "employer-agreements/employer",
-          createPackage:"employer-agreements/create/package",
-          getPackages:"employer-agreements/getpackages",
-          getPackageById:"employer-agreements/getpackageByPackageId",
-          packageByText:"employer-agreements/package",
+          createPackage: "employer-agreements/create/package",
+          getPackages: "employer-agreements/getpackages",
+          getPackageById: "employer-agreements/getpackageByPackageId",
+          packageByText: "employer-agreements/package",
         },
       },
     };
@@ -40,7 +40,7 @@ class CONFIG {
   }
 }
 
-  
+
 const configService = new CONFIG();
 export default configService;
 

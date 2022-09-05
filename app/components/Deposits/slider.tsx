@@ -10,7 +10,8 @@ import ViewDepositTransactions from "./ViewDepositTransactions";
 export default function Slider({
   show,
   setShow,
-  depositId
+  depositId,
+  inclusions,
 }: any) {
   const close = () => {
     setShow(false);

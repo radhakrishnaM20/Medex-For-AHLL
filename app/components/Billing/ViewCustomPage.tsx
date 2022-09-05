@@ -39,6 +39,7 @@ import { parse } from "node:path/win32";
 import moment from "moment";
 import AlertMesseages from "./AlertMesseages";
 import Loader from "./Loader";
+import { CustomCancelApprovalInfo } from "./CustomCancelApprovalInfo";
 
 const initialValues = {
   clientType: "",
@@ -67,7 +68,7 @@ const ViewCustomPage = () => {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
     });
-
+  const [checkoutHide, setCheckoutHide] = useState(false)
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [creditAt, setCreditAt] = useState(initialValues);
   const [showModal, setShowModal] = useState(false);
@@ -110,6 +111,7 @@ const ViewCustomPage = () => {
         localStorage.setItem("orderId", objOrderId);
         paymentOrderCreate.medexOrderId = objOrderId;
         console.log(medexOrder, "apiSchemaFormat1");
+        apiSchemaData.changelog=medexOrder?.changelog;
         (apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId),
           (apiSchemaFormat.orderId = medexOrder?.orderId);
         apiSchemaFormat.status = medexOrder?.status;
@@ -223,6 +225,7 @@ const ViewCustomPage = () => {
         apiSchemaFormat.orderDisplayId = "";
         apiSchemaFormat.customerInfo.medexUid =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUid;
+          apiSchemaData.changelog=[];
         apiSchemaFormat.customerInfo.appUserId =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserId;
         apiSchemaFormat.customerInfo.appUserDisplayId =
@@ -411,7 +414,9 @@ const ViewCustomPage = () => {
       email: apiSchemaData?.customerInfo?.email,
       phoneNumber: apiSchemaData?.customerInfo?.phone
     },
-    checkoutAmount: partialAmount ? Math.round(partialAmount * 100) : Math.round(apiSchemaData.customerToPay) * 100,
+    checkoutAmount: tableItemData?.reduce(function (accumulator: any, item: any) {
+      return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
+    }, 0),
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
     totalDisocuntAmount: tableItemData?.reduce(function (accumulator: any, item: any) {
@@ -442,10 +447,13 @@ const ViewCustomPage = () => {
           router.push("./openBill");
         }
         if (estimateRoutingStatus) {
-          router.push({
-            pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId, authToken: exchangeToken },
-          });
+          // router.push({
+          //   pathname: "/print/estimatePdf",
+          //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
+          // });
+          window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}`)
+          window.close();
+
         }
       } else {
         // alert("something went wrong");
@@ -495,18 +503,22 @@ const ViewCustomPage = () => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
 
-        paymentOrderCreate.checkoutAmount = partialAmount ? partialAmount * 100 : apiSchemaData.customerToPay * 100;
+        paymentOrderCreate.checkoutAmount = apiSchemaData.totalAfterDiscount * 100;
         console.log(apiSchemaData?.checkoutId, "checkoutId ")
+        console.log(paymentOrderCreate, "paymentOrderCreate");
         if (!apiSchemaData?.checkoutId) {
           AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
 
             if (res?.data?.status === "Success") {
               console.log(res, "OrderCreate res")
+
               apiSchemaData.checkoutId = res?.data?.checkoutId;
 
               AHLLBilling.updateCheckoutIdByOrderId(orderId, apiSchemaData.checkoutId).then((res) => {
                 if (res?.data?.status === "Success") {
-                  //apiSchemaData.checkoutId = res?.data?.checkoutId;
+
+
+                  apiSchemaData.checkoutId = res?.data?.checkoutId;
                   let razorpayLink = AHLLBilling.connectRazorpaygateway(
                     apiSchemaData?.checkoutId,
                     apiSchemaData?.customerInfo?.phone,
@@ -526,6 +538,7 @@ const ViewCustomPage = () => {
       });
     } else {
       if (!apiSchemaData?.checkoutId) {
+        console.log(paymentOrderCreate, "paymentOrderCreate123");
         AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
 
           if (res?.data?.status === "Success") {
@@ -534,7 +547,8 @@ const ViewCustomPage = () => {
 
             AHLLBilling.updateCheckoutIdByOrderId(apiSchemaData?.orderId, apiSchemaData?.checkoutId).then((res) => {
               if (res?.data?.status === "Success") {
-                //apiSchemaData.checkoutId = res?.data?.checkoutId;
+                console.log(res, `updateCheckoutIdByOrderId`)
+                apiSchemaData.checkoutId = res?.data?.order?.checkoutId;
                 let razorpayLink = AHLLBilling.connectRazorpaygateway(
                   apiSchemaData?.checkoutId,
                   apiSchemaData?.customerInfo?.phone,
@@ -547,8 +561,6 @@ const ViewCustomPage = () => {
               console.log(err)
             })
           }
-
-
         });
 
       }
@@ -648,6 +660,8 @@ const ViewCustomPage = () => {
       setAlertMessage("Please add price to item");
       return;
     }
+    // console.log(apiSchemaData, "ApischemaData");
+    // window.open(`localhost:3000/print/creditNote?${apiSchemaData?.orderId}`);
     updateOrderDetails();
   };
 
@@ -699,7 +713,9 @@ const ViewCustomPage = () => {
   const partialAmountChange = async (e: any) => {
     setpartialAmount(e.target.value);
   };
+  console.log(apiSchemaData, "SchemaData hakshkda")
   const canceRefund = () => {
+    let orderId = apiSchemaData?.orderId;
     Router.push({
       pathname: "creditNote",
       query: { orderId },
@@ -870,7 +886,7 @@ const ViewCustomPage = () => {
           />
         ) : null}
       </div>
-      <div className="flex">
+      <div className="flex border-b">
         <BillActionCenter
           ApiData={apiSchemaData}
           updateHandler={updateHandler}
@@ -883,6 +899,7 @@ const ViewCustomPage = () => {
           tableItemData={tableItemData}
           setApiSchemaData={setApiSchemaData}
           approveCustomOrder={approveCustomOrder}
+          checkoutHide={checkoutHide}
         />
         {loading ? <Loader loading={loading} /> : null}
       </div>
@@ -892,8 +909,14 @@ const ViewCustomPage = () => {
       <div>
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
+      {
+        apiSchemaData?.rejectInfo?.rejectedReason ?
+          <div style={{ marginTop: "10%" }}>
+            <CustomCancelApprovalInfo ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
+          </div> : null
+      }
 
-      <div style={{ marginTop: "10%" }}>
+      <div>
         {/* {apiSchemaData?.orderType === MedexOrderType.RETAIL || apiSchemaData?.rateCardInfo?.rateCardId ? ( */}
         {apiSchemaData.status === MedexOrderStatus.NEW ? (
           <BillAddItem
@@ -932,6 +955,7 @@ const ViewCustomPage = () => {
           ApiData={apiSchemaData}
           mappedItems={mappedItems}
           isDiscountEnabled={getDiscountStatus}
+          setCheckoutHide={setCheckoutHide}
         />
       </div>
 

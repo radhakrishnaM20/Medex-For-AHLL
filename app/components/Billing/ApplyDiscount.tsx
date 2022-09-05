@@ -1,6 +1,5 @@
 //@ts-noCheck
 import React from "react";
-import { Combobox } from "@headlessui/react";
 import discountsService from "../../services/discount.service";
 import { useState, useEffect } from "react";
 import {
@@ -8,10 +7,16 @@ import {
   DiscountType,
   MedexOrderStatus,
 } from "../../models/MedexOrder";
+import { InformationCircleIcon, PaperClipIcon } from "@heroicons/react/outline";
 import { CheckIcon } from "@heroicons/react/solid";
 import Fuse from "fuse.js";
 import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
+import AlertMesseages from "./AlertMesseages";
+import MedexCombobox from "../../utilities/combobox";
+import Loader from "./Loader";
+import MedexDocuments from "../../utilities/documents";
+import loggedInUser from "../../redux/slices/loggedInUser";
 
 function ApplyDiscount({
   discountInfo,
@@ -23,9 +28,16 @@ function ApplyDiscount({
   setTableItemData,
   mappedItems,
   setMappedItems,
+  disable,
 }: any) {
   const [getAllDiscountPlans, setGetAllDiscountPlans] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [passUrlForMedex, setPassUrlForMedex] = useState(
+    apiSchemaData?.discountInfo?.documentsForDiscount
+  );
   const [filterDiscountPlans, setFilterDiscountPlans] = useState([]);
+  const [alertMessage, setAlertMessage] = useState("");
+  const [open, setOpen] = useState(false);
   const [showDocuments, setShowDocuments] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [blobUrl, setBlobUrl] = useState({});
@@ -37,9 +49,8 @@ function ApplyDiscount({
     const discountPlans = await discountsService.getActiveDiscountPlans();
     console.log(discountPlans?.data?.getActiveDiscounts, "discount plans");
     setGetAllDiscountPlans(discountPlans?.data?.getActiveDiscounts);
+    setFilterDiscountPlans(discountPlans?.data?.getActiveDiscounts);
   };
-
-  console.log(getAllDiscountPlans, "discount getting");
 
   const filterDiscount = (e: any) => {
     const usingFuse = new Fuse(getAllDiscountPlans, {
@@ -54,6 +65,7 @@ function ApplyDiscount({
     callDiscountPlans();
   }, []);
   const uploadDocuments = async (event: any) => {
+    setLoading(true);
     const file = event.target.files;
     let reader = new FileReader();
     reader.readAsDataURL(file[0]);
@@ -72,11 +84,26 @@ function ApplyDiscount({
     };
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
-    console.log(result.data.data.blobUrl, `blobyrll`);
+    console.log(result, `blobyrll`);
     setBlobUrl(result.data.data.blobUrl);
-    apiSchemaData.discountInfo.documentsForDiscount = result.data.data.blobUrl;
+    let passUrlToMedex = [
+      {
+        documentName: result?.data?.data?.extraInfo?.fileOriginalName,
+        url: result?.data?.data?.blobUrl,
+      },
+    ];
+    setPassUrlForMedex(passUrlToMedex);
+
+    apiSchemaData.discountInfo.documentsForDiscount = passUrlToMedex;
     setApiSchemaData(apiSchemaData);
+    setLoading(false);
   };
+
+  useEffect(() => {
+    setPassUrlForMedex(apiSchemaData?.discountInfo?.documentsForDiscount);
+  }, [apiSchemaData?.discountInfo?.documentsForDiscount]);
+
+  console.log(passUrlForMedex, "pass url");
 
   const clearDiscount = () => {
     apiSchemaData.discountInfo = {};
@@ -106,172 +133,167 @@ function ApplyDiscount({
     setMappedItems(tempMappedItemData);
     setApiSchemaData(apiSchemaData);
   };
+
+  const viewRejectReason = () => {
+    setOpen(true);
+    setAlertMessage(apiSchemaData?.discountInfo?.discountRejectReason);
+  };
   console.log(discountInfo, "employe documents");
 
   return (
     <div className="border-t bg-white">
-      <div className="p-4">
+      <div className="p-4 grid grid-cols-4">
         {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
           apiSchemaData?.status === MedexOrderStatus.NEW) &&
+        !disable &&
         apiSchemaData?.discountInfo?.discountStatus !==
           DiscountStatus.approved ? (
-          <div className="flex justify-between">
+          <div className="col-span-1 flex justify-between">
             <h3 className="text-lg leading-6 font-medium text-gray-900">
               Add discount
             </h3>
+          </div>
+        ) : null}
+
+        <div className="col-span-3 flex flex-col">
+          <div className="flex flex-row gap-x-8">
+            {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
+              apiSchemaData?.status === MedexOrderStatus.NEW) &&
+            apiSchemaData?.discountInfo?.discountStatus !==
+              DiscountStatus.approved &&
+            !disable ? (
+              <MedexCombobox
+                array={getAllDiscountPlans}
+                idKey="planId"
+                nameKey="planName"
+                onSelect={applyDiscount}
+              />
+            ) : null}
+
             {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
               apiSchemaData?.status === MedexOrderStatus.NEW) &&
             tableItemData?.length &&
             discountInfo?.isActive &&
             apiSchemaData?.discountInfo?.discountStatus !==
               DiscountStatus.approved ? (
-              <p onClick={clearDiscount} className="cursor-pointer">
+              <p onClick={clearDiscount} className="py-4 cursor-pointer">
                 Clear Discount
               </p>
             ) : null}
           </div>
-        ) : null}
 
-        <div className="shadow-md">
-          <div className="flex justify-between  p-4">
-            {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
-              apiSchemaData?.status === MedexOrderStatus.NEW) &&
-            apiSchemaData?.discountInfo?.discountStatus !==
-              DiscountStatus.approved ? (
-              <Combobox
-                as="div"
-                onChange={(item: any) => {
-                  applyDiscount(item);
-                }}
-              >
-                {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
-                <div className="relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
-                  <Combobox.Input
-                    placeholder="Search Discount Plan"
-                    className="w-80 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-                    onChange={(e) => {
-                      filterDiscount(e);
-                    }}
+          {discountInfo?.planName ? (
+            <div className="py-4 col-start-2 col-span-3 mr-4">
+              <div className="sm:flex space-between sm:items-start bg-background p-4 rounded-lg">
+                <div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
+                  <InformationCircleIcon
+                    className="h-6 w-6 text-primary-900"
+                    aria-hidden="true"
                   />
-                  <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none"></Combobox.Button>
-                  <ul>
-                    {getAllDiscountPlans && (
-                      <Combobox.Options className="w-96 absolute z-10 mt-1 max-h-60  overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                        {filterDiscountPlans.map((item: any, idx) => (
-                          <Combobox.Option
-                            key={idx}
-                            value={item}
-                            // onChange={() => applyDiscount()}
-                            className={({ active }) =>
-                              classNames(
-                                "relative cursor-default select-none py-2 pl-3 pr-9",
-                                active
-                                  ? "bg-indigo-600 text-white"
-                                  : "text-gray-900"
-                              )
-                            }
-                          >
-                            {({ active, selected }) => (
-                              <>
-                                <li>
-                                  <div className="flex overflow-x-auto ">
-                                    <span
-                                      className={classNames(
-                                        "truncate",
-                                        selected && "font-semibold"
-                                      )}
-                                    >
-                                      <div>
-                                        {item?.planCatagory + " "}(Plan
-                                        Catogory)
-                                        <p>{item?.planName + " "}(Plan Name)</p>
-                                        <p>
-                                          {item?.discountInfo?.discountValue}
-                                          {item?.discountInfo?.discountType ===
-                                          DiscountType?.percentage
-                                            ? "%" + " "
-                                            : "₹" + " "}
-                                          (Plan Discount)
-                                        </p>{" "}
-                                      </div>
-                                    </span>
-                                  </div>
-                                </li>
-                                {selected && (
-                                  <span
-                                    className={classNames(
-                                      "absolute inset-y-0 right-0 flex items-center pr-4",
-                                      active ? "text-white" : "text-indigo-600"
-                                    )}
-                                  >
-                                    <CheckIcon
-                                      className="h-5 w-5"
-                                      aria-hidden="true"
-                                    />
-                                  </span>
-                                )}
-                              </>
-                            )}
-                          </Combobox.Option>
-                        ))}
-                      </Combobox.Options>
-                    )}
-                  </ul>
                 </div>
-              </Combobox>
-            ) : null}
-            <div className="flex">
-              {discountInfo?.planName ? (
-                <div className="flex">
-                  <div className="flex ml-8">
-                    <div className="sm:col-span-1">
-                      <dt className="text-md mt-2 mr-1 font-bold text-gray-900">
-                        Applied Discount
-                      </dt>
-                    </div>
-                    <div className=" bg-indigo-100 text-indigo-800 h-10 rounded-full tems-center px-4 py-2 ">
+                <div className="flex-1 mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
+                  <div
+                    as="h3"
+                    className="text-lg font-medium leading-6 text-gray-900"
+                  >
+                    Discount Applied
+                  </div>
+                  <div className="mt-2">
+                    <p className="text-sm text-gray-500 capitalize">
                       {discountInfo?.planName}
-                    </div>
+                    </p>
                   </div>
-                  <div className="ml-3 bg-blue-100 text-blue-800 h-10  rounded-full tems-center px-4 py-2 ">
-                    {discountInfo?.discountStatus}
+                  <div className="mt-2">
+                    <p className="text-sm text-gray-500 capitalize">
+                      {discountInfo?.discountStatus}
+                    </p>
                   </div>
+
+                  <div className="flex mt-2">
+                    {apiSchemaData?.discountInfo?.discountStatus ===
+                    DiscountStatus?.rejected ? (
+                      <div
+                        className="mr-24 flex cursor-pointer "
+                        onClick={() => viewRejectReason()}
+                      >
+                        <button className="text-md">View Reason</button>
+
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                          className="w-6 h-6 mt-2 ml-1"
+                        >
+                          <path
+                            fillRule="evenodd"
+                            d="M4.848 2.771A49.144 49.144 0 0112 2.25c2.43 0 4.817.178 7.152.52 1.978.292 3.348 2.024 3.348 3.97v6.02c0 1.946-1.37 3.678-3.348 3.97a48.901 48.901 0 01-3.476.383.39.39 0 00-.297.17l-2.755 4.133a.75.75 0 01-1.248 0l-2.755-4.133a.39.39 0 00-.297-.17 48.9 48.9 0 01-3.476-.384c-1.978-.29-3.348-2.024-3.348-3.97V6.741c0-1.946 1.37-3.68 3.348-3.97zM6.75 8.25a.75.75 0 01.75-.75h9a.75.75 0 010 1.5h-9a.75.75 0 01-.75-.75zm.75 2.25a.75.75 0 000 1.5H12a.75.75 0 000-1.5H7.5z"
+                            clipRule="evenodd"
+                          />
+                        </svg>
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+
+                {discountInfo?.documentsRequired &&
+                apiSchemaData?.discountInfo?.discountStatus !==
+                  DiscountStatus.approved &&
+                (apiSchemaData?.status === MedexOrderStatus.OPEN ||
+                  apiSchemaData?.status === MedexOrderStatus.NEW) &&
+                !disable ? (
+                  <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
+                    <label className="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:mt-0 sm:w-auto sm:text-sm">
+                      <svg
+                        className="w-6 h-6"
+                        fill="currentColor"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 20 20"
+                      >
+                        <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                      </svg>
+                      <span className="px-4 text-sm">
+                        Add Supporting Documents
+                      </span>
+                      <input
+                        disabled={
+                          apiSchemaData?.status == MedexOrderStatus.OPEN ||
+                          apiSchemaData?.status == MedexOrderStatus.NEW
+                            ? false
+                            : true
+                        }
+                        type="file"
+                        className="hidden"
+                        defaultFile={blobUrl}
+                        onChange={(e) => uploadDocuments(e)}
+                      />
+                    </label>
+                  </dd>
+                ) : null}
+              </div>
+
+              {loading ? (
+                <div className="mb-8 ml-4">
+                  <Loader />
                 </div>
               ) : null}
             </div>
+          ) : null}
 
-            {discountInfo?.documentsRequired &&
-            apiSchemaData?.discountInfo?.discountStatus !==
-              DiscountStatus.approved &&
-            (apiSchemaData?.status === MedexOrderStatus.OPEN ||
-              apiSchemaData?.status === MedexOrderStatus.NEW) ? (
-              <div
-                onMouseEnter={() => setShowDocuments(true)}
-                onMouseLeave={() => setShowDocuments(false)}
-              >
-                <label className=" flex flex-col items-center  bg-blue-500 hover:bg-blue-700 text-white  rounded-lg shadow-lg tracking-wide uppercase border border-blue cursor-pointer ">
-                  <p className="px-3 py-3">Upload Documents</p>
-                  <input
-                    type="file"
-                    className="hidden"
-                    onChange={(e) => uploadDocuments(e)}
-                  />
-                </label>
-              </div>
-            ) : null}
-          </div>
           {apiSchemaData?.discountInfo?.documentsForDiscount ? (
-            <a
-              href={apiSchemaData?.discountInfo?.documentsForDiscount}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-md flex justify-end mr-12 "
-            >
-              View Document
-            </a>
+            <div className="py-4 col-start-2 col-span-3 mr-4">
+              <dt className="text-sm font-medium text-gray-500">
+                Selected Documents
+              </dt>
+              <MedexDocuments
+                array={passUrlForMedex}
+                nameKey={"documentName"}
+                urlKey={"url"}
+              />
+            </div>
           ) : null}
         </div>
       </div>
+      <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
     </div>
   );
 }
