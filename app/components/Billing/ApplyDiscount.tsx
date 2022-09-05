@@ -1,6 +1,5 @@
 //@ts-noCheck
 import React from "react";
-import { Combobox } from "@headlessui/react";
 import discountsService from "../../services/discount.service";
 import { useState, useEffect } from "react";
 import {
@@ -13,6 +12,7 @@ import Fuse from "fuse.js";
 import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
 import AlertMesseages from "./AlertMesseages";
+import MedexCombobox from "../../utilities/combobox";
 
 function ApplyDiscount({
   discountInfo,
@@ -149,104 +149,12 @@ function ApplyDiscount({
             apiSchemaData?.discountInfo?.discountStatus !==
               DiscountStatus.approved &&
             !disable ? (
-              <Combobox
-                as="div"
-                value={getAllDiscountPlans}
-                onChange={(item: any) => {
-                  applyDiscount(item);
-                }}
-              >
-                {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
-                <div className="relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
-                  <Combobox.Input
-                    placeholder="Search Discount Plan"
-                    className="w-80 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-                    onChange={(e) => {
-                      filterDiscount(e);
-                    }}
-                  />
-                  <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
-                    <svg
-                      className="ml-2 w-4 h-4"
-                      aria-hidden="true"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M19 9l-7 7-7-7"
-                      ></path>
-                    </svg>
-                  </Combobox.Button>
-                  <ul>
-                    {getAllDiscountPlans && (
-                      <Combobox.Options className="w-96 absolute z-10 mt-1 max-h-60  overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                        {filterDiscountPlans.map((item: any, idx) => (
-                          <Combobox.Option
-                            key={idx}
-                            value={item}
-                            // onChange={() => applyDiscount()}
-                            className={({ active }) =>
-                              classNames(
-                                "relative cursor-default select-none py-2 pl-3 pr-9",
-                                active
-                                  ? "bg-indigo-600 text-white"
-                                  : "text-gray-900"
-                              )
-                            }
-                          >
-                            {({ active, selected }) => (
-                              <>
-                                <li>
-                                  <div className="flex overflow-x-auto ">
-                                    <span
-                                      className={classNames(
-                                        "truncate",
-                                        selected && "font-semibold"
-                                      )}
-                                    >
-                                      <div>
-                                        {item?.planCatagory + " "}(Plan
-                                        Catogory)
-                                        <p>{item?.planName + " "}(Plan Name)</p>
-                                        <p>
-                                          {item?.discountInfo?.discountValue}
-                                          {item?.discountInfo?.discountType ===
-                                          DiscountType?.percentage
-                                            ? "%" + " "
-                                            : "₹" + " "}
-                                          (Plan Discount)
-                                        </p>{" "}
-                                      </div>
-                                    </span>
-                                  </div>
-                                </li>
-                                {selected && (
-                                  <span
-                                    className={classNames(
-                                      "absolute inset-y-0 right-0 flex items-center pr-4",
-                                      active ? "text-white" : "text-indigo-600"
-                                    )}
-                                  >
-                                    <CheckIcon
-                                      className="h-5 w-5"
-                                      aria-hidden="true"
-                                    />
-                                  </span>
-                                )}
-                              </>
-                            )}
-                          </Combobox.Option>
-                        ))}
-                      </Combobox.Options>
-                    )}
-                  </ul>
-                </div>
-              </Combobox>
+              <MedexCombobox
+                array={getAllDiscountPlans}
+                idKey="planId"
+                nameKey="planName"
+                onSelect={applyDiscount}
+              />
             ) : null}
             <div className="flex">
               {discountInfo?.planName ? (
