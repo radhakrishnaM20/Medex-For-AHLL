@@ -1,7 +1,7 @@
 // import emiApproval from "../pages/billing/emiApproval";
 
 class CONFIG {
-  constructor() {}
+  constructor() { }
 
   ahllbilling() {
     const configObj: any = {

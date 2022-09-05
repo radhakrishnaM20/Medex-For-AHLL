@@ -1,12 +1,13 @@
 
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import ahllWalletService from "../../services/walletService.service";
 import { SearchIcon } from '@heroicons/react/solid'
 import { useRouter } from "next/router";
 
 import Fuse from "fuse.js";
 import { dateNew } from "./ReUsableFunctions";
-const CustomerWalletHistory = ({ patientNumber }: any) => {
+import Wallet from "../wallet/wallet";
+const CustomerWalletHistory = ({ medexUser, patientNumber }: any) => {
 
     const [walletHistory, setWalletHistory] = useState([]);
     const [filterData, setFilterData] = useState([]);
@@ -55,6 +56,12 @@ const router = useRouter();
     return (
         <>
             <div className="px-4 sm:px-6 lg:px-8">
+                {/* =====================   Wallet Section Start ==================== */}
+                <div>
+                    <Wallet medexUser={medexUser}/>
+                </div>
+                {/* =====================   Wallet Section Ends ==================== */}
+
                 <div className="mt-8 flex flex-col">
                     <div className="flex mb-1 justify-start">
                         <div className="ml-1 mt-1">
@@ -130,7 +137,7 @@ const router = useRouter();
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500 ">{history?.transactionAmount / 100}</td>
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{history?.transactionType === 'credit' || history?.transactionType === 'wallet' ? history?.walletBalanceBefore / 100 + history?.transactionAmount / 100 : history?.walletBalanceBefore / 100 - history?.transactionAmount / 100}</td>
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{dateNew(history?.createdAt)}</td>
-                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"><p className={`${history?.transactionType === 'credit' || history?.transactionType === 'wallet' ? "bg-green-300 py-2 text-center rounded-full text-sm text-white w-40" : "bg-red-400 py-2 text-center rounded-full text-sm text-white w-40"}`}>{history?.transactionType === 'credit' || history?.transactionType === 'wallet' ? 'Credited' : 'Debited'}</p></td>
+                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"><p className={`${history?.transactionType === 'credit' || history?.transactionType === 'wallet' ? "bg-primary-100 py-2 text-center rounded-full text-sm text-onSurface w-40" : "bg-error py-2 text-center rounded-full text-sm text-onSurface w-40"}`}>{history?.transactionType === 'credit' || history?.transactionType === 'wallet' ? 'Credited' : 'Debited'}</p></td>
                                             </tr>
                                         )) : (<div className="flex justify-content textcenter p-10"><p>No Data Found</p></div>)}
                                     </tbody>

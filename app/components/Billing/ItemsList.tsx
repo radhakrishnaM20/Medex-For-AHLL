@@ -137,7 +137,7 @@ const ItemsList = ({
 
   let isEditable =
     (ApiData?.orderType === MedexOrderType.RETAIL ||
-      ApiData?.orderType === MedexOrderType.CUSTOM) &&
+      ApiData?.orderType === MedexOrderType.CUSTOM ||ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) &&
     (ApiData?.status === MedexOrderStatus.OPEN ||
       ApiData?.status === MedexOrderStatus.NEW) &&
     !disable;
@@ -329,81 +329,64 @@ const ItemsList = ({
   };
   return (
     <>
-      <div className="flex flex-col border ">
-        {/* <div className="bg-white  border-b border-gray-200 sm:px-6">
-          <h3 className="text-lg leading-6 font-medium text-gray-900">
-            {ApiData?.rateCardInfo?.rateCardName}
-          </h3>
-        </div> */}
-        <div>
-          <h1></h1>
-        </div>
+      <div className="flex flex-col border">
         <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow overflow-hidden border-b border-gray-200 ">
               <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-200">
+                <thead className="bg-background">
                   <tr>
                     <th
                       scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                      className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
                     >
                       SL. NO
                     </th>
+
+                    {ApiData?.orderType ===
+                    MedexOrderType.CORPORATE_AGREEMENT ? (
+                        <th
+                            scope="col"
+                            className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                        >
+                          Package Name
+                        </th>
+                    ) : null}
+                    {ApiData?.orderType ===
+                    MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                        <th
+                            scope="col"
+                            className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                        >
+                          ITEM Details
+                        </th>
+                    )}
+
                     {ApiData?.orderType === MedexOrderType.RETAIL ? (
                       <th
                         scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
                         Rate Card
                       </th>
                     ) : null}
 
-                    {ApiData?.orderType ===
-                    MedexOrderType.CORPORATE_AGREEMENT ? (
-                      <th
-                        scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                      >
-                        Package Name
-                      </th>
-                    ) : null}
-                    {ApiData?.orderType ===
-                    MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                      <th
-                        scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                      >
-                        ITEM Details
-                      </th>
-                    )}
-
-                    {/* {ApiData?.orderType ===
-                    MedexOrderType.RETAIL ? (
-                      <th
-                        scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
-                      >
-                        Inclusion Details
-                      </th>
-                    ) : null} */}
-
                     <th
                       scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                     >
                       UNIT PRICE
                     </th>
                     <th
                       scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                     >
                       QUANTITY
                     </th>
                     {isDiscountEnabled ? (
                       <th
                         scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
                         DISCOUNT
                       </th>
@@ -411,14 +394,14 @@ const ItemsList = ({
 
                     <th
                       scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                     >
                       Gross VALUE
                     </th>
                     {isDiscountEnabled ? (
                       <th
                         scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
                         Discounted Gross Value
                       </th>
@@ -426,7 +409,7 @@ const ItemsList = ({
 
                     <th
                       scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                     >
                       TAX AMOUNT
                     </th>
@@ -434,7 +417,7 @@ const ItemsList = ({
                     MedexOrderType.CORPORATE_AGREEMENT ? (
                       <th
                         scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
                         Sponsored Amount (Percent)
                       </th>
@@ -442,7 +425,7 @@ const ItemsList = ({
 
                     <th
                       scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                     >
                       NET VALUE
                     </th>
@@ -450,7 +433,7 @@ const ItemsList = ({
                     ApiData?.status === MedexOrderStatus.NEW ? (
                       <th
                         scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
                         To Pay
                       </th>
@@ -459,7 +442,7 @@ const ItemsList = ({
                       <th
                         colSpan={2}
                         scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
                         Actions
                       </th>
@@ -511,11 +494,6 @@ const ItemsList = ({
                           <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
                           </td>
-                          {ApiData?.orderType === MedexOrderType.RETAIL ? (
-                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.rateCardName}
-                            </td>
-                          ) : null}
 
                           {MedexOrderType.CORPORATE_AGREEMENT ===
                           ApiData?.orderType ? (
@@ -549,6 +527,13 @@ const ItemsList = ({
                               </div>
                             </td>
                           )}
+
+
+                          {ApiData?.orderType === MedexOrderType.RETAIL ? (
+                              <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                {contest?.rateCardName}
+                              </td>
+                          ) : null}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {MedexOrderType.CUSTOM === ApiData?.orderType ? (
@@ -586,7 +571,7 @@ const ItemsList = ({
                                     : false
                                 }
                                 onClick={() => quantityDecrementhanler(idx)}
-                                className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                               >
                                 -
                               </button>
@@ -605,7 +590,7 @@ const ItemsList = ({
                                 onClick={() =>
                                   quantityIncrementhanler(idx, contest?.itemId)
                                 }
-                                className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                               >
                                 +
                               </button>
@@ -721,9 +706,7 @@ const ItemsList = ({
                               ApiData?.status ==
                                 MedexOrderStatus.OPEN ? null : (ApiData?.status ===
                                   MedexOrderStatus.OPEN ||
-                                  ApiData?.status === MedexOrderStatus.NEW) &&
-                                ApiData?.orderType !==
-                                  MedexOrderType?.CORPORATE_AGREEMENT ? (
+                                  ApiData?.status === MedexOrderStatus.NEW)? (
                                 <button
                                   onClick={(e) =>
                                     deleteItems(
@@ -740,9 +723,8 @@ const ItemsList = ({
                                   <a href="#">
                                     <svg
                                       xmlns="http://www.w3.org/2000/svg"
-                                      className="h-6 w-6"
+                                      className="h-6 w-6 fill-error"
                                       viewBox="0 0 20 20"
-                                      fill="#E83A14"
                                     >
                                       <path
                                         fillRule="evenodd"

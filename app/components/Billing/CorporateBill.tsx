@@ -38,6 +38,7 @@ import { parse } from "node:path/win32";
 import moment from "moment";
 import Loader from "./Loader";
 import Docsinfo from "./docsInfo";
+import BillSponsorInfo from "./BillSponsorInfo";
 
 const initialValues = {
   clientType: "",
@@ -59,6 +60,7 @@ const CorporateBill = () => {
 
   const apiSchemaFormat = ordersSchema;
   (apiSchemaFormat.clientId = loggedInUser?.appId),
+
     (apiSchemaFormat.orderId = objOrderId ? objOrderId : null),
     (apiSchemaFormat.facilityInfo = {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -74,12 +76,13 @@ const CorporateBill = () => {
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
   const [totalAmount, setTotalAmoiunt] = useState(0);
-  const [selectedAgreement, setSelectedAgreement] = useState();
+  const [selectedAgreement, setSelectedAgreement] = useState("");
   const [loading, setLoading] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
   const [mappedItems, setMappedItems] = useState<any>();
-
+  const [checkoutHide, setCheckoutHide] = useState(false)
+  const [documentsRequired, setDocumentsRequired] = useState(false)
   let estimateRoutingStatus = false;
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
@@ -129,14 +132,7 @@ const CorporateBill = () => {
         apiSchemaFormat.referralInfo.referrerNameId =
           medexOrder?.referralInfo?.referrerNameId;
 
-        apiSchemaFormat.employerInfo.employerId =
-          medexOrder?.employerInfo?.employerId;
-        apiSchemaFormat.employerInfo.employerName =
-          medexOrder?.employerInfo?.employerName;
-        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
-          medexOrder?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
-        apiSchemaFormat.employerInfo.employerAddress =
-          medexOrder?.employerInfo?.employerAddress;
+        apiSchemaFormat.employerInfo = medexOrder?.employerInfo;
 
         apiSchemaFormat.agreementInfo.agreementId =
           medexOrder?.agreementInfo?.agreementId;
@@ -221,14 +217,7 @@ const CorporateBill = () => {
         apiSchemaFormat.referralInfo.referrerName = "";
         apiSchemaFormat.referralInfo.referrerNameId = "";
 
-        apiSchemaFormat.employerInfo.employerId =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employerId; //medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
-        apiSchemaFormat.employerInfo.employerName =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employerName; //medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
-        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
-        apiSchemaFormat.employerInfo.employerAddress =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
+        apiSchemaFormat.employerInfo = medexOrder?.data?.ahllVisit?.employerInfo;
 
         apiSchemaFormat.agreementInfo.agreementId = "";
         apiSchemaFormat.agreementInfo.agreementName = "";
@@ -323,28 +312,6 @@ const CorporateBill = () => {
   },
     0);
 
-  // let dueAmount =
-  //   apiSchemaData?.totalAmount -
-  //     apiSchemaData?.employerToPay -
-  //     (paidAmount ? paidAmount : 0) / 100 -
-  //     tableItemData?.reduce(function (accumulator: any, item: any) {
-  //       return item?.isCancelled
-  //         ? Number(accumulator) +
-  //         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-  //         : Number(accumulator) + Number(0);
-  //     }, 0) >
-  //     0
-  //     ? apiSchemaData?.totalAmount -
-  //     apiSchemaData?.employerToPay -
-  //     (paidAmount ? paidAmount : 0) / 100 -
-  //     tableItemData.reduce(function (accumulator: any, item: any) {
-  //       return item?.isCancelled
-  //         ? Number(accumulator) +
-  //         Number(item?.unitPrice) * (item?.quantity ? item?.quantity : 1)
-  //         : Number(accumulator) + Number(0);
-  //     }, 0)
-  //     : 0;
-
   let cancelledAmount = tableItemData?.reduce(function (
     accumulator: any,
     item: any
@@ -437,10 +404,11 @@ const CorporateBill = () => {
           location.reload()
         }
         if (estimateRoutingStatus) {
-          router.push({
-            pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId, authToken: exchangeToken },
-          });
+          // router.push({
+          //   pathname: "/print/estimatePdf",
+          //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
+          // });
+          window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}&authToken=${exchangeToken}}`)
         }
       } else {
         setTitleDatavalue("Something went wrong");
@@ -483,40 +451,46 @@ const CorporateBill = () => {
       apiSchemaData.lineItems = tableItemData;
       apiSchemaData.customerToPay = Math.round(apiSchemaData?.totalAmount) - Math.round(apiSchemaData?.employerToPay)
       setApiSchemaData(apiSchemaData);
+      if (documentsRequired === true && apiSchemaData.supportedDocuments.length > 0) {
+        AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+          let orderId = res?.data?.orderId;
+          paymentOrderCreate.orderRefId = orderId;
 
-      AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
-        let orderId = res?.data?.orderId;
-        paymentOrderCreate.orderRefId = orderId;
+          paymentOrderCreate.checkoutAmount = partialAmount ? partialAmount * 100 : Math.round(apiSchemaData.customerToPay) * 100;
+          console.log(apiSchemaData?.checkoutId, "checkoutId ")
+          if (!apiSchemaData?.checkoutId) {
+            AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
 
-        paymentOrderCreate.checkoutAmount = partialAmount ? partialAmount * 100 : Math.round(apiSchemaData.customerToPay) * 100;
-        console.log(apiSchemaData?.checkoutId, "checkoutId ")
-        if (!apiSchemaData?.checkoutId) {
-          AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+              if (res?.data?.status === "Success") {
+                console.log(res, "OrderCreate res")
+                apiSchemaData.checkoutId = res?.data?.checkoutId;
 
-            if (res?.data?.status === "Success") {
-              console.log(res, "OrderCreate res")
-              apiSchemaData.checkoutId = res?.data?.checkoutId;
+                AHLLBilling.updateCheckoutIdByOrderId(orderId, apiSchemaData.checkoutId).then((res) => {
+                  if (res?.data?.status === "Success") {
+                    //apiSchemaData.checkoutId = res?.data?.checkoutId;
+                    let razorpayLink = AHLLBilling.connectRazorpaygateway(
+                      apiSchemaData?.checkoutId,
+                      apiSchemaData?.customerInfo?.phone,
+                      apiSchemaData?.customerInfo?.email,
+                      apiSchemaData?.customerInfo?.appUserId
+                    );
+                    router.push(razorpayLink);
+                  }
+                }).catch((err) => {
+                  console.log(err)
+                })
+              }
+            });
 
-              AHLLBilling.updateCheckoutIdByOrderId(orderId, apiSchemaData.checkoutId).then((res) => {
-                if (res?.data?.status === "Success") {
-                  //apiSchemaData.checkoutId = res?.data?.checkoutId;
-                  let razorpayLink = AHLLBilling.connectRazorpaygateway(
-                    apiSchemaData?.checkoutId,
-                    apiSchemaData?.customerInfo?.phone,
-                    apiSchemaData?.customerInfo?.email,
-                    apiSchemaData?.customerInfo?.appUserId
-                  );
-                  router.push(razorpayLink);
-                }
-              }).catch((err) => {
-                console.log(err)
-              })
-            }
-          });
+          }
 
-        }
+        });
+      } else {
 
-      });
+        setAlertMessage("documents required");
+        setAlertMessageStatus(true);
+
+      }
     } else {
       if (!apiSchemaData?.checkoutId) {
         AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
@@ -648,6 +622,7 @@ const CorporateBill = () => {
       }
     }
     */
+    window.close();
     updateHandler();
   };
 
@@ -664,15 +639,17 @@ const CorporateBill = () => {
     setpartialAmount(e.target.value);
   };
   const canceRefund = () => {
+    let orderId = apiSchemaData?.orderId
     Router.push({
       pathname: "creditNote",
       query: { orderId },
     });
   };
-
+  console.log(apiSchemaData, "ApidataInnnn")
   useEffect(() => {
     getData();
     setApiSchemaData(apiSchemaFormat);
+
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   return (
@@ -693,67 +670,72 @@ const CorporateBill = () => {
           />
         ) : null}
       </div>
-      <div className="flex">
-        <BillActionCenter
-          ApiData={apiSchemaData}
-          updateHandler={updateHandler}
-          EstimateHandler={EstimateHandler}
-          partialAmountChange={partialAmountChange}
-          canceRefund={canceRefund}
-          partialPayHandler={partialPayHandler}
-          hidecancel={hidecancel}
-          setHideCancel={setHideCancel}
-          tableItemData={tableItemData}
-          setApiSchemaData={setApiSchemaData}
-        />
-        {loading ? <Loader /> : null}
-      </div>
-      <div>
-        <BillCustomerInfo customerDetails={apiSchemaData} />
-      </div>
-      <div>
-        <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
-      </div>
+      <div className="flex flex-col h-screen">
+        <div className="flex border-b">
+          <BillActionCenter
+              ApiData={apiSchemaData}
+              updateHandler={updateHandler}
+              EstimateHandler={EstimateHandler}
+              partialAmountChange={partialAmountChange}
+              canceRefund={canceRefund}
+              partialPayHandler={partialPayHandler}
+              hidecancel={hidecancel}
+              setHideCancel={setHideCancel}
+              tableItemData={tableItemData}
+              setApiSchemaData={setApiSchemaData}
+              checkoutHide={checkoutHide}
+              documentsRequired={documentsRequired}
+          />
+          {loading ? <Loader /> : null}
+        </div>
+        <div className="flex-1 overflow-y-auto overflow-x-hidden mb-12">
+          <BillCustomerInfo customerDetails={apiSchemaData} />
 
-      <div style={{ marginTop: "10%" }}>
-        <BillCoorporate
-          apiData={apiSchemaData}
-          setTableItemData={setTableItemData}
-          tableItemData={tableItemData}
-          setSelectedAgreement={setSelectedAgreement}
-          selectedAgreement={selectedAgreement}
-          setApiSchemaData={setApiSchemaData}
-        />
-      </div>
-      <div style={{ marginTop: "140px" }}>
-        {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
+          <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
+
+          <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
+
+          <BillCoorporate
+              apiData={apiSchemaData}
+              setTableItemData={setTableItemData}
+              tableItemData={tableItemData}
+              setSelectedAgreement={setSelectedAgreement}
+              selectedAgreement={selectedAgreement}
+              setApiSchemaData={setApiSchemaData}
+              documentsRequired={documentsRequired}
+              setDocumentsRequired={setDocumentsRequired}
+          />
+
+          {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
           tableItemData.length > 0 ? (
-          <div>
-            <div>
-              <ItemsList
-                ApiData={apiSchemaData}
-                setApiSchemaData={setApiSchemaData}
-                setTableItemData={setTableItemData}
-                tableItemData={tableItemData}
-                setHideCancel={setHideCancel}
-                hidecancel={hidecancel}
-                mappedItems={mappedItems}
-                setMappedItems={setMappedItems}
-              />
+              <div>
+                <div>
+                  <ItemsList
+                      ApiData={apiSchemaData}
+                      setApiSchemaData={setApiSchemaData}
+                      setTableItemData={setTableItemData}
+                      tableItemData={tableItemData}
+                      setHideCancel={setHideCancel}
+                      hidecancel={hidecancel}
+                      mappedItems={mappedItems}
+                      setMappedItems={setMappedItems}
+                  />
 
-            </div>
-            <div>
-              <BillTotal
-                apiSchemaData={apiSchemaData}
-                setApiSchemaData={setApiSchemaData}
-                tableItemData={tableItemData}
-                hidecancel={hidecancel}
-                selectedAgreement={selectedAgreement}
-                mappedItems={mappedItems}
-              />
-            </div>
-          </div>
-        ) : null}
+                </div>
+                <div>
+                  <BillTotal
+                      apiSchemaData={apiSchemaData}
+                      setApiSchemaData={setApiSchemaData}
+                      tableItemData={tableItemData}
+                      hidecancel={hidecancel}
+                      selectedAgreement={selectedAgreement}
+                      mappedItems={mappedItems}
+                      setCheckoutHide={setCheckoutHide}
+                  />
+                </div>
+              </div>
+          ) : null}
+        </div>
       </div>
     </>
   );
