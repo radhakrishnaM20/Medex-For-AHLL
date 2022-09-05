@@ -63,6 +63,7 @@ const RetailBill = () => {
   const [consultationData, setConsultationData] = useState({});
   const [discountAdmin] = useState(true);
   const [rejectReason, setRejectReason] = useState("");
+  const [checkoutHide,setCheckoutHide] = useState(false)
 
   let estimateRoutingStatus = false;
   // let getDiscountStatus;
@@ -1049,6 +1050,7 @@ const RetailBill = () => {
           setTotalAmount={setTotalAmount}
           mappedItems={mappedItems}
           isDiscountEnabled={getDiscountStatus}
+          setCheckoutHide={setCheckoutHide}
         />
       </div>
       <div>

@@ -428,7 +428,7 @@ const BillActionCenter = ({
       setAlertMessageStatus(true);
     }
   }
-  // console.log("check status for custom")
+  console.log(ApiData, "check status for custom")
 
   return (
     <>
@@ -456,57 +456,53 @@ const BillActionCenter = ({
           </div>
           <div className="border-t">
             <dl>
-              {ApiData?.openInfo?.openedAt ? (
-                <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                  <dt className="text-sm font-medium text-gray-500">
-                    OpenedAt
-                  </dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2 ">
-                    {" "}
-                    {dateNew(ApiData?.openInfo?.openedAt)}
-                    <br />
-                    {moment(new Date(ApiData?.openInfo?.openedAt * 1000))
-                      .utc(true)
-                      .format("hh:mm:ss A")}
-                  </dd>
-                </div>
-              ) : (
-                ""
-              )}
+              <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-1 sm:gap-2 sm:px-6">
 
-              {ApiData?.closedInfo?.closedAt ? (
-                <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                  <dt className="text-sm font-medium text-gray-500">
-                    ClosedAt
-                  </dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                    {dateNew(ApiData?.closedInfo?.closedAt)}
-                    <br />
-                    {moment(new Date(ApiData?.closedInfo?.closedAt * 1000))
-                      .utc(true)
-                      .format("hh:mm:ss A")}
-                  </dd>
+              <div>
+      <ul role="list" className="divide-y divide-gray-200">
+        {ApiData?.changelog.map((log:any,idx:any)=> (
+          <li key={idx} className="py-4">
+            <div className="flex space-x-3">
+              
+              <div className="flex-1 space-y-1">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-medium">{log?.status}</h3>
+                  <p className="text-sm text-gray-500">{dateNew(log.updatedAt)}{" "}<span>{" "}{moment(new Date(log.updatedAt * 1000))
+                  .utc(true)
+                  .format("hh:mm:ss A")}</span></p>
                 </div>
-              ) : (
-                ""
-              )}
+                {/* <p className="text-sm text-gray-500">
+                  Deployed {activityItem.project} ({activityItem.commit} in master) to {activityItem.environment}
+                </p> */}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
 
-              {ApiData?.cancelInfo?.cancelledAt ? (
-                <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                  <dt className="text-sm font-medium text-gray-500">
-                    CancelledAt
-                  </dt>
-                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                    {dateNew(ApiData?.cancelInfo?.cancelledAt)}
-                    <br />
-                    {moment(new Date(ApiData?.cancelInfo?.cancelledAt * 1000))
-                      .utc(true)
-                      .format("hh:mm:ss A")}
-                  </dd>
-                </div>
-              ) : (
-                ""
-              )}
+              {/* {ApiData?.changelog.map((log:any)=>(
+                <div>
+                <dt className="text-sm font-medium text-gray-500">
+               <p >{log.status} : <span className="text-sm font-bold text-gray-900">{dateNew(log.updatedAt)}<br/>{""}{moment(new Date(log.updatedAt * 1000))
+                  .utc(true)
+                  .format("hh:mm:ss A")}</span></p>
+              </dt>
+
+              <dd className="mt-1  text-sm text-gray-900 sm:mt-0 sm:col-span-2 ">
+                {" "}
+                
+               
+                
+              </dd>
+              
+              </div>
+              )
+              )} */}
+
+
+              </div>
+
             </dl>
           </div>
         </div>

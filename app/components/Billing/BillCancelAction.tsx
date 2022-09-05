@@ -51,7 +51,9 @@ const BillCancelAction = ({
 
   let refund: any;
   let paidAmount: any;
-
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
   paidAmount = ApiData?.payments
     ? ApiData?.payments?.reduce(function (accumulator: any, item: any) {
         return Number(accumulator) + Number(item?.paymentAmount);
@@ -144,6 +146,12 @@ const BillCancelAction = ({
         setTitleDatavalue("Please Enter Remarks While Rejecting");
         setOpen(true);
         return;
+      }else{
+        ApiData.rejectInfo.rejectedReason =rejectRemarks
+        ApiData.rejectInfo.rejectedAt = moment(new Date()).unix()
+        ApiData.rejectInfo.rejectedBy = loggedInUser?.resourceId
+
+
       }
     }
 
@@ -155,71 +163,74 @@ const BillCancelAction = ({
         return;
       }
     }
-
+    const creditNoteShema = {
+      invoiceId: "",
+      orderId: ApiData?.orderId,
+      clientId: ApiData?.clientId,
+      status: selectedApproval.title,
+      customerInfo: {
+        medexUid: ApiData?.customerInfo?.medexUid,
+        appUserId: ApiData?.customerInfo?.appUserId,
+        appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
+        fullName: ApiData?.customerInfo?.fullName,
+        age: ApiData?.customerInfo?.age ? ApiData?.customerInfo?.age : "",
+        gender: ApiData?.customerInfo?.gender
+          ? ApiData?.customerInfo?.gender
+          : "",
+        email: ApiData?.customerInfo?.email,
+        phone: ApiData?.customerInfo?.phone,
+        address: ApiData?.customerInfo?.address,
+        uhid: "",
+      },
+      employerInfo: {
+        employerId: ApiData?.employerInfo?.employerId
+          ? ApiData?.employerInfo?.employerId
+          : "",
+        employerName: ApiData?.employerInfo?.employerName
+          ? ApiData?.employerInfo?.employerName
+          : "",
+        employeeIdentityDocuments: ["", ""],
+      },
+      facilityInfo: {
+        facilityId: ApiData?.facilityInfo?.facilityId,
+        facilityName: ApiData?.facilityInfo?.facilityName,
+        facilityType: "",
+      },
+      lineItems: ApiData?.lineItems.filter(
+        (items: any) => items.isCancelled === true
+      ),
+      rateCardInfo: ApiData?.rateCardInfo,
+      creditAmount: approvalAmount,
+      creditTo: {
+        name: ApiData?.customerInfo?.fullName,
+        address: ApiData?.customerInfo?.address,
+        clientType: "", // creditAt?.clientType,
+        refundMode: "", // creditAt?.refundMode,
+        bankDetails: {
+          accountName: "", //creditAt?.accountName,
+          accountNo: "", //creditAt?.accountNo,
+          ifsc: "", //creditAt?.ifsc
+        },
+      },
+      templateInfo: { templateId: "", templateName: "" },
+      notes: ApiData?.cancelInfo?.cancelReason,
+      metaInfo: ApiData?.metaInfo,
+    };
+    const orderSchema = {
+      order: ApiData,
+      creditNote: creditNoteShema,
+    };
+    console.log(orderSchema,`orderSchemaorderSchema`)
+    // let cancelInfo = {
+    //   cancelledAt: moment(new Date()).unix(),
+    //   cancelledBy: "",
+    //   cancelReason: ApiData?.cancelInfo?.cancelReason,
+    //   description: "",
+    // };
     if (selectedApproval.title === ApprovalType.APPROVED) {
-      const creditNoteShema = {
-        invoiceId: "",
-        orderId: ApiData?.orderId,
-        clientId: ApiData?.clientId,
-        status: selectedApproval.title,
-        customerInfo: {
-          medexUid: ApiData?.customerInfo?.medexUid,
-          appUserId: ApiData?.customerInfo?.appUserId,
-          appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
-          fullName: ApiData?.customerInfo?.fullName,
-          age: ApiData?.customerInfo?.age ? ApiData?.customerInfo?.age : "",
-          gender: ApiData?.customerInfo?.gender
-            ? ApiData?.customerInfo?.gender
-            : "",
-          email: ApiData?.customerInfo?.email,
-          phone: ApiData?.customerInfo?.phone,
-          address: ApiData?.customerInfo?.address,
-          uhid: "",
-        },
-        employerInfo: {
-          employerId: ApiData?.employerInfo?.employerId
-            ? ApiData?.employerInfo?.employerId
-            : "",
-          employerName: ApiData?.employerInfo?.employerName
-            ? ApiData?.employerInfo?.employerName
-            : "",
-          employeeIdentityDocuments: ["", ""],
-        },
-        facilityInfo: {
-          facilityId: ApiData?.facilityInfo?.facilityId,
-          facilityName: ApiData?.facilityInfo?.facilityName,
-          facilityType: "",
-        },
-        lineItems: ApiData?.lineItems.filter(
-          (items: any) => items.isCancelled === true
-        ),
-        rateCardInfo: ApiData?.rateCardInfo,
-        creditAmount: approvalAmount,
-        creditTo: {
-          name: ApiData?.customerInfo?.fullName,
-          address: ApiData?.customerInfo?.address,
-          clientType: "", // creditAt?.clientType,
-          refundMode: "", // creditAt?.refundMode,
-          bankDetails: {
-            accountName: "", //creditAt?.accountName,
-            accountNo: "", //creditAt?.accountNo,
-            ifsc: "", //creditAt?.ifsc
-          },
-        },
-        templateInfo: { templateId: "", templateName: "" },
-        notes: ApiData?.cancelInfo?.cancelReason,
-        metaInfo: ApiData?.metaInfo,
-      };
-      let cancelInfo = {
-        cancelledAt: moment(new Date()).unix(),
-        cancelledBy: "",
-        cancelReason: ApiData?.cancelInfo?.cancelReason,
-        description: "",
-      };
-      const orderSchema = {
-        order: ApiData,
-        creditNote: creditNoteShema,
-      };
+      
+     
+     
       console.log("datatata", orderSchema);
 
       console.log("api data bill cancel progress", ApiData);
@@ -246,6 +257,7 @@ const BillCancelAction = ({
         }
       );
     } else {
+      
       for (let i = 0; i < ApiData?.lineItems.length; i++) {
         ApiData.lineItems[i].isCancelled = false;
       }
@@ -280,8 +292,13 @@ const BillCancelAction = ({
       }
       ApiData.cancelInfo.cancelledAt = "";
       ApiData.amountPaid = paidAmount / 100;
+      console.log(ApiData,`11111`)
+      const orderSchema = {
+        order: ApiData,
+        creditNote: creditNoteShema,
+      };
 
-      AHLLBilling.createOrdersData(ApiData).then((res) => {
+      AHLLBilling.updateOrdersData(orderSchema, creditNoteShema?.orderId).then((res) => {
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
