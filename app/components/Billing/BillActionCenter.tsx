@@ -742,7 +742,7 @@ const BillActionCenter = ({
                 ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW && ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ? <div>
                   <button
                     onClick={createCorporateOrder}
-                    className="relative inline-flex items-center bg-primary-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white"
+                    className="relative inline-flex items-center bg-primary-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white capitalize"
                   >
                     {" "}
                     create order{" "}
