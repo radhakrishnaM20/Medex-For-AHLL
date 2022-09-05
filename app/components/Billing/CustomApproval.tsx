@@ -83,6 +83,7 @@ const CustomApproval = () => {
   const [getDiscountStatus, setGetDiscountStatus] = useState(false);
   const [rejectRemarks, setRejectRemarks] = useState("");
   const [showRejectModal, setShowRejectModal] = useState(false);
+  const [checkoutHide,setCheckoutHide] = useState(false)
   let estimateRoutingStatus = false;
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
@@ -96,6 +97,7 @@ const CustomApproval = () => {
     setTimeout(() => {
       getData();
     }, 2000);
+    router.push(`/billing/viewCustomPage?orderId=${objOrderId}`)
   };
 
   const onClickRejectionHandler = () => {
@@ -928,6 +930,7 @@ const CustomApproval = () => {
           ApiData={apiSchemaData}
           mappedItems={mappedItems}
           isDiscountEnabled={getDiscountStatus}
+          setCheckoutHide={setCheckoutHide}
         />
       </div>
 
