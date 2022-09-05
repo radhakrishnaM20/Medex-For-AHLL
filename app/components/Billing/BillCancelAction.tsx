@@ -229,7 +229,16 @@ const BillCancelAction = ({
           if (res?.data?.status == "Success") {
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
-            location.reload();
+            if(ApiData?.orderType === MedexOrderType.RETAIL){
+              Router.push(`/billing/retailBill?orderId=${ApiData?.orderId}`)
+            }else
+            if(ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT){
+              Router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`)
+            }else
+            if(ApiData?.orderType === MedexOrderType.CUSTOM){
+              Router.push(`/billing/viewCustomPage?orderId=${ApiData?.orderId}`)
+            }
+            
           } else {
             setTitleDatavalue("Something went wrong....!");
             setOpen(true);
@@ -276,6 +285,15 @@ const BillCancelAction = ({
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
+          if(ApiData?.orderType === MedexOrderType.RETAIL){
+            Router.push(`/billing/retailBill?orderId=${ApiData?.orderId}`)
+          }else
+          if(ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT){
+            Router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`)
+          }else
+          if(ApiData?.orderType === MedexOrderType.CUSTOM){
+            Router.push(`/billing/viewCustomPage?orderId=${ApiData?.orderId}`)
+          }
         } else {
           setTitleDatavalue("Something went wrong....!");
           setOpen(true);

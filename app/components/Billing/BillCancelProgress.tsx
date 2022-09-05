@@ -70,6 +70,7 @@ const BillCancelProgress = () => {
   const [open, setOpen] = useState(false);
   const [getDiscountStatus, setGetDiscountStatus] = useState(false);
   const [mappedItems, setMappedItems] = useState<any>();
+  const [checkoutHide,setCheckoutHide] = useState(false)
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
@@ -297,6 +298,7 @@ const BillCancelProgress = () => {
           setMappedItems={setMappedItems}
           hidecancel={false}
           isDiscountEnabled={getDiscountStatus}
+          setCheckoutHide={setCheckoutHide}
         />
       </div>
     </>
