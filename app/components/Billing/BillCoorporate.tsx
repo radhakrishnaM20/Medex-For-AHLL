@@ -12,7 +12,6 @@ import employerSettings from "../../services/employer.service";
 import Slider from "./slider";
 import {nanoid} from "nanoid";
 import {MedexOrderStatus} from "../../models/MedexOrder";
-import {Sku_Type} from "../../models/MedexSku";
 import Loader from "./Loader";
 import MedexCombobox from "../../utilities/combobox";
 import MedexDocuments from "../../utilities/documents";
