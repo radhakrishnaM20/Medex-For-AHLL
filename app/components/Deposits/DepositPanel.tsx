@@ -28,7 +28,7 @@ function DepositPanel(Mnumber: any) {
     <>
       <div className="overflow-hidden">
         <div className="px-2 py-5 sm:px-3">
-          <div className="-my-2 overflow-x-auto" style={{ maxHeight: "400px" }}>
+          <div className="-my-2 overflow-x-auto" style={{ maxHeight: "500px" }}>
             <div className="inline-block min-w-full py-2 align-middle md:px-1">
               <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
                 <table className="min-w-full divide-y divide-gray-200">
