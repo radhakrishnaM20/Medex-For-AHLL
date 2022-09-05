@@ -12,7 +12,7 @@ const Invoicepdf = ({download, setDownload}:any) => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-
+  const exchangeToken  = localStorage.getItem("exchangeToken");
   const [invoiceData, setInvoiceData] = useState<any>();
 
   useEffect(() => {
@@ -37,18 +37,19 @@ const Invoicepdf = ({download, setDownload}:any) => {
     let windowUrl =
       //"https://ahll.play.medeintegra.app" +
      //"https://ahll.play.medeintegra.app/print/invoicePdf?" +
-    ` https://ahll.play.medeintegra.app/print/invoicePdf?orderId=${orderId}` +
-      window.location.pathname +
-      window.location.search;
+    `https://ahll.play.medeintegra.app/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}` 
+      // window.location.pathname +
+      // window.location.search;
      let billing = ahllbillingService
       .sendWindowurl(windowUrl)
-      // .then((response: any) => {
-      //   console.log(response, "this is the response");
-      //   saveAs(response.data);
-      // })
+      .then((response: any) => {
+        console.log(response, "this is the response");
+        saveAs(response.data);
+      })
       .catch((err) => console.log(err.message));
       console.log(orderId, "this is the order id")
       console.log(billing, windowUrl, "window and billing")
+      console.log(exchangeToken, "authToken")
       
   };
 
