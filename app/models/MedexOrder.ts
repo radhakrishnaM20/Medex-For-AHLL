@@ -46,3 +46,44 @@ export class DiscountStatus {
   static canProceed = "Can_Proceed";
   static rejected = "Discount_Rejected";
 }
+
+export function medexOrderTypeDisplayName(type: MedexOrderType){
+  switch (type){
+    case MedexOrderType.DEPOSIT:
+      return "Deposit";
+    case MedexOrderType.CUSTOM:
+      return "Custom";
+    case MedexOrderType.RETAIL:
+      return "Retail";
+    case MedexOrderType.CORPORATE_AGREEMENT:
+      return "Sponsored";
+  }
+}
+
+export function medexOrderStatusDisplayName(status: MedexOrderStatus){
+  switch (status){
+    case MedexOrderStatus.NEW:
+      return "New";
+    case MedexOrderStatus.OPEN:
+      return "Open";
+    case MedexOrderStatus.CLOSED:
+      return "Closed";
+    case MedexOrderStatus.PARTIALLY_CANCELLED:
+      return "Partially Cancelled";
+    case MedexOrderStatus.CANCELLED:
+      return "Cancelled";
+    case MedexOrderStatus.HIDDEN:
+      return "Hidden";
+    case MedexOrderStatus.PENDING:
+      return "Pending";
+    case MedexOrderStatus.CANCELLATION_IN_PROGRESS:
+      return "Pending Cancellation";
+    case MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS:
+      return "Pending Approval";
+    case MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS:
+      return "Pending Approval";
+    case MedexOrderStatus.REJECTED:
+      return "Rejected";
+
+  }
+}
