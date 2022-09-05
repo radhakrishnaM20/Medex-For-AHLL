@@ -53,7 +53,7 @@ class AHLLBilling {
     });
   }
 
-  updateOrdersData(data: any, orderID: string) {
+   updateOrdersData(data: any, orderID: string) {
     return axios({
       method: HTTP_METHODS.PATCH,
       url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateOrder}/${orderID}`,

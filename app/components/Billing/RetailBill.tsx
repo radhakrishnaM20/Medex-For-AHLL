@@ -76,6 +76,8 @@ const RetailBill = () => {
         setDiscountInfo(medexOrder?.discountInfo);
         amountPaid = Number(medexOrder?.amountPaid);
         //localStorage.setItem("orderId", objOrderId);
+        console.log(medexOrder,`medexOrdermedexOrder`)
+        apiSchemaData.changelog=medexOrder?.changelog;
         apiSchemaFormat.orderId = objOrderId;
         apiSchemaFormat.checkoutId = medexOrder?.checkoutId;
         paymentOrderCreate.orderRefId = objOrderId;
@@ -192,6 +194,7 @@ const RetailBill = () => {
         //**************** Date Handler Function From reUsble Function Component starts  ******************/
         console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit");
         apiSchemaFormat.orderDisplayId = "";
+        apiSchemaData.changelog=[];
         apiSchemaFormat.customerInfo.medexUid =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUid;
         apiSchemaFormat.customerInfo.appUserId =

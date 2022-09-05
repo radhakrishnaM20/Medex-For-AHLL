@@ -101,6 +101,7 @@ const CorporateBill = () => {
         console.log(medexOrder, "apiSchemaFormat1");
         (apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId),
           (apiSchemaFormat.orderId = medexOrder?.orderId);
+          apiSchemaData.changelog=medexOrder?.changelog;
         apiSchemaFormat.status = medexOrder?.status;
         apiSchemaData.checkoutId = medexOrder?.checkoutId;
         apiSchemaFormat.customerInfo.medexUid =
@@ -192,6 +193,7 @@ const CorporateBill = () => {
         apiSchemaFormat.orderDisplayId = "";
         apiSchemaFormat.customerInfo.medexUid =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUid;
+          apiSchemaData.changelog=[];
         apiSchemaFormat.customerInfo.appUserId =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserId;
         apiSchemaFormat.customerInfo.appUserDisplayId =
