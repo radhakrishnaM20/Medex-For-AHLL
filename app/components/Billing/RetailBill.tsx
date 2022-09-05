@@ -194,6 +194,7 @@ const RetailBill = () => {
         //**************** Date Handler Function From reUsble Function Component starts  ******************/
         console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit");
         apiSchemaFormat.orderDisplayId = "";
+        apiSchemaData.changelog=[];
         apiSchemaFormat.customerInfo.medexUid =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUid;
         apiSchemaFormat.customerInfo.appUserId =

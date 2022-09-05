@@ -457,8 +457,7 @@ const BillActionCenter = ({
           <div className="border-t">
             <dl>
               <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-1 sm:gap-2 sm:px-6">
-
-              <div>
+<div>
       <ul role="list" className="divide-y divide-gray-200">
         {ApiData?.changelog.map((log:any,idx:any)=> (
           <li key={idx} className="py-4">
@@ -479,7 +478,8 @@ const BillActionCenter = ({
           </li>
         ))}
       </ul>
-    </div>
+    </div> 
+              
 
               {/* {ApiData?.changelog.map((log:any)=>(
                 <div>
