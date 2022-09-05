@@ -28,7 +28,7 @@ const Openorders = ({ medexUserId }: any) => {
     const ordersResult = await OPOrdersInfo.Getordersbyid(data);
     setOrderslist(
       ordersResult?.data?.ahllOrder.sort((a: any, b: any) =>
-        b.status.localeCompare(a.status)
+        b.date - (a.date)
       )
     );
     setLoading(false);
@@ -82,25 +82,25 @@ const Openorders = ({ medexUserId }: any) => {
                       <tr>
                         <th
                           scope="col"
-                          className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                         >
                           Sno
                         </th>
                         <th
                           scope="col"
-                          className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        >
-                          Order ID
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                          className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                         >
                           Date / Time
                         </th>
                         <th
                           scope="col"
-                          className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          className="px-2 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
+                        >
+                          Order ID 
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                         >
                           Amount (in Rs.)
                         </th>
@@ -118,7 +118,7 @@ const Openorders = ({ medexUserId }: any) => {
                         </th>
                         <th
                           scope="col"
-                          className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                         >
                           Actions
                         </th>
@@ -132,12 +132,15 @@ const Openorders = ({ medexUserId }: any) => {
                               <td className="px-6 py-4 text-sm font-medium text-gray-900">
                                 {idx + 1}
                               </td>
-                              <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                {OpenOrdersData?.orderDisplayId}
-                              </td>
-                              <td className="px-2 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">
-                                {dateNew(OpenOrdersData?.metaInfo?.createdAt)}
-                                <br />
+                              
+                              <td className="px-2 py-4 w-2 ml-2 text-sm font-medium text-gray-900 whitespace-nowrap">
+                              <div className="flex space-x-4">
+                              <div>
+                                     
+                               {dateNew(OpenOrdersData?.metaInfo?.createdAt)} 
+                              
+                               </div> 
+                                <div>
                                 {moment(
                                   new Date(
                                     OpenOrdersData?.metaInfo?.createdAt * 1000
@@ -145,6 +148,11 @@ const Openorders = ({ medexUserId }: any) => {
                                 )
                                   .utc(true)
                                   .format("hh:mm:ss A")}
+                                  </div>
+                                  </div> 
+                              </td>
+                              <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                                {OpenOrdersData?.orderDisplayId}
                               </td>
 
                               <td className="px-6 py-4 text-sm font-medium text-gray-900">
