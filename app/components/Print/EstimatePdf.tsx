@@ -1,3 +1,4 @@
+import router from "next/router";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
@@ -5,18 +6,23 @@ import ahllbillingService from "../../services/ahllbilling.service";
 import { saveAs } from 'file-saver';
 import moment from "moment";
 
-const EstimatePdf = () => {
+const EstimatePdf = ({downloadEstimate, setDownloadEstimate, orderID}:any) => {
+  const { orderId, authToken }: any = useRouter().query
+
+  const exchangeToken  = localStorage.getItem("exchangeToken");
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
 
-  const { orderId, authToken }: any = useRouter().query;
-
   const [estimateData, setEstimateData] = useState<any>("");
   let createdDate;
+ console.log(orderID, "this is orderid")
+  
 
   useEffect(() => {
-    ahllbillingService
+    const data = ahllbillingService
+
       .getOrderByOrderIdwithToken(
         orderId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -24,27 +30,43 @@ const EstimatePdf = () => {
       )
       .then((response: any) => {
         setEstimateData({ ...response?.data?.order });
-        sendWindowUrl()
+        //sendWindowUrl()
       })
       .catch((err) => {
         console.log(err);
-      });
+      }); 
+      console.log(data, "data this is")
   }, []);
   console.log(estimateData, "EstimateData")
+
+
+
+
   const sendWindowUrl = () => {
-    let windowUrl = 'https://ahll.play.medeintegra.app' + window.location.pathname + window.location.search;
-    ahllbillingService.sendWindowurl(windowUrl).then(
+    let windowUrl = 
+    //'https://ahll.play.medeintegra.app' + 
+    `https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderID}&authToken=${exchangeToken}`
+    //window.location.pathname + window.location.search;
+     const billing = ahllbillingService.sendWindowurl(windowUrl).then(
       (response: any) => {
         console.log(response, "responseData");
         saveAs(response.data);
         if (response?.status === 201) {
           window.close();
         }
+        console.log(response, "this is the response");
       }
-    ).catch(err => console.log(err.message))
-  }
+    ).catch(err => console.log(err.message));
+    console.log(orderId, "this is order Id")
+    //console.log(visitId, "this is the visit id")
+    console.log(authToken, "this is auth token")
+    console.log(billing, windowUrl, "window and billing")
+  };
 
   return (
+    <>
+    {downloadEstimate == true? sendWindowUrl() : null}
+
     <div className="divide-y-2 pb-10 m-6">
       <div className="row flex justify-between mb-4">
         <div className="col ml-4 ">
@@ -351,6 +373,7 @@ const EstimatePdf = () => {
       <div className="divide-x mt-4"></div>
 
     </div>
+    </>
   );
 };
 

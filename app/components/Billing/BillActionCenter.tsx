@@ -17,7 +17,7 @@ import CancelRemarksDialogBox from "./CancelRemarks";
 import { ordersSchema } from "../../schemaFiles/orders";
 import AlertMesseages from "./AlertMesseages";
 import EmiSupportDialogBox from "./EmiSupportDialogbox";
-
+import DownloadPopupEstimate from "../Utility/DownloadPopupEstimate";
 import DownloadPopup from "../Utility/DownloadPopup";
 
 class CheckoutType {
@@ -49,6 +49,7 @@ function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
 
+
 const BillActionCenter = ({
   ApiData,
   updateHandler,
@@ -68,7 +69,8 @@ const BillActionCenter = ({
   approveCustomOrder,
   checkoutHide,
   documentsRequired
-}: any) => {
+}: any) =>
+ {
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [showPopup, setShowPopup] = useState(false);
   const [openEmiDialog, setOpenEmiDialog] = useState(false);
@@ -79,6 +81,7 @@ const BillActionCenter = ({
   const [openCancelRemarks, setOpenCancelRemarks] = useState(false);
   const [reason, setReason] = useState(null);
   const [blobUrl, setBlobUrl] = useState(null);
+  const [showPopupEstimate, setShowPopupEstimate] = useState(false)
 
   const [refundDetailsBank, setRefundDetailsBank] = useState({
     accountName: null,
@@ -91,6 +94,8 @@ const BillActionCenter = ({
   const [refundMode, setRefundMode] = useState("");
 
   console.log("ordersschemaaa", ApiData);
+  
+  console.log(ApiData?.orderId, "apiOrderId")
 
   // ordersSchema.refundInfo = {
   //   refundTo:{
@@ -196,15 +201,21 @@ const BillActionCenter = ({
   const { orderId } = useRouter().query;
 
   const PrintEstimatePdf = () => {
+    setShowPopupEstimate(true)
     EstimateHandler();
 
-    window.open(`/print/estimatePdf?orderId=${ApiData?.orderId}`);
+    //window.open(`/print/estimatePdf?orderId=${ApiData?.orderId}`);
     console.log(ApiData, "ApidataInCorporate");
-    // router.push({
-    //   pathname: "/print/estimatePdf",
-    //   query: { orderId: orderId },
-    // });
+    //router.push({
+      //pathname: "/print/estimatePdf",
+      //query: { orderId: orderId },
+    //});
   };
+
+  // const popupEstimate = () => {
+  //   setShowPopupEstimate(true)
+  //   EstimateHandler();
+  // }
 
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
@@ -592,6 +603,7 @@ const BillActionCenter = ({
                     // onClick={() => setShowEstimateModal(true)}
                     onClick={PrintEstimatePdf}
                     className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-primary-700 bg-primary-100 hover:bg-primary-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                    type="submit"
                   >
                     Print Estimate
                   </button>
@@ -903,6 +915,11 @@ const BillActionCenter = ({
         <DownloadPopup
         open={showPopup}
         setOpen={setShowPopup}
+        />
+        <DownloadPopupEstimate
+        open={showPopupEstimate}
+        setOpen={setShowPopupEstimate}
+        orderID= {ApiData?.orderId}
         />
       </div>
       <div>

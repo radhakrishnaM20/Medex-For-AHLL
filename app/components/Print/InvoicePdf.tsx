@@ -31,9 +31,11 @@ const Invoicepdf = ({download, setDownload}:any) => {
       });
       console.log(data, "data")
   }, []);
+  
  console.log(invoiceData, "invoice data")
 
   console.log(invoiceData, "InvoiceData")
+  
   const sendWindowUrl = () => {
     let windowUrl =
       //"https://ahll.play.medeintegra.app" +

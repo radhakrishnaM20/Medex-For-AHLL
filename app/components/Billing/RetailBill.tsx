@@ -312,7 +312,7 @@ const RetailBill = () => {
           //   pathname: "/print/estimatePdf",
           //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
           // });
-          window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}`);
+          //window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}`);
         }
         if (apiSchemaData?.status == "closed") {
         } else if (apiSchemaData?.status == "cancelled") {
