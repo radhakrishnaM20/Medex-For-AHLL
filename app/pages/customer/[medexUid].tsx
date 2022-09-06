@@ -109,6 +109,7 @@ export default function MedexUid({ color }: any, e: any) {
     const [corporateInfo, SetCorporateInfo] = useState([]);
     const [Corpempupload, setCorpempupload] = useState<any>([]);
     const [patientData, setPatientData] = useState([]);
+    const [registrationInfo, setRegistrationInfo] = useState<any>();
     //******Get Corporate Data API**********//
 
     const getCorporateInfo = async () => {
@@ -204,6 +205,7 @@ export default function MedexUid({ color }: any, e: any) {
         // setUserData
         // (userInfo.data.user);
         SetPrisamuhid(patientData?.data?.user?.prismUHID);
+        setRegistrationInfo({ registrationFeeRequired: patientData?.data?.user?.registrationInfo?.registrationFeeRequired, registrationFee: patientData?.data?.user?.registrationInfo?.registrationFee })
     };
     console.log("puhid:" + Prisamuhid);
     //**** calculating DOB Based on Age***//
@@ -461,6 +463,10 @@ export default function MedexUid({ color }: any, e: any) {
             orderType: flowName,
             employerInfo: employerInfo,
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+            registrationInfo: {
+                registrationFee: registrationInfo?.registrationFee,
+                registrationFeeRequired: registrationInfo?.registrationFeeRequired
+            }
         };
 
         const visitdetails = await OPOrdersInfo.PatientNewVisit(billingObject);
