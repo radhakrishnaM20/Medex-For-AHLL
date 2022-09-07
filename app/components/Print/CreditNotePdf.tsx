@@ -1,4 +1,4 @@
-import { useRouter } from "next/router";
+import Router, { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import ahllbillingService from "../../services/ahllbilling.service";
@@ -7,14 +7,15 @@ import { saveAs } from 'file-saver';
 
 const CreditNotePdf = () => {
   const [creditNote, setCreditNote] = useState<any>();
+const router = useRouter()
+  const creditNoteId  = router.query?.creditNoteId;
 
-  const { creditNoteId } = useRouter().query;
-
-  console.log(creditNote, "CreditNoteId")
-
+  console.log(creditNoteId, "thisiscreditnote")
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  console.log(loggedInUser , "CreditNoteId") 
+
 
   useEffect(() => {
     creditNoteService
@@ -24,6 +25,7 @@ const CreditNotePdf = () => {
       )
       .then((response) => {
         setCreditNote({ ...response?.data?.CreditNote });
+
         sendWindowUrl()
       });
   }, [loggedInUser]);
@@ -31,13 +33,13 @@ const CreditNotePdf = () => {
 
   const sendWindowUrl = () => {
     let windowUrl = 'https://ahll.play.medeintegra.app' + window.location.pathname + window.location.search;
-    console.log(window.location.pathname, "PathName")
+    console.log(windowUrl, "PathName")
     ahllbillingService.sendWindowurl(windowUrl).then(
       (response: any) => {
         saveAs(response.data)
-        if (response?.status === 201) {
-          window.close();
-        }
+        // if (response?.status === 201) {
+        //   window.close();
+        // }
       }
     ).catch(err => console.log(err.message))
   }

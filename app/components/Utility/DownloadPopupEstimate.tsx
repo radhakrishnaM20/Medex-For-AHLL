@@ -3,30 +3,34 @@ import router from "next/router";
 import { Dialog, Transition } from '@headlessui/react'
 import { CheckIcon } from "@heroicons/react/outline";
 import EstimatePdf from '../Print/EstimatePdf';
+import ahllbillingService from "../../services/ahllbilling.service";
+import { saveAs } from 'file-saver';
 
 export default function DownloadPopupEstimate({open, setOpen, orderID}:any) {
 
 
-  let orderId: any = router.query.orderId;
+  //let orderId: any = router.query.orderId;
   const exchangeToken  = localStorage.getItem("exchangeToken");
   
     const [downloadEstimate, setDownloadEstimate] = useState(false);
-
   const cancelButtonRef = useRef(null)
 
-
   const sendWindowUrl = () => {
-    setDownloadEstimate(true)
-    //alert("Hello")
-    // router.push({
-    //   pathname: "/print/invoicePdf",
-    //   query: { orderId: orderId, authToken: exchangeToken },
-    // });
-    // window.open(
-    //   `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
-    // );
-    console.log(exchangeToken, "this is the exchange token")
-  };
+    let windowUrl = 
+    //'https://ahll.play.medeintegra.app' + 
+    `https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderID}&authToken=${exchangeToken}`
+    window.location.pathname + window.location.search;
+     const billing = ahllbillingService.sendWindowurl(windowUrl).then(
+      (response: any) => {
+        console.log(response, "responseData");
+        saveAs(response.data);
+        if (response?.status === 201) {
+          window.close();
+        }
+        console.log(response, "this is the response");
+      }
+    ).catch(err => console.log(err.message));
+    };
   console.log(orderID, "popuporderid")
 
   return (
@@ -61,6 +65,8 @@ export default function DownloadPopupEstimate({open, setOpen, orderID}:any) {
                   downloadEstimate={downloadEstimate}
                   setDownloadEstimate={setDownloadEstimate}
                   orderID ={orderID}
+                  
+                  
                   />
                 </div>
                 <div className="mt-5 md:mt-6 md:grid md:grid-flow-row-dense md:grid-cols-2 md:gap-3">

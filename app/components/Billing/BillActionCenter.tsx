@@ -68,7 +68,8 @@ const BillActionCenter = ({
   setOpenCommentBox,
   approveCustomOrder,
   checkoutHide,
-  documentsRequired
+  documentsRequired,
+  orderID
 }: any) =>
  {
   // const [creditAt, setCreditAt] = useState(initialValues);
@@ -81,7 +82,7 @@ const BillActionCenter = ({
   const [openCancelRemarks, setOpenCancelRemarks] = useState(false);
   const [reason, setReason] = useState(null);
   const [blobUrl, setBlobUrl] = useState(null);
-  const [showPopupEstimate, setShowPopupEstimate] = useState(false)
+  const [showPopupEstimate, setShowPopupEstimate] = useState(false);
 
   const [refundDetailsBank, setRefundDetailsBank] = useState({
     accountName: null,
@@ -95,8 +96,9 @@ const BillActionCenter = ({
 
   console.log("ordersschemaaa", ApiData);
   
-  console.log(ApiData?.orderId, "apiOrderId")
-
+  //const orderID=ApiData?.orderId
+  console.log(orderID, "PleaseGetThisOrderId")
+  console.log(orderID, "myorder")
   // ordersSchema.refundInfo = {
   //   refundTo:{
   //     refundTo:"",
@@ -201,8 +203,13 @@ const BillActionCenter = ({
   const { orderId } = useRouter().query;
 
   const PrintEstimatePdf = () => {
-    setShowPopupEstimate(true)
-    EstimateHandler();
+      EstimateHandler()
+      
+
+   
+    // EstimateHandler();
+    // setShowPopupEstimate(true)
+    
 
     //window.open(`/print/estimatePdf?orderId=${ApiData?.orderId}`);
     console.log(ApiData, "ApidataInCorporate");
@@ -916,11 +923,11 @@ const BillActionCenter = ({
         open={showPopup}
         setOpen={setShowPopup}
         />
-        <DownloadPopupEstimate
+        {/* <DownloadPopupEstimate
+        orderID= {ApiData}
         open={showPopupEstimate}
         setOpen={setShowPopupEstimate}
-        orderID= {ApiData?.orderId}
-        />
+        /> */}
       </div>
       <div>
         <CancelRemarksDialogBox

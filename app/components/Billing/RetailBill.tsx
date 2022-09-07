@@ -28,6 +28,8 @@ import ApplyDiscount from "./ApplyDiscount";
 import ConsultationForm from "./ConsultationForm";
 import creditNoteService from "../../services/creditNote.service";
 import { Sku_Type } from "../../models/MedexSku";
+import DownloadPopupEstimate from "../Utility/DownloadPopupEstimate";
+import DownloadPopup from "../Utility/DownloadPopup";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -44,7 +46,10 @@ const RetailBill = () => {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
     });
+  const [showPopup, setShowPopup] = useState(false);
+  const [showPopupEstimate, setShowPopupEstimate] = useState(false);
 
+  const [creditNotePopup, setCreditNotePopup] = useState(false);
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [partialAmount, setpartialAmount] = useState(0);
   const [tableItemData, setTableItemData] = useState([]);
@@ -61,7 +66,7 @@ const RetailBill = () => {
   const [openConsultation, setOpenConsultation] = useState(false);
   const [consultationData, setConsultationData] = useState({});
   const [checkoutHide, setCheckoutHide] = useState(false);
-
+const [estimateOrderId, setEstimateOrderId] =useState("")
   let estimateRoutingStatus = false;
   // let getDiscountStatus;
   const getData = async () => {
@@ -76,8 +81,8 @@ const RetailBill = () => {
         setDiscountInfo(medexOrder?.discountInfo);
         amountPaid = Number(medexOrder?.amountPaid);
         //localStorage.setItem("orderId", objOrderId);
-        console.log(medexOrder,`medexOrdermedexOrder`)
-        apiSchemaData.changelog=medexOrder?.changelog;
+        console.log(medexOrder, `medexOrdermedexOrder`);
+        apiSchemaData.changelog = medexOrder?.changelog;
         apiSchemaFormat.orderId = objOrderId;
         apiSchemaFormat.checkoutId = medexOrder?.checkoutId;
         paymentOrderCreate.orderRefId = objOrderId;
@@ -194,7 +199,7 @@ const RetailBill = () => {
         //**************** Date Handler Function From reUsble Function Component starts  ******************/
         console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit");
         apiSchemaFormat.orderDisplayId = "";
-        apiSchemaData.changelog=[];
+        apiSchemaData.changelog = [];
         apiSchemaFormat.customerInfo.medexUid =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUid;
         apiSchemaFormat.customerInfo.appUserId =
@@ -306,8 +311,11 @@ const RetailBill = () => {
         //alert(res?.data?.orderId);
         apiSchemaData.orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = res?.data?.orderId;
+        setEstimateOrderId(res?.data?.orderId)
+        setShowPopupEstimate(true)
         //localStorage.setItem("orderId", res?.data?.orderId);
         if (estimateRoutingStatus) {
+
           // router.push({
           //   pathname: "/print/estimatePdf",
           //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
@@ -421,6 +429,7 @@ const RetailBill = () => {
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
+        setApiSchemaData(apiSchemaData);
         if (apiSchemaData?.status == "closed") {
         } else if (apiSchemaData?.status == "cancelled") {
           setTitleDatavalue("Updated Successfully");
@@ -432,7 +441,7 @@ const RetailBill = () => {
           //   pathname: "/print/estimatePdf",
           //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
           // });
-          window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}`);
+          window.open(`/print/estimatePdf?orderId=${apiSchemaData.orderId}`);
         }
       } else {
         setTitleDatavalue("Something went wrong");
@@ -636,6 +645,7 @@ const RetailBill = () => {
     if (apiSchemaData.status === "open") {
       if (router?.query?.visitId) {
         CreateOrdersData();
+        
         if (!estimateRoutingStatus) {
           setTitleDatavalue("Created Successfully");
           setOpen(true);
@@ -685,6 +695,7 @@ const RetailBill = () => {
   };
   const EstimateHandler = () => {
     estimateRoutingStatus = true;
+    
     /*
     if (apiSchemaData.status == "cancelled" && cancelReason == "") {
       alert("Please say the reason for cancel");
@@ -753,7 +764,8 @@ const RetailBill = () => {
     console.log(creditNoteId, "NoteIdcredit");
   };
   const canceRefund = () => {
-    window.open(`../print/creditNotePdf?creditNoteId=${creditNoteId}`);
+    setCreditNotePopup(true);
+    //window.open(`../print/creditNotePdf?creditNoteId=${creditNoteId}`);
   };
   useEffect(() => {
     getData();
@@ -1046,6 +1058,21 @@ const RetailBill = () => {
         />
       </div>
       <div>
+        {/* <DownloadPopup open={showPopup} setOpen={setShowPopup} /> */}
+        <DownloadPopupEstimate
+          orderID={estimateOrderId}
+          open={showPopupEstimate}
+          setOpen={setShowPopupEstimate}
+        />
+      </div>
+      <div>
+        {/* <DownloadPopupEstimate
+        orderID= {apiSchemaData?.orderId}
+        open={showPopupEstimate}
+        setOpen={setShowPopupEstimate}
+        /> */}
+      </div>
+      <div>
         {alertMessageStatus ? (
           <AlertMesseages
             open={alertMessageStatus}
@@ -1071,6 +1098,7 @@ const RetailBill = () => {
             approveDiscount={approveDiscount}
             rejectDiscount={rejectDiscount}
             checkoutHide={checkoutHide}
+            orderID={apiSchemaData.orderId}
           />
           {loading ? <Loader /> : null}
         </div>
