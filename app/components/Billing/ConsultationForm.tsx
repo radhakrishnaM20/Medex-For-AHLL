@@ -337,7 +337,7 @@ const ConsultationForm = ({
                                             )}
                                           >
                                             <div className="text-sm">
-                                              {item?.doctorInfo?.doctorName}
+                                              {item?.doctorInfo?.doctorName} - {item?.specialityInfo?.specialityName}
                                               {/* <p className="text-xs">
                                                 {item?.skuCode}
                                               </p> */}
@@ -370,7 +370,7 @@ const ConsultationForm = ({
                       </div>
                     </Combobox>
                   </div>
-                  <div className="ml-4">
+                  {/* <div className="ml-4">
                     <label htmlFor="">Doctor Speciality</label>
                     <input
                       type="text"
@@ -378,7 +378,7 @@ const ConsultationForm = ({
                       disabled={true}
                       className="border w-64 rounded-md mt-1  border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                     />
-                  </div>
+                  </div> */}
                 </div>
                 <div>
                   <div className="mt-3">

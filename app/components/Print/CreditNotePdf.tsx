@@ -39,7 +39,7 @@ const router = useRouter()
     let windowUrl = 
     `https://ahll.play.medeintegra.app/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
     //'https://ahll.play.medeintegra.app' + window.location.pathname + window.location.search;
-    + window.location.pathname + window.location.search;
+    //+ window.location.pathname + window.location.search;
     console.log(windowUrl, "PathName")
     ahllbillingService.sendWindowurl(windowUrl).then(
       (response: any) => {

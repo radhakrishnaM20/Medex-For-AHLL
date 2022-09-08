@@ -35,7 +35,7 @@ const CashPdf = ({download, setDownload}:any) => {
 
   const sendWindowUrl = () => {
     let windowUrl = 
-    `https://ahll.play.medeintegra.app/print/cashPdf?orderId${orderId}&authToken=${exchangeToken}`
+    `https://ahll.play.medeintegra.app/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}`
     //'https://ahll.play.medeintegra.app' + window.location.pathname + window.location.search
     ahllbillingService.sendWindowurl(windowUrl).then(
       (response: any) => {
