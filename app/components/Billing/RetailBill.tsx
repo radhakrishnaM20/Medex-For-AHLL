@@ -27,9 +27,9 @@ import ahllbillingPrefernceService from "../../services/preferenceService";
 import ApplyDiscount from "./ApplyDiscount";
 import ConsultationForm from "./ConsultationForm";
 import creditNoteService from "../../services/creditNote.service";
-import { Sku_Type } from "../../models/MedexSku";
 import DownloadPopupEstimate from "../Utility/DownloadPopupEstimate";
-import DownloadPopup from "../Utility/DownloadPopup";
+import CreditNotePopup from "../Utility/CreditNotePopup";
+import { Sku_Type } from "../../models/MedexSku";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -66,8 +66,10 @@ const RetailBill = () => {
   const [openConsultation, setOpenConsultation] = useState(false);
   const [consultationData, setConsultationData] = useState({});
   const [checkoutHide, setCheckoutHide] = useState(false);
-const [estimateOrderId, setEstimateOrderId] =useState("")
+  const [estimateOrderId, setEstimateOrderId] =useState("")
   let estimateRoutingStatus = false;
+
+  let creditNoteID;
   // let getDiscountStatus;
   const getData = async () => {
     let amountPaid = 0;
@@ -760,9 +762,15 @@ const [estimateOrderId, setEstimateOrderId] =useState("")
         console.log(creditNoteData, "creditNoteData");
         setCreditNoteId(creditNoteData?.creditNoteId);
       }
+      creditNoteID = creditNoteData?.creditNoteId;
+      //setCreditNotePopup(true);
+      
     });
-    console.log(creditNoteId, "NoteIdcredit");
+  
   };
+  console.log(creditNoteID, "CreditNoteId")
+  console.log(creditNoteId, "NoteIdcredit");
+
   const canceRefund = () => {
     setCreditNotePopup(true);
     //window.open(`../print/creditNotePdf?creditNoteId=${creditNoteId}`);
@@ -1058,7 +1066,6 @@ const [estimateOrderId, setEstimateOrderId] =useState("")
         />
       </div>
       <div>
-        {/* <DownloadPopup open={showPopup} setOpen={setShowPopup} /> */}
         <DownloadPopupEstimate
           orderID={estimateOrderId}
           open={showPopupEstimate}
@@ -1066,11 +1073,11 @@ const [estimateOrderId, setEstimateOrderId] =useState("")
         />
       </div>
       <div>
-        {/* <DownloadPopupEstimate
-        orderID= {apiSchemaData?.orderId}
-        open={showPopupEstimate}
-        setOpen={setShowPopupEstimate}
-        /> */}
+        <CreditNotePopup
+        creditNoteID={creditNoteId}
+        open={creditNotePopup}
+        setOpen={setCreditNotePopup}
+        />
       </div>
       <div>
         {alertMessageStatus ? (

@@ -3,8 +3,6 @@ import React, { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import { saveAs } from "file-saver";
 import ahllbillingService from "../../services/ahllbilling.service";
-import DownloadPopup from "../Utility/DownloadPopup";
-
 
 const Invoicepdf = ({download, setDownload}:any) => {
   const { orderId, authToken }: any = useRouter().query;
@@ -63,10 +61,7 @@ const Invoicepdf = ({download, setDownload}:any) => {
   return (
     <>
     {download == true? sendWindowUrl() : null}
-    {/* <DownloadPopup
-    orderId={orderId}
-    authToken={authToken}
-    /> */}
+  
     <div className="divide-y-2 pb-10 m-6">
       <div className="row flex justify-between mb-4">
         <div className="col"> 

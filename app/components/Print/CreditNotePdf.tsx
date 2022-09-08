@@ -5,12 +5,16 @@ import ahllbillingService from "../../services/ahllbilling.service";
 import creditNoteService from "../../services/creditNote.service";
 import { saveAs } from 'file-saver';
 
-const CreditNotePdf = () => {
+const CreditNotePdf = ({downloadCreditNote, setDownloadCreditNote,creditNoteID}:any) => {
   const [creditNote, setCreditNote] = useState<any>();
 const router = useRouter()
-  const creditNoteId  = router.query?.creditNoteId;
+  //const creditNoteId  = router.query?.creditNoteId;
+  const { orderId, authToken }: any = useRouter().query;
 
-  console.log(creditNoteId, "thisiscreditnote")
+  const exchangeToken  = localStorage.getItem("exchangeToken");
+
+  console.log(creditNoteID, "thisiscreditnooote")
+  console.log(orderId, "thisoRDERiD")
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -21,18 +25,21 @@ const router = useRouter()
     creditNoteService
       .getCreditNoteByCrditNoteId(
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        creditNoteId
+        creditNoteID
       )
       .then((response) => {
         setCreditNote({ ...response?.data?.CreditNote });
 
-        sendWindowUrl()
+        //sendWindowUrl()
       });
   }, [loggedInUser]);
   console.log(creditNote, "ccccccc")
 
   const sendWindowUrl = () => {
-    let windowUrl = 'https://ahll.play.medeintegra.app' + window.location.pathname + window.location.search;
+    let windowUrl = 
+    `https://ahll.play.medeintegra.app/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
+    //'https://ahll.play.medeintegra.app' + window.location.pathname + window.location.search;
+    + window.location.pathname + window.location.search;
     console.log(windowUrl, "PathName")
     ahllbillingService.sendWindowurl(windowUrl).then(
       (response: any) => {
@@ -45,6 +52,8 @@ const router = useRouter()
   }
 
   return (
+    <>
+    {downloadCreditNote == true? sendWindowUrl() : null}
     <div>
       <div className="divide-y-2 pb-10 my-10 mx-6">
         <div className="row flex justify-between mb-4">
@@ -292,6 +301,7 @@ const router = useRouter()
         </div>
       </div>
     </div>
+    </>
   );
 };
 
