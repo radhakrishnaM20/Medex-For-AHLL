@@ -40,6 +40,8 @@ const ConsultationForm = ({
       new Date(unix).getDate()
     );
   };
+  
+// var placeholderData = `${item?.doctorInfo?.doctorName} - ${item?.specialityInfo?.specialityName}`
 
   const getPlanDetails = async () => {
     const getData: any =
@@ -276,7 +278,7 @@ const ConsultationForm = ({
                 </div> */}
                 <div className="flex mt-3">
                   <div>
-                    <label htmlFor="">Select Doctor</label>
+                    <label htmlFor="">Select Speciality with Doctor name</label>
                     <Combobox
                       as="div"
                       value={doctorsList}
@@ -287,7 +289,7 @@ const ConsultationForm = ({
                       {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
                       <div className="relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
                         <Combobox.Input
-                          placeholder="Search Item......"
+                          placeholder= "Select items..."
                           className="w-64 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                           onChange={(e) => {
                             filterDoctor(e);
