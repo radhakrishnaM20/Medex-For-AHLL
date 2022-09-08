@@ -190,6 +190,8 @@ const ViewCustomPage = () => {
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
 
+        apiSchemaFormat.customPriceRemarks = ""
+
         setTableItemData(medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
@@ -288,6 +290,8 @@ const ViewCustomPage = () => {
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
         apiSchemaFormat.status = "New Visit"; // MedexOrderStatus.OPEN;
 
+        apiSchemaFormat.customPriceRemarks = ""
+
         setTableItemData([]);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
@@ -296,6 +300,8 @@ const ViewCustomPage = () => {
           apiSchemaData,
           "apiSchemaFormat-apiSchemaData"
         );
+        console.log(apiSchemaFormat, "for custom remarks")
+
         const callingPreference =
           await ahllbillingPrefernceService.getPreferences();
         callingPreference?.data?.preferences?.map((res) => {
@@ -658,6 +664,11 @@ const ViewCustomPage = () => {
     if (count > 0) {
       setAlertMessageStatus(true);
       setAlertMessage("Please add price to item");
+      return;
+    }
+    if(!customPriceRemarks){
+      setAlertMessageStatus(true);
+      setAlertMessage("Please Enter Remarks");
       return;
     }
     // console.log(apiSchemaData, "ApischemaData");

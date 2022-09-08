@@ -92,5 +92,7 @@ export const ordersSchema = {
     sponsorAmount: 0,
     emiDocuments: "",
     instructions: ""
-  }
+  },
+
+  customPriceRemarks : ""
 };

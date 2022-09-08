@@ -16,6 +16,7 @@ import ahllbillingPrefernceService from "../../services/preferenceService";
 import { DiscountType } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
 import Router from "next/router";
+import CustomPriceRemarks from "./CustomPriceRemarks";
 
 import Reffered from "./Reffered";
 import TransactionHistory from "./TransactionHistory";
@@ -888,7 +889,7 @@ const CustomApproval = () => {
         }
       </div>
 
-      <div style={{ marginTop: "10%" }}>
+     <div style={{ marginTop: "10%" }}>
         {/* {apiSchemaData?.orderType === MedexOrderType.RETAIL || apiSchemaData?.rateCardInfo?.rateCardId ? ( */}
         {apiSchemaData.status === MedexOrderStatus.OPEN ||
           apiSchemaData.status === MedexOrderStatus.NEW ? (
@@ -907,7 +908,12 @@ const CustomApproval = () => {
             <Message apiSchemaData={apiSchemaData} setApiSchemaData={setApiSchemaData}
               creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
       </div> */}
-
+<div>
+  <CustomPriceRemarks
+  ApiData={apiSchemaData}
+  setApiSchemaData={setApiSchemaData}
+  />
+</div>
       <div>
         <ItemsList
           ApiData={apiSchemaData}
