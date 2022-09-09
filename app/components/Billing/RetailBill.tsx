@@ -298,6 +298,7 @@ const RetailBill = () => {
 
   //====================================Create order ===============================
   const CreateOrdersData = async () => {
+
     let openDate = moment(new Date()).unix();
     apiSchemaData.openInfo.openedAt = openDate;
     apiSchemaData.status = MedexOrderStatus.OPEN;
@@ -439,11 +440,13 @@ const RetailBill = () => {
           router.push("./openBill");
         }
         if (estimateRoutingStatus) {
+          setEstimateOrderId(res?.data?.orderId)
+        setShowPopupEstimate(true)
           // router.push({
           //   pathname: "/print/estimatePdf",
           //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
           // });
-          window.open(`/print/estimatePdf?orderId=${apiSchemaData.orderId}`);
+         // window.open(`/print/estimatePdf?orderId=${apiSchemaData.orderId}`);
         }
       } else {
         setTitleDatavalue("Something went wrong");
@@ -653,6 +656,7 @@ const RetailBill = () => {
           setOpen(true);
         }
       } else {
+      
         updateOpenOrder();
         if (!estimateRoutingStatus) {
           setTitleDatavalue("Updated Successfully");
