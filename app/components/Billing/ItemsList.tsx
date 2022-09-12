@@ -370,6 +370,14 @@ const ItemsList = ({
                         Rate Card
                       </th>
                     ) : null}
+                    {ApiData?.orderType === MedexOrderType.CUSTOM ? (
+                      <th
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      >
+                        Maximum UnitPrice
+                      </th>
+                    ) : null}
 
                     <th
                       scope="col"
@@ -535,6 +543,15 @@ const ItemsList = ({
                               {contest?.rateCardName}
                             </td>
                           ) : null}
+
+                          {MedexOrderType.CUSTOM === ApiData?.orderType ? (
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                      
+                              {contest?.item?.itemPrice}
+                          
+                          </td>
+                          ): null }
+
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {MedexOrderType.CUSTOM === ApiData?.orderType ? (

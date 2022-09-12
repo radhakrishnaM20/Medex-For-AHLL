@@ -213,6 +213,8 @@ const CustomApproval = () => {
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
 
+        apiSchemaFormat.customPriceRemarks = ""
+
         setTableItemData(medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(apiSchemaFormat);
@@ -309,6 +311,8 @@ const CustomApproval = () => {
         apiSchemaFormat.supportedDocuments = [];
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
         apiSchemaFormat.status = "New Visit"; // MedexOrderStatus.OPEN;
+
+        apiSchemaFormat.customPriceRemarks = ""
 
         setTableItemData([]);
         //apiSchemaData.push(apiSchemaFormat)
@@ -880,14 +884,14 @@ const CustomApproval = () => {
       <div>
         <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
-      <div>
+      {/* <div>
         {
           apiSchemaData?.rejectInfo?.rejectedReason ?
             <div style={{ marginTop: "10%" }}>
               <CustomCancelApprovalInfo ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
             </div> : null
         }
-      </div>
+      </div> */}
 
      <div style={{ marginTop: "10%" }}>
         {/* {apiSchemaData?.orderType === MedexOrderType.RETAIL || apiSchemaData?.rateCardInfo?.rateCardId ? ( */}

@@ -666,11 +666,11 @@ const ViewCustomPage = () => {
       setAlertMessage("Please add price to item");
       return;
     }
-    if(!customPriceRemarks){
-      setAlertMessageStatus(true);
-      setAlertMessage("Please Enter Remarks");
-      return;
-    }
+    // if(!customPriceRemarks){
+    //   setAlertMessageStatus(true);
+    //   setAlertMessage("Please Enter Remarks");
+    //   return;
+    // }
     // console.log(apiSchemaData, "ApischemaData");
     // window.open(`localhost:3000/print/creditNote?${apiSchemaData?.orderId}`);
     updateOrderDetails();

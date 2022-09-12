@@ -12,8 +12,12 @@ const CustomPriceRemarks = ({
           <div className="rounded-md bg-gray-50 px-6 py-5 sm:flex sm:items-start sm:justify-between">
             
               <div className="mt-3 sm:mt-0 sm:ml-4">
-                <p>
-                    {ApiData?.customPriceRemarks}
+                <p>                   
+                   Remarks : {ApiData?.customPriceRemarks}
+                   <br/>
+                   
+                   Rejected Remarks : {ApiData?.rejectInfo?.rejectedReason}
+                   
                 </p>
                 </div>
             </div>
