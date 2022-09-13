@@ -46,15 +46,30 @@ class IGetsku {
 
   rateCardSkuByText(
     rateCardIds: any,
-    // skuGroup: any,
-    // skuSubGroup: any,
+    skuGroup: any,
+    skuSubGroup: any,
     text: any
   ) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.sku.skuByText}?ratecardIds=${rateCardIds}&searchText=${text}`,
+      url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.sku.skuByText}?ratecardIds=${rateCardIds}&skuGroupId=${skuGroup}&skuSubGroupId=${skuSubGroup}&searchText=${text}`,
     });
   }
+
+  rateCardSkuGroup(rateCardIds: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.sku.skuGroup}?ratecardIds=${rateCardIds}`,
+    });
+  }
+
+  rateCardSkuSubGroup(rateCardIds: any, skuGroup: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.sku.skuSubGroup}?ratecardIds=${rateCardIds}&skuGroupId=${skuGroup}`,
+    });
+  }
+
   createSKU(skudata: any) {
     // let utl1 = `${this.skuConfig.url}/${this.skuConfig.path.sku.skucreate}`;
     //alert(utl1)

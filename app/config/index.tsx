@@ -342,6 +342,8 @@ class CONFIG {
         exchangeToken: "ahll/token/exchange",
         sku: {
           skuByText: "ratecards/skus/search",
+          skuGroup: "ratecards/skuGroups",
+          skuSubGroup: "ratecards/skuSubGroups",
         },
       },
     };
