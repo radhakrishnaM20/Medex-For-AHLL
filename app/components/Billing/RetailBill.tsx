@@ -28,6 +28,7 @@ import ApplyDiscount from "./ApplyDiscount";
 import ConsultationForm from "./ConsultationForm";
 import creditNoteService from "../../services/creditNote.service";
 import { Sku_Type } from "../../models/MedexSku";
+import BillSponsorInfo from "./BillSponsorInfo";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -76,8 +77,8 @@ const RetailBill = () => {
         setDiscountInfo(medexOrder?.discountInfo);
         amountPaid = Number(medexOrder?.amountPaid);
         //localStorage.setItem("orderId", objOrderId);
-        console.log(medexOrder,`medexOrdermedexOrder`)
-        apiSchemaData.changelog=medexOrder?.changelog;
+        console.log(medexOrder, `medexOrdermedexOrder`);
+        apiSchemaData.changelog = medexOrder?.changelog;
         apiSchemaFormat.orderId = objOrderId;
         apiSchemaFormat.checkoutId = medexOrder?.checkoutId;
         paymentOrderCreate.orderRefId = objOrderId;
@@ -114,14 +115,17 @@ const RetailBill = () => {
         apiSchemaFormat.referralInfo.referrerNameId =
           medexOrder?.referralInfo?.referrerNameId;
 
-        apiSchemaFormat.employerInfo.employerId =
-          medexOrder?.employerInfo?.employerId;
-        apiSchemaFormat.employerInfo.employerName =
-          medexOrder?.employerInfo?.employerName;
-        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
-          medexOrder?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
-        apiSchemaFormat.employerInfo.employerAddress =
-          medexOrder?.employerInfo?.employerAddress;
+        apiSchemaFormat.employerInfo =
+          medexOrder?.data?.ahllVisit?.employerInfo;
+
+        // apiSchemaFormat.employerInfo.employerId =
+        //   medexOrder?.employerInfo?.employerId;
+        // apiSchemaFormat.employerInfo.employerName =
+        //   medexOrder?.employerInfo?.employerName;
+        // apiSchemaFormat.employerInfo.employeeIdentityDocuments =
+        //   medexOrder?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
+        // apiSchemaFormat.employerInfo.employerAddress =
+        //   medexOrder?.employerInfo?.employerAddress;
 
         apiSchemaFormat.agreementInfo.agreementId =
           medexOrder?.agreementInfo?.agreementId;
@@ -192,9 +196,9 @@ const RetailBill = () => {
         );
 
         //**************** Date Handler Function From reUsble Function Component starts  ******************/
-        console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit");
+        console.log(medexOrder?.data?.ahllVisit, "medexOrder for visit");
         apiSchemaFormat.orderDisplayId = "";
-        apiSchemaData.changelog=[];
+        apiSchemaData.changelog = [];
         apiSchemaFormat.customerInfo.medexUid =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUid;
         apiSchemaFormat.customerInfo.appUserId =
@@ -224,14 +228,17 @@ const RetailBill = () => {
         apiSchemaFormat.referralInfo.referrerName = "";
         apiSchemaFormat.referralInfo.referrerNameId = "";
 
-        apiSchemaFormat.employerInfo.employerId =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
-        apiSchemaFormat.employerInfo.employerName =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
-        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
-        apiSchemaFormat.employerInfo.employerAddress =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
+        apiSchemaFormat.employerInfo =
+          medexOrder?.data?.ahllVisit?.employerInfo;
+
+        // apiSchemaFormat.employerInfo.employerId =
+        //   medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
+        // apiSchemaFormat.employerInfo.employerName =
+        //   medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
+        // apiSchemaFormat.employerInfo.employeeIdentityDocuments =
+        //   medexOrder?.data?.ahllVisit?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
+        // apiSchemaFormat.employerInfo.employerAddress =
+        //   medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
 
         apiSchemaFormat.agreementInfo.agreementId = "";
         apiSchemaFormat.agreementInfo.agreementName = "";
@@ -286,7 +293,6 @@ const RetailBill = () => {
       console.log(error.message);
     }
   };
-
   console.log(apiSchemaData, "api schema data first");
 
   //====================================Create order ===============================
@@ -1035,6 +1041,7 @@ const RetailBill = () => {
   };
 
   console.log(discountInfo, " discount info");
+  // console.log(apiSchemaData, "dataaapiii")
 
   return (
     <>
@@ -1076,6 +1083,12 @@ const RetailBill = () => {
         </div>
         <div className="flex-1 overflow-y-auto overflow-x-hidden mb-12">
           <BillCustomerInfo customerDetails={apiSchemaData} />
+          
+          {apiSchemaData?.employerInfo?.employerId === null ||
+          apiSchemaData?.employerInfo?.employerId === undefined ||
+          apiSchemaData?.employerInfo?.employerId === "" ? null : (
+            <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
+          )}
 
           <Reffered
             ApiData={apiSchemaData}
