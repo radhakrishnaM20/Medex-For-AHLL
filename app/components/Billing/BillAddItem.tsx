@@ -120,14 +120,14 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
     );
     setRateCardIds(rateCardId?.data?.facility?.[0]?.rateCardInfo);
     setAllRateCardForFilter(rateCardId?.data?.facility?.[0]?.rateCardInfo);
-    console.log(rateCardId?.data?.facility?.[0]?.rateCardInfo, "rate card id");
+    //console.log(rateCardId?.data?.facility?.[0]?.rateCardInfo, "rate card id");
   };
   console.log(getRateCardIds, "all rate card ids");
   let collectRateCardId: any = [];
   getRateCardIds?.map((rateCardIds: any) => {
     collectRateCardId.push(rateCardIds.rateCardId);
   });
-  console.log(collectRateCardId, " get rate card id");
+  //console.log(collectRateCardId, " get rate card id");
   //================================getting group and subGroup====================================
   const groupService = async (rateCardId: any) => {
     if (searchItemFrom === SearchItemFrom.RATE_CARD) {
