@@ -638,9 +638,9 @@ const ItemsList = ({
                               {contest?.discountInfo?.isDiscountApplicable
                                 ? Number(
                                   contest?.priceAfterDiscount
-                                    ? contest?.priceAfterDiscount
+                                    ? Math.round(contest?.priceAfterDiscount)
                                     : contest?.price
-                                      ? contest?.price
+                                      ? Math.round(contest?.price)
                                       : 0
                                 )
                                 : "Not Aplicable"}
