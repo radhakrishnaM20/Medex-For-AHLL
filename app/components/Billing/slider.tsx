@@ -25,7 +25,7 @@ export default function Slider({
         a: any,
         b: any
       ) {
-        return a.itemInfo.itemName.localeCompare(b.itemInfo.itemName); //using String.prototype.localCompare()
+        return a.itemInfo.skuName.localeCompare(b.itemInfo.skuName); //using String.prototype.localCompare()
       });
       setSortingData([...sortDataByAscendingOrder]);
     }
@@ -34,7 +34,7 @@ export default function Slider({
         a: any,
         b: any
       ) {
-        return b.itemInfo.itemName.localeCompare(a.itemInfo.itemName); //using String.prototype.localCompare()
+        return b.itemInfo.skuName.localeCompare(a.itemInfo.skuName); //using String.prototype.localCompare()
       });
       setSortingData([...sortDataByDescendingOrder]);
     }
@@ -74,8 +74,10 @@ export default function Slider({
                     <div className="px-1 sm:px-6">
                       <div className="flex items-start justify-between">
                         <Dialog.Title className="text-lg font-medium text-gray-900">
-                          {title ?  title : inclusions?.itemName}
-                          {inclusions ? "": (
+                          {title ? title : inclusions?.skuName}
+                          {inclusions ? (
+                            ""
+                          ) : (
                             <div className="px-6 py-4  text-left whitespace-nowrap text-sm text-gray-500">
                               Sort By
                               <select
@@ -122,7 +124,9 @@ export default function Slider({
                       {searchItemFrom == "sku" ? <ViewCustomItems /> : null}
 
                       {inclusions ? (
-                        <ViewCoorporatePackageItems inclusions={inclusions?.inclusions} />
+                        <ViewCoorporatePackageItems
+                          inclusions={inclusions?.inclusions}
+                        />
                       ) : null}
                     </div>
                   </div>
