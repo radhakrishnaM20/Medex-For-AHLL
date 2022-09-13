@@ -214,7 +214,7 @@ const BillActionCenter = ({
         refundDetailsBank.accountNo === null ||
         refundDetailsBank.ifsc === null ||
         reason === "" ||
-        blobUrl === "" ||
+        blobUrl === [] ||
         refundDetailsBank.accountName === "" ||
         refundDetailsBank.accountNo === "" ||
         refundDetailsBank.ifsc === ""
