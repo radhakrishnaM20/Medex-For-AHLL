@@ -201,7 +201,7 @@ function CreditNote() {
     setCancelItems(selectedRateCardList);
   };
 
-  
+
   useEffect(() => {
     getOrderIdDetails();
 
@@ -432,7 +432,7 @@ function CreditNote() {
     //   clientType: CLIENT_TYPE,
     // },
   };
-
+  console.log(creditNoteShema, "creditNoteShema")
   const orderSchema = {
     order: orderData,
     creditNote: creditNoteShema,

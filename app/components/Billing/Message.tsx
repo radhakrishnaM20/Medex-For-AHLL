@@ -6,7 +6,6 @@ import blobService from "../../services/blob.service";
 import { nanoid } from "nanoid";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 
-
 const Message = ({
   apiSchemaData,
   setApiSchemaData,
@@ -21,22 +20,28 @@ const Message = ({
   refundDetailsUpi,
   setRefundDetailsUpi,
   refundMode,
-  setRefundMode
+  setRefundMode,
 }: any) => {
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [showDocuments, setShowDocuments] = useState(false);
   const [refundTo, setRefundTo] = useState("");
- 
 
   const loggedInUserPreferences: any = useAppSelector(
     (state) => state.preferences
   );
 
-  //console.log("loggedInUserPreferences", loggedInUserPreferences);
-  const preference = loggedInUserPreferences.find(
-    (pref: any) => pref.preferenceType === PREFERENCE_TYPES.BILLING
-  );
-
+  let preference: any = "";
+  console.log("loggedInUserPreferences", loggedInUserPreferences);
+  if (
+    loggedInUserPreferences === undefined ||
+    loggedInUserPreferences === null ||
+    JSON.stringify(loggedInUserPreferences) === "{}"
+  ) {
+  } else {
+    preference = loggedInUserPreferences?.find(
+      (pref: any) => pref.preferenceType === PREFERENCE_TYPES.BILLING
+    );
+  }
 
   const handler = (e: any) => {
     setReason(e.target.value);
@@ -61,7 +66,7 @@ const Message = ({
   };
 
   const handleRefundToChange = (e: any) => {
-    setRefundTo(e.target.value);
+    setRefundTo("");
   };
 
   const getBankDetails = (e: any) => {
@@ -70,11 +75,7 @@ const Message = ({
       ...refundDetailsBank,
       [name]: value,
     });
-    
-
-   
   };
-
 
   const getUpiDetails = (e: any) => {
     const { name, value } = e.target;
@@ -82,7 +83,6 @@ const Message = ({
       ...refundDetailsUpi,
       [name]: value,
     });
-
   };
 
   const fileHandler = async (event: any) => {
@@ -109,9 +109,8 @@ const Message = ({
   };
 
   // console.log("blobbb", blobUrl);
-  console.log("apischemadataaaaa", apiSchemaData);
 
-  apiSchemaData.refundInfo.refundTo = refundTo;
+  apiSchemaData.refundInfo.refundTo = "";
   apiSchemaData.refundInfo.refundTypes.refundType = refundMode;
   if (refundMode === "bank_transfer") {
     apiSchemaData.refundInfo.refundTypes.refundDetails = refundDetailsBank;
@@ -120,14 +119,14 @@ const Message = ({
   if (refundMode === "upi") {
     apiSchemaData.refundInfo.refundTypes.refundDetails = refundDetailsUpi;
   }
-
-  console.log(refundDetailsBank,"bank details for state")
+  console.log(apiSchemaData, "apischemadatadatadata");
+  console.log(refundDetailsBank, "bank details for state");
 
   return (
     <div className="w-full  px-5 py-3 border-t border-grey-200 space-y-3">
       {/* <form onSubmit={handleSubmit(reasonHandler)}> */}
       <div className="md:flex md:flex-row w-full flex-col md:space-x-10 md:space-y-0 space-x-0 space-y-2">
-        <select
+        {/* <select
           id="clientType"
           name="clientType"
           autoComplete="clientType"
@@ -140,10 +139,11 @@ const Message = ({
           <option value="" disabled={true}>
             Select Client Type{" "}
           </option>
-
-          <option value="customer">Customer</option>
-          <option value="employer">Employer</option>
-        </select>
+          {/* {apiSchemaData.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
+            <option value="employer">Employer</option>
+          ) : null} */}
+          {/* <option value="customer">Customer</option>
+        </select> */} 
 
         <select
           id="refundMode"
@@ -158,11 +158,13 @@ const Message = ({
             Select Refund Mode{" "}
           </option>
 
-          {preference?.preferenceInfo?.refundConfig?.refundModes?.map(
-            (refundType: any) => (
-              <option value={refundType?.type}>{refundType?.type}</option>
-            )
-          )}
+          {preference === undefined || preference === null || preference === ""
+            ? null
+            : preference?.preferenceInfo?.refundConfig?.refundModes?.map(
+                (refundType: any) => (
+                  <option value={refundType?.type}>{refundType?.type}</option>
+                )
+              )}
         </select>
       </div>
 
@@ -199,35 +201,34 @@ const Message = ({
               className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
               placeholder="ifsc"
             />
-            
-              <div
-                className="sm:col-span-1 mt-3  w-44"
-                onMouseEnter={() => setShowDocuments(true)}
-                onMouseLeave={() => setShowDocuments(false)}
-              >
-                <p className="text-sm font-medium text-gray-500 -mt-3">
-                  Upload Documents.
-                </p>
-                <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
-                  <label className="w-44 flex flex-col items-center  bg-white text-blue rounded-lg shadow-sm tracking-wide uppercase border border-blue cursor-pointer ">
-                    <svg
-                      className="w-6 h-6"
-                      fill="currentColor"
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 20 20"
-                    >
-                      <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
-                    </svg>
-                    <span className="mt-2 text-sm">Select a file</span>
-                    <input
-                      type="file"
-                      className="hidden"
-                      onChange={(e) => fileHandler(e)}
-                    />
-                  </label>
-                </dd>
-              </div>
-            
+
+            <div
+              className="sm:col-span-1 mt-3  w-44"
+              onMouseEnter={() => setShowDocuments(true)}
+              onMouseLeave={() => setShowDocuments(false)}
+            >
+              <p className="text-sm font-medium text-gray-500 -mt-3">
+                Upload Documents.
+              </p>
+              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
+                <label className="w-44 flex flex-col items-center  bg-white text-blue rounded-lg shadow-sm tracking-wide uppercase border border-blue cursor-pointer ">
+                  <svg
+                    className="w-6 h-6"
+                    fill="currentColor"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 20 20"
+                  >
+                    <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                  </svg>
+                  <span className="mt-2 text-sm">Select a file</span>
+                  <input
+                    type="file"
+                    className="hidden"
+                    onChange={(e) => fileHandler(e)}
+                  />
+                </label>
+              </dd>
+            </div>
           </div>
         </div>
       ) : null}

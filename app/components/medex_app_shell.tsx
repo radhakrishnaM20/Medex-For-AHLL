@@ -8,7 +8,6 @@ import {
   Transition,
 } from "@headlessui/react";
 import {
-  ClockIcon,
   HomeIcon,
   MenuAlt1Icon,
   ViewListIcon,
@@ -113,28 +112,6 @@ const secondaryNavigation = [
   { name: "Help", href: "#", icon: QuestionMarkCircleIcon },
   { name: "Privacy", href: "#", icon: ShieldCheckIcon },
 ];
-const cards = [
-  { name: "Account balance", href: "#", icon: ScaleIcon, amount: "$30,659.45" },
-  // More items...
-];
-const transactions = [
-  {
-    id: 1,
-    name: "Payment to Molly Sanders",
-    href: "#",
-    amount: "$20,000",
-    currency: "USD",
-    status: "success",
-    date: "July 11, 2020",
-    datetime: "2020-07-11",
-  },
-  // More transactions...
-];
-const statusStyles = {
-  success: "bg-green-100 text-green-800",
-  processing: "bg-yellow-100 text-yellow-800",
-  failed: "bg-gray-100 text-gray-800",
-};
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
@@ -293,8 +270,8 @@ function MedeXAppShell({
                           href={item.href}
                           className={classNames(
                             item.current
-                              ? "bg-primary-800 text-white"
-                              : "text-primary-100 hover:text-white hover:bg-primary-600",
+                              ? "bg-primary-800 text-onPrimary"
+                              : "text-onSecondary hover:text-white hover:bg-primary-600",
                             "group flex items-center px-2 py-2 text-base font-medium rounded-md"
                           )}
                           aria-current={item.current ? "page" : undefined}
@@ -313,7 +290,7 @@ function MedeXAppShell({
                           <a
                             key={item.name}
                             href={item.href}
-                            className="group flex items-center px-2 py-2 text-base font-medium rounded-md text-primary-100 hover:text-white hover:bg-primary-600"
+                            className="group flex items-center px-2 py-2 text-base font-medium rounded-md text-onSecondary hover:text-white hover:bg-primary-600"
                           >
                             <item.icon
                               className="mr-4 h-6 w-6 text-primary-200"
@@ -324,10 +301,13 @@ function MedeXAppShell({
                         ))}
                       </div>
                     </div>
+
                   </nav>
+
                 </Dialog.Panel>
               </Transition.Child>
               <div className="flex-shrink-0 w-14" aria-hidden="true">
+
                 {/* Dummy element to force sidebar to shrink to fit close icon */}
               </div>
             </div>
@@ -338,10 +318,10 @@ function MedeXAppShell({
         <div className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r">
           {/* Sidebar component, swap this element with another sidebar if you like */}
           <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-auto divide-y divide-primary-800">
-            <div className="flex items-center flex-shrink-0 p-4 bg-primary-800">
+            <div className="flex items-center flex-shrink-0 p-4 bg-primary-800 border-b-white">
               <img
                 onClick={() => (window.location.href = "/")}
-                className="h-20 w-auto cursor-pointer mb-4"
+                className="h-12 w-auto cursor-pointer mb-4"
                 src="/ahll_logo_white.png"
                 alt="AHLL"
               />
@@ -357,8 +337,8 @@ function MedeXAppShell({
                     href={item.href}
                     className={classNames(
                       item.current
-                        ? "bg-primary-800 text-primary-50 shadow"
-                        : "text-primary-800 hover:text-primary-50 hover:bg-primary-800",
+                        ? "bg-primary-800 text-onPrimary shadow"
+                        : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
                       "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
                     )}
                     aria-current={item.current ? "page" : undefined}
@@ -377,30 +357,49 @@ function MedeXAppShell({
                     <a
                       key={item.name}
                       href={item.href}
-                      className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-primary-800 hover:text-primary-50 hover:bg-primary-800"
+                      className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-800"
                     >
                       <item.icon className="mr-4 h-6 w-6" aria-hidden="true" />
                       {item.name}
                     </a>
                   ))}
+
+                  <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-auto divide-y divide-primary-800">
+
+                    <button
+                      onClick={localLogout}
+                      className={classNames(
+
+                        "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-800 pl-1"
+                      )}> <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6 mr-4 ml-1 flex-row">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+
+                      </svg>
+
+                      Logout
+
+
+                    </button></div>
+
+
                 </div>
               </div>
             </nav>
           </div>
         </div>
 
-        <div className="lg:pl-64 flex flex-col flex-1">
+        <div className="lg:pl-64 flex flex-col flex-1 h-screen">
           {/* When the mobile menu is open, add `overflow-hidden` to the `body` element to prevent double scrollbars */}
           <Popover
             as="header"
             className={({ open }) =>
               classNames(
-                open ? "fixed inset-0 z-40 overflow-y-auto" : "",
-                "bg-white shadow-sm lg:static lg:overflow-y-visible"
+                open ? "fixed inset-0 z-40 overflow-y-hidden" : "",
+                "bg-white shadow-sm lg:static lg:overflow-y-hidden"
               )
             }
           >
-            <div className="w-full mx-auto px-4 py-2 sm:px-6 lg:px-8 border-b">
+            <div className="w-full mx-auto px-4 py-2 sm:px-6 lg:px-8 border-b overflow-hidden">
               <div className="relative flex justify-between xl:grid xl:grid-cols-12 lg:gap-8">
                 <div
                   className="min-w-0 flex-1 md:px-8 lg:px-0 xl:col-span-8"
@@ -442,6 +441,7 @@ function MedeXAppShell({
                     )}
                   </Popover.Button>
                 </div>
+
                 <div className="hidden lg:flex lg:items-center lg:justify-end xl:col-span-4">
                   <button
                     onClick={supportHandler}
@@ -450,15 +450,16 @@ function MedeXAppShell({
                     Get Support
                   </button>
 
-                  {/*<a*/}
-                  {/*    href="#"*/}
-                  {/*    className="ml-5 flex-shrink-0 bg-white rounded-full p-1 text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500"*/}
-                  {/*>*/}
-                  {/*  <span className="sr-only">View notifications</span>*/}
-                  {/*  <BellIcon className="h-6 w-6" aria-hidden="true" />*/}
-                  {/*</a>*/}
+                  {/* <a
+                     href="#"
+                     className="ml-5 flex-shrink-0 bg-white rounded-full p-1 text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500"
+                  >
+                   <span className="sr-only">View notifications</span>
+                   <BellIcon className="h-6 w-6" aria-hidden="true" />
+                  </a> */}
 
                   {/* Profile dropdown */}
+
                   <Menu as="div" className="flex-shrink-0 relative ml-5">
                     <div>
                       <Menu.Button className="bg-white rounded-full flex focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500">
@@ -480,7 +481,7 @@ function MedeXAppShell({
                       leaveTo="transform opacity-0 scale-95"
                     >
                       <Menu.Items className="origin-top-right absolute z-10 right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 py-1 focus:outline-none">
-                        {userNavigation.map((item) => (
+                        {secondaryNavigation.map((item) => (
                           <Menu.Item key={item.name}>
                             {({ active }) => (
                               <a
@@ -513,10 +514,11 @@ function MedeXAppShell({
                     </Transition>
                   </Menu>
                 </div>
+
               </div>
             </div>
 
-            <main className="flex-1">{children}</main>
+            <main className="flex-1 overflow-scroll">{children}</main>
           </Popover>
         </div>
       </div>

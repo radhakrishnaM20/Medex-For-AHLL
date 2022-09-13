@@ -15,8 +15,8 @@ function PendingDiscountOrders() {
   const routeHandler = (contest: any) => {
     if (MedexOrderType.RETAIL === contest.orderType) {
       Router.push({
-        pathname: "/billing/retailBill",
-        query: { orderId: contest?.orderId, toApprove: "true" },
+        pathname: "/billing/discountApprovalPage",
+        query: { orderId: contest?.orderId },
       });
     }
     // if (MedexOrderType.CUSTOM === contest.orderType) {

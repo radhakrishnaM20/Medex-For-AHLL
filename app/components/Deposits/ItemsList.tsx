@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { table } from "console";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import rateCard from "../../pages/billing/rateCard";
+import Slider from "../Billing/slider";
 
 const ItemsList = ({
   tableItemData,
@@ -14,6 +15,10 @@ const ItemsList = ({
 }: any) => {
   const [show, setShow] = useState(false);
   const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();
+
+  const [sliderInclusions, setSliderInclusions] = useState([])
+
+
   console.log(hidecancel, "hidecancel");
 
   console.log(ApiData, "tableItemData while adding in items");
@@ -103,8 +108,9 @@ const ItemsList = ({
   };
   console.log(ApiData, "api data in setting total amount");
 
-  const showSlider = () => {
+  const showSlider = (contest: any) => {
     setShow(true);
+    setSliderInclusions(contest?.inclusions)
   };
 
   return (
@@ -125,25 +131,31 @@ const ItemsList = ({
                     >
                       SL. NO
                     </th>
-                    {ApiData?.orderType === MedexOrderType.RETAIL ? (
+                    {/* {ApiData?.orderType === MedexOrderType.RETAIL ? (
                       <th
                         scope="col"
                         className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
                       >
                         Rate Card
                       </th>
-                    ) : null}
+                    ) : null} */}
 
-                    {ApiData?.orderType ===
-                    MedexOrderType.CORPORATE_AGREEMENT ? (
-                      <th
+                    {/* {ApiData?.orderType ===
+                    MedexOrderType.CORPORATE_AGREEMENT ? ( */}
+                      {/* <th
                         scope="col"
                         className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
                       >
                         Package Name
-                      </th>
-                    ) : null}
+                      </th> */}
+                    {/* ) : null} */}
                    <th
+                      scope="col"
+                      className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                    >
+                      Item Name
+                    </th>
+                    <th
                       scope="col"
                       className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
                     >
@@ -161,12 +173,12 @@ const ItemsList = ({
                     >
                       Sub Group
                     </th>
-                    <th
+                    {/* <th
                       scope="col"
                       className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
                     >
                       ITEM Details
-                    </th>
+                    </th> */}
                     <th
                       scope="col"
                       className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
@@ -209,7 +221,9 @@ const ItemsList = ({
                         contest?.packageName,
                         ApiData?.orderType,
                         "packageName"
+                        
                       );
+                      console.log(contest, "for slider")
                       const message = "No items Added";
                       console.log(
                         ApiData?.lineItems?.filter(
@@ -262,7 +276,7 @@ const ItemsList = ({
                               <div>
                                 {contest.inclusions.length > 0 ? (
                                   <a
-                                    onClick={(e) => showSlider()}
+                                   // onClick={(e) => showSlider()}
                                     className="underline text-center text-grey-700 mt-2 mr-2 cursor-pointer"
                                   >
                                     {contest?.itemName}
@@ -273,20 +287,38 @@ const ItemsList = ({
                               </div>
                             </td>
                           ) : null}
+
+                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+
+                          <div>
+                                {contest.inclusions.length > 0 ? (
+                                  <a
+                                  onClick={(e) => showSlider(contest)}
+                                    className="underline text-center text-grey-700 mt-2 mr-2 cursor-pointer"
+                                  >
+                                    {contest?.itemName}
+                                  </a>
+                                ) : (
+                                  contest?.itemName
+                                )}
+                              </div>
+                         
+                          </td>
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {contest?.itemCode}
                           </td>
+
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {contest?.group?.groupName}
                           </td>
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {contest?.subGroup?.subGroupName}
                           </td>
-                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          {/* <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {contest?.item?.itemName
                               ? contest?.item?.itemName
                               : contest?.itemName}
-                          </td>
+                          </td> */}
 
                           <td className="px-2 py-4  text-center whitespace-nowrap text-sm text-gray-500">
                             
@@ -308,7 +340,7 @@ const ItemsList = ({
                           </td>
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
 
-                          {depositId ? null : (
+                          {depositId || contest?.itemType === "package"? null : (
                             <button
                               type="button"
                               onClick={() => quantityDecrementhanler(idx)}
@@ -320,7 +352,7 @@ const ItemsList = ({
 
                             {tableItemData[idx].quantity}
 
-                            {depositId ? null : (
+                            {depositId || contest?.itemType == "package" ? null : (
                             <button
                               type="button"
                               onClick={() =>
@@ -418,6 +450,14 @@ const ItemsList = ({
           </div>
         </div>
       </div>
+
+      <Slider
+        show={show}
+        setShow={setShow}
+        inclusions={sliderInclusions}
+        tableItemData={tableItemData}
+        apiData={ApiData}
+      ></Slider>
       {/* <Slider
         show={show}
         setShow={setShow}

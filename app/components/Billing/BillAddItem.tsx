@@ -111,13 +111,15 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
     settingAllRateCard();
   }, [allRateCardForFilter]);
   //===================================getting rate card list ===================================
-  
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(loggedInUser,`loggedInUserloggedInUser`)
+  console.log(loggedInUser, `loggedInUserloggedInUser`);
   const gettingRateCardList = async () => {
-    const rateCardId = await conetnt.getFacilityRateCardList(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+    const rateCardId = await conetnt.getFacilityRateCardList(
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    );
     setRateCardIds(rateCardId?.data?.facility?.[0]?.rateCardInfo);
     setAllRateCardForFilter(rateCardId?.data?.facility?.[0]?.rateCardInfo);
     console.log(rateCardId?.data?.facility?.[0]?.rateCardInfo, "rate card id");
@@ -142,7 +144,7 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
       const searchResult: any = await content.getRateCardServiceGroupFilter(
         filter
       );
-    
+
       console.log(
         searchResult?.data?.rateCard,
         "response from servicegroupfilter"
@@ -393,13 +395,10 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
         }
       });
       if (objexist === false) viewAllItems.push(objRateCardSchema);
-
-     
     }
     setViewAllItems([...viewAllItems]);
-   
   };
-  
+
   const showSlider = (e: any) => {
     console.log("showSlider", "retailRateCard");
     setShow(true);
@@ -424,11 +423,11 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
 
   return (
     <div className="border-t bg-white">
-      <div className="p-4">
-        <h3 className="text-lg leading-6 font-medium text-gray-900">
+      <div className="py-6 px-4 grid grid-cols-4 content-center">
+        <h3 className="col-span-1 text-lg leading-6 font-medium text-gray-900 items-center">
           Search and Add an Item
         </h3>
-        <div className="w-full items-center flex justify-between sm:grid-cols-3 py-5 shadow-md">
+        <div className="col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
           <Combobox
             as="div"
             value={selectedItem}
@@ -439,7 +438,7 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
             }}
           >
             {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
-            <div className="relative mt-1 sm:col-span-1 max-w-sm ml-4 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
+            <div className="relative sm:col-span-1 max-w-sm ml-4 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
               <Combobox.Input
                 placeholder="Search Item......"
                 className="w-96 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
@@ -567,10 +566,10 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
             " "
           )}
 
-          <div className="px-4 ">
+          <div className="px-4">
             <button
               onClick={(e) => showSlider(e)}
-              className="underline text-blue-800 mt-2 mr-2 cursor-pointer"
+              className="underline text-blue-800 mr-2 cursor-pointer"
             >
               View Items
             </button>

@@ -127,19 +127,20 @@ export default function Deposits() {
             price: Number(contest?.unitPrice),
             group: contest?.group,
             subGroup: contest?.subGroup,
+            // discountInfo: contest?.discountInfo,
             // targetFacilityInfo: targetFacilityInfo,
             remarks: "",
             isCancelled: false,
             status: "", // will be added in fulfillments
             statusLog: [],
             taxInfo: contest?.taxInfo,
-            discountInfo: contest?.discountInfo,
+            discountInfo: contest?.discountInfo
           };
 
           depositSku.push(lineItems);
         }),
           // (depositSchemaFormat.lineItems = incLineitems),
-          (depositSchemaFormat["lineItems"] = incLineitems);
+          (depositSchemaFormat["lineItems"] = depositSku);
 
         setTableItemData(depositSku);
         setApiSchemaData(depositSchemaFormat);
@@ -166,16 +167,16 @@ export default function Deposits() {
 
 
   const createOrder = () => {
-
-    apiSchemaData.lineItems = incLineitems;
+if(incLineitems.length >0){apiSchemaData.lineItems = incLineitems;}
+    
     let convertToOrder = {
       depositId: depositId,
 
       convertedInfo: {
-        convertedAt: "",
+        convertedAt: moment(new Date()).unix(),
         convertedBy: "",
         orderId: "res?.data?.orderId",
-        convertedOrder: incLineitems,
+        convertedOrder: incLineitems.length >0 ? incLineitems :apiSchemaData.lineItems,
       },
       tableItemData: tableItemData,
       createOrder: apiSchemaData,
@@ -298,6 +299,8 @@ export default function Deposits() {
         getInclusionsAmount={getInclusionsAmount}
         getLineItems={getLineItems}
         defaultCheck={defaultCheck}
+        incLineitems={incLineitems}
+        setIncLineitems={setIncLineitems}
       />
 
       <DepositBillTotal

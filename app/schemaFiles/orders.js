@@ -40,6 +40,7 @@ export const ordersSchema = {
     agreementName: ",",
     sponsorshipPercent: "",
   },
+  changelog:[],
   lineItems: [],
 
   totalAmount: 0,
@@ -54,7 +55,7 @@ export const ordersSchema = {
   },
   closedInfo: {
     closedAt: 0,
-    closedBy: "",
+    closedBy: "", 
     description: "",
   },
   cancelInfo: {
