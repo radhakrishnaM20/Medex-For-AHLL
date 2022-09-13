@@ -156,8 +156,11 @@ export default function MedexUid() {
         let flowName = e.value;
         console.log(flowName, "values of flow");
         let employerInfo: any = null;
-        if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
-            employerInfo = medexUser?.employerInfo;
+        // if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
+        //     employerInfo = medexUser?.employerInfo;
+        // }
+        if( flowName === MedexOrderType.CORPORATE_AGREEMENT){
+            medexUser?.employerInfo?.employerId ? employerInfo = medexUser?.employerInfo : null;
         }
         let billingObject = {
             patientId: AppUserId,

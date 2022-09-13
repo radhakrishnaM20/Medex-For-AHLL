@@ -4,7 +4,7 @@ import { Dialog, Transition } from '@headlessui/react'
 import { CheckIcon } from "@heroicons/react/outline";
 import CreditNotePdf from '../Print/CreditNotePdf';
 
-export default function CreditNotePopup({open, setOpen,creditNoteID}:any) {
+export default function CreditNotePopup({open, setOpen,creditNoteID, }:any) {
 
 
   //let orderId: any = router.query.orderId;
@@ -16,7 +16,7 @@ export default function CreditNotePopup({open, setOpen,creditNoteID}:any) {
 
 
   const sendWindowUrl = () => {
-    setDownloadCreditNote(true)
+    setDownloadCreditNote(true)    
     //alert("Hello")
     // router.push({
     //   pathname: "/print/invoicePdf",
@@ -25,7 +25,7 @@ export default function CreditNotePopup({open, setOpen,creditNoteID}:any) {
     // window.open(
     //   `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
     // );
-    console.log(exchangeToken, "this is the exchange token")
+    console.log(exchangeToken, "this is the  credit uy exchange token")
   };
   //console.log(orderID, "popuporderid")
 

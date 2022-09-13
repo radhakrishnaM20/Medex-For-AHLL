@@ -204,12 +204,9 @@ const BillActionCenter = ({
 
   const PrintEstimatePdf = () => {
       EstimateHandler()
+      //updateHandler()
       
 
-   
-    // EstimateHandler();
-    // setShowPopupEstimate(true)
-    
 
     //window.open(`/print/estimatePdf?orderId=${ApiData?.orderId}`);
     console.log(ApiData, "ApidataInCorporate");
@@ -266,6 +263,7 @@ const BillActionCenter = ({
       setOpen(true);
       return;
     }
+   
 
     const creditNoteShema = {
       invoiceId: "",

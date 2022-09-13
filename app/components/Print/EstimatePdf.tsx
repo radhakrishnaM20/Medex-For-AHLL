@@ -15,6 +15,7 @@ const EstimatePdf = ({
   const router = useRouter()
   const {  authToken }: any = useRouter().query
   const orderId = router.query?.orderID;
+  const ID = router.query?.orderId
   //const authToken = router.query?.authToken;
 
   const { visitId }: any = useRouter().query;
@@ -27,8 +28,37 @@ const EstimatePdf = ({
 
   const [estimateData, setEstimateData] = useState<any>("");
   let createdDate;
-  console.log(orderID, "this is orderid");
+  //console.log(orderID, "this is orderid");
   //console.log(orderId, "thisOrderId")
+
+  // useEffect(() => {
+  //   if (router.query?.orderID) {
+  //     const data = async () => {
+  //       const res = await ahllbillingService.getOrderByOrderIdwithToken(
+  //         orderId,
+  //         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+  //         authToken
+  //       );
+  //       setEstimateData(res?.data?.order);
+  //     };
+  //     data();
+  //   }else{
+  //     const data = async () => {
+  //       const res = await ahllbillingService.getOrderByOrderIdwithToken(
+  //         ID,
+  //         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+  //         authToken
+  //       );
+  //       console.log(res?.data, `getOrderByOrderIdwithToken`);
+  //       setEstimateData(res?.data?.order);
+  //     };
+  //     data();
+  //   }
+
+    
+    
+  // }, []);
+
 
   useEffect(() => {
     if (router.query?.orderID) {
@@ -44,7 +74,7 @@ const EstimatePdf = ({
     }else{
       const data = async () => {
         const res = await ahllbillingService.getOrderByOrderIdwithToken(
-          orderID,
+          ID,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           authToken
         );
@@ -57,6 +87,7 @@ const EstimatePdf = ({
     
     
   }, []);
+
   console.log(estimateData, "EstimateData");
 
   return (

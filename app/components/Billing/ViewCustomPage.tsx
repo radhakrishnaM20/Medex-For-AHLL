@@ -10,6 +10,7 @@ import BillTotal from "./BillTotal";
 import { useEffect, useCallback } from "react";
 import { useRouter } from "next/router";
 import AHLLBilling from "../../services/ahllbilling.service";
+import creditNoteService from "../../services/creditNote.service";
 import { useAppSelector } from "../../redux/hooks";
 import { dateHandlerfunction } from "./ReUsableFunctions";
 import ahllbillingPrefernceService from "../../services/preferenceService";
@@ -40,6 +41,8 @@ import moment from "moment";
 import AlertMesseages from "./AlertMesseages";
 import Loader from "./Loader";
 import { CustomCancelApprovalInfo } from "./CustomCancelApprovalInfo";
+import DownloadPopupEstimate from "../Utility/DownloadPopupEstimate";
+import CreditNotePopup from "../Utility/CreditNotePopup";
 
 const initialValues = {
   clientType: "",
@@ -82,10 +85,15 @@ const ViewCustomPage = () => {
   const [alertMessage, setAlertMessage] = useState("");
   const [mappedItems, setMappedItems] = useState<any>();
   const [getDiscountStatus, setGetDiscountStatus] = useState(false);
-
+  const [showEstimatePopup, setShowEstimatePopup] = useState(false)
+  const [creditNotePopup, setCreditNotePopup] = useState(false);
+  const [creditNoteId, setCreditNoteId] = useState<any>();
   const [totalAmount, setTotalAmoiunt] = useState(0);
+  const [estimateOrderId, setEstimateOrderId] =useState("")
   let estimateRoutingStatus = false;
 
+  var creditNoteID;
+    
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
   const approveCustomOrder = () => {
@@ -316,6 +324,7 @@ const ViewCustomPage = () => {
         });
       }
       console.log("calling preference");
+      getCreditNoteByPatientId();
     } catch (error: any) {
       console.log(error.message);
     }
@@ -323,6 +332,37 @@ const ViewCustomPage = () => {
 
   console.log(apiSchemaData, "api schema data first");
   console.log(getDiscountStatus, "is discount enabled");
+
+
+  // const getCreditNoteByPatientId = async () => {
+  //   console.log(loggedInUser, "loggedinUser in po");
+  //   console.log("first");
+  //   const creditnote = await creditNoteService.getCreditnoteByPatientId(
+  //     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+  //     apiSchemaData?.customerInfo?.appUserId
+  //   );
+  //   console.log(creditnote,"credite note first");
+
+
+  //   creditnote?.data?.CreditNote?.map((creditNoteData: any) => {
+  //     if (router?.query?.orderId === creditNoteData?.orderId) {
+  //       console.log(creditNoteData, "creditNoteData");
+  //       setCreditNoteId(creditNoteData?.creditNoteId);
+  //     }
+  //     creditNoteID = creditNoteData?.creditNoteId;
+      
+  //     console.log("1cn",creditNoteID);
+  //     console.log("cn",creditNoteData);
+  //   });
+  //   //setCreditNotePopup(true);
+  //  console.log("2cn",creditNoteID);
+  
+  // };
+  // console.log("3cn",creditNoteID);
+
+
+
+
   //====================================Create order ===============================
   const CreateOrdersData = () => {
     let openDate = moment(new Date()).unix();
@@ -337,21 +377,23 @@ const ViewCustomPage = () => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         console.log(apiSchemaData.orderId, "apiSchemaData.orderId");
-        localStorage.setItem("orderId", apiSchemaData.orderId);
+        setEstimateOrderId(res?.data?.orderId)
+        //localStorage.setItem("orderId", apiSchemaData.orderId);
         if (estimateRoutingStatus) {
-          router.push({
-            pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId, authToken: exchangeToken },
-          });
+          setShowEstimatePopup(true)
+          // router.push({
+          //   pathname: "/print/estimatePdf",
+          //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
+          // });
         }
         if (apiSchemaData?.status == "closed") {
         } else if (apiSchemaData?.status == "cancelled") {
-          // alert("Updated successfully");
+           alert("Updated successfully");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill");
         } else if (apiSchemaData?.status == "finalized") {
-          // alert("Updated successfully");
+           alert("Updated successfully");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill");
@@ -431,6 +473,7 @@ const ViewCustomPage = () => {
   const updateOpenOrder = () => {
     // alert("calling update function")
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+      
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         if (apiSchemaData?.status == "closed") {
@@ -447,11 +490,15 @@ const ViewCustomPage = () => {
           router.push("./openBill");
         }
         if (estimateRoutingStatus) {
+          setEstimateOrderId(res?.data?.orderId)
+       // setShowPopupEstimate(true)
+          setShowEstimatePopup(true)
+          console.log("jncjd")
           // router.push({
           //   pathname: "/print/estimatePdf",
           //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
           // });
-          window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}`)
+          //window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}`)
           window.close();
 
         }
@@ -714,12 +761,44 @@ const ViewCustomPage = () => {
     setpartialAmount(e.target.value);
   };
   console.log(apiSchemaData, "SchemaData hakshkda")
-  const canceRefund = () => {
-    let orderId = apiSchemaData?.orderId;
-    Router.push({
-      pathname: "creditNote",
-      query: { orderId },
+
+
+  const getCreditNoteByPatientId = async () => {
+    console.log(loggedInUser, "loggedinUser in po");
+    console.log("first");
+    const creditnote = await creditNoteService.getCreditnoteByPatientId(
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      apiSchemaData?.customerInfo?.appUserId
+    );
+    console.log(creditnote,"credite note first");
+
+
+    creditnote?.data?.CreditNote?.map((creditNoteData: any) => {
+      if (router?.query?.orderId === creditNoteData?.orderId) {
+        console.log(creditNoteData, "creditNoteData");
+        setCreditNoteId(creditNoteData?.creditNoteId);
+      }
+      creditNoteID = creditNoteData?.creditNoteId;
+      
+      console.log("1cn",creditNoteID);
+      console.log("cn",creditNoteData);
     });
+    //setCreditNotePopup(true);
+   console.log("2cn",creditNoteID);
+  
+  };
+  console.log("3cn",creditNoteID);
+
+
+  const canceRefund = () => {
+
+    //let orderId = apiSchemaData?.orderId;
+    setCreditNotePopup(true)
+    console.log("printcreditnote")
+    // Router.push({
+    //   pathname: "creditNote",
+    //   query: { orderId },
+    // });
   };
 
   useEffect(() => {
@@ -885,6 +964,20 @@ const ViewCustomPage = () => {
             message={alertMessage}
           />
         ) : null}
+      </div>
+      <div>
+        <CreditNotePopup
+        creditNoteID={creditNoteId}
+        open={creditNotePopup}
+        setOpen={setCreditNotePopup}
+        />
+      </div>
+      <div>
+        <DownloadPopupEstimate
+        orderID={estimateOrderId}
+        open={showEstimatePopup}
+        setOpen={setShowEstimatePopup}
+        />
       </div>
       <div className="flex border-b">
         <BillActionCenter

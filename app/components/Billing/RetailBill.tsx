@@ -30,6 +30,7 @@ import creditNoteService from "../../services/creditNote.service";
 import DownloadPopupEstimate from "../Utility/DownloadPopupEstimate";
 import CreditNotePopup from "../Utility/CreditNotePopup";
 import { Sku_Type } from "../../models/MedexSku";
+import ViewCustomPage from "./ViewCustomPage";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -69,11 +70,11 @@ const RetailBill = () => {
   const [estimateOrderId, setEstimateOrderId] =useState("")
   let estimateRoutingStatus = false;
 
+
   let creditNoteID;
   // let getDiscountStatus;
   const getData = async () => {
     let amountPaid = 0;
-
     try {
       if (router?.query?.orderId) {
         const medexOrder = await AHLLBilling.getOrderByOrderId(
@@ -309,9 +310,9 @@ const RetailBill = () => {
     setApiSchemaData(apiSchemaData);
 
     console.log(apiSchemaData, "api schema in create order");
-    AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
-      if (res?.data?.status == "Success") {
-        //alert(res?.data?.orderId);
+    AHLLBilling.createOrdersData(apiSchemaData).then((res) =>  {
+      if (res?.data?.status == "Success")  {
+        alert(res?.data?.orderId);
         apiSchemaData.orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = res?.data?.orderId;
         setEstimateOrderId(res?.data?.orderId)
@@ -325,6 +326,7 @@ const RetailBill = () => {
           // });
           //window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}`);
         //}
+  
         if (apiSchemaData?.status == "closed") {
         } else if (apiSchemaData?.status == "cancelled") {
         } else if (apiSchemaData?.status == "cancelled") {
@@ -342,6 +344,7 @@ const RetailBill = () => {
       }
     });
   };
+
 
   //=====================================update order by orderId===============================
   let paidAmount = apiSchemaData?.payments
@@ -440,7 +443,8 @@ const RetailBill = () => {
           router.push("./openBill");
         }
         if (estimateRoutingStatus) {
-          setEstimateOrderId(res?.data?.orderId)
+        setEstimateOrderId(res?.data?.orderId)
+        console.log(res?.data?.orderId,"3order")
         setShowPopupEstimate(true)
           // router.push({
           //   pathname: "/print/estimatePdf",

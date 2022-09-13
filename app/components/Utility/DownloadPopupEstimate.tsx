@@ -8,12 +8,12 @@ import { saveAs } from 'file-saver';
 
 export default function DownloadPopupEstimate({open, setOpen, orderID}:any) {
 
-
   //let orderId: any = router.query.orderId;
   const exchangeToken  = localStorage.getItem("exchangeToken");
   
     const [downloadEstimate, setDownloadEstimate] = useState(false);
-  const cancelButtonRef = useRef(null)
+
+    const cancelButtonRef = useRef(null)
 
   const sendWindowUrl = () => {
     let windowUrl = 
@@ -31,7 +31,6 @@ export default function DownloadPopupEstimate({open, setOpen, orderID}:any) {
       }
     ).catch(err => console.log(err.message));
     };
-  console.log(orderID, "popuporderid")
 
   return (
     <Transition.Root show={open} as={Fragment}>
@@ -65,8 +64,6 @@ export default function DownloadPopupEstimate({open, setOpen, orderID}:any) {
                   downloadEstimate={downloadEstimate}
                   setDownloadEstimate={setDownloadEstimate}
                   orderID ={orderID}
-                  
-                  
                   />
                 </div>
                 <div className="mt-5 md:mt-6 md:grid md:grid-flow-row-dense md:grid-cols-2 md:gap-3">
