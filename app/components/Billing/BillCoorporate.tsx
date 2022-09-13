@@ -40,11 +40,11 @@ const BillInfo = ({
     setCorporateAgreements();
     if (employerId === undefined || employerId === null || employerId === "") {
     } else {
-      const getItems = await employerSettings.getEmployerByEmployerId(
-        employerId
+      const getItems = await employerSettings.getAgreementBySponsorId(
+
       );
       console.log(getItems?.data, `getItems`);
-      setCorporateAgreements(getItems?.data?.agreement);
+      setCorporateAgreements(getItems?.data?.agreements);
     }
   };
 
@@ -68,7 +68,7 @@ const BillInfo = ({
     "logged in user id in billInfo"
   );
 
-  const agreementSelectionhandler = (agreement: any) => {
+  const agreementSelectionhandler = async(agreement: any) => {
     setDocumentsRequired(false);
     console.log(agreement, "agreement info for displq");
 
@@ -78,27 +78,30 @@ const BillInfo = ({
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
     });
-    let filterPackages = corporateAgreements?.filter(
-      (agreements: any) => agreements?.agreementId === agreement?.agreementId
-    );
+    // let filterPackages = corporateAgreements?.filter(
+    //   (agreements: any) => agreements?.agreementId === agreement?.agreementId
+    // );
     setBillInstructions(
       agreement?.billingInstructions
-      // ? agreement?.billingInstructions
-      // : agreement?.instructionsForBilling
+        ? agreement?.billingInstructions
+        : agreement?.instructionsForBilling
     );
+    const getPackages = await employerSettings.getPackagesByAgreementId(
+      agreement?.agreementId
+      );
     console.log(
-      filterPackages?.flatMap((p) => p.skus),
+      getPackages?.data?.agreement,
       `filterPackages`
     );
-    apiData.agreementInfo = {
-      agreementId: agreement?.agreementId,
-      agreementName: agreement?.agreementName,
-      sponsorshipPercent: "",
-    };
-    setDocumentsRequired(filterPackages?.[0]?.supportingDocumentsRequired);
-    setAgreementPackages(filterPackages?.flatMap((p) => p.skus));
+    // apiData.agreementInfo = {
+    //   agreementId: agreement?.agreementId,
+    //   agreementName: agreement?.agreementName,
+    //   sponsorshipPercent: "",
+    // };
+    // setDocumentsRequired(filterPackages?.[0]?.supportingDocumentsRequired);
+    setAgreementPackages(getPackages?.data?.agreements);
   };
-  console.log(apiData, `documentsRequired`);
+  console.log(billInstructions, `documentsRequired`);
 
   const packageSelectionhandler = (context: any) => {
     console.log(context, `packageSelectionhandler`);
@@ -132,7 +135,7 @@ const BillInfo = ({
     blobUrl.push({
       url: result?.data?.data?.blobUrl,
       documentName: result?.data?.data?.extraInfo?.fileOriginalName,
-      documentFor: info?.name,
+      documentFor: info?.title,
     });
     setBlobUrl(blobUrl);
     apiData.supportedDocuments = blobUrl;
@@ -215,16 +218,16 @@ const BillInfo = ({
     setShow(true);
   };
   const deleteDocs = async (uploadedFile: any) => {
-   // e.preventDefault();
-   // console.log(uploadedFile,blobUrl,`docsInfo`)
+    // e.preventDefault();
+    // console.log(uploadedFile,blobUrl,`docsInfo`)
     if (blobUrl) {
       let newBlobUrl = blobUrl?.filter(
         (value: any) => value.url !== uploadedFile.url
       );
-      console.log(newBlobUrl,`newBlobUrl`)
+      console.log(newBlobUrl, `newBlobUrl`)
       setBlobUrl(newBlobUrl)
-      }
-      
+    }
+
     //   setTableItemData(newTableItemData);
     // } else {
     //   setAlertMessageStatus(true);
@@ -303,14 +306,14 @@ const BillInfo = ({
                               {billInstructions.map((docsInfo: any) => (
                                 <tr key={docsInfo?.name}>
                                   <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                                    {docsInfo?.name}
+                                    {docsInfo?.title}
                                   </td>
                                   <td className="w-4 px-3 py-4 text-sm text-gray-500">{apiData?.supportedDocuments?.length
                                     ? apiData?.supportedDocuments?.map(
                                       (uploadedFile: any) => {
                                         if (
                                           uploadedFile?.documentFor ===
-                                          docsInfo?.name
+                                          docsInfo?.title
                                         ) {
                                           return (
                                             <div className="flex">
@@ -322,33 +325,33 @@ const BillInfo = ({
                                                 {uploadedFile?.documentName}
                                               </a>
                                               <button
-                                      onClick={(e)=>deleteDocs(uploadedFile)}
-                                      style={{
-                                        pointerEvents: "initial",
-                                      }}
-                                    >
-                                      <a href="#">
-                                        <svg
-                                          xmlns="http://www.w3.org/2000/svg"
-                                          className="h-6 w-6 fill-error"
-                                          viewBox="0 0 20 20"
-                                        >
-                                          <path
-                                            fillRule="evenodd"
-                                            d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                            clipRule="evenodd"
-                                          />
-                                        </svg>
-                                      </a>
-                                    </button>
+                                                onClick={(e) => deleteDocs(uploadedFile)}
+                                                style={{
+                                                  pointerEvents: "initial",
+                                                }}
+                                              >
+                                                <a href="#">
+                                                  <svg
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    className="h-6 w-6 fill-error"
+                                                    viewBox="0 0 20 20"
+                                                  >
+                                                    <path
+                                                      fillRule="evenodd"
+                                                      d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                                      clipRule="evenodd"
+                                                    />
+                                                  </svg>
+                                                </a>
+                                              </button>
                                             </div>
                                           );
                                         }
                                       }
                                     )
                                     : null}</td>
-                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                   </td>
+                                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                  </td>
                                   <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                     <label className="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:mt-0 sm:w-auto sm:text-sm">
                                       <svg
@@ -376,7 +379,7 @@ const BillInfo = ({
                                       />
                                     </label>
                                   </td>
-                                 
+
 
                                 </tr>
                               ))}

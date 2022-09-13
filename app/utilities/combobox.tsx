@@ -14,9 +14,9 @@
   }
   ```
 */
-import {useEffect, useState} from 'react'
-import {Combobox} from '@headlessui/react'
-import {CheckIcon, SelectorIcon} from "@heroicons/react/outline";
+import { useEffect, useState } from 'react'
+import { Combobox } from '@headlessui/react'
+import { CheckIcon, SelectorIcon } from "@heroicons/react/outline";
 
 function classNames(...classes: any) {
     return classes.filter(Boolean).join(' ')
@@ -27,11 +27,11 @@ function classNames(...classes: any) {
  * @param items
  * @constructor
  */
-export default function MedexCombobox({array, idKey, nameKey, onSelect, subtextKey, clearOnSelection = false}: any) {
+export default function MedexCombobox({ array, idKey, nameKey, onSelect, subtextKey, clearOnSelection = false }: any) {
     const [items, setItems] = useState<any>([])
     const [query, setQuery] = useState('')
     const [selectedItem, setSelectedItem] = useState()
-
+console.log(array,`array`)
     const filteredItems =
         query === ''
             ? items
@@ -46,7 +46,7 @@ export default function MedexCombobox({array, idKey, nameKey, onSelect, subtextK
                 id: a[idKey],
                 name: a[nameKey],
             }
-            if(subtextKey){
+            if (subtextKey) {
                 itemToAdd.subtext = a[subtextKey]
             }
             items.push(itemToAdd)
@@ -55,7 +55,7 @@ export default function MedexCombobox({array, idKey, nameKey, onSelect, subtextK
     }, [array]);
 
     const optionChanged = (item: any) => {
-        if(!clearOnSelection){
+        if (!clearOnSelection) {
             setSelectedItem(item)
         }
         onSelect(array.find((a: any) => a[idKey] === item.id))
@@ -72,7 +72,7 @@ export default function MedexCombobox({array, idKey, nameKey, onSelect, subtextK
                 />
                 <Combobox.Button
                     className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
-                    <SelectorIcon className="h-5 w-5 text-gray-400" aria-hidden="true"/>
+                    <SelectorIcon className="h-5 w-5 text-gray-400" aria-hidden="true" />
                 </Combobox.Button>
 
                 {filteredItems.length > 0 && (
@@ -82,14 +82,14 @@ export default function MedexCombobox({array, idKey, nameKey, onSelect, subtextK
                             <Combobox.Option
                                 key={item.id}
                                 value={item}
-                                className={({active}) =>
+                                className={({ active }) =>
                                     classNames(
                                         'relative cursor-default select-none py-2 pl-3 pr-9',
                                         active ? 'bg-indigo-600 text-white' : 'text-gray-900'
                                     )
                                 }
                             >
-                                {({active, selected}) => (
+                                {({ active, selected }) => (
                                     <>
                                         <span className={classNames('block truncate capitalize', selected && 'font-semibold')}>{item.name}</span>
                                         {/*<span*/}
@@ -108,8 +108,8 @@ export default function MedexCombobox({array, idKey, nameKey, onSelect, subtextK
                                                     active ? 'text-white' : 'text-indigo-600'
                                                 )}
                                             >
-                <CheckIcon className="h-5 w-5" aria-hidden="true"/>
-                </span>
+                                                <CheckIcon className="h-5 w-5" aria-hidden="true" />
+                                            </span>
                                         )}
                                     </>
                                 )}
