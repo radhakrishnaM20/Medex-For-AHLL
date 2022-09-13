@@ -381,8 +381,8 @@ const RetailBill = () => {
     facilityInfo: apiSchemaData?.facilityInfo,
     orderRefId: apiSchemaData?.orderId ? apiSchemaData?.orderId : "",
     lineItems: tableItemData,
-    successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-    failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
+    successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill`,
+    failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill`,
     webhookUrl: AHLLBilling.ordersWebhookURL(),
     customerInfo: {
       customerId: apiSchemaData?.customerInfo?.appUserId,
@@ -1083,7 +1083,7 @@ const RetailBill = () => {
         </div>
         <div className="flex-1 overflow-y-auto overflow-x-hidden mb-12">
           <BillCustomerInfo customerDetails={apiSchemaData} />
-          
+
           {apiSchemaData?.employerInfo?.employerId === null ||
           apiSchemaData?.employerInfo?.employerId === undefined ||
           apiSchemaData?.employerInfo?.employerId === "" ? null : (
