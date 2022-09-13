@@ -4,7 +4,7 @@ import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { Combobox } from "@headlessui/react";
 import skuservice from "../../services/sku.service";
 import Slider from "./slider";
-import { debounceTime, Subject } from "rxjs";
+import { debounceTime, filter, Subject } from "rxjs";
 
 import Fuse from "fuse.js";
 
@@ -346,6 +346,19 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
         };
       }
       //alert(`${e.target.value}-${JSON.stringify(filter)}`);
+
+      let skuGroup;
+      let skuSubGroup;
+
+      // =============================== calling sku from rate card new api=====================
+      const searchSkuFromRateCard = await skuservice.rateCardSkuByText(
+        collectRateCardId,
+        // skuGroup,
+        // skuSubGroup,
+        e
+      );
+      console.log(searchSkuFromRateCard, "searchSkuFromRateCard");
+
       const searchResult: any = await content.getRateCardByFilter(filter);
       console.log(searchResult, `searchresult`);
       const itemInfo = searchResult?.data?.rateCard.map(
@@ -353,7 +366,7 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
       );
       // setItemsOfAllRateCards(itemInfo);
       console.log(searchResult?.data?.rateCard, "items details for disc");
-      setFilterData(searchResult?.data?.rateCard);
+      setFilterData(searchSkuFromRateCard?.data?.skuSubGroups);
     } else {
       setFilterData([]);
     }
@@ -369,13 +382,19 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
         },
       ],
     };
+
     const searchResult: any = await content.getRateCardByFilter(filter);
     console.log(searchResult?.data?.rateCard, `searchresult`);
+    const getRateCardSku = await skuservice.rateCardSkuByText(
+      collectRateCardId,
+      ""
+    );
+    console.log(getRateCardSku, "get rate card sku");
     const itemInfo = searchResult?.data?.rateCard.map(
       (items: any) => items.itemInfo
     );
     setItemsOfAllRateCards(itemInfo);
-    setFilterData(searchResult?.data?.rateCard);
+    setFilterData(getRateCardSku?.data?.skuSubGroups);
     // setSkuListItems(searchResult?.data?.rateCard);
     for (let r = 0; r < searchResult?.data?.rateCard.length; r++) {
       let objRateCardSchema: any = {};
@@ -420,6 +439,8 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
     e.preventDefault();
     searchTextSubject.next(e.target.value);
   };
+
+  console.log(filterData, "filter data value");
 
   return (
     <div className="border-t bg-white">
@@ -487,10 +508,10 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
                                     )}
                                   >
                                     <div>
-                                      {item?.itemInfo?.itemName}
+                                      {item?.sku?.skuName}
                                       <p>
-                                        {item?.itemInfo?.itemCode + " "} |
-                                        {" " + item?.itemInfo?.itemPrice}
+                                        {item?.sku?.skuCode + " "} |
+                                        {" " + item?.sku?.skuPrice}
                                       </p>{" "}
                                       <p>{item?.rateCardName}</p>
                                     </div>

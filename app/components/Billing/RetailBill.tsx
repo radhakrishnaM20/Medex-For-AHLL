@@ -76,8 +76,8 @@ const RetailBill = () => {
         setDiscountInfo(medexOrder?.discountInfo);
         amountPaid = Number(medexOrder?.amountPaid);
         //localStorage.setItem("orderId", objOrderId);
-        console.log(medexOrder,`medexOrdermedexOrder`)
-        apiSchemaData.changelog=medexOrder?.changelog;
+        console.log(medexOrder, `medexOrdermedexOrder`);
+        apiSchemaData.changelog = medexOrder?.changelog;
         apiSchemaFormat.orderId = objOrderId;
         apiSchemaFormat.checkoutId = medexOrder?.checkoutId;
         paymentOrderCreate.orderRefId = objOrderId;
@@ -194,7 +194,7 @@ const RetailBill = () => {
         //**************** Date Handler Function From reUsble Function Component starts  ******************/
         console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit");
         apiSchemaFormat.orderDisplayId = "";
-        apiSchemaData.changelog=[];
+        apiSchemaData.changelog = [];
         apiSchemaFormat.customerInfo.medexUid =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.medexUid;
         apiSchemaFormat.customerInfo.appUserId =
@@ -849,7 +849,7 @@ const RetailBill = () => {
     items.skuPrice = 0;
     let compareId: any;
     console.log("items1223", items);
-    if (items?.itemInfo?.skuType === Sku_Type.CONSULTATION) {
+    if (items?.sku?.skuType === Sku_Type.CONSULTATION) {
       setOpenConsultation(true);
       setConsultationData(items);
       return;
@@ -893,11 +893,11 @@ const RetailBill = () => {
       const group: any = {
         groupId: items?.skuGroup?.skuGroupId
           ? items?.skuGroup?.skuGroupId
-          : items?.itemInfo?.group?.groupId,
+          : items?.sku?.skuGroup?.skuGroupId,
         groupName: items?.skuGroup?.skuGroupName
           ? items?.skuGroup?.skuGroupName
-          : items?.itemInfo?.group?.groupName
-          ? items?.itemInfo?.group?.groupName
+          : items?.sku?.skuGroup?.skuGroupName
+          ? items?.sku?.skuGroup?.skuGroupName
           : "Consultation",
       };
       console.log(items, discountInfo, "items adding on add items");
@@ -905,19 +905,18 @@ const RetailBill = () => {
       const subGroup = {
         subGroupId: items?.skuSubGroup?.skuSubGroupId
           ? items?.skuSubGroup?.skuSubGroupId
-          : items?.itemInfo?.subGroup?.subGroupId,
+          : items?.sku?.skuSubGroup?.skuSubGroupId,
         subGroupName: items?.skuSubGroup?.skuSubGroupName
           ? items?.skuSubGroup?.skuSubGroupName
-          : items?.itemInfo?.subGroup?.subGroupName
-          ? items?.itemInfo?.subGroup?.subGroupName
+          : items?.sku?.skuSubGroup?.skuSubGroupName
+          ? items?.sku?.skuSubGroup?.skuSubGroupName
           : items?.specialityInfo?.specialityName,
       };
 
       const discountApplicableInfo = {
-        isDiscountApplicable:
-          items?.itemInfo?.discountInfo?.isDiscountApplicable,
-        discountType: items?.itemInfo?.discountInfo?.discountType,
-        maxDiscountCap: items?.itemInfo?.discountInfo?.maxDiscountCap,
+        isDiscountApplicable: items?.sku?.discountInfo?.isDiscountApplicable,
+        discountType: items?.sku?.discountInfo?.discountType,
+        maxDiscountCap: items?.sku?.discountInfo?.maxDiscountCap,
       };
 
       const targetFacilityInfo = {
@@ -930,41 +929,41 @@ const RetailBill = () => {
         rateCardName: items?.rateCardName
           ? items?.rateCardName
           : items?.planName,
-        itemId: items?.skuId ? items?.skuId : items?.itemInfo?.itemId,
+        itemId: items?.skuId ? items?.skuId : items?.sku?.skuId,
         itemName: items?.skuName
           ? items?.skuName
-          : items?.itemInfo?.itemName
-          ? items?.itemInfo?.itemName
+          : items?.sku?.skuName
+          ? items?.sku?.skuName
           : items?.doctorInfo?.doctorName,
-        itemCode: items?.skuCode ? items?.skuCode : items?.itemInfo?.itemCode,
+        itemCode: items?.skuCode ? items?.skuCode : items?.sku?.skuCode,
         itemDescription: items?.skuDescription
           ? items?.skuDescription
-          : items?.itemInfo?.itemDescription,
-        itemType: items?.skuType ? items?.skuType : items?.itemInfo?.itemType,
+          : items?.sku?.skuDescription,
+        itemType: items?.skuType ? items?.skuType : items?.sku?.skuType,
         inclusions: items?.inclusions ? items?.inclusions : [],
         unitPrice:
           // items?.skuPrice === 0 || items?.skuPrice
           //   ? items?.skuPrice
-          //   : items?.itemInfo?.itemPrice,
-          items?.itemInfo?.itemPrice ||
+          //   : items?.sku?.itemPrice,
+          items?.sku?.skuPrice ||
           (items?.newVisitTariff &&
             apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
             items?.visitCharge &&
             apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
-            ? items?.itemInfo?.itemPrice
-              ? items?.itemInfo?.itemPrice
+            ? items?.sku?.skuPrice
+              ? items?.sku?.skuPrice
               : items?.visitCharge
             : items?.skuPrice,
-        quantity: items?.skuQuantity ? items?.itemInfo?.itemQuantity : 1,
+        quantity: items?.skuQuantity ? items?.sku?.itemQuantity : 1,
         price:
           items?.skuPrice * (items?.quantity ? items?.quantity : 1)
             ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
-            : items?.itemInfo?.itemPrice
-            ? items?.itemInfo?.itemPrice *
-              (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1)
+            : items?.sku?.skuPrice
+            ? items?.sku?.skuPrice *
+              (items?.sku?.quantity ? items?.sku?.quantity : 1)
             : items?.visitCharge * 1,
-        taxInfo: items?.itemInfo?.taxGroup?.taxGroupId
-          ? items?.itemInfo?.taxGroup?.taxGroupId
+        taxInfo: items?.sku?.taxGroup?.taxGroupId
+          ? items?.sku?.taxGroup?.taxGroupId
           : items?.taxGroup?.taxGroupId,
         group: group,
         subGroup: subGroup,
