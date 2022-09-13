@@ -211,7 +211,7 @@ const BillCancelProgress = () => {
           setApiSchemaData={setApiSchemaData}
         />
       </div>
-      <div className="mb-28">
+      <div >
         <BillCustomerInfo customerDetails={apiSchemaData} />
       </div>
 
@@ -230,7 +230,7 @@ const BillCancelProgress = () => {
         ) : null}
       </div> */}
 
-      {router?.route ===
+      {/* {router?.route ===
         "/billing/BillCancelProgressPage" ? null : apiSchemaData?.orderType ===
           MedexOrderType.CORPORATE_AGREEMENT ? (
         <BillCoorporate
@@ -239,7 +239,7 @@ const BillCancelProgress = () => {
           setApiSchemaData={setApiSchemaData}
           disable={true}
         />
-      ) : null}
+      ) : null} */}
 
       {/* <div>
         {apiSchemaData?.orderType === MedexOrderType.RETAIL ||
@@ -253,7 +253,7 @@ const BillCancelProgress = () => {
         ) : null}
       </div> */}
       
-      <div>
+      
         {apiSchemaData?.status === MedexOrderStatus.PENDING ||
           apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
           <Message
@@ -263,9 +263,9 @@ const BillCancelProgress = () => {
           // setCreditAt={setCreditAt}
           />
         ) : null}
-      </div>
+      
 
-      <div className="mb-24">
+      <div className="mb-40">
         {
           apiSchemaData?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? 
           <AdditionalCancellationInfo

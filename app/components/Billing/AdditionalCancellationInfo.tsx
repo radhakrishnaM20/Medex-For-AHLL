@@ -9,7 +9,7 @@ export const AdditionalCancellationInfo = ({apiSchemaData}:any) => {
   return (
     <div>
       <div className="w-full h-10" style={{ backgroundColor: "#f3f4f6" }}>
-        <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
+        <div className="border-t border-gray-200 px-4 py-5 sm:px-6 ">
           <p className="text-lg mb-8 -mt-3" style={{ fontWeight: "300" }}>
             Additional Info:
           </p>
