@@ -30,7 +30,7 @@ import creditNoteService from "../../services/creditNote.service";
 import DownloadPopupEstimate from "../Utility/DownloadPopupEstimate";
 import CreditNotePopup from "../Utility/CreditNotePopup";
 import { Sku_Type } from "../../models/MedexSku";
-import ViewCustomPage from "./ViewCustomPage";
+import BillSponsorInfo from "./BillSponsorInfo";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -122,14 +122,17 @@ const RetailBill = () => {
         apiSchemaFormat.referralInfo.referrerNameId =
           medexOrder?.referralInfo?.referrerNameId;
 
-        apiSchemaFormat.employerInfo.employerId =
-          medexOrder?.employerInfo?.employerId;
-        apiSchemaFormat.employerInfo.employerName =
-          medexOrder?.employerInfo?.employerName;
-        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
-          medexOrder?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
-        apiSchemaFormat.employerInfo.employerAddress =
-          medexOrder?.employerInfo?.employerAddress;
+        apiSchemaFormat.employerInfo =
+          medexOrder?.data?.ahllVisit?.employerInfo;
+
+        // apiSchemaFormat.employerInfo.employerId =
+        //   medexOrder?.employerInfo?.employerId;
+        // apiSchemaFormat.employerInfo.employerName =
+        //   medexOrder?.employerInfo?.employerName;
+        // apiSchemaFormat.employerInfo.employeeIdentityDocuments =
+        //   medexOrder?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
+        // apiSchemaFormat.employerInfo.employerAddress =
+        //   medexOrder?.employerInfo?.employerAddress;
 
         apiSchemaFormat.agreementInfo.agreementId =
           medexOrder?.agreementInfo?.agreementId;
@@ -200,7 +203,7 @@ const RetailBill = () => {
         );
 
         //**************** Date Handler Function From reUsble Function Component starts  ******************/
-        console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit");
+        console.log(medexOrder?.data?.ahllVisit, "medexOrder for visit");
         apiSchemaFormat.orderDisplayId = "";
         apiSchemaData.changelog = [];
         apiSchemaFormat.customerInfo.medexUid =
@@ -232,14 +235,17 @@ const RetailBill = () => {
         apiSchemaFormat.referralInfo.referrerName = "";
         apiSchemaFormat.referralInfo.referrerNameId = "";
 
-        apiSchemaFormat.employerInfo.employerId =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
-        apiSchemaFormat.employerInfo.employerName =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
-        apiSchemaFormat.employerInfo.employeeIdentityDocuments =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
-        apiSchemaFormat.employerInfo.employerAddress =
-          medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
+        apiSchemaFormat.employerInfo =
+          medexOrder?.data?.ahllVisit?.employerInfo;
+
+        // apiSchemaFormat.employerInfo.employerId =
+        //   medexOrder?.data?.ahllVisit?.employerInfo?.employerId;
+        // apiSchemaFormat.employerInfo.employerName =
+        //   medexOrder?.data?.ahllVisit?.employerInfo?.employerName;
+        // apiSchemaFormat.employerInfo.employeeIdentityDocuments =
+        //   medexOrder?.data?.ahllVisit?.employerInfo?.employeeIdentityDocuments; //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
+        // apiSchemaFormat.employerInfo.employerAddress =
+        //   medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
 
         apiSchemaFormat.agreementInfo.agreementId = "";
         apiSchemaFormat.agreementInfo.agreementName = "";
@@ -294,7 +300,6 @@ const RetailBill = () => {
       console.log(error.message);
     }
   };
-
   console.log(apiSchemaData, "api schema data first");
 
   //====================================Create order ===============================
@@ -389,8 +394,8 @@ const RetailBill = () => {
     facilityInfo: apiSchemaData?.facilityInfo,
     orderRefId: apiSchemaData?.orderId ? apiSchemaData?.orderId : "",
     lineItems: tableItemData,
-    successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-    failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
+    successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${apiSchemaData?.orderId}`,
+    failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${apiSchemaData?.orderId}`,
     webhookUrl: AHLLBilling.ordersWebhookURL(),
     customerInfo: {
       customerId: apiSchemaData?.customerInfo?.appUserId,
@@ -534,6 +539,9 @@ const RetailBill = () => {
       AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
+        paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`,
+        paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`,
+
         paymentOrderCreate.checkoutAmount =
           partialAmount > 0
             ? Math.round(partialAmount * 100)
@@ -1063,6 +1071,7 @@ const RetailBill = () => {
   };
 
   console.log(discountInfo, " discount info");
+  // console.log(apiSchemaData, "dataaapiii")
 
   return (
     <>
@@ -1119,6 +1128,12 @@ const RetailBill = () => {
         </div>
         <div className="flex-1 overflow-y-auto overflow-x-hidden mb-12">
           <BillCustomerInfo customerDetails={apiSchemaData} />
+
+          {apiSchemaData?.employerInfo?.employerId === null ||
+          apiSchemaData?.employerInfo?.employerId === undefined ||
+          apiSchemaData?.employerInfo?.employerId === "" ? null : (
+            <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
+          )}
 
           <Reffered
             ApiData={apiSchemaData}

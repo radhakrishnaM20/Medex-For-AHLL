@@ -81,8 +81,8 @@ const BillActionCenter = ({
   const [showPrintInvoice, setPrintInvoice] = useState(true);
   const [openCancelRemarks, setOpenCancelRemarks] = useState(false);
   const [reason, setReason] = useState(null);
-  const [blobUrl, setBlobUrl] = useState(null);
   const [showPopupEstimate, setShowPopupEstimate] = useState(false);
+  const [blobUrl, setBlobUrl] = useState([]);
 
   const [refundDetailsBank, setRefundDetailsBank] = useState({
     accountName: null,
@@ -232,7 +232,7 @@ const BillActionCenter = ({
         refundDetailsBank.accountNo === null ||
         refundDetailsBank.ifsc === null ||
         reason === "" ||
-        blobUrl === "" ||
+        blobUrl === [] ||
         refundDetailsBank.accountName === "" ||
         refundDetailsBank.accountNo === "" ||
         refundDetailsBank.ifsc === ""

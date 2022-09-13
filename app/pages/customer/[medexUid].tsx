@@ -86,7 +86,7 @@ export default function MedexUid() {
         const { medexUid } = router.query;
         const medexUser = await userinfo.getMedexUser(medexUid);
         setMedexUser(medexUser);
-        console.log("Medex User ", medexUser);
+      
         if (medexUser?.employerInfo?.employerId) {
             SetOtype(MedexOrderType.CORPORATE_AGREEMENT);
         } else {
@@ -159,9 +159,8 @@ export default function MedexUid() {
         // if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
         //     employerInfo = medexUser?.employerInfo;
         // }
-        if( flowName === MedexOrderType.CORPORATE_AGREEMENT){
-            medexUser?.employerInfo?.employerId ? employerInfo = medexUser?.employerInfo : null;
-        }
+        // console.log(medexUser?.employerInfo?.employerId !== null || medexUser?.employerInfo?.employerId !== undefined || medexUser?.employerInfo?.employerId !== "" , "emp id check")
+        medexUser?.employerInfo?.employerId !== null || medexUser?.employerInfo?.employerId !== undefined || medexUser?.employerInfo?.employerId !== "" ? employerInfo = medexUser?.employerInfo : null;
         let billingObject = {
             patientId: AppUserId,
             patientDetails: [
