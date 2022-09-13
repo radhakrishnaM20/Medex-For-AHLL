@@ -158,7 +158,7 @@ const CashPdf = ({download, setDownload}:any) => {
               {payment?.paymentlist?.paymentMode}
             </td>
             <td className="whitespace-nowrap px-8 py-4 text-sm text-gray-500">
-              {payment?.paymentlist?.paymentAmount}
+              {payment?.paymentlist?.paymentAmount /100}
             </td>
           </tr>
         </table>
