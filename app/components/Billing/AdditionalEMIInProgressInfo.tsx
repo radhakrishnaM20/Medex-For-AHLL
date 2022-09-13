@@ -3,6 +3,7 @@ import moment from "moment";
 
 export const AdditionalEMIInProgressInfo = ({ apiSchemaData }: any) => {
     console.log("AdditionalEMIInProgressInfo", apiSchemaData)
+    console.log(apiSchemaData?.sponsorInfo,"thisIsTheSponsorInfo" )
 
     return (
         <div>

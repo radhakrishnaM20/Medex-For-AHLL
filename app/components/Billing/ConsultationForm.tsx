@@ -19,7 +19,8 @@ const ConsultationForm = ({
   const router = useRouter();
   const disableModule = () => {};
   const [filterData, setFilterData] = useState([]);
-  const [selectedDoctor, setSelectedDoctor] = useState();
+  const [placeholderData, setPlaceholderData] = useState("");
+  const [selectedDoctor, setSelectedDoctor] = useState("");
   const [doctorsList, setDoctorsList] = useState([]);
   const [tempPlan, setTempPlan] = useState([]);
   const [selectPlan, setSelectPlan] = useState([]);
@@ -27,9 +28,13 @@ const ConsultationForm = ({
   const [specialityName, setSpecialityName] = useState("");
   const [activeDoctorTariffPlan, setActiveDoctorTariffPlan] = useState([]);
   const [getVisitType, setGetVisitType] = useState("");
-  const [selectedDoctorDetails, setSelectedDoctorDetails] = useState({});
+  const [selectedDoctorDetails, setSelectedDoctorDetails] = useState("");
   const [storeActiveDoctorTariffPlan, setStoreActiveDoctorTariffPlan] =
+  
+
     useState([]);
+    const [query, setQuery] = useState('')
+    
 
   const getDate = (unix: any) => {
     return (
@@ -40,7 +45,7 @@ const ConsultationForm = ({
       new Date(unix).getDate()
     );
   };
-
+  
   const getPlanDetails = async () => {
     const getData: any =
       await doctorTariffPlanServices.getAllDoctorTariffPlan();
@@ -138,10 +143,11 @@ const ConsultationForm = ({
     setOpen(false);
   };
   const addDoctorDetails = (item: any) => {
+   // setPlaceholderData(`${item?.doctorInfo?.doctorName} - ${item?.specialityInfo?.specialityName}`)
     setSpecialityName(item?.specialityInfo?.specialityName);
     setSelectedDoctorDetails(item);
   };
-  console.log(selectedDoctorDetails, "consultation data in form");
+  console.log(selectedDoctorDetails?.doctorInfo?.doctorName, "consultation data in form");
   console.log(getVisitType, selectedDoctorDetails, "consultation details");
   return (
     <Transition.Root show={open} as={Fragment}>
@@ -274,24 +280,26 @@ const ConsultationForm = ({
                     </Combobox>
                   </div>
                 </div> */}
-                <div className="flex mt-3">
+                <div className="flex mt-3 ">
                   <div>
-                    <label htmlFor="">Select Doctor</label>
-                    <Combobox
-                      as="div"
-                      value={doctorsList}
+                    <label htmlFor="">Select Speciality with Doctor name</label>
+                    <Combobox className=" w-96"
+                      as="div" 
+                      value={selectedDoctorDetails? `${selectedDoctorDetails?.doctorInfo?.doctorName} -${selectedDoctorDetails?.specialityInfo?.specialityName}`:""}
                       onChange={(item: any) => {
                         addDoctorDetails(item);
                       }}
                     >
-                      {/* <Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label> */}
-                      <div className="relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
+                      <div className="w-100 relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md"> 
                         <Combobox.Input
-                          placeholder="Search Item......"
-                          className="w-64 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                          placeholder= "Select items..."
+                          className="w-96 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 " //sm:text-sm
                           onChange={(e) => {
+                            setQuery(e.target.value)
+                            //setChangePlaceholder(placeholderData)
                             filterDoctor(e);
                           }}
+                          defaultValue={selectedDoctorDetails?.doctorInfo?.doctorName}
                         />
                         <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
                           <svg
@@ -312,7 +320,7 @@ const ConsultationForm = ({
                         </Combobox.Button>
                         <ul>
                           {activeDoctorTariffPlan && (
-                            <Combobox.Options className="w-96 absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                            <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
                               {activeDoctorTariffPlan?.map((item: any, idx) => (
                                 <Combobox.Option
                                   key={idx}
@@ -337,7 +345,7 @@ const ConsultationForm = ({
                                             )}
                                           >
                                             <div className="text-sm">
-                                              {item?.doctorInfo?.doctorName}
+                                              {item?.doctorInfo?.doctorName} - {item?.specialityInfo?.specialityName}
                                               {/* <p className="text-xs">
                                                 {item?.skuCode}
                                               </p> */}
@@ -369,8 +377,9 @@ const ConsultationForm = ({
                         </ul>
                       </div>
                     </Combobox>
+                   
                   </div>
-                  <div className="ml-4">
+                  {/* <div className="ml-4">
                     <label htmlFor="">Doctor Speciality</label>
                     <input
                       type="text"
@@ -378,7 +387,7 @@ const ConsultationForm = ({
                       disabled={true}
                       className="border w-64 rounded-md mt-1  border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                     />
-                  </div>
+                  </div> */}
                 </div>
                 <div>
                   <div className="mt-3">
