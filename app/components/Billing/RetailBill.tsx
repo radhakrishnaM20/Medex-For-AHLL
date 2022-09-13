@@ -321,16 +321,16 @@ const RetailBill = () => {
         apiSchemaData.orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = res?.data?.orderId;
         setEstimateOrderId(res?.data?.orderId)
-        setShowPopupEstimate(true)
+        //setShowPopupEstimate(true)
         //localStorage.setItem("orderId", res?.data?.orderId);
-        //if (estimateRoutingStatus) {
-
+        if (estimateRoutingStatus) {
+          setShowPopupEstimate(true)
           // router.push({
           //   pathname: "/print/estimatePdf",
           //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
           // });
           //window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}`);
-        //}
+        }
   
         if (apiSchemaData?.status == "closed") {
         } else if (apiSchemaData?.status == "cancelled") {
