@@ -122,14 +122,14 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
     );
     setRateCardIds(rateCardId?.data?.facility?.[0]?.rateCardInfo);
     setAllRateCardForFilter(rateCardId?.data?.facility?.[0]?.rateCardInfo);
-    console.log(rateCardId?.data?.facility?.[0]?.rateCardInfo, "rate card id");
+    //console.log(rateCardId?.data?.facility?.[0]?.rateCardInfo, "rate card id");
   };
   console.log(getRateCardIds, "all rate card ids");
   let collectRateCardId: any = [];
   getRateCardIds?.map((rateCardIds: any) => {
     collectRateCardId.push(rateCardIds.rateCardId);
   });
-  console.log(collectRateCardId, " get rate card id");
+  //console.log(collectRateCardId, " get rate card id");
   //================================getting group and subGroup====================================
   const groupService = async (rateCardId: any) => {
     if (searchItemFrom === SearchItemFrom.RATE_CARD) {
@@ -543,9 +543,9 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
             </option>
             {serviceGroups1
               ? //@ts-ignore
-                serviceGroups1?.map((res: any, idx: any) => {
-                  return <option key={idx}>{res}</option>;
-                })
+              serviceGroups1?.map((res: any, idx: any) => {
+                return <option key={idx}>{res}</option>;
+              })
               : ""}
           </select>
           {serviceGroup ? (
@@ -558,8 +558,8 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
               </option>
               {serviceSubGroups1
                 ? serviceSubGroups1.map((res: any, idx: any) => {
-                    return <option key={idx}>{res}</option>;
-                  })
+                  return <option key={idx}>{res}</option>;
+                })
                 : ""}
             </select>
           ) : (
@@ -581,7 +581,7 @@ const BillAddItem = ({ searchItemFrom, rateCardId, onItemSelected }: any) => {
         setShow={setShow}
         retailRateCard={viewAllItems} //{itemsOfAllRateCards}
         searchItemFrom={searchItemFrom}
-        // rateCardName={selectedRateCard?.rateCardName}
+      // rateCardName={selectedRateCard?.rateCardName}
       />
     </div>
   );

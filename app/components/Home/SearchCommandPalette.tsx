@@ -91,7 +91,7 @@ export const SearchCommandPalette = ({
     // if(event.key === 'Enter'){
 
     // }
-    alert(e);
+   // alert(e);
   };
 
   return (
@@ -147,6 +147,7 @@ export const SearchCommandPalette = ({
                           static
                           hold
                           className="flex divide-x divide-gray-100 justify-center"
+                          
                         >
                           <div className="w-80 max-h-96 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
                             <div
@@ -165,6 +166,7 @@ export const SearchCommandPalette = ({
                                       as="div"
                                       key={person.uhid}
                                       onKeyPress={(e) => keyPressHandler(e)}
+                                     
                                       value={person}
                                       className={({ active }) =>
                                         classNames(

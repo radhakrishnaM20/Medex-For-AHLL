@@ -72,17 +72,17 @@ function OpenBill() {
   const getData = async (fromDateFilter: any, toDateFilter: any) => {
     setLoading(true);
     setOrderDataByFilter([]);
-    console.log(fromDateFilter, toDateFilter, "getting date in date ");
     let fromUnix = moment(fromDateFilter, "DD/MM/YYYY").unix();
     let passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
     let toUnix = passingToDate + 86399;
 
-    console.log(fromUnix, toUnix, "from and to passing in unixs");
+  
     const orderStatus = await AHLLBilling.getOrderList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       fromUnix,
       toUnix
     );
+    console.log(orderStatus,`orderStatusorderStatus`)
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     setOrderDataByFilter(orderStatus?.data?.orders);
     setGetDataFromDates(orderStatus?.data?.orders);
