@@ -9,7 +9,7 @@ export const AdditionalCancellationInfo = ({apiSchemaData}:any) => {
   return (
     <div>
       <div className="w-full h-10" style={{ backgroundColor: "#f3f4f6" }}>
-        <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
+        <div className="border-t border-gray-200 px-4 py-5 sm:px-6 ">
           <p className="text-lg mb-8 -mt-3" style={{ fontWeight: "300" }}>
             Additional Info:
           </p>
@@ -99,12 +99,14 @@ export const AdditionalCancellationInfo = ({apiSchemaData}:any) => {
                 <dt className="text-sm font-medium text-gray-500">
                   Supporting Documents
                 </dt>
-                <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
+                {apiSchemaData?.refundInfo?.refundTypes.supportDocument?.map((doc : any)=> <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
                   <p className="underline text-blue-600">
-                  <a href={apiSchemaData?.refundInfo?.refundTypes.supportDocument} className="text-blue" target="_blank" >
-                    View Document</a>
+                    {console.log(apiSchemaData?.refundInfo?.refundTypes.supportDocument, "docssss")}
+                  <a href={doc.url} className="text-blue" target="_blank" >
+                    {doc?.documentName}</a>
                   </p>
-                </dd>
+                </dd> )}
+                
               </div>) : null}
 
 
