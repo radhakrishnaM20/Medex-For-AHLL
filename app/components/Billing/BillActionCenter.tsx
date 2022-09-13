@@ -17,6 +17,8 @@ import CancelRemarksDialogBox from "./CancelRemarks";
 import { ordersSchema } from "../../schemaFiles/orders";
 import AlertMesseages from "./AlertMesseages";
 import EmiSupportDialogBox from "./EmiSupportDialogbox";
+import DownloadPopupEstimate from "../Utility/DownloadPopupEstimate";
+import DownloadPopup from "../Utility/DownloadPopup";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -47,6 +49,7 @@ function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
 
+
 const BillActionCenter = ({
   ApiData,
   updateHandler,
@@ -65,9 +68,12 @@ const BillActionCenter = ({
   setOpenCommentBox,
   approveCustomOrder,
   checkoutHide,
-  documentsRequired
-}: any) => {
+  documentsRequired,
+  orderID
+}: any) =>
+ {
   // const [creditAt, setCreditAt] = useState(initialValues);
+  const [showPopup, setShowPopup] = useState(false);
   const [openEmiDialog, setOpenEmiDialog] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
@@ -75,6 +81,7 @@ const BillActionCenter = ({
   const [showPrintInvoice, setPrintInvoice] = useState(true);
   const [openCancelRemarks, setOpenCancelRemarks] = useState(false);
   const [reason, setReason] = useState(null);
+  const [showPopupEstimate, setShowPopupEstimate] = useState(false);
   const [blobUrl, setBlobUrl] = useState([]);
 
   const [refundDetailsBank, setRefundDetailsBank] = useState({
@@ -88,7 +95,10 @@ const BillActionCenter = ({
   const [refundMode, setRefundMode] = useState("");
 
   console.log("ordersschemaaa", ApiData);
-
+  
+  //const orderID=ApiData?.orderId
+  console.log(orderID, "PleaseGetThisOrderId")
+  console.log(orderID, "myorder")
   // ordersSchema.refundInfo = {
   //   refundTo:{
   //     refundTo:"",
@@ -193,15 +203,23 @@ const BillActionCenter = ({
   const { orderId } = useRouter().query;
 
   const PrintEstimatePdf = () => {
-    EstimateHandler();
+      EstimateHandler()
+      //updateHandler()
+      
 
-    window.open(`/print/estimatePdf?orderId=${ApiData?.orderId}`);
+
+    //window.open(`/print/estimatePdf?orderId=${ApiData?.orderId}`);
     console.log(ApiData, "ApidataInCorporate");
-    // router.push({
-    //   pathname: "/print/estimatePdf",
-    //   query: { orderId: orderId },
-    // });
+    //router.push({
+      //pathname: "/print/estimatePdf",
+      //query: { orderId: orderId },
+    //});
   };
+
+  // const popupEstimate = () => {
+  //   setShowPopupEstimate(true)
+  //   EstimateHandler();
+  // }
 
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
@@ -245,6 +263,7 @@ const BillActionCenter = ({
       setOpen(true);
       return;
     }
+   
 
     const creditNoteShema = {
       invoiceId: "",
@@ -341,15 +360,12 @@ const BillActionCenter = ({
   };
   console.log(selectedCheckout, `selectedCheckoutselectedCheckout`);
 
-  const sendWindowUrl = () => {
-    // router.push({
-    //   pathname: "/print/invoicePdf",
-    //   query: { orderId: orderId, authToken: exchangeToken },
-    // });
-    window.open(
-      `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
-    );
-  };
+  // const sendWindowUrl = () => {
+  //   router.push({
+  //     pathname: "/print/invoicePdf",
+  //     query: { orderId: orderId, authToken: exchangeToken },
+  //   });
+  // };
 
   console.log(discountAdmin, "discountAdmindiscountAdmindiscountAdmin");
 
@@ -430,6 +446,14 @@ const BillActionCenter = ({
   }
   console.log(ApiData, "check status for custom")
 
+
+
+  const popupModel = () => {
+    console.log("Popup window");
+    setShowPopup(true);
+  }
+
+
   return (
     <>
       <DailogBox
@@ -437,6 +461,7 @@ const BillActionCenter = ({
         setOpen={setOpen}
         titleDataValue={titleDataValue}
       />
+
       <AlertMesseages
         open={alertMessageStatus}
         setOpen={setAlertMessageStatus}
@@ -583,6 +608,7 @@ const BillActionCenter = ({
                     // onClick={() => setShowEstimateModal(true)}
                     onClick={PrintEstimatePdf}
                     className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-primary-700 bg-primary-100 hover:bg-primary-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                    type="submit"
                   >
                     Print Estimate
                   </button>
@@ -829,7 +855,8 @@ const BillActionCenter = ({
                 ApiData?.status === MedexOrderStatus.CLOSED &&
                   showPrintInvoice ? (
                   <button
-                    onClick={sendWindowUrl}
+                    //onClick={sendWindowUrl}
+                    onClick={() => popupModel()}
                     type="submit"
                     className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                   >
@@ -888,6 +915,17 @@ const BillActionCenter = ({
           setOpen={setOpen}
           titleDataValue={titleDataValue}
         />
+      </div>
+      <div>
+        <DownloadPopup
+        open={showPopup}
+        setOpen={setShowPopup}
+        />
+        {/* <DownloadPopupEstimate
+        orderID= {ApiData}
+        open={showPopupEstimate}
+        setOpen={setShowPopupEstimate}
+        /> */}
       </div>
       <div>
         <CancelRemarksDialogBox

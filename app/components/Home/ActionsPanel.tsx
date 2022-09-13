@@ -95,6 +95,7 @@ const ActionsPanel = () => {
   const [open, setOpen] = useState(true);
 
   function SearchModalViewHandler(action: any) {
+    console.log(action,"action data")
     console.log(action.name, action.name === "Registration");
     switch (action.name) {
       case "Registration":
