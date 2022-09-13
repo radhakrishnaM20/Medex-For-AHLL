@@ -70,6 +70,13 @@ class IGetsku {
     });
   }
 
+  getRateCardFromPreference() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.sku.getAllRateCard}`,
+    });
+  }
+
   createSKU(skudata: any) {
     // let utl1 = `${this.skuConfig.url}/${this.skuConfig.path.sku.skucreate}`;
     //alert(utl1)
