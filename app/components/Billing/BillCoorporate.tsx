@@ -277,7 +277,7 @@ const BillInfo = ({
 
           {billInstructions?.length > 0
             ?
-            <div className="py-4 col-start-2 col-span-3">
+            <div className="py-4 col-start-2">
               <div className="sm:flex space-between sm:items-start bg-background p-4 rounded-lg">
                 <div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
                   <InformationCircleIcon
@@ -289,7 +289,7 @@ const BillInfo = ({
                   as="h3"
                   className="text-lg font-medium leading-6 text-gray-900"
                 >
-                  Documents required for Billing
+                  Documents Required For Billing
                 </div>
                 <div className="px-4 sm:px-6 lg:px-8">
                   <div className="sm:flex sm:items-center">
