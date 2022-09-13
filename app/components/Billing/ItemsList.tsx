@@ -694,8 +694,8 @@ const ItemsList = ({
                               ApiData?.status === MedexOrderStatus.NEW
                               ?
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            { Math.round(contest?.netValue) -
-                              Math.round(contest?.sponsorshipAmount)}
+                            { Math.round(contest?.netValue? contest?.netValue:contest.totalAfterDiscount) -
+                              Math.round(contest?.sponsorshipAmount?contest?.sponsorshipAmount:0)}
                               
                           </td>: null}
                           {isEditable && (
