@@ -1,8 +1,5 @@
 //@ts-nocheck
-import {
-  InformationCircleIcon,
-  PaperClipIcon,
-} from "@heroicons/react/outline";
+import { InformationCircleIcon, PaperClipIcon } from "@heroicons/react/outline";
 
 import { useRouter } from "next/router";
 import { useAppSelector } from "../../redux/hooks";
@@ -17,7 +14,6 @@ import Loader from "./Loader";
 import MedexCombobox from "../../utilities/combobox";
 import MedexDocuments from "../../utilities/documents";
 
-
 const BillInfo = ({
   apiData,
   setTableItemData,
@@ -28,14 +24,13 @@ const BillInfo = ({
   disable,
   documentsRequired,
   setDocumentsRequired,
-
 }: any) => {
   const [show, setShow] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [billInstructions, setBillInstructions] = useState("");
   const [corporateAgreements, setCorporateAgreements] = useState();
 
-  const [blobUrl, setBlobUrl] = useState([])
+  const [blobUrl, setBlobUrl] = useState([]);
 
   const [loading, setLoading] = useState(false);
   const [agreementPackages, setAgreementPackages] = useState();
@@ -57,7 +52,7 @@ const BillInfo = ({
 
   useEffect(() => {
     getItemsOfRateCard(apiData?.employerInfo?.employerId);
-    setDocumentsRequired(false)
+    setDocumentsRequired(false);
   }, [apiData?.employerInfo?.employerId]);
 
   const loggedInUser: any = useAppSelector(
@@ -74,7 +69,8 @@ const BillInfo = ({
   );
 
   const agreementSelectionhandler = (agreement: any) => {
-    setDocumentsRequired(false)
+    setDocumentsRequired(false);
+    console.log(agreement, "agreement info for displq");
 
     tableItemData = [];
     setTableItemData([...tableItemData]);
@@ -82,32 +78,37 @@ const BillInfo = ({
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
     });
-    let filterPackages = corporateAgreements
-      ?.filter(
-        (agreements: any) => agreements?.agreementId === agreement?.agreementId
-      )
-    setBillInstructions(
-      agreement?.instructionsForBilling ? agreement?.instructionsForBilling : ""
+    let filterPackages = corporateAgreements?.filter(
+      (agreements: any) => agreements?.agreementId === agreement?.agreementId
     );
-    console.log(filterPackages?.flatMap(p => p.skus), `filterPackages`)
+    setBillInstructions(
+      agreement?.billingInstructions
+      // ? agreement?.billingInstructions
+      // : agreement?.instructionsForBilling
+    );
+    console.log(
+      filterPackages?.flatMap((p) => p.skus),
+      `filterPackages`
+    );
     apiData.agreementInfo = {
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
-      sponsorshipPercent: ""
-    }
-    setDocumentsRequired(filterPackages?.[0]?.supportingDocumentsRequired)
-    setAgreementPackages(filterPackages?.flatMap(p => p.skus));
+      sponsorshipPercent: "",
+    };
+    setDocumentsRequired(filterPackages?.[0]?.supportingDocumentsRequired);
+    setAgreementPackages(filterPackages?.flatMap((p) => p.skus));
   };
-  console.log(apiData, `documentsRequired`)
+  console.log(apiData, `documentsRequired`);
 
   const packageSelectionhandler = (context: any) => {
-    console.log(context, `packageSelectionhandler`)
+    console.log(context, `packageSelectionhandler`);
 
     isCorporateNamesHandler(context);
     //alert(JSON.stringify(selectedAgreement));
   };
 
-  const fileHandler = async (event: any) => {
+  const fileHandler = async (event: any, info: any) => {
+    console.log(info, "info data passing blob");
     setLoading(true);
     const file = event.target.files;
     let reader = new FileReader();
@@ -130,23 +131,26 @@ const BillInfo = ({
     console.log(result.data.data, `blobyrll`);
     blobUrl.push({
       url: result?.data?.data?.blobUrl,
-      documentName: result?.data?.data?.extraInfo?.fileOriginalName
-    })
+      documentName: result?.data?.data?.extraInfo?.fileOriginalName,
+      documentFor: info?.name,
+    });
     setBlobUrl(blobUrl);
-apiData.supportedDocuments = blobUrl
-    setApiSchemaData(apiData)
+    apiData.supportedDocuments = blobUrl;
+    setApiSchemaData(apiData);
     setLoading(false);
   };
 
-  console.log(apiData.supportedDocuments, `apiData.supportedDocuments`)
+  console.log(apiData.supportedDocuments, `apiData.supportedDocuments`);
 
   const isCorporateNamesHandler = (skuInclusion: any) => {
     console.log(tableItemData, skuInclusion, "skuInclusion");
 
-    const item = tableItemData.find((res: any) => res?.itemId === skuInclusion?.packageId);
+    const item = tableItemData.find(
+      (res: any) => res?.itemId === skuInclusion?.packageId
+    );
     if (item) {
       confirm("Item already Exists ...!");
-      return
+      return;
     }
 
     let objlineItemsSchema = {};
@@ -154,8 +158,10 @@ apiData.supportedDocuments = blobUrl
     objlineItemsSchema.itemName = skuInclusion?.packageName;
     objlineItemsSchema.itemCode = skuInclusion?.skuCode;
     objlineItemsSchema.itemDescription = skuInclusion?.skuDescription;
-    objlineItemsSchema.sponsorshipPercent = skuInclusion?.sponsorshipPercent
-    objlineItemsSchema.itemType = skuInclusion?.skuType ? skuInclusion?.skuType : "package";
+    objlineItemsSchema.sponsorshipPercent = skuInclusion?.sponsorshipPercent;
+    objlineItemsSchema.itemType = skuInclusion?.skuType
+      ? skuInclusion?.skuType
+      : "package";
     let inclusions: any = [];
     for (let j = 0; j < skuInclusion?.inclusions?.length; j++) {
       let objInclusionsSchema = {};
@@ -179,10 +185,9 @@ apiData.supportedDocuments = blobUrl
       objInclusionsSchema.subGroup = {
         subGroupId: skuInclusion?.inclusions?.[j]?.subGroup?.subGroupId,
         subGroupName: skuInclusion?.inclusions?.[j]?.subGroup?.subGroupName,
-      }
+      };
       objInclusionsSchema.taxInfo = skuInclusion?.inclusions?.[j].taxInfo;
       inclusions.push(objInclusionsSchema);
-
     }
     objlineItemsSchema.inclusions = inclusions;
     objlineItemsSchema.status = "";
@@ -203,16 +208,30 @@ apiData.supportedDocuments = blobUrl
     tableItemData.push(objlineItemsSchema);
 
     setTableItemData([...tableItemData]);
-
   };
   console.log(tableItemData, `tableItemDat`);
 
   const showSlider = (e) => {
     setShow(true);
   };
-
-
-  console.log(apiData?.employerInfo?.employerName, "Full data set")
+  const deleteDocs = async (uploadedFile: any) => {
+   // e.preventDefault();
+   // console.log(uploadedFile,blobUrl,`docsInfo`)
+    if (blobUrl) {
+      let newBlobUrl = blobUrl?.filter(
+        (value: any) => value.url !== uploadedFile.url
+      );
+      console.log(newBlobUrl,`newBlobUrl`)
+      setBlobUrl(newBlobUrl)
+      }
+      
+    //   setTableItemData(newTableItemData);
+    // } else {
+    //   setAlertMessageStatus(true);
+    //   setAlertMessage("you cannot delete all items...!");
+    // }
+  };
+  console.log(apiData?.employerInfo?.employerName, "Full data set");
 
   return (
     <>
@@ -227,68 +246,217 @@ apiData.supportedDocuments = blobUrl
             >
               Agreement Name:
             </label>
-            {apiData.status === MedexOrderStatus.NEW || apiData.status === MedexOrderStatus.OPEN ? <div className="sm:col-span-3 items-center text-sm text-gray-900">
-              <MedexCombobox
-                array={corporateAgreements}
-                idKey='agreementId'
-                nameKey='agreementName'
-                onSelect={agreementSelectionhandler}
-              />
-            </div> : <label
-              htmlFor="country"
-              className="col-span-1 block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2"
-            >
-              {apiData?.agreementInfo.agreementName}
-            </label>}
-
+            {apiData.status === MedexOrderStatus.NEW ||
+              apiData.status === MedexOrderStatus.OPEN ? (
+              <div className="sm:col-span-3 items-center text-sm text-gray-900">
+                <MedexCombobox
+                  array={corporateAgreements}
+                  idKey="agreementId"
+                  nameKey="agreementName"
+                  onSelect={agreementSelectionhandler}
+                />
+              </div>
+            ) : (
+              <label
+                htmlFor="country"
+                className="col-span-1 block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2"
+              >
+                {apiData?.agreementInfo.agreementName}
+              </label>
+            )}
           </div>
 
-          {billInstructions?.length > 0 ? (
+          {console.log(
+            apiData?.supportedDocuments,
+            billInstructions,
+            "bill instruction passsing"
+          )}
+
+          {billInstructions?.length > 0
+            ?
             <div className="py-4 col-start-2 col-span-3">
               <div className="sm:flex space-between sm:items-start bg-background p-4 rounded-lg">
+                <div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
+                  <InformationCircleIcon
+                    className="h-6 w-6 text-primary-900"
+                    aria-hidden="true"
+                  />
+                </div>
                 <div
-                  className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
-                  <InformationCircleIcon className="h-6 w-6 text-primary-900" aria-hidden="true" />
+                  as="h3"
+                  className="text-lg font-medium leading-6 text-gray-900"
+                >
+                  Documents required for Billing
                 </div>
-                <div className="flex-1 mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
-                  <div as="h3" className="text-lg font-medium leading-6 text-gray-900">
-                    Instructions for Billing
+                <div className="px-4 sm:px-6 lg:px-8">
+                  <div className="sm:flex sm:items-center">
+
+
                   </div>
-                  <div className="mt-2">
-                    <p className="text-sm text-gray-500 capitalize">
-                      {billInstructions}
-                    </p>
+                  <div className="mt-8 flex flex-col">
+                    <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
+                      <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+                        <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                          <table className="min-w-full divide-y divide-gray-300">
+
+                            <tbody className="divide-y divide-gray-200 bg-white">
+                              {billInstructions.map((docsInfo: any) => (
+                                <tr key={docsInfo?.name}>
+                                  <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                    {docsInfo?.name}
+                                  </td>
+                                  <td className="w-4 px-3 py-4 text-sm text-gray-500">{apiData?.supportedDocuments?.length
+                                    ? apiData?.supportedDocuments?.map(
+                                      (uploadedFile: any) => {
+                                        if (
+                                          uploadedFile?.documentFor ===
+                                          docsInfo?.name
+                                        ) {
+                                          return (
+                                            <div className="flex">
+                                              <PaperClipIcon
+                                                className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                                aria-hidden="true"
+                                              />
+                                              <a href={uploadedFile?.url}>
+                                                {uploadedFile?.documentName}
+                                              </a>
+                                              <button
+                                      onClick={(e)=>deleteDocs(uploadedFile)}
+                                      style={{
+                                        pointerEvents: "initial",
+                                      }}
+                                    >
+                                      <a href="#">
+                                        <svg
+                                          xmlns="http://www.w3.org/2000/svg"
+                                          className="h-6 w-6 fill-error"
+                                          viewBox="0 0 20 20"
+                                        >
+                                          <path
+                                            fillRule="evenodd"
+                                            d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                            clipRule="evenodd"
+                                          />
+                                        </svg>
+                                      </a>
+                                    </button>
+                                            </div>
+                                          );
+                                        }
+                                      }
+                                    )
+                                    : null}</td>
+                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                   </td>
+                                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                    <label className="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:mt-0 sm:w-auto sm:text-sm">
+                                      <svg
+                                        className="w-6 h-6"
+                                        fill="currentColor"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        viewBox="0 0 20 20"
+                                      >
+                                        <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                                      </svg>
+                                      <span className="px-3 text-sm">
+                                        Supporting Documents
+                                      </span>
+                                      <input
+                                        disabled={
+                                          apiData?.status == MedexOrderStatus.OPEN ||
+                                            apiData?.status == MedexOrderStatus.NEW
+                                            ? false
+                                            : true
+                                        }
+                                        type="file"
+                                        className="hidden"
+                                        defaultFile={blobUrl}
+                                        onChange={(e) => fileHandler(e, docsInfo)}
+                                      />
+                                    </label>
+                                  </td>
+                                 
+
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
+                {/* <ul>
+                  {billInstructions?.map((docsInfo: any) => {
+                    return (
+                      <li>
+                        <div>
+                          <div className="flex-1 mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
 
-                <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
-                  <label
-                    className="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:mt-0 sm:w-auto sm:text-sm">
-                    <svg
-                      className="w-6 h-6"
-                      fill="currentColor"
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 20 20"
-                    >
-                      <path
-                        d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
-                    </svg>
-                    <span className="px-4 text-sm">Add Supporting Documents</span>
-                    <input
-                      disabled={
-                        apiData?.status == MedexOrderStatus.OPEN ||
-                          apiData?.status == MedexOrderStatus.NEW
-                          ? false
-                          : true
-                      }
-                      type="file"
-                      className="hidden"
-                      defaultFile={blobUrl}
-                      onChange={(e) => fileHandler(e)}
-                    />
-                  </label>
+                            <div className="mt-2">
+                              <p className="text-sm text-gray-500 capitalize">
+                                {docsInfo?.name}{" "}
+                                {apiData?.supportedDocuments?.length
+                                  ? apiData?.supportedDocuments?.map(
+                                    (uploadedFile: any) => {
+                                      if (
+                                        uploadedFile?.documentFor ===
+                                        docsInfo?.name
+                                      ) {
+                                        return (
+                                          <div className="flex">
+                                            <PaperClipIcon
+                                              className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                              aria-hidden="true"
+                                            />
+                                            <a href={uploadedFile?.url}>
+                                              {uploadedFile?.documentName}
+                                            </a>
+                                          </div>
+                                        );
+                                      }
+                                    }
+                                  )
+                                  : null}
+                              </p>
+                              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
+                                <label className="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:mt-0 sm:w-auto sm:text-sm">
+                                  <svg
+                                    className="w-6 h-6"
+                                    fill="currentColor"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    viewBox="0 0 20 20"
+                                  >
+                                    <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                                  </svg>
+                                  <span className="px-4 text-sm">
+                                    Add Supporting Documents
+                                  </span>
+                                  <input
+                                    disabled={
+                                      apiData?.status == MedexOrderStatus.OPEN ||
+                                        apiData?.status == MedexOrderStatus.NEW
+                                        ? false
+                                        : true
+                                    }
+                                    type="file"
+                                    className="hidden"
+                                    defaultFile={blobUrl}
+                                    onChange={(e) => fileHandler(e, docsInfo)}
+                                  />
+                                </label>
+                              </dd>
+                            </div>
 
-                </dd>
+                          </div>
+
+
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul> */}
               </div>
 
               {loading ? (
@@ -297,25 +465,24 @@ apiData.supportedDocuments = blobUrl
                 </div>
               ) : null}
             </div>
-          ) : null}
-          {apiData.supportedDocuments?.length > 0 ? (
+            : null}
+          {/* {apiData.supportedDocuments?.length > 0 ? (
             <div className="py-4 col-start-2 col-span-3">
               <dt className="text-sm font-medium text-gray-500">
                 Selected Documents
               </dt>
               <MedexDocuments
                 array={apiData?.supportedDocuments}
-                nameKey={'documentName'}
-                urlKey={'url'}
+                nameKey={"documentName"}
+                urlKey={"url"}
               />
-            </div>)
-            : ""
-          }
-
+            </div>
+          ) : (
+            ""
+          )} */}
         </div>
 
-
-        {selectedAgreement?.agreementId ?
+        {selectedAgreement?.agreementId ? (
           <div className="border-t p-4 grid grid-cols-4">
             <div className="col-span-1 text-lg">Package</div>
             <div className="col-span-3 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center">
@@ -329,16 +496,15 @@ apiData.supportedDocuments = blobUrl
               <div className="sm:col-span-3 items-center text-sm text-gray-900">
                 <MedexCombobox
                   array={agreementPackages}
-                  idKey='packageId'
-                  nameKey='packageName'
+                  idKey="packageId"
+                  nameKey="packageName"
                   onSelect={packageSelectionhandler}
                   clearOnSelection={true}
                 />
               </div>
             </div>
           </div>
-          : null
-        }
+        ) : null}
 
         <Slider show={show} setShow={setShow} tableItemData={tableItemData} />
       </div>
@@ -346,6 +512,3 @@ apiData.supportedDocuments = blobUrl
   );
 };
 export default BillInfo;
-
-
-
