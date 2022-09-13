@@ -74,7 +74,7 @@ const EstimatePdf = ({
     }else{
       const data = async () => {
         const res = await ahllbillingService.getOrderByOrderIdwithToken(
-          ID,
+          orderID,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           authToken
         );
