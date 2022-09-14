@@ -321,18 +321,16 @@ const RetailBill = () => {
         apiSchemaData.orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = res?.data?.orderId;
         setEstimateOrderId(res?.data?.orderId)
-        setShowPopupEstimate(true)
-        setApiSchemaData(apiSchemaData);
-        
+        //setShowPopupEstimate(true)
         //localStorage.setItem("orderId", res?.data?.orderId);
-        //if (estimateRoutingStatus) {
-
+        if (estimateRoutingStatus) {
+          setShowPopupEstimate(true)
           // router.push({
           //   pathname: "/print/estimatePdf",
           //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
           // });
           //window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}`);
-        //}
+        }
   
         if (apiSchemaData?.status == "closed") {
         } else if (apiSchemaData?.status == "cancelled") {
@@ -542,8 +540,8 @@ const RetailBill = () => {
       AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
-        paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`,
-        paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`,
+        paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`,
+        paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`,
 
         paymentOrderCreate.checkoutAmount =
           partialAmount > 0
