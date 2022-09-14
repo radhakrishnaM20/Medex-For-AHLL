@@ -88,6 +88,7 @@ class CONFIG {
           fulfillmentTrack: "fulfillments/get",
           getFulfillmentsStatusCounts: "fulfillments/statusCounts",
           itemUpdate: "fulfillments",
+          fulfillmentByOrderId:"fulfillments/order"
         },
         referrals: {
           listReferrals: "referrals/list",
@@ -100,7 +101,7 @@ class CONFIG {
     };
     switch (process.env.NEXT_PUBLIC_MEDE_ENV) {
       case "play":
-        configObj.url = "https://orders.play.medeintegra.dev";
+        configObj.url = "http://localhost:3002";
         break;
       case "test":
         configObj.url = "https://orders.test.medeintegra.dev";
