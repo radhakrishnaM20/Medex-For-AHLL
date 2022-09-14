@@ -14,6 +14,7 @@ import {
   MedexOrderType,
   DiscountType,
   DiscountStatus,
+  LineItemStatus,
 } from "../../models/MedexOrder";
 import BillAddItem, { SearchItemFrom } from "./BillAddItem";
 import BillActionCenter from "./BillActionCenter";
@@ -32,6 +33,7 @@ import CreditNotePopup from "../Utility/CreditNotePopup";
 import { Sku_Type } from "../../models/MedexSku";
 import BillSponsorInfo from "./BillSponsorInfo";
 import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
+
 
 const RetailBill = () => {
   const router = useRouter();
@@ -884,7 +886,6 @@ const RetailBill = () => {
       setConsultationData(items);
       return;
     }
-    console.log("items in addfilter", items);
     let indx = 0;
     let itemStatus: boolean = false;
     tableItemData
@@ -972,6 +973,7 @@ const RetailBill = () => {
       ? items?.skuDescription
       : items?.sku?.skuDescription;
       lineItemsSchema.itemType = items?.skuType ? items?.skuType : items?.sku?.skuType;
+      lineItemsSchema.status = LineItemStatus.CREATED;
       lineItemsSchema.inclusions = items?.inclusions ? items?.inclusions : [];
       lineItemsSchema.unitPrice = items?.sku?.skuPrice ||
       (items?.newVisitTariff &&
@@ -997,9 +999,10 @@ const RetailBill = () => {
         // lineItemsSchema.discountInfo.discountValue = 
         //update discount schema
         lineItemsSchema.targetFacilityInfo = targetFacilityInfo;
+        lineItemsSchema.remarks = "";
 
 
-        console.log("line item updated schema",lineItemsSchema)
+        console.log("line item updated schema", lineItemsSchema)
       let lineItem = {
         rateCardId: items?.rateCardId ? items?.rateCardId : items?.planId,
         rateCardName: items?.rateCardName

@@ -902,6 +902,8 @@ const ViewCustomPage = () => {
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
       };
+
+      
       let lineItem = {
         rateCardId: items?.rateCardId,
         rateCardName: items?.rateCardName,
