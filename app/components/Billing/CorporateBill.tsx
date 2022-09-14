@@ -22,7 +22,7 @@ import {
   EstimationInvoicePdf,
   EstimationInvoice,
 } from "../InvoiceTemplates/templates";
-
+import ahllbillingPrefernceService from "../../services/preferenceService";
 import BillRetail from "./BillRetail";
 import BillCoorporate from "./BillCoorporate";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
@@ -39,6 +39,9 @@ import moment from "moment";
 import Loader from "./Loader";
 import Docsinfo from "./docsInfo";
 import BillSponsorInfo from "./BillSponsorInfo";
+import DownloadPopupEstimate from "../Utility/DownloadPopupEstimate";
+import CreditNotePopup from "../Utility/CreditNotePopup";
+import creditNoteService from "../../services/creditNote.service";
 
 const initialValues = {
   clientType: "",
@@ -66,6 +69,8 @@ const CorporateBill = () => {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
     });
+  const [creditNoteId, setCreditNoteId] = useState<any>();
+  const [creditNotePopup, setCreditNotePopup] = useState(false);
   const exchangeToken = localStorage.getItem("exchangeToken");
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [creditAt, setCreditAt] = useState(initialValues);
@@ -83,7 +88,12 @@ const CorporateBill = () => {
   const [mappedItems, setMappedItems] = useState<any>();
   const [checkoutHide, setCheckoutHide] = useState(false)
   const [documentsRequired, setDocumentsRequired] = useState(false)
+  const [showPopupEstimate, setShowPopupEstimate] = useState(false);
+  const [estimateOrderId, setEstimateOrderId] =useState("")
+  const [showEstimatePopup, setShowEstimatePopup] = useState(false)
   let estimateRoutingStatus = false;
+
+  var creditNoteID;
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
@@ -261,9 +271,35 @@ const CorporateBill = () => {
     } catch (error: any) {
       console.log(error.message);
     }
+    getCreditNoteByPatientId();
   };
 
   console.log(apiSchemaData, "api schema data first");
+
+
+ 
+
+  // const getCreditNoteByPatientId = async () => {
+  //   console.log(loggedInUser, "loggedinUser");
+  //   const creditnote = await creditNoteService.getCreditnoteByPatientId(
+  //     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+  //     apiSchemaData?.customerInfo?.appUserId
+  //   );
+
+  //   creditnote?.data?.CreditNote?.map((creditNoteData: any) => {
+  //     if (router?.query?.orderId === creditNoteData?.orderId) {
+  //       console.log(creditNoteData, "creditNoteDataaaa");
+  //       setCreditNoteId(creditNoteData?.creditNoteId);
+
+  //     }
+  //     creditNoteID = creditNoteData?.creditNoteId;
+      
+  //   });
+  
+  // };
+  // console.log(creditNoteID, "CreditNoteId")
+  // console.log(creditNoteId, "NoteIdcredit");
+
 
   //====================================Create order ===============================
   const CreateOrdersData = () => {
@@ -279,13 +315,18 @@ const CorporateBill = () => {
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
-        console.log(apiSchemaData.orderId, "apiSchemaData.orderId");
-        localStorage.setItem("orderId", apiSchemaData.orderId);
+        //console.log(apiSchemaData.orderId, "1order");
+        setEstimateOrderId(res?.data?.orderId)
+        console.log(res?.data?.orderId,"2order")
+        // setShowPopupEstimate(true)
+
+        //localStorage.setItem("orderId", apiSchemaData.orderId);
         if (estimateRoutingStatus) {
-          router.push({
-            pathname: "/print/estimatePdf",
-            query: { orderId: res?.data?.orderId, authToken: exchangeToken },
-          });
+          setShowEstimatePopup(true)
+          // router.push({
+          //   pathname: "/print/estimatePdf",
+          //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
+          // });
         }
         if (apiSchemaData?.status == "closed") {
         } else if (apiSchemaData?.status == "cancelled") {
@@ -388,6 +429,7 @@ const CorporateBill = () => {
 
 
   console.log(paymentOrderCreate?.checkoutAmount, `paymentOrderCreate`)
+
   const updateOpenOrder = () => {
     apiSchemaData.lineItems = tableItemData;
     apiSchemaData.agreementInfo = selectedAgreement;
@@ -406,11 +448,16 @@ const CorporateBill = () => {
           location.reload()
         }
         if (estimateRoutingStatus) {
+          setEstimateOrderId(res?.data?.orderId)
+          console.log(res?.data?.orderId,"3order")
+          //setShowPopupEstimate(true)
+          setShowEstimatePopup(true)
+
           // router.push({
           //   pathname: "/print/estimatePdf",
           //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
           // });
-          window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}&authToken=${exchangeToken}}`)
+          //window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}&authToken=${exchangeToken}}`)
         }
       } else {
         setTitleDatavalue("Something went wrong");
@@ -637,12 +684,40 @@ const CorporateBill = () => {
   const partialAmountChange = async (e: any) => {
     setpartialAmount(e.target.value);
   };
-  const canceRefund = () => {
-    let orderId = apiSchemaData?.orderId
-    Router.push({
-      pathname: "creditNote",
-      query: { orderId },
+
+
+   const getCreditNoteByPatientId = async () => {
+    console.log(loggedInUser, "loggedinUser");
+    const creditnote = await creditNoteService.getCreditnoteByPatientId(
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      apiSchemaData?.customerInfo?.appUserId
+    );
+
+    creditnote?.data?.CreditNote?.map((creditNoteData: any) => {
+      if (router?.query?.orderId === creditNoteData?.orderId) {
+        console.log(creditNoteData, "creditNoteDataaaa");
+        setCreditNoteId(creditNoteData?.creditNoteId);
+        
+      }
+      creditNoteID = creditNoteData?.creditNoteId;
+      
     });
+  
+  };
+  console.log(creditNoteID, "CreditNoteId")
+  console.log(creditNoteId, "NoteIdcredit");
+
+
+
+  const canceRefund = () => {
+    getCreditNoteByPatientId();
+    setCreditNotePopup(true);
+    console.log("printcreditnotehdv")
+    //let orderId = apiSchemaData?.orderId
+    // Router.push({
+    //   pathname: "creditNote",
+    //   query: { orderId },
+    // });
   };
   console.log(apiSchemaData, "ApidataInnnn")
   useEffect(() => {
@@ -661,6 +736,20 @@ const CorporateBill = () => {
         />
       </div>
       <div>
+        <div>
+        <DownloadPopupEstimate
+          orderID={estimateOrderId}
+          open={showEstimatePopup}
+          setOpen={setShowEstimatePopup}
+          />
+        </div>
+        <div>
+          <CreditNotePopup
+          creditNoteID={creditNoteId}
+          open={creditNotePopup}
+          setOpen={setCreditNotePopup}
+          />
+        </div>
         {alertMessageStatus ? (
           <AlertMesseages
             open={alertMessageStatus}
@@ -693,6 +782,8 @@ const CorporateBill = () => {
           <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
 
           <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
+
+          
 
           <BillCoorporate
             apiData={apiSchemaData}
