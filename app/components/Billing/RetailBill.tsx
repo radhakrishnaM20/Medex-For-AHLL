@@ -31,6 +31,7 @@ import DownloadPopupEstimate from "../Utility/DownloadPopupEstimate";
 import CreditNotePopup from "../Utility/CreditNotePopup";
 import { Sku_Type } from "../../models/MedexSku";
 import BillSponsorInfo from "./BillSponsorInfo";
+import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -67,9 +68,8 @@ const RetailBill = () => {
   const [openConsultation, setOpenConsultation] = useState(false);
   const [consultationData, setConsultationData] = useState({});
   const [checkoutHide, setCheckoutHide] = useState(false);
-  const [estimateOrderId, setEstimateOrderId] =useState("")
+  const [estimateOrderId, setEstimateOrderId] = useState("");
   let estimateRoutingStatus = false;
-
 
   let creditNoteID;
   // let getDiscountStatus;
@@ -304,7 +304,6 @@ const RetailBill = () => {
 
   //====================================Create order ===============================
   const CreateOrdersData = async () => {
-
     let openDate = moment(new Date()).unix();
     apiSchemaData.openInfo.openedAt = openDate;
     apiSchemaData.status = MedexOrderStatus.OPEN;
@@ -315,23 +314,23 @@ const RetailBill = () => {
     setApiSchemaData(apiSchemaData);
 
     console.log(apiSchemaData, "api schema in create order");
-    AHLLBilling.createOrdersData(apiSchemaData).then((res) =>  {
-      if (res?.data?.status == "Success")  {
+    AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
+      if (res?.data?.status == "Success") {
         //alert(res?.data?.orderId);
         apiSchemaData.orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = res?.data?.orderId;
-        setEstimateOrderId(res?.data?.orderId)
+        setEstimateOrderId(res?.data?.orderId);
         //setShowPopupEstimate(true)
         //localStorage.setItem("orderId", res?.data?.orderId);
         if (estimateRoutingStatus) {
-          setShowPopupEstimate(true)
+          setShowPopupEstimate(true);
           // router.push({
           //   pathname: "/print/estimatePdf",
           //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
           // });
           //window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}`);
         }
-  
+
         if (apiSchemaData?.status == "closed") {
         } else if (apiSchemaData?.status == "cancelled") {
         } else if (apiSchemaData?.status == "cancelled") {
@@ -349,7 +348,6 @@ const RetailBill = () => {
       }
     });
   };
-
 
   //=====================================update order by orderId===============================
   let paidAmount = apiSchemaData?.payments
@@ -375,7 +373,7 @@ const RetailBill = () => {
     Number(paidAmount) / 100 -
     cancelledAmount;
 
-  console.log(dueAmount, "due amount to pass ");
+  // console.log(dueAmount, "due amount to pass ");
 
   const objPackageList: any = [];
   tableItemData?.map((items: any) => {
@@ -448,14 +446,14 @@ const RetailBill = () => {
           router.push("./openBill");
         }
         if (estimateRoutingStatus) {
-        setEstimateOrderId(res?.data?.orderId)
-        console.log(res?.data?.orderId,"3order")
-        setShowPopupEstimate(true)
+          setEstimateOrderId(res?.data?.orderId);
+          console.log(res?.data?.orderId, "3order");
+          setShowPopupEstimate(true);
           // router.push({
           //   pathname: "/print/estimatePdf",
           //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
           // });
-         // window.open(`/print/estimatePdf?orderId=${apiSchemaData.orderId}`);
+          // window.open(`/print/estimatePdf?orderId=${apiSchemaData.orderId}`);
         }
       } else {
         setTitleDatavalue("Something went wrong");
@@ -539,13 +537,12 @@ const RetailBill = () => {
       AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
-        paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`,
-        paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`,
-
-        paymentOrderCreate.checkoutAmount =
-          partialAmount > 0
-            ? Math.round(partialAmount * 100)
-            : Math.round(apiSchemaData?.totalAfterDiscount) * 100;
+        (paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`),
+          (paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`),
+          (paymentOrderCreate.checkoutAmount =
+            partialAmount > 0
+              ? Math.round(partialAmount * 100)
+              : Math.round(apiSchemaData?.totalAfterDiscount) * 100);
 
         if (!apiSchemaData?.checkoutId) {
           AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
@@ -662,13 +659,12 @@ const RetailBill = () => {
     if (apiSchemaData.status === "open") {
       if (router?.query?.visitId) {
         CreateOrdersData();
-        
+
         if (!estimateRoutingStatus) {
           setTitleDatavalue("Created Successfully");
           setOpen(true);
         }
       } else {
-      
         updateOpenOrder();
         if (!estimateRoutingStatus) {
           setTitleDatavalue("Updated Successfully");
@@ -713,7 +709,7 @@ const RetailBill = () => {
   };
   const EstimateHandler = () => {
     estimateRoutingStatus = true;
-    
+
     /*
     if (apiSchemaData.status == "cancelled" && cancelReason == "") {
       alert("Please say the reason for cancel");
@@ -780,11 +776,9 @@ const RetailBill = () => {
       }
       creditNoteID = creditNoteData?.creditNoteId;
       //setCreditNotePopup(true);
-      
     });
-  
   };
-  console.log(creditNoteID, "CreditNoteId")
+  console.log(creditNoteID, "CreditNoteId");
   console.log(creditNoteId, "NoteIdcredit");
 
   const canceRefund = () => {
@@ -832,7 +826,7 @@ const RetailBill = () => {
       approvalRequiered: item?.approvalRequiered,
       documentsRequired: item?.documentsRequired,
     };
-    console.log(item, "discount info in apply discount");
+    // console.log(item, "discount info in apply discount");
     if (item?.approvalRequiered === true) {
       item.discountStatus = DiscountStatus.pending;
       apiSchemaData.discountInfo.discountStatus = DiscountStatus.pending;
@@ -936,7 +930,7 @@ const RetailBill = () => {
           ? items?.sku?.skuGroup?.skuGroupName
           : "Consultation",
       };
-      console.log(items, discountInfo, "items adding on add items");
+      console.log( discountInfo, "items adding on add items");
 
       const subGroup = {
         subGroupId: items?.skuSubGroup?.skuSubGroupId
@@ -953,13 +947,59 @@ const RetailBill = () => {
         isDiscountApplicable: items?.sku?.discountInfo?.isDiscountApplicable,
         discountType: items?.sku?.discountInfo?.discountType,
         maxDiscountCap: items?.sku?.discountInfo?.maxDiscountCap,
+        
       };
 
       const targetFacilityInfo = {
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
       };
+      
+      lineItemsSchema.rateCardInfo.rateCardId = items?.rateCardId
+        ? items?.rateCardId
+        : items?.planId;
+      lineItemsSchema.rateCardInfo.rateCardName = items?.rateCardName
+      ? items?.rateCardName
+      : items?.planName;
+      lineItemsSchema.itemId = items?.skuId ? items?.skuId : items?.sku?.skuId;
+      lineItemsSchema.itemName = items?.skuName
+      ? items?.skuName
+      : items?.sku?.skuName
+      ? items?.sku?.skuName
+      : items?.doctorInfo?.doctorName;
+      lineItemsSchema.itemCode = items?.skuCode ? items?.skuCode : items?.sku?.skuCode;
+      lineItemsSchema.itemDescription = items?.skuDescription
+      ? items?.skuDescription
+      : items?.sku?.skuDescription;
+      lineItemsSchema.itemType = items?.skuType ? items?.skuType : items?.sku?.skuType;
+      lineItemsSchema.inclusions = items?.inclusions ? items?.inclusions : [];
+      lineItemsSchema.unitPrice = items?.sku?.skuPrice ||
+      (items?.newVisitTariff &&
+        apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
+        items?.visitCharge &&
+        apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
+        ? items?.sku?.skuPrice
+          ? items?.sku?.skuPrice
+          : items?.visitCharge
+        : items?.skuPrice;
+        lineItemsSchema.quantity = items?.skuQuantity ? items?.sku?.itemQuantity : 1;
+        lineItemsSchema.price = items?.skuPrice * (items?.quantity ? items?.quantity : 1)
+        ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
+        : items?.sku?.skuPrice
+        ? items?.sku?.skuPrice *
+          (items?.sku?.quantity ? items?.sku?.quantity : 1)
+        : items?.visitCharge * 1;
+        lineItemsSchema.group = group;
+        lineItemsSchema.subGroup = subGroup;
+        lineItemsSchema.taxGroupInfo.taxGroupId = items?.sku?.taxGroup?.taxGroupId
+        ? items?.sku?.taxGroup?.taxGroupId
+        : items?.taxGroup?.taxGroupId;
+        // lineItemsSchema.discountInfo.discountValue = 
+        //update discount schema
+        lineItemsSchema.targetFacilityInfo = targetFacilityInfo;
 
+
+        console.log("line item updated schema",lineItemsSchema)
       let lineItem = {
         rateCardId: items?.rateCardId ? items?.rateCardId : items?.planId,
         rateCardName: items?.rateCardName
@@ -986,6 +1026,7 @@ const RetailBill = () => {
             apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
             items?.visitCharge &&
             apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
+
             ? items?.sku?.skuPrice
               ? items?.sku?.skuPrice
               : items?.visitCharge
@@ -1069,7 +1110,7 @@ const RetailBill = () => {
     return tableItemData;
   };
 
-  console.log(discountInfo, " discount info");
+  // console.log(discountInfo, " discount info");
   // console.log(apiSchemaData, "dataaapiii")
 
   return (
@@ -1090,9 +1131,9 @@ const RetailBill = () => {
       </div>
       <div>
         <CreditNotePopup
-        creditNoteID={creditNoteId}
-        open={creditNotePopup}
-        setOpen={setCreditNotePopup}
+          creditNoteID={creditNoteId}
+          open={creditNotePopup}
+          setOpen={setCreditNotePopup}
         />
       </div>
       <div>

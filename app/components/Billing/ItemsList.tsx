@@ -290,7 +290,7 @@ const ItemsList = ({
           tableItemData[idx].isCancelled = true;
           setTableItemData([...tableItemData]);
         }
-      });
+      }); 
     } else {
       tableItemData?.map((items: any, idx: any) => {
         if (items.itemId === context.itemId) {

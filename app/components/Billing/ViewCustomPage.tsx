@@ -840,7 +840,7 @@ const ViewCustomPage = () => {
     let compareId: any;
     console.log("items1223", items);
     console.log("items in addfilter", items);
-    let indx = 0;
+    let indx = 0; 
     let itemStatus: boolean = false;
     tableItemData
       ? tableItemData.map((res: any, idx: any) => {
@@ -1044,7 +1044,7 @@ const ViewCustomPage = () => {
           />
         </div>
       ) : null}
-
+ 
       <div>
         {/* {apiSchemaData?.orderType === MedexOrderType.RETAIL || apiSchemaData?.rateCardInfo?.rateCardId ? ( */}
         {apiSchemaData.status === MedexOrderStatus.NEW ? (
