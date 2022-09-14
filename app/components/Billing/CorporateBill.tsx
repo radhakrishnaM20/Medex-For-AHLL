@@ -592,6 +592,7 @@ const CorporateBill = () => {
         if (!estimateRoutingStatus) {
           setTitleDatavalue("Created Successfully");
           setOpen(true);
+          router.push(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`);
         }
       } else {
         updateOpenOrder();

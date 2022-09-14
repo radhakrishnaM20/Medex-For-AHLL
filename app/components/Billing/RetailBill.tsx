@@ -322,6 +322,8 @@ const RetailBill = () => {
         paymentOrderCreate.orderRefId = res?.data?.orderId;
         setEstimateOrderId(res?.data?.orderId)
         setShowPopupEstimate(true)
+        setApiSchemaData(apiSchemaData);
+        
         //localStorage.setItem("orderId", res?.data?.orderId);
         //if (estimateRoutingStatus) {
 
@@ -447,8 +449,9 @@ const RetailBill = () => {
           setOpen(true);
           router.push("./openBill");
         }
-        if (estimateRoutingStatus) {
         setEstimateOrderId(res?.data?.orderId)
+      //  router.push(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${res?.data?.orderId}`);
+        if (estimateRoutingStatus) {
         console.log(res?.data?.orderId,"3order")
         setShowPopupEstimate(true)
           // router.push({
@@ -666,7 +669,9 @@ const RetailBill = () => {
         if (!estimateRoutingStatus) {
           setTitleDatavalue("Created Successfully");
           setOpen(true);
+          router.push(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${apiSchemaData?.orderId}`);
         }
+        
       } else {
       
         updateOpenOrder();
@@ -711,7 +716,7 @@ const RetailBill = () => {
     }
     updateOrderDetails();
   };
-  const EstimateHandler = () => {
+  const EstimateHandler = async() => {
     estimateRoutingStatus = true;
     
     /*
@@ -740,7 +745,9 @@ const RetailBill = () => {
       }
     }
     */
-    updateHandler();
+    await updateHandler();
+   // alert(estimateOrderId+''+apiSchemaData.orderId);
+    
   };
 
   const partialPayHandler = async () => {

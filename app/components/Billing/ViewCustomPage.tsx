@@ -664,6 +664,7 @@ const ViewCustomPage = () => {
         if (!estimateRoutingStatus) {
           setTitleDatavalue("Created Successfully");
           setOpen(true);
+          router.push(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/viewCustomPage?orderId=${apiSchemaData?.orderId}`);
         }
       } else {
         // UpdateOrdersData();
@@ -672,6 +673,7 @@ const ViewCustomPage = () => {
         if (!estimateRoutingStatus) {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
+          
         }
       }
       // setTitleDatavalue("Updated Successfully");
