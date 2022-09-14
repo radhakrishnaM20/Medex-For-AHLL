@@ -799,8 +799,8 @@ const RetailBill = () => {
     let tempTableItemData = [...tableItemData];
     tempTableItemData = tableItemData?.map((res) => {
       if (res?.discountInfo?.isDiscountApplicable) {
-        res.discountApliedIn = item?.discountInfo?.discountType;
-        res.discount = item?.discountInfo?.discountValue;
+        res.discountInfo.discountApliedIn = item?.discountInfo?.discountType;
+        res.discountInfo.discount = item?.discountInfo?.discountValue;
         if (item?.discountInfo?.discountType === DiscountType.percentage) {
           res.priceAfterDiscount =
             res.unitPrice * res.quantity -
@@ -945,8 +945,8 @@ const RetailBill = () => {
 
       const discountApplicableInfo = {
         isDiscountApplicable: items?.sku?.discountInfo?.isDiscountApplicable,
-        discountType: items?.sku?.discountInfo?.discountType,
-        maxDiscountCap: items?.sku?.discountInfo?.maxDiscountCap,
+        // discountType: items?.sku?.discountInfo?.discountType,
+        // maxDiscountCap: items?.sku?.discountInfo?.maxDiscountCap,
       };
 
       const targetFacilityInfo = {
@@ -1056,9 +1056,9 @@ const RetailBill = () => {
       };
 
       if (apiSchemaData?.discountInfo?.planId) {
-        lineItem.discountApliedIn =
+        lineItem.discountInfo.discountApliedIn =
           apiSchemaData?.discountInfo?.discountInfo?.discountType;
-        lineItem.discount =
+        lineItem.discountInfo.discount =
           apiSchemaData?.discountInfo?.discountInfo?.discountValue;
         if (
           apiSchemaData?.discountInfo?.discountInfo?.discountType ===
