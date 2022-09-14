@@ -93,6 +93,6 @@ export const ordersSchema = {
     emiDocuments: "",
     instructions: ""
   },
-
+  
   customPriceRemarks : ""
 };

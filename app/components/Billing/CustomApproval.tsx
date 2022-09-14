@@ -112,7 +112,8 @@ const CustomApproval = () => {
         rejectedReason: rejectRemarks,
         description: "",
       }
-      apiSchemaData.status = MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS;
+      apiSchemaData.status = MedexOrderStatus.CANCELLED;
+     // router.push(`/billing/viewCustomPage?orderId=${objOrderId}`);
       apiSchemaData.rejectInfo = rejectSchema;
       setShowRejectModal(false);
     }

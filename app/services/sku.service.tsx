@@ -39,7 +39,7 @@ class IGetsku {
     // alert(utl1)
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.skuConfig.url}/${this.skuConfig.path.sku.skuByText}?TextOrCode=${text}`,
+      url: `${this.skuConfig.url}/${this.skuConfig.path.sku.skuByText}?searchText=${text}`,
     });
   }
   createSKU(skudata: any) {

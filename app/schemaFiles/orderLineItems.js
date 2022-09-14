@@ -26,6 +26,7 @@ export const lineItemsSchema ={
     unitPrice: 0,
     quantity: 0,
     price: 0,
+    maxCustomPrice: 0,
     group: group,
     subGroup: subGroup,
     targetFacilityInfo: targetFacilityInfo,

@@ -190,6 +190,7 @@ const ViewCustomPage = () => {
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
 
+      //  apiSchemaFormat.maxCustomPrice = 0;
         apiSchemaFormat.customPriceRemarks = ""
 
         setTableItemData(medexOrder?.lineItems);
@@ -290,6 +291,7 @@ const ViewCustomPage = () => {
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
         apiSchemaFormat.status = "New Visit"; // MedexOrderStatus.OPEN;
 
+       
         apiSchemaFormat.customPriceRemarks = ""
 
         setTableItemData([]);
@@ -739,7 +741,8 @@ const ViewCustomPage = () => {
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   const onItemSelected = async (items: any) => {
-    items.skuPrice = 0;
+    //const maxCustomPrice = items.skuPrice;
+    // items.skuPrice = maxCustomPrice;
     let compareId: any;
     console.log("items1223", items);
     console.log("items in addfilter", items);
@@ -830,6 +833,8 @@ const ViewCustomPage = () => {
             ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
             : items?.itemInfo?.itemPrice *
             (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1),
+
+        maxCustomPrice: items?.skuPrice,
         taxInfo: items?.itemInfo?.taxGroup?.taxGroupId
           ? items?.itemInfo?.taxGroup?.taxGroupId
           : items?.taxGroup?.taxGroupId,
@@ -839,6 +844,7 @@ const ViewCustomPage = () => {
         targetFacilityInfo: targetFacilityInfo,
         remarks: "",
         isCancelled: false,
+       
       };
 
       //   itemId: items?.skuId,

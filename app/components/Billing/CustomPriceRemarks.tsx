@@ -13,12 +13,14 @@ const CustomPriceRemarks = ({
             
               <div className="mt-3 sm:mt-0 sm:ml-4">
                 <p>                   
-                   Remarks : {ApiData?.customPriceRemarks}
-                   <br/>
-                   
-                   Rejected Remarks : {ApiData?.rejectInfo?.rejectedReason}
-                   
+                   Remarks : {ApiData?.customPriceRemarks}  
                 </p>
+                {ApiData?.rejectInfo?.rejectedReason ?
+                <p>
+                Rejected Remarks : {ApiData?.rejectInfo?.rejectedReason}
+                </p>
+                : null }
+                
                 </div>
             </div>
           </div>

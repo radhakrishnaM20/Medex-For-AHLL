@@ -122,8 +122,10 @@ export default function Slider({
                       {searchItemFrom == "sku" ? <ViewCustomItems /> : null}
 
                       {inclusions ? (
-                        <ViewCoorporatePackageItems inclusions={inclusions?.inclusions} />
+                        <ViewCoorporatePackageItems inclusions={inclusions?.inclusions} /> 
+                        
                       ) : null}
+                      
                     </div>
                   </div>
                 </Dialog.Panel>
