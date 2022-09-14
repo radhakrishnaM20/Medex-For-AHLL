@@ -363,8 +363,8 @@ const CorporateBill = () => {
     facilityInfo: apiSchemaData?.facilityInfo,
     orderRefId: apiSchemaData?.orderId ? apiSchemaData?.orderId : "",
     lineItems: tableItemData,
-    successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-    failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
+    successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`,
+    failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`,
     webhookUrl: AHLLBilling.ordersWebhookURL(),
     customerInfo: {
       customerId: apiSchemaData?.customerInfo?.appUserId,
@@ -453,13 +453,15 @@ const CorporateBill = () => {
       apiSchemaData.lineItems = tableItemData;
       apiSchemaData.customerToPay = Math.round(apiSchemaData?.totalAmount) - Math.round(apiSchemaData?.employerToPay)
       setApiSchemaData(apiSchemaData);
-      if (documentsRequired === true && apiSchemaData.supportedDocuments.length > 0) {
-        AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
-          let orderId = res?.data?.orderId;
-          paymentOrderCreate.orderRefId = orderId;
 
+        AHLLBilling.createOrdersData(apiSchemaData).then((res) => { 
+          let orderId = res?.data?.orderId;
+         
+
+          paymentOrderCreate.orderRefId = orderId;
+          paymentOrderCreate.successCallback= `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`
+          paymentOrderCreate.failureCallback= `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`
           paymentOrderCreate.checkoutAmount = partialAmount ? partialAmount * 100 : Math.round(apiSchemaData.customerToPay) * 100;
-          console.log(apiSchemaData?.checkoutId, "checkoutId ")
           if (!apiSchemaData?.checkoutId) {
             AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
 
@@ -487,12 +489,7 @@ const CorporateBill = () => {
           }
 
         });
-      } else {
-
-        setAlertMessage("Documents Required");
-        setAlertMessageStatus(true);
-
-      }
+      
     } else {
       if (!apiSchemaData?.checkoutId) {
         AHLLBilling.paymentCheckoutCreate(paymentOrderCreate).then((res) => {

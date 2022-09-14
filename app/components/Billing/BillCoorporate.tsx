@@ -68,7 +68,7 @@ const BillInfo = ({
     "logged in user id in billInfo"
   );
 
-  const agreementSelectionhandler = async(agreement: any) => {
+  const agreementSelectionhandler = async (agreement: any) => {
     setDocumentsRequired(false);
     console.log(agreement, "agreement info for displq");
 
@@ -88,18 +88,18 @@ const BillInfo = ({
     );
     const getPackages = await employerSettings.getPackagesByAgreementId(
       agreement?.agreementId
-      );
+    );
     console.log(
       getPackages?.data?.agreement,
       `filterPackages`
     );
-    // apiData.agreementInfo = {
-    //   agreementId: agreement?.agreementId,
-    //   agreementName: agreement?.agreementName,
-    //   sponsorshipPercent: "",
-    // };
+    apiData.agreementInfo = {
+      agreementId: agreement?.agreementId,
+      agreementName: agreement?.agreementName,
+      //sponsorshipPercent: "",
+    };
     // setDocumentsRequired(filterPackages?.[0]?.supportingDocumentsRequired);
-    setAgreementPackages(getPackages?.data?.agreements);
+    setAgreementPackages(getPackages?.data?.agreement);
   };
   console.log(billInstructions, `documentsRequired`);
 
@@ -143,10 +143,10 @@ const BillInfo = ({
     setLoading(false);
   };
 
-  console.log(apiData.supportedDocuments, `apiData.supportedDocuments`);
+
 
   const isCorporateNamesHandler = (skuInclusion: any) => {
-    console.log(tableItemData, skuInclusion, "skuInclusion");
+    console.log(skuInclusion, "skuInclusion");
 
     const item = tableItemData.find(
       (res: any) => res?.itemId === skuInclusion?.packageId
@@ -158,55 +158,55 @@ const BillInfo = ({
 
     let objlineItemsSchema = {};
     objlineItemsSchema.itemId = skuInclusion?.packageId;
-    objlineItemsSchema.itemName = skuInclusion?.packageName;
-    objlineItemsSchema.itemCode = skuInclusion?.skuCode;
-    objlineItemsSchema.itemDescription = skuInclusion?.skuDescription;
+    objlineItemsSchema.itemName = skuInclusion?.package?.skuName;
+    objlineItemsSchema.itemCode = skuInclusion?.package?.skuCode;
+    objlineItemsSchema.itemDescription = skuInclusion?.package?.skuDescription;
     objlineItemsSchema.sponsorshipPercent = skuInclusion?.sponsorshipPercent;
-    objlineItemsSchema.itemType = skuInclusion?.skuType
-      ? skuInclusion?.skuType
+    objlineItemsSchema.itemType = skuInclusion?.package?.skuType
+      ? skuInclusion?.package?.skuType
       : "package";
     let inclusions: any = [];
-    for (let j = 0; j < skuInclusion?.inclusions?.length; j++) {
+    for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
       let objInclusionsSchema = {};
-      objInclusionsSchema.itemId = skuInclusion?.inclusions?.[j]?.itemId;
-      objInclusionsSchema.itemName = skuInclusion?.inclusions?.[j]?.itemName;
-      objInclusionsSchema.itemCode = skuInclusion?.inclusions?.[j]?.itemCode;
+      objInclusionsSchema.itemId = skuInclusion?.package?.inclusions?.[j]?.skuId;
+      objInclusionsSchema.itemName = skuInclusion?.package?.inclusions?.[j]?.skuName;
+      objInclusionsSchema.itemCode = skuInclusion?.package?.inclusions?.[j]?.skuCode;
       objInclusionsSchema.itemDescription =
-        skuInclusion?.inclusions?.[j]?.itemDescription;
-      objInclusionsSchema.itemType = skuInclusion?.inclusions?.[j]?.itemType;
+        skuInclusion?.package?.inclusions?.[j]?.skuDescription;
+      objInclusionsSchema.itemType = skuInclusion?.package?.inclusions?.[j]?.skuType;
       objInclusionsSchema.status = "";
       objInclusionsSchema.statusLog = [];
-      objInclusionsSchema.unitPrice = skuInclusion?.inclusions?.[j]?.itemPrice;
-      objInclusionsSchema.quantity = skuInclusion?.inclusions?.[j]?.quantity
-        ? skuInclusion?.inclusions?.[j]?.quantity
+      objInclusionsSchema.unitPrice = skuInclusion?.package?.inclusions?.[j]?.skuPrice;
+      objInclusionsSchema.quantity = skuInclusion?.package?.inclusions?.[j]?.quantity
+        ? skuInclusion?.package?.inclusions?.[j]?.quantity
         : 1;
-      objInclusionsSchema.price = skuInclusion?.inclusions?.[j]?.price * 1;
+      objInclusionsSchema.price = skuInclusion?.package?.inclusions?.[j]?.skuPrice * 1;
       objInclusionsSchema.group = {
-        groupId: skuInclusion?.inclusions?.[j]?.group?.groupId,
-        groupName: skuInclusion?.inclusions?.[j]?.group?.groupName,
+        groupId: skuInclusion?.package?.inclusions?.[j]?.skuGroup?.skuGroupId,
+        groupName: skuInclusion?.package?.inclusions?.[j]?.skuGroup?.skuGroupName,
       };
       objInclusionsSchema.subGroup = {
-        subGroupId: skuInclusion?.inclusions?.[j]?.subGroup?.subGroupId,
-        subGroupName: skuInclusion?.inclusions?.[j]?.subGroup?.subGroupName,
+        subGroupId: skuInclusion?.package?.inclusions?.[j]?.skuGubGroup?.skuSubGroupId,
+        subGroupName: skuInclusion?.package?.inclusions?.[j]?.skuSubGroup?.skuSubGroupName,
       };
-      objInclusionsSchema.taxInfo = skuInclusion?.inclusions?.[j].taxInfo;
+      objInclusionsSchema.taxInfo = skuInclusion?.package?.inclusions?.[j].taxGroup?.taxGroupId;
       inclusions.push(objInclusionsSchema);
     }
     objlineItemsSchema.inclusions = inclusions;
     objlineItemsSchema.status = "";
     objlineItemsSchema.statusLog = [];
-    objlineItemsSchema.unitPrice = skuInclusion?.packageAmount;
+    objlineItemsSchema.unitPrice = skuInclusion?.package?.skuPrice;
     objlineItemsSchema.quantity = skuInclusion?.quantity
       ? skuInclusion?.quantity
       : 1;
-    objlineItemsSchema.price = skuInclusion?.packageAmount * 1;
+    objlineItemsSchema.price = skuInclusion?.package?.skuPrice * 1;
     objlineItemsSchema.group = {
-      groupId: skuInclusion?.skuGroup?.skuGroupId,
-      groupName: skuInclusion?.skuGroup?.skuGroupName,
+      groupId: skuInclusion?.package?.suGroup?.skuGroupId,
+      groupName: skuInclusion?.package?.skuGroup?.skuGroupName,
     };
     objlineItemsSchema.subGroup = {
-      subGroupId: skuInclusion?.skuSubGroup?.skuSubGroupId,
-      subGroupName: skuInclusion?.skuSubGroup?.skuSubGroupName,
+      subGroupId: skuInclusion?.package?.skuSubGroup?.skuSubGroupId,
+      subGroupName: skuInclusion?.package?.skuSubGroup?.skuSubGroupName,
     };
     tableItemData.push(objlineItemsSchema);
 
@@ -269,15 +269,11 @@ const BillInfo = ({
             )}
           </div>
 
-          {console.log(
-            apiData?.supportedDocuments,
-            billInstructions,
-            "bill instruction passsing"
-          )}
+         
 
           {billInstructions?.length > 0
             ?
-            <div className="py-4 col-start-2">
+            <div className="py-4 col-start-1">
               <div className="sm:flex space-between sm:items-start bg-background p-4 rounded-lg">
                 <div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
                   <InformationCircleIcon
@@ -385,6 +381,7 @@ const BillInfo = ({
                               ))}
                             </tbody>
                           </table>
+
                         </div>
                       </div>
                     </div>
@@ -469,12 +466,49 @@ const BillInfo = ({
               ) : null}
             </div>
             : null}
+          {apiData?.status === MedexOrderStatus.NEW || apiData?.status === MedexOrderStatus.OPEN ? null :
+            <div className="py-4 col-start-2">
+              <table className="min-w-full divide-y divide-gray-300">
+
+                <tbody className="divide-y divide-gray-200 bg-white">
+                  {apiData?.supportedDocuments?.map(
+                    (uploadedFile: any) => (
+                      <tr key={uploadedFile?.documentName}>
+                        <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                          {uploadedFile?.documentFor}
+                        </td>
+                        <td className="w-4 px-3 py-4 text-sm text-gray-500">
+
+
+                          <div className="flex">
+                            <PaperClipIcon
+                              className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                              aria-hidden="true"
+                            />
+                            <a href={uploadedFile?.url} target="_blank">
+                              {uploadedFile?.documentName}
+                            </a>
+
+                          </div>
+
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                        </td>
+
+
+
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+          }
           {/* {apiData.supportedDocuments?.length > 0 ? (
             <div className="py-4 col-start-2 col-span-3">
               <dt className="text-sm font-medium text-gray-500">
                 Selected Documents
               </dt>
-              <MedexDocuments
+              <MedexDocuments 
                 array={apiData?.supportedDocuments}
                 nameKey={"documentName"}
                 urlKey={"url"}

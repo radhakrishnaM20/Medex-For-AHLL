@@ -31,20 +31,21 @@ export default function MedexCombobox({ array, idKey, nameKey, onSelect, subtext
     const [items, setItems] = useState<any>([])
     const [query, setQuery] = useState('')
     const [selectedItem, setSelectedItem] = useState()
-console.log(array,`array`)
+
     const filteredItems =
         query === ''
             ? items
-            : items.filter((item: any) => {
-                return item.name.toLowerCase().includes(query.toLowerCase())
-            })
-
+            :items.filter((item: any) => {
+                return item.name.toLowerCase().includes(query.toLowerCase())})
+            
     useEffect(() => {
         const items: { id: any; name: any; subtext: any }[] = [];
         array?.forEach((a: any) => {
+           
+
             const itemToAdd: any = {
                 id: a[idKey],
-                name: a[nameKey],
+                name:a?.packageId ? a?.package?.skuName: a[nameKey],
             }
             if (subtextKey) {
                 itemToAdd.subtext = a[subtextKey]
@@ -60,7 +61,6 @@ console.log(array,`array`)
         }
         onSelect(array.find((a: any) => a[idKey] === item.id))
     }
-
     return (
         <Combobox as="div" value={selectedItem} onChange={optionChanged}>
             {/*<Combobox.Label className="block text-sm font-medium text-gray-700">Assigned to</Combobox.Label>*/}
@@ -68,7 +68,7 @@ console.log(array,`array`)
                 <Combobox.Input
                     className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
                     onChange={(event) => setQuery(event.target.value)}
-                    displayValue={(item: any) => item?.name}
+                    displayValue={(item: any) => item?.name ? item?.name :item?.package?.skuName}
                 />
                 <Combobox.Button
                     className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
@@ -91,7 +91,7 @@ console.log(array,`array`)
                             >
                                 {({ active, selected }) => (
                                     <>
-                                        <span className={classNames('block truncate capitalize', selected && 'font-semibold')}>{item.name}</span>
+                                        <span className={classNames('block truncate capitalize', selected && 'font-semibold')}>{item?.name ? item?.name :item?.package?.skuName}</span>
                                         {/*<span*/}
                                         {/*    className={classNames(*/}
                                         {/*        'ml-2 truncate text-gray-500',*/}

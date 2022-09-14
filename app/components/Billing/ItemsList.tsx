@@ -60,7 +60,7 @@ const ItemsList = ({
 
             data.inclusions.map((inc: any) => {
               const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
-              console.log({ taxAmount, taxGroup });
+              console.log({ taxAmount, taxGroup },`getTaxAmount`);
               totalPackageTaxAmount += taxAmount;
               totalPackageNetAmount += taxAmount + inc.price;
               data.taxGroup = taxGroup;
