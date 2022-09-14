@@ -1,6 +1,5 @@
 //@ts-nocheck
 import { InformationCircleIcon, PaperClipIcon } from "@heroicons/react/outline";
-
 import { useRouter } from "next/router";
 import { useAppSelector } from "../../redux/hooks";
 import blobService from "../../services/blob.service";
@@ -13,6 +12,7 @@ import { Sku_Type } from "../../models/MedexSku";
 import Loader from "./Loader";
 import MedexCombobox from "../../utilities/combobox";
 import MedexDocuments from "../../utilities/documents";
+import AgreementSlider from "./AgreementSlider";
 
 const BillInfo = ({
   apiData,
@@ -31,7 +31,7 @@ const BillInfo = ({
   const [corporateAgreements, setCorporateAgreements] = useState();
 
   const [blobUrl, setBlobUrl] = useState([]);
-
+  const [agreementData, setAgreementData] = useState("")
   const [loading, setLoading] = useState(false);
   const [agreementPackages, setAgreementPackages] = useState();
 
@@ -71,9 +71,11 @@ const BillInfo = ({
   const agreementSelectionhandler = async (agreement: any) => {
     setDocumentsRequired(false);
     console.log(agreement, "agreement info for displq");
-
+    setAgreementData("")
     tableItemData = [];
+    setBlobUrl([])
     setTableItemData([...tableItemData]);
+    setAgreementData(agreement)
     setSelectedAgreement({
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
@@ -218,21 +220,15 @@ const BillInfo = ({
     setShow(true);
   };
   const deleteDocs = async (uploadedFile: any) => {
-    // e.preventDefault();
-    // console.log(uploadedFile,blobUrl,`docsInfo`)
-    if (blobUrl) {
-      let newBlobUrl = blobUrl?.filter(
-        (value: any) => value.url !== uploadedFile.url
-      );
-      console.log(newBlobUrl, `newBlobUrl`)
-      setBlobUrl(newBlobUrl)
-    }
 
-    //   setTableItemData(newTableItemData);
-    // } else {
-    //   setAlertMessageStatus(true);
-    //   setAlertMessage("you cannot delete all items...!");
-    // }
+    let newBlobUrl = blobUrl?.filter(
+      (value: any) => value.url !== uploadedFile.url
+    );
+    console.log(newBlobUrl, `newBlobUrl`)
+    setBlobUrl(newBlobUrl)
+    apiData.supportedDocuments = newBlobUrl;
+
+
   };
   console.log(apiData?.employerInfo?.employerName, "Full data set");
 
@@ -242,7 +238,7 @@ const BillInfo = ({
         <div className="px-4 grid grid-cols-4">
           <div className="col-span-1 text-lg">Agreement</div>
 
-          <div className="col-span-3 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center">
+          <div className="col-span-3 sm:grid sm:grid-cols-5 sm:gap-5 sm:items-center">
             <label
               htmlFor="country"
               className="col-span-1 block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2"
@@ -267,9 +263,20 @@ const BillInfo = ({
                 {apiData?.agreementInfo.agreementName}
               </label>
             )}
+            {selectedAgreement ?
+              <div>
+                <button
+                  onClick={(e) => showSlider(e)}
+                  className="underline text-blue-800 mr-1 cursor-pointer"
+                >
+                  Agreement Details
+                </button>
+              </div> : null}
+
           </div>
 
-         
+
+
 
           {billInstructions?.length > 0
             ?
@@ -285,7 +292,7 @@ const BillInfo = ({
                   as="h3"
                   className="text-lg font-medium leading-6 text-gray-900"
                 >
-                  Documents Required or Billing
+                 Instructions for Billing
                 </div>
                 <div className="px-4 sm:px-6 lg:px-8">
                   <div className="sm:flex sm:items-center">
@@ -302,7 +309,7 @@ const BillInfo = ({
                               {billInstructions.map((docsInfo: any) => (
                                 <tr key={docsInfo?.name}>
                                   <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                                    {docsInfo?.title}
+                                    {docsInfo?.title}{docsInfo?.isDocumentRequired === true? <span>*</span> : null}
                                   </td>
                                   <td className="w-4 px-3 py-4 text-sm text-gray-500">{apiData?.supportedDocuments?.length
                                     ? apiData?.supportedDocuments?.map(
@@ -387,76 +394,7 @@ const BillInfo = ({
                     </div>
                   </div>
                 </div>
-                {/* <ul>
-                  {billInstructions?.map((docsInfo: any) => {
-                    return (
-                      <li>
-                        <div>
-                          <div className="flex-1 mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
 
-                            <div className="mt-2">
-                              <p className="text-sm text-gray-500 capitalize">
-                                {docsInfo?.name}{" "}
-                                {apiData?.supportedDocuments?.length
-                                  ? apiData?.supportedDocuments?.map(
-                                    (uploadedFile: any) => {
-                                      if (
-                                        uploadedFile?.documentFor ===
-                                        docsInfo?.name
-                                      ) {
-                                        return (
-                                          <div className="flex">
-                                            <PaperClipIcon
-                                              className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                                              aria-hidden="true"
-                                            />
-                                            <a href={uploadedFile?.url}>
-                                              {uploadedFile?.documentName}
-                                            </a>
-                                          </div>
-                                        );
-                                      }
-                                    }
-                                  )
-                                  : null}
-                              </p>
-                              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
-                                <label className="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:mt-0 sm:w-auto sm:text-sm">
-                                  <svg
-                                    className="w-6 h-6"
-                                    fill="currentColor"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    viewBox="0 0 20 20"
-                                  >
-                                    <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
-                                  </svg>
-                                  <span className="px-4 text-sm">
-                                    Add Supporting Documents
-                                  </span>
-                                  <input
-                                    disabled={
-                                      apiData?.status == MedexOrderStatus.OPEN ||
-                                        apiData?.status == MedexOrderStatus.NEW
-                                        ? false
-                                        : true
-                                    }
-                                    type="file"
-                                    className="hidden"
-                                    defaultFile={blobUrl}
-                                    onChange={(e) => fileHandler(e, docsInfo)}
-                                  />
-                                </label>
-                              </dd>
-                            </div>
-
-                          </div>
-
-
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul> */}
               </div>
 
               {loading ? (
@@ -543,7 +481,8 @@ const BillInfo = ({
           </div>
         ) : null}
 
-        <Slider show={show} setShow={setShow} tableItemData={tableItemData} />
+        {/* <Slider show={show} setShow={setShow} tableItemData={tableItemData} /> */}
+        <AgreementSlider show={show} setShow={setShow} agreementData={agreementData} />
       </div>
     </>
   );

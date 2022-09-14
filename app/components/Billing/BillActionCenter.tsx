@@ -826,7 +826,7 @@ const BillActionCenter = ({
 
               {
                 //&& !toggleReview ?
-                ApiData?.status === MedexOrderStatus.CLOSED &&
+                ApiData?.status === MedexOrderStatus.CLOSED && ApiData?.payments >0  &&
                   showPrintInvoice ? (
                   <button
                     onClick={sendWindowUrl}
