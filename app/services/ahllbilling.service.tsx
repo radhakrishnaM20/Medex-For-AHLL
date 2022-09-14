@@ -199,8 +199,31 @@ class AHLLBilling {
       url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.emiApprovalByOrderId}?orderId=${orderId}`,
       data
     })
-
   }
+
+  createLineItemsForCancellation(data: any){
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.createLineItemsForCancellation}`, 
+      data,
+    })
+  }
+
+  updateCancelledLineItems(){
+    return axios({
+      method: HTTP_METHODS.PATCH,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.updateCancelledLineItems}`,
+    })
+  }
+
+  getCancelledLineItem(orderId: any){
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ahllbillingConfig.url}/${this.ahllbillingConfig.path.ahllOrders.getCancelledLineItem}?orderId=${orderId}`,
+      
+    })
+  }
+
 }
 
 const ahllbillingService = new AHLLBilling();
