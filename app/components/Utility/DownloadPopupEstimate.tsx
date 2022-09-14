@@ -15,10 +15,12 @@ export default function DownloadPopupEstimate({open, setOpen, orderID}:any) {
 
     const cancelButtonRef = useRef(null)
 
+    console.log(orderID, "odddd")
+
   const sendWindowUrl = () => {
     let windowUrl = 
     //'https://ahll.play.medeintegra.app' + 
-    `https://ahll.play.medeintegra.app/print/estimatePdf?orderId=${orderID}&authToken=${exchangeToken}`
+    `https://ahll.play.medeintegra.app/print/estimatePdf?orderID=${orderID}&authToken=${exchangeToken}`
     //window.location.pathname + window.location.search;
      const billing = ahllbillingService.sendWindowurl(windowUrl).then(
       (response: any) => {
